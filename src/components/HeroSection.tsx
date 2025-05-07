@@ -3,9 +3,18 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+  
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+    }
+  };
   
   return (
     <div className="relative overflow-hidden">
@@ -26,7 +35,7 @@ const HeroSection = () => {
           </p>
           
           {/* Search bar */}
-          <div className="relative max-w-2xl mx-auto mb-10 drop-shadow-sm">
+          <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-10 drop-shadow-sm">
             <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <Search className="h-5 w-5 text-gray-400" />
             </div>
@@ -38,11 +47,12 @@ const HeroSection = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             <Button 
+              type="submit"
               className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 py-6"
             >
               Hledat
             </Button>
-          </div>
+          </form>
           
           {/* Popular categories */}
           <div className="flex flex-wrap justify-center gap-3">
