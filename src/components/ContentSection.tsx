@@ -3,7 +3,7 @@ import { articles } from "@/data/articles";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Article } from "lucide-react";
+import { FileText } from "lucide-react";
 
 const ContentSection = () => {
   return (
@@ -40,7 +40,7 @@ const ContentSection = () => {
               
               <CardFooter className="px-6 pb-6 pt-0 flex items-center justify-between">
                 <div className="flex items-center text-sm text-gray-500">
-                  <Article className="h-4 w-4 mr-1" />
+                  <FileText className="h-4 w-4 mr-1" />
                   <span>{article.readTime} min read</span>
                 </div>
                 <span className="text-sm text-gray-500">{article.date}</span>
