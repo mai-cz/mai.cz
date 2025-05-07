@@ -13,18 +13,18 @@ const AgentGrid = () => {
     : agents.filter(agent => agent.category.toLowerCase() === activeCategory.toLowerCase());
 
   return (
-    <section className="container py-16">
-      <div className="flex justify-between items-center mb-10">
-        <h2 className="text-3xl font-bold">Popular AI Agents</h2>
-        <Button variant="outline">View All</Button>
+    <section className="container py-20">
+      <div className="flex justify-between items-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Popular AI Agents</h2>
+        <Button variant="outline" className="border-gray-300 hover:bg-agent-purple/5 hover:text-agent-purple hover:border-agent-purple/50 font-medium">View All</Button>
       </div>
 
       <Tabs defaultValue="all" className="mb-8">
-        <TabsList className="mb-6">
+        <TabsList className="mb-8 bg-gray-100/80 p-1 rounded-full">
           <TabsTrigger 
             value="all" 
             onClick={() => setActiveCategory("all")}
-            className="text-base"
+            className="text-base rounded-full data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-6 py-2.5 font-medium"
           >
             All Agents
           </TabsTrigger>
@@ -33,7 +33,7 @@ const AgentGrid = () => {
               key={category}
               value={category.toLowerCase()}
               onClick={() => setActiveCategory(category.toLowerCase())}
-              className="text-base"
+              className="text-base rounded-full data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-6 py-2.5 font-medium"
             >
               {category}
             </TabsTrigger>
