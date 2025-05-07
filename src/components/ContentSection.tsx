@@ -10,8 +10,8 @@ const ContentSection = () => {
     <section className="bg-gradient-to-b from-white to-gray-50 py-20">
       <div className="container">
         <div className="max-w-3xl mx-auto text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Learn & Explore</h2>
-          <p className="text-gray-600 text-lg">Tutorials and insights to help you get the most out of AI agents</p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Učte se & Objevujte</h2>
+          <p className="text-gray-600 text-lg">Návody a poznatky, které vám pomohou co nejlépe využít AI agenty</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -31,7 +31,7 @@ const ContentSection = () => {
                       : "bg-agent-blue hover:bg-agent-blue/90"
                   }`}
                 >
-                  {article.category}
+                  {article.category === "Tutorial" ? "Návod" : "Článek"}
                 </Badge>
               </div>
               
@@ -43,7 +43,7 @@ const ContentSection = () => {
               <CardFooter className="px-6 pb-6 pt-0 flex items-center justify-between">
                 <div className="flex items-center text-sm text-gray-500">
                   <FileText className="h-4 w-4 mr-1" />
-                  <span>{article.readTime} min read</span>
+                  <span>{article.readTime} min čtení</span>
                 </div>
                 <span className="text-sm text-gray-500">{article.date}</span>
               </CardFooter>
@@ -53,7 +53,7 @@ const ContentSection = () => {
         
         <div className="mt-14 text-center">
           <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-8">
-            View All Articles
+            Zobrazit všechny články
           </Button>
         </div>
       </div>

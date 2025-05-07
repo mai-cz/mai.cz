@@ -11,13 +11,13 @@ const Navbar = () => {
           </span>
         </div>
         <div className="hidden md:flex items-center gap-8">
-          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Marketplace</a>
-          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Categories</a>
-          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Tutorials</a>
+          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Tržiště</a>
+          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Kategorie</a>
+          <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Návody</a>
           <a href="#" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">Blog</a>
         </div>
         <div>
-          <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium">Sign In</Button>
+          <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium">Přihlášení</Button>
         </div>
       </div>
     </nav>

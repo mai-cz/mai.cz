@@ -19,10 +19,10 @@ const HeroSection = () => {
       <div className="container relative z-10 py-24 md:py-32">
         <div className="max-w-3xl mx-auto text-center animate-fade-in">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent leading-tight">
-            Discover Intelligent AI Agents
+            Objevte Inteligentní AI Agenty
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 mb-10 leading-relaxed">
-            Find the perfect AI assistants to supercharge your workflow and boost productivity
+            Najděte perfektní AI asistenty pro zlepšení vašeho pracovního postupu a zvýšení produktivity
           </p>
           
           {/* Search bar */}
@@ -32,7 +32,7 @@ const HeroSection = () => {
             </div>
             <Input
               type="text"
-              placeholder="Search for AI agents, tools, or categories..."
+              placeholder="Hledejte AI agenty, nástroje nebo kategorie..."
               className="pl-12 py-7 text-lg border border-gray-200 focus-visible:ring-agent-purple shadow-sm rounded-xl"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -40,17 +40,17 @@ const HeroSection = () => {
             <Button 
               className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 py-6"
             >
-              Search
+              Hledat
             </Button>
           </div>
           
           {/* Popular categories */}
           <div className="flex flex-wrap justify-center gap-3">
-            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Development</Button>
-            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Writing</Button>
+            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Vývoj</Button>
+            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Psaní</Button>
             <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Design</Button>
-            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Analytics</Button>
-            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Productivity</Button>
+            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Analytika</Button>
+            <Button variant="outline" className="rounded-full border-gray-300 hover:border-agent-purple/50 hover:bg-agent-purple/5 hover:text-agent-purple font-medium">Produktivita</Button>
           </div>
         </div>
       </div>

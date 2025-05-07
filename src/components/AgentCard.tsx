@@ -78,9 +78,9 @@ const AgentCard = ({ agent }: AgentCardProps) => {
         <p className="text-gray-600 line-clamp-3 leading-relaxed">{agent.description}</p>
       </CardContent>
       <CardFooter className="px-6 pb-6 pt-2 flex items-center justify-between">
-        <span className="text-sm text-gray-500 font-medium">{agent.usageCount.toLocaleString()} uses</span>
+        <span className="text-sm text-gray-500 font-medium">{agent.usageCount.toLocaleString()} použití</span>
         <Button className={`${getButtonColorClass(agent.color)} font-medium`}>
-          Try Agent
+          Vyzkoušet agenta
         </Button>
       </CardFooter>
     </Card>
