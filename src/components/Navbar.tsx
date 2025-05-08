@@ -22,9 +22,9 @@ const Navbar = () => {
             </span>
           </Link>
         </div>
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center">
           <NavigationMenu>
-            <NavigationMenuList>
+            <NavigationMenuList className="space-x-6">
               <NavigationMenuItem>
                 <Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors font-medium">
                   Tržiště

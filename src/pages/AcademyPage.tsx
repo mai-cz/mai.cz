@@ -1,0 +1,188 @@
+
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { GraduationCap, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const AcademyPage = () => {
+  const courses = [
+    {
+      id: 1,
+      title: "Základy umělé inteligence",
+      description: "Úvod do AI pro úplné začátečníky. Naučíte se základní koncepty a terminologii.",
+      level: "Začátečník",
+      duration: "4 týdny",
+      lessons: 12
+    },
+    {
+      id: 2,
+      title: "Prompt Engineering",
+      description: "Jak efektivně komunikovat s jazykovými modely a získat nejlepší výsledky.",
+      level: "Středně pokročilý",
+      duration: "3 týdny",
+      lessons: 9
+    },
+    {
+      id: 3,
+      title: "AI v podnikání",
+      description: "Implementace AI řešení pro zvýšení efektivity a ziskovosti vašeho podnikání.",
+      level: "Pokročilý",
+      duration: "6 týdnů",
+      lessons: 18
+    }
+  ];
+  
+  const tutorials = [
+    {
+      id: 1,
+      title: "Jak vytvořit vlastního chatbota",
+      description: "Krok za krokem k vytvoření personalizovaného AI asistenta.",
+      category: "Praktické návody",
+      duration: "45 minut"
+    },
+    {
+      id: 2,
+      title: "Efektivní využití GPT modelů",
+      description: "Tipy a triky pro maximální využití jazykových modelů.",
+      category: "Optimalizace",
+      duration: "30 minut"
+    },
+    {
+      id: 3,
+      title: "Generování a úprava obrázků pomocí AI",
+      description: "Jak vytvářet a upravovat vizuální obsah pomocí moderních AI nástrojů.",
+      category: "Kreativita",
+      duration: "60 minut"
+    }
+  ];
+  
+  const resources = [
+    {
+      id: 1,
+      title: "Knihovna AI modelů",
+      description: "Katalog předtrénovaných modelů pro různé úlohy a aplikace.",
+      type: "Databáze"
+    },
+    {
+      id: 2,
+      title: "AI terminologie",
+      description: "Slovník pojmů z oblasti umělé inteligence a strojového učení.",
+      type: "Slovník"
+    },
+    {
+      id: 3,
+      title: "Etický kodex pro AI",
+      description: "Principy a směrnice pro etické využívání umělé inteligence.",
+      type: "Dokument"
+    }
+  ];
+  
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-grow py-12">
+        <div className="container">
+          <div className="mb-12 text-center">
+            <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Akademie</h1>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">Vzdělávejte se v oblasti umělé inteligence prostřednictvím našich kurzů, návodů a zdrojů</p>
+          </div>
+          
+          <Tabs defaultValue="courses" className="mb-12">
+            <TabsList className="grid w-full grid-cols-3 mb-8">
+              <TabsTrigger value="courses">Kurzy</TabsTrigger>
+              <TabsTrigger value="tutorials">Návody</TabsTrigger>
+              <TabsTrigger value="resources">Zdroje</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="courses">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {courses.map((course) => (
+                  <Card key={course.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                        <GraduationCap size={16} />
+                        <span>{course.level}</span>
+                      </div>
+                      <CardTitle>{course.title}</CardTitle>
+                      <CardDescription>{course.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex justify-between text-sm">
+                        <span>{course.duration}</span>
+                        <span>{course.lessons} lekcí</span>
+                      </div>
+                    </CardContent>
+                    <CardFooter>
+                      <Button className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
+                        Zapsat se do kurzu
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="tutorials">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {tutorials.map((tutorial) => (
+                  <Card key={tutorial.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                        <span>{tutorial.category}</span>
+                        <span>•</span>
+                        <span>{tutorial.duration}</span>
+                      </div>
+                      <CardTitle>{tutorial.title}</CardTitle>
+                      <CardDescription>{tutorial.description}</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                        Zobrazit návod
+                        <ChevronRight size={16} />
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="resources">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {resources.map((resource) => (
+                  <Card key={resource.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                        <span>{resource.type}</span>
+                      </div>
+                      <CardTitle>{resource.title}</CardTitle>
+                      <CardDescription>{resource.description}</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                        Prozkoumat zdroj
+                        <ChevronRight size={16} />
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
+          
+          <div className="bg-gray-50 rounded-lg p-8 text-center">
+            <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
+            <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
+            <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
+              Zjistit více
+            </Button>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default AcademyPage;
