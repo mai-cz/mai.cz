@@ -42,14 +42,14 @@ const GuidesPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow py-12">
-        <div className="container">
-          <div className="mb-12 text-center">
-            <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Průvodce světem AI</h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">Objevte fascinující svět umělé inteligence, jejích možností a budoucích směrů vývoje</p>
+      <main className="flex-grow py-8 sm:py-12">
+        <div className="container px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 sm:mb-12 text-center">
+            <h1 className="text-3xl sm:text-4xl font-bold mb-3 sm:mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Průvodce světem AI</h1>
+            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">Objevte fascinující svět umělé inteligence, jejích možností a budoucích směrů vývoje</p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-12">
             {guides.map((guide) => (
               <Card key={guide.id} className="hover:shadow-md transition-shadow">
                 <CardHeader>
@@ -70,9 +70,9 @@ const GuidesPage = () => {
             ))}
           </div>
           
-          <div className="bg-gray-50 rounded-lg p-8 text-center">
-            <h2 className="text-2xl font-bold mb-4">Potřebujete více informací?</h2>
-            <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
+          <div className="bg-gray-50 rounded-lg p-6 sm:p-8 text-center">
+            <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
+            <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
             <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
               Prozkoumat specializované průvodce
             </Button>

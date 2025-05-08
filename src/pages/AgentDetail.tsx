@@ -75,26 +75,26 @@ const AgentDetail = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-grow">
-        <div className="container py-8">
+        <div className="container py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
           <Button 
             variant="outline" 
             onClick={() => navigate("/")} 
-            className="mb-6 flex items-center gap-2"
+            className="mb-4 sm:mb-6 flex items-center gap-2"
           >
             <ChevronLeft className="h-4 w-4" />
             Zpět na hlavní stránku
           </Button>
 
-          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm`}>
-            <div className="flex flex-col md:flex-row md:items-center gap-6">
-              <div className={`w-20 h-20 rounded-xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm`}>
-                <span className="text-4xl font-bold">{agent.name.charAt(0)}</span>
+          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-4 sm:p-6 md:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm`}>
+            <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
+              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm`}>
+                <span className="text-3xl sm:text-4xl font-bold">{agent.name.charAt(0)}</span>
               </div>
               <div className="flex-grow">
-                <div className="flex justify-between items-start flex-col md:flex-row gap-4">
+                <div className="flex justify-between items-start flex-col md:flex-row gap-2 sm:gap-4">
                   <div>
-                    <h1 className="text-3xl md:text-4xl font-bold">{agent.name}</h1>
-                    <div className="flex items-center gap-3 mt-2">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{agent.name}</h1>
+                    <div className="flex items-center flex-wrap gap-2 sm:gap-3 mt-2">
                       <Badge variant="outline" className={`font-medium ${getBorderColorClass(agent.color)}`}>
                         {agent.category}
                       </Badge>
@@ -111,32 +111,32 @@ const AgentDetail = () => {
               </div>
             </div>
 
-            <div className="mt-8">
-              <h2 className="text-xl font-semibold mb-3">O agentovi</h2>
+            <div className="mt-6 sm:mt-8">
+              <h2 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">O agentovi</h2>
               <p className="text-gray-600 leading-relaxed">
                 {agent.description}
               </p>
               
-              <div className="mt-12 max-w-md">
-                <Button className={`w-full ${getButtonColorClass(agent.color)} font-medium text-lg py-6`}>
+              <div className="mt-8 sm:mt-12 max-w-md">
+                <Button className={`w-full ${getButtonColorClass(agent.color)} font-medium text-base sm:text-lg py-5 sm:py-6`}>
                   Vyzkoušet agenta
                 </Button>
               </div>
             </div>
           </div>
 
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold mb-6">Funkce a možnosti</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
+          <div className="mt-8 sm:mt-12">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Funkce a možnosti</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
                 <h3 className="font-semibold mb-2">Rychlé odpovědi</h3>
                 <p className="text-gray-600">Agent poskytuje okamžité odpovědi na vaše dotazy.</p>
               </div>
-              <div className="p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
+              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
                 <h3 className="font-semibold mb-2">Analýza dat</h3>
                 <p className="text-gray-600">Zpracování a interpretace komplexních informací.</p>
               </div>
-              <div className="p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
+              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
                 <h3 className="font-semibold mb-2">Personalizace</h3>
                 <p className="text-gray-600">Přizpůsobení odpovědí podle vašich potřeb.</p>
               </div>
