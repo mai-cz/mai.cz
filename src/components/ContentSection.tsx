@@ -4,8 +4,20 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const ContentSection = () => {
+  // Pomocná funkce pro získání image URL podle indexu
+  const getImageUrl = (index: number) => {
+    const images = [
+      "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3",
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3",
+      "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3",
+      "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3"
+    ];
+    return images[index % images.length];
+  };
+
   return (
     <section className="bg-gradient-to-b from-white to-gray-50 py-20">
       <div className="container">
@@ -15,39 +27,41 @@ const ContentSection = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {articles.map((article) => (
-            <Card key={article.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 border-0 bg-white/80 backdrop-blur-sm">
-              <div className="aspect-video relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 to-gray-900/70" />
-                <img 
-                  src={article.imageUrl} 
-                  alt={article.title}
-                  className="w-full h-full object-cover"
-                />
-                <Badge 
-                  className={`absolute top-4 left-4 font-medium ${
-                    article.category === "Tutorial" 
-                      ? "bg-agent-purple hover:bg-agent-purple/90" 
-                      : "bg-agent-blue hover:bg-agent-blue/90"
-                  }`}
-                >
-                  {article.category === "Tutorial" ? "Návod" : "Článek"}
-                </Badge>
-              </div>
-              
-              <CardContent className="p-6">
-                <h3 className="font-bold text-xl mb-3 line-clamp-2">{article.title}</h3>
-                <p className="text-gray-600 line-clamp-3 leading-relaxed">{article.excerpt}</p>
-              </CardContent>
-              
-              <CardFooter className="px-6 pb-6 pt-0 flex items-center justify-between">
-                <div className="flex items-center text-sm text-gray-500">
-                  <FileText className="h-4 w-4 mr-1" />
-                  <span>{article.readTime} min čtení</span>
+          {articles.map((article, index) => (
+            <Link to={`/academy/${article.id}`} key={article.id}>
+              <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 group border-0 bg-white/80 backdrop-blur-sm h-full flex flex-col">
+                <div className="aspect-video relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 to-gray-900/70 z-10" />
+                  <img 
+                    src={getImageUrl(index)} 
+                    alt={article.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <Badge 
+                    className={`absolute top-4 left-4 font-medium z-20 ${
+                      article.category === "Tutorial" 
+                        ? "bg-agent-purple hover:bg-agent-purple/90" 
+                        : "bg-agent-blue hover:bg-agent-blue/90"
+                    }`}
+                  >
+                    {article.category === "Tutorial" ? "Návod" : "Článek"}
+                  </Badge>
                 </div>
-                <span className="text-sm text-gray-500">{article.date}</span>
-              </CardFooter>
-            </Card>
+                
+                <CardContent className="p-6 flex-grow">
+                  <h3 className="font-bold text-xl mb-3 line-clamp-2 group-hover:text-agent-purple transition-colors">{article.title}</h3>
+                  <p className="text-gray-600 line-clamp-3 leading-relaxed">{article.excerpt}</p>
+                </CardContent>
+                
+                <CardFooter className="px-6 pb-6 pt-0 flex items-center justify-between">
+                  <div className="flex items-center text-sm text-gray-500">
+                    <FileText className="h-4 w-4 mr-1" />
+                    <span>{article.readTime} min čtení</span>
+                  </div>
+                  <span className="text-sm text-gray-500">{article.date}</span>
+                </CardFooter>
+              </Card>
+            </Link>
           ))}
         </div>
         
