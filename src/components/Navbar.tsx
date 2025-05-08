@@ -1,25 +1,12 @@
-
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
-
+import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 const Navbar = () => {
-  return (
-    <nav className="py-5 border-b border-gray-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+  return <nav className="py-5 border-b border-gray-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
       <div className="container flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link to="/">
-            <span className="text-2xl font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">
-              AgentHub
-            </span>
+            <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent mx-0 my-0 text-3xl">MAI</span>
           </Link>
         </div>
         <div className="hidden md:flex items-center">
@@ -52,8 +39,6 @@ const Navbar = () => {
           <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium">Přihlášení</Button>
         </div>
       </div>
-    </nav>
-  );
+    </nav>;
 };
-
 export default Navbar;
