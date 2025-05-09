@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 const NewsPage = () => {
   const news = [
     {
-      id: 1,
+      id: "1",
       title: "OpenAI představil novou verzi GPT-5",
       description: "Nový jazykový model překonává své předchůdce ve všech testech a nabízí pokročilé multimodální schopnosti.",
       date: "10. května 2025",
@@ -18,7 +18,7 @@ const NewsPage = () => {
       image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80"
     },
     {
-      id: 2,
+      id: "2",
       title: "Česko zavádí regulační rámec pro umělou inteligenci",
       description: "Nová legislativa má zajistit etické využívání AI technologií a ochranu osobních údajů.",
       date: "8. května 2025",
@@ -26,7 +26,7 @@ const NewsPage = () => {
       image: "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80"
     },
     {
-      id: 3,
+      id: "3",
       title: "Průlom v oblasti kvantového strojového učení",
       description: "Vědci z MIT dosáhli významného pokroku v kombinaci kvantových počítačů a umělé inteligence.",
       date: "4. května 2025",
@@ -34,7 +34,7 @@ const NewsPage = () => {
       image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1469&q=80"
     },
     {
-      id: 4,
+      id: "4",
       title: "AI pomáhá v boji s klimatickou změnou",
       description: "Nové modely předpovídají dopady klimatických změn s bezprecedentní přesností a navrhují účinná řešení.",
       date: "1. května 2025",
@@ -42,7 +42,7 @@ const NewsPage = () => {
       image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1472&q=80"
     },
     {
-      id: 5,
+      id: "5",
       title: "Umělá inteligence revolučně mění zdravotnictví",
       description: "Diagnostické systémy založené na AI dosahují přesnosti převyšující zkušené lékaře při rozpoznávání vzácných onemocnění.",
       date: "28. dubna 2025",

@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { articles } from "@/data/articles";
@@ -10,19 +9,20 @@ import { ChevronLeft, CalendarIcon, Clock, Share2 } from "lucide-react";
 const ArticleDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [article, setArticle] = useState(articles.find(a => a.id === Number(id)));
+  const [article, setArticle] = useState(articles.find(a => a.id === id));
 
   useEffect(() => {
     if (!article) {
-      navigate("/academy");
+      navigate("/news");
     }
     window.scrollTo(0, 0);
   }, [article, navigate]);
 
   if (!article) return null;
 
-  // Pomocná funkce pro získání image URL podle ID
-  const getImageUrl = (index: number) => {
+  // Helper function to get image URL based on ID
+  const getImageUrl = (id: string) => {
+    const index = parseInt(id);
     const images = [
       "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3",
       "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3",
@@ -39,11 +39,11 @@ const ArticleDetail = () => {
         <div className="container py-8">
           <Button 
             variant="outline" 
-            onClick={() => navigate("/academy")} 
+            onClick={() => navigate(-1)} 
             className="mb-6 flex items-center gap-2"
           >
             <ChevronLeft className="h-4 w-4" />
-            Zpět na akademii
+            Zpět
           </Button>
 
           <article className="max-w-4xl mx-auto">
