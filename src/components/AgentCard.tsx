@@ -41,14 +41,32 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     }
   };
 
+  const getIllustrationByCategory = (category: string) => {
+    switch (category.toLowerCase()) {
+      case "asistent":
+        return "bg-[url('https://placehold.co/300x150/8B5CF6/ffffff?text=Asistent')] bg-cover bg-center";
+      case "marketing":
+        return "bg-[url('https://placehold.co/300x150/F97316/ffffff?text=Marketing')] bg-cover bg-center";
+      case "kreativita":
+        return "bg-[url('https://placehold.co/300x150/0EA5E9/ffffff?text=Kreativita')] bg-cover bg-center";
+      case "analytika":
+        return "bg-[url('https://placehold.co/300x150/ea384c/ffffff?text=Analytika')] bg-cover bg-center";
+      default:
+        return "bg-[url('https://placehold.co/300x150/9b87f5/ffffff?text=AI+Agent')] bg-cover bg-center";
+    }
+  };
+
   return (
     <Link to={`/agent/${agent.id}`} className="block transition-all duration-300 hover:-translate-y-1">
-      <Card className="overflow-hidden border-0 shadow-sm hover:shadow-md rounded-2xl bg-white">
+      <Card className="overflow-hidden border-0 shadow-lg hover:shadow-2xl rounded-2xl bg-white transition-all duration-300">
+        {/* Illustration banner */}
+        <div className={`h-24 w-full ${getIllustrationByCategory(agent.category)}`}></div>
+        
         <div className="p-5">
           {/* Agent Avatar and Rating */}
           <div className="flex justify-between items-start mb-4">
             <div className="flex gap-3 items-center">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${getBadgeColorClass(agent.color)}`}>
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${getBadgeColorClass(agent.color)} shadow-md relative -mt-10 border-4 border-white`}>
                 <span className={`text-xl font-medium ${getColorClass(agent.color)}`}>{agent.name.charAt(0)}</span>
               </div>
               <div>
@@ -59,7 +77,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 </div>
               </div>
             </div>
-            <Badge variant="outline" className={`font-normal text-xs ${getBadgeColorClass(agent.color)} border-0`}>
+            <Badge variant="outline" className={`font-normal text-xs ${getBadgeColorClass(agent.color)} border-0 shadow-sm`}>
               {agent.category}
             </Badge>
           </div>
@@ -79,7 +97,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           <Button 
             variant="outline" 
             size="sm" 
-            className={`px-4 py-1 font-medium rounded-full border border-gray-200 bg-white hover:bg-gray-50 ${getColorClass(agent.color)}`}
+            className={`px-4 py-1 font-medium rounded-full border border-gray-200 bg-white hover:bg-gray-50 shadow-sm hover:shadow ${getColorClass(agent.color)}`}
           >
             Vyzkoušet
           </Button>
