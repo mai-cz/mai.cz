@@ -1,9 +1,8 @@
 
-import { articles } from "@/data/articles";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Newspaper } from "lucide-react";
+import { FileText, Newspaper, ArrowRight, Sparkles, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const ContentSection = () => {
@@ -59,52 +58,74 @@ const ContentSection = () => {
   };
 
   return (
-    <section className="bg-gradient-to-b from-white to-gray-50 py-16 sm:py-20">
-      <div className="container px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Novinky & Aktuálně</h2>
-          <p className="text-gray-600 text-lg">Nejnovější zprávy ze světa AI a technologií</p>
+    <section className="py-20 sm:py-24 bg-gradient-to-b from-white via-blue-50/30 to-purple-50/30 relative overflow-hidden">
+      {/* Decorative elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-12 -left-12 w-36 h-36 bg-gradient-to-tr from-agent-orange/10 to-agent-red/5 rounded-full blur-3xl"></div>
+      </div>
+      
+      <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple mb-4">
+            <Sparkles className="h-4 w-4" />
+            <span className="text-sm font-medium">Nejnovější trendy</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Novinky & Aktuálně</h2>
+          <p className="text-gray-600 text-lg">Objevte nejnovější zprávy ze světa AI a technologií</p>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {news.map((item, index) => (
-            <Link to={`/news/${item.id}`} key={item.id}>
-              <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 group border-0 bg-white/80 backdrop-blur-sm h-full flex flex-col">
-                <div className="aspect-video relative overflow-hidden">
+            <Link to={`/news/${item.id}`} key={item.id} className="group">
+              <Card className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm h-full flex flex-col transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl rounded-xl">
+                <div className="aspect-[4/3] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 to-gray-900/70 z-10" />
                   <img 
                     src={getImageUrl(index)} 
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <Badge 
-                    className="absolute top-4 left-4 font-medium z-20 bg-agent-blue hover:bg-agent-blue/90"
+                    className="absolute top-4 left-4 font-medium z-20 bg-agent-blue hover:bg-agent-blue/90 text-white shadow-md"
                   >
                     {item.category}
                   </Badge>
+                  
+                  <div className="absolute bottom-4 right-4 z-20">
+                    <div className="flex items-center text-xs text-white bg-black/30 px-2 py-1 rounded-full backdrop-blur-md">
+                      <Newspaper className="h-3 w-3 mr-1" />
+                      <span>{item.readTime} min čtení</span>
+                    </div>
+                  </div>
                 </div>
                 
-                <CardContent className="p-4 sm:p-6 flex-grow">
+                <CardContent className="p-5 sm:p-6 flex-grow">
                   <h3 className="font-bold text-lg sm:text-xl mb-2 sm:mb-3 line-clamp-2 group-hover:text-agent-purple transition-colors">{item.title}</h3>
-                  <p className="text-gray-600 line-clamp-3 leading-relaxed text-sm sm:text-base">{item.excerpt}</p>
+                  <p className="text-gray-600 line-clamp-2 leading-relaxed text-sm sm:text-base">{item.excerpt}</p>
                 </CardContent>
                 
-                <CardFooter className="px-4 sm:px-6 pb-4 sm:pb-6 pt-0 flex items-center justify-between">
-                  <div className="flex items-center text-sm text-gray-500">
-                    <Newspaper className="h-4 w-4 mr-1" />
-                    <span>{item.readTime} min čtení</span>
+                <CardFooter className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0">
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-sm text-gray-500">{item.date}</span>
+                    <span className="text-agent-purple font-medium text-sm inline-flex items-center group-hover:translate-x-1 transition-transform">
+                      Číst více
+                      <ArrowRight className="h-4 w-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </span>
                   </div>
-                  <span className="text-sm text-gray-500">{item.date}</span>
                 </CardFooter>
               </Card>
             </Link>
           ))}
         </div>
         
-        <div className="mt-10 sm:mt-14 text-center">
-          <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 sm:px-8">
-            <Link to="/news" className="text-white no-underline">Zobrazit všechny novinky</Link>
-          </Button>
+        <div className="mt-14 sm:mt-16 text-center">
+          <Link to="/news">
+            <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-8 py-6 rounded-xl shadow-md hover:shadow-lg transition-all group">
+              <span>Zobrazit všechny novinky</span>
+              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
         </div>
       </div>
     </section>
