@@ -130,7 +130,7 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold">Telefon</h3>
-                    <p className="text-gray-600">+420 123 456 789</p>
+                    <p className="text-gray-600">+420 771 110 568</p>
                   </div>
                 </div>
               </CardContent>
