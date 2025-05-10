@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ const HeroSection = () => {
             </span>
           </h1>
           
-          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
+          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
 Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           
           {/* Search bar - improved responsive version */}
@@ -61,7 +62,7 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
               <Search className="h-5 w-5 text-gray-400" />
             </div>
             <Input type="text" placeholder="Hledejte AI agenty, nástroje nebo kategorie..." className="pl-14 pr-32 py-7 text-lg border-0 focus-visible:ring-agent-purple shadow-xl rounded-full" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
-            <Button type="submit" className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 py-4 rounded-full">
+            <Button type="submit" variant="gradient" className="absolute right-2 top-2 text-white font-medium px-6 py-4 rounded-full">
               Hledat
             </Button>
           </form>

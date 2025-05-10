@@ -115,7 +115,8 @@ const CommunityPage = () => {
               <div className="space-x-4">
                 <Button 
                   onClick={() => navigate("/registrace")}
-                  className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 px-6"
+                  variant="gradient"
+                  className="px-6"
                 >
                   Registrovat se zdarma
                 </Button>

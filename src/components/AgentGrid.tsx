@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { agents, categories } from "@/data/agents";
 import AgentCard from "./AgentCard";
@@ -6,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
-  const [isHovering, setIsHovering] = useState(false);
   const filteredAgents = activeCategory === "all" ? agents : agents.filter(agent => agent.category.toLowerCase() === activeCategory.toLowerCase());
 
   // Animation variants
@@ -45,8 +45,8 @@ const AgentGrid = () => {
           </p>
         </div>
         
-        <Button variant="outline" className="border-gray-200 hover:bg-agent-purple hover:text-white hover:border-agent-purple font-medium transition-all duration-300" onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
-          <span className={`${isHovering ? 'transform translate-x-1' : ''} transition-transform duration-300`}>
+        <Button variant="gradient" className="font-medium transition-all duration-300">
+          <span className="transition-transform duration-300">
             Zobrazit vše
           </span>
         </Button>
