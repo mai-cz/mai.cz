@@ -85,10 +85,9 @@ const NewsPage = () => {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
       <main className="flex-grow">
-        {/* Top header with search */}
+        {/* Top header with search - removed the Novinky title */}
         <div className="bg-white border-b border-gray-100 sticky top-0 z-20">
-          <div className="container mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
-            <h1 className="font-display font-bold text-2xl text-gray-900">Novinky</h1>
+          <div className="container mx-auto px-4 sm:px-6 py-3 flex justify-end items-center">
             <div className="relative w-full max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
