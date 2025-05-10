@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import UserMenu from "./navigation/UserMenu";
@@ -11,6 +12,7 @@ const Navbar = () => {
     { path: "/marketplace", label: "Tržiště" },
     { path: "/news", label: "Novinky" },
     { path: "/academy", label: "Akademie" },
+    { path: "/community", label: "Komunita" },
   ];
 
   return (

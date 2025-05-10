@@ -1,0 +1,67 @@
+
+import { useEffect, useState } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import CommunityFeed from "@/components/community/CommunityFeed";
+import CommunityChat from "@/components/community/CommunityChat";
+import CommunitySidebar from "@/components/community/CommunitySidebar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+const CommunityPage = () => {
+  const { toast } = useToast();
+  const isMobile = useIsMobile();
+  const [isWelcomed, setIsWelcomed] = useState(false);
+
+  useEffect(() => {
+    // Zobrazit uvítací toast pouze při prvním načtení
+    if (!isWelcomed) {
+      toast({
+        title: "Vítejte v komunitě!",
+        description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci.",
+      });
+      setIsWelcomed(true);
+    }
+  }, [toast, isWelcomed]);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <div className="flex-grow container py-8">
+        <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Komunita</h1>
+        <p className="text-gray-600 mb-6">Připojte se k diskuzím, sdílejte své zkušenosti a objevujte novinky z AI světa.</p>
+        
+        {isMobile ? (
+          <Tabs defaultValue="feed" className="w-full">
+            <TabsList className="w-full mb-6">
+              <TabsTrigger value="feed" className="flex-1">Příspěvky</TabsTrigger>
+              <TabsTrigger value="chat" className="flex-1">Live Chat</TabsTrigger>
+            </TabsList>
+            <TabsContent value="feed" className="mt-0">
+              <CommunityFeed />
+            </TabsContent>
+            <TabsContent value="chat" className="mt-0">
+              <CommunityChat />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8">
+              <CommunityFeed />
+            </div>
+            <div className="lg:col-span-4">
+              <div className="space-y-6 sticky top-24">
+                <CommunityChat />
+                <CommunitySidebar />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default CommunityPage;

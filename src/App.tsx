@@ -11,6 +11,7 @@ import AgentDetail from "./pages/AgentDetail";
 import SearchResults from "./pages/SearchResults";
 import NewsPage from "./pages/NewsPage";
 import AcademyPage from "./pages/AcademyPage";
+import CommunityPage from "./pages/CommunityPage";
 import CourseDetail from "./pages/CourseDetail";
 import ArticleDetail from "./pages/ArticleDetail";
 import AuthPage from "./pages/AuthPage";
@@ -53,6 +54,7 @@ const App = () => {
               <Route path="/academy/:id" element={<CourseDetail />} />
               <Route path="/academy/course/:id" element={<CourseDetail />} />
               <Route path="/academy/article/:id" element={<ArticleDetail />} />
+              <Route path="/community" element={<CommunityPage />} />
               
               {/* Auth Routes */}
               <Route path="/prihlaseni" element={<AuthPage />} />
