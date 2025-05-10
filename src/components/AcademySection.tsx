@@ -6,10 +6,8 @@ import { GraduationCap, BookOpen, Star, Book, Calendar, Clock, ChevronRight, Arr
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-
 const AcademySection = () => {
   const navigate = useNavigate();
-  
   const featuredContent = {
     id: 1,
     title: "Základy umělé inteligence",
@@ -23,42 +21,35 @@ const AcademySection = () => {
     level: "Začátečník",
     rating: 4.9
   };
-  
-  const relatedContent = [
-    {
-      id: 2,
-      title: "Generativní AI a její využití",
-      description: "Pochopte jak fungují nástroje jako ChatGPT a DALL-E.",
-      date: "2. května 2025",
-      category: "Průvodce",
-      image: "https://images.unsplash.com/photo-1512756290469-ec264b7fbf87?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
-      author: "Lucie Svobodová",
-      readTime: 5
-    },
-    {
-      id: 3,
-      title: "AI v podnikání",
-      description: "Implementace AI řešení pro zvýšení efektivity podnikání.",
-      date: "28. dubna 2025",
-      category: "Kurz",
-      image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1472&q=80",
-      author: "Martin Dvořák",
-      readTime: 12
-    },
-    {
-      id: 4,
-      title: "Etika a bezpečnost v AI",
-      description: "Důležité aspekty etiky a bezpečnosti při práci s umělou inteligencí.",
-      date: "22. dubna 2025",
-      category: "Průvodce",
-      image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
-      author: "Jana Černá",
-      readTime: 7
-    }
-  ];
-  
-  return (
-    <section className="py-16 bg-gray-50 relative overflow-hidden">
+  const relatedContent = [{
+    id: 2,
+    title: "Generativní AI a její využití",
+    description: "Pochopte jak fungují nástroje jako ChatGPT a DALL-E.",
+    date: "2. května 2025",
+    category: "Průvodce",
+    image: "https://images.unsplash.com/photo-1512756290469-ec264b7fbf87?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
+    author: "Lucie Svobodová",
+    readTime: 5
+  }, {
+    id: 3,
+    title: "AI v podnikání",
+    description: "Implementace AI řešení pro zvýšení efektivity podnikání.",
+    date: "28. dubna 2025",
+    category: "Kurz",
+    image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1472&q=80",
+    author: "Martin Dvořák",
+    readTime: 12
+  }, {
+    id: 4,
+    title: "Etika a bezpečnost v AI",
+    description: "Důležité aspekty etiky a bezpečnosti při práci s umělou inteligencí.",
+    date: "22. dubna 2025",
+    category: "Průvodce",
+    image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
+    author: "Jana Černá",
+    readTime: 7
+  }];
+  return <section className="py-16 bg-gray-50 relative overflow-hidden">
       {/* Subtle educational pattern background */}
       <div className="absolute inset-0 -z-10 opacity-5 pointer-events-none">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMxLjIgMCAyLjIuOCAyLjYgMmg3LjhjMS4yIDAgMi4yLjggMi42IDJoMTBjMS4yIDAgMi4yLjggMi42IDJ2MTBjMCAxLjItLjggMi4yLTIgMi42djEwYzAgMS4yLS44IDIuMi0yIDIuNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZINDZjLTEuMiAwLTIuMi0uOC0yLjYtMnYtLjRoLTEwYy0xLjIgMC0yLjItLjgtMi42LTJ2LS40aC0xMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgxMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgwVjI2aDcuNHYtLjVjMC0xLjIuOC0yLjIgMi0yLjZoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyOC40YzEuMiAwIDIuMi44IDIuNiAyaDdBMi42IDIuNiAwIDAgMSA2MSAyNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZ2MTBjMCAxLjItLjggMi4yLTIgMi42SDQ3YzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzAtMS4yLS44LTIuMi0yLTIuNkgzNWMtMS4yIDAtMi4yLS44LTIuNi0ySDIyLjRjLTEuMiAwLTIuMi0uOC0yLjYtMkgxMi40Yy0xLjIgMC0yLjItLjgtMi42LTJIMGMwLjQtMS4yIDEuNC0yIDIuNi0yaC43VjMyaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoN2MuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjh6bTEwIDM2YzEuMiAwIDIuMi44IDIuNiAyaDEwYzAtMS4yLjgtMi4yIDItMi42aDEwVjQzLjRoLTEwYzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzEuMiAwIDIuMi44IDIuNiAyaDkuNHYtMy40SDQ5VjMzSDB6IiBmaWxsPSIjMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9zdmc+')]"></div>
@@ -98,11 +89,7 @@ const AcademySection = () => {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
             <div className="md:col-span-3 h-full">
               <div className="relative h-full">
-                <img 
-                  src={featuredContent.image} 
-                  alt={featuredContent.title} 
-                  className="w-full h-full object-cover"
-                />
+                <img src={featuredContent.image} alt={featuredContent.title} className="w-full h-full object-contain" />
                 <div className="absolute inset-x-0 top-1/4 bottom-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-end p-6 md:p-10">
                   <div className="text-white max-w-lg">
                     <Badge className="mb-4 bg-agent-purple border-0 hover:bg-agent-purple/90">{featuredContent.category}</Badge>
@@ -110,20 +97,15 @@ const AcademySection = () => {
                     <p className="text-white/80 mb-6 hidden md:block">{featuredContent.description}</p>
                     <div className="flex items-center gap-4 mb-6">
                       <div className="flex -space-x-2">
-                        {[1, 2, 3].map((i) => (
-                          <Avatar key={i} className="border-2 border-white w-8 h-8">
+                        {[1, 2, 3].map(i => <Avatar key={i} className="border-2 border-white w-8 h-8">
                             <AvatarFallback className="bg-agent-purple/20 text-agent-purple text-xs">
                               {String.fromCharCode(64 + i)}
                             </AvatarFallback>
-                          </Avatar>
-                        ))}
+                          </Avatar>)}
                       </div>
                       <span className="text-sm text-white/90">Přidejte se k {featuredContent.students}+ studentům</span>
                     </div>
-                    <Button 
-                      onClick={() => navigate(`/academy/${featuredContent.id}`)}
-                      className="bg-agent-purple hover:bg-agent-purple/90 text-white"
-                    >
+                    <Button onClick={() => navigate(`/academy/${featuredContent.id}`)} className="bg-agent-purple hover:bg-agent-purple/90 text-white">
                       Zobrazit kurz
                     </Button>
                   </div>
@@ -216,33 +198,24 @@ const AcademySection = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((index) => {
-              const course = {
-                id: index + 4,
-                title: index === 1 ? "Prompt Engineering" : index === 2 ? "AI pro marketéry" : "Data Science základy",
-                description: index === 1 
-                  ? "Jak efektivně komunikovat s jazykovými modely a získat nejlepší výsledky."
-                  : index === 2 
-                  ? "Využití AI nástrojů pro zefektivnění marketingových kampaní a analýz."
-                  : "Základy práce s daty a jejich analýzy pomocí umělé inteligence.",
-                lessons: 6 + index * 2,
-                level: index === 1 ? "Středně pokročilý" : index === 2 ? "Pokročilý" : "Začátečník",
-                duration: `${4 + index} týdnů`,
-                instructor: index === 1 ? "Jan Novák" : index === 2 ? "Petra Svobodová" : "Tomáš Černý",
-                rating: 4.5 + index * 0.1,
-                students: 530 + index * 120
-              };
-              
-              return (
-                <Card key={course.id} className="overflow-hidden border-0 shadow-md hover:shadow-lg transition-all duration-300 bg-white">
+            {[1, 2, 3].map(index => {
+            const course = {
+              id: index + 4,
+              title: index === 1 ? "Prompt Engineering" : index === 2 ? "AI pro marketéry" : "Data Science základy",
+              description: index === 1 ? "Jak efektivně komunikovat s jazykovými modely a získat nejlepší výsledky." : index === 2 ? "Využití AI nástrojů pro zefektivnění marketingových kampaní a analýz." : "Základy práce s daty a jejich analýzy pomocí umělé inteligence.",
+              lessons: 6 + index * 2,
+              level: index === 1 ? "Středně pokročilý" : index === 2 ? "Pokročilý" : "Začátečník",
+              duration: `${4 + index} týdnů`,
+              instructor: index === 1 ? "Jan Novák" : index === 2 ? "Petra Svobodová" : "Tomáš Černý",
+              rating: 4.5 + index * 0.1,
+              students: 530 + index * 120
+            };
+            return <Card key={course.id} className="overflow-hidden border-0 shadow-md hover:shadow-lg transition-all duration-300 bg-white">
                   <div className="border-b border-gray-100 p-4">
                     <div className="flex justify-between items-start mb-4">
                       <Badge className={`
-                        ${index === 1 ? "bg-amber-100 text-amber-700" : 
-                          index === 2 ? "bg-red-100 text-red-700" :
-                          "bg-green-100 text-green-700"} 
-                        border-0`}
-                      >
+                        ${index === 1 ? "bg-amber-100 text-amber-700" : index === 2 ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"} 
+                        border-0`}>
                         {course.level}
                       </Badge>
                       <div className="flex items-center gap-1">
@@ -274,17 +247,12 @@ const AcademySection = () => {
                       </div>
                     </div>
                     
-                    <Button 
-                      variant="outline" 
-                      onClick={() => navigate(`/academy/${course.id}`)}
-                      className="w-full border-agent-purple text-agent-purple hover:bg-agent-purple/5"
-                    >
+                    <Button variant="outline" onClick={() => navigate(`/academy/${course.id}`)} className="w-full border-agent-purple text-agent-purple hover:bg-agent-purple/5">
                       Zobrazit detail kurzu
                     </Button>
                   </CardContent>
-                </Card>
-              );
-            })}
+                </Card>;
+          })}
           </div>
         </div>
         
@@ -298,8 +266,7 @@ const AcademySection = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {relatedContent.map((item) => (
-              <Link to={`/academy/${item.id}`} key={item.id} className="group">
+            {relatedContent.map(item => <Link to={`/academy/${item.id}`} key={item.id} className="group">
                 <div className="bg-white p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col">
                   <div className="mb-3">
                     <Badge variant="outline" className={`text-xs ${item.category === "Průvodce" ? "text-amber-600 border-amber-200 bg-amber-50" : "text-blue-600 border-blue-200 bg-blue-50"}`}>
@@ -319,8 +286,7 @@ const AcademySection = () => {
                     </span>
                   </div>
                 </div>
-              </Link>
-            ))}
+              </Link>)}
           </div>
         </div>
         
@@ -335,18 +301,13 @@ const AcademySection = () => {
             <p className="mb-8 text-gray-600">
               Vyberte si z široké nabídky kurzů, průvodců a materiálů připravených předními odborníky v oboru AI.
             </p>
-            <Button 
-              onClick={() => navigate('/academy')} 
-              className="bg-gradient-to-r from-agent-purple to-agent-blue hover:shadow-md transition-shadow flex items-center gap-2 text-white mx-auto px-6"
-            >
+            <Button onClick={() => navigate('/academy')} className="bg-gradient-to-r from-agent-purple to-agent-blue hover:shadow-md transition-shadow flex items-center gap-2 text-white mx-auto px-6">
               <span>Prozkoumat celou Akademii</span>
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
-
 export default AcademySection;
