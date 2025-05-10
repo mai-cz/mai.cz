@@ -15,17 +15,23 @@ import { supabase } from '@/integrations/supabase/client';
 
 // Define form schema
 const formSchema = z.object({
-  name: z.string().min(1, { message: 'Jméno je povinné' }),
-  email: z.string().email({ message: 'Neplatný email' }),
-  subject: z.string().min(1, { message: 'Předmět je povinný' }),
-  message: z.string().min(10, { message: 'Zpráva musí mít alespoň 10 znaků' }),
+  name: z.string().min(1, {
+    message: 'Jméno je povinné'
+  }),
+  email: z.string().email({
+    message: 'Neplatný email'
+  }),
+  subject: z.string().min(1, {
+    message: 'Předmět je povinný'
+  }),
+  message: z.string().min(10, {
+    message: 'Zpráva musí mít alespoň 10 znaků'
+  })
 });
-
 type ContactFormValues = z.infer<typeof formSchema>;
-
 const ContactPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   // Initialize form
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(formSchema),
@@ -33,14 +39,13 @@ const ContactPage = () => {
       name: '',
       email: '',
       subject: '',
-      message: '',
-    },
+      message: ''
+    }
   });
 
   // Form submission handler
   const onSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
-
     try {
       // For now, we'll just simulate a successful submission
       // In a real app, you would send this to Supabase or an API
@@ -60,27 +65,24 @@ const ContactPage = () => {
         
       if (error) throw error;
       */
-      
+
       toast({
         title: 'Děkujeme za zprávu!',
-        description: 'Brzy se vám ozveme.',
+        description: 'Brzy se vám ozveme.'
       });
-      
       form.reset();
     } catch (error) {
       console.error('Error submitting form:', error);
       toast({
         title: 'Chyba',
         description: 'Nepodařilo se odeslat zprávu. Zkuste to prosím znovu.',
-        variant: 'destructive',
+        variant: 'destructive'
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  return (
-    <>
+  return <>
       <Navbar />
       <main className="container px-4 py-12 mx-auto">
         <div className="max-w-5xl mx-auto">
@@ -100,7 +102,7 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold">Email</h3>
-                    <p className="text-gray-600">info@agent-mai.cz</p>
+                    <p className="text-gray-600">ai@mai.cz</p>
                   </div>
                 </div>
               </CardContent>
@@ -146,25 +148,19 @@ const ContactPage = () => {
               <CardContent>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
+                    <FormField control={form.control} name="name" render={({
+                    field
+                  }) => <FormItem>
                           <FormLabel>Jméno</FormLabel>
                           <FormControl>
                             <Input placeholder="Vaše jméno" {...field} />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        </FormItem>} />
 
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
+                    <FormField control={form.control} name="email" render={({
+                    field
+                  }) => <FormItem>
                           <FormLabel>Email</FormLabel>
                           <FormControl>
                             <div className="relative">
@@ -173,59 +169,36 @@ const ContactPage = () => {
                             </div>
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        </FormItem>} />
 
-                    <FormField
-                      control={form.control}
-                      name="subject"
-                      render={({ field }) => (
-                        <FormItem>
+                    <FormField control={form.control} name="subject" render={({
+                    field
+                  }) => <FormItem>
                           <FormLabel>Předmět</FormLabel>
                           <FormControl>
                             <Input placeholder="Předmět zprávy" {...field} />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        </FormItem>} />
 
-                    <FormField
-                      control={form.control}
-                      name="message"
-                      render={({ field }) => (
-                        <FormItem>
+                    <FormField control={form.control} name="message" render={({
+                    field
+                  }) => <FormItem>
                           <FormLabel>Zpráva</FormLabel>
                           <FormControl>
-                            <Textarea 
-                              placeholder="Napište nám své dotazy nebo návrhy..." 
-                              className="min-h-32" 
-                              {...field} 
-                            />
+                            <Textarea placeholder="Napište nám své dotazy nebo návrhy..." className="min-h-32" {...field} />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        </FormItem>} />
 
-                    <Button 
-                      type="submit" 
-                      variant="gradient"
-                      className="w-full"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? (
-                        <>
+                    <Button type="submit" variant="gradient" className="w-full" disabled={isSubmitting}>
+                      {isSubmitting ? <>
                           <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                           Odesílám...
-                        </>
-                      ) : (
-                        <>
+                        </> : <>
                           <Send className="h-4 w-4 mr-2" />
                           Odeslat zprávu
-                        </>
-                      )}
+                        </>}
                     </Button>
                   </form>
                 </Form>
@@ -270,21 +243,11 @@ const ContactPage = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-4">
-                    <a 
-                      href="https://www.linkedin.com/in/mai-b05975108/" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:bg-gray-50 transition-colors"
-                    >
+                    <a href="https://www.linkedin.com/in/mai-b05975108/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:bg-gray-50 transition-colors">
                       <Linkedin className="h-5 w-5 text-blue-600" />
                       <span>LinkedIn</span>
                     </a>
-                    <a 
-                      href="https://www.youtube.com/@agentmai" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:bg-gray-50 transition-colors"
-                    >
+                    <a href="https://www.youtube.com/@agentmai" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:bg-gray-50 transition-colors">
                       <Youtube className="h-5 w-5 text-red-600" />
                       <span>YouTube</span>
                     </a>
@@ -296,8 +259,6 @@ const ContactPage = () => {
         </div>
       </main>
       <Footer />
-    </>
-  );
+    </>;
 };
-
 export default ContactPage;
