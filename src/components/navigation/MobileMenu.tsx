@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Sparkles, LogOut, User } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
-import { useToast } from "@/components/ui/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import type { UserData } from "./UserMenu";
 
 interface MobileMenuProps {
@@ -19,7 +19,7 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { signOut } = useAuth();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -51,21 +51,8 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   }, []);
 
   const handleSignOut = async () => {
-    try {
-      await supabase.auth.signOut();
-      toast({
-        title: "Odhlášení úspěšné",
-        description: "Byl jste úspěšně odhlášen"
-      });
-      navigate("/");
-      setIsOpen(false);
-    } catch (error) {
-      console.error("Error signing out:", error);
-      toast({
-        title: "Chyba při odhlášení",
-        description: "Nastala chyba při odhlášení. Prosím zkuste to znovu."
-      });
-    }
+    await signOut();
+    setIsOpen(false);
   };
 
   const getUserInitials = () => {

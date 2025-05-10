@@ -13,6 +13,7 @@ import NewsPage from "./pages/NewsPage";
 import AcademyPage from "./pages/AcademyPage";
 import ArticleDetail from "./pages/ArticleDetail";
 import AuthPage from "./pages/AuthPage";
+import AuthCallback from "./pages/AuthCallback";
 import AuthLayout from "./components/AuthLayout";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
           {/* Auth Routes */}
           <Route path="/prihlaseni" element={<AuthPage />} />
           <Route path="/registrace" element={<AuthPage />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
           
           {/* Protected Routes */}
           <Route element={<AuthLayout />}>

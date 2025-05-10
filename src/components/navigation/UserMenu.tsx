@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { User, LogOut, Sparkles } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +20,7 @@ export interface UserData {
 
 const UserMenu = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { signOut } = useAuth();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -50,23 +50,6 @@ const UserMenu = () => {
       authListener?.subscription.unsubscribe();
     };
   }, []);
-
-  const handleSignOut = async () => {
-    try {
-      await supabase.auth.signOut();
-      toast({
-        title: "Odhlášení úspěšné",
-        description: "Byl jste úspěšně odhlášen"
-      });
-      navigate("/");
-    } catch (error) {
-      console.error("Error signing out:", error);
-      toast({
-        title: "Chyba při odhlášení",
-        description: "Nastala chyba při odhlášení. Prosím zkuste to znovu."
-      });
-    }
-  };
 
   const getUserInitials = () => {
     if (!user || !user.email) return "U";
@@ -115,7 +98,7 @@ const UserMenu = () => {
         </div>
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
-          onClick={handleSignOut}
+          onClick={signOut}
         >
           <LogOut className="mr-2 h-4 w-4" />
           <span>Odhlásit se</span>
