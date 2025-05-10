@@ -1,3 +1,4 @@
+
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { articles } from "@/data/articles";
@@ -51,11 +52,11 @@ const ArticleDetail = () => {
             <header className="mb-8">
               <div className="flex flex-wrap gap-3 mb-4 items-center">
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  article.category === "Tutorial" 
+                  article.category === "Návod" 
                     ? "bg-agent-purple/10 text-agent-purple" 
                     : "bg-agent-blue/10 text-agent-blue"
                 }`}>
-                  {article.category === "Tutorial" ? "Návod" : "Článek"}
+                  {article.category === "Návod" ? "Návod" : "Článek"}
                 </span>
                 
                 <div className="flex items-center text-gray-500 text-sm">
