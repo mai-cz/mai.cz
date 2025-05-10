@@ -5,9 +5,23 @@ import AgentCard from "./AgentCard";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
+
 const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
-  const filteredAgents = activeCategory === "all" ? agents : agents.filter(agent => agent.category.toLowerCase() === activeCategory.toLowerCase());
+  const isMobile = useIsMobile();
+  const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : agents.length);
+
+  const filteredAgents = activeCategory === "all" 
+    ? agents 
+    : agents.filter(agent => agent.category.toLowerCase() === activeCategory.toLowerCase());
+  
+  const displayedAgents = filteredAgents.slice(0, visibleItems);
+  const hasMoreItems = displayedAgents.length < filteredAgents.length;
+
+  const loadMore = () => {
+    setVisibleItems(prev => prev + 4);
+  };
 
   // Animation variants
   const container = {
@@ -34,7 +48,9 @@ const AgentGrid = () => {
       }
     }
   };
-  return <section className="container py-20">
+
+  return (
+    <section className="container py-20">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
         <div>
           <h2 className="text-4xl md:text-5xl font-bold mb-3">
@@ -58,22 +74,56 @@ const AgentGrid = () => {
             <TabsTrigger value="all" onClick={() => setActiveCategory("all")} className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
               Všichni agenti
             </TabsTrigger>
-            {categories.map(category => <TabsTrigger key={category} value={category.toLowerCase()} onClick={() => setActiveCategory(category.toLowerCase())} className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
+            {categories.map(category => (
+              <TabsTrigger 
+                key={category} 
+                value={category.toLowerCase()} 
+                onClick={() => setActiveCategory(category.toLowerCase())} 
+                className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none"
+              >
                 {category}
-              </TabsTrigger>)}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
 
         <TabsContent value={activeCategory} className="mt-8 pt-2">
-          {filteredAgents.length > 0 ? <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" variants={container} initial="hidden" animate="show">
-              {filteredAgents.map(agent => <motion.div key={agent.id} className="h-full" variants={item}>
-                  <AgentCard agent={agent} />
-                </motion.div>)}
-            </motion.div> : <div className="text-center py-20 bg-gray-50/50 rounded-xl">
+          {displayedAgents.length > 0 ? (
+            <>
+              <motion.div 
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                variants={container} 
+                initial="hidden" 
+                animate="show"
+              >
+                {displayedAgents.map(agent => (
+                  <motion.div key={agent.id} className="h-full" variants={item}>
+                    <AgentCard agent={agent} />
+                  </motion.div>
+                ))}
+              </motion.div>
+              
+              {hasMoreItems && (
+                <div className="flex justify-center mt-10">
+                  <Button 
+                    variant="gradient" 
+                    onClick={loadMore}
+                    className="px-8"
+                  >
+                    Načíst více
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-20 bg-gray-50/50 rounded-xl">
               <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
-            </div>}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
-    </section>;
+    </section>
+  );
 };
+
 export default AgentGrid;
