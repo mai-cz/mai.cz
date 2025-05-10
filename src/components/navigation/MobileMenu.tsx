@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   const { signOut } = useAuth();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const navigationInProgress = useRef(false);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -50,9 +51,9 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
     };
   }, []);
 
-  // Close drawer when route changes
+  // Reset navigation progress flag when location changes
   useEffect(() => {
-    setIsOpen(false);
+    navigationInProgress.current = false;
   }, [location.pathname]);
 
   const handleSignOut = async () => {
@@ -61,8 +62,20 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   };
 
   const handleNavigation = (path: string) => {
+    // Prevent multiple navigation attempts
+    if (navigationInProgress.current) return;
+    
+    // Set flag to prevent double-clicks or multiple navigation attempts
+    navigationInProgress.current = true;
+    
+    // First close the drawer
     setIsOpen(false);
-    navigate(path);
+    
+    // Use a small timeout to ensure the drawer closing animation starts
+    // before navigating, which can be heavy on mobile devices
+    setTimeout(() => {
+      navigate(path);
+    }, 100);
   };
 
   const getUserInitials = () => {
@@ -78,7 +91,7 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
           <span className="sr-only">Otevřít menu</span>
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="py-6 px-4 bg-white touch-none">
+      <DrawerContent className="py-6 px-4 bg-white touch-none overscroll-none">
         <div className="flex justify-between items-center mb-8">
           <Button variant="ghost" onClick={() => handleNavigation("/")} className="p-0">
             <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent text-3xl">MAI</span>

@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AgentDetail from "./pages/AgentDetail";
@@ -19,12 +19,32 @@ import AuthCallback from "./pages/AuthCallback";
 import AuthLayout from "./components/AuthLayout";
 import * as React from "react";
 
-// Scroll restoration component
+// Scroll restoration component with mobile optimization
 const ScrollToTop = () => {
   const { pathname } = useLocation();
+  const scrollLock = useRef(false);
   
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Make sure we're not in the middle of menu navigation
+    if (scrollLock.current) {
+      scrollLock.current = false;
+      return;
+    }
+    
+    // Use requestAnimationFrame for smoother scrolling behavior
+    const scrollToTop = () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "auto" // Using "auto" instead of "smooth" for better mobile performance
+      });
+    };
+    
+    // Delay slightly to ensure any UI transitions complete first
+    const timeoutId = setTimeout(() => {
+      requestAnimationFrame(scrollToTop);
+    }, 10);
+    
+    return () => clearTimeout(timeoutId);
   }, [pathname]);
   
   return null;
