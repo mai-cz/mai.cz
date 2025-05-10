@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ const HeroSection = () => {
             </span>
           </h1>
           
-          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
+          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
 Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           
           {/* Search bar - improved responsive version */}
