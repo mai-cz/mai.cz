@@ -64,36 +64,6 @@ const ContentSection = () => {
     fetchArticles();
   }, [toast]);
 
-  // Spustíme scrapování při prvním načtení komponenty
-  useEffect(() => {
-    const triggerScraping = async () => {
-      try {
-        const response = await fetch("https://rfqtmyzhzfibmtxuzgpl.supabase.co/functions/v1/scrape-cc-cz", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmcXRteXpoemZpYm10eHV6Z3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY4NDc5ODIsImV4cCI6MjA2MjQyMzk4Mn0.4Tb0vI1TxEI6QakmaXVozgEpni8f9cMGOn5J9FNOQP8`,
-          }
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || "Nepodařilo se scrapovat články");
-        }
-
-        const data = await response.json();
-        console.log("Scrapování dokončeno:", data);
-      } catch (error) {
-        console.error("Chyba při spouštění scrapování:", error);
-      }
-    };
-
-    // Pokud není produkční prostředí, nebudeme spouštět scrapování automaticky
-    if (process.env.NODE_ENV !== "development") {
-      triggerScraping();
-    }
-  }, []);
-
   // Ukázkové články pro případ, že nemáme žádné články v databázi
   const sampleNews = [
     {
