@@ -5,8 +5,11 @@ import { GraduationCap, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate } from "react-router-dom";
 
 const AcademyPage = () => {
+  const navigate = useNavigate();
+  
   const courses = [
     {
       id: 1,
@@ -115,8 +118,11 @@ const AcademyPage = () => {
                       </div>
                     </CardContent>
                     <CardFooter>
-                      <Button className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
-                        Zapsat se do kurzu
+                      <Button 
+                        className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90"
+                        onClick={() => navigate(`/academy/${course.id}`)}
+                      >
+                        Zobrazit kurz
                       </Button>
                     </CardFooter>
                   </Card>

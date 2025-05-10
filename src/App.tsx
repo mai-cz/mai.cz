@@ -11,6 +11,7 @@ import SearchResults from "./pages/SearchResults";
 import GuidesPage from "./pages/GuidesPage";
 import NewsPage from "./pages/NewsPage";
 import AcademyPage from "./pages/AcademyPage";
+import CourseDetail from "./pages/CourseDetail"; // Přidejte import
 import ArticleDetail from "./pages/ArticleDetail";
 import AuthPage from "./pages/AuthPage";
 import AuthCallback from "./pages/AuthCallback";
@@ -34,6 +35,8 @@ const App = () => (
           <Route path="/news" element={<NewsPage />} />
           <Route path="/news/:id" element={<ArticleDetail />} />
           <Route path="/academy" element={<AcademyPage />} />
+          <Route path="/academy/:id" element={<CourseDetail />} /> {/* Přidejte novou cestu */}
+          <Route path="/academy/course/:id" element={<CourseDetail />} /> {/* Alternativní cesta */}
           <Route path="/academy/:id" element={<ArticleDetail />} />
           
           {/* Auth Routes */}
