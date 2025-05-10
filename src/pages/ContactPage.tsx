@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -11,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
-import { AtSign, Mail, Send, MapPin, Phone, Users, Briefcase } from 'lucide-react';
+import { AtSign, Mail, Send, MapPin, Phone, Users, Briefcase, Linkedin, Youtube } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 // Define form schema
