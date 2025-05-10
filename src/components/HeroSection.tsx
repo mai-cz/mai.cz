@@ -43,7 +43,8 @@ const HeroSection = () => {
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-purple bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">AI co funguje,</span>
+            <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-purple bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">AI, co ti vrátí čas. 
+          </span>
             <br /> 
             <span className="relative">
               žádný hype
@@ -51,9 +52,8 @@ const HeroSection = () => {
             </span>
           </h1>
           
-          <p className="text-xl sm:text-2xl md:text-3xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto">
-            Najděte perfektní AI asistenty pro zlepšení vašeho pracovního postupu a zvýšení produktivity
-          </p>
+          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
+Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           
           {/* Search bar - improved responsive version */}
           <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-10 sm:mb-12 drop-shadow-lg">
