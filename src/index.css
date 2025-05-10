@@ -118,4 +118,17 @@
   .animate-gradient {
     animation: gradient 8s ease infinite;
   }
+  
+  .bg-size-200 {
+    background-size: 200% 200%;
+  }
+  
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }
