@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,6 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   const { signOut } = useAuth();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const navigationInProgress = useRef(false);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -51,9 +50,9 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
     };
   }, []);
 
-  // Reset navigation progress flag when location changes
+  // Close drawer when route changes
   useEffect(() => {
-    navigationInProgress.current = false;
+    setIsOpen(false);
   }, [location.pathname]);
 
   const handleSignOut = async () => {
@@ -62,20 +61,25 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   };
 
   const handleNavigation = (path: string) => {
-    // Prevent multiple navigation attempts
-    if (navigationInProgress.current) return;
-    
-    // Set flag to prevent double-clicks or multiple navigation attempts
-    navigationInProgress.current = true;
+    // Prevent navigation to current path
+    if (location.pathname === path) {
+      setIsOpen(false);
+      return;
+    }
     
     // First close the drawer
     setIsOpen(false);
     
-    // Use a small timeout to ensure the drawer closing animation starts
-    // before navigating, which can be heavy on mobile devices
+    // Wait for drawer animation to complete before navigating
     setTimeout(() => {
-      navigate(path);
-    }, 100);
+      // Reset scroll position manually before navigation
+      window.scrollTo(0, 0);
+      
+      // Use navigate after a short delay
+      setTimeout(() => {
+        navigate(path);
+      }, 50);
+    }, 150);
   };
 
   const getUserInitials = () => {
@@ -91,7 +95,7 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
           <span className="sr-only">Otevřít menu</span>
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="py-6 px-4 bg-white touch-none overscroll-none">
+      <DrawerContent className="py-6 px-4 bg-white touch-none overscroll-none max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-8">
           <Button variant="ghost" onClick={() => handleNavigation("/")} className="p-0">
             <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent text-3xl">MAI</span>

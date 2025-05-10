@@ -19,32 +19,14 @@ import AuthCallback from "./pages/AuthCallback";
 import AuthLayout from "./components/AuthLayout";
 import * as React from "react";
 
-// Scroll restoration component with mobile optimization
+// Scroll restoration component
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-  const scrollLock = useRef(false);
   
   useEffect(() => {
-    // Make sure we're not in the middle of menu navigation
-    if (scrollLock.current) {
-      scrollLock.current = false;
-      return;
-    }
-    
-    // Use requestAnimationFrame for smoother scrolling behavior
-    const scrollToTop = () => {
-      window.scrollTo({
-        top: 0,
-        behavior: "auto" // Using "auto" instead of "smooth" for better mobile performance
-      });
-    };
-    
-    // Delay slightly to ensure any UI transitions complete first
-    const timeoutId = setTimeout(() => {
-      requestAnimationFrame(scrollToTop);
-    }, 10);
-    
-    return () => clearTimeout(timeoutId);
+    // Simply set the window scroll position to top
+    // Using a direct approach without animations
+    window.scrollTo(0, 0);
   }, [pathname]);
   
   return null;
