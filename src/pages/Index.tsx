@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AgentGrid from "@/components/AgentGrid";
 import ContentSection from "@/components/ContentSection";
+import AcademySection from "@/components/AcademySection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -13,6 +14,7 @@ const Index = () => {
         <HeroSection />
         <AgentGrid />
         <ContentSection />
+        <AcademySection />
       </main>
       <Footer />
     </div>
