@@ -70,15 +70,15 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           <div className="flex flex-wrap justify-center gap-4 mb-8">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-purple-100 rounded-full shadow-sm">
               <Zap className="h-4 w-4 text-agent-purple" />
-              <span className="text-sm text-gray-700">800+ AI agentů</span>
+              <span className="text-sm text-gray-700">100+ AI agentů</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-blue-100 rounded-full shadow-sm">
               <Globe className="h-4 w-4 text-agent-blue" />
-              <span className="text-sm text-gray-700">Globální podpora</span>
+              <span className="text-sm text-gray-700">Čeština</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-orange-100 rounded-full shadow-sm">
               <Users className="h-4 w-4 text-agent-orange" />
-              <span className="text-sm text-gray-700">250k+ uživatelů</span>
+              <span className="text-sm text-gray-700">1000+ uživatelů</span>
             </div>
           </div>
           
