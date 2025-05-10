@@ -1,10 +1,8 @@
-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Calendar, ArrowRight, Clock, Tag, ChevronRight, Search, Bookmark, Share2, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
@@ -88,7 +86,7 @@ const NewsPage = () => {
       <Navbar />
       <main className="flex-grow">
         {/* Top header with search */}
-        <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
+        <div className="bg-white border-b border-gray-100 sticky top-0 z-20">
           <div className="container mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
             <h1 className="font-display font-bold text-2xl text-gray-900">Novinky</h1>
             <div className="relative w-full max-w-md">
@@ -195,8 +193,8 @@ const NewsPage = () => {
           </div>
         </section>
         
-        {/* Categories bar */}
-        <section className="bg-white border-y border-gray-200 py-3 sticky top-[57px] z-10">
+        {/* Categories bar - removed border-y */}
+        <section className="bg-white py-3 sticky top-[57px] z-10 shadow-sm">
           <div className="container mx-auto px-4 sm:px-6">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               <Badge className="bg-agent-purple hover:bg-agent-purple cursor-pointer">Vše</Badge>
@@ -287,8 +285,8 @@ const NewsPage = () => {
           </div>
         </section>
         
-        {/* Newsletter */}
-        <section className="bg-white border-t border-gray-200 py-12">
+        {/* Newsletter - removed border-t */}
+        <section className="bg-white py-12">
           <div className="container mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl font-bold mb-4">Buďte informováni</h2>
