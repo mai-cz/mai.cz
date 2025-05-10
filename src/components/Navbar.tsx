@@ -1,12 +1,11 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList } from "@/components/ui/navigation-menu";
-import { Menu, X, Sparkles, UserIcon, LogOut } from "lucide-react";
+import { Menu, X, Sparkles, LogOut } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/use-toast";
+import { User } from "lucide-react";
 
 const Navbar = () => {
   const isMobile = useIsMobile();
@@ -148,7 +148,7 @@ const Navbar = () => {
                   setIsOpen(false);
                 }}
               >
-                <UserIcon className="mr-2 h-5 w-5" />
+                <User className="mr-2 h-5 w-5" />
                 Přihlášení
               </Button>
               
@@ -242,7 +242,7 @@ const Navbar = () => {
                 className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6"
                 onClick={() => navigate("/prihlaseni")}
               >
-                <UserIcon className="mr-2 h-4 w-4" />
+                <User className="mr-2 h-4 w-4" />
                 Přihlášení
               </Button>
             </>

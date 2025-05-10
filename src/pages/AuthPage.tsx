@@ -1,15 +1,14 @@
 
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -19,25 +18,21 @@ const AuthPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [supabaseConnected, setSupabaseConnected] = useState(true);
 
   useEffect(() => {
-    // Check if Supabase is properly configured
-    setSupabaseConnected(isSupabaseConfigured());
-  }, []);
+    // Check if user is already authenticated
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        navigate("/");
+      }
+    };
+    
+    checkAuth();
+  }, [navigate]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!supabaseConnected) {
-      toast({
-        title: "Chyba připojení",
-        description: "Supabase není správně nakonfigurován. Přečtěte si upozornění výše.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
     setIsLoading(true);
 
     try {
@@ -107,21 +102,6 @@ const AuthPage = () => {
             </p>
           </div>
           
-          {!supabaseConnected && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertTriangle className="h-5 w-5" />
-              <AlertTitle>Supabase není připojen</AlertTitle>
-              <AlertDescription>
-                <p className="mb-2">Pro funkční autentizaci je třeba připojit váš projekt k Supabase.</p>
-                <ol className="list-decimal pl-5 space-y-1">
-                  <li>Klikněte na zelené tlačítko Supabase v pravém horním rohu rozhraní</li>
-                  <li>Připojte nebo vytvořte svůj Supabase projekt</li>
-                  <li>Po připojení by měla autentizace fungovat správně</li>
-                </ol>
-              </AlertDescription>
-            </Alert>
-          )}
-          
           <div className="bg-white border border-gray-200 shadow-lg rounded-xl p-6">
             <form onSubmit={handleAuth} className="space-y-4">
               <div className="space-y-2">
@@ -152,7 +132,7 @@ const AuthPage = () => {
               <Button 
                 type="submit" 
                 className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
-                disabled={isLoading || !supabaseConnected}
+                disabled={isLoading}
               >
                 {isLoading ? (
                   <>
