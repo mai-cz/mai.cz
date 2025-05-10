@@ -6,13 +6,60 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Star } from "lucide-react";
+import { ChevronLeft, Star, Clock, Zap, Users, MessageSquare, Shield, Activity, Info, Database } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [agent, setAgent] = useState(agents.find((a) => a.id === id));
+
+  // Sample additional agent details
+  const [agentDetails, setAgentDetails] = useState({
+    context: "Až 10,000 tokenů kontextu",
+    responses: "Responzivní textové odpovědi s podporou kódu",
+    speed: "Rychlá",
+    latency: "Nízká (< 200ms)",
+    tokens: 10000,
+    maxOutputTokens: 4000,
+    modelVersion: "5.2",
+    lastUpdate: "10. května 2025",
+    pricingModel: "Kredit za použití",
+    creator: "AI Lab",
+    privacyLevel: "Vysoká",
+    dataRetention: "30 dní",
+    capabilities: [
+      "Text a kód", 
+      "Multimodální vstupy", 
+      "Analýza dat", 
+      "Asistence při programování", 
+      "Konverzační paměť"
+    ],
+    useCase: [
+      "Programování", 
+      "Analýza dat", 
+      "Psaní obsahu", 
+      "Vzdělávání"
+    ],
+    languages: ["Čeština", "Angličtina", "Němčina", "Slovenština"],
+    faq: [
+      {
+        question: "Jak agent zpracovává mé osobní údaje?",
+        answer: "Agent nezachovává žádné osobní údaje po uzavření konverzace. Veškerá data jsou šifrována a zpracovávána v souladu s GDPR."
+      },
+      {
+        question: "Mohu agenta používat pro komerční účely?",
+        answer: "Ano, agent je dostupný i pro komerční využití. Pro větší firmy nabízíme speciální balíčky s rozšířenými funkcemi."
+      },
+      {
+        question: "Jaké jazyky agent podporuje?",
+        answer: "Agent primárně podporuje češtinu a angličtinu, ale dokáže pracovat i s několika dalšími evropskými jazyky."
+      }
+    ]
+  });
 
   useEffect(() => {
     // Pokud nenajdeme agenta, přesměrujeme na hlavní stránku
@@ -71,6 +118,21 @@ const AgentDetail = () => {
     }
   };
 
+  const getIconColorClass = (color: string) => {
+    switch (color) {
+      case "purple":
+        return "text-agent-purple";
+      case "blue":
+        return "text-agent-blue";
+      case "red":
+        return "text-agent-red";
+      case "orange":
+        return "text-agent-orange";
+      default:
+        return "text-gray-600";
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -85,16 +147,17 @@ const AgentDetail = () => {
             Zpět na hlavní stránku
           </Button>
 
-          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-4 sm:p-6 md:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm`}>
-            <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
-              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm`}>
-                <span className="text-3xl sm:text-4xl font-bold">{agent.name.charAt(0)}</span>
+          {/* Hero section */}
+          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8`}>
+            <div className="flex flex-col md:flex-row md:items-center gap-6">
+              <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
+                <span className="text-4xl sm:text-5xl font-bold">{agent.name.charAt(0)}</span>
               </div>
               <div className="flex-grow">
-                <div className="flex justify-between items-start flex-col md:flex-row gap-2 sm:gap-4">
+                <div className="flex justify-between items-start flex-col lg:flex-row gap-4">
                   <div>
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{agent.name}</h1>
-                    <div className="flex items-center flex-wrap gap-2 sm:gap-3 mt-2">
+                    <h1 className="text-3xl sm:text-4xl font-bold">{agent.name}</h1>
+                    <div className="flex items-center flex-wrap gap-3 mt-2">
                       <Badge variant="outline" className={`font-medium ${getBorderColorClass(agent.color)}`}>
                         {agent.category}
                       </Badge>
@@ -102,43 +165,262 @@ const AgentDetail = () => {
                         <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                         <span className="ml-1 font-medium">{agent.rating}</span>
                       </div>
-                      <span className="text-sm text-gray-500 font-medium">
-                        {agent.usageCount.toLocaleString()} použití
-                      </span>
+                      <div className="flex items-center">
+                        <Users className="h-4 w-4 text-gray-500 mr-1" />
+                        <span className="text-sm text-gray-500 font-medium">
+                          {agent.usageCount.toLocaleString()} použití
+                        </span>
+                      </div>
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 text-gray-500 mr-1" />
+                        <span className="text-sm text-gray-500 font-medium">
+                          Aktualizováno: {agentDetails.lastUpdate}
+                        </span>
+                      </div>
                     </div>
+                  </div>
+                  
+                  <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <Button className={`${getButtonColorClass(agent.color)} font-medium sm:text-base py-2.5`}>
+                      Vyzkoušet zdarma
+                    </Button>
+                    <Button variant="outline" className="font-medium sm:text-base py-2.5">
+                      Sdílet
+                    </Button>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="mt-6 sm:mt-8">
-              <h2 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">O agentovi</h2>
-              <p className="text-gray-600 leading-relaxed">
+              <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">O agentovi</h2>
+              <p className="text-gray-600 leading-relaxed text-base sm:text-lg">
                 {agent.description}
               </p>
               
-              <div className="mt-8 sm:mt-12 max-w-md">
-                <Button className={`w-full ${getButtonColorClass(agent.color)} font-medium text-base sm:text-lg py-5 sm:py-6`}>
-                  Vyzkoušet agenta
-                </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6 sm:mt-8">
+                <div className={`p-4 sm:p-5 rounded-xl border ${getBorderColorClass(agent.color)} bg-white/50 backdrop-blur-sm`}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)} bg-opacity-10`}>
+                      <Zap className={`h-4 w-4 ${agent.color === "purple" ? "text-agent-purple" : agent.color === "blue" ? "text-agent-blue" : agent.color === "red" ? "text-agent-red" : "text-agent-orange"}`} />
+                    </div>
+                    <h3 className="font-medium text-sm">Rychlost</h3>
+                  </div>
+                  <p className="font-semibold">{agentDetails.speed}</p>
+                </div>
+                
+                <div className={`p-4 sm:p-5 rounded-xl border ${getBorderColorClass(agent.color)} bg-white/50 backdrop-blur-sm`}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)} bg-opacity-10`}>
+                      <MessageSquare className={`h-4 w-4 ${agent.color === "purple" ? "text-agent-purple" : agent.color === "blue" ? "text-agent-blue" : agent.color === "red" ? "text-agent-red" : "text-agent-orange"}`} />
+                    </div>
+                    <h3 className="font-medium text-sm">Kontext</h3>
+                  </div>
+                  <p className="font-semibold">{agentDetails.context}</p>
+                </div>
+                
+                <div className={`p-4 sm:p-5 rounded-xl border ${getBorderColorClass(agent.color)} bg-white/50 backdrop-blur-sm`}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)} bg-opacity-10`}>
+                      <Shield className={`h-4 w-4 ${agent.color === "purple" ? "text-agent-purple" : agent.color === "blue" ? "text-agent-blue" : agent.color === "red" ? "text-agent-red" : "text-agent-orange"}`} />
+                    </div>
+                    <h3 className="font-medium text-sm">Soukromí</h3>
+                  </div>
+                  <p className="font-semibold">{agentDetails.privacyLevel}</p>
+                </div>
+                
+                <div className={`p-4 sm:p-5 rounded-xl border ${getBorderColorClass(agent.color)} bg-white/50 backdrop-blur-sm`}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)} bg-opacity-10`}>
+                      <Activity className={`h-4 w-4 ${agent.color === "purple" ? "text-agent-purple" : agent.color === "blue" ? "text-agent-blue" : agent.color === "red" ? "text-agent-red" : "text-agent-orange"}`} />
+                    </div>
+                    <h3 className="font-medium text-sm">Model</h3>
+                  </div>
+                  <p className="font-semibold">Verze {agentDetails.modelVersion}</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 sm:mt-12">
-            <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Funkce a možnosti</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
-                <h3 className="font-semibold mb-2">Rychlé odpovědi</h3>
-                <p className="text-gray-600">Agent poskytuje okamžité odpovědi na vaše dotazy.</p>
-              </div>
-              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
-                <h3 className="font-semibold mb-2">Analýza dat</h3>
-                <p className="text-gray-600">Zpracování a interpretace komplexních informací.</p>
-              </div>
-              <div className="p-4 sm:p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-all hover:shadow-sm">
-                <h3 className="font-semibold mb-2">Personalizace</h3>
-                <p className="text-gray-600">Přizpůsobení odpovědí podle vašich potřeb.</p>
+          {/* Tabs Section */}
+          <div className="mt-8">
+            <Tabs defaultValue="capabilities" className="w-full">
+              <TabsList className="grid grid-cols-4 mb-8">
+                <TabsTrigger value="capabilities" className="text-sm sm:text-base">Schopnosti</TabsTrigger>
+                <TabsTrigger value="technical" className="text-sm sm:text-base">Technické parametry</TabsTrigger>
+                <TabsTrigger value="usage" className="text-sm sm:text-base">Použití</TabsTrigger>
+                <TabsTrigger value="faq" className="text-sm sm:text-base">FAQ</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="capabilities" className="mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)}`}>
+                          <Database className="h-5 w-5 text-white" />
+                        </div>
+                        <h3 className="text-lg font-semibold">Schopnosti</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {agentDetails.capabilities.map((capability, index) => (
+                          <li key={index} className="flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${getButtonColorClass(agent.color)}`}></div>
+                            <span>{capability}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)}`}>
+                          <Users className="h-5 w-5 text-white" />
+                        </div>
+                        <h3 className="text-lg font-semibold">Případy použití</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {agentDetails.useCase.map((useCase, index) => (
+                          <li key={index} className="flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${getButtonColorClass(agent.color)}`}></div>
+                            <span>{useCase}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)}`}>
+                          <MessageSquare className="h-5 w-5 text-white" />
+                        </div>
+                        <h3 className="text-lg font-semibold">Podporované jazyky</h3>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {agentDetails.languages.map((language, index) => (
+                          <Badge key={index} variant="secondary">{language}</Badge>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="technical" className="space-y-4">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-4">Technické specifikace</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Maximální kontext</span>
+                        <span className="font-medium">{agentDetails.tokens.toLocaleString()} tokenů</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Max. výstupní tokeny</span>
+                        <span className="font-medium">{agentDetails.maxOutputTokens.toLocaleString()} tokenů</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Latence</span>
+                        <span className="font-medium">{agentDetails.latency}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Verze modelu</span>
+                        <span className="font-medium">{agentDetails.modelVersion}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Typ odpovědí</span>
+                        <span className="font-medium">{agentDetails.responses}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Uchování dat</span>
+                        <span className="font-medium">{agentDetails.dataRetention}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Cenový model</span>
+                        <span className="font-medium">{agentDetails.pricingModel}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-gray-600">Tvůrce</span>
+                        <span className="font-medium">{agentDetails.creator}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="usage" className="space-y-4">
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getButtonColorClass(agent.color)}`}>
+                        <Info className="h-5 w-5 text-white" />
+                      </div>
+                      <h3 className="text-lg font-semibold">Jak používat tohoto agenta</h3>
+                    </div>
+                    
+                    <div className="space-y-6">
+                      <div className="flex flex-col md:flex-row gap-4 items-start">
+                        <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-semibold text-gray-600 flex-shrink-0">1</div>
+                        <div>
+                          <h4 className="font-medium text-lg mb-1">Zadejte svůj dotaz nebo úkol</h4>
+                          <p className="text-gray-600">Popište svůj požadavek co nejpřesněji. Čím je váš vstup detailnější, tím přesnější bude odpověď.</p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex flex-col md:flex-row gap-4 items-start">
+                        <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-semibold text-gray-600 flex-shrink-0">2</div>
+                        <div>
+                          <h4 className="font-medium text-lg mb-1">Upřesněte zadání</h4>
+                          <p className="text-gray-600">Nebojte se položit doplňující otázky nebo upravit původní požadavek. Agent dokáže pracovat iterativně.</p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex flex-col md:flex-row gap-4 items-start">
+                        <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-semibold text-gray-600 flex-shrink-0">3</div>
+                        <div>
+                          <h4 className="font-medium text-lg mb-1">Využijte rozšířené možnosti</h4>
+                          <p className="text-gray-600">Můžete nahrávat soubory, sdílet odkazy nebo využít další funkce pro lepší výsledky.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="faq">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-4">Často kladené otázky</h3>
+                    <Accordion type="single" collapsible className="w-full">
+                      {agentDetails.faq.map((item, index) => (
+                        <AccordionItem key={index} value={`item-${index}`}>
+                          <AccordionTrigger className="text-left">{item.question}</AccordionTrigger>
+                          <AccordionContent>{item.answer}</AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          {/* CTA Section */}
+          <div className={`mt-12 p-8 rounded-xl bg-gradient-to-br ${getBackgroundGradient(agent.color)} border ${getBorderColorClass(agent.color)}`}>
+            <div className="text-center max-w-3xl mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-4">Připraveni začít s agentem {agent.name}?</h2>
+              <p className="mb-6 text-gray-600 text-lg">Vyzkoušejte agenta hned teď a objevte, jak vám může pomoci s vašimi úkoly.</p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button className={`${getButtonColorClass(agent.color)} font-medium py-5 sm:py-6 px-8 sm:px-10 text-base sm:text-lg`}>
+                  Vyzkoušet agenta
+                </Button>
+                <Button variant="outline" className="font-medium py-5 sm:py-6 px-8 sm:px-10 text-base sm:text-lg">
+                  Zobrazit další agenty
+                </Button>
               </div>
             </div>
           </div>
