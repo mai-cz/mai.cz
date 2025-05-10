@@ -8,7 +8,6 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AgentDetail from "./pages/AgentDetail";
 import SearchResults from "./pages/SearchResults";
-import GuidesPage from "./pages/GuidesPage";
 import NewsPage from "./pages/NewsPage";
 import AcademyPage from "./pages/AcademyPage";
 import CourseDetail from "./pages/CourseDetail";
@@ -35,7 +34,6 @@ const App = () => {
               <Route path="/agent/:id" element={<AgentDetail />} />
               <Route path="/search" element={<SearchResults />} />
               <Route path="/marketplace" element={<Index />} />
-              <Route path="/guides" element={<GuidesPage />} />
               <Route path="/news" element={<NewsPage />} />
               <Route path="/news/:id" element={<ArticleDetail />} />
               <Route path="/academy" element={<AcademyPage />} />

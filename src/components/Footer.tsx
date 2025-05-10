@@ -43,7 +43,6 @@ const Footer = () => {
             <h3 className="text-lg font-semibold mb-5">Produkty</h3>
             <ul className="space-y-3">
               <li><Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors">Tržiště</Link></li>
-              <li><Link to="/guides" className="text-gray-600 hover:text-agent-purple transition-colors">Průvodce</Link></li>
               <li><Link to="/news" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
               <li><Link to="/academy" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
             </ul>

@@ -1,7 +1,7 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { GraduationCap, ChevronRight } from "lucide-react";
+import { GraduationCap, Book, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -61,6 +61,39 @@ const AcademyPage = () => {
     }
   ];
   
+  const guides = [
+    {
+      id: 1,
+      title: "Umělá inteligence pro začátečníky",
+      description: "Základní přehled o umělé inteligenci a jak funguje v každodenním životě.",
+      category: "Základy AI"
+    },
+    {
+      id: 2,
+      title: "Generativní AI a její využití",
+      description: "Pochopte jak fungují nástroje jako ChatGPT, Midjourney a DALL-E.",
+      category: "Generativní AI"
+    },
+    {
+      id: 3,
+      title: "Jak vybrat správného AI agenta",
+      description: "Průvodce výběrem ideálního AI asistenta pro vaše specifické potřeby.",
+      category: "Výběr asistenta"
+    },
+    {
+      id: 4,
+      title: "Etika a bezpečnost v AI",
+      description: "Důležité aspekty etiky a bezpečnosti při práci s umělou inteligencí.",
+      category: "Etika AI"
+    },
+    {
+      id: 5,
+      title: "Budoucnost AI a lidstva",
+      description: "Jak se bude vyvíjet vztah mezi člověkem a umělou inteligencí v následujících desetiletích.",
+      category: "Futurismus"
+    }
+  ];
+  
   const resources = [
     {
       id: 1,
@@ -89,13 +122,14 @@ const AcademyPage = () => {
         <div className="container">
           <div className="mb-12 text-center">
             <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Akademie</h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">Vzdělávejte se v oblasti umělé inteligence prostřednictvím našich kurzů, návodů a zdrojů</p>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">Vzdělávejte se v oblasti umělé inteligence prostřednictvím našich kurzů, návodů a průvodců</p>
           </div>
           
           <Tabs defaultValue="courses" className="mb-12">
-            <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsList className="grid w-full grid-cols-4 mb-8">
               <TabsTrigger value="courses">Kurzy</TabsTrigger>
               <TabsTrigger value="tutorials">Návody</TabsTrigger>
+              <TabsTrigger value="guides">Průvodce</TabsTrigger>
               <TabsTrigger value="resources">Zdroje</TabsTrigger>
             </TabsList>
             
@@ -151,6 +185,37 @@ const AcademyPage = () => {
                     </CardFooter>
                   </Card>
                 ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="guides">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {guides.map((guide) => (
+                  <Card key={guide.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                        <Book size={16} />
+                        <span>{guide.category}</span>
+                      </div>
+                      <CardTitle>{guide.title}</CardTitle>
+                      <CardDescription>{guide.description}</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                        Číst průvodce
+                        <ChevronRight size={16} />
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+              
+              <div className="bg-gray-50 rounded-lg p-6 sm:p-8 text-center mt-8">
+                <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
+                <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
+                <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
+                  Prozkoumat specializované průvodce
+                </Button>
               </div>
             </TabsContent>
             
