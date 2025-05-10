@@ -1,25 +1,20 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Sparkles, Globe, Zap, Users, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
-
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
   };
-  
-  return (
-    <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
+  return <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
       {/* Modern animated background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {/* Main gradient background */}
@@ -27,11 +22,17 @@ const HeroSection = () => {
         
         {/* Large blob shapes */}
         <div className="absolute top-0 -right-64 w-[40rem] h-[40rem] bg-gradient-to-br from-agent-purple/20 to-agent-blue/10 rounded-full blur-3xl animate-pulse-slow opacity-70"></div>
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-gradient-to-tr from-agent-orange/10 to-agent-red/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: "1.5s" }}></div>
-        <div className="absolute top-1/2 left-1/3 w-60 h-60 bg-gradient-to-r from-agent-blue/10 to-agent-purple/5 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: "2.7s" }}></div>
+        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-gradient-to-tr from-agent-orange/10 to-agent-red/10 rounded-full blur-3xl animate-pulse-slow" style={{
+        animationDelay: "1.5s"
+      }}></div>
+        <div className="absolute top-1/2 left-1/3 w-60 h-60 bg-gradient-to-r from-agent-blue/10 to-agent-purple/5 rounded-full blur-3xl animate-pulse-slow" style={{
+        animationDelay: "2.7s"
+      }}></div>
         
         {/* Subtle grid pattern */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]" style={{ opacity: 0.15 }}></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]" style={{
+        opacity: 0.15
+      }}></div>
       </div>
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
@@ -46,7 +47,7 @@ const HeroSection = () => {
             <br /> 
             <span className="relative">
               žádný hype
-              <span className="absolute -right-8 top-0 text-xl md:text-2xl lg:text-3xl -rotate-12 text-agent-orange">!</span>
+              <span className="absolute -right-8 top-0 text-xl md:text-2xl lg:text-3xl -rotate-12 text-agent-orange"></span>
             </span>
           </h1>
           
@@ -59,17 +60,8 @@ const HeroSection = () => {
             <div className="absolute inset-y-0 left-0 flex items-center pl-5 pointer-events-none">
               <Search className="h-5 w-5 text-gray-400" />
             </div>
-            <Input 
-              type="text" 
-              placeholder="Hledejte AI agenty, nástroje nebo kategorie..." 
-              className="pl-14 pr-32 py-7 text-lg border-0 focus-visible:ring-agent-purple shadow-xl rounded-full" 
-              value={searchQuery} 
-              onChange={e => setSearchQuery(e.target.value)} 
-            />
-            <Button 
-              type="submit" 
-              className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 py-4 rounded-full"
-            >
+            <Input type="text" placeholder="Hledejte AI agenty, nástroje nebo kategorie..." className="pl-14 pr-32 py-7 text-lg border-0 focus-visible:ring-agent-purple shadow-xl rounded-full" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+            <Button type="submit" className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6 py-4 rounded-full">
               Hledat
             </Button>
           </form>
@@ -106,8 +98,6 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default HeroSection;
