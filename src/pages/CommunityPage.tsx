@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CommunityFeed from "@/components/community/CommunityFeed";
@@ -8,23 +9,81 @@ import CommunitySidebar from "@/components/community/CommunitySidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
 
 const CommunityPage = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [isWelcomed, setIsWelcomed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    // Zobrazit uvítací toast pouze při prvním načtení
-    if (!isWelcomed) {
+    // Kontrola, zda je uživatel přihlášen
+    const checkAuth = async () => {
+      setIsLoading(true);
+      const { data } = await supabase.auth.getSession();
+      
+      if (!data.session) {
+        toast({
+          title: "Přístup omezen",
+          description: "Pro přístup do komunity se prosím přihlaste.",
+          variant: "destructive",
+        });
+        navigate("/prihlaseni", { replace: true });
+        return;
+      }
+      
+      setIsAuthenticated(true);
+      setIsLoading(false);
+    };
+
+    checkAuth();
+    
+    // Sledování změn autentizace
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        const isAuthed = !!session;
+        setIsAuthenticated(isAuthed);
+        
+        if (!isAuthed) {
+          toast({
+            title: "Přístup omezen",
+            description: "Pro přístup do komunity se prosím přihlaste.",
+            variant: "destructive",
+          });
+          navigate("/prihlaseni", { replace: true });
+        }
+      }
+    );
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, [navigate, toast]);
+
+  useEffect(() => {
+    // Zobrazit uvítací toast pouze při prvním načtení a pokud je uživatel přihlášen
+    if (!isLoading && isAuthenticated && !isWelcomed) {
       toast({
         title: "Vítejte v komunitě!",
         description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci.",
       });
       setIsWelcomed(true);
     }
-  }, [toast, isWelcomed]);
+  }, [toast, isWelcomed, isLoading, isAuthenticated]);
 
+  // Zobrazit načítací stav, pokud se kontroluje autentizace
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+      </div>
+    );
+  }
+
+  // Stránka se zobrazí pouze pokud je uživatel přihlášen
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
