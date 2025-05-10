@@ -92,7 +92,7 @@ const CommunityPage = () => {
             </div> :
       // Zamčený obsah pro nepřihlášené uživatele
       <Card className="border-none shadow-xl bg-gradient-to-r from-gray-50 to-gray-100 p-8 text-center max-w-2xl mx-auto">
-            <CardContent className="flex flex-col items-center py-12">
+            <CardContent className="flex flex-col items-center py-[20px]">
               <div className="w-20 h-20 bg-agent-purple/10 rounded-full flex items-center justify-center mb-6">
                 <Lock className="h-10 w-10 text-agent-purple" />
               </div>
