@@ -97,10 +97,8 @@ const CommunityPage = () => {
                 <Lock className="h-10 w-10 text-agent-purple" />
               </div>
               <h2 className="text-2xl font-bold mb-2">Komunita pouze pro registrované.</h2>
-              <p className="text-gray-600 mb-8 max-w-md">Prostor pro diskuze a sdílení zkušeností.
-
-
- Zaregistrujte se zdarma a získejte přístup k celé komunitě.</p>
+              <p className="text-gray-600 mb-8 max-w-md">
+          </p>
               <div className="space-x-4">
                 <Button onClick={() => navigate("/registrace")} variant="gradient" className="px-6">
                   Registrovat se zdarma
