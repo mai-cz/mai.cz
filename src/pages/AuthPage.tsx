@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { useAuth, AuthFormType } from "@/hooks/use-auth";
-import { Loader2, Mail, Lock, Github, Google } from "lucide-react";
+import { Loader2, Mail, Lock, Github, Globe } from "lucide-react";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -182,7 +182,7 @@ const AuthPage = () => {
                 onClick={() => signInWithOAuth("google")}
                 disabled={isLoading}
               >
-                <Google className="mr-2 h-4 w-4" />
+                <Globe className="mr-2 h-4 w-4" />
                 Google
               </Button>
               
