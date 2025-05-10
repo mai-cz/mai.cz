@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAuth, AuthFormType } from "@/hooks/use-auth";
-import { Loader2, Mail, Lock, Github, Globe } from "lucide-react";
+import { Loader2, Mail, Lock, Globe } from "lucide-react";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -122,7 +122,7 @@ const AuthPage = () => {
               </span>
             </div>
             
-            <div className="grid grid-cols-2 gap-3">
+            <div className="w-full">
               <Button 
                 type="button" 
                 variant="outline"
@@ -132,17 +132,6 @@ const AuthPage = () => {
               >
                 <Globe className="mr-2 h-4 w-4" />
                 Google
-              </Button>
-              
-              <Button 
-                type="button" 
-                variant="outline"
-                className="w-full"
-                onClick={() => signInWithOAuth("github")}
-                disabled={isLoading}
-              >
-                <Github className="mr-2 h-4 w-4" />
-                GitHub
               </Button>
             </div>
             
