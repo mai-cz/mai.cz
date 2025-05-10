@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -25,17 +26,33 @@ const Footer = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call with timeout
-      await new Promise(resolve => setTimeout(resolve, 800));
+      // Save to Supabase
+      const { error } = await supabase
+        .from('newsletter_subscriptions')
+        .insert({ email });
       
-      toast({
-        title: "Úspěch!",
-        description: "Děkujeme za přihlášení k odběru novinek.",
-        variant: "default"
-      });
+      if (error) {
+        if (error.code === '23505') {
+          // Unique constraint violation (email already exists)
+          toast({
+            title: "Informace",
+            description: "Tento e-mail je již přihlášen k odběru novinek.",
+            variant: "default"
+          });
+        } else {
+          throw error;
+        }
+      } else {
+        toast({
+          title: "Úspěch!",
+          description: "Děkujeme za přihlášení k odběru novinek.",
+          variant: "default"
+        });
+      }
       
       setEmail("");
     } catch (error) {
+      console.error("Subscription error:", error);
       toast({
         title: "Chyba",
         description: "Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.",
