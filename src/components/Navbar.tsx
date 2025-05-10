@@ -16,7 +16,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="py-4 border-b border-gray-100 bg-white/90 backdrop-blur-md sticky top-0 z-50">
+    <nav className="py-4 border-b border-gray-100 bg-white sticky top-0 z-50">
       <div className="container flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link to="/" className="flex items-center">

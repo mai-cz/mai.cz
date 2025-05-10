@@ -39,7 +39,7 @@ export const AuthLayout = () => {
   // Show loading state while checking auth
   if (isAuthenticated === null) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-white">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
       </div>
     );
@@ -52,7 +52,7 @@ export const AuthLayout = () => {
 
   // Show protected content if authenticated
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
       <main className="flex-grow">
         <Outlet />

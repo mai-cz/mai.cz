@@ -38,39 +38,41 @@ const App = () => {
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <ScrollToTop />
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<Index />} />
-              <Route path="/agent/:id" element={<AgentDetail />} />
-              <Route path="/search" element={<SearchResults />} />
-              <Route path="/marketplace" element={<Index />} />
-              <Route path="/news" element={<NewsPage />} />
-              <Route path="/news/:id" element={<ArticleDetail />} />
-              <Route path="/academy" element={<AcademyPage />} />
-              <Route path="/academy/:id" element={<CourseDetail />} />
-              <Route path="/academy/course/:id" element={<CourseDetail />} />
-              <Route path="/academy/article/:id" element={<ArticleDetail />} />
-              <Route path="/community" element={<CommunityPage />} />
-              
-              {/* Auth Routes */}
-              <Route path="/prihlaseni" element={<AuthPage />} />
-              <Route path="/registrace" element={<AuthPage />} />
-              <Route path="/auth/callback" element={<AuthCallback />} />
-              
-              {/* Protected Routes */}
-              <Route element={<AuthLayout />}>
-                {/* Add your protected routes here */}
-                {/* <Route path="/dashboard" element={<Dashboard />} /> */}
-              </Route>
-              
-              {/* Catch-all route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
+          <div className="bg-white">
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <ScrollToTop />
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<Index />} />
+                <Route path="/agent/:id" element={<AgentDetail />} />
+                <Route path="/search" element={<SearchResults />} />
+                <Route path="/marketplace" element={<Index />} />
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/news/:id" element={<ArticleDetail />} />
+                <Route path="/academy" element={<AcademyPage />} />
+                <Route path="/academy/:id" element={<CourseDetail />} />
+                <Route path="/academy/course/:id" element={<CourseDetail />} />
+                <Route path="/academy/article/:id" element={<ArticleDetail />} />
+                <Route path="/community" element={<CommunityPage />} />
+                
+                {/* Auth Routes */}
+                <Route path="/prihlaseni" element={<AuthPage />} />
+                <Route path="/registrace" element={<AuthPage />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
+                
+                {/* Protected Routes */}
+                <Route element={<AuthLayout />}>
+                  {/* Add your protected routes here */}
+                  {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+                </Route>
+                
+                {/* Catch-all route */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </div>
         </TooltipProvider>
       </QueryClientProvider>
     </React.StrictMode>
