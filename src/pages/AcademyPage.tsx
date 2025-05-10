@@ -153,7 +153,8 @@ const AcademyPage = () => {
                     </CardContent>
                     <CardFooter>
                       <Button 
-                        className="w-full bg-agent-purple hover:bg-agent-purple/90 text-white"
+                        variant="gradient"
+                        className="w-full"
                         onClick={() => navigate(`/academy/${course.id}`)}
                       >
                         Zobrazit kurz
@@ -178,7 +179,7 @@ const AcademyPage = () => {
                       <CardDescription>{tutorial.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
                         Zobrazit návod
                         <ChevronRight size={16} />
                       </Button>
@@ -201,7 +202,7 @@ const AcademyPage = () => {
                       <CardDescription>{guide.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
                         Číst průvodce
                         <ChevronRight size={16} />
                       </Button>
@@ -213,7 +214,7 @@ const AcademyPage = () => {
               <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
                 <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
                 <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                <Button className="bg-agent-purple hover:bg-agent-purple/90 text-white">
+                <Button variant="gradient">
                   Prozkoumat specializované průvodce
                 </Button>
               </div>
@@ -231,7 +232,7 @@ const AcademyPage = () => {
                       <CardDescription>{resource.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="outline" className="w-full flex items-center justify-center gap-2">
+                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
                         Prozkoumat zdroj
                         <ChevronRight size={16} />
                       </Button>
@@ -245,7 +246,7 @@ const AcademyPage = () => {
           <div className="bg-slate-50 rounded-lg p-8 text-center border border-slate-100">
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
-            <Button className="bg-agent-purple hover:bg-agent-purple/90 text-white">
+            <Button variant="gradient">
               Zjistit více
             </Button>
           </div>

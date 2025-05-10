@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -260,9 +261,9 @@ const AcademySection = () => {
                     </div>
                     
                     <Button 
-                      variant="outline" 
+                      variant="gradient"
                       onClick={() => navigate(`/academy/${course.id}`)}
-                      className="w-full border-agent-purple text-agent-purple hover:bg-gray-50"
+                      className="w-full"
                     >
                       Zobrazit detail kurzu
                     </Button>
@@ -325,7 +326,8 @@ const AcademySection = () => {
             </p>
             <Button 
               onClick={() => navigate('/academy')} 
-              className="bg-agent-purple hover:bg-agent-purple/90 text-white mx-auto px-6 flex items-center gap-2"
+              variant="gradient"
+              className="mx-auto px-6 flex items-center gap-2"
             >
               <span>Prozkoumat celou Akademii</span>
               <ArrowRight className="h-4 w-4" />
