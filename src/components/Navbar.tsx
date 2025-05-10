@@ -1,23 +1,78 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
-import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
-import { Menu, X, Sparkles, UserIcon } from "lucide-react";
-import { 
-  Drawer, 
-  DrawerContent, 
-  DrawerTrigger, 
-  DrawerClose
-} from "@/components/ui/drawer";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { NavigationMenu, NavigationMenuItem, NavigationMenuList } from "@/components/ui/navigation-menu";
+import { Menu, X, Sparkles, UserIcon, LogOut } from "lucide-react";
+import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/clerk-react";
+import { supabase } from "@/lib/supabase";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useToast } from "@/components/ui/use-toast";
 
 const Navbar = () => {
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const { isSignedIn } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [user, setUser] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (data?.user) {
+        setUser(data.user);
+      }
+      setIsLoading(false);
+    };
+    
+    checkUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (session?.user) {
+          setUser(session.user);
+        } else {
+          setUser(null);
+        }
+        setIsLoading(false);
+      }
+    );
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      toast({
+        title: "Odhlášení úspěšné",
+        description: "Byl jste úspěšně odhlášen"
+      });
+      navigate("/");
+    } catch (error) {
+      console.error("Error signing out:", error);
+      toast({
+        title: "Chyba při odhlášení",
+        description: "Nastala chyba při odhlášení. Prosím zkuste to znovu."
+      });
+    }
+  };
+
+  const getUserInitials = () => {
+    if (!user || !user.email) return "U";
+    return user.email.substring(0, 1).toUpperCase();
+  };
 
   const menuItems = [
     { path: "/marketplace", label: "Tržiště" },
@@ -64,39 +119,50 @@ const Navbar = () => {
         </div>
         
         <div className="space-y-4 mt-auto">
-          {isSignedIn ? (
-            <div className="flex justify-center">
-              <UserButton 
-                afterSignOutUrl="/"
-                appearance={{
-                  elements: {
-                    userButtonAvatarBox: "w-14 h-14"
-                  }
+          {!isLoading && user ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex items-center justify-center w-14 h-14 bg-agent-purple/10 rounded-full">
+                <span className="text-agent-purple font-medium text-xl">
+                  {getUserInitials()}
+                </span>
+              </div>
+              <p className="text-sm text-gray-500 truncate max-w-[90%]">{user.email}</p>
+              <Button 
+                variant="outline" 
+                className="w-full border border-red-200 hover:bg-red-50 hover:border-red-300 text-red-600"
+                onClick={() => {
+                  handleSignOut();
+                  setIsOpen(false);
                 }}
-              />
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Odhlásit se
+              </Button>
             </div>
           ) : (
             <>
-              <SignInButton mode="modal">
-                <Button 
-                  className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium rounded-xl h-14 text-lg"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <UserIcon className="mr-2 h-5 w-5" />
-                  Přihlášení
-                </Button>
-              </SignInButton>
+              <Button 
+                className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium rounded-xl h-14 text-lg"
+                onClick={() => {
+                  navigate("/prihlaseni");
+                  setIsOpen(false);
+                }}
+              >
+                <UserIcon className="mr-2 h-5 w-5" />
+                Přihlášení
+              </Button>
               
-              <SignUpButton mode="modal">
-                <Button 
-                  variant="outline"
-                  className="w-full border border-purple-200 hover:bg-agent-purple/5 hover:border-agent-purple/50 font-medium rounded-xl h-14 text-lg"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <Sparkles className="mr-2 h-5 w-5 text-agent-orange" />
-                  Zdarma začít
-                </Button>
-              </SignUpButton>
+              <Button 
+                variant="outline"
+                className="w-full border border-purple-200 hover:bg-agent-purple/5 hover:border-agent-purple/50 font-medium rounded-xl h-14 text-lg"
+                onClick={() => {
+                  navigate("/registrace");
+                  setIsOpen(false);
+                }}
+              >
+                <Sparkles className="mr-2 h-5 w-5 text-agent-orange" />
+                Zdarma začít
+              </Button>
             </>
           )}
         </div>
@@ -137,30 +203,48 @@ const Navbar = () => {
         </div>
         
         <div className="flex items-center gap-3">
-          {isSignedIn ? (
-            <UserButton 
-              afterSignOutUrl="/"
-              appearance={{
-                elements: {
-                  userButtonAvatarBox: "w-10 h-10"
-                }
-              }}
-            />
+          {!isLoading && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="rounded-full h-10 w-10 p-0">
+                  <Avatar>
+                    <AvatarFallback className="bg-agent-purple/10 text-agent-purple">
+                      {getUserInitials()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <div className="px-2 py-1.5 text-sm text-gray-500 truncate">
+                  {user.email}
+                </div>
+                <DropdownMenuItem 
+                  className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
+                  onClick={handleSignOut}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Odhlásit se</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
-              <SignUpButton mode="modal">
-                <Button variant="outline" className="hidden md:flex border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5 font-medium px-6">
-                  <Sparkles className="mr-2 h-4 w-4 text-agent-orange" />
-                  Zdarma začít
-                </Button>
-              </SignUpButton>
+              <Button 
+                variant="outline" 
+                className="hidden md:flex border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5 font-medium px-6"
+                onClick={() => navigate("/registrace")}
+              >
+                <Sparkles className="mr-2 h-4 w-4 text-agent-orange" />
+                Zdarma začít
+              </Button>
               
-              <SignInButton mode="modal">
-                <Button className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6">
-                  <UserIcon className="mr-2 h-4 w-4" />
-                  Přihlášení
-                </Button>
-              </SignInButton>
+              <Button 
+                className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6"
+                onClick={() => navigate("/prihlaseni")}
+              >
+                <UserIcon className="mr-2 h-4 w-4" />
+                Přihlášení
+              </Button>
             </>
           )}
           

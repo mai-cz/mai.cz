@@ -1,14 +1,43 @@
 
-import { useAuth } from "@clerk/clerk-react";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export const AuthLayout = () => {
-  const { isSignedIn, isLoaded } = useAuth();
-  
-  // Show loading state while Clerk loads
-  if (!isLoaded) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error("Error checking auth status:", error);
+        setIsAuthenticated(false);
+        return;
+      }
+      setIsAuthenticated(!!data.session);
+    };
+
+    checkAuth();
+
+    // Listen for auth changes
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setIsAuthenticated(!!session);
+      }
+    );
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  // Show loading state while checking auth
+  if (isAuthenticated === null) {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
@@ -16,12 +45,12 @@ export const AuthLayout = () => {
     );
   }
 
-  // Redirect to sign-in if not signed in
-  if (!isSignedIn) {
+  // Redirect to login if not authenticated
+  if (!isAuthenticated) {
     return <Navigate to="/prihlaseni" replace />;
   }
 
-  // Show protected content if signed in
+  // Show protected content if authenticated
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
