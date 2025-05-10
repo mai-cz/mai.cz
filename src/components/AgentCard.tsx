@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Agent } from "@/data/agents";
 import { Link } from "react-router-dom";
-import { Star, MousePointer } from "lucide-react";
+import { Star, MousePointer, Sparkles, Cpu, Brain, Zap } from "lucide-react";
 import { useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -59,6 +59,22 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     }
   };
 
+  // Get the appropriate icon based on agent color
+  const getAgentIcon = (color: Agent["color"]) => {
+    switch (color) {
+      case "purple":
+        return <Sparkles className="h-5 w-5" />;
+      case "blue":
+        return <Cpu className="h-5 w-5" />;
+      case "red":
+        return <Zap className="h-5 w-5" />;
+      case "orange":
+        return <Brain className="h-5 w-5" />;
+      default:
+        return <Sparkles className="h-5 w-5" />;
+    }
+  };
+
   return (
     <Link to={`/agent/${agent.id}`}>
       <Card 
@@ -72,9 +88,9 @@ const AgentCard = ({ agent }: AgentCardProps) => {
         <div className="p-6 flex flex-col h-full">
           <div className="flex justify-between items-start mb-4">
             <div className="flex items-center gap-4">
-              <Avatar className={`w-12 h-12 rounded-xl shadow-md ${isHovered ? 'ring-2' : 'ring-0'} ${getTextColor(agent.color)} ring-offset-2 ring-offset-white transition-all duration-300`}>
-                <AvatarFallback className={`bg-white font-medium text-lg ${getTextColor(agent.color)}`}>
-                  {agent.name.substring(0, 2)}
+              <Avatar className={`w-12 h-12 rounded-xl shadow-md ${isHovered ? 'shadow-lg' : ''} bg-gradient-to-b from-white to-gray-50 border border-transparent ${isHovered ? 'ring-2' : 'ring-0'} ${getTextColor(agent.color)} ring-offset-2 ring-offset-white transition-all duration-300`}>
+                <AvatarFallback className={`bg-white/80 backdrop-blur-sm ${getTextColor(agent.color)} flex items-center justify-center`}>
+                  {getAgentIcon(agent.color)}
                 </AvatarFallback>
               </Avatar>
               
