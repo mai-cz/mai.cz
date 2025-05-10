@@ -10,8 +10,8 @@ const Navbar = () => {
   
   const menuItems = [
     { path: "/marketplace", label: "Tržiště" },
-    { path: "/guides", label: "Průvodce" },
     { path: "/news", label: "Novinky" },
+    { path: "/guides", label: "Průvodce" },
     { path: "/academy", label: "Akademie" },
   ];
 
