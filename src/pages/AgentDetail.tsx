@@ -1,4 +1,3 @@
-
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { agents } from "@/data/agents";
@@ -11,10 +10,13 @@ import { useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import AgentInfoCards from "@/components/AgentInfoCards";
+import { useToast } from "@/hooks/use-toast";
 
 const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [agent, setAgent] = useState(agents.find((a) => a.id === id));
 
   // Sample additional agent details
@@ -58,20 +60,70 @@ const AgentDetail = () => {
         question: "Jaké jazyky agent podporuje?",
         answer: "Agent primárně podporuje češtinu a angličtinu, ale dokáže pracovat i s několika dalšími evropskými jazyky."
       }
-    ]
+    ],
+    // New fields for InfoCards
+    purpose: "",
+    audience: "",
+    workflow: ""
   });
 
   useEffect(() => {
     // Pokud nenajdeme agenta, přesměrujeme na hlavní stránku
     if (!agent) {
       navigate("/");
+      return;
     }
     
     // Rolování na začátek stránky při načtení
     window.scrollTo(0, 0);
-  }, [agent, navigate]);
+    
+    // Set purpose, audience and workflow based on agent category
+    const details = { ...agentDetails };
+    
+    if (agent.category === "E-commerce") {
+      details.purpose = "Automatizace a optimalizace různých aspektů vašeho e-shopu pro zvýšení prodejů a efektivity.";
+      details.audience = "Majitelé e-shopů a obchodů, kteří chtějí zvýšit prodeje a zefektivnit fungování svého online podnikání.";
+      details.workflow = "Analýza dat e-shopu, vytváření doporučení a automatizace rutinních procesů ve vašem obchodě.";
+    } else if (agent.category === "Marketing") {
+      details.purpose = "Vytváření a optimalizace marketingových kampaní, obsahu a strategií pro maximalizaci dosahu.";
+      details.audience = "Marketéři, obsahoví tvůrci a majitelé firem, kteří chtějí zlepšit svou online přítomnost a marketingové výsledky.";
+      details.workflow = "Analýza marketingových dat, tvorba obsahových strategií a optimalizace reklamních kampaní.";
+    } else if (agent.category === "Podpora") {
+      details.purpose = "Automatizace zákaznické podpory a pomoc s řešením nejčastějších dotazů a problémů zákazníků.";
+      details.audience = "Týmy zákaznické podpory a majitelé podniků, kteří chtějí zlepšit zákaznickou zkušenost.";
+      details.workflow = "Zpracování dotazů, kategorizace požadavků a poskytování řešení nejčastějších problémů zákazníkům.";
+    } else if (agent.category === "Finance") {
+      details.purpose = "Analýza finančních dat a poskytování přehledů a doporučení pro finanční rozhodování.";
+      details.audience = "Finanční manažeři, účetní a majitelé firem, kteří chtějí optimalizovat finanční výsledky.";
+      details.workflow = "Zpracování finančních dat, vytváření reportů a predikcí, doporučení pro optimalizaci financí.";
+    } else if (agent.category === "Analytika") {
+      details.purpose = "Zpracování a analýza velkého množství dat pro získání hodnotných obchodních informací.";
+      details.audience = "Datoví analytici, marketéři a rozhodovatelé, kteří potřebují data-driven přístup.";
+      details.workflow = "Sběr, čištění a analýza dat, vizualizace výsledků a tvorba akčních doporučení.";
+    } else if (agent.category === "Logistika") {
+      details.purpose = "Optimalizace logistických procesů, správy zásob a dodavatelského řetězce.";
+      details.audience = "Logističtí manažeři a majitelé e-shopů, kteří chtějí zefektivnit provozní procesy.";
+      details.workflow = "Analýza skladových dat, optimalizace skladovacích procesů a predikce poptávky.";
+    } else {
+      details.purpose = "Automatizace a optimalizace různých aspektů vašeho podnikání.";
+      details.audience = "Podnikatelé a firmy hledající zvýšení efektivity pomocí AI technologií.";
+      details.workflow = "Analýza dat, vytváření doporučení a automatizace rutinních procesů.";
+    }
+    
+    setAgentDetails(details);
+    
+    // Show notification when agent page loads
+    toast({
+      title: `${agent.name} je připraven`,
+      description: "Podívejte se na detailní informace o tomto AI agentovi.",
+    });
+    
+  }, [agent, navigate, toast]);
 
-  if (!agent) return null;
+  // Listen for auth changes
+  useEffect(() => {
+    // ... keep existing code
+  }, []);
 
   const getBorderColorClass = (color: string) => {
     switch (color) {
@@ -133,6 +185,8 @@ const AgentDetail = () => {
     }
   };
 
+  if (!agent) return null;
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -191,6 +245,16 @@ const AgentDetail = () => {
                 </div>
               </div>
             </div>
+
+            {/* Agent Info Cards - New Component */}
+            <AgentInfoCards 
+              purpose={agentDetails.purpose}
+              audience={agentDetails.audience}
+              workflow={agentDetails.workflow}
+              colorClass={getBorderColorClass(agent.color)}
+              backgroundGradient={getButtonColorClass(agent.color)}
+              iconColorClass={getIconColorClass(agent.color)}
+            />
 
             <div className="mt-6 sm:mt-8">
               <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">O agentovi</h2>
