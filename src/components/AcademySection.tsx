@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,7 +61,7 @@ const AcademySection = () => {
     <section className="py-16 bg-gray-50 relative overflow-hidden">
       {/* Subtle educational pattern background */}
       <div className="absolute inset-0 -z-10 opacity-5 pointer-events-none">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMxLjIgMCAyLjIuOCAyLjYgMmg3LjhjMS4yIDAgMi4yLjggMi42IDJoMTBjMS4yIDAgMi4yLjggMi42IDJ2MTBjMCAxLjItLjggMi4yLTIgMi42djEwYzAgMS4yLS44IDIuMi0yIDIuNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZINDZjLTEuMiAwLTIuMi0uOC0yLjYtMnYtLjRoLTEwYy0xLjIgMC0yLjItLjgtMi42LTJ2LS40aC0xMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgxMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgwVjI2aDcuNHYtLjVjMC0xLjIuOC0yLjIgMi0yLjZoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyOC40YzEuMiAwIDIuMi44IDIuNiAyaDdBMi42IDIuNiAwIDAgMSA2MSAyNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZ2MTBjMCAxLjItLjggMi4yLTIgMi42SDQ3YzAtMS4yLS44LTIuMi0yLTIuNkgzNWMtMS4yIDAtMi4yLS44LTIuNi0ySDIyLjRjLTEuMiAwLTIuMi0uOC0yLjYtMkgxMi40Yy0xLjIgMC0yLjItLjgtMi42LTJIMGMwLjQtMS4yIDEuNC0yIDIuNi0yaC43VjMyaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoN2MuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjh6bTEwIDM2YzEuMiAwIDIuMi44IDIuNiAyaDEwYzAtMS4yLjgtMi4yIDItMi42aDEwVjQzLjRoLTEwYzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzAtMS4yLS44LTIuMi0yLTIuNkgzNi44Yy0uNC0xLjItMS40LTItMi42LTJoLTQuOGMtLjQtMS4yLTEuNC0yLTIuNi0ySDE3YzAgMS4yLS44IDIuMi0yIDIuNkgwendNMCAzM3YxMGgxMGMwLTEuMi44LTIuMiAyLTIuNmg3LjhjLjQtMS4yIDEuNC0yIDIuNi0yaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjhoNC44YzEuMiAwIDIuMi44IDIuNiAyaDkuNHYtMy40SDQ5VjMzSDB6IiBmaWxsPSIjMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9zdmc+')]"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMxLjIgMCAyLjIuOCAyLjYgMmg3LjhjMS4yIDAgMi4yLjggMi42IDJoMTBjMS4yIDAgMi4yLjggMi42IDJ2MTBjMCAxLjItLjggMi4yLTIgMi42djEwYzAgMS4yLS44IDIuMi0yIDIuNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZINDZjLTEuMiAwLTIuMi0uOC0yLjYtMnYtLjRoLTEwYy0xLjIgMC0yLjItLjgtMi42LTJ2LS40aC0xMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgxMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgwVjI2aDcuNHYtLjVjMC0xLjIuOC0yLjIgMi0yLjZoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyOC40YzEuMiAwIDIuMi44IDIuNiAyaDdBMi42IDIuNiAwIDAgMSA2MSAyNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZ2MTBjMCAxLjItLjggMi4yLTIgMi42SDQ3YzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzAtMS4yLS44LTIuMi0yLTIuNkgzNWMtMS4yIDAtMi4yLS44LTIuNi0ySDIyLjRjLTEuMiAwLTIuMi0uOC0yLjYtMkgxMi40Yy0xLjIgMC0yLjItLjgtMi42LTJIMGMwLjQtMS4yIDEuNC0yIDIuNi0yaC43VjMyaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoN2MuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjh6bTEwIDM2YzEuMiAwIDIuMi44IDIuNiAyaDEwYzAtMS4yLjgtMi4yIDItMi42aDEwVjQzLjRoLTEwYzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzEuMiAwIDIuMi44IDIuNiAyaDkuNHYtMy40SDQ5VjMzSDB6IiBmaWxsPSIjMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9zdmc+')]"></div>
       </div>
       
       <div className="container mx-auto px-4">
@@ -104,7 +103,7 @@ const AcademySection = () => {
                   alt={featuredContent.title} 
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-center p-6 md:p-10">
+                <div className="absolute inset-x-0 top-1/4 bottom-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-end p-6 md:p-10">
                   <div className="text-white max-w-lg">
                     <Badge className="mb-4 bg-agent-purple border-0 hover:bg-agent-purple/90">{featuredContent.category}</Badge>
                     <h3 className="text-2xl md:text-3xl font-bold mb-2">{featuredContent.title}</h3>
