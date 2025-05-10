@@ -2,7 +2,7 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Newspaper, ArrowRight, Sparkles, TrendingUp } from "lucide-react";
+import { FileText, Newspaper, ArrowRight, Sparkles, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const ContentSection = () => {
@@ -61,8 +61,8 @@ const ContentSection = () => {
     <section className="py-20 sm:py-24 bg-gradient-to-b from-white via-blue-50/30 to-purple-50/30 relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-12 -left-12 w-36 h-36 bg-gradient-to-tr from-agent-orange/10 to-agent-red/5 rounded-full blur-3xl"></div>
+        <div className="absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-gradient-to-tr from-agent-orange/10 to-agent-red/5 rounded-full blur-3xl"></div>
       </div>
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
@@ -80,20 +80,20 @@ const ContentSection = () => {
             <Link to={`/news/${item.id}`} key={item.id} className="group">
               <Card className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm h-full flex flex-col transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl rounded-xl">
                 <div className="aspect-[4/3] relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 to-gray-900/70 z-10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10" />
                   <img 
                     src={getImageUrl(index)} 
                     alt={item.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <Badge 
-                    className="absolute top-4 left-4 font-medium z-20 bg-agent-blue hover:bg-agent-blue/90 text-white shadow-md"
+                    className="absolute top-4 left-4 font-medium z-20 bg-white/90 backdrop-blur-sm text-agent-purple border-0"
                   >
                     {item.category}
                   </Badge>
                   
                   <div className="absolute bottom-4 right-4 z-20">
-                    <div className="flex items-center text-xs text-white bg-black/30 px-2 py-1 rounded-full backdrop-blur-md">
+                    <div className="flex items-center text-xs text-white bg-black/40 px-2.5 py-1 rounded-full backdrop-blur-md">
                       <Newspaper className="h-3 w-3 mr-1" />
                       <span>{item.readTime} min čtení</span>
                     </div>
@@ -110,7 +110,7 @@ const ContentSection = () => {
                     <span className="text-sm text-gray-500">{item.date}</span>
                     <span className="text-agent-purple font-medium text-sm inline-flex items-center group-hover:translate-x-1 transition-transform">
                       Číst více
-                      <ArrowRight className="h-4 w-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ChevronRight className="h-4 w-4 ml-1" />
                     </span>
                   </div>
                 </CardFooter>
