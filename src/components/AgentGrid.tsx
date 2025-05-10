@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { agents, categories } from "@/data/agents";
 import AgentCard from "./AgentCard";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,11 @@ const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
   const isMobile = useIsMobile();
   const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : agents.length);
+
+  // Reset visible items count when category changes
+  useEffect(() => {
+    setVisibleItems(isMobile ? 4 : agents.length);
+  }, [activeCategory, isMobile]);
 
   const filteredAgents = activeCategory === "all" 
     ? agents 
@@ -68,17 +73,16 @@ const AgentGrid = () => {
         </Button>
       </div>
 
-      <Tabs defaultValue="all" className="mb-10">
+      <Tabs defaultValue="all" className="mb-10" onValueChange={setActiveCategory}>
         <div className="overflow-x-auto pb-4 scrollbar-none">
           <TabsList className="bg-transparent border-b border-gray-200 w-full justify-start px-0 h-auto">
-            <TabsTrigger value="all" onClick={() => setActiveCategory("all")} className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
+            <TabsTrigger value="all" className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
               Všichni agenti
             </TabsTrigger>
             {categories.map(category => (
               <TabsTrigger 
                 key={category} 
-                value={category.toLowerCase()} 
-                onClick={() => setActiveCategory(category.toLowerCase())} 
+                value={category.toLowerCase()}
                 className="text-base data-[state=active]:border-b-2 data-[state=active]:border-agent-purple data-[state=active]:text-agent-purple data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none"
               >
                 {category}
@@ -95,6 +99,7 @@ const AgentGrid = () => {
                 variants={container} 
                 initial="hidden" 
                 animate="show"
+                key={activeCategory} // Add key to reset animation when category changes
               >
                 {displayedAgents.map(agent => (
                   <motion.div key={agent.id} className="h-full" variants={item}>
