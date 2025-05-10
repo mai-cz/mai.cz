@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,21 +58,15 @@ const AcademySection = () => {
   ];
   
   return (
-    <section className="py-12 relative overflow-hidden">
-      {/* Enhanced background with subtle pattern and gradient */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-b from-gray-50 to-white"></div>
-        <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMxLjIgMCAyLjIuOCAyLjYgMmg3LjhjMS4yIDAgMi4yLjggMi42IDJoMTBjMS4yIDAgMi4yLjggMi42IDJ2MTBjMCAxLjItLjggMi4yLTIgMi42djEwYzAgMS4yLS44IDIuMi0yIDIuNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZINDZjLTEuMiAwLTIuMi0uOC0yLjYtMnYtLjRoLTEwYy0xLjIgMC0yLjItLjgtMi42LTJ2LS40aC0xMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgxMGMtMS4yIDAtMi4yLS44LTIuNi0ydi0uNEgwVjI2aDcuNHYtLjVjMC0xLjIuOC0yLjIgMi0yLjZoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyOC40YzEuMiAwIDIuMi44IDIuNiAyaDdBMi42IDIuNiAwIDAgMSA2MSAyNnYxMGMwIDEuMi0uOCAyLjItMiAyLjZ2MTBjMCAxLjItLjggMi4yLTIgMi42SDQ3YzAtMS4yLS44LTIuMi0yLTIuNkgzNWMtMS4yIDAtMi4yLS44LTIuNi0ySDIyLjRjLTEuMiAwLTIuMi0uOC0yLjYtMkgxMi40Yy0xLjIgMC0yLjItLjgtMi42LTJIMGMwLjQtMS4yIDEuNC0yIDIuNi0yaC43VjMyaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoN2MuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjh6bTEwIDM2YzEuMiAwIDIuMi44IDIuNiAyaDEwYzAtMS4yLjgtMi4yIDItMi42aDEwVjQzLjRoLTEwYzAtMS4yLS44LTIuMi0yLTIuNmgtNC44YzAtMS4yLS44LTIuMi0yLTIuNkgzNi44Yy0uNC0xLjItMS40LTItMi42LTJoLTQuOGMtLjQtMS4yLTEuNC0yLTIuNi0ySDE3YzAgMS4yLS44IDIuMi0yIDIuNkgwendNMCAzM3YxMGgxMGMwLTEuMi44LTIuMiAyLTIuNmg3LjhjLjQtMS4yIDEuNC0yIDIuNi0yaDcuOGMuNC0xLjIgMS40LTIgMi42LTJoNy44Yy40LTEuMiAxLjQtMiAyLjYtMmgyLjhoNC44YzEuMiAwIDIuMi44IDIuNiAyaDkuNHYtMy40SDQ5VjMzSDB6IiBmaWxsPSIjMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9zdmc+')]"></div>
-      </div>
-      
-      <div className="container mx-auto px-4 relative">
-        {/* Section header with more sophisticated styling */}
+    <section className="py-12 bg-white">
+      <div className="container mx-auto px-4">
+        {/* Section header with clean styling */}
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-agent-purple/20 to-agent-blue/20 backdrop-blur-sm mb-4 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
             <GraduationCap className="h-4 w-4 text-agent-purple" />
-            <span className="text-sm font-medium bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Akademie</span>
+            <span className="text-sm font-medium text-gray-700">AI Akademie</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3 bg-gradient-to-r from-gray-800 to-gray-700 bg-clip-text text-transparent">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-3 text-gray-800">
             Rozšiřte své znalosti v oblasti AI
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
@@ -95,28 +88,28 @@ const AcademySection = () => {
           </div>
         </div>
 
-        {/* Featured course with enhanced glass card effect */}
-        <div className="mb-10 rounded-xl shadow-lg overflow-hidden bg-white border border-gray-100 hover:shadow-xl transition-all duration-300">
+        {/* Featured course with clean card design */}
+        <div className="mb-10 rounded-xl overflow-hidden border border-gray-200 bg-white shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
-            <div className="md:col-span-3 h-48 md:h-64"> {/* Kept same height */}
+            <div className="md:col-span-3 h-48 md:h-64">
               <div className="relative h-full">
                 <img 
                   src={featuredContent.image} 
                   alt={featuredContent.title} 
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-transparent flex items-center p-6">
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center p-6">
                   <div className="text-white max-w-lg">
-                    <Badge className="mb-2 bg-gradient-to-r from-agent-purple to-agent-blue border-0 shadow-sm hover:shadow-md transition-all">
+                    <Badge className="mb-2 bg-white text-gray-800 hover:bg-gray-100">
                       {featuredContent.category}
                     </Badge>
                     <h3 className="text-xl md:text-2xl font-bold mb-1">{featuredContent.title}</h3>
-                    <p className="text-white/80 mb-3 text-sm hidden sm:block line-clamp-2">{featuredContent.description}</p>
+                    <p className="text-white/90 mb-3 text-sm hidden sm:block line-clamp-2">{featuredContent.description}</p>
                     <div className="hidden sm:flex items-center gap-4 mb-3">
                       <div className="flex -space-x-2">
                         {[1, 2, 3].map((i) => (
-                          <Avatar key={i} className="border-2 border-white w-6 h-6 shadow-md">
-                            <AvatarFallback className="bg-gradient-to-br from-agent-purple/30 to-agent-blue/30 text-white text-xs">
+                          <Avatar key={i} className="border-2 border-white w-6 h-6">
+                            <AvatarFallback className="bg-gray-200 text-gray-700 text-xs">
                               {String.fromCharCode(64 + i)}
                             </AvatarFallback>
                           </Avatar>
@@ -126,7 +119,7 @@ const AcademySection = () => {
                     </div>
                     <Button 
                       onClick={() => navigate(`/academy/${featuredContent.id}`)}
-                      className="bg-gradient-to-r from-agent-purple to-agent-blue hover:from-agent-purple/90 hover:to-agent-blue/90 text-white text-sm py-1 px-3 h-auto shadow-md hover:shadow-lg transition-all"
+                      className="bg-white text-gray-800 hover:bg-gray-100 text-sm py-1 px-3 h-auto"
                     >
                       Zobrazit kurz
                     </Button>
@@ -139,16 +132,16 @@ const AcademySection = () => {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((i) => (
-                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400 drop-shadow-sm" />
+                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     ))}
                     <span className="text-sm font-medium ml-1 text-gray-700">{featuredContent.rating}/5</span>
                   </div>
-                  <Badge variant="outline" className="font-medium text-xs bg-gradient-to-r from-green-50 to-blue-50 border-green-200">{featuredContent.level}</Badge>
+                  <Badge variant="outline" className="font-medium text-xs bg-green-50 text-green-700 border-green-200">{featuredContent.level}</Badge>
                 </div>
                 
                 <div className="space-y-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-agent-purple/10 to-agent-blue/10 flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
                       <Clock className="h-4 w-4 text-agent-purple" />
                     </div>
                     <div>
@@ -158,7 +151,7 @@ const AcademySection = () => {
                   </div>
                   
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-agent-purple/10 to-agent-blue/10 flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
                       <BookOpen className="h-4 w-4 text-agent-purple" />
                     </div>
                     <div>
@@ -172,8 +165,8 @@ const AcademySection = () => {
               <div className="border-t border-gray-100 pt-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-8 w-8 border border-gray-100 shadow-sm">
-                      <AvatarFallback className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-agent-purple text-xs">
+                    <Avatar className="h-8 w-8 border border-gray-100">
+                      <AvatarFallback className="bg-slate-100 text-gray-700 text-xs">
                         {featuredContent.author.split(' ').map(name => name[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
@@ -192,11 +185,11 @@ const AcademySection = () => {
           </div>
         </div>
         
-        {/* Recommended courses with enhanced card effects */}
+        {/* Recommended courses with clean card design */}
         <div className="mb-10">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
                 <Book className="h-4 w-4 text-agent-purple" />
               </div>
               <h3 className="text-xl font-bold text-gray-800">Doporučené kurzy</h3>
@@ -226,14 +219,14 @@ const AcademySection = () => {
               };
               
               return (
-                <Card key={course.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-white group">
-                  <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-100 p-4">
+                <Card key={course.id} className="overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white">
+                  <div className="bg-white border-b border-gray-100 p-4">
                     <div className="flex justify-between items-start mb-4">
                       <Badge className={`
-                        ${index === 1 ? "bg-gradient-to-r from-amber-100 to-amber-200 text-amber-700" : 
-                          index === 2 ? "bg-gradient-to-r from-red-100 to-red-200 text-red-700" :
-                          "bg-gradient-to-r from-green-100 to-green-200 text-green-700"} 
-                        border-0 shadow-sm`}
+                        ${index === 1 ? "bg-amber-50 border-amber-200 text-amber-700" : 
+                          index === 2 ? "bg-red-50 border-red-200 text-red-700" :
+                          "bg-green-50 border-green-200 text-green-700"} 
+                        `}
                       >
                         {course.level}
                       </Badge>
@@ -242,7 +235,7 @@ const AcademySection = () => {
                         <span className="text-xs font-medium">{course.rating.toFixed(1)}</span>
                       </div>
                     </div>
-                    <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-agent-purple transition-colors">{course.title}</h3>
+                    <h3 className="text-lg font-bold mb-2 line-clamp-2 text-gray-800">{course.title}</h3>
                     <p className="text-gray-600 text-sm line-clamp-2 mb-3">{course.description}</p>
                   </div>
                   
@@ -269,7 +262,7 @@ const AcademySection = () => {
                     <Button 
                       variant="outline" 
                       onClick={() => navigate(`/academy/${course.id}`)}
-                      className="w-full border-agent-purple text-agent-purple hover:bg-agent-purple/5 shadow-sm hover:shadow-md transition-all"
+                      className="w-full border-agent-purple text-agent-purple hover:bg-gray-50"
                     >
                       Zobrazit detail kurzu
                     </Button>
@@ -280,10 +273,10 @@ const AcademySection = () => {
           </div>
         </div>
         
-        {/* Resources section with enhanced card styling */}
+        {/* Resources section with clean card styling */}
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-6">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
               <BookOpen className="h-4 w-4 text-agent-purple" />
             </div>
             <h3 className="text-xl font-bold text-gray-800">Studijní materiály</h3>
@@ -292,11 +285,11 @@ const AcademySection = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {relatedContent.map((item) => (
               <Link to={`/academy/${item.id}`} key={item.id} className="group">
-                <div className="bg-white p-4 rounded-lg border border-gray-100 shadow-md hover:shadow-lg transition-all duration-300 h-full flex flex-col">
+                <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col">
                   <div className="mb-3">
                     <Badge variant="outline" className={`text-xs ${item.category === "Průvodce" 
-                      ? "text-amber-600 border-amber-200 bg-gradient-to-r from-amber-50 to-amber-100" 
-                      : "text-blue-600 border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100"}`}
+                      ? "text-amber-700 border-amber-200 bg-amber-50" 
+                      : "text-blue-700 border-blue-200 bg-blue-50"}`}
                     >
                       {item.category}
                     </Badge>
@@ -319,20 +312,20 @@ const AcademySection = () => {
           </div>
         </div>
         
-        {/* Call to action with enhanced gradient and shadow */}
-        <div className="bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 backdrop-blur-sm rounded-xl p-6 text-center shadow-lg border border-white/50">
+        {/* Call to action with clean design */}
+        <div className="bg-slate-50 rounded-xl p-6 text-center border border-slate-100">
           <div className="max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-sm mb-3 shadow-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white mb-3 border border-gray-100">
               <Award className="h-4 w-4 text-agent-purple" />
-              <span className="text-sm font-medium bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Certifikované vzdělání</span>
+              <span className="text-sm font-medium text-gray-700">Certifikované vzdělání</span>
             </div>
-            <h2 className="text-2xl font-bold mb-3 bg-gradient-to-r from-gray-800 to-gray-700 bg-clip-text text-transparent">Začněte svou vzdělávací cestu v oblasti umělé inteligence</h2>
+            <h2 className="text-2xl font-bold mb-3 text-gray-800">Začněte svou vzdělávací cestu v oblasti umělé inteligence</h2>
             <p className="mb-6 text-gray-600">
               Vyberte si z široké nabídky kurzů, průvodců a materiálů připravených předními odborníky v oboru AI.
             </p>
             <Button 
               onClick={() => navigate('/academy')} 
-              className="bg-gradient-to-r from-agent-purple to-agent-blue hover:from-agent-purple/90 hover:to-agent-blue/90 shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-white mx-auto px-6"
+              className="bg-agent-purple hover:bg-agent-purple/90 text-white mx-auto px-6 flex items-center gap-2"
             >
               <span>Prozkoumat celou Akademii</span>
               <ArrowRight className="h-4 w-4" />

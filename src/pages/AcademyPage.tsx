@@ -118,10 +118,10 @@ const AcademyPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow py-12">
+      <main className="flex-grow py-12 bg-white">
         <div className="container">
           <div className="mb-12 text-center">
-            <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Akademie</h1>
+            <h1 className="text-4xl font-bold mb-4 text-gray-800">AI Akademie</h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">Vzdělávejte se v oblasti umělé inteligence prostřednictvím našich kurzů, návodů a průvodců</p>
           </div>
           
@@ -136,7 +136,7 @@ const AcademyPage = () => {
             <TabsContent value="courses">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {courses.map((course) => (
-                  <Card key={course.id} className="hover:shadow-md transition-shadow">
+                  <Card key={course.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <GraduationCap size={16} />
@@ -153,7 +153,7 @@ const AcademyPage = () => {
                     </CardContent>
                     <CardFooter>
                       <Button 
-                        className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90"
+                        className="w-full bg-agent-purple hover:bg-agent-purple/90 text-white"
                         onClick={() => navigate(`/academy/${course.id}`)}
                       >
                         Zobrazit kurz
@@ -167,7 +167,7 @@ const AcademyPage = () => {
             <TabsContent value="tutorials">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {tutorials.map((tutorial) => (
-                  <Card key={tutorial.id} className="hover:shadow-md transition-shadow">
+                  <Card key={tutorial.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <span>{tutorial.category}</span>
@@ -191,7 +191,7 @@ const AcademyPage = () => {
             <TabsContent value="guides">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {guides.map((guide) => (
-                  <Card key={guide.id} className="hover:shadow-md transition-shadow">
+                  <Card key={guide.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <Book size={16} />
@@ -210,10 +210,10 @@ const AcademyPage = () => {
                 ))}
               </div>
               
-              <div className="bg-gray-50 rounded-lg p-6 sm:p-8 text-center mt-8">
+              <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
                 <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
                 <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
+                <Button className="bg-agent-purple hover:bg-agent-purple/90 text-white">
                   Prozkoumat specializované průvodce
                 </Button>
               </div>
@@ -222,7 +222,7 @@ const AcademyPage = () => {
             <TabsContent value="resources">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {resources.map((resource) => (
-                  <Card key={resource.id} className="hover:shadow-md transition-shadow">
+                  <Card key={resource.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <span>{resource.type}</span>
@@ -242,10 +242,10 @@ const AcademyPage = () => {
             </TabsContent>
           </Tabs>
           
-          <div className="bg-gray-50 rounded-lg p-8 text-center">
+          <div className="bg-slate-50 rounded-lg p-8 text-center border border-slate-100">
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
-            <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
+            <Button className="bg-agent-purple hover:bg-agent-purple/90 text-white">
               Zjistit více
             </Button>
           </div>
