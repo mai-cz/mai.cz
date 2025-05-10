@@ -36,11 +36,11 @@ const AgentGrid = () => {
         <div>
           <h2 className="text-4xl md:text-5xl font-bold mb-3">
             <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-red bg-clip-text text-transparent animate-gradient bg-size-200">
-              Populární AI Agenti
+              Podnikatelští AI Asistenti
             </span>
           </h2>
           <p className="text-gray-500 max-w-2xl">
-            Objevte naše nejpopulárnější AI agenty, kteří vám pomohou s různými úkoly a projekty
+            Objevte naše specializované AI agenty pro e-commerce, marketing a správu podnikání
           </p>
         </div>
         

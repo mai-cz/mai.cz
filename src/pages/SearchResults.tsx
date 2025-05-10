@@ -57,7 +57,7 @@ const SearchResults = () => {
             </div>
             <Input
               type="text"
-              placeholder="Hledejte AI agenty, nástroje nebo kategorie..."
+              placeholder="Hledejte AI asistenty pro vaše podnikání..."
               className="pl-12 py-5 sm:py-7 text-base sm:text-lg border border-gray-200 focus-visible:ring-agent-purple shadow-sm rounded-xl"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
