@@ -89,11 +89,11 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
               Populární kategorie
             </h3>
             <div className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-3 overflow-x-auto pb-6 sm:pb-0 px-4 sm:px-0 -mx-4 sm:mx-0">
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Vývoj</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Psaní</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Design</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Analytika</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Produktivita</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Markeťáci</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">E-shopaři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Podnikatelé</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Freelanceři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Vývojáři</Button>
             </div>
           </div>
         </div>
