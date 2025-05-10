@@ -105,35 +105,6 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
     }
   };
 
-  // Magic link
-  const signInWithOtp = async (email: string) => {
-    setIsLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (error) throw error;
-      
-      toast({
-        title: "Odkaz odeslán",
-        description: "Zkontrolujte svůj email pro přihlašovací odkaz.",
-      });
-    } catch (error: any) {
-      console.error("Magic link error:", error);
-      toast({
-        title: "Chyba při odesílání odkazu",
-        description: error.message || "Něco se pokazilo. Zkuste to prosím znovu.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   // Sign out
   const signOut = async () => {
     setIsLoading(true);
@@ -162,7 +133,6 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
     signInWithPassword,
     signUpWithPassword,
     signInWithOAuth,
-    signInWithOtp,
     signOut,
   };
 }

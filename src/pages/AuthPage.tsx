@@ -7,7 +7,6 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { useAuth, AuthFormType } from "@/hooks/use-auth";
 import { Loader2, Mail, Lock, Github, Globe } from "lucide-react";
@@ -19,9 +18,8 @@ const AuthPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authType, setAuthType] = useState<AuthFormType>(isSignIn ? "signin" : "signup");
-  const [isMagicLink, setIsMagicLink] = useState(false);
   
-  const { isLoading, signInWithPassword, signUpWithPassword, signInWithOAuth, signInWithOtp } = useAuth();
+  const { isLoading, signInWithPassword, signUpWithPassword, signInWithOAuth } = useAuth();
 
   useEffect(() => {
     // Check if user is already authenticated
@@ -37,17 +35,11 @@ const AuthPage = () => {
 
   useEffect(() => {
     setAuthType(isSignIn ? "signin" : "signup");
-    setIsMagicLink(false);
   }, [isSignIn]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (isMagicLink) {
-      await signInWithOtp(email);
-      return;
-    }
-
     if (authType === "signin") {
       await signInWithPassword(email, password);
     } else {
@@ -73,99 +65,55 @@ const AuthPage = () => {
           </div>
           
           <div className="bg-white border border-gray-200 shadow-lg rounded-xl p-6">
-            <Tabs value={isMagicLink ? "magic" : "password"} onValueChange={(value) => setIsMagicLink(value === "magic")}>
-              <TabsList className="grid w-full grid-cols-2 mb-4">
-                <TabsTrigger value="password">Heslo</TabsTrigger>
-                <TabsTrigger value="magic">Magický odkaz</TabsTrigger>
-              </TabsList>
+            <form onSubmit={handleAuth} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+                  <Input 
+                    id="email"
+                    type="email"
+                    placeholder="vas@email.cz"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                    required
+                  />
+                </div>
+              </div>
               
-              <TabsContent value="password">
-                <form onSubmit={handleAuth} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="email"
-                        type="email"
-                        placeholder="vas@email.cz"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10"
-                        required
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Heslo</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10"
-                        required
-                        minLength={6}
-                      />
-                    </div>
-                  </div>
-                  
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {authType === "signin" ? "Přihlašování..." : "Registrace..."}
-                      </>
-                    ) : (
-                      authType === "signin" ? "Přihlásit se" : "Zaregistrovat se"
-                    )}
-                  </Button>
-                </form>
-              </TabsContent>
+              <div className="space-y-2">
+                <Label htmlFor="password">Heslo</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+                  <Input 
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10"
+                    required
+                    minLength={6}
+                  />
+                </div>
+              </div>
               
-              <TabsContent value="magic">
-                <form onSubmit={handleAuth} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="magic-email">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="magic-email"
-                        type="email"
-                        placeholder="vas@email.cz"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10"
-                        required
-                      />
-                    </div>
-                  </div>
-                  
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Odesílání odkazu...
-                      </>
-                    ) : (
-                      "Odeslat přihlašovací odkaz"
-                    )}
-                  </Button>
-                </form>
-              </TabsContent>
-            </Tabs>
+              <Button 
+                type="submit" 
+                className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {authType === "signin" ? "Přihlašování..." : "Registrace..."}
+                  </>
+                ) : (
+                  authType === "signin" ? "Přihlásit se" : "Zaregistrovat se"
+                )}
+              </Button>
+            </form>
             
             <div className="relative my-6">
               <Separator />
