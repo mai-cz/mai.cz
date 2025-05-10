@@ -1,10 +1,51 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email || !email.includes('@')) {
+      toast({
+        title: "Chyba",
+        description: "Zadejte prosím platnou e-mailovou adresu.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Simulate API call with timeout
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      toast({
+        title: "Úspěch!",
+        description: "Děkujeme za přihlášení k odběru novinek.",
+        variant: "default"
+      });
+      
+      setEmail("");
+    } catch (error) {
+      toast({
+        title: "Chyba",
+        description: "Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <footer className="border-t border-gray-100 bg-gradient-to-b from-white to-gray-50/70 relative overflow-hidden">
       {/* Decorative elements */}
@@ -61,19 +102,30 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-5">Odběr novinek</h3>
             <p className="text-gray-600 mb-4">Přihlaste se k odběru novinek a zůstaňte v obraze.</p>
-            <div className="flex space-x-2">
+            <form onSubmit={handleSubscribe} className="flex space-x-2">
               <div className="relative flex-grow">
                 <AtSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input 
                   type="email" 
                   placeholder="Váš e-mail" 
                   className="pl-10 pr-4 py-2 rounded-l-lg rounded-r-none border-r-0" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={isLoading}
                 />
               </div>
-              <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 rounded-l-none px-4">
-                <Send className="h-4 w-4" />
+              <Button 
+                type="submit" 
+                className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 rounded-l-none px-4"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </Button>
-            </div>
+            </form>
           </div>
         </div>
         
