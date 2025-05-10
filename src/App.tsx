@@ -17,6 +17,7 @@ import ArticleDetail from "./pages/ArticleDetail";
 import AuthPage from "./pages/AuthPage";
 import AuthCallback from "./pages/AuthCallback";
 import AuthLayout from "./components/AuthLayout";
+import ContactPage from "./pages/ContactPage";
 import * as React from "react";
 
 // Scroll restoration component
@@ -58,6 +59,7 @@ const App = () => {
                 <Route path="/academy/course/:id" element={<CourseDetail />} />
                 <Route path="/academy/article/:id" element={<ArticleDetail />} />
                 <Route path="/community" element={<CommunityPage />} />
+                <Route path="/contact" element={<ContactPage />} />
                 
                 {/* Auth Routes */}
                 <Route path="/prihlaseni" element={<AuthPage />} />

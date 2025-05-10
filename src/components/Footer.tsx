@@ -88,10 +88,10 @@ const Footer = () => {
               <a href="#" className="text-gray-500 hover:text-agent-blue transition-colors">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-agent-purple transition-colors">
+              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-agent-purple transition-colors" target="_blank" rel="noopener noreferrer">
                 <Linkedin className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-agent-orange transition-colors">
+              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-agent-orange transition-colors" target="_blank" rel="noopener noreferrer">
                 <Youtube className="h-5 w-5" />
               </a>
             </div>
@@ -100,7 +100,7 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-5">Produkty</h3>
             <ul className="space-y-3">
-              <li><Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors">Tržiště</Link></li>
+              <li><Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors">Agenti</Link></li>
               <li><Link to="/news" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
               <li><Link to="/academy" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
             </ul>
@@ -110,7 +110,7 @@ const Footer = () => {
             <h3 className="text-lg font-semibold mb-5">Společnost</h3>
             <ul className="space-y-3">
               <li><Link to="/about" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
-              <li><Link to="/careers" className="text-gray-600 hover:text-agent-purple transition-colors">Kariéra</Link></li>
+              <li><Link to="/spoluprace" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
               <li><Link to="/press" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
               <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Kontakt</Link></li>
             </ul>
