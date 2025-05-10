@@ -89,7 +89,7 @@ const AcademySection = () => {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
             <div className="md:col-span-3 h-full">
               <div className="relative h-full">
-                <img src={featuredContent.image} alt={featuredContent.title} className="w-full h-full object-contain" />
+                <img src={featuredContent.image} alt={featuredContent.title} className="w-full h-full object-scale-down" />
                 <div className="absolute inset-x-0 top-1/4 bottom-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-end p-6 md:p-10">
                   <div className="text-white max-w-lg">
                     <Badge className="mb-4 bg-agent-purple border-0 hover:bg-agent-purple/90">{featuredContent.category}</Badge>
