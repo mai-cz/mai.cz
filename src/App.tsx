@@ -12,6 +12,8 @@ import GuidesPage from "./pages/GuidesPage";
 import NewsPage from "./pages/NewsPage";
 import AcademyPage from "./pages/AcademyPage";
 import ArticleDetail from "./pages/ArticleDetail";
+import AuthPage from "./pages/AuthPage";
+import AuthLayout from "./components/AuthLayout";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Index />} />
           <Route path="/agent/:id" element={<AgentDetail />} />
           <Route path="/search" element={<SearchResults />} />
@@ -31,7 +34,18 @@ const App = () => (
           <Route path="/news/:id" element={<ArticleDetail />} />
           <Route path="/academy" element={<AcademyPage />} />
           <Route path="/academy/:id" element={<ArticleDetail />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          
+          {/* Auth Routes */}
+          <Route path="/prihlaseni" element={<AuthPage />} />
+          <Route path="/registrace" element={<AuthPage />} />
+          
+          {/* Protected Routes */}
+          <Route element={<AuthLayout />}>
+            {/* Add your protected routes here */}
+            {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+          </Route>
+          
+          {/* Catch-all route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

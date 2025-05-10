@@ -11,11 +11,13 @@ import {
   DrawerClose
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/clerk-react";
 
 const Navbar = () => {
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { isSignedIn } = useAuth();
 
   const menuItems = [
     { path: "/marketplace", label: "Tržiště" },
@@ -62,22 +64,41 @@ const Navbar = () => {
         </div>
         
         <div className="space-y-4 mt-auto">
-          <Button 
-            className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium rounded-xl h-14 text-lg"
-            onClick={() => setIsOpen(false)}
-          >
-            <UserIcon className="mr-2 h-5 w-5" />
-            Přihlášení
-          </Button>
-          
-          <Button 
-            variant="outline"
-            className="w-full border border-purple-200 hover:bg-agent-purple/5 hover:border-agent-purple/50 font-medium rounded-xl h-14 text-lg"
-            onClick={() => setIsOpen(false)}
-          >
-            <Sparkles className="mr-2 h-5 w-5 text-agent-orange" />
-            Zdarma začít
-          </Button>
+          {isSignedIn ? (
+            <div className="flex justify-center">
+              <UserButton 
+                afterSignOutUrl="/"
+                appearance={{
+                  elements: {
+                    userButtonAvatarBox: "w-14 h-14"
+                  }
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              <SignInButton mode="modal">
+                <Button 
+                  className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium rounded-xl h-14 text-lg"
+                  onClick={() => setIsOpen(false)}
+                >
+                  <UserIcon className="mr-2 h-5 w-5" />
+                  Přihlášení
+                </Button>
+              </SignInButton>
+              
+              <SignUpButton mode="modal">
+                <Button 
+                  variant="outline"
+                  className="w-full border border-purple-200 hover:bg-agent-purple/5 hover:border-agent-purple/50 font-medium rounded-xl h-14 text-lg"
+                  onClick={() => setIsOpen(false)}
+                >
+                  <Sparkles className="mr-2 h-5 w-5 text-agent-orange" />
+                  Zdarma začít
+                </Button>
+              </SignUpButton>
+            </>
+          )}
         </div>
       </DrawerContent>
     </Drawer>
@@ -116,15 +137,32 @@ const Navbar = () => {
         </div>
         
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="hidden md:flex border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5 font-medium px-6">
-            <Sparkles className="mr-2 h-4 w-4 text-agent-orange" />
-            Zdarma začít
-          </Button>
-          
-          <Button className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6">
-            <UserIcon className="mr-2 h-4 w-4" />
-            Přihlášení
-          </Button>
+          {isSignedIn ? (
+            <UserButton 
+              afterSignOutUrl="/"
+              appearance={{
+                elements: {
+                  userButtonAvatarBox: "w-10 h-10"
+                }
+              }}
+            />
+          ) : (
+            <>
+              <SignUpButton mode="modal">
+                <Button variant="outline" className="hidden md:flex border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5 font-medium px-6">
+                  <Sparkles className="mr-2 h-4 w-4 text-agent-orange" />
+                  Zdarma začít
+                </Button>
+              </SignUpButton>
+              
+              <SignInButton mode="modal">
+                <Button className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6">
+                  <UserIcon className="mr-2 h-4 w-4" />
+                  Přihlášení
+                </Button>
+              </SignInButton>
+            </>
+          )}
           
           {/* Mobile Menu */}
           <MobileMenu />
