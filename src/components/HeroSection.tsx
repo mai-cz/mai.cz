@@ -5,16 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Search, Sparkles, Globe, Zap, Users, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
+
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
   };
+
   return <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
       {/* Modern animated background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -48,7 +51,7 @@ const HeroSection = () => {
           </span>
             <br /> 
             <span className="relative">
-              žádný hype
+              žádný hype a svobodu
               <span className="absolute -right-8 top-0 text-xl md:text-2xl lg:text-3xl -rotate-12 text-agent-orange"></span>
             </span>
           </h1>
@@ -101,4 +104,5 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
       </div>
     </div>;
 };
+
 export default HeroSection;
