@@ -10,6 +10,7 @@ interface AgentExamplesProps {
     output: string;
   }>;
   color: string;
+  agentName: string; // Add agentName prop
   getBorderColorClass: (color: string) => string;
   getButtonColorClass: (color: string) => string;
   getBackgroundGradient: (color: string) => string;
@@ -18,6 +19,7 @@ interface AgentExamplesProps {
 const AgentExamples: React.FC<AgentExamplesProps> = ({ 
   examples, 
   color, 
+  agentName, // Add to destructuring
   getBorderColorClass, 
   getButtonColorClass,
   getBackgroundGradient 
@@ -69,7 +71,7 @@ const AgentExamples: React.FC<AgentExamplesProps> = ({
                       <ArrowRight className={`h-4 w-4 ${color === "purple" ? "text-agent-purple" : color === "blue" ? "text-agent-blue" : color === "red" ? "text-agent-red" : "text-agent-orange"}`} />
                     </div>
                     <div>
-                      <h4 className="text-sm font-medium mb-2">Odpověď {agent.name}:</h4>
+                      <h4 className="text-sm font-medium mb-2">Odpověď {agentName}:</h4>
                       <div className="p-3 rounded-lg bg-white border border-gray-100">
                         <p className="text-gray-700">{example.output}</p>
                       </div>

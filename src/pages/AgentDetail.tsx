@@ -209,7 +209,7 @@ const AgentDetail = () => {
             Zpět na hlavní stránku
           </Button>
 
-          {/* Hero section - simplified */}
+          {/* Hero section */}
           <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8`}>
             <div className="flex flex-col md:flex-row md:items-center gap-6">
               <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
@@ -254,7 +254,7 @@ const AgentDetail = () => {
               </div>
             </div>
 
-            {/* Agent Diagram - New Component */}
+            {/* Agent Diagram */}
             <div className="mt-8">
               <h2 className="text-lg sm:text-xl font-semibold mb-4">Jak to funguje</h2>
               <AgentDiagram 
@@ -316,12 +316,13 @@ const AgentDetail = () => {
             </div>
           </div>
 
-          {/* Agent examples - new section */}
+          {/* Agent examples - fixed section */}
           <div className="mt-8 mb-12">
             <h2 className="text-2xl font-bold mb-6">Ukázky použití</h2>
             <AgentExamples 
               color={agent.color}
               examples={agentDetails.examples}
+              agentName={agent.name} // Add the agent name as a prop
               getBorderColorClass={getBorderColorClass}
               getButtonColorClass={getButtonColorClass}
               getBackgroundGradient={getBackgroundGradient}
