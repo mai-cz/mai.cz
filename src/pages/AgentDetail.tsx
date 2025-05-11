@@ -135,14 +135,12 @@ const AgentDetail = () => {
 
   const getBorderColorClass = (color: string) => {
     switch (color) {
-      case "purple":
+      case "primary":
         return "border-agent-purple/20";
-      case "blue":
+      case "secondary":
         return "border-agent-blue/20";
-      case "red":
-        return "border-agent-red/20";
-      case "orange":
-        return "border-agent-orange/20";
+      case "neutral":
+        return "border-gray-200";
       default:
         return "border-gray-200";
     }
@@ -150,14 +148,12 @@ const AgentDetail = () => {
 
   const getBackgroundGradient = (color: string) => {
     switch (color) {
-      case "purple":
+      case "primary":
         return "from-agent-purple/10 to-agent-purple/5";
-      case "blue":
+      case "secondary":
         return "from-agent-blue/10 to-agent-blue/5";
-      case "red":
-        return "from-agent-red/10 to-agent-red/5";
-      case "orange":
-        return "from-agent-orange/10 to-agent-orange/5";
+      case "neutral":
+        return "from-gray-100 to-gray-50";
       default:
         return "from-gray-100 to-gray-50";
     }
@@ -165,14 +161,12 @@ const AgentDetail = () => {
 
   const getButtonColorClass = (color: string) => {
     switch (color) {
-      case "purple":
+      case "primary":
         return "bg-gradient-to-r from-agent-purple to-agent-purple/90 hover:opacity-90";
-      case "blue":
+      case "secondary":
         return "bg-gradient-to-r from-agent-blue to-agent-blue/90 hover:opacity-90";
-      case "red":
-        return "bg-gradient-to-r from-agent-red to-agent-red/90 hover:opacity-90";
-      case "orange":
-        return "bg-gradient-to-r from-agent-orange to-agent-orange/90 hover:opacity-90";
+      case "neutral":
+        return "bg-gradient-to-r from-gray-800 to-gray-700 hover:opacity-90";
       default:
         return "bg-gradient-to-r from-gray-800 to-gray-700 hover:opacity-90";
     }
@@ -180,14 +174,12 @@ const AgentDetail = () => {
 
   const getIconColorClass = (color: string) => {
     switch (color) {
-      case "purple":
+      case "primary":
         return "text-agent-purple";
-      case "blue":
+      case "secondary":
         return "text-agent-blue";
-      case "red":
-        return "text-agent-red";
-      case "orange":
-        return "text-agent-orange";
+      case "neutral":
+        return "text-gray-600";
       default:
         return "text-gray-600";
     }
@@ -212,7 +204,7 @@ const AgentDetail = () => {
           {/* Hero section */}
           <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8`}>
             <div className="flex flex-col md:flex-row md:items-center gap-6">
-              <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/20 to-${agent.color === "purple" ? "agent-purple" : agent.color === "blue" ? "agent-blue" : agent.color === "red" ? "agent-red" : "agent-orange"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
+              <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/20 to-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
                 <span className="text-4xl sm:text-5xl font-bold">{agent.name.charAt(0)}</span>
               </div>
               <div className="flex-grow">
@@ -223,16 +215,20 @@ const AgentDetail = () => {
                       <Badge variant="outline" className={`font-medium ${getBorderColorClass(agent.color)}`}>
                         {agent.category}
                       </Badge>
-                      <div className="flex items-center">
-                        <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                        <span className="ml-1 font-medium">{agent.rating}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Users className="h-4 w-4 text-gray-500 mr-1" />
-                        <span className="text-sm text-gray-500 font-medium">
-                          {agent.usageCount.toLocaleString()} použití
-                        </span>
-                      </div>
+                      {agent.rating && (
+                        <div className="flex items-center">
+                          <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                          <span className="ml-1 font-medium">{agent.rating}</span>
+                        </div>
+                      )}
+                      {agent.usageCount && (
+                        <div className="flex items-center">
+                          <Users className="h-4 w-4 text-gray-500 mr-1" />
+                          <span className="text-sm text-gray-500 font-medium">
+                            {agent.usageCount.toLocaleString()} použití
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center">
                         <Clock className="h-4 w-4 text-gray-500 mr-1" />
                         <span className="text-sm text-gray-500 font-medium">

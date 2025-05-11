@@ -9,6 +9,8 @@ export interface Agent {
   moneySavingsPerMonth: number; // Money saved per month in CZK
   imageUrl: string;
   color: "primary" | "secondary" | "neutral";
+  rating?: number; // Optional rating property
+  usageCount?: number; // Optional usage count property
 }
 
 export const agents: Agent[] = [
@@ -21,7 +23,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 28,
     moneySavingsPerMonth: 12500,
     imageUrl: "/placeholder.svg",
-    color: "primary"
+    color: "primary",
+    rating: 4.8,
+    usageCount: 15420
   },
   {
     id: "7",
@@ -32,7 +36,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 24,
     moneySavingsPerMonth: 10800,
     imageUrl: "/placeholder.svg",
-    color: "primary"
+    color: "primary",
+    rating: 4.6,
+    usageCount: 12300
   },
   {
     id: "1",
@@ -43,7 +49,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 22,
     moneySavingsPerMonth: 9500,
     imageUrl: "/placeholder.svg",
-    color: "secondary"
+    color: "secondary",
+    rating: 4.5,
+    usageCount: 18700
   },
   {
     id: "6",
@@ -54,7 +62,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 20,
     moneySavingsPerMonth: 9000,
     imageUrl: "/placeholder.svg",
-    color: "secondary"
+    color: "secondary",
+    rating: 4.3,
+    usageCount: 9850
   },
   {
     id: "2",
@@ -65,7 +75,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 18,
     moneySavingsPerMonth: 8200,
     imageUrl: "/placeholder.svg",
-    color: "secondary"
+    color: "secondary",
+    rating: 4.4,
+    usageCount: 11200
   },
   {
     id: "4",
@@ -76,7 +88,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 25,
     moneySavingsPerMonth: 7500,
     imageUrl: "/placeholder.svg",
-    color: "neutral"
+    color: "neutral",
+    rating: 4.2,
+    usageCount: 14600
   },
   {
     id: "8",
@@ -87,7 +101,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 16,
     moneySavingsPerMonth: 7200,
     imageUrl: "/placeholder.svg",
-    color: "neutral"
+    color: "neutral",
+    rating: 4.1,
+    usageCount: 8950
   },
   {
     id: "10",
@@ -98,7 +114,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 15,
     moneySavingsPerMonth: 6800,
     imageUrl: "/placeholder.svg",
-    color: "neutral"
+    color: "neutral",
+    rating: 4.3,
+    usageCount: 10500
   },
   {
     id: "5",
@@ -109,7 +127,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 12,
     moneySavingsPerMonth: 6500,
     imageUrl: "/placeholder.svg",
-    color: "neutral"
+    color: "neutral",
+    rating: 4.0,
+    usageCount: 7820
   },
   {
     id: "9",
@@ -120,7 +140,9 @@ export const agents: Agent[] = [
     timeSavingsPerMonth: 10,
     moneySavingsPerMonth: 5500,
     imageUrl: "/placeholder.svg",
-    color: "neutral"
+    color: "neutral",
+    rating: 3.9,
+    usageCount: 6450
   }
 ];
 
