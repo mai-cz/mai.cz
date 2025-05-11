@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bookmark } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ interface SavedResource {
 const SavedResourcesPage = () => {
   const [savedResources, setSavedResources] = useState<SavedResource[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchSavedResources = () => {
@@ -42,6 +43,19 @@ const SavedResourcesPage = () => {
     setSavedResources(updatedResources);
     localStorage.setItem("savedResources", JSON.stringify(updatedResources));
     toast.success("Zdroj byl odstraněn z uložených");
+  };
+  
+  const handleOpen = (path: string) => {
+    navigate(path);
+  };
+  
+  const getResourceTypeLabel = (type: string) => {
+    switch (type) {
+      case 'article': return 'Článek';
+      case 'resource': return 'Zdroj';
+      case 'course': return 'Kurz';
+      default: return 'Obsah';
+    }
   };
 
   return (
@@ -73,13 +87,15 @@ const SavedResourcesPage = () => {
                 <div className="p-4">
                   <h3 className="font-semibold text-lg mb-1 line-clamp-2">{resource.title}</h3>
                   <p className="text-sm text-gray-500 mb-4">
-                    {resource.type === 'article' ? 'Článek' : 
-                     resource.type === 'resource' ? 'Zdroj' : 
-                     resource.type === 'course' ? 'Kurz' : 'Obsah'}
+                    {getResourceTypeLabel(resource.type)}
                   </p>
                   <div className="flex justify-between items-center">
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={resource.path}>Otevřít</Link>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleOpen(resource.path)}
+                    >
+                      Otevřít
                     </Button>
                     <Button 
                       variant="ghost" 
