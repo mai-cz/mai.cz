@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
+import { toast } from "sonner";
 
 interface SavedResource {
   id: string;
@@ -40,6 +41,7 @@ const SavedResourcesPage = () => {
     const updatedResources = savedResources.filter(resource => resource.id !== id);
     setSavedResources(updatedResources);
     localStorage.setItem("savedResources", JSON.stringify(updatedResources));
+    toast.success("Zdroj byl odstraněn z uložených");
   };
 
   return (
