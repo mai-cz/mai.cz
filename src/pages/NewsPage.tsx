@@ -117,35 +117,32 @@ const NewsPage = () => {
     setIsLoading(true);
 
     try {
-      // Check if email already exists
-      const { error } = await supabase
+      // First check if email already exists
+      const { data: existingEmail, error: checkError } = await supabase
         .from('newsletter_subscriptions')
         .select('email')
         .eq('email', email)
         .maybeSingle();
       
-      if (error && error.code !== 'PGRST116') {
-        throw error;
+      if (checkError && checkError.code !== 'PGRST116') {
+        throw checkError;
       }
       
-      // If email doesn't exist, add it
-      const { error: insertError } = await supabase
-        .from('newsletter_subscriptions')
-        .insert({ email })
-        .select();
-      
-      if (insertError) {
-        if (insertError.code === '23505') {
-          // Unique constraint violation (email already exists)
-          toast.warning("Tento e-mail je již přihlášen k odběru novinek.");
-        } else {
+      if (existingEmail) {
+        toast.warning("Tento e-mail je již přihlášen k odběru novinek.");
+      } else {
+        // If email doesn't exist, add it
+        const { error: insertError } = await supabase
+          .from('newsletter_subscriptions')
+          .insert({ email });
+        
+        if (insertError) {
           throw insertError;
         }
-      } else {
+        
         toast.success("Děkujeme za přihlášení k odběru novinek!");
+        setEmail("");
       }
-      
-      setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
       toast.error("Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.");
