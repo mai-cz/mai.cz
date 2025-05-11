@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bookmark, Bot } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
@@ -10,7 +10,7 @@ import { toast } from "sonner";
 interface SavedResource {
   id: string;
   title: string;
-  type: string; // 'article', 'resource', 'course', 'tool', etc.
+  type: string; // 'article', 'resource', 'course', etc.
   path: string;
 }
 
@@ -54,8 +54,7 @@ const SavedResourcesPage = () => {
       case 'article': return 'Článek';
       case 'resource': return 'Zdroj';
       case 'course': return 'Kurz';
-      case 'tool': return 'AI nástroj';
-      default: return 'AI obsah';
+      default: return 'Obsah';
     }
   };
 
@@ -65,7 +64,7 @@ const SavedResourcesPage = () => {
       <div className="flex-grow container py-8 px-4 md:px-6">
         <div className="flex items-center gap-2 mb-8">
           <Bookmark className="h-6 w-6 text-agent-purple" />
-          <h1 className="text-2xl font-bold">Mé uložené AI nástroje a zdroje</h1>
+          <h1 className="text-2xl font-bold">Mé uložené zdroje</h1>
         </div>
 
         {isLoading ? (
@@ -74,11 +73,11 @@ const SavedResourcesPage = () => {
           </div>
         ) : savedResources.length === 0 ? (
           <div className="text-center py-16 bg-gray-50 rounded-lg">
-            <Bot className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené AI nástroje ani zdroje</h3>
-            <p className="text-gray-500 mt-2 mb-6">Zdroje si můžete ukládat kliknutím na ikonu záložky na stránce daného nástroje nebo vzdělávacího obsahu.</p>
+            <Bookmark className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené zdroje</h3>
+            <p className="text-gray-500 mt-2 mb-6">Zdroje si můžete ukládat kliknutím na ikonu záložky na stránce daného zdroje.</p>
             <Button asChild className="bg-agent-purple hover:bg-agent-purple/90">
-              <Link to="/academy">Prozkoumat AI nástroje</Link>
+              <Link to="/academy">Prozkoumat akademii</Link>
             </Button>
           </div>
         ) : (
