@@ -1,16 +1,17 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageSquare, Share2, Users } from "lucide-react";
+import { Heart, MessageSquare, Share2, Users, Image, Video, Youtube, Play } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Input } from "@/components/ui/input";
 
 type Post = {
   id: string;
@@ -21,15 +22,20 @@ type Post = {
   likes: number;
   comments: number;
   liked?: boolean;
+  media_url?: string;
+  media_type?: "image" | "video" | "youtube";
 };
 
 const CommunityFeed = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [newPost, setNewPost] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaType, setMediaType] = useState<"image" | "video" | "youtube" | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userLikes, setUserLikes] = useState<Record<string, boolean>>({});
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("Uživatel");
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Fetch current user data
   useEffect(() => {
@@ -144,7 +150,9 @@ const CommunityFeed = () => {
       user_id: userId,
       content: newPost,
       author_name: userName,
-      author_avatar: avatarText
+      author_avatar: avatarText,
+      media_url: mediaUrl || null,
+      media_type: mediaType || null
     };
 
     const { data, error } = await supabase
@@ -161,7 +169,11 @@ const CommunityFeed = () => {
       return;
     }
     
+    // Reset form
     setNewPost("");
+    setMediaUrl("");
+    setMediaType(null);
+    
     toast.success("Příspěvek byl úspěšně přidán");
   };
 
@@ -226,6 +238,72 @@ const CommunityFeed = () => {
     }
   };
 
+  const detectMediaType = (url: string) => {
+    if (!url.trim()) {
+      setMediaType(null);
+      return;
+    }
+    
+    if (url.match(/\.(jpeg|jpg|gif|png)$/i)) {
+      setMediaType("image");
+    } else if (url.match(/\.(mp4|webm|ogg)$/i)) {
+      setMediaType("video");
+    } else if (url.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) {
+      setMediaType("youtube");
+    } else {
+      setMediaType(null);
+    }
+  };
+
+  const getYoutubeEmbedUrl = (url: string) => {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return match && match[2].length === 11
+      ? `https://www.youtube.com/embed/${match[2]}`
+      : null;
+  };
+
+  const renderMediaPreview = (url: string, type: string | undefined) => {
+    if (!url || !type) return null;
+
+    switch (type) {
+      case "image":
+        return (
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md bg-muted">
+            <img src={url} alt="Náhled" className="object-cover w-full h-full" />
+          </AspectRatio>
+        );
+      case "video":
+        return (
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md bg-black">
+            <video 
+              ref={videoRef}
+              src={url} 
+              controls 
+              className="w-full h-full" 
+              preload="metadata"
+            />
+          </AspectRatio>
+        );
+      case "youtube":
+        const embedUrl = getYoutubeEmbedUrl(url);
+        if (!embedUrl) return null;
+        
+        return (
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md">
+            <iframe
+              src={embedUrl}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            />
+          </AspectRatio>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="space-y-6">
       {userId ? (
@@ -234,12 +312,84 @@ const CommunityFeed = () => {
             <h3 className="text-lg font-medium">Vytvořit příspěvek</h3>
           </CardHeader>
           <CardContent>
-            <Textarea 
-              placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
-              className="min-h-[120px]"
-              value={newPost}
-              onChange={(e) => setNewPost(e.target.value)}
-            />
+            <div className="space-y-4">
+              <Textarea 
+                placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
+                className="min-h-[120px]"
+                value={newPost}
+                onChange={(e) => setNewPost(e.target.value)}
+              />
+              
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("image");
+                    }}
+                    className={cn(mediaType === "image" && "bg-blue-50")}
+                  >
+                    <Image className="mr-1 h-4 w-4" />
+                    Obrázek
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("video");
+                    }}
+                    className={cn(mediaType === "video" && "bg-blue-50")}
+                  >
+                    <Video className="mr-1 h-4 w-4" />
+                    Video
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("youtube");
+                    }}
+                    className={cn(mediaType === "youtube" && "bg-blue-50")}
+                  >
+                    <Youtube className="mr-1 h-4 w-4" />
+                    YouTube
+                  </Button>
+                </div>
+                
+                {mediaType && (
+                  <div className="space-y-2">
+                    <Input 
+                      type="url" 
+                      placeholder={
+                        mediaType === "image" ? "Vložte URL obrázku..." :
+                        mediaType === "video" ? "Vložte URL videa..." :
+                        "Vložte URL YouTube videa..."
+                      } 
+                      value={mediaUrl}
+                      onChange={(e) => {
+                        setMediaUrl(e.target.value);
+                        if (mediaType !== "youtube") {
+                          detectMediaType(e.target.value);
+                        }
+                      }}
+                    />
+                    
+                    {mediaUrl && (
+                      <div className="mt-2">
+                        {renderMediaPreview(mediaUrl, mediaType)}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </CardContent>
           <CardFooter className="flex justify-between">
             <div className="text-xs text-muted-foreground">
@@ -284,8 +434,14 @@ const CommunityFeed = () => {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="pt-4">
+            <CardContent className="pt-4 space-y-4">
               <p className="whitespace-pre-wrap">{post.content}</p>
+              
+              {post.media_url && (
+                <div className="mt-2">
+                  {renderMediaPreview(post.media_url, post.media_type)}
+                </div>
+              )}
             </CardContent>
             <CardFooter className="border-t pt-4 flex justify-between">
               <div className="flex gap-4">
