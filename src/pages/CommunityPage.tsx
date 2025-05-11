@@ -12,41 +12,38 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
+
 const CommunityPage = () => {
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [isWelcomed, setIsWelcomed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+
   useEffect(() => {
     // Kontrola, zda je uživatel přihlášen
     const checkAuth = async () => {
       setIsLoading(true);
-      const {
-        data
-      } = await supabase.auth.getSession();
+      const { data } = await supabase.auth.getSession();
       setIsAuthenticated(!!data.session);
       setIsLoading(false);
     };
     checkAuth();
 
     // Sledování změn autentizace
-    const {
-      data: authListener
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       setIsAuthenticated(!!session);
     });
     return () => {
       authListener?.subscription.unsubscribe();
     };
   }, []);
+
   useEffect(() => {
     // Zobrazit uvítací toast pouze při prvním načtení a pokud je uživatel přihlášen
     if (!isLoading && isAuthenticated && !isWelcomed) {
-      toast({
+      toast.success({
         title: "Vítejte v komunitě!",
         description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci."
       });
@@ -60,6 +57,7 @@ const CommunityPage = () => {
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
       </div>;
   }
+
   return <div className="min-h-screen flex flex-col">
       <Navbar />
       <div className="flex-grow container py-8">
@@ -113,4 +111,5 @@ const CommunityPage = () => {
       <Footer />
     </div>;
 };
+
 export default CommunityPage;

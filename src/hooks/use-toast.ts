@@ -1,3 +1,4 @@
+
 import * as React from "react"
 
 import type {
@@ -13,6 +14,7 @@ type ToasterToast = ToastProps & {
   title?: React.ReactNode
   description?: React.ReactNode
   action?: ToastActionElement
+  variant?: 'default' | 'destructive' | 'success' | 'error' | 'warning'
 }
 
 const actionTypes = {
@@ -166,6 +168,19 @@ function toast({ ...props }: Toast) {
     dismiss,
     update,
   }
+}
+
+// Helper functions for different toast types
+toast.success = (props: Omit<ToasterToast, "id" | "variant">) => {
+  return toast({ ...props, variant: "success" })
+}
+
+toast.error = (props: Omit<ToasterToast, "id" | "variant">) => {
+  return toast({ ...props, variant: "error" })
+}
+
+toast.warning = (props: Omit<ToasterToast, "id" | "variant">) => {
+  return toast({ ...props, variant: "warning" })
 }
 
 function useToast() {
