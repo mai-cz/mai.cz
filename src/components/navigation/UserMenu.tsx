@@ -4,13 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, LogOut, Sparkles } from "lucide-react";
+import { User, LogOut, Sparkles, Bookmark } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { 
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 
 export interface UserData {
@@ -96,6 +97,15 @@ const UserMenu = () => {
         <div className="px-2 py-1.5 text-sm text-gray-500 truncate">
           {user?.email}
         </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem 
+          className="cursor-pointer"
+          onClick={() => navigate("/saved-resources")}
+        >
+          <Bookmark className="mr-2 h-4 w-4" />
+          <span>Uložené zdroje</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
           onClick={signOut}
