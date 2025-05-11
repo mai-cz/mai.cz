@@ -74,6 +74,8 @@ export type Database = {
           created_at: string
           id: string
           likes: number
+          media_type: string | null
+          media_url: string | null
           user_id: string
         }
         Insert: {
@@ -84,6 +86,8 @@ export type Database = {
           created_at?: string
           id?: string
           likes?: number
+          media_type?: string | null
+          media_url?: string | null
           user_id: string
         }
         Update: {
@@ -94,6 +98,8 @@ export type Database = {
           created_at?: string
           id?: string
           likes?: number
+          media_type?: string | null
+          media_url?: string | null
           user_id?: string
         }
         Relationships: []

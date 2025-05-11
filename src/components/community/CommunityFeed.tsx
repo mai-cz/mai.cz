@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,8 +23,8 @@ type Post = {
   likes: number;
   comments: number;
   liked?: boolean;
-  media_url?: string;
-  media_type?: "image" | "video" | "youtube";
+  media_url?: string | null;
+  media_type?: string | null;
 };
 
 const CommunityFeed = () => {
@@ -115,26 +116,28 @@ const CommunityFeed = () => {
     const { data, error } = await supabase
       .from('community_post_likes')
       .select('post_id')
-      .eq('user_id', userId)
-      .in('post_id', postIds);
-
+      .eq('user_id', userId);
+    
     if (error) {
       console.error("Error fetching user likes:", error);
       return;
     }
-
+    
     if (data) {
-      const likedPosts: Record<string, boolean> = {};
+      const likes: Record<string, boolean> = {};
       data.forEach(like => {
-        likedPosts[like.post_id] = true;
+        likes[like.post_id] = true;
       });
-      setUserLikes(likedPosts);
-
+      
+      setUserLikes(likes);
+      
       // Update posts with like status
-      setPosts(prevPosts => prevPosts.map(post => ({
-        ...post,
-        liked: !!likedPosts[post.id]
-      })));
+      setPosts(prevPosts => 
+        prevPosts.map(post => ({
+          ...post,
+          liked: likes[post.id] || false
+        }))
+      );
     }
   };
 
@@ -179,62 +182,74 @@ const CommunityFeed = () => {
 
   const handleLike = async (postId: string, currentlyLiked: boolean | undefined) => {
     if (!userId) {
-      toast.error("Pro přidání like musíte být přihlášeni");
+      toast.error("Pro hodnocení příspěvku se prosím přihlaste");
       return;
     }
-
+    
     try {
       if (currentlyLiked) {
-        // Unlike - delete like record and decrement likes count
+        // Unlike post
         await supabase
           .from('community_post_likes')
           .delete()
-          .eq('post_id', postId)
-          .eq('user_id', userId);
-
+          .eq('user_id', userId)
+          .eq('post_id', postId);
+        
         await supabase
           .from('community_posts')
-          .update({ likes: posts.find(p => p.id === postId)?.likes - 1 || 0 })
+          .update({ likes: supabase.rpc('decrement', { x: 1 }) })
           .eq('id', postId);
+        
+        setUserLikes(prev => ({
+          ...prev,
+          [postId]: false
+        }));
+        
+        setPosts(prevPosts => 
+          prevPosts.map(post => 
+            post.id === postId 
+              ? { ...post, likes: post.likes - 1, liked: false } 
+              : post
+          )
+        );
       } else {
-        // Like - create like record and increment likes count
+        // Like post
         await supabase
           .from('community_post_likes')
-          .insert({ post_id: postId, user_id: userId });
-
+          .insert({ user_id: userId, post_id: postId });
+        
         await supabase
           .from('community_posts')
-          .update({ likes: posts.find(p => p.id === postId)?.likes + 1 || 1 })
+          .update({ likes: supabase.rpc('increment', { x: 1 }) })
           .eq('id', postId);
+        
+        setUserLikes(prev => ({
+          ...prev,
+          [postId]: true
+        }));
+        
+        setPosts(prevPosts => 
+          prevPosts.map(post => 
+            post.id === postId 
+              ? { ...post, likes: post.likes + 1, liked: true } 
+              : post
+          )
+        );
       }
-
-      // Update local state
-      setUserLikes(prev => ({
-        ...prev,
-        [postId]: !currentlyLiked
-      }));
-
-      setPosts(posts.map((post) => {
-        if (post.id === postId) {
-          return { 
-            ...post, 
-            liked: !currentlyLiked, 
-            likes: currentlyLiked ? post.likes - 1 : post.likes + 1 
-          };
-        }
-        return post;
-      }));
     } catch (error) {
-      console.error("Error handling like:", error);
-      toast.error("Nepodařilo se zpracovat like");
+      console.error("Error updating like:", error);
+      toast.error("Nepodařilo se aktualizovat hodnocení");
     }
   };
 
   const formatTimeAgo = (dateString: string) => {
     try {
-      return formatDistanceToNow(new Date(dateString), { addSuffix: true, locale: cs });
+      return formatDistanceToNow(new Date(dateString), {
+        addSuffix: true,
+        locale: cs
+      });
     } catch (error) {
-      return "nedávno";
+      return "";
     }
   };
 
@@ -263,7 +278,7 @@ const CommunityFeed = () => {
       : null;
   };
 
-  const renderMediaPreview = (url: string, type: string | undefined) => {
+  const renderMediaPreview = (url: string, type: string | undefined | null) => {
     if (!url || !type) return null;
 
     switch (type) {
