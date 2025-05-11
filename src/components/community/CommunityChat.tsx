@@ -28,6 +28,7 @@ const CommunityChat = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("Uživatel");
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch current user data
@@ -97,7 +98,7 @@ const CommunityChat = () => {
         
         // Scroll to bottom when new message arrives
         setTimeout(() => {
-          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+          scrollToBottom();
         }, 100);
       })
       .subscribe();
@@ -126,11 +127,22 @@ const CommunityChat = () => {
   // Scroll to bottom on initial load
   useEffect(() => {
     if (!isLoading && messages.length > 0) {
-      messagesEndRef.current?.scrollIntoView();
+      scrollToBottom();
     }
   }, [isLoading]);
 
-  const handleSendMessage = async () => {
+  // Function to scroll to bottom of messages
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  };
+
+  const handleSendMessage = async (e?: React.FormEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
+    
     if (!newMessage.trim() || !userId) return;
     
     // Get the first character of the username for avatar fallback
@@ -199,7 +211,7 @@ const CommunityChat = () => {
           </span>
         </CardTitle>
       </CardHeader>
-      <ScrollArea className="h-[300px] px-6">
+      <ScrollArea className="h-[450px] px-6" ref={scrollAreaRef}>
         <div className="space-y-4 pb-4">
           {isLoading ? (
             <div className="flex justify-center items-center h-[250px]">
