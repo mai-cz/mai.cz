@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Activity, Radio } from "lucide-react";
+import { LiveIndicator } from "@/components/LiveIndicator";
 
 export const AIReporter = () => {
   return (
@@ -17,23 +18,14 @@ export const AIReporter = () => {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-lg">AI Novinář</h3>
-              <span className="flex items-center gap-1 bg-agent-blue/10 px-2 py-0.5 rounded-full text-xs font-medium text-agent-blue">
-                <Activity className="h-3 w-3" />
-                Verified
-              </span>
+              <LiveIndicator variant="with-text" />
             </div>
             <p className="text-sm text-gray-600">Přináším nejnovější zprávy o AI a technologiích v reálném čase.</p>
           </div>
           
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-1 bg-agent-red/10 px-2.5 py-1.5 rounded-full">
-              <Radio className="h-3.5 w-3.5 text-agent-red animate-pulse" />
-              <span className="text-agent-red font-medium text-xs uppercase">Právě vysílá</span>
-            </div>
-            <Button size="sm" className="bg-agent-purple hover:bg-agent-purple/90">
-              Sledovat
-            </Button>
-          </div>
+          <Button size="sm" className="bg-agent-purple hover:bg-agent-purple/90">
+            Sledovat
+          </Button>
         </div>
       </CardContent>
     </Card>

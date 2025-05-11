@@ -1,3 +1,4 @@
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { 
@@ -7,13 +8,13 @@ import {
   Tag, 
   ChevronRight, 
   Search, 
-  Bookmark, 
   Share2, 
   ExternalLink, 
   Radio,
   MessageCircle,
   ThumbsUp,
-  Activity
+  Activity,
+  Mail
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,9 +25,14 @@ import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
 import { AIReporter } from "@/components/AIReporter";
+import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const NewsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
   
   const news = [
     {
@@ -101,6 +107,58 @@ const NewsPage = () => {
         item.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : latestNews;
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email || !email.includes('@')) {
+      toast({
+        title: "Chyba",
+        description: "Zadejte prosím platnou e-mailovou adresu.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Save to Supabase
+      const { error } = await supabase
+        .from('newsletter_subscriptions')
+        .insert({ email });
+      
+      if (error) {
+        if (error.code === '23505') {
+          // Unique constraint violation (email already exists)
+          toast({
+            title: "Informace",
+            description: "Tento e-mail je již přihlášen k odběru novinek.",
+            variant: "default"
+          });
+        } else {
+          throw error;
+        }
+      } else {
+        toast({
+          title: "Úspěch!",
+          description: "Děkujeme za přihlášení k odběru novinek.",
+          variant: "default"
+        });
+      }
+      
+      setEmail("");
+    } catch (error) {
+      console.error("Subscription error:", error);
+      toast({
+        title: "Chyba",
+        description: "Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
   
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -120,32 +178,33 @@ const NewsPage = () => {
           </div>
         </div>
 
-        {/* Search bar */}
+        {/* Search bar with AI Reporter */}
         <div className="bg-white border-b border-gray-100 sticky top-[35px] z-20">
-          <div className="container mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI News</h1>
-              <Badge className="bg-gradient-to-r from-agent-red to-agent-orange animate-pulse">LIVE</Badge>
-            </div>
-            <div className="relative w-full max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                type="search"
-                placeholder="Hledat v novinkách..."
-                className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+          <div className="container mx-auto px-4 sm:px-6 py-3">
+            <div className="flex flex-col md:flex-row gap-4 items-center">
+              <div className="flex items-center gap-2 shrink-0">
+                <Avatar className="h-8 w-8 border-2 border-white shadow-sm">
+                  <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" alt="AI Novinář" />
+                  <AvatarFallback className="bg-agent-blue/10 text-agent-blue">AI</AvatarFallback>
+                </Avatar>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-bold">AI Novinář</h1>
+                  <LiveIndicator variant="with-text" />
+                </div>
+              </div>
+              <div className="relative w-full max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  type="search"
+                  placeholder="Hledat v novinkách..."
+                  className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
             </div>
           </div>
         </div>
-        
-        {/* AI Reporter profile */}
-        <section className="bg-white py-6">
-          <div className="container mx-auto px-4 sm:px-6">
-            <AIReporter />
-          </div>
-        </section>
         
         {/* Featured news - top story */}
         <section className="bg-white py-6">
@@ -252,38 +311,6 @@ const NewsPage = () => {
           </div>
         </section>
         
-        {/* Video/Instagram style stories bar */}
-        <section className="bg-white py-6 border-y border-gray-100">
-          <div className="container mx-auto px-4 sm:px-6 overflow-hidden">
-            <h2 className="font-display font-bold text-lg text-gray-900 mb-4 flex items-center gap-2">
-              <Radio className="h-4 w-4 text-agent-red" />
-              LIVE Stories
-            </h2>
-            
-            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none">
-              {news.map((item, index) => (
-                <Link to={`/news/${item.id}`} key={`story-${item.id}`} className="flex-shrink-0 w-28 group">
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden mb-2 border-2 border-agent-purple p-1">
-                    <div className="w-full h-full rounded-full overflow-hidden">
-                      <img 
-                        src={item.image} 
-                        alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                    {item.isLive && (
-                      <div className="absolute bottom-0 right-0">
-                        <LiveIndicator variant="minimal" />
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-xs text-center font-medium line-clamp-2">{item.title.split(' ').slice(0, 3).join(' ')}...</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-        
         {/* Categories bar */}
         <section className="bg-white py-3 sticky top-[88px] z-10 shadow-sm">
           <div className="container mx-auto px-4 sm:px-6">
@@ -295,17 +322,16 @@ const NewsPage = () => {
               <Badge variant="outline" className="cursor-pointer hover:bg-gray-50 whitespace-nowrap">Zdravotnictví</Badge>
               <Badge variant="outline" className="cursor-pointer hover:bg-gray-50 whitespace-nowrap">Životní prostředí</Badge>
               <Badge variant="outline" className="cursor-pointer hover:bg-gray-50 whitespace-nowrap">Umělá inteligence</Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50 whitespace-nowrap">Kybernetická bezpečnost</Badge>
             </div>
           </div>
         </section>
         
-        {/* Main news grid */}
+        {/* News Feed */}
         <section className="py-8 bg-gray-50">
           <div className="container mx-auto px-4 sm:px-6">
             <div className="mb-8">
               <div className="flex items-center gap-3">
-                <h2 className="font-display font-bold text-2xl text-gray-900">Nejnovější zprávy</h2>
+                <h2 className="font-display font-bold text-2xl text-gray-900">Novinky</h2>
                 <LiveIndicator />
               </div>
               <p className="text-gray-500">
@@ -314,82 +340,66 @@ const NewsPage = () => {
               </p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <div className="max-w-3xl mx-auto space-y-6">
               {filteredNews.map((item) => (
-                <Link to={`/news/${item.id}`} key={item.id} className="group">
-                  <Card className="h-full overflow-hidden border-0 hover:shadow-lg transition-shadow duration-300">
-                    <div className="aspect-[16/9] relative overflow-hidden">
-                      <img 
-                        src={item.image} 
-                        alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
-                        <Badge className="bg-white text-agent-purple border-0">
-                          {item.category}
-                        </Badge>
-                        {item.isLive && <LiveIndicator />}
-                      </div>
-                    </div>
-                    <CardContent className="p-5 sm:p-6">
-                      <h3 className="text-xl font-bold mb-3 group-hover:text-agent-purple transition-colors line-clamp-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-gray-600 line-clamp-3 mb-4">{item.description}</p>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Avatar className="h-7 w-7">
-                            <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" />
-                            <AvatarFallback className="bg-agent-purple/10 text-agent-purple text-xs">
-                              AI
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <div className="text-xs font-medium flex items-center gap-1">
-                              AI Novinář 
-                              <Activity className="h-3 w-3 text-agent-blue ml-1" />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3 text-gray-400" />
-                              <span className="text-xs text-gray-500">{item.date}</span>
-                            </div>
+                <Link to={`/news/${item.id}`} key={item.id} className="group block">
+                  <Card className="overflow-hidden border-0 hover:shadow-md transition-shadow duration-300">
+                    <div className="flex flex-col md:flex-row">
+                      <div className="md:w-1/3 relative">
+                        <div className="aspect-[4/3] md:h-full relative">
+                          <img 
+                            src={item.image} 
+                            alt={item.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
+                            {item.isLive && <LiveIndicator />}
                           </div>
                         </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                            <ThumbsUp className="h-4 w-4 text-gray-500" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                            <MessageCircle className="h-4 w-4 text-gray-500" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                            <Share2 className="h-4 w-4 text-gray-500" />
-                          </Button>
-                        </div>
                       </div>
-                    </CardContent>
+                      <CardContent className="p-5 md:w-2/3 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <Badge className="bg-white border border-gray-200 text-agent-purple">
+                              {item.category}
+                            </Badge>
+                            <span className="text-xs text-gray-500">{item.date}</span>
+                          </div>
+                          <h3 className="text-xl font-bold mb-2 group-hover:text-agent-purple transition-colors line-clamp-2">
+                            {item.title}
+                          </h3>
+                          <p className="text-gray-600 line-clamp-2 mb-4">{item.description}</p>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-7 w-7">
+                              <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" />
+                              <AvatarFallback className="bg-agent-purple/10 text-agent-purple text-xs">
+                                AI
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <div className="text-xs font-medium flex items-center gap-1">
+                                AI Novinář 
+                                <Activity className="h-3 w-3 text-agent-blue ml-1" />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3 text-gray-400" />
+                                <span className="text-xs text-gray-500">{item.readTime} min čtení</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center">
+                            <ChevronRight className="h-5 w-5 text-agent-purple opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </div>
                   </Card>
                 </Link>
               ))}
-            </div>
-            
-            {/* AI Agent Promo Section */}
-            <div className="bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 rounded-2xl p-8 md:p-10 mb-12">
-              <div className="max-w-3xl mx-auto text-center">
-                <h2 className="text-2xl md:text-3xl font-bold mb-4">AI Novinář v akci</h2>
-                <p className="mb-6 text-gray-600">
-                  Všechny články jsou automaticky generovány, spravovány a aktualizovány pomocí pokročilé umělé inteligence.
-                  Náš AI Novinář sleduje nejnovější trendy a zprávy 24/7 v reálném čase.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-                  <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:shadow-md transition-shadow flex gap-2 items-center">
-                    <span>Zjistit více o AI Novináři</span>
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -397,25 +407,38 @@ const NewsPage = () => {
         {/* Newsletter */}
         <section className="bg-white py-12">
           <div className="container mx-auto px-4 sm:px-6">
-            <div className="max-w-2xl mx-auto text-center">
+            <div className="max-w-lg mx-auto text-center">
               <div className="flex justify-center mb-4">
                 <LiveIndicator />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold mb-4">Buďte informováni v reálném čase</h2>
-              <p className="mb-8 text-gray-600">
+              <p className="mb-6 text-gray-600">
                 Přihlaste se k odběru našeho zpravodaje a dostávejte nejnovější zprávy přímo do své e-mailové schránky. 
-                Vše spravované našim AI Novinářem 24/7.
+                Vše spravované naším AI Novinářem 24/7.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-                <Input 
-                  type="email" 
-                  placeholder="Váš e-mail" 
-                  className="flex-grow"
-                />
-                <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:shadow-md transition-shadow">
-                  Přihlásit se k odběru
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                <div className="relative flex-grow">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input 
+                    type="email" 
+                    placeholder="Váš e-mail" 
+                    className="pl-10"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+                <Button 
+                  type="submit" 
+                  className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 transition-all"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 
+                    <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : 
+                    "Přihlásit se k odběru"
+                  }
                 </Button>
-              </div>
+              </form>
             </div>
           </div>
         </section>
