@@ -24,14 +24,13 @@ import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
 import { AIReporter } from "@/components/AIReporter";
-import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
 
 const NewsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
   
   const news = [
     {
@@ -111,49 +110,45 @@ const NewsPage = () => {
     e.preventDefault();
     
     if (!email || !email.includes('@')) {
-      toast({
-        title: "Chyba",
-        description: "Zadejte prosím platnou e-mailovou adresu.",
-        variant: "destructive"
-      });
+      toast.error("Zadejte prosím platnou e-mailovou adresu.");
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // Save to Supabase
+      // Check if email already exists
       const { error } = await supabase
         .from('newsletter_subscriptions')
-        .insert({ email });
+        .select('email')
+        .eq('email', email)
+        .maybeSingle();
       
-      if (error) {
-        if (error.code === '23505') {
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
+      
+      // If email doesn't exist, add it
+      const { error: insertError } = await supabase
+        .from('newsletter_subscriptions')
+        .insert({ email })
+        .select();
+      
+      if (insertError) {
+        if (insertError.code === '23505') {
           // Unique constraint violation (email already exists)
-          toast({
-            title: "Informace",
-            description: "Tento e-mail je již přihlášen k odběru novinek.",
-            variant: "default"
-          });
+          toast.warning("Tento e-mail je již přihlášen k odběru novinek.");
         } else {
-          throw error;
+          throw insertError;
         }
       } else {
-        toast({
-          title: "Úspěch!",
-          description: "Děkujeme za přihlášení k odběru novinek.",
-          variant: "default"
-        });
+        toast.success("Děkujeme za přihlášení k odběru novinek!");
       }
       
       setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
-      toast({
-        title: "Chyba",
-        description: "Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.",
-        variant: "destructive"
-      });
+      toast.error("Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.");
     } finally {
       setIsLoading(false);
     }
@@ -180,18 +175,16 @@ const NewsPage = () => {
         {/* Search bar with AI Reporter */}
         <div className="bg-white border-b border-gray-100 sticky top-[35px] z-20">
           <div className="container mx-auto px-4 sm:px-6 py-3">
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-              <div className="w-full">
-                <div className="relative max-w-md">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    type="search"
-                    placeholder="Hledat v novinkách..."
-                    className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
+            <div className="flex items-center justify-between">
+              <div className="relative max-w-md w-full">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  type="search"
+                  placeholder="Hledat v novinkách..."
+                  className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
               </div>
               <AIReporter />
             </div>

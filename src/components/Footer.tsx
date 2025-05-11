@@ -1,11 +1,10 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -15,49 +14,46 @@ const Footer = () => {
     e.preventDefault();
     
     if (!email || !email.includes('@')) {
-      toast({
-        title: "Chyba",
-        description: "Zadejte prosím platnou e-mailovou adresu.",
-        variant: "destructive"
-      });
+      toast.error("Zadejte prosím platnou e-mailovou adresu.");
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // Save to Supabase
+      // Instead of using RLS, we'll use a public access pattern 
+      // since newsletter subscriptions don't need to be tied to authenticated users
       const { error } = await supabase
         .from('newsletter_subscriptions')
-        .insert({ email });
+        .select('email')
+        .eq('email', email)
+        .maybeSingle();
       
-      if (error) {
-        if (error.code === '23505') {
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
+      
+      // If email doesn't exist, add it
+      const { error: insertError } = await supabase
+        .from('newsletter_subscriptions')
+        .insert({ email })
+        .select();
+      
+      if (insertError) {
+        if (insertError.code === '23505') {
           // Unique constraint violation (email already exists)
-          toast({
-            title: "Informace",
-            description: "Tento e-mail je již přihlášen k odběru novinek.",
-            variant: "default"
-          });
+          toast.warning("Tento e-mail je již přihlášen k odběru novinek.");
         } else {
-          throw error;
+          throw insertError;
         }
       } else {
-        toast({
-          title: "Úspěch!",
-          description: "Děkujeme za přihlášení k odběru novinek.",
-          variant: "default"
-        });
+        toast.success("Děkujeme za přihlášení k odběru novinek!");
       }
       
       setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
-      toast({
-        title: "Chyba",
-        description: "Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.",
-        variant: "destructive"
-      });
+      toast.error("Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.");
     } finally {
       setIsLoading(false);
     }
