@@ -1,144 +1,286 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Heart, MessageSquare, Share2, Users } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { formatDistanceToNow } from "date-fns";
+import { cs } from "date-fns/locale";
 
-// Simulovaná data příspěvků
-const INITIAL_POSTS = [
-  {
-    id: 1,
-    author: "Jana Nováková",
-    avatar: "JN",
-    role: "AI Developer",
-    content: "Právě jsem vyzkoušela nového agenta pro analýzu dat. Výsledky jsou neuvěřitelné! Dokázal zpracovat 10 000 řádků během několika sekund.",
-    time: "Před 2 hodinami",
-    likes: 24,
-    comments: 5,
-    liked: false,
-  },
-  {
-    id: 2,
-    author: "Petr Svoboda",
-    avatar: "PS",
-    role: "Content Creator",
-    content: "Hledám doporučení na AI nástroj pro psaní článků v češtině. Můžete někdo poradit něco s dobrou podporou českého jazyka?",
-    time: "Před 5 hodinami",
-    likes: 8,
-    comments: 12,
-    liked: false,
-  },
-  {
-    id: 3,
-    author: "Martin Kovář",
-    avatar: "MK",
-    role: "Student",
-    content: "Právě jsem dokončil kurz na MAI akademii o strojovém učení. Mohu jen doporučit, obsah je aktuální a srozumitelný i pro začátečníky.",
-    time: "Včera",
-    likes: 42,
-    comments: 7,
-    liked: false,
-  },
-];
+type Post = {
+  id: string;
+  author_name: string;
+  author_avatar: string | null;
+  content: string;
+  created_at: string;
+  likes: number;
+  comments: number;
+  liked?: boolean;
+};
 
 const CommunityFeed = () => {
-  const { toast } = useToast();
-  const [posts, setPosts] = useState(INITIAL_POSTS);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [newPost, setNewPost] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userLikes, setUserLikes] = useState<Record<string, boolean>>({});
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string>("Uživatel");
 
-  const handlePostSubmit = () => {
-    if (!newPost.trim()) return;
+  // Fetch current user data
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUserId(user.id);
+        // Use email as name if no other name is available
+        const displayName = user.user_metadata?.full_name || 
+                           user.user_metadata?.name ||
+                           user.email?.split('@')[0] || 
+                           "Uživatel";
+        setUserName(displayName);
+      }
+    };
+    
+    fetchUserData();
+  }, []);
+
+  // Fetch posts
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const { data, error } = await supabase
+        .from('community_posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("Error fetching posts:", error);
+        toast.error("Nepodařilo se načíst příspěvky");
+        return;
+      }
+
+      if (data) {
+        setPosts(data as Post[]);
+        
+        // If user is logged in, fetch their likes
+        if (userId) {
+          fetchUserLikes(userId, data.map((post: Post) => post.id));
+        }
+      }
+    };
+
+    fetchPosts();
+
+    // Set up realtime subscription for posts
+    const postsChannel = supabase
+      .channel('public:community_posts')
+      .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'community_posts' 
+      }, (payload) => {
+        if (payload.eventType === 'INSERT') {
+          setPosts(prevPosts => [payload.new as Post, ...prevPosts]);
+        } else if (payload.eventType === 'UPDATE') {
+          setPosts(prevPosts => 
+            prevPosts.map(post => post.id === payload.new.id ? payload.new as Post : post)
+          );
+        } else if (payload.eventType === 'DELETE') {
+          setPosts(prevPosts => 
+            prevPosts.filter(post => post.id !== payload.old.id)
+          );
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(postsChannel);
+    };
+  }, [userId]);
+
+  // Fetch user likes
+  const fetchUserLikes = async (userId: string, postIds: string[]) => {
+    if (!postIds.length) return;
+
+    const { data, error } = await supabase
+      .from('community_post_likes')
+      .select('post_id')
+      .eq('user_id', userId)
+      .in('post_id', postIds);
+
+    if (error) {
+      console.error("Error fetching user likes:", error);
+      return;
+    }
+
+    if (data) {
+      const likedPosts: Record<string, boolean> = {};
+      data.forEach(like => {
+        likedPosts[like.post_id] = true;
+      });
+      setUserLikes(likedPosts);
+
+      // Update posts with like status
+      setPosts(prevPosts => prevPosts.map(post => ({
+        ...post,
+        liked: !!likedPosts[post.id]
+      })));
+    }
+  };
+
+  const handlePostSubmit = async () => {
+    if (!newPost.trim() || !userId) return;
     
     setIsSubmitting(true);
     
-    // Simulace odeslání příspěvku s krátkým zpožděním
-    setTimeout(() => {
-      const post = {
-        id: Date.now(),
-        author: "Vy",
-        avatar: "VY",
-        role: "Uživatel",
-        content: newPost,
-        time: "Právě teď",
-        likes: 0,
-        comments: 0,
-        liked: false,
-      };
-      
-      setPosts([post, ...posts]);
-      setNewPost("");
-      setIsSubmitting(false);
-      
-      toast({
-        title: "Příspěvek přidán",
-        description: "Váš příspěvek byl úspěšně přidán do feedu.",
-      });
-    }, 500);
+    // Get the first character of the username for avatar fallback
+    const avatarText = userName.charAt(0).toUpperCase();
+
+    const newPostData = {
+      user_id: userId,
+      content: newPost,
+      author_name: userName,
+      author_avatar: avatarText
+    };
+
+    const { data, error } = await supabase
+      .from('community_posts')
+      .insert(newPostData)
+      .select()
+      .single();
+    
+    setIsSubmitting(false);
+    
+    if (error) {
+      console.error("Error adding post:", error);
+      toast.error("Nepodařilo se přidat příspěvek");
+      return;
+    }
+    
+    setNewPost("");
+    toast.success("Příspěvek byl úspěšně přidán");
   };
 
-  const handleLike = (postId: number) => {
-    setPosts(
-      posts.map((post) => {
+  const handleLike = async (postId: string, currentlyLiked: boolean | undefined) => {
+    if (!userId) {
+      toast.error("Pro přidání like musíte být přihlášeni");
+      return;
+    }
+
+    try {
+      if (currentlyLiked) {
+        // Unlike - delete like record and decrement likes count
+        await supabase
+          .from('community_post_likes')
+          .delete()
+          .eq('post_id', postId)
+          .eq('user_id', userId);
+
+        await supabase
+          .from('community_posts')
+          .update({ likes: posts.find(p => p.id === postId)?.likes - 1 || 0 })
+          .eq('id', postId);
+      } else {
+        // Like - create like record and increment likes count
+        await supabase
+          .from('community_post_likes')
+          .insert({ post_id: postId, user_id: userId });
+
+        await supabase
+          .from('community_posts')
+          .update({ likes: posts.find(p => p.id === postId)?.likes + 1 || 1 })
+          .eq('id', postId);
+      }
+
+      // Update local state
+      setUserLikes(prev => ({
+        ...prev,
+        [postId]: !currentlyLiked
+      }));
+
+      setPosts(posts.map((post) => {
         if (post.id === postId) {
           return { 
             ...post, 
-            liked: !post.liked, 
-            likes: post.liked ? post.likes - 1 : post.likes + 1 
+            liked: !currentlyLiked, 
+            likes: currentlyLiked ? post.likes - 1 : post.likes + 1 
           };
         }
         return post;
-      })
-    );
+      }));
+    } catch (error) {
+      console.error("Error handling like:", error);
+      toast.error("Nepodařilo se zpracovat like");
+    }
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    try {
+      return formatDistanceToNow(new Date(dateString), { addSuffix: true, locale: cs });
+    } catch (error) {
+      return "nedávno";
+    }
   };
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="pb-3">
-          <h3 className="text-lg font-medium">Vytvořit příspěvek</h3>
-        </CardHeader>
-        <CardContent>
-          <Textarea 
-            placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
-            className="min-h-[120px]"
-            value={newPost}
-            onChange={(e) => setNewPost(e.target.value)}
-          />
-        </CardContent>
-        <CardFooter className="flex justify-between">
-          <div className="text-xs text-muted-foreground">
-            Příspěvky jsou veřejné pro všechny uživatele komunity
-          </div>
-          <Button 
-            onClick={handlePostSubmit} 
-            disabled={!newPost.trim() || isSubmitting}
-          >
-            Publikovat
-          </Button>
-        </CardFooter>
-      </Card>
+      {userId ? (
+        <Card>
+          <CardHeader className="pb-3">
+            <h3 className="text-lg font-medium">Vytvořit příspěvek</h3>
+          </CardHeader>
+          <CardContent>
+            <Textarea 
+              placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
+              className="min-h-[120px]"
+              value={newPost}
+              onChange={(e) => setNewPost(e.target.value)}
+            />
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <div className="text-xs text-muted-foreground">
+              Příspěvky jsou veřejné pro všechny uživatele komunity
+            </div>
+            <Button 
+              onClick={handlePostSubmit} 
+              disabled={!newPost.trim() || isSubmitting}
+            >
+              {isSubmitting ? "Publikuji..." : "Publikovat"}
+            </Button>
+          </CardFooter>
+        </Card>
+      ) : (
+        <Card className="bg-muted/50">
+          <CardContent className="pt-6 pb-6 text-center">
+            <p>Pro přidání příspěvku se prosím přihlaste.</p>
+          </CardContent>
+        </Card>
+      )}
       
       <div className="space-y-4">
+        {posts.length === 0 && (
+          <Card className="p-6 text-center text-muted-foreground">
+            <p>Zatím zde nejsou žádné příspěvky. Buďte první, kdo přidá příspěvek!</p>
+          </Card>
+        )}
+        
         {posts.map((post) => (
           <Card key={post.id} className="overflow-hidden">
             <CardHeader className="pb-0">
               <div className="flex items-center gap-3">
                 <Avatar>
-                  <AvatarFallback>{post.avatar}</AvatarFallback>
-                  {post.id !== Date.now() && (
-                    <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author}`} />
-                  )}
+                  <AvatarFallback>{post.author_avatar || post.author_name.charAt(0)}</AvatarFallback>
+                  <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`} />
                 </Avatar>
                 <div>
-                  <p className="font-medium">{post.author}</p>
-                  <p className="text-xs text-muted-foreground">{post.role} • {post.time}</p>
+                  <p className="font-medium">{post.author_name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatTimeAgo(post.created_at)}
+                  </p>
                 </div>
               </div>
             </CardHeader>
@@ -151,7 +293,7 @@ const CommunityFeed = () => {
                   variant="ghost" 
                   size="sm" 
                   className={cn(post.liked && "text-red-500")}
-                  onClick={() => handleLike(post.id)}
+                  onClick={() => handleLike(post.id, post.liked)}
                 >
                   <Heart className={cn("mr-1 h-4 w-4", post.liked && "fill-red-500")} />
                   {post.likes}
@@ -161,7 +303,14 @@ const CommunityFeed = () => {
                   {post.comments}
                 </Button>
               </div>
-              <Button variant="ghost" size="sm">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Odkaz zkopírován do schránky");
+                }}
+              >
                 <Share2 className="mr-1 h-4 w-4" />
                 Sdílet
               </Button>

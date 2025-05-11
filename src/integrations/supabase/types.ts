@@ -9,6 +9,95 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      community_messages: {
+        Row: {
+          author_avatar: string | null
+          author_name: string
+          content: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          author_avatar?: string | null
+          author_name: string
+          content: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          author_avatar?: string | null
+          author_name?: string
+          content?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_post_likes: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_post_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          author_avatar: string | null
+          author_name: string
+          comments: number
+          content: string
+          created_at: string
+          id: string
+          likes: number
+          user_id: string
+        }
+        Insert: {
+          author_avatar?: string | null
+          author_name: string
+          comments?: number
+          content: string
+          created_at?: string
+          id?: string
+          likes?: number
+          user_id: string
+        }
+        Update: {
+          author_avatar?: string | null
+          author_name?: string
+          comments?: number
+          content?: string
+          created_at?: string
+          id?: string
+          likes?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       newsletter_subscriptions: {
         Row: {
           created_at: string
@@ -74,7 +163,14 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      community_stats: {
+        Row: {
+          discussions: number | null
+          members: number | null
+          posts_today: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
