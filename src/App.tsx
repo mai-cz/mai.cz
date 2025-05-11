@@ -14,6 +14,7 @@ import AcademyPage from "./pages/AcademyPage";
 import CommunityPage from "./pages/CommunityPage";
 import CourseDetail from "./pages/CourseDetail";
 import ArticleDetail from "./pages/ArticleDetail";
+import ResourceDetail from "./pages/ResourceDetail";
 import AuthPage from "./pages/AuthPage";
 import AuthCallback from "./pages/AuthCallback";
 import AuthLayout from "./components/AuthLayout";
@@ -58,6 +59,7 @@ const App = () => {
                 <Route path="/academy/:id" element={<CourseDetail />} />
                 <Route path="/academy/course/:id" element={<CourseDetail />} />
                 <Route path="/academy/article/:id" element={<ArticleDetail />} />
+                <Route path="/academy/resource/:id" element={<ResourceDetail />} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 

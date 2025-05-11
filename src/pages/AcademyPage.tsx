@@ -232,7 +232,11 @@ const AcademyPage = () => {
                       <CardDescription>{resource.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
+                      <Button 
+                        variant="gradient" 
+                        className="w-full flex items-center justify-center gap-2" 
+                        onClick={() => navigate(`/academy/resource/${resource.id}`)}
+                      >
                         Prozkoumat zdroj
                         <ChevronRight size={16} />
                       </Button>
@@ -246,7 +250,10 @@ const AcademyPage = () => {
           <div className="bg-slate-50 rounded-lg p-8 text-center border border-slate-100">
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
-            <Button variant="gradient">
+            <Button 
+              variant="gradient"
+              onClick={() => navigate('/contact')}
+            >
               Zjistit více
             </Button>
           </div>
