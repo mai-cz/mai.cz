@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { 
@@ -169,7 +168,7 @@ const NewsPage = () => {
           <div className="container mx-auto flex justify-between items-center">
             <div className="flex items-center gap-2">
               <Radio className="h-4 w-4 animate-pulse" />
-              <span className="text-sm font-medium">LIVE zpravodajství | Nejnovější události ze světa technologií</span>
+              <span className="text-sm font-medium">Nejnovější události ze světa technologií</span>
             </div>
             <div className="hidden md:flex items-center gap-1 text-white/80 text-xs">
               <Clock className="h-3 w-3" />
@@ -181,27 +180,20 @@ const NewsPage = () => {
         {/* Search bar with AI Reporter */}
         <div className="bg-white border-b border-gray-100 sticky top-[35px] z-20">
           <div className="container mx-auto px-4 sm:px-6 py-3">
-            <div className="flex flex-col md:flex-row gap-4 items-center">
-              <div className="flex items-center gap-2 shrink-0">
-                <Avatar className="h-8 w-8 border-2 border-white shadow-sm">
-                  <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" alt="AI Novinář" />
-                  <AvatarFallback className="bg-agent-blue/10 text-agent-blue">AI</AvatarFallback>
-                </Avatar>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold">AI Novinář</h1>
-                  <LiveIndicator variant="with-text" />
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+              <div className="w-full">
+                <div className="relative max-w-md">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    type="search"
+                    placeholder="Hledat v novinkách..."
+                    className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
                 </div>
               </div>
-              <div className="relative w-full max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  type="search"
-                  placeholder="Hledat v novinkách..."
-                  className="pl-10 w-full border-gray-300 focus:border-agent-purple focus-visible:ring-agent-purple/30"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+              <AIReporter />
             </div>
           </div>
         </div>
@@ -210,10 +202,7 @@ const NewsPage = () => {
         <section className="bg-white py-6">
           <div className="container mx-auto px-4 sm:px-6">
             <div className="mb-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <h2 className="font-display font-bold text-xl text-gray-900">Top zpráva dne</h2>
-                <LiveIndicator />
-              </div>
+              <h2 className="font-display font-bold text-xl text-gray-900">Top zpráva dne</h2>
               <Link to="/news" className="text-agent-purple font-medium text-sm flex items-center hover:underline">
                 Všechny zprávy
                 <ChevronRight className="h-4 w-4 ml-1" />
@@ -235,7 +224,6 @@ const NewsPage = () => {
                       <Badge className="bg-white text-agent-purple border-0">
                         {featuredNews.category}
                       </Badge>
-                      {featuredNews.isLive && <LiveIndicator />}
                     </div>
                     
                     <div className="absolute bottom-4 left-4 right-4 z-10">
@@ -280,11 +268,6 @@ const NewsPage = () => {
                               alt={item.title}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             />
-                            {item.isLive && (
-                              <div className="absolute bottom-1 left-1">
-                                <LiveIndicator variant="minimal" />
-                              </div>
-                            )}
                           </div>
                           <div>
                             <h5 className="font-medium text-sm line-clamp-2 group-hover:text-agent-purple transition-colors">{item.title}</h5>
@@ -330,48 +313,41 @@ const NewsPage = () => {
         <section className="py-8 bg-gray-50">
           <div className="container mx-auto px-4 sm:px-6">
             <div className="mb-8">
-              <div className="flex items-center gap-3">
-                <h2 className="font-display font-bold text-2xl text-gray-900">Novinky</h2>
-                <LiveIndicator />
-              </div>
+              <h2 className="font-display font-bold text-2xl text-gray-900">Novinky</h2>
               <p className="text-gray-500">
                 Aktuální informace ze světa technologií a umělé inteligence, 
                 <span className="font-medium"> kompletně spravované AI Novinářem</span>
               </p>
             </div>
             
-            <div className="max-w-3xl mx-auto space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
               {filteredNews.map((item) => (
-                <Link to={`/news/${item.id}`} key={item.id} className="group block">
-                  <Card className="overflow-hidden border-0 hover:shadow-md transition-shadow duration-300">
-                    <div className="flex flex-col md:flex-row">
-                      <div className="md:w-1/3 relative">
-                        <div className="aspect-[4/3] md:h-full relative">
+                <Link to={`/news/${item.id}`} key={item.id} className="group block h-full">
+                  <Card className="overflow-hidden border-0 hover:shadow-md transition-shadow duration-300 h-full">
+                    <div className="flex flex-col h-full">
+                      <div className="relative">
+                        <div className="aspect-[16/9] relative">
                           <img 
                             src={item.image} 
                             alt={item.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-                            {item.isLive && <LiveIndicator />}
-                          </div>
+                        </div>
+                        <div className="absolute top-3 left-3">
+                          <Badge className="bg-white border border-gray-200 text-agent-purple">
+                            {item.category}
+                          </Badge>
                         </div>
                       </div>
-                      <CardContent className="p-5 md:w-2/3 flex flex-col justify-between">
+                      <CardContent className="p-5 flex flex-col flex-grow justify-between">
                         <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <Badge className="bg-white border border-gray-200 text-agent-purple">
-                              {item.category}
-                            </Badge>
-                            <span className="text-xs text-gray-500">{item.date}</span>
-                          </div>
-                          <h3 className="text-xl font-bold mb-2 group-hover:text-agent-purple transition-colors line-clamp-2">
+                          <h3 className="text-lg font-bold mb-2 group-hover:text-agent-purple transition-colors line-clamp-2">
                             {item.title}
                           </h3>
                           <p className="text-gray-600 line-clamp-2 mb-4">{item.description}</p>
                         </div>
                         
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between mt-4">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-7 w-7">
                               <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" />
@@ -385,14 +361,14 @@ const NewsPage = () => {
                                 <Activity className="h-3 w-3 text-agent-blue ml-1" />
                               </div>
                               <div className="flex items-center gap-1">
-                                <Clock className="h-3 w-3 text-gray-400" />
-                                <span className="text-xs text-gray-500">{item.readTime} min čtení</span>
+                                <span className="text-xs text-gray-500">{item.date}</span>
                               </div>
                             </div>
                           </div>
                           
-                          <div className="flex items-center">
-                            <ChevronRight className="h-5 w-5 text-agent-purple opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                          <div className="flex items-center text-xs text-gray-500">
+                            <Clock className="h-3 w-3 mr-1" />
+                            <span>{item.readTime} min</span>
                           </div>
                         </div>
                       </CardContent>

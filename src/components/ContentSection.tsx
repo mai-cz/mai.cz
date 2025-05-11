@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -198,7 +199,7 @@ const ContentSection = () => {
         <div className="max-w-3xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple mb-4">
             <Radio className="h-4 w-4 animate-pulse text-agent-red" />
-            <span className="text-sm font-medium">LIVE zpravodajství</span>
+            <span className="text-sm font-medium">Novinky ze světa AI</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Novinky & Aktuálně</h2>
           <p className="text-gray-600">
@@ -212,7 +213,7 @@ const ContentSection = () => {
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
             {news.slice(0, 4).map((item, index) => (
               <Card 
                 key={item.id} 
@@ -231,7 +232,6 @@ const ContentSection = () => {
                         <Badge className="font-medium bg-white/90 backdrop-blur-sm text-agent-purple border-0">
                           {item.category || "Technologie"}
                         </Badge>
-                        {item.is_live && <LiveIndicator variant="minimal" />}
                       </div>
                     </div>
                     
