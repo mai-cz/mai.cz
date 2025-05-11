@@ -195,9 +195,10 @@ const CommunityFeed = () => {
           .eq('user_id', userId)
           .eq('post_id', postId);
         
+        // Fixed: Correct way to update the likes count
         await supabase
           .from('community_posts')
-          .update({ likes: supabase.rpc('decrement', { x: 1 }) })
+          .update({ likes: (await supabase.from('community_posts').select('likes').eq('id', postId).single()).data.likes - 1 })
           .eq('id', postId);
         
         setUserLikes(prev => ({
@@ -218,9 +219,10 @@ const CommunityFeed = () => {
           .from('community_post_likes')
           .insert({ user_id: userId, post_id: postId });
         
+        // Fixed: Correct way to update the likes count
         await supabase
           .from('community_posts')
-          .update({ likes: supabase.rpc('increment', { x: 1 }) })
+          .update({ likes: (await supabase.from('community_posts').select('likes').eq('id', postId).single()).data.likes + 1 })
           .eq('id', postId);
         
         setUserLikes(prev => ({
