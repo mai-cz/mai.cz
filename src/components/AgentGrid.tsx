@@ -62,7 +62,7 @@ const AgentGrid = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
         <div>
           <h2 className="text-4xl md:text-5xl font-bold mb-3">
-            <span className="bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">AI Pracovníci</span>
+            <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Pracovníci</span>
           </h2>
           <p className="text-gray-500 max-w-2xl">
             Objevte naše specializované AI agenty pro e-commerce, marketing a správu podnikání, řazené podle návratnosti investic

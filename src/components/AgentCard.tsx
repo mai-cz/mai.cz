@@ -14,7 +14,7 @@ interface AgentCardProps {
 const AgentCard = ({ agent }: AgentCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   
-  // Define consistent, professional color schemes
+  // Define consistent, professional color schemes with a bit more vibrancy
   const getCardStyle = (color: Agent["color"]) => {
     switch (color) {
       case "primary":
@@ -23,6 +23,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           accent: "bg-agent-purple",
           text: "text-agent-purple",
           border: "border-agent-purple/10",
+          badge: "bg-agent-purple/10 text-agent-purple border-agent-purple/20",
           icon: <Cpu className="h-5 w-5" />
         };
       case "secondary":
@@ -31,6 +32,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           accent: "bg-agent-blue",
           text: "text-agent-blue",
           border: "border-agent-blue/10",
+          badge: "bg-agent-blue/10 text-agent-blue border-agent-blue/20",
           icon: <Cpu className="h-5 w-5" />
         };
       default:
@@ -39,6 +41,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           accent: "bg-gray-600",
           text: "text-gray-600",
           border: "border-gray-200",
+          badge: "bg-gray-100 text-gray-600 border-gray-200",
           icon: <Cpu className="h-5 w-5" />
         };
     }
@@ -53,7 +56,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
   return (
     <Link to={`/agent/${agent.id}`}>
       <Card 
-        className={`relative group h-full overflow-hidden border shadow-sm transition-all duration-300 ${style.bg}`}
+        className={`relative group h-full overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -73,7 +76,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 <h3 className={`font-medium text-lg text-gray-800`}>
                   {agent.name}
                 </h3>
-                <Badge variant="outline" className="mt-1 font-normal">
+                <Badge className={`mt-1 font-normal border ${style.badge}`}>
                   {agent.category}
                 </Badge>
               </div>
@@ -90,7 +93,9 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 <Clock className="h-4 w-4 text-gray-500" />
                 <span className="text-gray-600">Úspora času:</span>
               </div>
-              <span className={`font-medium ${style.text}`}>{agent.timeSavingsPerMonth} hod/měsíc</span>
+              <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
+                {agent.timeSavingsPerMonth} hod/měsíc
+              </Badge>
             </div>
             
             <div className="flex items-center justify-between text-sm">
@@ -98,7 +103,9 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 <DollarSign className="h-4 w-4 text-gray-500" />
                 <span className="text-gray-600">Úspora peněz:</span>
               </div>
-              <span className={`font-medium ${style.text}`}>{formatNumber(agent.moneySavingsPerMonth)} Kč/měsíc</span>
+              <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
+                {formatNumber(agent.moneySavingsPerMonth)} Kč/měsíc
+              </Badge>
             </div>
           </div>
         </div>
