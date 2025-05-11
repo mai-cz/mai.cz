@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { 
@@ -11,7 +10,7 @@ import {
   Bookmark, 
   Share2, 
   ExternalLink, 
-  Broadcast,
+  Radio,
   MessageCircle,
   ThumbsUp,
   Activity
@@ -111,7 +110,7 @@ const NewsPage = () => {
         <div className="bg-gradient-to-r from-agent-purple to-agent-blue text-white py-1.5 px-4 sticky top-0 z-30">
           <div className="container mx-auto flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <Broadcast className="h-4 w-4 animate-pulse" />
+              <Radio className="h-4 w-4 animate-pulse" />
               <span className="text-sm font-medium">LIVE zpravodajství | Nejnovější události ze světa technologií</span>
             </div>
             <div className="hidden md:flex items-center gap-1 text-white/80 text-xs">
@@ -220,7 +219,7 @@ const NewsPage = () => {
                             <img 
                               src={item.image} 
                               alt={item.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             />
                             {item.isLive && (
                               <div className="absolute bottom-1 left-1">
@@ -257,7 +256,7 @@ const NewsPage = () => {
         <section className="bg-white py-6 border-y border-gray-100">
           <div className="container mx-auto px-4 sm:px-6 overflow-hidden">
             <h2 className="font-display font-bold text-lg text-gray-900 mb-4 flex items-center gap-2">
-              <Broadcast className="h-4 w-4 text-agent-red" />
+              <Radio className="h-4 w-4 text-agent-red" />
               LIVE Stories
             </h2>
             

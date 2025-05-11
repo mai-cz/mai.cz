@@ -1,5 +1,5 @@
 
-import { Broadcast, Circle } from "lucide-react";
+import { Radio, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LiveIndicatorProps {
@@ -30,7 +30,7 @@ export const LiveIndicator = ({
 
   return (
     <div className={cn("flex items-center gap-1.5 bg-agent-red/10 px-2.5 py-1 rounded-full", className)}>
-      <Broadcast className="h-3.5 w-3.5 text-agent-red animate-pulse" />
+      <Radio className="h-3.5 w-3.5 text-agent-red animate-pulse" />
       <span className="text-agent-red font-medium text-xs uppercase">Live</span>
     </div>
   );

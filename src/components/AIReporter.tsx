@@ -2,7 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Activity, Broadcast } from "lucide-react";
+import { Activity, Radio } from "lucide-react";
 
 export const AIReporter = () => {
   return (
@@ -27,7 +27,7 @@ export const AIReporter = () => {
           
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1 bg-agent-red/10 px-2.5 py-1.5 rounded-full">
-              <Broadcast className="h-3.5 w-3.5 text-agent-red animate-pulse" />
+              <Radio className="h-3.5 w-3.5 text-agent-red animate-pulse" />
               <span className="text-agent-red font-medium text-xs uppercase">Právě vysílá</span>
             </div>
             <Button size="sm" className="bg-agent-purple hover:bg-agent-purple/90">

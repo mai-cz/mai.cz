@@ -1,8 +1,7 @@
-
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Newspaper, ArrowRight, Sparkles, ChevronRight, Activity, Broadcast } from "lucide-react";
+import { FileText, Newspaper, ArrowRight, Sparkles, ChevronRight, Activity, Radio } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -198,7 +197,7 @@ const ContentSection = () => {
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple mb-4">
-            <Broadcast className="h-4 w-4 animate-pulse text-agent-red" />
+            <Radio className="h-4 w-4 animate-pulse text-agent-red" />
             <span className="text-sm font-medium">LIVE zpravodajství</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Novinky & Aktuálně</h2>
