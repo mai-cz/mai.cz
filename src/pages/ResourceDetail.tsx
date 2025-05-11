@@ -20,6 +20,13 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Tento typ představuje detailní informace o zdroji
 interface ResourceDetailType {
@@ -48,6 +55,8 @@ const ResourceDetail = () => {
   const navigate = useNavigate();
   const [resource, setResource] = useState<ResourceDetailType | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSaved, setIsSaved] = useState(false);
+  const { toast } = useToast();
 
   // Mock data pro detailní stránky zdrojů s důrazem na generativní AI
   const resourcesData: ResourceDetailType[] = [
@@ -171,6 +180,10 @@ const ResourceDetail = () => {
         );
         setResource(foundResource || null);
         setLoading(false);
+        
+        // Check local storage to see if this resource is saved
+        const savedResources = JSON.parse(localStorage.getItem('savedResources') || '[]');
+        setIsSaved(savedResources.some((item: number) => item === Number(id)));
       }, 300);
     }
   }, [id]);
@@ -188,6 +201,101 @@ const ResourceDetail = () => {
         return <ShieldCheck className="h-6 w-6" />;
       default:
         return <Book className="h-6 w-6" />;
+    }
+  };
+  
+  // Handle download button click
+  const handleDownload = () => {
+    if (resource?.downloadLink) {
+      // Create a mock PDF with resource content
+      const content = `
+        ${resource.fullTitle}
+        
+        ${resource.longDescription}
+        
+        ${resource.sections.map(section => 
+          `${section.title}
+          
+          ${section.content}`
+        ).join('\n\n')}
+      `;
+      
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${resource.title.toLowerCase().replace(/\s+/g, '-')}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Dokument stažen",
+        description: "Soubor byl úspěšně stažen do vašeho zařízení.",
+      });
+    }
+  };
+  
+  // Handle share button click
+  const handleShare = async () => {
+    const shareData = {
+      title: resource?.fullTitle || "Akademie AI",
+      text: resource?.description || "",
+      url: window.location.href
+    };
+    
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        toast({
+          title: "Odkaz sdílen",
+          description: "Odkaz byl úspěšně sdílen.",
+        });
+      } else {
+        // Fallback for browsers that don't support the Web Share API
+        navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: "Odkaz zkopírován",
+          description: "Odkaz byl zkopírován do schránky.",
+        });
+      }
+    } catch (error) {
+      console.error("Sharing failed:", error);
+      // Fallback if sharing fails
+      navigator.clipboard.writeText(window.location.href);
+      toast({
+        title: "Odkaz zkopírován",
+        description: "Odkaz byl zkopírován do schránky.",
+      });
+    }
+  };
+  
+  // Handle save button click
+  const handleSave = () => {
+    if (!resource) return;
+    
+    // Get existing saved resources from local storage
+    const savedResources = JSON.parse(localStorage.getItem('savedResources') || '[]');
+    
+    if (isSaved) {
+      // Remove from saved resources
+      const updatedResources = savedResources.filter((item: number) => item !== resource.id);
+      localStorage.setItem('savedResources', JSON.stringify(updatedResources));
+      setIsSaved(false);
+      toast({
+        title: "Zdroj odebrán",
+        description: "Zdroj byl odebrán z vašich uložených položek.",
+      });
+    } else {
+      // Add to saved resources
+      const updatedResources = [...savedResources, resource.id];
+      localStorage.setItem('savedResources', JSON.stringify(updatedResources));
+      setIsSaved(true);
+      toast({
+        title: "Zdroj uložen",
+        description: "Zdroj byl přidán do vašich uložených položek.",
+      });
     }
   };
 
@@ -264,28 +372,63 @@ const ResourceDetail = () => {
             
             {/* Akční tlačítka */}
             <div className="flex flex-wrap gap-3 mt-6">
-              {resource?.downloadLink && (
-                <Button variant="outline" className="flex items-center gap-2">
-                  <Download size={16} />
-                  Stáhnout
-                </Button>
-              )}
-              {resource?.externalLink && (
-                <Button variant="outline" className="flex items-center gap-2" asChild>
-                  <a href={resource.externalLink} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink size={16} />
-                    Externí odkaz
-                  </a>
-                </Button>
-              )}
-              <Button variant="outline" className="flex items-center gap-2">
-                <Share2 size={16} />
-                Sdílet
-              </Button>
-              <Button variant="outline" className="flex items-center gap-2">
-                <Bookmark size={16} />
-                Uložit
-              </Button>
+              <TooltipProvider>
+                {resource?.downloadLink && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        variant="outline" 
+                        className="flex items-center gap-2"
+                        onClick={handleDownload}
+                      >
+                        <Download size={16} />
+                        Stáhnout
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Stáhnout dokument ve formátu TXT</p>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+                {resource?.externalLink && (
+                  <Button variant="outline" className="flex items-center gap-2" asChild>
+                    <a href={resource.externalLink} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink size={16} />
+                      Externí odkaz
+                    </a>
+                  </Button>
+                )}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      className="flex items-center gap-2"
+                      onClick={handleShare}
+                    >
+                      <Share2 size={16} />
+                      Sdílet
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Sdílet odkaz na tento zdroj</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant={isSaved ? "secondary" : "outline"} 
+                      className="flex items-center gap-2"
+                      onClick={handleSave}
+                    >
+                      <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
+                      {isSaved ? "Uloženo" : "Uložit"}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isSaved ? "Odebrat z uložených" : "Uložit pro pozdější čtení"}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
           
