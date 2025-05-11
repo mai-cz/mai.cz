@@ -4,112 +4,123 @@ export interface Agent {
   name: string;
   description: string;
   category: string;
-  rating: number;
-  usageCount: number;
+  roi: number; // Return on investment metric
+  timeSavingsPerMonth: number; // Hours saved per month
+  moneySavingsPerMonth: number; // Money saved per month in CZK
   imageUrl: string;
-  color: "purple" | "blue" | "red" | "orange";
+  color: "primary" | "secondary" | "neutral";
 }
 
 export const agents: Agent[] = [
-  {
-    id: "1",
-    name: "Prodejní asistent",
-    description: "Pomáhá vytvářet přesvědčivé produktové popisy a prodejní texty pro váš e-shop",
-    category: "E-commerce",
-    rating: 4.8,
-    usageCount: 8743,
-    imageUrl: "/placeholder.svg",
-    color: "blue"
-  },
-  {
-    id: "2",
-    name: "Správce obsahu",
-    description: "Generuje a optimalizuje produktový obsah, popisky a metadata pro váš e-shop",
-    category: "Marketing",
-    rating: 4.7,
-    usageCount: 6521,
-    imageUrl: "/placeholder.svg",
-    color: "purple"
-  },
   {
     id: "3",
     name: "SEO optimalizátor",
     description: "Analyzuje a vylepšuje SEO vaší e-commerce stránky pro lepší viditelnost ve vyhledávačích",
     category: "Marketing",
-    rating: 4.9,
-    usageCount: 9876,
+    roi: 4.8,
+    timeSavingsPerMonth: 28,
+    moneySavingsPerMonth: 12500,
     imageUrl: "/placeholder.svg",
-    color: "red"
-  },
-  {
-    id: "4",
-    name: "Zákaznický servis",
-    description: "Automatizuje odpovědi na časté dotazy zákazníků a pomáhá řešit problémy s objednávkami",
-    category: "Podpora",
-    rating: 4.6,
-    usageCount: 7832,
-    imageUrl: "/placeholder.svg",
-    color: "orange"
-  },
-  {
-    id: "5",
-    name: "Finanční poradce",
-    description: "Poskytuje analýzy, přehledy a doporučení pro zlepšení finančních výsledků vašeho podnikání",
-    category: "Finance",
-    rating: 4.5,
-    usageCount: 5421,
-    imageUrl: "/placeholder.svg",
-    color: "blue"
-  },
-  {
-    id: "6",
-    name: "E-mailový marketér",
-    description: "Vytváří efektivní e-mailové kampaně a automatizace pro zvýšení konverzí a retence zákazníků",
-    category: "Marketing",
-    rating: 4.8,
-    usageCount: 8124,
-    imageUrl: "/placeholder.svg",
-    color: "purple"
+    color: "primary"
   },
   {
     id: "7",
     name: "Správce sociálních sítí",
     description: "Generuje poutavý obsah pro sociální sítě k propagaci vašeho e-shopu a produktů",
     category: "Marketing",
-    rating: 4.7,
-    usageCount: 7563,
+    roi: 4.2,
+    timeSavingsPerMonth: 24,
+    moneySavingsPerMonth: 10800,
     imageUrl: "/placeholder.svg",
-    color: "red"
+    color: "primary"
+  },
+  {
+    id: "1",
+    name: "Prodejní asistent",
+    description: "Pomáhá vytvářet přesvědčivé produktové popisy a prodejní texty pro váš e-shop",
+    category: "E-commerce",
+    roi: 3.9,
+    timeSavingsPerMonth: 22,
+    moneySavingsPerMonth: 9500,
+    imageUrl: "/placeholder.svg",
+    color: "secondary"
+  },
+  {
+    id: "6",
+    name: "E-mailový marketér",
+    description: "Vytváří efektivní e-mailové kampaně a automatizace pro zvýšení konverzí a retence zákazníků",
+    category: "Marketing",
+    roi: 3.7,
+    timeSavingsPerMonth: 20,
+    moneySavingsPerMonth: 9000,
+    imageUrl: "/placeholder.svg",
+    color: "secondary"
+  },
+  {
+    id: "2",
+    name: "Správce obsahu",
+    description: "Generuje a optimalizuje produktový obsah, popisky a metadata pro váš e-shop",
+    category: "Marketing",
+    roi: 3.5,
+    timeSavingsPerMonth: 18,
+    moneySavingsPerMonth: 8200,
+    imageUrl: "/placeholder.svg",
+    color: "secondary"
+  },
+  {
+    id: "4",
+    name: "Zákaznický servis",
+    description: "Automatizuje odpovědi na časté dotazy zákazníků a pomáhá řešit problémy s objednávkami",
+    category: "Podpora",
+    roi: 3.2,
+    timeSavingsPerMonth: 25,
+    moneySavingsPerMonth: 7500,
+    imageUrl: "/placeholder.svg",
+    color: "neutral"
   },
   {
     id: "8",
     name: "Analytik prodeje",
     description: "Analyzuje prodejní data a identifikuje trendy pro optimalizaci strategie vašeho e-shopu",
     category: "Analytika",
-    rating: 4.9,
-    usageCount: 6254,
+    roi: 3.0,
+    timeSavingsPerMonth: 16,
+    moneySavingsPerMonth: 7200,
     imageUrl: "/placeholder.svg",
-    color: "orange"
-  },
-  {
-    id: "9",
-    name: "Správce zásob",
-    description: "Pomáhá s optimalizací skladových zásob, předpovídá poptávku a minimalizuje náklady",
-    category: "Logistika",
-    rating: 4.6,
-    usageCount: 4579,
-    imageUrl: "/placeholder.svg",
-    color: "blue"
+    color: "neutral"
   },
   {
     id: "10",
     name: "Copywriter",
     description: "Vytváří poutavé reklamní texty, slogany a popisy pro váš marketing a produkty",
     category: "Marketing",
-    rating: 4.8,
-    usageCount: 7238,
+    roi: 2.9,
+    timeSavingsPerMonth: 15,
+    moneySavingsPerMonth: 6800,
     imageUrl: "/placeholder.svg",
-    color: "purple"
+    color: "neutral"
+  },
+  {
+    id: "5",
+    name: "Finanční poradce",
+    description: "Poskytuje analýzy, přehledy a doporučení pro zlepšení finančních výsledků vašeho podnikání",
+    category: "Finance",
+    roi: 2.7,
+    timeSavingsPerMonth: 12,
+    moneySavingsPerMonth: 6500,
+    imageUrl: "/placeholder.svg",
+    color: "neutral"
+  },
+  {
+    id: "9",
+    name: "Správce zásob",
+    description: "Pomáhá s optimalizací skladových zásob, předpovídá poptávku a minimalizuje náklady",
+    category: "Logistika",
+    roi: 2.5,
+    timeSavingsPerMonth: 10,
+    moneySavingsPerMonth: 5500,
+    imageUrl: "/placeholder.svg",
+    color: "neutral"
   }
 ];
 

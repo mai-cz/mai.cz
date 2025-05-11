@@ -18,24 +18,28 @@ const SearchResults = () => {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [results, setResults] = useState<Agent[]>([]);
 
-  // Funkce pro vyhledávání
+  // Search function
   const searchAgents = (query: string) => {
     const lowercaseQuery = query.toLowerCase();
-    return agents.filter(
+    // Get all matching agents
+    const matchedAgents = agents.filter(
       (agent) =>
         agent.name.toLowerCase().includes(lowercaseQuery) ||
         agent.description.toLowerCase().includes(lowercaseQuery) ||
         agent.category.toLowerCase().includes(lowercaseQuery)
     );
+    
+    // Sort by ROI
+    return matchedAgents.sort((a, b) => b.roi - a.roi);
   };
 
-  // Zpracování nového vyhledávání
+  // Handle new search
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
   };
 
-  // Aktualizace výsledků při změně dotazu
+  // Update results when query changes
   useEffect(() => {
     setSearchQuery(initialQuery);
     setResults(searchAgents(initialQuery));
@@ -45,11 +49,11 @@ const SearchResults = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-grow container py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-6 sm:mb-8 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-6 sm:mb-8 text-gray-800">
           Výsledky vyhledávání
         </h1>
 
-        {/* Vyhledávací formulář */}
+        {/* Search form */}
         <div className="max-w-3xl mb-8 sm:mb-12">
           <form onSubmit={handleSearch} className="relative">
             <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
@@ -58,25 +62,25 @@ const SearchResults = () => {
             <Input
               type="text"
               placeholder="Hledejte AI asistenty pro vaše podnikání..."
-              className="pl-12 py-5 sm:py-7 text-base sm:text-lg border border-gray-200 focus-visible:ring-agent-purple shadow-sm rounded-xl"
+              className="pl-12 py-5 sm:py-7 text-base sm:text-lg border border-gray-200 focus-visible:ring-gray-400 shadow-sm rounded-xl"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             <Button
               type="submit"
-              className="absolute right-2 top-2 bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-4 sm:px-6 py-4 sm:py-6"
+              className="absolute right-2 top-2 bg-gray-800 hover:bg-gray-700 text-white font-medium px-4 sm:px-6 py-4 sm:py-6"
             >
               Hledat
             </Button>
           </form>
         </div>
 
-        {/* Počet výsledků */}
+        {/* Results count */}
         <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
           Nalezeno {results.length} výsledků pro "{initialQuery}"
         </p>
 
-        {/* Výsledky */}
+        {/* Results */}
         {results.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {results.map((agent) => (
