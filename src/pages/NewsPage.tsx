@@ -313,49 +313,49 @@ const NewsPage = () => {
         </section>
         
         {/* Categories tabs - enlarged and more vibrant */}
-        <section className="bg-white/60 backdrop-blur-xl py-4 sticky top-[116px] z-10 shadow-sm border-b border-gray-100">
+        <section className="bg-white/60 backdrop-blur-xl py-5 sticky top-[116px] z-10 shadow-sm border-b border-gray-100">
           <div className="container mx-auto px-4 sm:px-6">
             <Tabs defaultValue="all" className="w-full" onValueChange={(value) => setActiveCategory(value)}>
-              <TabsList className="bg-gray-100/50 p-1.5 rounded-full w-full h-auto flex justify-start overflow-x-auto scrollbar-none gap-2">
+              <TabsList className="bg-gray-100/50 p-2 rounded-full w-full h-auto flex justify-start overflow-x-auto scrollbar-none gap-2">
                 <TabsTrigger 
                   value="all" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Vše
                 </TabsTrigger>
                 <TabsTrigger 
                   value="tech" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm whitespace-nowrap"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm whitespace-nowrap"
                 >
                   Nové technologie
                 </TabsTrigger>
                 <TabsTrigger 
                   value="research" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Výzkum
                 </TabsTrigger>
                 <TabsTrigger 
                   value="regulation" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Regulace
                 </TabsTrigger>
                 <TabsTrigger 
                   value="healthcare" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Zdravotnictví
                 </TabsTrigger>
                 <TabsTrigger 
                   value="environment" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-blue data-[state=active]:to-agent-purple data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Životní prostředí
                 </TabsTrigger>
                 <TabsTrigger 
                   value="ai" 
-                  className="rounded-full px-5 py-2.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-sm font-medium shadow-sm"
+                  className="rounded-full px-6 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-agent-purple data-[state=active]:to-agent-blue data-[state=active]:text-white hover:bg-white/80 transition-all duration-300 text-base font-medium shadow-sm"
                 >
                   Umělá inteligence
                 </TabsTrigger>
@@ -379,7 +379,7 @@ const NewsPage = () => {
               </p>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
               {filteredNews.map((item) => (
                 <Link to={`/news/${item.id}`} key={item.id} className="group block h-full">
                   <Card className="overflow-hidden border-0 hover:shadow-lg transition-all duration-300 h-full shadow-md bg-white/70 backdrop-blur-md rounded-xl">
@@ -443,91 +443,8 @@ const NewsPage = () => {
               ))}
             </div>
             
-            {/* Extra row for larger screens - more spacious design */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5 max-w-7xl mx-auto">
-              {/* Horizontal card 1 - improved design */}
-              <Card className="overflow-hidden border-0 shadow-md bg-white/70 backdrop-blur-md hover:shadow-lg transition-all duration-300 rounded-xl">
-                <Link to="/news/special-report" className="block group">
-                  <div className="flex h-full">
-                    <div className="w-2/5 relative overflow-hidden">
-                      <img 
-                        src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?ixlib=rb-4.0.3" 
-                        alt="Speciální reportáž o kybernetické bezpečnosti" 
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent"></div>
-                    </div>
-                    <div className="w-3/5 p-4">
-                      <div className="mb-2 flex items-center gap-2">
-                        <Badge className="bg-gradient-to-r from-agent-orange to-agent-red text-white border-0 shadow-sm text-sm px-2.5 py-1">
-                          Speciální reportáž
-                        </Badge>
-                        <Badge className="bg-gradient-to-r from-agent-red to-agent-orange text-white border-0 animate-pulse flex items-center gap-1 shadow-sm text-sm px-2.5 py-1">
-                          <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
-                          LIVE
-                        </Badge>
-                      </div>
-                      <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-agent-purple transition-colors">
-                        Globální kybernetická hrozba: Co potřebujete vědět
-                      </h3>
-                      <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-                        Analýza rostoucích kybernetických hrozeb a jak se mohou firmy i jednotlivci chránit.
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Avatar className="h-5 w-5 border border-white/30">
-                            <AvatarFallback className="bg-agent-purple/10 text-agent-purple text-[10px]">AI</AvatarFallback>
-                          </Avatar>
-                          <span className="text-xs text-gray-500">AI Novinář</span>
-                        </div>
-                        <span className="text-xs text-gray-500 flex items-center"><Clock className="h-3 w-3 mr-0.5" />15m</span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </Card>
-              
-              {/* Horizontal card 2 - improved design */}
-              <Card className="overflow-hidden border-0 shadow-md bg-white/70 backdrop-blur-md hover:shadow-lg transition-all duration-300 rounded-xl">
-                <Link to="/news/ai-event" className="block group">
-                  <div className="flex h-full">
-                    <div className="w-2/5 relative overflow-hidden">
-                      <img 
-                        src="https://images.unsplash.com/photo-1591453089816-0fbb971b454c?ixlib=rb-4.0.3" 
-                        alt="AI summit Praha" 
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent"></div>
-                    </div>
-                    <div className="w-3/5 p-4">
-                      <div className="mb-2">
-                        <Badge className="bg-gradient-to-r from-agent-blue to-agent-purple text-white border-0 shadow-sm text-sm px-2.5 py-1">
-                          Událost
-                        </Badge>
-                      </div>
-                      <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-agent-purple transition-colors">
-                        AI Summit Praha 2025: Největší technologická konference
-                      </h3>
-                      <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-                        Přední světoví odborníci se setkají v Praze, aby diskutovali o budoucnosti umělé inteligence.
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Avatar className="h-5 w-5 border border-white/30">
-                            <AvatarFallback className="bg-agent-purple/10 text-agent-purple text-[10px]">AI</AvatarFallback>
-                          </Avatar>
-                          <span className="text-xs text-gray-500">AI Novinář</span>
-                        </div>
-                        <span className="text-xs text-gray-500 flex items-center"><Clock className="h-3 w-3 mr-0.5" />9m</span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </Card>
-            </div>
-            
-            <div className="mt-10 text-center">
-              <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:bg-gradient-to-r hover:from-agent-purple/90 hover:to-agent-blue/90 text-white px-8 py-6 h-auto group shadow-lg text-base rounded-xl">
+            <div className="mt-12 text-center">
+              <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white px-8 py-6 h-auto group shadow-lg text-base rounded-xl">
                 <span>Načíst další novinky</span>
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
@@ -535,8 +452,8 @@ const NewsPage = () => {
           </div>
         </section>
         
-        {/* Newsletter - more vibrant and spacious */}
-        <section className="bg-gradient-to-r from-white/40 to-white/60 backdrop-blur-xl py-12 border-t border-gray-100 shadow-sm relative overflow-hidden mt-6">
+        {/* Newsletter - more vibrant with consistent styling */}
+        <section className="bg-gradient-to-r from-white/40 to-white/60 backdrop-blur-xl py-16 border-t border-gray-100 shadow-sm relative overflow-hidden mt-10">
           <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
             <div className="absolute top-20 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-gradient-to-r from-agent-blue/10 to-agent-purple/10 rounded-full blur-3xl animate-pulse-slow"></div>
           </div>
@@ -547,17 +464,17 @@ const NewsPage = () => {
                 <LiveIndicator />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Buďte informováni v reálném čase</h2>
-              <p className="mb-6 text-gray-600 text-lg">
+              <p className="mb-8 text-gray-600 text-lg">
                 Přihlaste se k odběru našeho zpravodaje a dostávejte nejnovější zprávy přímo do své e-mailové schránky. 
                 Vše spravované naším AI Novinářem 24/7.
               </p>
               <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
                 <div className="relative flex-grow">
                   <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-                  <Input 
+                  <input 
                     type="email" 
                     placeholder="Váš e-mail" 
-                    className="pl-12 py-6 text-base border-gray-200 bg-white/80 shadow-md"
+                    className="w-full pl-12 pr-3 py-3 border border-gray-200 rounded-lg bg-white/80 shadow-md text-base focus:outline-none focus:ring-2 focus:ring-agent-purple/30 focus:border-agent-purple/50 transition-all"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={isLoading}
@@ -565,7 +482,7 @@ const NewsPage = () => {
                 </div>
                 <Button 
                   type="submit" 
-                  className="bg-gradient-to-r from-agent-purple to-agent-blue hover:bg-gradient-to-r hover:from-agent-purple/90 hover:to-agent-blue/90 transition-all shadow-lg py-6 px-6 h-auto text-base"
+                  className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 transition-all shadow-md py-3 px-6 h-auto text-base rounded-lg"
                   disabled={isLoading}
                 >
                   {isLoading ? 
