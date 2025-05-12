@@ -13,7 +13,9 @@ const Index = () => {
       <main className="flex-grow">
         <HeroSection />
         <AgentGrid />
-        <ContentSection />
+        <div className="bg-gradient-to-b from-white to-blue-50/10 py-2">
+          <ContentSection />
+        </div>
         <AcademySection />
       </main>
       <Footer />
