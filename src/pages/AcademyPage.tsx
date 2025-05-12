@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { GraduationCap, Book, ChevronRight, Clock, BookOpen } from "lucide-react";
@@ -119,9 +118,9 @@ const AcademyPage = () => {
     <div className="min-h-screen flex flex-col relative">
       {/* Add decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-96 h-96 bg-gradient-to-br from-gray-100 to-blue-50 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-tr from-gray-100 to-slate-100 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/3 left-1/4 w-48 h-48 bg-gradient-to-r from-blue-50 to-slate-50 rounded-full blur-2xl animate-pulse-slow"></div>
+        <div className="absolute -top-32 -right-32 w-96 h-96 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-tr from-amber-500/10 to-agent-orange/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/3 left-1/4 w-48 h-48 bg-gradient-to-r from-agent-blue/5 to-agent-purple/5 rounded-full blur-2xl animate-pulse-slow"></div>
       </div>
       
       <Navbar />
@@ -129,7 +128,7 @@ const AcademyPage = () => {
         <div className="container">
           <div className="mb-12 text-center">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
-              <GraduationCap className="h-4 w-4 text-gray-600" />
+              <GraduationCap className="h-4 w-4 text-agent-purple" />
               <span className="text-sm font-medium text-gray-700">Vzdělávání</span>
             </div>
             <h1 className="text-4xl font-bold mb-4 text-gray-800">AI Akademie</h1>
@@ -140,17 +139,17 @@ const AcademyPage = () => {
           
           <Tabs defaultValue="courses" className="mb-16">
             <div className="flex justify-center mb-8">
-              <TabsList className="grid grid-cols-4 w-auto min-w-[600px] p-2 bg-slate-50/60 backdrop-blur-sm">
-                <TabsTrigger value="courses">
+              <TabsList className="grid grid-cols-4 w-auto min-w-[600px] p-2 bg-slate-50/80 backdrop-blur-sm">
+                <TabsTrigger value="courses" className="relative overflow-hidden transition-all">
                   <span className="relative z-10">Kurzy</span>
                 </TabsTrigger>
-                <TabsTrigger value="tutorials">
+                <TabsTrigger value="tutorials" className="relative overflow-hidden transition-all">
                   <span className="relative z-10">Návody</span>
                 </TabsTrigger>
-                <TabsTrigger value="guides">
+                <TabsTrigger value="guides" className="relative overflow-hidden transition-all">
                   <span className="relative z-10">Průvodce</span>
                 </TabsTrigger>
-                <TabsTrigger value="resources">
+                <TabsTrigger value="resources" className="relative overflow-hidden transition-all">
                   <span className="relative z-10">Zdroje</span>
                 </TabsTrigger>
               </TabsList>
@@ -160,33 +159,33 @@ const AcademyPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {courses.map((course) => (
                   <Card key={course.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden">
-                    <div className="h-1 w-full bg-gray-200"></div>
+                    <div className="h-1.5 w-full bg-gradient-to-r from-agent-purple to-agent-blue"></div>
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
-                          <GraduationCap size={14} className="text-gray-600" />
+                          <GraduationCap size={14} className="text-agent-purple" />
                         </div>
                         <span>{course.level}</span>
                       </div>
-                      <CardTitle className="group-hover:text-gray-700 transition-colors">{course.title}</CardTitle>
+                      <CardTitle className="group-hover:text-agent-purple transition-colors">{course.title}</CardTitle>
                       <CardDescription>{course.description}</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="flex justify-between text-sm">
                         <span className="flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-gray-600" />
+                          <Clock className="h-3 w-3 text-agent-purple" />
                           {course.duration}
                         </span>
                         <span className="flex items-center gap-1">
-                          <BookOpen className="h-3 w-3 text-gray-600" />
+                          <BookOpen className="h-3 w-3 text-agent-purple" />
                           {course.lessons} lekcí
                         </span>
                       </div>
                     </CardContent>
                     <CardFooter>
                       <Button 
-                        variant="outline"
-                        className="w-full group-hover:bg-slate-50 transition-colors border-slate-200 text-gray-700"
+                        variant="gradient"
+                        className="w-full group-hover:shadow-md transition-shadow"
                         onClick={() => navigate(`/academy/${course.id}`)}
                       >
                         Zobrazit kurz
@@ -201,20 +200,20 @@ const AcademyPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {tutorials.map((tutorial) => (
                   <Card key={tutorial.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden">
-                    <div className="h-1 w-full bg-amber-100"></div>
+                    <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 to-agent-orange"></div>
                     <CardHeader>
                       <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
                         <span>{tutorial.category}</span>
                         <span className="flex items-center">
-                          <Clock className="h-3 w-3 mr-1 text-gray-500" />
+                          <Clock className="h-3 w-3 mr-1 text-agent-orange" />
                           {tutorial.duration}
                         </span>
                       </div>
-                      <CardTitle className="group-hover:text-amber-700 transition-colors">{tutorial.title}</CardTitle>
+                      <CardTitle className="group-hover:text-agent-orange transition-colors">{tutorial.title}</CardTitle>
                       <CardDescription>{tutorial.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="outline" className="w-full text-amber-700 border-amber-200 hover:bg-amber-50 flex items-center justify-center gap-2">
+                      <Button variant="gradient" className="w-full bg-gradient-to-r from-amber-500 to-agent-orange group-hover:shadow-md transition-shadow flex items-center justify-center gap-2">
                         Zobrazit návod
                         <ChevronRight size={16} />
                       </Button>
@@ -228,19 +227,19 @@ const AcademyPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {guides.map((guide) => (
                   <Card key={guide.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden">
-                    <div className="h-1 w-full bg-blue-100"></div>
+                    <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 to-agent-blue"></div>
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
-                          <Book size={14} className="text-gray-600" />
+                          <Book size={14} className="text-agent-blue" />
                         </div>
                         <span>{guide.category}</span>
                       </div>
-                      <CardTitle className="group-hover:text-blue-700 transition-colors">{guide.title}</CardTitle>
+                      <CardTitle className="group-hover:text-agent-blue transition-colors">{guide.title}</CardTitle>
                       <CardDescription>{guide.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="outline" className="w-full border-blue-200 text-blue-700 hover:bg-blue-50 flex items-center justify-center gap-2">
+                      <Button variant="gradient" className="w-full bg-gradient-to-r from-blue-500 to-agent-blue group-hover:shadow-md transition-shadow flex items-center justify-center gap-2">
                         Číst průvodce
                         <ChevronRight size={16} />
                       </Button>
@@ -252,7 +251,7 @@ const AcademyPage = () => {
               <div className="bg-slate-50 rounded-lg p-8 text-center mt-12 border border-slate-100">
                 <h2 className="text-2xl font-bold mb-4">Potřebujete více informací?</h2>
                 <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                <Button variant="outline" size="lg" className="border-slate-200 text-gray-700 hover:bg-slate-100">
+                <Button variant="gradient" size="lg">
                   Prozkoumat specializované průvodce
                 </Button>
               </div>
@@ -262,20 +261,20 @@ const AcademyPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {resources.map((resource) => (
                   <Card key={resource.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden">
-                    <div className="h-1 w-full bg-gray-200"></div>
+                    <div className="h-1.5 w-full bg-gradient-to-r from-agent-purple to-indigo-500"></div>
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <div className="px-2 py-0.5 bg-slate-100 rounded-full text-xs">
                           {resource.type}
                         </div>
                       </div>
-                      <CardTitle className="group-hover:text-gray-700 transition-colors">{resource.title}</CardTitle>
+                      <CardTitle className="group-hover:text-indigo-600 transition-colors">{resource.title}</CardTitle>
                       <CardDescription>{resource.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
                       <Button 
-                        variant="outline" 
-                        className="w-full border-slate-200 text-gray-700 hover:bg-slate-50 flex items-center justify-center gap-2" 
+                        variant="gradient" 
+                        className="w-full bg-gradient-to-r from-agent-purple to-indigo-500 group-hover:shadow-md transition-shadow flex items-center justify-center gap-2" 
                         onClick={() => navigate(`/academy/resource/${resource.id}`)}
                       >
                         Prozkoumat zdroj
@@ -289,15 +288,15 @@ const AcademyPage = () => {
           </Tabs>
           
           <div className="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-12 text-center border border-slate-100 shadow-sm">
-            <h2 className="text-3xl font-bold mb-4 text-gray-800">Chcete personalizované vzdělávání?</h2>
+            <h2 className="text-3xl font-bold mb-4 bg-gradient-to-br from-agent-purple to-agent-blue bg-clip-text text-transparent">Chcete personalizované vzdělávání?</h2>
             <p className="mb-8 text-gray-600 text-lg max-w-2xl mx-auto">
               Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.
             </p>
             <Button 
-              variant="outline"
+              variant="gradient"
               size="lg"
               onClick={() => navigate('/contact')}
-              className="px-8 border-slate-200 text-gray-700 hover:bg-slate-50"
+              className="px-8"
             >
               Zjistit více
             </Button>
