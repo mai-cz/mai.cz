@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Agent } from "@/data/agents";
 import { Link } from "react-router-dom";
 import { Clock, DollarSign, Cpu } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface AgentCardProps {
@@ -15,43 +15,47 @@ const AgentCard = ({ agent }: AgentCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   
   // Define consistent, professional color schemes with a bit more vibrancy
-  const getCardStyle = (color: Agent["color"]) => {
-    switch (color) {
-      case "primary":
-        return {
-          bg: "bg-gradient-to-br from-gray-50 to-gray-100",
-          accent: "bg-agent-purple",
-          text: "text-agent-purple",
-          border: "border-agent-purple/10",
-          badge: "bg-agent-purple/10 text-agent-purple border-agent-purple/20",
-          icon: <Cpu className="h-5 w-5" />
-        };
-      case "secondary":
-        return {
-          bg: "bg-gradient-to-br from-gray-50 to-gray-100",
-          accent: "bg-agent-blue",
-          text: "text-agent-blue",
-          border: "border-agent-blue/10",
-          badge: "bg-agent-blue/10 text-agent-blue border-agent-blue/20",
-          icon: <Cpu className="h-5 w-5" />
-        };
-      default:
-        return {
-          bg: "bg-gradient-to-br from-gray-50 to-gray-100",
-          accent: "bg-gray-600",
-          text: "text-gray-600",
-          border: "border-gray-200",
-          badge: "bg-gray-100 text-gray-600 border-gray-200",
-          icon: <Cpu className="h-5 w-5" />
-        };
-    }
-  };
+  // Using useMemo to prevent recalculation on each render
+  const style = useMemo(() => {
+    const getCardStyle = (color: Agent["color"]) => {
+      switch (color) {
+        case "primary":
+          return {
+            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            accent: "bg-agent-purple",
+            text: "text-agent-purple",
+            border: "border-agent-purple/10",
+            badge: "bg-agent-purple/10 text-agent-purple border-agent-purple/20",
+            icon: <Cpu className="h-5 w-5" aria-hidden="true" />
+          };
+        case "secondary":
+          return {
+            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            accent: "bg-agent-blue",
+            text: "text-agent-blue",
+            border: "border-agent-blue/10",
+            badge: "bg-agent-blue/10 text-agent-blue border-agent-blue/20",
+            icon: <Cpu className="h-5 w-5" aria-hidden="true" />
+          };
+        default:
+          return {
+            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            accent: "bg-gray-600",
+            text: "text-gray-600",
+            border: "border-gray-200",
+            badge: "bg-gray-100 text-gray-600 border-gray-200",
+            icon: <Cpu className="h-5 w-5" aria-hidden="true" />
+          };
+      }
+    };
+    
+    return getCardStyle(agent.color);
+  }, [agent.color]);
 
-  const style = getCardStyle(agent.color);
-
-  const formatNumber = (num: number): string => {
-    return new Intl.NumberFormat('cs-CZ').format(num);
-  };
+  // Memoize number formatting to prevent unnecessary recalculations
+  const formattedMoney = useMemo(() => {
+    return new Intl.NumberFormat('cs-CZ').format(agent.moneySavingsPerMonth);
+  }, [agent.moneySavingsPerMonth]);
 
   return (
     <Link to={`/agent/${agent.id}`}>
@@ -61,7 +65,10 @@ const AgentCard = ({ agent }: AgentCardProps) => {
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Color accent line */}
-        <div className={`absolute top-0 left-0 right-0 h-1 ${style.accent} transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-300`}></div>
+        <div 
+          className={`absolute top-0 left-0 right-0 h-1 ${style.accent} transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-300`}
+          aria-hidden="true"
+        ></div>
         
         <div className="p-6 flex flex-col h-full">
           <div className="flex justify-between items-start mb-4">
@@ -90,7 +97,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           <div className="border-t border-gray-100 pt-4 space-y-2">
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-gray-500" />
+                <Clock className="h-4 w-4 text-gray-500" aria-hidden="true" />
                 <span className="text-gray-600">Úspora času:</span>
               </div>
               <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
@@ -100,11 +107,11 @@ const AgentCard = ({ agent }: AgentCardProps) => {
             
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-1.5">
-                <DollarSign className="h-4 w-4 text-gray-500" />
+                <DollarSign className="h-4 w-4 text-gray-500" aria-hidden="true" />
                 <span className="text-gray-600">Úspora peněz:</span>
               </div>
               <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
-                {formatNumber(agent.moneySavingsPerMonth)} Kč/měsíc
+                {formattedMoney} Kč/měsíc
               </Badge>
             </div>
           </div>

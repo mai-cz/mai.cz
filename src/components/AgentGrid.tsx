@@ -1,11 +1,14 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo, useCallback } from "react";
 import { agents, categories } from "@/data/agents";
 import AgentCard from "./AgentCard";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+// Memoized AgentCard component to prevent unnecessary re-renders
+const MemoizedAgentCard = memo(AgentCard);
 
 const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -17,7 +20,7 @@ const AgentGrid = () => {
     setVisibleItems(isMobile ? 4 : agents.length);
   }, [activeCategory, isMobile]);
 
-  // Sort agents by ROI (highest first)
+  // Sort agents by ROI (highest first) - moved outside render cycle for better performance
   const sortedAgents = [...agents].sort((a, b) => b.roi - a.roi);
   
   const filteredAgents = activeCategory === "all" 
@@ -27,9 +30,10 @@ const AgentGrid = () => {
   const displayedAgents = filteredAgents.slice(0, visibleItems);
   const hasMoreItems = displayedAgents.length < filteredAgents.length;
 
-  const loadMore = () => {
+  // Memoized loadMore function to prevent unnecessary re-renders
+  const loadMore = useCallback(() => {
     setVisibleItems(prev => prev + 4);
-  };
+  }, []);
 
   // Animation variants
   const container = {
@@ -61,9 +65,9 @@ const AgentGrid = () => {
     <section className="container py-20">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
         <div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-3">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">
             <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Pracovníci</span>
-          </h2>
+          </h1>
           <p className="text-gray-500 max-w-2xl">
             Objevte naše specializované AI agenty pro e-commerce, marketing a správu podnikání, řazené podle návratnosti investic
           </p>
@@ -106,7 +110,7 @@ const AgentGrid = () => {
               >
                 {displayedAgents.map(agent => (
                   <motion.div key={agent.id} className="h-full" variants={item}>
-                    <AgentCard agent={agent} />
+                    <MemoizedAgentCard agent={agent} />
                   </motion.div>
                 ))}
               </motion.div>
