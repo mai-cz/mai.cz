@@ -12,6 +12,8 @@ export interface Course {
   instructor: string;
   created_at?: string;
   updated_at?: string;
+  course_skills?: CourseSkill[];
+  skills?: string[];
 }
 
 export interface CourseSkill {

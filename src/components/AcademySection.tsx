@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,10 +36,9 @@ const AcademySection = () => {
         
         // Process featured course to extract skills
         const featuredWithSkills = { 
-          ...featuredData, 
+          ...featuredData,
           skills: featuredData.course_skills?.map((skillObj: any) => skillObj.skill) || [] 
         };
-        delete featuredWithSkills.course_skills;
         setFeaturedCourse(featuredWithSkills);
         
         // Fetch recommended courses (next 3 courses)
@@ -54,10 +52,10 @@ const AcademySection = () => {
         
         // Process recommended courses
         const processedCourses = coursesData.map((course) => {
-          const courseCopy = { ...course };
-          courseCopy.skills = course.course_skills?.map((skillObj: any) => skillObj.skill) || [];
-          delete courseCopy.course_skills;
-          return courseCopy;
+          return {
+            ...course,
+            skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
+          };
         });
         
         setRecommendedCourses(processedCourses);

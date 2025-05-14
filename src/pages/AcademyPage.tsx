@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -38,12 +37,10 @@ const AcademyPage = () => {
         
         // Process courses to extract skills
         const processedCourses = coursesData.map((course) => {
-          const courseCopy = { ...course };
-          // Extract skills and attach them to the course
-          const skills = course.course_skills?.map((skillObj: any) => skillObj.skill) || [];
-          courseCopy.skills = skills;
-          delete courseCopy.course_skills;
-          return courseCopy;
+          return {
+            ...course,
+            skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
+          };
         });
         
         setCourses(processedCourses);
@@ -297,7 +294,7 @@ const AcademyPage = () => {
               
               <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
                 <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
-                <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
+                <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
                 <Button className="bg-slate-800 hover:bg-slate-700 text-white">
                   Prozkoumat specializované průvodce
                 </Button>
