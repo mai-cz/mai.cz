@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 // Memoized AgentCard component to prevent unnecessary re-renders
 const MemoizedAgentCard = memo(AgentCard);
@@ -14,7 +15,8 @@ const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
   const isMobile = useIsMobile();
   const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : agents.length);
-
+  const [contentHeight, setContentHeight] = useState<number | null>(null);
+  
   // Reset visible items count when category changes
   useEffect(() => {
     setVisibleItems(isMobile ? 4 : agents.length);
@@ -29,6 +31,45 @@ const AgentGrid = () => {
   
   const displayedAgents = filteredAgents.slice(0, visibleItems);
   const hasMoreItems = displayedAgents.length < filteredAgents.length;
+
+  // Calculate maximum height across all tabs to prevent layout shifts
+  useEffect(() => {
+    const calculateMaxHeight = () => {
+      // Get all tab contents
+      const tabContents = document.querySelectorAll('[data-state="inactive"]');
+      let maxHeight = 0;
+      
+      // Find the maximum height
+      tabContents.forEach(content => {
+        const height = content.scrollHeight;
+        if (height > maxHeight) {
+          maxHeight = height;
+        }
+      });
+      
+      // Add active tab height too
+      const activeTab = document.querySelector('[data-state="active"]');
+      if (activeTab) {
+        const activeHeight = activeTab.scrollHeight;
+        if (activeHeight > maxHeight) {
+          maxHeight = activeHeight;
+        }
+      }
+      
+      return maxHeight > 0 ? maxHeight : null;
+    };
+    
+    // Set initial height
+    setContentHeight(calculateMaxHeight());
+    
+    // Update height on window resize
+    const handleResize = () => {
+      setContentHeight(calculateMaxHeight());
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [activeCategory, visibleItems]);
 
   // Memoized loadMore function to prevent unnecessary re-renders
   const loadMore = useCallback(() => {
@@ -61,6 +102,20 @@ const AgentGrid = () => {
     }
   };
 
+  // Manage tab change without scroll jump
+  const handleTabChange = (value: string) => {
+    // Get the current scroll position
+    const scrollY = window.scrollY;
+    
+    // Change the tab
+    setActiveCategory(value);
+    
+    // Return to the same scroll position
+    setTimeout(() => {
+      window.scrollTo(0, scrollY);
+    }, 0);
+  };
+
   return (
     <section className="container py-20">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
@@ -80,7 +135,7 @@ const AgentGrid = () => {
         </Button>
       </div>
 
-      <Tabs defaultValue="all" className="mb-10" onValueChange={setActiveCategory}>
+      <Tabs defaultValue="all" className="mb-10" onValueChange={handleTabChange}>
         <div className="overflow-x-auto pb-4 scrollbar-none">
           <TabsList className="bg-transparent border-b border-gray-200 w-full justify-start px-0 h-auto">
             <TabsTrigger value="all" className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
@@ -98,41 +153,43 @@ const AgentGrid = () => {
           </TabsList>
         </div>
 
-        <TabsContent value={activeCategory} className="mt-8 pt-2">
-          {displayedAgents.length > 0 ? (
-            <>
-              <motion.div 
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
-                variants={container} 
-                initial="hidden" 
-                animate="show"
-                key={activeCategory} // Add key to reset animation when category changes
-              >
-                {displayedAgents.map(agent => (
-                  <motion.div key={agent.id} className="h-full" variants={item}>
-                    <MemoizedAgentCard agent={agent} />
-                  </motion.div>
-                ))}
-              </motion.div>
-              
-              {hasMoreItems && (
-                <div className="flex justify-center mt-10">
-                  <Button 
-                    variant="outline" 
-                    onClick={loadMore}
-                    className="px-8 border-gray-300"
-                  >
-                    Načíst více
-                  </Button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="text-center py-20 bg-gray-50/50 rounded-xl">
-              <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
-            </div>
-          )}
-        </TabsContent>
+        <div className="relative min-h-[200px]" style={contentHeight ? { minHeight: `${contentHeight}px` } : {}}>
+          <TabsContent value={activeCategory} className="w-full">
+            {displayedAgents.length > 0 ? (
+              <>
+                <motion.div 
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                  variants={container} 
+                  initial="hidden" 
+                  animate="show"
+                  key={activeCategory} // Add key to reset animation when category changes
+                >
+                  {displayedAgents.map(agent => (
+                    <motion.div key={agent.id} className="h-full" variants={item}>
+                      <MemoizedAgentCard agent={agent} />
+                    </motion.div>
+                  ))}
+                </motion.div>
+                
+                {hasMoreItems && (
+                  <div className="flex justify-center mt-10">
+                    <Button 
+                      variant="outline" 
+                      onClick={loadMore}
+                      className="px-8 border-gray-300"
+                    >
+                      Načíst více
+                    </Button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-20 bg-gray-50/50 rounded-xl">
+                <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
+              </div>
+            )}
+          </TabsContent>
+        </div>
       </Tabs>
     </section>
   );

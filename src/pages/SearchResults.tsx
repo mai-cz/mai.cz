@@ -17,6 +17,7 @@ const SearchResults = () => {
   const initialQuery = queryParams.get("q") || "";
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [results, setResults] = useState<Agent[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Search function
   const searchAgents = (query: string) => {
@@ -36,7 +37,20 @@ const SearchResults = () => {
   // Handle new search
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Save current scroll position
+    const scrollY = window.scrollY;
+    
+    // Set searching state to prevent layout shifts
+    setIsSearching(true);
+    
     navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+    
+    // Reset scroll position after navigation
+    setTimeout(() => {
+      window.scrollTo(0, scrollY);
+      setIsSearching(false);
+    }, 0);
   };
 
   // Update results when query changes
@@ -69,6 +83,7 @@ const SearchResults = () => {
             <Button
               type="submit"
               className="absolute right-2 top-2 bg-gray-800 hover:bg-gray-700 text-white font-medium px-4 sm:px-6 py-4 sm:py-6"
+              disabled={isSearching}
             >
               Hledat
             </Button>
@@ -81,22 +96,24 @@ const SearchResults = () => {
         </p>
 
         {/* Results */}
-        {results.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {results.map((agent) => (
-              <AgentCard key={agent.id} agent={agent} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12 sm:py-16 bg-gray-50 rounded-xl">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-2">
-              Žádné výsledky nenalezeny
-            </h2>
-            <p className="text-gray-600">
-              Zkuste prosím jiný vyhledávací dotaz nebo procházejte naše kategorie.
-            </p>
-          </div>
-        )}
+        <div className="min-h-[200px]">
+          {results.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {results.map((agent) => (
+                <AgentCard key={agent.id} agent={agent} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 sm:py-16 bg-gray-50 rounded-xl">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-2">
+                Žádné výsledky nenalezeny
+              </h2>
+              <p className="text-gray-600">
+                Zkuste prosím jiný vyhledávací dotaz nebo procházejte naše kategorie.
+              </p>
+            </div>
+          )}
+        </div>
       </main>
       <Footer />
     </div>
