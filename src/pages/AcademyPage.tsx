@@ -30,18 +30,16 @@ const AcademyPage = () => {
         // Fetch courses with their skills
         const { data: coursesData, error: coursesError } = await supabase
           .from('courses')
-          .select('*, course_skills(skill, order_index)')
+          .select('*, course_skills(id, course_id, skill, order_index)')
           .order('created_at', { ascending: false });
         
         if (coursesError) throw coursesError;
         
         // Process courses to extract skills
-        const processedCourses = coursesData.map((course) => {
-          return {
-            ...course,
-            skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
-          };
-        });
+        const processedCourses: Course[] = coursesData.map((course: any) => ({
+          ...course,
+          skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
+        }));
         
         setCourses(processedCourses);
         

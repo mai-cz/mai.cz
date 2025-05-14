@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ const AcademySection = () => {
         // Fetch featured course (first course)
         const { data: featuredData, error: featuredError } = await supabase
           .from('courses')
-          .select('*, course_skills(skill)')
+          .select('*, course_skills(id, course_id, skill, order_index)')
           .order('students', { ascending: false })
           .limit(1)
           .single();
@@ -35,28 +36,27 @@ const AcademySection = () => {
         if (featuredError) throw featuredError;
         
         // Process featured course to extract skills
-        const featuredWithSkills = { 
+        const processedFeaturedCourse: Course = {
           ...featuredData,
-          skills: featuredData.course_skills?.map((skillObj: any) => skillObj.skill) || [] 
+          skills: featuredData.course_skills?.map((skillObj: any) => skillObj.skill) || []
         };
-        setFeaturedCourse(featuredWithSkills);
+        
+        setFeaturedCourse(processedFeaturedCourse);
         
         // Fetch recommended courses (next 3 courses)
         const { data: coursesData, error: coursesError } = await supabase
           .from('courses')
-          .select('*, course_skills(skill)')
+          .select('*, course_skills(id, course_id, skill, order_index)')
           .order('students', { ascending: false })
           .range(1, 3);
           
         if (coursesError) throw coursesError;
         
         // Process recommended courses
-        const processedCourses = coursesData.map((course) => {
-          return {
-            ...course,
-            skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
-          };
-        });
+        const processedCourses: Course[] = coursesData.map((course: any) => ({
+          ...course,
+          skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
+        }));
         
         setRecommendedCourses(processedCourses);
         

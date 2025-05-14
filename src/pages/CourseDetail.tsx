@@ -24,7 +24,7 @@ interface ExtendedCourseModule extends CourseModule {
   lessons: CourseLesson[];
 }
 
-interface ExtendedCourse extends Course {
+interface ExtendedCourse extends Omit<Course, 'skills'> {
   modules: ExtendedCourseModule[];
   skills: CourseSkill[];
 }
