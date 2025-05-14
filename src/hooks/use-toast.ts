@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/toast"
 import { useToast as useToastOriginal } from "@/components/ui/use-toast"
 
-export const ToastAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+export const ToastAction = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className="bg-white rounded-md border border-slate-200 px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-50"
