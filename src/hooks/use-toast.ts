@@ -53,27 +53,28 @@ export const toast = {
     useToastOriginal().toast({
       title: "Úspěch",
       description: message,
-      variant: "default",
+      variant: "success",
     })
   },
   error: (message: string) => {
     useToastOriginal().toast({
       title: "Chyba",
       description: message,
-      variant: "destructive",
+      variant: "error",
     })
   },
   info: (message: string) => {
     useToastOriginal().toast({
       title: "Informace",
       description: message,
+      variant: "default",
     })
   },
   warning: (message: string) => {
     useToastOriginal().toast({
       title: "Upozornění",
       description: message,
-      variant: "destructive",
+      variant: "warning",
     })
   },
 }

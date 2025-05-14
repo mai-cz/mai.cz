@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -245,6 +246,7 @@ const AcademyPage = () => {
       <Navbar />
       <main className="flex-grow py-16 bg-white">
         <div className="container max-w-7xl">
+          {/* Academy Header */}
           <div className="mb-16 text-center">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
               <GraduationCap className="h-4 w-4 text-agent-purple" />
@@ -269,6 +271,7 @@ const AcademyPage = () => {
             </div>
           </div>
           
+          {/* Tabs Section */}
           <Tabs defaultValue="courses" className="mb-16" onValueChange={handleTabChange}>
             <TabsList className="grid w-full grid-cols-4 mb-8 bg-slate-50 border border-slate-100 rounded-lg overflow-hidden">
               <TabsTrigger value="courses" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
@@ -289,6 +292,7 @@ const AcademyPage = () => {
               </TabsTrigger>
             </TabsList>
             
+            {/* Courses Tab Content */}
             <TabsContent value="courses">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {courses.map((course) => (
@@ -370,6 +374,7 @@ const AcademyPage = () => {
               </div>
             </TabsContent>
             
+            {/* Tutorials Tab Content */}
             <TabsContent value="tutorials">
               {tutorials.length === 0 ? (
                 <div className="py-12 text-center">
@@ -417,6 +422,7 @@ const AcademyPage = () => {
               )}
             </TabsContent>
             
+            {/* Guides Tab Content */}
             <TabsContent value="guides">
               {guides.length === 0 ? (
                 <div className="py-12 text-center">
@@ -426,40 +432,43 @@ const AcademyPage = () => {
                   <p>Načítám průvodce...</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {guides.map((guide) => (
-                    <Card key={guide.id} className="border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
-                      <CardHeader>
-                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                          <Book size={16} />
-                          <span>{guide.category}</span>
-                        </div>
-                        <CardTitle className="text-lg">{guide.title}</CardTitle>
-                        <CardDescription className="line-clamp-2">{guide.description}</CardDescription>
-                      </CardHeader>
-                      <CardFooter className="mt-auto">
-                        <Button 
-                          className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
-                          onClick={() => navigate(`/guides/${guide.id}`)}
-                        >
-                          Číst průvodce
-                          <ChevronRight size={16} />
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-                
-                <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
-                  <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
-                  <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                  <Button className="bg-slate-800 hover:bg-slate-700 text-white">
-                    Prozkoumat specializované průvodce
-                  </Button>
+                <div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {guides.map((guide) => (
+                      <Card key={guide.id} className="border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
+                        <CardHeader>
+                          <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                            <Book size={16} />
+                            <span>{guide.category}</span>
+                          </div>
+                          <CardTitle className="text-lg">{guide.title}</CardTitle>
+                          <CardDescription className="line-clamp-2">{guide.description}</CardDescription>
+                        </CardHeader>
+                        <CardFooter className="mt-auto">
+                          <Button 
+                            className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
+                            onClick={() => navigate(`/guides/${guide.id}`)}
+                          >
+                            Číst průvodce
+                            <ChevronRight size={16} />
+                          </Button>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                  
+                  <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
+                    <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
+                    <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
+                    <Button className="bg-slate-800 hover:bg-slate-700 text-white">
+                      Prozkoumat specializované průvodce
+                    </Button>
+                  </div>
                 </div>
               )}
             </TabsContent>
             
+            {/* Resources Tab Content */}
             <TabsContent value="resources">
               {resources.length === 0 ? (
                 <div className="py-12 text-center">
@@ -495,6 +504,7 @@ const AcademyPage = () => {
             </TabsContent>
           </Tabs>
           
+          {/* Call to Action Section */}
           <div className="bg-slate-50 rounded-lg p-8 text-center border border-slate-100">
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
