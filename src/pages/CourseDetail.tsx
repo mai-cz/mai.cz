@@ -17,70 +17,29 @@ import {
   Award 
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Course, CourseLesson, CourseModule, CourseSkill } from "@/types/academy";
 
-interface CourseData {
-  id: number;
-  title: string;
-  description: string;
-  level: string;
-  duration: string;
-  lessons: number;
+interface ExtendedCourseModule extends CourseModule {
+  lessons: CourseLesson[];
+}
+
+interface ExtendedCourse extends Course {
+  modules: ExtendedCourseModule[];
+  skills: CourseSkill[];
 }
 
 const CourseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const courseId = Number(id);
-
+  const { toast } = useToast();
+  
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [course, setCourse] = useState<CourseData | null>(null);
+  const [course, setCourse] = useState<ExtendedCourse | null>(null);
   const [userProgress, setUserProgress] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<{title: string, description: string, icon: JSX.Element}[]>([]);
-
-  // Mock data for course
-  const courseData: Record<number, CourseData> = {
-    1: {
-      id: 1,
-      title: "Základy umělé inteligence",
-      description: "Úvod do AI pro úplné začátečníky. Naučíte se základní koncepty a terminologii.",
-      level: "Začátečník",
-      duration: "4 týdny",
-      lessons: 12
-    },
-    2: {
-      id: 2,
-      title: "Prompt Engineering",
-      description: "Jak efektivně komunikovat s jazykovými modely a získat nejlepší výsledky.",
-      level: "Středně pokročilý",
-      duration: "3 týdny",
-      lessons: 9
-    },
-    3: {
-      id: 3,
-      title: "AI v podnikání",
-      description: "Implementace AI řešení pro zvýšení efektivity a ziskovosti vašeho podnikání.",
-      level: "Pokročilý",
-      duration: "6 týdnů",
-      lessons: 18
-    }
-  };
-
-  // Mock lessons data
-  const lessons = [
-    { id: 1, title: "Úvod do umělé inteligence", duration: "20 min", isCompleted: true },
-    { id: 2, title: "Historie AI", duration: "30 min", isCompleted: true },
-    { id: 3, title: "Základní terminologie", duration: "25 min", isCompleted: true },
-    { id: 4, title: "Typy učení", duration: "40 min", isCompleted: false },
-    { id: 5, title: "Neuronové sítě", duration: "45 min", isCompleted: false },
-    { id: 6, title: "Jazykové modely", duration: "35 min", isCompleted: false },
-    { id: 7, title: "Computer vision", duration: "40 min", isCompleted: false },
-    { id: 8, title: "Praktické použití AI", duration: "60 min", isCompleted: false },
-    { id: 9, title: "Etika v AI", duration: "30 min", isCompleted: false },
-    { id: 10, title: "Budoucnost AI", duration: "25 min", isCompleted: false },
-    { id: 11, title: "AI a bezpečnost", duration: "35 min", isCompleted: false },
-    { id: 12, title: "Závěrečný projekt", duration: "90 min", isCompleted: false }
-  ];
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -89,43 +48,112 @@ const CourseDetail = () => {
         const { data } = await supabase.auth.getSession();
         setIsAuthenticated(!!data.session);
         
-        // If user is authenticated, calculate progress and achievements
-        if (data.session) {
-          // In a real app, fetch progress from DB
-          const completedCount = lessons.filter(lesson => lesson.isCompleted).length;
-          const progressPercentage = Math.round((completedCount / lessons.length) * 100);
-          setUserProgress(progressPercentage);
-
-          // Add mock achievements
-          setAchievements([
-            {
-              title: "První krok",
-              description: "Dokončili jste první lekci",
-              icon: <CheckCircle className="h-6 w-6 text-green-500" />
-            },
-            {
-              title: "Na dobré cestě",
-              description: "Dokončili jste 25% kurzu",
-              icon: <Star className="h-6 w-6 text-yellow-500" />
-            }
-          ]);
-        }
-
-        // Set course data
-        if (courseData[courseId]) {
-          setCourse(courseData[courseId]);
-        } else {
-          navigate("/academy");
+        // Fetch the course data
+        if (id) {
+          const { data: courseData, error: courseError } = await supabase
+            .from('courses')
+            .select('*')
+            .eq('id', id)
+            .single();
+            
+          if (courseError) throw courseError;
+          
+          // Fetch course skills
+          const { data: skillsData, error: skillsError } = await supabase
+            .from('course_skills')
+            .select('*')
+            .eq('course_id', id)
+            .order('order_index');
+            
+          if (skillsError) throw skillsError;
+          
+          // Fetch course modules
+          const { data: modulesData, error: modulesError } = await supabase
+            .from('course_modules')
+            .select('*')
+            .eq('course_id', id)
+            .order('order_index');
+            
+          if (modulesError) throw modulesError;
+          
+          // Fetch all lessons for this course's modules
+          const extendedModules: ExtendedCourseModule[] = [];
+          
+          for (const module of modulesData) {
+            const { data: lessonsData, error: lessonsError } = await supabase
+              .from('course_lessons')
+              .select('*')
+              .eq('module_id', module.id)
+              .order('order_index');
+              
+            if (lessonsError) throw lessonsError;
+            
+            extendedModules.push({
+              ...module,
+              lessons: lessonsData
+            });
+          }
+          
+          // Combine all data into extended course object
+          const extendedCourse: ExtendedCourse = {
+            ...courseData,
+            skills: skillsData,
+            modules: extendedModules
+          };
+          
+          setCourse(extendedCourse);
+          
+          // If user is authenticated, calculate progress and achievements
+          if (data.session) {
+            // Mock progress data - in a real app, fetch from DB
+            // First 3 lessons of the first module are completed
+            const firstModuleLessons = extendedModules[0]?.lessons || [];
+            const completedLessonIds = firstModuleLessons
+              .slice(0, Math.min(3, firstModuleLessons.length))
+              .map(lesson => lesson.id);
+              
+            setCompletedLessons(completedLessonIds);
+            
+            // Count total lessons
+            const totalLessons = extendedModules.reduce(
+              (sum, module) => sum + module.lessons.length, 
+              0
+            );
+            
+            // Calculate progress percentage
+            const progressPercentage = Math.round((completedLessonIds.length / totalLessons) * 100);
+            setUserProgress(progressPercentage);
+            
+            // Add mock achievements
+            setAchievements([
+              {
+                title: "První krok",
+                description: "Dokončili jste první lekci",
+                icon: <CheckCircle className="h-6 w-6 text-green-500" />
+              },
+              {
+                title: "Na dobré cestě",
+                description: "Dokončili jste 25% kurzu",
+                icon: <Star className="h-6 w-6 text-yellow-500" />
+              }
+            ]);
+          }
         }
       } catch (error) {
-        console.error("Error checking auth status:", error);
+        console.error("Error fetching course:", error);
+        toast({
+          title: "Chyba při načítání kurzu",
+          description: "Nepodařilo se načíst data kurzu. Zkuste to prosím později.",
+          variant: "destructive",
+        });
+        navigate("/academy");
       } finally {
         setIsLoading(false);
       }
     };
 
     checkAuth();
-  }, [courseId, navigate]);
+  }, [id, navigate, toast]);
 
   // Listen for auth changes
   useEffect(() => {
@@ -137,6 +165,26 @@ const CourseDetail = () => {
       data?.subscription?.unsubscribe();
     };
   }, []);
+
+  const handleLessonClick = (lessonId: string) => {
+    // In a real app, you would update the user's progress in the database
+    // For now, just toggle the lesson completion status
+    if (completedLessons.includes(lessonId)) {
+      setCompletedLessons(completedLessons.filter(id => id !== lessonId));
+    } else {
+      setCompletedLessons([...completedLessons, lessonId]);
+    }
+    
+    // Recalculate progress
+    if (course) {
+      const totalLessons = course.modules.reduce(
+        (sum, module) => sum + module.lessons.length, 
+        0
+      );
+      const newProgress = Math.round(((completedLessons.length + 1) / totalLessons) * 100);
+      setUserProgress(newProgress);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -193,31 +241,50 @@ const CourseDetail = () => {
                       </CardContent>
                     </Card>
 
-                    {/* Course roadmap */}
+                    {/* Course modules and lessons */}
                     <div className="space-y-6">
                       <h2 className="text-2xl font-bold">Obsah kurzu</h2>
-                      <div className="space-y-4">
-                        {lessons.map((lesson, index) => (
-                          <Card key={lesson.id} className={`border-l-4 ${lesson.isCompleted ? 'border-l-green-500' : 'border-l-gray-200'}`}>
-                            <CardContent className="p-4 flex items-center justify-between">
-                              <div className="flex items-center gap-4">
-                                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-500">
-                                  {index + 1}
-                                </div>
-                                <div>
-                                  <h3 className="font-medium">{lesson.title}</h3>
-                                  <p className="text-sm text-gray-500 flex items-center gap-1">
-                                    <Clock size={12} /> {lesson.duration}
-                                  </p>
-                                </div>
-                              </div>
-                              {lesson.isCompleted ? (
-                                <CheckCircle className="h-5 w-5 text-green-500" />
-                              ) : (
-                                <Button size="sm">Zahájit</Button>
-                              )}
-                            </CardContent>
-                          </Card>
+                      <div className="space-y-6">
+                        {course.modules.map((module) => (
+                          <div key={module.id} className="space-y-4">
+                            <h3 className="text-xl font-semibold">{module.title}</h3>
+                            {module.description && (
+                              <p className="text-gray-600">{module.description}</p>
+                            )}
+                            
+                            <div className="space-y-3">
+                              {module.lessons.map((lesson) => (
+                                <Card 
+                                  key={lesson.id} 
+                                  className={`border-l-4 ${completedLessons.includes(lesson.id) ? 'border-l-green-500' : 'border-l-gray-200'}`}
+                                >
+                                  <CardContent className="p-4 flex items-center justify-between">
+                                    <div className="flex items-center gap-4">
+                                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-500">
+                                        {lesson.order_index + 1}
+                                      </div>
+                                      <div>
+                                        <h3 className="font-medium">{lesson.title}</h3>
+                                        <p className="text-sm text-gray-500 flex items-center gap-1">
+                                          <Clock size={12} /> {lesson.duration_minutes} min
+                                        </p>
+                                      </div>
+                                    </div>
+                                    {completedLessons.includes(lesson.id) ? (
+                                      <CheckCircle className="h-5 w-5 text-green-500" />
+                                    ) : (
+                                      <Button 
+                                        size="sm"
+                                        onClick={() => handleLessonClick(lesson.id)}
+                                      >
+                                        Zahájit
+                                      </Button>
+                                    )}
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -248,6 +315,31 @@ const CourseDetail = () => {
                             <h4 className="font-medium">Expert v oboru</h4>
                             <p className="text-sm text-gray-500">Dokončete celý kurz</p>
                           </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Course info card */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>O kurzu</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <h4 className="font-medium mb-2">Co se naučíte:</h4>
+                          <ul className="space-y-1">
+                            {course.skills.map((skillItem) => (
+                              <li key={skillItem.id} className="flex items-center gap-2">
+                                <CheckCircle className="h-4 w-4 text-agent-purple flex-shrink-0" />
+                                <span className="text-sm">{skillItem.skill}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        
+                        <div className="pt-3 border-t border-gray-100">
+                          <p className="text-sm font-medium">Lektor: {course.instructor}</p>
+                          <p className="text-sm text-gray-500">Expertní znalosti v oblasti AI</p>
                         </div>
                       </CardContent>
                     </Card>

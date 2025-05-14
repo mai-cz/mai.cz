@@ -1,138 +1,106 @@
+
+import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { GraduationCap, Book, ChevronRight, Star, Award, BookOpen, CheckCircle } from "lucide-react";
+import { GraduationCap, Book, ChevronRight, Star, Award, BookOpen, CheckCircle, Clock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useNavigate } from "react-router-dom";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { Course, Guide, Resource, Tutorial } from "@/types/academy";
+import { useToast } from "@/hooks/use-toast";
 
 const AcademyPage = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   
-  const courses = [
-    {
-      id: 1,
-      title: "Základy umělé inteligence",
-      description: "Úvod do AI pro úplné začátečníky. Naučíte se základní koncepty a terminologii.",
-      level: "Začátečník",
-      duration: "4 týdny",
-      lessons: 12,
-      rating: 4.8,
-      students: 1240,
-      image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
-      instructor: "Pavel Novák",
-      skills: ["Porozumění AI modelům", "Základy strojového učení", "Praktické využití AI nástrojů"]
-    },
-    {
-      id: 2,
-      title: "Prompt Engineering",
-      description: "Jak efektivně komunikovat s jazykovými modely a získat nejlepší výsledky.",
-      level: "Středně pokročilý",
-      duration: "3 týdny",
-      lessons: 9,
-      rating: 4.9,
-      students: 850,
-      image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
-      instructor: "Jana Černá",
-      skills: ["Tvorba efektivních promptů", "Optimalizace výstupů AI", "Řešení komplexních úkolů"]
-    },
-    {
-      id: 3,
-      title: "AI v podnikání",
-      description: "Implementace AI řešení pro zvýšení efektivity a ziskovosti vašeho podnikání.",
-      level: "Pokročilý",
-      duration: "6 týdnů",
-      lessons: 18,
-      rating: 4.7,
-      students: 620,
-      image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1472&q=80",
-      instructor: "Martin Dvořák",
-      skills: ["Analýza dat pomocí AI", "Automatizace procesů", "Strategické rozhodování"]
-    }
-  ];
+  const [isLoading, setIsLoading] = useState(true);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [tutorials, setTutorials] = useState<Tutorial[]>([]);
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
   
-  const tutorials = [
-    {
-      id: 1,
-      title: "Jak vytvořit vlastního chatbota",
-      description: "Krok za krokem k vytvoření personalizovaného AI asistenta.",
-      category: "Praktické návody",
-      duration: "45 minut",
-      image: "https://images.unsplash.com/photo-1500673922987-e212871fec22?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80"
-    },
-    {
-      id: 2,
-      title: "Efektivní využití GPT modelů",
-      description: "Tipy a triky pro maximální využití jazykových modelů.",
-      category: "Optimalizace",
-      duration: "30 minut",
-      image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80"
-    },
-    {
-      id: 3,
-      title: "Generování a úprava obrázků pomocí AI",
-      description: "Jak vytvářet a upravovat vizuální obsah pomocí moderních AI nástrojů.",
-      category: "Kreativita",
-      duration: "60 minut",
-      image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80"
-    }
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        
+        // Fetch courses with their skills
+        const { data: coursesData, error: coursesError } = await supabase
+          .from('courses')
+          .select('*, course_skills(skill, order_index)')
+          .order('created_at', { ascending: false });
+        
+        if (coursesError) throw coursesError;
+        
+        // Process courses to extract skills
+        const processedCourses = coursesData.map((course) => {
+          const courseCopy = { ...course };
+          // Extract skills and attach them to the course
+          const skills = course.course_skills?.map((skillObj: any) => skillObj.skill) || [];
+          courseCopy.skills = skills;
+          delete courseCopy.course_skills;
+          return courseCopy;
+        });
+        
+        setCourses(processedCourses);
+        
+        // Fetch tutorials
+        const { data: tutorialsData, error: tutorialsError } = await supabase
+          .from('tutorials')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (tutorialsError) throw tutorialsError;
+        setTutorials(tutorialsData);
+        
+        // Fetch guides
+        const { data: guidesData, error: guidesError } = await supabase
+          .from('guides')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (guidesError) throw guidesError;
+        setGuides(guidesData);
+        
+        // Fetch resources
+        const { data: resourcesData, error: resourcesError } = await supabase
+          .from('resources')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (resourcesError) throw resourcesError;
+        setResources(resourcesData);
+        
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        toast({
+          title: "Chyba při načítání dat",
+          description: "Nepodařilo se načíst data kurzů. Zkuste to prosím později.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, [toast]);
   
-  const guides = [
-    {
-      id: 1,
-      title: "Umělá inteligence pro začátečníky",
-      description: "Základní přehled o umělé inteligenci a jak funguje v každodenním životě.",
-      category: "Základy AI"
-    },
-    {
-      id: 2,
-      title: "Generativní AI a její využití",
-      description: "Pochopte jak fungují nástroje jako ChatGPT, Midjourney a DALL-E.",
-      category: "Generativní AI"
-    },
-    {
-      id: 3,
-      title: "Jak vybrat správného AI agenta",
-      description: "Průvodce výběrem ideálního AI asistenta pro vaše specifické potřeby.",
-      category: "Výběr asistenta"
-    },
-    {
-      id: 4,
-      title: "Etika a bezpečnost v AI",
-      description: "Důležité aspekty etiky a bezpečnosti při práci s umělou inteligencí.",
-      category: "Etika AI"
-    },
-    {
-      id: 5,
-      title: "Budoucnost AI a lidstva",
-      description: "Jak se bude vyvíjet vztah mezi člověkem a umělou inteligencí v následujících desetiletích.",
-      category: "Futurismus"
-    }
-  ];
-  
-  const resources = [
-    {
-      id: 1,
-      title: "Knihovna AI modelů",
-      description: "Katalog předtrénovaných modelů pro různé úlohy a aplikace.",
-      type: "Databáze"
-    },
-    {
-      id: 2,
-      title: "AI terminologie",
-      description: "Slovník pojmů z oblasti umělé inteligence a strojového učení.",
-      type: "Slovník"
-    },
-    {
-      id: 3,
-      title: "Etický kodex pro AI",
-      description: "Principy a směrnice pro etické využívání umělé inteligence.",
-      type: "Dokument"
-    }
-  ];
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple"></div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -190,7 +158,7 @@ const AcademyPage = () => {
                     <div className="w-full">
                       <AspectRatio ratio={16/9} className="bg-muted">
                         <img 
-                          src={course.image} 
+                          src={course.image_url} 
                           alt={course.title} 
                           className="w-full h-full object-cover"
                         />
@@ -221,7 +189,7 @@ const AcademyPage = () => {
                         <div className="text-sm">
                           <p className="text-gray-500 mb-2">Co se v kurzu naučíte:</p>
                           <ul className="space-y-1">
-                            {course.skills.map((skill, index) => (
+                            {course.skills?.map((skill: string, index: number) => (
                               <li key={index} className="flex items-center gap-2">
                                 <CheckCircle className="h-3.5 w-3.5 text-agent-purple flex-shrink-0" />
                                 <span>{skill}</span>
@@ -271,7 +239,7 @@ const AcademyPage = () => {
                     <div className="w-full">
                       <AspectRatio ratio={16/9} className="bg-muted">
                         <img 
-                          src={tutorial.image} 
+                          src={tutorial.image_url} 
                           alt={tutorial.title} 
                           className="w-full h-full object-cover"
                         />
@@ -289,7 +257,10 @@ const AcademyPage = () => {
                     </CardHeader>
                     
                     <CardFooter className="mt-auto">
-                      <Button className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2">
+                      <Button 
+                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
+                        onClick={() => navigate(`/tutorials/${tutorial.id}`)}
+                      >
                         Zobrazit návod
                         <ChevronRight size={16} />
                       </Button>
@@ -312,7 +283,10 @@ const AcademyPage = () => {
                       <CardDescription className="line-clamp-2">{guide.description}</CardDescription>
                     </CardHeader>
                     <CardFooter className="mt-auto">
-                      <Button className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2">
+                      <Button 
+                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
+                        onClick={() => navigate(`/guides/${guide.id}`)}
+                      >
                         Číst průvodce
                         <ChevronRight size={16} />
                       </Button>
