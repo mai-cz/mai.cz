@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ const AcademySection = () => {
   const featuredContent = {
     id: 1,
     title: "Základy umělé inteligence",
-    description: "Úvod do AI pro začátečníky - od základních konceptů až po pokročilejší aplikace v praxi.",
+    description: "Úvod do AI pro začátečníky - od základních konceptů až po pokročilejší aplikace v praxi. Naučte se všechny potřebné základy.",
     date: "5. května 2025",
     category: "Kurz",
     image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80",
@@ -88,91 +89,102 @@ const AcademySection = () => {
           </div>
         </div>
 
-        {/* UPDATED: Smaller featured course card */}
-        <Card className="mb-8 overflow-hidden border border-gray-200 shadow-sm group hover:shadow-md transition-all duration-300 bg-white">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
-            <div className="md:col-span-1 h-48 md:h-full relative overflow-hidden">
-              <img 
-                src={featuredContent.image} 
-                alt={featuredContent.title} 
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-br from-agent-purple/70 to-agent-blue/60 opacity-90"></div>
-              <div className="absolute top-0 left-0 p-3">
-                <Badge className="bg-white/90 text-gray-800 hover:bg-white">
-                  {featuredContent.category}
-                </Badge>
-              </div>
-              <div className="absolute bottom-0 left-0 p-3">
-                <div className="flex items-center gap-2">
-                  <Avatar className="w-6 h-6 border-2 border-white">
-                    <AvatarFallback className="bg-agent-purple text-white text-xs">
-                      {featuredContent.author.split(' ').map(name => name[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <p className="text-white/90 text-xs">{featuredContent.author}</p>
+        {/* Featured course with clean card design */}
+        <div className="mb-10 rounded-xl overflow-hidden border border-gray-200 bg-white shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
+            <div className="md:col-span-3 h-48 md:h-64">
+              <div className="relative h-full">
+                <img 
+                  src={featuredContent.image} 
+                  alt={featuredContent.title} 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center p-6">
+                  <div className="text-white max-w-lg">
+                    <Badge className="mb-2 bg-white text-gray-800 hover:bg-gray-100">
+                      {featuredContent.category}
+                    </Badge>
+                    <h3 className="text-xl md:text-2xl font-bold mb-1">{featuredContent.title}</h3>
+                    <p className="text-white/90 mb-3 text-sm hidden sm:block line-clamp-2">{featuredContent.description}</p>
+                    <div className="hidden sm:flex items-center gap-4 mb-3">
+                      <div className="flex -space-x-2">
+                        {[1, 2, 3].map((i) => (
+                          <Avatar key={i} className="border-2 border-white w-6 h-6">
+                            <AvatarFallback className="bg-gray-200 text-gray-700 text-xs">
+                              {String.fromCharCode(64 + i)}
+                            </AvatarFallback>
+                          </Avatar>
+                        ))}
+                      </div>
+                      <span className="text-xs text-white/90">Přidejte se k {featuredContent.students}+ studentům</span>
+                    </div>
+                    <Button 
+                      onClick={() => navigate(`/academy/${featuredContent.id}`)}
+                      className="bg-white text-gray-800 hover:bg-gray-100 text-sm py-1 px-3 h-auto"
+                    >
+                      Zobrazit kurz
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
-            
-            <div className="md:col-span-2 p-4">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center">
-                    <GraduationCap className="h-3 w-3 text-agent-purple" />
-                  </div>
-                  <span>{featuredContent.level}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <div className="flex">
+            <div className="md:col-span-2 p-4 flex flex-col justify-between bg-white">
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((i) => (
-                      <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     ))}
+                    <span className="text-sm font-medium ml-1 text-gray-700">{featuredContent.rating}/5</span>
                   </div>
-                  <span className="text-xs text-gray-600">{featuredContent.rating}/5</span>
-                  <span className="ml-1 text-xs text-gray-500">({featuredContent.students}+ studentů)</span>
+                  <Badge variant="outline" className="font-medium text-xs bg-green-50 text-green-700 border-green-200">{featuredContent.level}</Badge>
+                </div>
+                
+                <div className="space-y-3 mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                      <Clock className="h-4 w-4 text-agent-purple" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">Délka kurzu</p>
+                      <p className="font-medium text-sm">8 týdnů, 24 lekcí</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                      <BookOpen className="h-4 w-4 text-agent-purple" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">Obsah kurzu</p>
+                      <p className="font-medium text-sm">Video lekce, materiály, kvízy</p>
+                    </div>
+                  </div>
                 </div>
               </div>
               
-              <h3 className="text-lg font-bold mb-2 group-hover:text-agent-purple transition-colors">
-                {featuredContent.title}
-              </h3>
-              
-              <p className="text-gray-600 text-sm mb-3">
-                {featuredContent.description}
-              </p>
-              
-              <div className="flex items-center gap-3 text-sm mb-4">
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-agent-purple" />
-                  <span className="text-gray-500">8 týdnů</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <BookOpen className="h-3 w-3 text-agent-purple" />
-                  <span className="text-gray-500">24 lekcí</span>
-                </span>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Button 
-                  variant="gradient"
-                  onClick={() => navigate(`/academy/${featuredContent.id}`)}
-                  size="sm"
-                  className="px-4"
-                >
-                  Zobrazit kurz
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="px-3"
-                >
-                  Více info
-                </Button>
+              <div className="border-t border-gray-100 pt-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Avatar className="h-8 w-8 border border-gray-100">
+                      <AvatarFallback className="bg-slate-100 text-gray-700 text-xs">
+                        {featuredContent.author.split(' ').map(name => name[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium text-xs">Lektor: {featuredContent.author}</p>
+                      <p className="text-xs text-gray-500">AI Expert</p>
+                    </div>
+                  </div>
+                  <Link to={`/academy/${featuredContent.id}`} className="text-agent-purple text-xs font-medium flex items-center hover:underline">
+                    Více informací
+                    <ChevronRight className="h-3 w-3 ml-1" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </Card>
+        </div>
         
         {/* Recommended courses with clean card design */}
         <div className="mb-10">
