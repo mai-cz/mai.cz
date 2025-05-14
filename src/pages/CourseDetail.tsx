@@ -19,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Course, CourseLesson, CourseModule, CourseSkill } from "@/types/academy";
+import { CourseDetailSkeleton } from "@/components/academy/CourseDetailSkeleton";
 
 interface ExtendedCourseModule extends CourseModule {
   lessons: CourseLesson[];
@@ -40,14 +41,17 @@ const CourseDetail = () => {
   const [userProgress, setUserProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<{title: string, description: string, icon: JSX.Element}[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(0);
 
   useEffect(() => {
     const checkAuth = async () => {
       setIsLoading(true);
       try {
+        setLoadingProgress(10);
         const { data } = await supabase.auth.getSession();
         setIsAuthenticated(!!data.session);
         
+        setLoadingProgress(20);
         // Fetch the course data
         if (id) {
           const { data: courseData, error: courseError } = await supabase
@@ -58,6 +62,7 @@ const CourseDetail = () => {
             
           if (courseError) throw courseError;
           
+          setLoadingProgress(40);
           // Fetch course skills
           const { data: skillsData, error: skillsError } = await supabase
             .from('course_skills')
@@ -67,6 +72,7 @@ const CourseDetail = () => {
             
           if (skillsError) throw skillsError;
           
+          setLoadingProgress(60);
           // Fetch course modules
           const { data: modulesData, error: modulesError } = await supabase
             .from('course_modules')
@@ -76,6 +82,7 @@ const CourseDetail = () => {
             
           if (modulesError) throw modulesError;
           
+          setLoadingProgress(75);
           // Fetch all lessons for this course's modules
           const extendedModules: ExtendedCourseModule[] = [];
           
@@ -92,6 +99,8 @@ const CourseDetail = () => {
               ...module,
               lessons: lessonsData
             });
+            
+            setLoadingProgress(loadingProgress => Math.min(loadingProgress + 5, 90));
           }
           
           // Combine all data into extended course object
@@ -103,6 +112,7 @@ const CourseDetail = () => {
           
           setCourse(extendedCourse);
           
+          setLoadingProgress(95);
           // If user is authenticated, calculate progress and achievements
           if (data.session) {
             // Mock progress data - in a real app, fetch from DB
@@ -139,6 +149,7 @@ const CourseDetail = () => {
             ]);
           }
         }
+        setLoadingProgress(100);
       } catch (error) {
         console.error("Error fetching course:", error);
         toast({
@@ -148,7 +159,10 @@ const CourseDetail = () => {
         });
         navigate("/academy");
       } finally {
-        setIsLoading(false);
+        // Small delay to show completed progress bar before removing loading state
+        setTimeout(() => {
+          setIsLoading(false);
+        }, 300);
       }
     };
 
@@ -190,8 +204,14 @@ const CourseDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-grow flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple"></div>
+        <main className="flex-grow py-12">
+          <div className="container">
+            <div className="mb-4">
+              <Progress value={loadingProgress} className="h-1" />
+              <p className="text-center text-sm text-gray-500 mt-2">Načítání kurzu ({loadingProgress}%)</p>
+            </div>
+            <CourseDetailSkeleton />
+          </div>
         </main>
         <Footer />
       </div>

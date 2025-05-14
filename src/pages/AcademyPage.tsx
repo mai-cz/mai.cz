@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { Course, Guide, Resource, Tutorial } from "@/types/academy";
 import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
+import { CourseCardSkeleton } from "@/components/academy/CourseCardSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AcademyPage = () => {
   const navigate = useNavigate();
@@ -21,11 +25,15 @@ const AcademyPage = () => {
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
+        
+        // Start the loading progress animation
+        setLoadingProgress(10);
         
         // Fetch courses with their skills
         const { data: coursesData, error: coursesError } = await supabase
@@ -35,6 +43,8 @@ const AcademyPage = () => {
         
         if (coursesError) throw coursesError;
         
+        setLoadingProgress(40);
+        
         // Process courses to extract skills
         const processedCourses: Course[] = coursesData.map((course: any) => ({
           ...course,
@@ -42,6 +52,8 @@ const AcademyPage = () => {
         }));
         
         setCourses(processedCourses);
+        
+        setLoadingProgress(60);
         
         // Fetch tutorials
         const { data: tutorialsData, error: tutorialsError } = await supabase
@@ -52,6 +64,8 @@ const AcademyPage = () => {
         if (tutorialsError) throw tutorialsError;
         setTutorials(tutorialsData);
         
+        setLoadingProgress(75);
+        
         // Fetch guides
         const { data: guidesData, error: guidesError } = await supabase
           .from('guides')
@@ -60,6 +74,8 @@ const AcademyPage = () => {
         
         if (guidesError) throw guidesError;
         setGuides(guidesData);
+        
+        setLoadingProgress(90);
         
         // Fetch resources
         const { data: resourcesData, error: resourcesError } = await supabase
@@ -70,6 +86,8 @@ const AcademyPage = () => {
         if (resourcesError) throw resourcesError;
         setResources(resourcesData);
         
+        setLoadingProgress(100);
+        
       } catch (error) {
         console.error('Error fetching data:', error);
         toast({
@@ -77,26 +95,79 @@ const AcademyPage = () => {
           description: "Nepodařilo se načíst data kurzů. Zkuste to prosím později.",
           variant: "destructive",
         });
+        setLoadingProgress(100);
       } finally {
-        setIsLoading(false);
+        // Small delay to show completed progress bar before removing loading state
+        setTimeout(() => {
+          setIsLoading(false);
+        }, 300);
       }
     };
     
     fetchData();
   }, [toast]);
   
+  const renderSkeletons = (count: number) => {
+    return Array(count).fill(0).map((_, index) => (
+      <CourseCardSkeleton key={index} />
+    ));
+  };
+  
+  // Loading state with progress bar and skeletons for a better UX
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-grow flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple"></div>
+        <main className="flex-grow py-16 bg-white">
+          <div className="container max-w-7xl">
+            <div className="mb-4">
+              <Progress value={loadingProgress} className="h-1" />
+              <p className="text-center text-sm text-gray-500 mt-2">Načítání obsahu ({loadingProgress}%)</p>
+            </div>
+            
+            <div className="mb-16 text-center">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
+                <GraduationCap className="h-4 w-4 text-agent-purple" />
+                <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+              </div>
+              <h1 className="text-4xl font-bold mb-4 text-gray-800">AI Akademie</h1>
+              <Skeleton className="h-5 w-3/4 mx-auto mb-4" />
+            </div>
+            
+            <Tabs defaultValue="courses" className="mb-16">
+              <TabsList className="grid w-full grid-cols-4 mb-8 bg-slate-50 border border-slate-100 rounded-lg overflow-hidden">
+                <TabsTrigger value="courses" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+                  <GraduationCap className="h-4 w-4 mr-2" />
+                  Kurzy
+                </TabsTrigger>
+                <TabsTrigger value="tutorials" disabled className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+                  <BookOpen className="h-4 w-4 mr-2" />
+                  Načítání...
+                </TabsTrigger>
+                <TabsTrigger value="guides" disabled className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+                  <Book className="h-4 w-4 mr-2" />
+                  Načítání...
+                </TabsTrigger>
+                <TabsTrigger value="resources" disabled className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+                  <Award className="h-4 w-4 mr-2" />
+                  Načítání...
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="courses">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {renderSkeletons(6)}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
         </main>
         <Footer />
       </div>
     );
   }
   
+  // Original render content
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
