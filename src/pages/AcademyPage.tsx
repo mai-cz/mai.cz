@@ -126,35 +126,34 @@ const AcademyPage = () => {
           </div>
           
           <Tabs defaultValue="courses" className="mb-12">
-            <TabsList className="grid w-full grid-cols-4 mb-8">
-              <TabsTrigger value="courses">Kurzy</TabsTrigger>
-              <TabsTrigger value="tutorials">Návody</TabsTrigger>
-              <TabsTrigger value="guides">Průvodce</TabsTrigger>
-              <TabsTrigger value="resources">Zdroje</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-4 mb-8 bg-slate-50 border border-slate-100">
+              <TabsTrigger value="courses" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none">Kurzy</TabsTrigger>
+              <TabsTrigger value="tutorials" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none">Návody</TabsTrigger>
+              <TabsTrigger value="guides" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none">Průvodce</TabsTrigger>
+              <TabsTrigger value="resources" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none">Zdroje</TabsTrigger>
             </TabsList>
             
             <TabsContent value="courses">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {courses.map((course) => (
-                  <Card key={course.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                    <CardHeader>
+                  <Card key={course.id} className="border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-white">
+                    <CardHeader className="pb-3">
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <GraduationCap size={16} />
                         <span>{course.level}</span>
                       </div>
-                      <CardTitle>{course.title}</CardTitle>
-                      <CardDescription>{course.description}</CardDescription>
+                      <CardTitle className="text-lg">{course.title}</CardTitle>
+                      <CardDescription className="line-clamp-2">{course.description}</CardDescription>
                     </CardHeader>
-                    <CardContent>
-                      <div className="flex justify-between text-sm">
+                    <CardContent className="pt-0 pb-3">
+                      <div className="flex justify-between text-sm text-gray-600">
                         <span>{course.duration}</span>
                         <span>{course.lessons} lekcí</span>
                       </div>
                     </CardContent>
                     <CardFooter>
                       <Button 
-                        variant="gradient"
-                        className="w-full"
+                        className="w-full bg-slate-800 hover:bg-slate-700 text-white"
                         onClick={() => navigate(`/academy/${course.id}`)}
                       >
                         Zobrazit kurz
@@ -168,18 +167,18 @@ const AcademyPage = () => {
             <TabsContent value="tutorials">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {tutorials.map((tutorial) => (
-                  <Card key={tutorial.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                  <Card key={tutorial.id} className="border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-white">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <span>{tutorial.category}</span>
                         <span>•</span>
                         <span>{tutorial.duration}</span>
                       </div>
-                      <CardTitle>{tutorial.title}</CardTitle>
-                      <CardDescription>{tutorial.description}</CardDescription>
+                      <CardTitle className="text-lg">{tutorial.title}</CardTitle>
+                      <CardDescription className="line-clamp-2">{tutorial.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
+                      <Button className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2">
                         Zobrazit návod
                         <ChevronRight size={16} />
                       </Button>
@@ -192,17 +191,17 @@ const AcademyPage = () => {
             <TabsContent value="guides">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {guides.map((guide) => (
-                  <Card key={guide.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                  <Card key={guide.id} className="border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-white">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <Book size={16} />
                         <span>{guide.category}</span>
                       </div>
-                      <CardTitle>{guide.title}</CardTitle>
-                      <CardDescription>{guide.description}</CardDescription>
+                      <CardTitle className="text-lg">{guide.title}</CardTitle>
+                      <CardDescription className="line-clamp-2">{guide.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button variant="gradient" className="w-full flex items-center justify-center gap-2">
+                      <Button className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2">
                         Číst průvodce
                         <ChevronRight size={16} />
                       </Button>
@@ -214,7 +213,7 @@ const AcademyPage = () => {
               <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
                 <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
                 <p className="mb-4 sm:mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                <Button variant="gradient">
+                <Button className="bg-slate-800 hover:bg-slate-700 text-white">
                   Prozkoumat specializované průvodce
                 </Button>
               </div>
@@ -223,18 +222,17 @@ const AcademyPage = () => {
             <TabsContent value="resources">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {resources.map((resource) => (
-                  <Card key={resource.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                  <Card key={resource.id} className="border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-white">
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <span>{resource.type}</span>
                       </div>
-                      <CardTitle>{resource.title}</CardTitle>
-                      <CardDescription>{resource.description}</CardDescription>
+                      <CardTitle className="text-lg">{resource.title}</CardTitle>
+                      <CardDescription className="line-clamp-2">{resource.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
                       <Button 
-                        variant="gradient" 
-                        className="w-full flex items-center justify-center gap-2" 
+                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
                         onClick={() => navigate(`/academy/resource/${resource.id}`)}
                       >
                         Prozkoumat zdroj
@@ -251,7 +249,7 @@ const AcademyPage = () => {
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
             <Button 
-              variant="gradient"
+              className="bg-slate-800 hover:bg-slate-700 text-white"
               onClick={() => navigate('/contact')}
             >
               Zjistit více
