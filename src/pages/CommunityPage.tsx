@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -43,9 +44,10 @@ const CommunityPage = () => {
   useEffect(() => {
     // Zobrazit uvítací toast pouze při prvním načtení a pokud je uživatel přihlášen
     if (!isLoading && isAuthenticated && !isWelcomed) {
-      toast.success({
+      toast({
         title: "Vítejte v komunitě!",
-        description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci."
+        description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci.",
+        variant: "success",
       });
       setIsWelcomed(true);
     }
