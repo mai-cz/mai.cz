@@ -76,7 +76,7 @@ const AgentGrid = () => {
     setVisibleItems(prev => prev + 4);
   }, []);
 
-  // Animation variants
+  // Enhanced animation variants
   const container = {
     hidden: {
       opacity: 0
@@ -88,6 +88,7 @@ const AgentGrid = () => {
       }
     }
   };
+  
   const item = {
     hidden: {
       opacity: 0,
@@ -97,6 +98,9 @@ const AgentGrid = () => {
       opacity: 1,
       y: 0,
       transition: {
+        type: "spring",
+        stiffness: 260,
+        damping: 20,
         duration: 0.5
       }
     }
@@ -121,37 +125,47 @@ const AgentGrid = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
         <div>
           <h1 className="text-4xl md:text-5xl font-bold mb-3">
-            <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">AI Pracovníci</span>
+            <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent animate-gradient bg-size-200">AI Pracovníci</span>
           </h1>
           <p className="text-gray-500 max-w-2xl">
             Objevte naše specializované AI agenty pro e-commerce, marketing a správu podnikání, řazené podle návratnosti investic
           </p>
         </div>
         
-        <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300">
-          <span className="transition-transform duration-300">
+        <Button 
+          variant="outline" 
+          className="font-medium transition-all duration-300 border-gray-300 hover:border-agent-purple/30 hover:bg-gray-50"
+        >
+          <span className="transition-transform duration-300 group-hover:translate-x-1">
             Zobrazit vše
           </span>
         </Button>
       </div>
 
       <Tabs defaultValue="all" className="mb-10" onValueChange={handleTabChange}>
-        <div className="overflow-x-auto pb-4 scrollbar-none">
+        <ScrollArea className="w-full pb-4">
           <TabsList className="bg-transparent border-b border-gray-200 w-full justify-start px-0 h-auto">
-            <TabsTrigger value="all" className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none">
+            <TabsTrigger 
+              value="all" 
+              className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 
+                data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none
+                transition-all duration-300"
+            >
               Všichni agenti
             </TabsTrigger>
             {categories.map(category => (
               <TabsTrigger 
                 key={category} 
                 value={category.toLowerCase()}
-                className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none"
+                className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 
+                  data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none
+                  transition-all duration-300"
               >
                 {category}
               </TabsTrigger>
             ))}
           </TabsList>
-        </div>
+        </ScrollArea>
 
         <div className="relative min-h-[200px]" style={contentHeight ? { minHeight: `${contentHeight}px` } : {}}>
           <TabsContent value={activeCategory} className="w-full">
@@ -164,29 +178,44 @@ const AgentGrid = () => {
                   animate="show"
                   key={activeCategory} // Add key to reset animation when category changes
                 >
-                  {displayedAgents.map(agent => (
-                    <motion.div key={agent.id} className="h-full" variants={item}>
+                  {displayedAgents.map((agent, index) => (
+                    <motion.div 
+                      key={agent.id} 
+                      className="h-full" 
+                      variants={item}
+                      custom={index}
+                    >
                       <MemoizedAgentCard agent={agent} />
                     </motion.div>
                   ))}
                 </motion.div>
                 
                 {hasMoreItems && (
-                  <div className="flex justify-center mt-10">
+                  <motion.div 
+                    className="flex justify-center mt-10"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
                     <Button 
                       variant="outline" 
                       onClick={loadMore}
-                      className="px-8 border-gray-300"
+                      className="px-8 border-gray-300 hover:border-agent-purple/30 hover:bg-gray-50 transition-all duration-300"
                     >
                       Načíst více
                     </Button>
-                  </div>
+                  </motion.div>
                 )}
               </>
             ) : (
-              <div className="text-center py-20 bg-gray-50/50 rounded-xl">
+              <motion.div 
+                className="text-center py-20 bg-gray-50/50 rounded-xl"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5 }}
+              >
                 <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
-              </div>
+              </motion.div>
             )}
           </TabsContent>
         </div>

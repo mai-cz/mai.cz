@@ -106,31 +106,50 @@
 }
 
 @keyframes gradient {
-  0%, 100% {
+  0% {
     background-position: 0% 50%;
   }
   50% {
     background-position: 100% 50%;
   }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes float {
-  0%, 100% {
+  0% {
     transform: translateY(0);
   }
   50% {
     transform: translateY(-10px);
   }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulse-subtle {
-  0%, 100% {
+  0% {
     opacity: 1;
     transform: scale(1);
   }
   50% {
     opacity: 0.9;
     transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shine {
+  0% {
+    background-position: -100% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 
@@ -145,6 +164,17 @@
   
   .animate-pulse-subtle {
     animation: pulse-subtle 3s ease-in-out infinite;
+  }
+
+  .animate-shine {
+    animation: shine 3s infinite linear;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.4) 50%,
+      rgba(255, 255, 255, 0) 100%
+    ) no-repeat;
+    background-size: 200% 100%;
   }
   
   .bg-size-200 {
@@ -163,4 +193,27 @@
   .glass-effect {
     @apply backdrop-blur-sm bg-white/40 border border-white/20;
   }
+
+  .card-hover-glow {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-hover-glow::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 15px;
+    background: radial-gradient(ellipse at center, rgba(155, 135, 245, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .card-hover-glow:hover::after {
+    opacity: 1;
+  }
 }
+
