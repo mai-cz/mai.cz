@@ -1,14 +1,29 @@
+# robots.txt pro MAI.cz
+
+# Povolení indexace pro všechny vyhledávače
+User-agent: *
+Allow: /
+
+# Zakázané cesty - autentizace, privátní sekce
+Disallow: /auth/
+Disallow: /prihlaseni
+Disallow: /registrace
+Disallow: /api/
+
+# Povolení pro Google
 User-agent: Googlebot
 Allow: /
 
+# Povolení pro Bing
 User-agent: Bingbot
 Allow: /
 
+# Povolení pro sociální sítě
 User-agent: Twitterbot
 Allow: /
 
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
-Allow: /
+# Umístění sitemap - až bude k dispozici
+# Sitemap: https://mai.cz/sitemap.xml
