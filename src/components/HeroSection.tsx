@@ -1,64 +1,20 @@
-import { useState, useCallback, memo } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Sparkles, Globe, Zap, Users, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-// Optimalizovaný SVG grid - nahrazuje data URL pro lepší výkon
-const GridPattern = memo(() => (
-  <svg 
-    className="absolute inset-0" 
-    style={{ opacity: 0.15 }}
-    width="100%" 
-    height="100%" 
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <defs>
-      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-        <path
-          d="M 0 5 L 20 5 M 5 0 L 5 20"
-          fill="none"
-          stroke="currentColor"
-          opacity="0.2"
-          strokeWidth="0.5"
-        />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#grid)" />
-  </svg>
-));
-
-// Optimalizovaný button pro kategorie
-const CategoryButton = memo(({ children }: { children: React.ReactNode }) => (
-  <Button 
-    variant="outline" 
-    className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all"
-  >
-    {children}
-  </Button>
-));
-
-// Optimalizovaná HeroSection - použití memo pro prevenci zbytečných re-renderů
-const HeroSection = memo(() => {
+const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  
-  // Optimalizace event handlerů pomocí useCallback
-  const handleSearch = useCallback((e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
-  }, [searchQuery, navigate]);
-  
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-  }, []);
-  
-  return (
-    <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
+  };
+  return <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
       {/* Modern animated background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {/* Main gradient background */}
@@ -73,14 +29,16 @@ const HeroSection = memo(() => {
         animationDelay: "2.7s"
       }}></div>
         
-        {/* Optimalizovaný grid pattern - méně JSX, lepší výkon */}
-        <GridPattern />
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]" style={{
+        opacity: 0.15
+      }}></div>
       </div>
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center animate-fade-in">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple mb-6">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Sparkles className="h-4 w-4" />
             <span className="text-sm font-medium">Objevte sílu AI</span>
           </div>
           
@@ -99,22 +57,10 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           {/* Search bar - improved responsive version */}
           <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-10 sm:mb-12 drop-shadow-lg">
             <div className="absolute inset-y-0 left-0 flex items-center pl-5 pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" aria-hidden="true" />
+              <Search className="h-5 w-5 text-gray-400" />
             </div>
-            <Input 
-              type="text" 
-              placeholder="Hledejte AI agenty, nástroje nebo kategorie..." 
-              className="pl-14 pr-32 py-7 text-lg border-0 focus-visible:ring-agent-purple shadow-xl rounded-full" 
-              value={searchQuery} 
-              onChange={handleInputChange}
-              aria-label="Vyhledávání AI agentů" 
-            />
-            <Button 
-              type="submit" 
-              variant="gradient" 
-              className="absolute right-2 top-2 text-white font-medium px-6 py-4 rounded-full"
-              aria-label="Hledat"
-            >
+            <Input type="text" placeholder="Hledejte AI agenty, nástroje nebo kategorie..." className="pl-14 pr-32 py-7 text-lg border-0 focus-visible:ring-agent-purple shadow-xl rounded-full" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+            <Button type="submit" variant="gradient" className="absolute right-2 top-2 text-white font-medium px-6 py-4 rounded-full">
               Hledat
             </Button>
           </form>
@@ -122,15 +68,15 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           {/* Feature badges */}
           <div className="flex flex-wrap justify-center gap-4 mb-8">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-purple-100 rounded-full shadow-sm">
-              <Zap className="h-4 w-4 text-agent-purple" aria-hidden="true" />
+              <Zap className="h-4 w-4 text-agent-purple" />
               <span className="text-sm text-gray-700">100+ AI agentů</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-blue-100 rounded-full shadow-sm">
-              <Globe className="h-4 w-4 text-agent-blue" aria-hidden="true" />
+              <Globe className="h-4 w-4 text-agent-blue" />
               <span className="text-sm text-gray-700">Čeština</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-orange-100 rounded-full shadow-sm">
-              <Users className="h-4 w-4 text-agent-orange" aria-hidden="true" />
+              <Users className="h-4 w-4 text-agent-orange" />
               <span className="text-sm text-gray-700">1000+ uživatelů</span>
             </div>
           </div>
@@ -138,24 +84,19 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           {/* Popular categories - enhanced scrollable design */}
           <div className="mt-8">
             <h3 className="text-gray-500 font-medium mb-4 flex items-center justify-center gap-2">
-              <Lightbulb className="h-4 w-4" aria-hidden="true" />
+              <Lightbulb className="h-4 w-4" />
               Populární kategorie
             </h3>
             <div className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-3 overflow-x-auto pb-6 sm:pb-0 px-4 sm:px-0 -mx-4 sm:mx-0">
-              <CategoryButton>Markeťáci</CategoryButton>
-              <CategoryButton>E-shopaři</CategoryButton>
-              <CategoryButton>Podnikatelé</CategoryButton>
-              <CategoryButton>Freelanceři</CategoryButton>
-              <CategoryButton>Vývojáři</CategoryButton>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Markeťáci</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">E-shopaři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Podnikatelé</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Freelanceři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Vývojáři</Button>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-});
-
-// Přidání displayName pro lepší debugging
-HeroSection.displayName = 'HeroSection';
-
+    </div>;
+};
 export default HeroSection;
