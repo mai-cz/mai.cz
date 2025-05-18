@@ -63,43 +63,45 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     }
   };
   
-  // Define consistent, professional color schemes with a bit more vibrancy
-  // Using useMemo to prevent recalculation on each render
+  // Enhanced color styles with improved contrast
   const style = useMemo(() => {
     const getCardStyle = (color: Agent["color"]) => {
       switch (color) {
         case "primary":
           return {
-            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            bg: "bg-gradient-to-br from-white to-gray-50",
             accent: "bg-gradient-to-r from-agent-purple to-agent-blue",
             text: "text-agent-purple",
-            border: "border-agent-purple/10",
-            badge: "bg-agent-purple/10 text-agent-purple border-agent-purple/20",
-            icon: getAgentIcon()
+            border: "border-agent-purple/20",
+            badge: "bg-agent-purple/15 text-agent-purple border-agent-purple/30",
+            iconBg: "bg-agent-purple",
+            iconText: "text-white"
           };
         case "secondary":
           return {
-            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            bg: "bg-gradient-to-br from-white to-gray-50",
             accent: "bg-gradient-to-r from-agent-blue to-cyan-500",
             text: "text-agent-blue",
-            border: "border-agent-blue/10",
-            badge: "bg-agent-blue/10 text-agent-blue border-agent-blue/20",
-            icon: getAgentIcon()
+            border: "border-agent-blue/20",
+            badge: "bg-agent-blue/15 text-agent-blue border-agent-blue/30",
+            iconBg: "bg-agent-blue",
+            iconText: "text-white"
           };
         default:
           return {
-            bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+            bg: "bg-gradient-to-br from-white to-gray-50",
             accent: "bg-gradient-to-r from-agent-orange to-agent-red",
-            text: "text-gray-700",
+            text: "text-gray-800",
             border: "border-gray-200",
-            badge: "bg-gray-100 text-gray-600 border-gray-200",
-            icon: getAgentIcon()
+            badge: "bg-gray-100 text-gray-700 border-gray-300",
+            iconBg: "bg-agent-orange",
+            iconText: "text-white"
           };
       }
     };
     
     return getCardStyle(agent.color);
-  }, [agent.color, agent.name]);
+  }, [agent.color]);
 
   // Memoize number formatting to prevent unnecessary recalculations
   const formattedMoney = useMemo(() => {
@@ -123,9 +125,9 @@ const AgentCard = ({ agent }: AgentCardProps) => {
           <div className="p-6 flex flex-col h-full">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
-                <Avatar className={`w-10 h-10 rounded-lg shadow-sm bg-white ${style.border}`}>
-                  <AvatarFallback className={`bg-white ${style.text}`}>
-                    {style.icon}
+                <Avatar className={`w-10 h-10 rounded-lg shadow-md ${style.border}`}>
+                  <AvatarFallback className={`${style.iconBg} ${style.iconText}`}>
+                    {getAgentIcon()}
                   </AvatarFallback>
                 </Avatar>
                 

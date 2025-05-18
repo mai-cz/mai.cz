@@ -60,40 +60,36 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
     }
   };
 
-  // Define color schemes based on agent category
+  // Define enhanced color schemes with better contrast
   const getColorScheme = () => {
     const category = agent.category.toLowerCase();
     if (category === "marketing" || category.includes("prodej")) {
       return {
-        gradientFrom: "from-agent-purple/60",
-        gradientTo: "to-agent-blue/60",
         iconBg: "bg-agent-purple",
+        iconColor: "text-white",
         textHighlight: "text-agent-purple",
-        badgeClass: "bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple border-agent-purple/20"
+        badgeClass: "bg-agent-purple/15 text-agent-purple border-agent-purple/30"
       };
     } else if (category === "e-commerce") {
       return {
-        gradientFrom: "from-agent-blue/60",
-        gradientTo: "to-cyan-500/60",
         iconBg: "bg-agent-blue",
+        iconColor: "text-white",
         textHighlight: "text-agent-blue",
-        badgeClass: "bg-gradient-to-r from-agent-blue/10 to-cyan-500/10 text-agent-blue border-agent-blue/20"
+        badgeClass: "bg-agent-blue/15 text-agent-blue border-agent-blue/30"
       };
     } else if (category === "podpora") {
       return {
-        gradientFrom: "from-teal-500/60",
-        gradientTo: "to-emerald-500/60",
-        iconBg: "bg-teal-500",
+        iconBg: "bg-teal-600",
+        iconColor: "text-white",
         textHighlight: "text-teal-600",
-        badgeClass: "bg-gradient-to-r from-teal-500/10 to-emerald-500/10 text-teal-600 border-teal-600/20"
+        badgeClass: "bg-teal-500/15 text-teal-600 border-teal-600/30"
       };
     } else {
       return {
-        gradientFrom: "from-agent-orange/60",
-        gradientTo: "to-agent-red/60",
         iconBg: "bg-agent-orange",
+        iconColor: "text-white",
         textHighlight: "text-agent-orange",
-        badgeClass: "bg-gradient-to-r from-agent-orange/10 to-agent-red/10 text-agent-orange border-agent-orange/20"
+        badgeClass: "bg-agent-orange/15 text-agent-orange border-agent-orange/30"
       };
     }
   };
@@ -131,14 +127,14 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
         >
           {/* Animated gradient line on top */}
           <div
-            className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${colorScheme.gradientFrom} ${colorScheme.gradientTo} transform ${
+            className={`absolute top-0 left-0 right-0 h-1 ${colorScheme.iconBg} transform ${
               isHovered ? "scale-x-100" : "scale-x-0"
             } origin-left transition-transform duration-300`}
           />
           
           <div className="p-5 flex items-start gap-4">
-            {/* Icon section with dynamic background */}
-            <div className={`flex-shrink-0 w-12 h-12 rounded-lg ${colorScheme.iconBg} bg-opacity-10 flex items-center justify-center text-white shadow-sm`}>
+            {/* Icon section with improved contrast */}
+            <div className={`flex-shrink-0 w-12 h-12 rounded-lg ${colorScheme.iconBg} flex items-center justify-center ${colorScheme.iconColor} shadow-md`}>
               <div className={`${isHovered ? "scale-110" : "scale-100"} transition-transform duration-300`}>
                 {getAgentIcon()}
               </div>
@@ -151,14 +147,14 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
                   <h3 className="text-lg font-semibold mb-1 group-hover:text-gray-900">
                     {agent.name}
                   </h3>
-                  <Badge className={`font-normal ${colorScheme.badgeClass}`}>
+                  <Badge className={`font-normal border ${colorScheme.badgeClass}`}>
                     {agent.category}
                   </Badge>
                 </div>
                 
-                {/* ROI Badge */}
+                {/* ROI Badge with improved contrast */}
                 {agent.roi && (
-                  <div className={`bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg px-2.5 py-0.5 text-sm border-gray-100 border ${colorScheme.textHighlight} font-medium`}>
+                  <div className={`bg-white rounded-lg px-2.5 py-1 text-sm border shadow-sm ${colorScheme.textHighlight} font-medium`}>
                     ROI {agent.roi}x
                   </div>
                 )}

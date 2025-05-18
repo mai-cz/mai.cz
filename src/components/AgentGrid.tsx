@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Grid, List, ChevronRight } from "lucide-react";
 
 const AgentGrid = () => {
@@ -116,6 +115,7 @@ const AgentGrid = () => {
     }
   };
 
+  // Group categories for consistent display
   const categoryGroups = [
     {
       id: "sales",
@@ -195,12 +195,13 @@ const AgentGrid = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="all" className="mb-10" onValueChange={handleTabChange}>
-        <div className="overflow-x-auto pb-4 scrollbar-none">
-          <TabsList className="bg-transparent border-b border-gray-200 w-full justify-start px-0 h-auto">
+      {/* Modified horizontal tab navigation */}
+      <div className="bg-white rounded-lg shadow-sm p-4 mb-8">
+        <Tabs defaultValue="all" className="w-full" onValueChange={handleTabChange}>
+          <TabsList className="w-full flex flex-wrap justify-start gap-2 bg-gray-50 p-2 rounded-md">
             <TabsTrigger 
               value="all" 
-              className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2"
             >
               Všichni agenti
             </TabsTrigger>
@@ -208,74 +209,74 @@ const AgentGrid = () => {
               <TabsTrigger 
                 key={category} 
                 value={category.toLowerCase()}
-                className="text-base data-[state=active]:border-b-2 data-[state=active]:border-gray-800 data-[state=active]:text-gray-800 data-[state=active]:shadow-none px-5 py-3 font-medium rounded-none"
+                className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2"
               >
                 {getCategoryLabel(category)}
               </TabsTrigger>
             ))}
           </TabsList>
-        </div>
 
-        <div className="relative min-h-[200px]" style={contentHeight ? { minHeight: `${contentHeight}px` } : {}}>
-          <TabsContent value={activeCategory} className="w-full">
-            {displayedAgents.length > 0 ? (
-              <>
-                <motion.div 
-                  className={`${
-                    viewMode === "grid" 
-                      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
-                      : "grid grid-cols-1 md:grid-cols-2 gap-4"
-                  }`}
-                  variants={container} 
-                  initial="hidden" 
-                  animate="show"
-                  key={`${activeCategory}-${viewMode}`} // Add key to reset animation when category changes
-                >
-                  {displayedAgents.map((agent, index) => (
-                    viewMode === "grid" ? (
-                      <motion.div key={agent.id} className="h-full"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ 
-                          opacity: 1, 
-                          y: 0,
-                          transition: { delay: index * 0.05, duration: 0.4 }
-                        }}
-                      >
-                        <AgentCard agent={agent} />
-                      </motion.div>
-                    ) : (
-                      <AgentListItem key={agent.id} agent={agent} index={index} />
-                    )
-                  ))}
-                </motion.div>
-                
-                {hasMoreItems && (
+          <div className="relative min-h-[200px] mt-6" style={contentHeight ? { minHeight: `${contentHeight}px` } : {}}>
+            <TabsContent value={activeCategory} className="w-full">
+              {displayedAgents.length > 0 ? (
+                <>
                   <motion.div 
-                    className="flex justify-center mt-10"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
+                    className={`${
+                      viewMode === "grid" 
+                        ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                        : "grid grid-cols-1 md:grid-cols-2 gap-4"
+                    }`}
+                    variants={container} 
+                    initial="hidden" 
+                    animate="show"
+                    key={`${activeCategory}-${viewMode}`} // Add key to reset animation when category changes
                   >
-                    <Button 
-                      variant="outline" 
-                      onClick={loadMore}
-                      className="px-8 border-gray-300 hover:bg-gray-50 transition-all"
-                    >
-                      Načíst více
-                    </Button>
+                    {displayedAgents.map((agent, index) => (
+                      viewMode === "grid" ? (
+                        <motion.div key={agent.id} className="h-full"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ 
+                            opacity: 1, 
+                            y: 0,
+                            transition: { delay: index * 0.05, duration: 0.4 }
+                          }}
+                        >
+                          <AgentCard agent={agent} />
+                        </motion.div>
+                      ) : (
+                        <AgentListItem key={agent.id} agent={agent} index={index} />
+                      )
+                    ))}
                   </motion.div>
-                )}
-              </>
-            ) : (
-              <div className="text-center py-20 bg-gray-50/50 rounded-xl">
-                <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
-              </div>
-            )}
-          </TabsContent>
-        </div>
-      </Tabs>
+                  
+                  {hasMoreItems && (
+                    <motion.div 
+                      className="flex justify-center mt-10"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.5 }}
+                    >
+                      <Button 
+                        variant="outline" 
+                        onClick={loadMore}
+                        className="px-8 border-gray-300 hover:bg-gray-50 transition-all"
+                      >
+                        Načíst více
+                      </Button>
+                    </motion.div>
+                  )}
+                </>
+              ) : (
+                <div className="text-center py-20 bg-gray-50/50 rounded-xl">
+                  <p className="text-gray-500">Žádní agenti nebyli nalezeni pro tuto kategorii.</p>
+                </div>
+              )}
+            </TabsContent>
+          </div>
+        </Tabs>
+      </div>
 
-      {/* Category groups section */}
+      {/* Simplified category groups section with consistent horizontal layout */}
       <div className="mt-16 space-y-16">
         {categoryGroups.map((group) => (
           <div key={group.id} className="space-y-6">
