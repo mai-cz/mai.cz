@@ -115,25 +115,6 @@ const AgentGrid = () => {
     }
   };
 
-  // Group categories for consistent display
-  const categoryGroups = [
-    {
-      id: "sales",
-      title: "🛍️ Agenti pro prodej a marketing",
-      categories: ["Marketing", "E-commerce"]
-    },
-    {
-      id: "analytics",
-      title: "📊 Agenti pro přehled a strategii",
-      categories: ["Analytika", "Finance"]
-    },
-    {
-      id: "other",
-      title: "💡 Agenti pro péči, edukaci a wow efekt",
-      categories: ["Podpora", "Logistika"]
-    }
-  ];
-
   return (
     <section className="container px-4 sm:px-6 py-12 sm:py-20">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
@@ -195,7 +176,7 @@ const AgentGrid = () => {
         </div>
       </div>
 
-      {/* Modified horizontal tab navigation */}
+      {/* Improved horizontal tab navigation with a card container */}
       <div className="bg-white rounded-lg shadow-sm p-4 mb-8">
         <Tabs defaultValue="all" className="w-full" onValueChange={handleTabChange}>
           <TabsList className="w-full flex flex-wrap justify-start gap-2 bg-gray-50 p-2 rounded-md">
@@ -274,55 +255,6 @@ const AgentGrid = () => {
             </TabsContent>
           </div>
         </Tabs>
-      </div>
-
-      {/* Simplified category groups section with consistent horizontal layout */}
-      <div className="mt-16 space-y-16">
-        {categoryGroups.map((group) => (
-          <div key={group.id} className="space-y-6">
-            <motion.h2 
-              className="text-2xl md:text-3xl font-semibold text-gray-800"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              {group.title}
-            </motion.h2>
-            
-            <motion.div 
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              {filteredAgents
-                .filter(agent => 
-                  group.categories.some(cat => 
-                    agent.category.toLowerCase() === cat.toLowerCase()
-                  )
-                )
-                .slice(0, 4)
-                .map((agent, index) => (
-                  <AgentListItem key={agent.id} agent={agent} index={index} />
-                ))
-              }
-            </motion.div>
-            
-            {filteredAgents.filter(agent => 
-              group.categories.some(cat => 
-                agent.category.toLowerCase() === cat.toLowerCase()
-              )
-            ).length > 4 && (
-              <div className="flex justify-center">
-                <Button variant="outline" className="font-medium border-gray-300">
-                  Zobrazit více {group.id === "sales" ? "prodejních" : group.id === "analytics" ? "analytických" : "care"} agentů
-                </Button>
-              </div>
-            )}
-          </div>
-        ))}
       </div>
     </section>
   );

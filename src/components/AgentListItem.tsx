@@ -14,7 +14,8 @@ import {
   Lightbulb,
   Heart,
   Book,
-  Database
+  Database,
+  Lock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
@@ -131,6 +132,14 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
               isHovered ? "scale-x-100" : "scale-x-0"
             } origin-left transition-transform duration-300`}
           />
+          
+          {/* "Premium" lock indicator - absolute positioned in top right */}
+          <div className="absolute top-3 right-3">
+            <div className="flex items-center gap-1 bg-gray-800/75 backdrop-blur-sm text-white text-xs font-medium px-2 py-1 rounded-full">
+              <Lock className="h-3 w-3" />
+              <span>Premium</span>
+            </div>
+          </div>
           
           <div className="p-5 flex items-start gap-4">
             {/* Icon section with improved contrast */}

@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Star, Clock, Users, MessageSquare, Shield, Activity, ArrowRight } from "lucide-react";
+import { ChevronLeft, Star, Clock, Users, MessageSquare, Shield, Activity, ArrowRight, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,11 +13,13 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import AgentInfoCards from "@/components/AgentInfoCards";
 import AgentDiagram from "@/components/AgentDiagram";
 import AgentExamples from "@/components/AgentExamples";
+import { supabase } from "@/integrations/supabase/client";
 
 const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [agent, setAgent] = useState(agents.find((a) => a.id === id));
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   // Sample additional agent details
   const [agentDetails, setAgentDetails] = useState({
@@ -83,6 +85,19 @@ const AgentDetail = () => {
   });
 
   useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error("Error checking auth status:", error);
+        setIsAuthenticated(false);
+        return;
+      }
+      setIsAuthenticated(!!data.session);
+    };
+
+    checkAuth();
+
     // Pokud nenajdeme agenta, přesměrujeme na hlavní stránku
     if (!agent) {
       navigate("/");
@@ -201,8 +216,58 @@ const AgentDetail = () => {
             Zpět na hlavní stránku
           </Button>
 
-          {/* Hero section */}
-          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8`}>
+          {/* Premium locked overlay if not authenticated */}
+          {!isAuthenticated && (
+            <div className="relative bg-white rounded-xl border border-gray-200 shadow-sm mb-6 p-4 flex items-center gap-4">
+              <div className="p-3 rounded-full bg-yellow-50 text-yellow-600">
+                <Lock className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="font-medium text-lg mb-1">Prémiový obsah</h3>
+                <p className="text-gray-600">Přihlaste se nebo se zaregistrujte pro zobrazení kompletních detailů agentů a jejich funkcí.</p>
+              </div>
+              <div className="ml-auto">
+                <Button 
+                  onClick={() => navigate("/prihlaseni")}
+                  className={getButtonColorClass(agent.color)}
+                >
+                  Přihlásit se
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Hero section with lock indicator for non-authenticated users */}
+          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8 relative`}>
+            {!isAuthenticated && (
+              <div className="absolute inset-0 backdrop-blur-[2px] bg-white/50 rounded-xl flex flex-col items-center justify-center z-10">
+                <div className="bg-white/90 p-6 sm:p-8 rounded-xl border shadow-sm max-w-lg mx-auto text-center">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                    <Lock className="h-8 w-8 text-gray-800" />
+                  </div>
+                  <h2 className="text-2xl font-bold mb-2">Prémiový obsah</h2>
+                  <p className="text-gray-600 mb-6">
+                    Detaily a funkce agentů jsou dostupné pouze pro přihlášené uživatele. 
+                    Přihlaste se nebo si vytvořte účet zdarma pro přístup k detailním informacím.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Button 
+                      onClick={() => navigate("/prihlaseni")}
+                      className="bg-gradient-to-r from-gray-800 to-gray-700 text-white"
+                    >
+                      Přihlásit se
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => navigate("/registrace")}
+                    >
+                      Registrovat se
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col md:flex-row md:items-center gap-6">
               <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/20 to-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
                 <span className="text-4xl sm:text-5xl font-bold">{agent.name.charAt(0)}</span>
