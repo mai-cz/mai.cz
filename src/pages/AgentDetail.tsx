@@ -1,3 +1,4 @@
+
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { agents } from "@/data/agents";
@@ -145,7 +146,15 @@ const AgentDetail = () => {
 
   // Listen for auth changes
   useEffect(() => {
-    // ... keep existing code
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setIsAuthenticated(!!session);
+      }
+    );
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
   }, []);
 
   const getBorderColorClass = (color: string) => {
@@ -202,6 +211,54 @@ const AgentDetail = () => {
 
   if (!agent) return null;
 
+  // If not authenticated, show login prompt instead of agent details
+  if (isAuthenticated === false) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow">
+          <div className="container py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+            <Button 
+              variant="outline" 
+              onClick={() => navigate("/")} 
+              className="mb-4 sm:mb-6 flex items-center gap-2"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Zpět na hlavní stránku
+            </Button>
+
+            <div className="bg-white p-8 rounded-xl border shadow-sm max-w-3xl mx-auto text-center">
+              <div className="w-20 h-20 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-6">
+                <Lock className="h-10 w-10 text-gray-800" />
+              </div>
+              <h2 className="text-3xl font-bold mb-3">Prémiový obsah</h2>
+              <p className="text-gray-600 mb-6 text-lg">
+                Detaily a funkce agentů jsou dostupné pouze pro přihlášené uživatele. 
+                Přihlaste se nebo si vytvořte účet zdarma pro přístup k detailním informacím.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  onClick={() => navigate("/prihlaseni")}
+                  className="bg-gradient-to-r from-gray-800 to-gray-700 text-white px-8 py-6 text-lg"
+                >
+                  Přihlásit se
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => navigate("/registrace")}
+                  className="px-8 py-6 text-lg"
+                >
+                  Registrovat se
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -216,58 +273,8 @@ const AgentDetail = () => {
             Zpět na hlavní stránku
           </Button>
 
-          {/* Premium locked overlay if not authenticated */}
-          {!isAuthenticated && (
-            <div className="relative bg-white rounded-xl border border-gray-200 shadow-sm mb-6 p-4 flex items-center gap-4">
-              <div className="p-3 rounded-full bg-yellow-50 text-yellow-600">
-                <Lock className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="font-medium text-lg mb-1">Prémiový obsah</h3>
-                <p className="text-gray-600">Přihlaste se nebo se zaregistrujte pro zobrazení kompletních detailů agentů a jejich funkcí.</p>
-              </div>
-              <div className="ml-auto">
-                <Button 
-                  onClick={() => navigate("/prihlaseni")}
-                  className={getButtonColorClass(agent.color)}
-                >
-                  Přihlásit se
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Hero section with lock indicator for non-authenticated users */}
-          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8 relative`}>
-            {!isAuthenticated && (
-              <div className="absolute inset-0 backdrop-blur-[2px] bg-white/50 rounded-xl flex flex-col items-center justify-center z-10">
-                <div className="bg-white/90 p-6 sm:p-8 rounded-xl border shadow-sm max-w-lg mx-auto text-center">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
-                    <Lock className="h-8 w-8 text-gray-800" />
-                  </div>
-                  <h2 className="text-2xl font-bold mb-2">Prémiový obsah</h2>
-                  <p className="text-gray-600 mb-6">
-                    Detaily a funkce agentů jsou dostupné pouze pro přihlášené uživatele. 
-                    Přihlaste se nebo si vytvořte účet zdarma pro přístup k detailním informacím.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button 
-                      onClick={() => navigate("/prihlaseni")}
-                      className="bg-gradient-to-r from-gray-800 to-gray-700 text-white"
-                    >
-                      Přihlásit se
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      onClick={() => navigate("/registrace")}
-                    >
-                      Registrovat se
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
+          {/* Hero section */}
+          <div className={`bg-gradient-to-b ${getBackgroundGradient(agent.color)} p-6 sm:p-8 rounded-xl ${getBorderColorClass(agent.color)} border shadow-sm mb-8`}>
             <div className="flex flex-col md:flex-row md:items-center gap-6">
               <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/20 to-${agent.color === "primary" ? "agent-purple" : agent.color === "secondary" ? "agent-blue" : "gray-200"}/5 flex items-center justify-center shadow-sm overflow-hidden`}>
                 <span className="text-4xl sm:text-5xl font-bold">{agent.name.charAt(0)}</span>
@@ -383,7 +390,7 @@ const AgentDetail = () => {
             <AgentExamples 
               color={agent.color}
               examples={agentDetails.examples}
-              agentName={agent.name} // Add the agent name as a prop
+              agentName={agent.name}
               getBorderColorClass={getBorderColorClass}
               getButtonColorClass={getButtonColorClass}
               getBackgroundGradient={getBackgroundGradient}
