@@ -21,13 +21,17 @@ export function useUserRoles() {
   useEffect(() => {
     const fetchUserRole = async () => {
       try {
+        console.log('Fetching user role...');
         const { data: { user } } = await supabase.auth.getUser();
+        
         if (!user) {
+          console.log('No user found');
           setUserRole(null);
           setIsLoading(false);
           return;
         }
 
+        console.log('User found:', user.id);
         const { data, error } = await supabase
           .from('user_roles')
           .select('role')
@@ -42,7 +46,9 @@ export function useUserRoles() {
             variant: "destructive",
           });
         } else {
-          setUserRole(data?.role || 'user');
+          const role = data?.role || 'user';
+          console.log('User role:', role);
+          setUserRole(role);
         }
       } catch (error) {
         console.error('Error:', error);
@@ -56,6 +62,7 @@ export function useUserRoles() {
     // Naslouchání změnám autentifikace
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        console.log('Auth state changed:', event, session?.user?.id);
         if (session?.user) {
           fetchUserRole();
         } else {

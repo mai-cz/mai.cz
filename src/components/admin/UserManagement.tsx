@@ -29,26 +29,30 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       setIsLoading(true);
+      console.log('Fetching users...');
       
-      // Načtení uživatelů z auth.users (prostřednictvím edge function nebo view)
-      // Pro teď použijeme user_roles tabulku a spojíme s daty, která máme
+      // Načtení uživatelů z user_roles tabulky
       const { data: rolesData, error: rolesError } = await supabase
         .from('user_roles')
         .select('*');
 
       if (rolesError) {
+        console.error('Error fetching roles:', rolesError);
         throw rolesError;
       }
+
+      console.log('Roles data:', rolesData);
 
       // Pro demonstraci vytvoříme mock data
       // V produkci byste měli použít edge function nebo view pro přístup k auth.users
       const mockUsers: UserData[] = rolesData?.map((role) => ({
         id: role.user_id,
-        email: role.user_id === 'duc4n@seznam.cz' ? 'duc4n@seznam.cz' : `user-${role.user_id.slice(0, 8)}@example.com`,
+        email: role.user_id.includes('duc4n') ? 'duc4n@seznam.cz' : `user-${role.user_id.slice(0, 8)}@example.com`,
         created_at: role.created_at,
         role: role.role as UserRole,
       })) || [];
 
+      console.log('Mock users:', mockUsers);
       setUsers(mockUsers);
     } catch (error: any) {
       console.error('Error fetching users:', error);
@@ -64,6 +68,8 @@ const UserManagement = () => {
 
   const updateUserRole = async (userId: string, newRole: UserRole) => {
     try {
+      console.log('Updating user role:', userId, newRole);
+      
       const { error } = await supabase
         .from('user_roles')
         .update({ role: newRole })
