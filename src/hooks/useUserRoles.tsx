@@ -32,19 +32,28 @@ export function useUserRoles() {
         }
 
         console.log('User found:', user.id);
+        
+        // Zkusíme načíst roli uživatele
         const { data, error } = await supabase
           .from('user_roles')
           .select('role')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle(); // Změněno z .single() na .maybeSingle()
 
-        if (error && error.code !== 'PGRST116') {
+        if (error) {
           console.error('Error fetching user role:', error);
-          toast({
-            title: "Chyba načítání role",
-            description: "Nepodařilo se načíst vaši uživatelskou roli.",
-            variant: "destructive",
-          });
+          // Pokud uživatel nemá roli, nastavíme mu defaultně 'user'
+          if (error.code === 'PGRST116') {
+            console.log('No role found, setting default user role');
+            setUserRole('user');
+          } else {
+            toast({
+              title: "Chyba načítání role",
+              description: "Nepodařilo se načíst vaši uživatelskou roli.",
+              variant: "destructive",
+            });
+            setUserRole('user'); // Fallback na user roli
+          }
         } else {
           const role = data?.role || 'user';
           console.log('User role:', role);
@@ -52,6 +61,12 @@ export function useUserRoles() {
         }
       } catch (error) {
         console.error('Error:', error);
+        setUserRole('user'); // Fallback na user roli
+        toast({
+          title: "Chyba načítání role",
+          description: "Nastala neočekávaná chyba při načítání role.",
+          variant: "destructive",
+        });
       } finally {
         setIsLoading(false);
       }
@@ -63,11 +78,12 @@ export function useUserRoles() {
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, session) => {
         console.log('Auth state changed:', event, session?.user?.id);
-        if (session?.user) {
-          fetchUserRole();
-        } else {
+        if (event === 'SIGNED_OUT') {
           setUserRole(null);
           setIsLoading(false);
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          setIsLoading(true);
+          fetchUserRole();
         }
       }
     );

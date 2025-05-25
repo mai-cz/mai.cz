@@ -38,19 +38,30 @@ const UserManagement = () => {
 
       if (rolesError) {
         console.error('Error fetching roles:', rolesError);
-        throw rolesError;
+        toast({
+          title: "Chyba načítání rolí",
+          description: rolesError.message || "Nepodařilo se načíst role uživatelů.",
+          variant: "destructive",
+        });
+        return;
       }
 
       console.log('Roles data:', rolesData);
 
+      // Pokud nejsou žádné role, zobrazíme prázdný seznam
+      if (!rolesData || rolesData.length === 0) {
+        setUsers([]);
+        return;
+      }
+
       // Pro demonstraci vytvoříme mock data
       // V produkci byste měli použít edge function nebo view pro přístup k auth.users
-      const mockUsers: UserData[] = rolesData?.map((role) => ({
+      const mockUsers: UserData[] = rolesData.map((role) => ({
         id: role.user_id,
         email: role.user_id.includes('duc4n') ? 'duc4n@seznam.cz' : `user-${role.user_id.slice(0, 8)}@example.com`,
         created_at: role.created_at,
         role: role.role as UserRole,
-      })) || [];
+      }));
 
       console.log('Mock users:', mockUsers);
       setUsers(mockUsers);
@@ -75,7 +86,15 @@ const UserManagement = () => {
         .update({ role: newRole })
         .eq('user_id', userId);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error updating role:', error);
+        toast({
+          title: "Chyba aktualizace role",
+          description: error.message || "Nepodařilo se aktualizovat roli uživatele.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       setUsers(users.map(user => 
         user.id === userId ? { ...user, role: newRole } : user
@@ -106,7 +125,10 @@ const UserManagement = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+        <div className="text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple mx-auto mb-4" />
+          <p className="text-gray-600">Načítám uživatele...</p>
+        </div>
       </div>
     );
   }
@@ -121,52 +143,56 @@ const UserManagement = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Registrován</TableHead>
-                  <TableHead>Akce</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={getRoleBadgeVariant(user.role)} className="flex items-center gap-1 w-fit">
-                        {getRoleIcon(user.role)}
-                        {user.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(user.created_at).toLocaleDateString('cs-CZ')}
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={user.role}
-                        onValueChange={(value: UserRole) => updateUserRole(user.id, value)}
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
+          {users.length > 0 ? (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Registrován</TableHead>
+                    <TableHead>Akce</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          
-          {users.length === 0 && (
-            <div className="text-center py-8 text-gray-500">
-              Žádní uživatelé nebyli nalezeni.
+                </TableHeader>
+                <TableBody>
+                  {users.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell className="font-medium">{user.email}</TableCell>
+                      <TableCell>
+                        <Badge variant={getRoleBadgeVariant(user.role)} className="flex items-center gap-1 w-fit">
+                          {getRoleIcon(user.role)}
+                          {user.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {new Date(user.created_at).toLocaleDateString('cs-CZ')}
+                      </TableCell>
+                      <TableCell>
+                        <Select
+                          value={user.role}
+                          onValueChange={(value: UserRole) => updateUserRole(user.id, value)}
+                        >
+                          <SelectTrigger className="w-32">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="user">User</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Žádní uživatelé</h3>
+              <p className="text-gray-500">
+                Zatím nejsou v systému žádní uživatelé s definovanými rolemi.
+              </p>
             </div>
           )}
         </CardContent>
