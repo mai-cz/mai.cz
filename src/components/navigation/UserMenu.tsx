@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, LogOut, Sparkles, Bookmark } from "lucide-react";
+import { User, LogOut, Sparkles, Bookmark, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useUserRoles } from "@/hooks/useUserRoles";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +23,7 @@ export interface UserData {
 const UserMenu = () => {
   const navigate = useNavigate();
   const { signOut } = useAuth();
+  const { isAdmin } = useUserRoles();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -105,6 +107,20 @@ const UserMenu = () => {
           <Bookmark className="mr-2 h-4 w-4" />
           <span>Uložené zdroje</span>
         </DropdownMenuItem>
+        
+        {isAdmin && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem 
+              className="cursor-pointer"
+              onClick={() => navigate("/admin")}
+            >
+              <Shield className="mr-2 h-4 w-4" />
+              <span>Administrace</span>
+            </DropdownMenuItem>
+          </>
+        )}
+        
         <DropdownMenuSeparator />
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
