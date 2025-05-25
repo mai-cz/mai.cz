@@ -23,7 +23,7 @@ export interface UserData {
 const UserMenu = () => {
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { isAdmin } = useUserRoles();
+  const { isAdmin, isLoading: rolesLoading } = useUserRoles();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -108,7 +108,7 @@ const UserMenu = () => {
           <span>Uložené zdroje</span>
         </DropdownMenuItem>
         
-        {isAdmin && (
+        {!rolesLoading && isAdmin && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem 

@@ -11,13 +11,18 @@ import { Shield, Users, BarChart3 } from "lucide-react";
 const AdminPage = () => {
   const { isAdmin, isLoading } = useUserRoles();
 
+  console.log('AdminPage - isAdmin:', isAdmin, 'isLoading:', isLoading);
+
   // Zobrazení načítání
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
         <main className="flex-grow flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+          <div className="text-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple mx-auto mb-4" />
+            <p className="text-gray-600">Ověřuji oprávnění...</p>
+          </div>
         </main>
         <Footer />
       </div>
@@ -26,6 +31,7 @@ const AdminPage = () => {
 
   // Přesměrování pokud není admin
   if (!isAdmin) {
+    console.log('User is not admin, redirecting to home');
     return <Navigate to="/" replace />;
   }
 
