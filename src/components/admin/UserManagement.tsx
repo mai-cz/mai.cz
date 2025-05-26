@@ -28,73 +28,24 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       setIsLoading(true);
-      console.log('Fetching users...');
+      console.log('Fetching users via edge function...');
       
-      // Načtení uživatelů z user_roles tabulky
-      const { data: rolesData, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('*');
+      // Call the edge function to get users with real emails
+      const { data, error } = await supabase.functions.invoke('admin-users');
 
-      if (rolesError) {
-        console.error('Error fetching roles:', rolesError);
+      if (error) {
+        console.error('Error calling edge function:', error);
         toast({
-          title: "Chyba načítání rolí",
-          description: rolesError.message || "Nepodařilo se načíst role uživatelů.",
+          title: "Chyba načítání uživatelů",
+          description: error.message || "Nepodařilo se načíst seznam uživatelů.",
           variant: "destructive",
         });
         return;
       }
 
-      console.log('Roles data:', rolesData);
+      console.log('Users data from edge function:', data);
+      setUsers(data.users || []);
 
-      // Pokud nejsou žádné role, zobrazíme prázdný seznam
-      if (!rolesData || rolesData.length === 0) {
-        setUsers([]);
-        return;
-      }
-
-      // Načtení skutečných uživatelských dat z auth.users
-      const { data, error: authError } = await supabase.auth.admin.listUsers();
-
-      if (authError) {
-        console.error('Error fetching auth users:', authError);
-        // Fallback na zobrazení alespoň rolí s ID
-        const fallbackUsers: UserData[] = rolesData.map((role) => ({
-          id: role.user_id,
-          email: `user-${role.user_id.slice(0, 8)}@example.com`,
-          created_at: role.created_at,
-          role: role.role as UserRole,
-        }));
-        setUsers(fallbackUsers);
-        
-        toast({
-          title: "Omezený přístup",
-          description: "Zobrazují se pouze role uživatelů. Pro zobrazení emailů je potřeba admin oprávnění.",
-          variant: "default",
-        });
-        return;
-      }
-
-      console.log('Auth data received:', data);
-
-      // Kombinace dat z auth.users a user_roles
-      const authUsers = data?.users || [];
-      console.log('Auth users array:', authUsers);
-      
-      const combinedUsers: UserData[] = rolesData.map((role) => {
-        const authUser = authUsers.find((user) => user.id === role.user_id);
-        console.log(`Looking for user ${role.user_id}, found:`, authUser);
-        
-        return {
-          id: role.user_id,
-          email: authUser?.email || `unknown-${role.user_id.slice(0, 8)}@example.com`,
-          created_at: authUser?.created_at || role.created_at,
-          role: role.role as UserRole,
-        };
-      });
-
-      console.log('Combined users:', combinedUsers);
-      setUsers(combinedUsers);
     } catch (error: any) {
       console.error('Error fetching users:', error);
       toast({
