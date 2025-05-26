@@ -8,12 +8,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
 import { Users, Shield, User } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface UserData {
   id: string;
   email: string;
   created_at: string;
   role: UserRole;
+  avatar_url?: string | null;
 }
 
 const UserManagement = () => {
@@ -44,7 +46,9 @@ const UserManagement = () => {
       }
 
       console.log('Users data from edge function:', data);
-      setUsers(data.users || []);
+      // Seřadit uživatele podle nejnovějšího
+      const sortedUsers = (data.users || []).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      setUsers(sortedUsers);
 
     } catch (error: any) {
       console.error('Error fetching users:', error);
@@ -129,6 +133,7 @@ const UserManagement = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Avatar</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Registrován</TableHead>
@@ -138,6 +143,16 @@ const UserManagement = () => {
                 <TableBody>
                   {users.map((user) => (
                     <TableRow key={user.id}>
+                      <TableCell>
+                        <Avatar className="h-8 w-8">
+                          {user.avatar_url ? (
+                            <AvatarImage src={user.avatar_url} alt={user.email} />
+                          ) : (
+                            <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${user.email}`} alt={user.email} />
+                          )}
+                          <AvatarFallback>{user.email?.[0]?.toUpperCase() || "U"}</AvatarFallback>
+                        </Avatar>
+                      </TableCell>
                       <TableCell className="font-medium">{user.email}</TableCell>
                       <TableCell>
                         <Badge variant={getRoleBadgeVariant(user.role)} className="flex items-center gap-1 w-fit">

@@ -6,12 +6,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserManagement from "@/components/admin/UserManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, Users, BarChart3 } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper } from "lucide-react";
 
 interface AdminStats {
   totalUsers: number;
   totalAdmins: number;
   newUsersToday: number;
+  onlineUsers: number;
+  communityPostsWeek: number;
+  newsToday: number;
 }
 
 const AdminPage = () => {
@@ -20,6 +23,9 @@ const AdminPage = () => {
     totalUsers: 0,
     totalAdmins: 0,
     newUsersToday: 0,
+    onlineUsers: 0,
+    communityPostsWeek: 0,
+    newsToday: 0,
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
 
@@ -58,10 +64,43 @@ const AdminPage = () => {
         new Date(user.created_at || '') >= today
       ).length || 0;
 
+      // Get number of online users (from presence channel)
+      let onlineUsers = 0;
+      try {
+        const presenceRes = await fetch('https://rfqtmyzhzfibmtxuzgpl.supabase.co/realtime/v1/presence/online-users', {
+          headers: {
+            apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmcXRteXpoemZpYm10eHV6Z3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY4NDc5ODIsImV4cCI6MjA2MjQyMzk4Mn0.4Tb0vI1TxEI6QakmaXVozgEpni8f9cMGOn5J9FNOQP8',
+          },
+        });
+        if (presenceRes.ok) {
+          const presenceData = await presenceRes.json();
+          onlineUsers = presenceData?.users?.length || 0;
+        }
+      } catch (e) {
+        // fallback: 0
+      }
+
+      // Get number of community posts in the last 7 days
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const { count: communityPostsWeek } = await supabase
+        .from('community_posts')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', weekAgo.toISOString());
+
+      // Get number of news (scraped_articles) added today
+      const { count: newsToday } = await supabase
+        .from('scraped_articles')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', today.toISOString());
+
       setStats({
         totalUsers: totalUsers || 0,
         totalAdmins: totalAdmins,
         newUsersToday: newUsersToday,
+        onlineUsers: onlineUsers,
+        communityPostsWeek: communityPostsWeek || 0,
+        newsToday: newsToday || 0,
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -107,7 +146,7 @@ const AdminPage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -162,6 +201,63 @@ const AdminPage = () => {
                   )}
                 </div>
                 <p className="text-xs text-gray-500">Nové registrace dnes</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Radio className="h-4 w-4 text-green-500" />
+                  Online uživatelé
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {isLoadingStats ? (
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+                  ) : (
+                    stats.onlineUsers
+                  )}
+                </div>
+                <p className="text-xs text-gray-500">Aktuálně online</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <MessageCircle className="h-4 w-4 text-agent-blue" />
+                  Příspěvky v komunitě
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {isLoadingStats ? (
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+                  ) : (
+                    stats.communityPostsWeek
+                  )}
+                </div>
+                <p className="text-xs text-gray-500">Za poslední týden</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Newspaper className="h-4 w-4 text-agent-red" />
+                  Novinky dnes
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {isLoadingStats ? (
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+                  ) : (
+                    stats.newsToday
+                  )}
+                </div>
+                <p className="text-xs text-gray-500">Přidané novinky dnes</p>
               </CardContent>
             </Card>
           </div>
