@@ -54,17 +54,41 @@ const UserManagement = () => {
         return;
       }
 
-      // Pro demonstraci vytvoříme mock data
-      // V produkci byste měli použít edge function nebo view pro přístup k auth.users
-      const mockUsers: UserData[] = rolesData.map((role) => ({
-        id: role.user_id,
-        email: role.user_id.includes('duc4n') ? 'duc4n@seznam.cz' : `user-${role.user_id.slice(0, 8)}@example.com`,
-        created_at: role.created_at,
-        role: role.role as UserRole,
-      }));
+      // Načtení skutečných uživatelských dat z auth.users
+      const { data: { users: authUsers }, error: authError } = await supabase.auth.admin.listUsers();
 
-      console.log('Mock users:', mockUsers);
-      setUsers(mockUsers);
+      if (authError) {
+        console.error('Error fetching auth users:', authError);
+        // Fallback na zobrazení alespoň rolí s ID
+        const fallbackUsers: UserData[] = rolesData.map((role) => ({
+          id: role.user_id,
+          email: `user-${role.user_id.slice(0, 8)}@example.com`,
+          created_at: role.created_at,
+          role: role.role as UserRole,
+        }));
+        setUsers(fallbackUsers);
+        
+        toast({
+          title: "Omezený přístup",
+          description: "Zobrazují se pouze role uživatelů. Pro zobrazení emailů je potřeba admin oprávnění.",
+          variant: "default",
+        });
+        return;
+      }
+
+      // Kombinace dat z auth.users a user_roles
+      const combinedUsers: UserData[] = rolesData.map((role) => {
+        const authUser = authUsers?.find(user => user.id === role.user_id);
+        return {
+          id: role.user_id,
+          email: authUser?.email || `unknown-${role.user_id.slice(0, 8)}@example.com`,
+          created_at: authUser?.created_at || role.created_at,
+          role: role.role as UserRole,
+        };
+      });
+
+      console.log('Combined users:', combinedUsers);
+      setUsers(combinedUsers);
     } catch (error: any) {
       console.error('Error fetching users:', error);
       toast({
