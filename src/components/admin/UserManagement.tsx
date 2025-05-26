@@ -16,12 +16,6 @@ interface UserData {
   role: UserRole;
 }
 
-interface AuthUser {
-  id: string;
-  email?: string;
-  created_at: string;
-}
-
 const UserManagement = () => {
   const [users, setUsers] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,7 +54,7 @@ const UserManagement = () => {
       }
 
       // Načtení skutečných uživatelských dat z auth.users
-      const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
+      const { data, error: authError } = await supabase.auth.admin.listUsers();
 
       if (authError) {
         console.error('Error fetching auth users:', authError);
@@ -81,10 +75,16 @@ const UserManagement = () => {
         return;
       }
 
+      console.log('Auth data received:', data);
+
       // Kombinace dat z auth.users a user_roles
-      const authUsers = authData?.users as AuthUser[] || [];
+      const authUsers = data?.users || [];
+      console.log('Auth users array:', authUsers);
+      
       const combinedUsers: UserData[] = rolesData.map((role) => {
-        const authUser = authUsers.find((user: AuthUser) => user.id === role.user_id);
+        const authUser = authUsers.find((user) => user.id === role.user_id);
+        console.log(`Looking for user ${role.user_id}, found:`, authUser);
+        
         return {
           id: role.user_id,
           email: authUser?.email || `unknown-${role.user_id.slice(0, 8)}@example.com`,
