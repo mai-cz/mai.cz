@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import UserManagement from "@/components/admin/UserManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper } from "lucide-react";
+import { ChartContainer } from "@/components/ui/chart";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 
 interface AdminStats {
   totalUsers: number;
@@ -28,10 +30,15 @@ const AdminPage = () => {
     newsToday: 0,
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [userRegistrations, setUserRegistrations] = useState<any[]>([]);
+  const [communityPosts, setCommunityPosts] = useState<any[]>([]);
+  const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
+  const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
 
   useEffect(() => {
     if (isAdmin) {
       fetchStats();
+      fetchChartData();
     }
   }, [isAdmin]);
 
@@ -107,6 +114,81 @@ const AdminPage = () => {
     } finally {
       setIsLoadingStats(false);
     }
+  };
+
+  const fetchChartData = async () => {
+    // 1. Registrace uživatelů za posledních 30 dní
+    const registrationsRes = await supabase
+      .from('user_roles')
+      .select('created_at')
+      .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    const registrations = registrationsRes.data || [];
+    const registrationsByDay: Record<string, number> = {};
+    for (let i = 0; i < 30; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - (29 - i));
+      const key = d.toISOString().slice(0, 10);
+      registrationsByDay[key] = 0;
+    }
+    registrations.forEach((r: any) => {
+      const day = r.created_at.slice(0, 10);
+      if (registrationsByDay[day] !== undefined) registrationsByDay[day]++;
+    });
+    setUserRegistrations(Object.entries(registrationsByDay).map(([date, count]) => ({ date, count })));
+
+    // 2. Příspěvky v komunitě za posledních 30 dní
+    const postsRes = await supabase
+      .from('community_posts')
+      .select('created_at')
+      .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    const posts = postsRes.data || [];
+    const postsByDay: Record<string, number> = {};
+    for (let i = 0; i < 30; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - (29 - i));
+      const key = d.toISOString().slice(0, 10);
+      postsByDay[key] = 0;
+    }
+    posts.forEach((p: any) => {
+      const day = p.created_at.slice(0, 10);
+      if (postsByDay[day] !== undefined) postsByDay[day]++;
+    });
+    setCommunityPosts(Object.entries(postsByDay).map(([date, count]) => ({ date, count })));
+
+    // 3. Novinky za posledních 30 dní
+    const newsRes = await supabase
+      .from('scraped_articles')
+      .select('created_at')
+      .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    const news = newsRes.data || [];
+    const newsByDay: Record<string, number> = {};
+    for (let i = 0; i < 30; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - (29 - i));
+      const key = d.toISOString().slice(0, 10);
+      newsByDay[key] = 0;
+    }
+    news.forEach((n: any) => {
+      const day = n.created_at.slice(0, 10);
+      if (newsByDay[day] !== undefined) newsByDay[day]++;
+    });
+    setNewsPerDay(Object.entries(newsByDay).map(([date, count]) => ({ date, count })));
+
+    // 5. Top 5 nejaktivnějších uživatelů za poslední měsíc
+    const postsWithUserRes = await supabase
+      .from('community_posts')
+      .select('user_id, author_name, created_at')
+      .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    const postsWithUser = postsWithUserRes.data || [];
+    const userActivity: Record<string, { name: string; count: number }> = {};
+    postsWithUser.forEach((p: any) => {
+      if (!userActivity[p.user_id]) userActivity[p.user_id] = { name: p.author_name, count: 0 };
+      userActivity[p.user_id].count++;
+    });
+    const topUsers = Object.values(userActivity)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    setTopActiveUsers(topUsers);
   };
 
   // Zobrazení načítání
@@ -258,6 +340,69 @@ const AdminPage = () => {
                   )}
                 </div>
                 <p className="text-xs text-gray-500">Přidané novinky dnes</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <Card>
+              <CardHeader>
+                <CardTitle>Registrace uživatelů (30 dní)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={userRegistrations} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
+                    <YAxis allowDecimals={false} fontSize={12} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#7c3aed" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Příspěvky v komunitě (30 dní)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={communityPosts} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
+                    <YAxis allowDecimals={false} fontSize={12} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#2563eb" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Novinky (30 dní)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={newsPerDay} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
+                    <YAxis allowDecimals={false} fontSize={12} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#f43f5e" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Top 5 nejaktivnějších uživatelů (příspěvky za měsíc)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={topActiveUsers} layout="vertical" margin={{ top: 10, right: 30, left: 40, bottom: 0 }}>
+                    <XAxis type="number" allowDecimals={false} fontSize={12} />
+                    <YAxis dataKey="name" type="category" fontSize={12} width={100} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#10b981" />
+                  </BarChart>
+                </ResponsiveContainer>
               </CardContent>
             </Card>
           </div>
