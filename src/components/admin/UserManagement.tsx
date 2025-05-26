@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +14,12 @@ interface UserData {
   email: string;
   created_at: string;
   role: UserRole;
+}
+
+interface AuthUser {
+  id: string;
+  email?: string;
+  created_at: string;
 }
 
 const UserManagement = () => {
@@ -55,7 +60,7 @@ const UserManagement = () => {
       }
 
       // Načtení skutečných uživatelských dat z auth.users
-      const { data: { users: authUsers }, error: authError } = await supabase.auth.admin.listUsers();
+      const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
 
       if (authError) {
         console.error('Error fetching auth users:', authError);
@@ -77,8 +82,9 @@ const UserManagement = () => {
       }
 
       // Kombinace dat z auth.users a user_roles
+      const authUsers = authData?.users as AuthUser[] || [];
       const combinedUsers: UserData[] = rolesData.map((role) => {
-        const authUser = authUsers?.find(user => user.id === role.user_id);
+        const authUser = authUsers.find((user: AuthUser) => user.id === role.user_id);
         return {
           id: role.user_id,
           email: authUser?.email || `unknown-${role.user_id.slice(0, 8)}@example.com`,
