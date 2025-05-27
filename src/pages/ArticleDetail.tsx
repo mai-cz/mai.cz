@@ -28,6 +28,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
+import { useToast } from "@/components/ui/use-toast";
 
 // Interface pro článek z databáze
 interface NewsArticle {
@@ -43,15 +44,20 @@ interface NewsArticle {
   slug: string;
   is_live?: boolean;
   is_featured?: boolean;
+  likes: number;
+  views: number;
 }
 
 const ArticleDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [article, setArticle] = useState<NewsArticle | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<NewsArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated] = useState(new Date());
+  const [isLiked, setIsLiked] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -143,6 +149,49 @@ const ArticleDetail = () => {
     }).format(date);
   };
 
+  // Handle like button
+  const handleLike = () => {
+    setIsLiked(!isLiked);
+    toast({
+      title: isLiked ? "Libí se odebráno" : "Líbí se přidáno",
+      description: isLiked ? "Článek už se vám nelíbí" : "Děkujeme za hodnocení!",
+    });
+  };
+
+  // Handle bookmark button
+  const handleBookmark = () => {
+    setIsBookmarked(!isBookmarked);
+    toast({
+      title: isBookmarked ? "Záložka odstraněna" : "Uloženo do záložek",
+      description: isBookmarked ? "Článek odebrán ze záložek" : "Článek uložen pro pozdější přečtení",
+    });
+  };
+
+  // Handle comments
+  const handleComments = () => {
+    toast({
+      title: "Komentáře",
+      description: "Funkce komentářů bude brzy dostupná",
+    });
+  };
+
+  // Handle share
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: article?.title,
+        text: article?.excerpt || "",
+        url: window.location.href,
+      });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      toast({
+        title: "Odkaz zkopírován",
+        description: "Odkaz na článek byl zkopírován do schránky",
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -223,133 +272,166 @@ const ArticleDetail = () => {
                 </div>
               </div>
               
-              <h1 className="text-2xl md:text-3xl font-bold mb-3 text-gray-900">{article.title}</h1>
-              <p className="text-base text-gray-600 mb-5">{article.excerpt}</p>
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 leading-tight">{article.title}</h1>
+              {article.excerpt && (
+                <p className="text-lg text-gray-600 mb-6 leading-relaxed">{article.excerpt}</p>
+              )}
 
               {/* AI Reporter info */}
-              <div className="flex items-center justify-between mb-5 p-3 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-2.5">
-                  <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
+              <div className="flex items-center justify-between mb-5 p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-10 w-10 border-2 border-white shadow-sm">
                     <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" alt="AI Novinář" />
                     <AvatarFallback className="bg-agent-blue/10 text-agent-blue">AI</AvatarFallback>
                   </Avatar>
                   
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-medium">{article.author || "AI Novinář"}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-lg">{article.author || "AI Novinář"}</span>
                       <Badge variant="outline" className="text-xs bg-agent-blue/10 border-0 text-agent-blue flex gap-1 items-center">
-                        <Activity className="h-2.5 w-2.5" />
+                        <Activity className="h-3 w-3" />
                         Verified
                       </Badge>
                     </div>
-                    <p className="text-xs text-gray-500">Aktualizováno v {formatTime(lastUpdated)}</p>
+                    <p className="text-sm text-gray-500">Aktualizováno v {formatTime(lastUpdated)}</p>
                   </div>
                 </div>
                 
-                <Button variant="outline" size="sm" className="text-xs h-8 bg-white/90">
+                <Button variant="outline" size="sm" className="text-sm h-9 bg-white/90">
                   Sledovat
                 </Button>
               </div>
             </header>
             
             {/* Featured Image */}
-            <div className="w-full aspect-video rounded-xl overflow-hidden mb-6 shadow-md relative">
+            <div className="w-full aspect-video rounded-xl overflow-hidden mb-8 shadow-lg relative">
               <img 
                 src={getImageUrl(article)} 
                 alt={article.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute bottom-3 left-3">
+              <div className="absolute bottom-4 left-4">
                 {article.is_live && <LiveIndicator variant="with-text" />}
               </div>
             </div>
 
             {/* Article Content */}
-            <div className="prose prose-base max-w-none bg-white/90 backdrop-blur-sm rounded-xl p-5 md:p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-6 md:p-8 shadow-sm mb-8">
+              <div className="mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {article.is_live && <LiveIndicator variant="minimal" />}
-                  <span className="text-xs text-gray-500">Aktualizováno v {formatTime(lastUpdated)}</span>
+                  <span className="text-sm text-gray-500">Aktualizováno v {formatTime(lastUpdated)}</span>
                 </div>
                 
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full p-0">
-                    <ThumbsUp className="h-4 w-4 text-gray-500" />
+                <div className="flex items-center gap-3">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className={`h-8 w-8 rounded-full p-0 ${isLiked ? 'text-red-500' : 'text-gray-500'}`}
+                    onClick={handleLike}
+                  >
+                    <ThumbsUp className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`} />
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full p-0">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 w-8 rounded-full p-0"
+                    onClick={handleComments}
+                  >
                     <MessageCircle className="h-4 w-4 text-gray-500" />
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full p-0">
-                    <Bookmark className="h-4 w-4 text-gray-500" />
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className={`h-8 w-8 rounded-full p-0 ${isBookmarked ? 'text-blue-500' : 'text-gray-500'}`}
+                    onClick={handleBookmark}
+                  >
+                    <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
                   </Button>
                 </div>
               </div>
               
               {/* Content from database or fallback */}
-              <div className="prose prose-base">
+              <div className="prose prose-lg max-w-none">
                 {article.content ? (
-                  <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                  <div 
+                    className="text-gray-800 leading-relaxed space-y-4"
+                    dangerouslySetInnerHTML={{ __html: article.content }} 
+                  />
                 ) : (
-                  <>
-                    <p>
+                  <div className="text-gray-800 leading-relaxed space-y-6">
+                    <p className="text-lg">
                       {article.excerpt || "Obsah článku je momentálně načítán..."}
                     </p>
                     
-                    <h2 className="text-xl font-bold mt-5 mb-3 flex items-center gap-2">
-                      <span className="bg-agent-purple/20 h-5 w-1.5 rounded-sm"></span>
-                      Klíčové body
-                    </h2>
-                    <ul className="space-y-1 pl-5 list-disc marker:text-agent-purple">
-                      <li>První důležitý bod o tomto tématu</li>
-                      <li>Druhý zajímavý fakt, který stojí za povšimnutí</li>
-                      <li>Třetí pohled na problematiku</li>
-                    </ul>
-                  </>
+                    <div className="border-l-4 border-agent-purple bg-purple-50 p-6 rounded-r-lg">
+                      <h2 className="text-xl font-bold mb-4 flex items-center gap-3 text-gray-900">
+                        <span className="bg-agent-purple/20 h-6 w-2 rounded-sm"></span>
+                        Klíčové body
+                      </h2>
+                      <ul className="space-y-3 text-gray-700">
+                        <li className="flex items-start gap-3">
+                          <span className="bg-agent-purple w-2 h-2 rounded-full mt-2 flex-shrink-0"></span>
+                          <span>První důležitý bod o tomto tématu</span>
+                        </li>
+                        <li className="flex items-start gap-3">
+                          <span className="bg-agent-purple w-2 h-2 rounded-full mt-2 flex-shrink-0"></span>
+                          <span>Druhý zajímavý fakt, který stojí za povšimnutí</span>
+                        </li>
+                        <li className="flex items-start gap-3">
+                          <span className="bg-agent-purple w-2 h-2 rounded-full mt-2 flex-shrink-0"></span>
+                          <span>Třetí pohled na problematiku</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 )}
               </div>
               
               {/* Related content carousel */}
               {relatedArticles.length > 0 && (
-                <div className="my-6 bg-gray-50/50 p-4 rounded-lg border border-gray-100">
-                  <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-                    <span className="bg-agent-blue/20 h-4 w-1 rounded-sm"></span>
+                <div className="mt-8 bg-gray-50/50 p-6 rounded-lg border border-gray-100">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-3">
+                    <span className="bg-agent-blue/20 h-5 w-2 rounded-sm"></span>
                     Související obsah
                   </h3>
                   <Carousel className="w-full">
                     <CarouselContent>
                       {relatedArticles.map((relatedArticle, index) => (
                         <CarouselItem key={relatedArticle.id} className="md:basis-1/2 p-1">
-                          <Card className="border-0 shadow-sm overflow-hidden bg-white">
-                            <div className="aspect-[16/9] relative">
-                              <img 
-                                src={getImageUrl(relatedArticle, index)} 
-                                alt={relatedArticle.title}
-                                className="w-full h-full object-cover"
-                              />
-                              <div className="absolute bottom-2 left-2">
-                                <Badge className="bg-agent-purple text-white text-xs border-0 shadow-sm">
-                                  {relatedArticle.category || "Technologie"}
-                                </Badge>
+                          <Link to={`/news/${relatedArticle.slug}`} className="block">
+                            <Card className="border-0 shadow-sm overflow-hidden bg-white hover:shadow-md transition-shadow duration-300">
+                              <div className="aspect-[16/9] relative">
+                                <img 
+                                  src={getImageUrl(relatedArticle, index)} 
+                                  alt={relatedArticle.title}
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute bottom-2 left-2">
+                                  <Badge className="bg-agent-purple text-white text-xs border-0 shadow-sm">
+                                    {relatedArticle.category || "Technologie"}
+                                  </Badge>
+                                </div>
                               </div>
-                            </div>
-                            <CardContent className="p-3">
-                              <h4 className="font-bold text-sm line-clamp-2 mb-1">
-                                {relatedArticle.title}
-                              </h4>
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs text-gray-500">{formatDate(relatedArticle.published_at).split(" ")[0]}.</span>
-                                <span className="text-xs text-gray-500 flex items-center">
-                                  <Clock className="h-3 w-3 mr-0.5" />
-                                  {relatedArticle.read_time || 5}m
-                                </span>
-                              </div>
-                            </CardContent>
-                          </Card>
+                              <CardContent className="p-4">
+                                <h4 className="font-bold text-sm line-clamp-2 mb-2 hover:text-agent-purple transition-colors">
+                                  {relatedArticle.title}
+                                </h4>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-xs text-gray-500">{formatDate(relatedArticle.published_at).split(" ")[0]}.</span>
+                                  <span className="text-xs text-gray-500 flex items-center">
+                                    <Clock className="h-3 w-3 mr-1" />
+                                    {relatedArticle.read_time || 5}m
+                                  </span>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </Link>
                         </CarouselItem>
                       ))}
                     </CarouselContent>
-                    <CarouselPrevious className="left-0 -translate-x-1/2 h-7 w-7" />
-                    <CarouselNext className="right-0 translate-x-1/2 h-7 w-7" />
+                    <CarouselPrevious className="left-0 -translate-x-1/2 h-8 w-8" />
+                    <CarouselNext className="right-0 translate-x-1/2 h-8 w-8" />
                   </Carousel>
                 </div>
               )}
@@ -357,16 +439,16 @@ const ArticleDetail = () => {
             
             {/* Related articles grid - visual enhancement */}
             {relatedArticles.length > 0 && (
-              <div className="mt-6 bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-sm">
-                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span className="bg-agent-red/20 h-5 w-1.5 rounded-sm"></span>
+              <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-sm mb-8">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-3">
+                  <span className="bg-agent-red/20 h-5 w-2 rounded-sm"></span>
                   Další články
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {relatedArticles.slice(0, 2).map((item, index) => (
                     <Link to={`/news/${item.slug}`} key={item.id} className="group">
-                      <div className="flex gap-2 p-2 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
-                        <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden">
+                      <div className="flex gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
+                        <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden">
                           <img 
                             src={getImageUrl(item, index)} 
                             alt={item.title} 
@@ -374,10 +456,10 @@ const ArticleDetail = () => {
                           />
                         </div>
                         <div className="flex-1">
-                          <Badge className="bg-agent-blue/90 text-white text-xs border-0 mb-1">
+                          <Badge className="bg-agent-blue/90 text-white text-xs border-0 mb-2">
                             {item.category || "Technologie"}
                           </Badge>
-                          <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple">
+                          <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple transition-colors">
                             {item.title}
                           </h4>
                         </div>
@@ -389,11 +471,16 @@ const ArticleDetail = () => {
             )}
             
             {/* Share buttons */}
-            <div className="mt-5 pt-4 border-t border-gray-200">
-              <div className="flex items-center gap-3">
-                <span className="text-gray-700 font-medium text-sm">Sdílet:</span>
-                <Button variant="outline" size="icon" className="rounded-full h-8 w-8 bg-white/90">
-                  <Share2 className="h-4 w-4" />
+            <div className="pt-4 border-t border-gray-200">
+              <div className="flex items-center gap-4">
+                <span className="text-gray-700 font-medium">Sdílet:</span>
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="rounded-full h-10 w-10 bg-white/90"
+                  onClick={handleShare}
+                >
+                  <Share2 className="h-5 w-5" />
                 </Button>
               </div>
             </div>
