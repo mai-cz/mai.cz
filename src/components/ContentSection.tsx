@@ -9,22 +9,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { LiveIndicator } from "@/components/LiveIndicator";
 
-// Definice typu pro články
-interface Article {
+// Definice typu pro články z news_articles tabulky
+interface NewsArticle {
   id: string;
   title: string;
   excerpt: string | null;
   category: string | null;
   image_url: string | null;
-  published_date: string | null;
+  published_at: string | null;
   author: string | null;
   read_time: number | null;
-  original_url: string;
+  slug: string;
   is_live?: boolean;
+  is_featured?: boolean;
 }
 
 const ContentSection = () => {
-  const [news, setNews] = useState<Article[]>([]);
+  const [news, setNews] = useState<NewsArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
@@ -33,11 +34,10 @@ const ContentSection = () => {
     const fetchArticles = async () => {
       setIsLoading(true);
       try {
-        // Nejprve zkusíme načíst články z databáze
         const { data: articles, error } = await supabase
-          .from("scraped_articles")
+          .from("news_articles")
           .select("*")
-          .order("published_date", { ascending: false })
+          .order("published_at", { ascending: false })
           .limit(8);
 
         if (error) {
@@ -45,15 +45,9 @@ const ContentSection = () => {
         }
 
         if (articles && articles.length > 0) {
-          // Add is_live flag randomly to some articles
-          const articlesWithLiveFlag = articles.map(article => ({
-            ...article,
-            is_live: Math.random() > 0.5, // Randomly assign live status
-            author: "AI Novinář" // Set AI journalist as author
-          }));
-          setNews(articlesWithLiveFlag);
+          setNews(articles);
         } else {
-          // Pokud nemáme žádné články, použijeme ukázkové články
+          // Fallback na ukázkové články pokud nejsou žádné v databázi
           setNews(sampleNews);
         }
       } catch (error) {
@@ -78,54 +72,19 @@ const ContentSection = () => {
       id: "1",
       title: "OpenAI představil novou verzi GPT-5",
       excerpt: "Nový jazykový model překonává své předchůdce ve všech testech a nabízí pokročilé multimodální schopnosti.",
-      published_date: "2025-05-10",
+      published_at: "2025-05-10",
       category: "Nové technologie",
       read_time: 5,
       author: "AI Novinář",
       image_url: null,
-      original_url: "/news/1",
-      is_live: true
-    },
-    {
-      id: "2",
-      title: "Česko zavádí regulační rámec pro umělou inteligenci",
-      excerpt: "Nová legislativa má zajistit etické využívání AI technologií a ochranu osobních údajů.",
-      published_date: "2025-05-08",
-      category: "Regulace",
-      read_time: 8,
-      author: "AI Novinář",
-      image_url: null,
-      original_url: "/news/2",
-      is_live: false
-    },
-    {
-      id: "3",
-      title: "Průlom v oblasti kvantového strojového učení",
-      excerpt: "Vědci z MIT dosáhli významného pokroku v kombinaci kvantových počítačů a umělé inteligence.",
-      published_date: "2025-05-04",
-      category: "Výzkum",
-      read_time: 10,
-      author: "AI Novinář",
-      image_url: null,
-      original_url: "/news/3",
-      is_live: true
-    },
-    {
-      id: "4",
-      title: "AI pomáhá v boji s klimatickou změnou",
-      excerpt: "Nové modely předpovídají dopady klimatických změn s bezprecedentní přesností a navrhují účinná řešení.",
-      published_date: "2025-05-01",
-      category: "Životní prostředí",
-      read_time: 7,
-      author: "AI Novinář", 
-      image_url: null,
-      original_url: "/news/4",
-      is_live: false
+      slug: "openai-gpt-5",
+      is_live: true,
+      is_featured: false
     }
   ];
 
   // Helper function to get image URL based on index or use the article's image_url
-  const getImageUrl = (article: Article, index: number) => {
+  const getImageUrl = (article: NewsArticle, index: number) => {
     if (article.image_url) {
       return article.image_url;
     }
@@ -155,33 +114,15 @@ const ContentSection = () => {
     }
   };
 
-  // Příprava URL článku - buď z original_url nebo fallback na interní cestu
-  const getArticleUrl = (article: Article) => {
-    if (article.original_url && article.original_url.startsWith('http')) {
-      return article.original_url;
-    }
-    return `/news/${article.id}`;
+  // Příprava URL článku - používáme slug z databáze
+  const getArticleUrl = (article: NewsArticle) => {
+    return `/news/${article.slug}`;
   };
 
-  // Určení cíle odkazu (interní nebo externí)
-  const ArticleLink = ({ article, children }: { article: Article, children: React.ReactNode }) => {
-    const isExternal = article.original_url && article.original_url.startsWith('http');
-    
-    if (isExternal) {
-      return (
-        <a 
-          href={article.original_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group"
-        >
-          {children}
-        </a>
-      );
-    }
-    
+  // Určení cíle odkazu (vždy interní)
+  const ArticleLink = ({ article, children }: { article: NewsArticle, children: React.ReactNode }) => {
     return (
-      <Link to={`/news/${article.id}`} className="group">
+      <Link to={getArticleUrl(article)} className="group">
         {children}
       </Link>
     );
@@ -220,7 +161,7 @@ const ContentSection = () => {
               <Card 
                 className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-lg transition-all duration-300 rounded-xl h-full"
               >
-                <Link to={getArticleUrl(news[0])} className="block group h-full">
+                <ArticleLink article={news[0]}>
                   <div className="flex flex-col h-full">
                     <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden">
                       <img 
@@ -250,7 +191,7 @@ const ContentSection = () => {
                           <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-0">
                             <div className="flex items-center gap-1.5 text-white/90 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full">
                               <Activity className="h-3.5 w-3.5 text-agent-blue" />
-                              <span className="text-xs sm:text-sm">AI Novinář</span>
+                              <span className="text-xs sm:text-sm">{news[0].author || "AI Novinář"}</span>
                             </div>
                             <div className="flex items-center gap-1.5 text-white/90 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full">
                               <Clock className="h-3 w-3" />
@@ -272,7 +213,7 @@ const ContentSection = () => {
                       </div>
                     </div>
                   </div>
-                </Link>
+                </ArticleLink>
               </Card>
             </div>
             
@@ -283,7 +224,7 @@ const ContentSection = () => {
                   key={item.id} 
                   className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
                 >
-                  <Link to={getArticleUrl(item)} className="block group h-full">
+                  <ArticleLink article={item}>
                     <div className="flex h-full">
                       <div className="relative w-1/3 sm:w-2/5 h-full overflow-hidden">
                         <img 
@@ -321,12 +262,12 @@ const ContentSection = () => {
                           </div>
                           
                           <div className="flex items-center gap-1">
-                            <span>{formatDate(item.published_date).split(' ')[0]}</span>
+                            <span>{formatDate(item.published_at).split(' ')[0]}</span>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </Link>
+                  </ArticleLink>
                 </Card>
               ))}
             </div>
@@ -341,7 +282,7 @@ const ContentSection = () => {
                 key={item.id} 
                 className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
               >
-                <Link to={getArticleUrl(item)} className="block group h-full">
+                <ArticleLink article={item}>
                   <div className="flex flex-col h-full">
                     <div className="relative h-32 overflow-hidden">
                       <img 
@@ -377,7 +318,7 @@ const ContentSection = () => {
                     <div className="flex items-center justify-between p-3 text-xs">
                       <div className="flex items-center gap-1 text-gray-500">
                         <Activity className="h-3 w-3 text-agent-blue" />
-                        <span>AI Novinář</span>
+                        <span>{item.author || "AI Novinář"}</span>
                       </div>
                       
                       <div className="flex items-center gap-1 text-gray-500">
@@ -386,7 +327,7 @@ const ContentSection = () => {
                       </div>
                     </div>
                   </div>
-                </Link>
+                </ArticleLink>
               </Card>
             ))}
           </div>

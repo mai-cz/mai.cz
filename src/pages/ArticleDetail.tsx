@@ -1,7 +1,7 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { articles } from "@/data/articles";
+import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -29,31 +29,110 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 
+// Interface pro článek z databáze
+interface NewsArticle {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  content: string | null;
+  category: string | null;
+  image_url: string | null;
+  published_at: string | null;
+  author: string | null;
+  read_time: number | null;
+  slug: string;
+  is_live?: boolean;
+  is_featured?: boolean;
+}
+
 const ArticleDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [article, setArticle] = useState(articles.find(a => a.id === id));
+  const [article, setArticle] = useState<NewsArticle | null>(null);
+  const [relatedArticles, setRelatedArticles] = useState<NewsArticle[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated] = useState(new Date());
 
   useEffect(() => {
-    if (!article) {
-      navigate("/news");
-    }
+    const fetchArticle = async () => {
+      if (!id) {
+        navigate("/news");
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        // Načtení článku podle slugu
+        const { data: articleData, error } = await supabase
+          .from('news_articles')
+          .select('*')
+          .eq('slug', id)
+          .maybeSingle();
+
+        if (error) {
+          throw error;
+        }
+
+        if (!articleData) {
+          navigate("/news");
+          return;
+        }
+
+        setArticle(articleData);
+
+        // Načtení souvisejících článků
+        const { data: relatedData, error: relatedError } = await supabase
+          .from('news_articles')
+          .select('*')
+          .neq('id', articleData.id)
+          .order('published_at', { ascending: false })
+          .limit(4);
+
+        if (relatedError) {
+          throw relatedError;
+        }
+
+        setRelatedArticles(relatedData || []);
+      } catch (error) {
+        console.error('Chyba při načítání článku:', error);
+        navigate("/news");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchArticle();
     window.scrollTo(0, 0);
-  }, [article, navigate]);
+  }, [id, navigate]);
 
-  if (!article) return null;
+  // Helper function to get image URL based on article or fallback
+  const getImageUrl = (article: NewsArticle, fallbackIndex: number = 0) => {
+    if (article.image_url) {
+      return article.image_url;
+    }
 
-  // Helper function to get image URL based on ID
-  const getImageUrl = (id: string) => {
-    const index = parseInt(id);
     const images = [
       "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3",
       "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3",
       "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3",
       "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3"
     ];
-    return images[index % images.length];
+    return images[fallbackIndex % images.length];
+  };
+
+  // Helper function to format date
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "";
+    try {
+      const date = new Date(dateString);
+      return new Intl.DateTimeFormat('cs-CZ', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(date);
+    } catch (error) {
+      return dateString || "";
+    }
   };
 
   // Format the current time for "last updated"
@@ -63,6 +142,25 @@ const ArticleDetail = () => {
       minute: '2-digit'
     }).format(date);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow flex items-center justify-center">
+          <div className="text-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple mx-auto mb-4" />
+            <p className="text-gray-600">Načítám článek...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!article) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
@@ -109,19 +207,19 @@ const ArticleDetail = () => {
                     ? "bg-agent-purple text-white" 
                     : "bg-agent-blue text-white"
                 }`}>
-                  {article.category === "Návod" ? "Návod" : "Článek"}
+                  {article.category || "Článek"}
                 </span>
                 
-                <LiveIndicator className="animate-pulse" />
+                {article.is_live && <LiveIndicator className="animate-pulse" />}
                 
                 <div className="flex items-center text-gray-500 text-sm ml-auto">
                   <CalendarIcon className="h-4 w-4 mr-1" />
-                  <span>{article.date}</span>
+                  <span>{formatDate(article.published_at)}</span>
                 </div>
                 
                 <div className="flex items-center text-gray-500 text-sm">
                   <Clock className="h-4 w-4 mr-1" />
-                  <span>{article.readTime} min čtení</span>
+                  <span>{article.read_time || 5} min čtení</span>
                 </div>
               </div>
               
@@ -138,7 +236,7 @@ const ArticleDetail = () => {
                   
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-medium">AI Novinář</span>
+                      <span className="font-medium">{article.author || "AI Novinář"}</span>
                       <Badge variant="outline" className="text-xs bg-agent-blue/10 border-0 text-agent-blue flex gap-1 items-center">
                         <Activity className="h-2.5 w-2.5" />
                         Verified
@@ -157,20 +255,20 @@ const ArticleDetail = () => {
             {/* Featured Image */}
             <div className="w-full aspect-video rounded-xl overflow-hidden mb-6 shadow-md relative">
               <img 
-                src={getImageUrl(article.id)} 
+                src={getImageUrl(article)} 
                 alt={article.title}
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-3 left-3">
-                <LiveIndicator variant="with-text" />
+                {article.is_live && <LiveIndicator variant="with-text" />}
               </div>
             </div>
 
-            {/* Article Content - Placeholder */}
+            {/* Article Content */}
             <div className="prose prose-base max-w-none bg-white/90 backdrop-blur-sm rounded-xl p-5 md:p-6 shadow-sm">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <LiveIndicator variant="minimal" />
+                  {article.is_live && <LiveIndicator variant="minimal" />}
                   <span className="text-xs text-gray-500">Aktualizováno v {formatTime(lastUpdated)}</span>
                 </div>
                 
@@ -187,142 +285,108 @@ const ArticleDetail = () => {
                 </div>
               </div>
               
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec a diam lectus. Sed sit amet ipsum mauris. 
-                Maecenas congue ligula ac quam viverra nec consectetur ante hendrerit. Donec et mollis dolor. 
-                Praesent et diam eget libero egestas mattis sit amet vitae augue.
-              </p>
-              
-              <h2 className="text-xl font-bold mt-5 mb-3 flex items-center gap-2">
-                <span className="bg-agent-purple/20 h-5 w-1.5 rounded-sm"></span>
-                Klíčové body
-              </h2>
-              <ul className="space-y-1 pl-5 list-disc marker:text-agent-purple">
-                <li>První důležitý bod o tomto tématu</li>
-                <li>Druhý zajímavý fakt, který stojí za povšimnutí</li>
-                <li>Třetí pohled na problematiku</li>
-              </ul>
-              
-              <p>
-                Fusce nec urna ut tellus accumsan fermentum. Aliquam eleifend metus at magna pulvinar, 
-                vel fringilla felis luctus. Vestibulum aliquam eros nec lorem porta, id tristique sapien pulvinar.
-                Nullam non est et ipsum fringilla vestibulum.
-              </p>
-              
-              {/* Related content carousel */}
-              <div className="my-6 bg-gray-50/50 p-4 rounded-lg border border-gray-100">
-                <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-                  <span className="bg-agent-blue/20 h-4 w-1 rounded-sm"></span>
-                  Související obsah
-                </h3>
-                <Carousel className="w-full">
-                  <CarouselContent>
-                    {articles.filter(a => a.id !== article.id).map((relatedArticle) => (
-                      <CarouselItem key={relatedArticle.id} className="md:basis-1/2 p-1">
-                        <Card className="border-0 shadow-sm overflow-hidden bg-white">
-                          <div className="aspect-[16/9] relative">
-                            <img 
-                              src={getImageUrl(relatedArticle.id)} 
-                              alt={relatedArticle.title}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute bottom-2 left-2">
-                              <Badge className={`${
-                                relatedArticle.category === "Návod" ? 'bg-agent-purple' : 'bg-agent-blue'
-                              } text-white text-xs border-0 shadow-sm`}>
-                                {relatedArticle.category}
-                              </Badge>
-                            </div>
-                          </div>
-                          <CardContent className="p-3">
-                            <h4 className="font-bold text-sm line-clamp-2 mb-1">
-                              {relatedArticle.title}
-                            </h4>
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-500">{relatedArticle.date.split(" ")[0]}.</span>
-                              <span className="text-xs text-gray-500 flex items-center">
-                                <Clock className="h-3 w-3 mr-0.5" />
-                                {relatedArticle.readTime}m
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                  <CarouselPrevious className="left-0 -translate-x-1/2 h-7 w-7" />
-                  <CarouselNext className="right-0 translate-x-1/2 h-7 w-7" />
-                </Carousel>
+              {/* Content from database or fallback */}
+              <div className="prose prose-base">
+                {article.content ? (
+                  <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                ) : (
+                  <>
+                    <p>
+                      {article.excerpt || "Obsah článku je momentálně načítán..."}
+                    </p>
+                    
+                    <h2 className="text-xl font-bold mt-5 mb-3 flex items-center gap-2">
+                      <span className="bg-agent-purple/20 h-5 w-1.5 rounded-sm"></span>
+                      Klíčové body
+                    </h2>
+                    <ul className="space-y-1 pl-5 list-disc marker:text-agent-purple">
+                      <li>První důležitý bod o tomto tématu</li>
+                      <li>Druhý zajímavý fakt, který stojí za povšimnutí</li>
+                      <li>Třetí pohled na problematiku</li>
+                    </ul>
+                  </>
+                )}
               </div>
               
-              <h2 className="text-xl font-bold mt-5 mb-3 flex items-center gap-2">
-                <span className="bg-agent-blue/20 h-5 w-1.5 rounded-sm"></span>
-                Praktické využití
-              </h2>
-              <p>
-                Nulla facilisi. Integer lacinia sollicitudin massa. Cras metus. Sed aliquet risus a tortor. 
-                Integer id quam. Morbi mi. Quisque nisl felis, venenatis tristique, dignissim in, ultrices sit amet, augue. 
-                Proin sodales libero eget ante.
-              </p>
-              
-              <blockquote className="border-l-4 border-agent-purple pl-4 py-1 my-4 bg-gradient-to-r from-agent-purple/5 to-transparent">
-                <p className="text-gray-700 italic">
-                  "Umělá inteligence má potenciál změnit každý aspekt našeho života a práce, ale 
-                  nejdůležitější je porozumět jejím možnostem i omezením."
-                </p>
-              </blockquote>
-              
-              <p>
-                Aliquam erat volutpat. Nunc eleifend leo vitae magna. In id erat non orci commodo lobortis. 
-                Proin neque massa, cursus ut, gravida ut, lobortis eget, lacus. Sed diam. Praesent fermentum tempor tellus. 
-                Nullam tempus. Mauris ac felis vel velit tristique imperdiet.
-              </p>
+              {/* Related content carousel */}
+              {relatedArticles.length > 0 && (
+                <div className="my-6 bg-gray-50/50 p-4 rounded-lg border border-gray-100">
+                  <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
+                    <span className="bg-agent-blue/20 h-4 w-1 rounded-sm"></span>
+                    Související obsah
+                  </h3>
+                  <Carousel className="w-full">
+                    <CarouselContent>
+                      {relatedArticles.map((relatedArticle, index) => (
+                        <CarouselItem key={relatedArticle.id} className="md:basis-1/2 p-1">
+                          <Card className="border-0 shadow-sm overflow-hidden bg-white">
+                            <div className="aspect-[16/9] relative">
+                              <img 
+                                src={getImageUrl(relatedArticle, index)} 
+                                alt={relatedArticle.title}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute bottom-2 left-2">
+                                <Badge className="bg-agent-purple text-white text-xs border-0 shadow-sm">
+                                  {relatedArticle.category || "Technologie"}
+                                </Badge>
+                              </div>
+                            </div>
+                            <CardContent className="p-3">
+                              <h4 className="font-bold text-sm line-clamp-2 mb-1">
+                                {relatedArticle.title}
+                              </h4>
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs text-gray-500">{formatDate(relatedArticle.published_at).split(" ")[0]}.</span>
+                                <span className="text-xs text-gray-500 flex items-center">
+                                  <Clock className="h-3 w-3 mr-0.5" />
+                                  {relatedArticle.read_time || 5}m
+                                </span>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="left-0 -translate-x-1/2 h-7 w-7" />
+                    <CarouselNext className="right-0 translate-x-1/2 h-7 w-7" />
+                  </Carousel>
+                </div>
+              )}
             </div>
             
             {/* Related articles grid - visual enhancement */}
-            <div className="mt-6 bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-sm">
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <span className="bg-agent-red/20 h-5 w-1.5 rounded-sm"></span>
-                Další články
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Link to="/news/1" className="group">
-                  <div className="flex gap-2 p-2 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
-                    <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden">
-                      <img 
-                        src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?ixlib=rb-4.0.3" 
-                        alt="Kybernetická bezpečnost" 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <Badge className="bg-agent-blue/90 text-white text-xs border-0 mb-1">Bezpečnost</Badge>
-                      <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple">
-                        Nejčastější chyby v zabezpečení AI systémů
-                      </h4>
-                    </div>
-                  </div>
-                </Link>
-                
-                <Link to="/news/2" className="group">
-                  <div className="flex gap-2 p-2 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
-                    <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden">
-                      <img 
-                        src="https://images.unsplash.com/photo-1591453089816-0fbb971b454c?ixlib=rb-4.0.3" 
-                        alt="Konference" 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <Badge className="bg-agent-orange/90 text-white text-xs border-0 mb-1">Události</Badge>
-                      <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple">
-                        Přehled technologických konferencí v ČR pro rok 2025
-                      </h4>
-                    </div>
-                  </div>
-                </Link>
+            {relatedArticles.length > 0 && (
+              <div className="mt-6 bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-sm">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                  <span className="bg-agent-red/20 h-5 w-1.5 rounded-sm"></span>
+                  Další články
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {relatedArticles.slice(0, 2).map((item, index) => (
+                    <Link to={`/news/${item.slug}`} key={item.id} className="group">
+                      <div className="flex gap-2 p-2 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
+                        <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden">
+                          <img 
+                            src={getImageUrl(item, index)} 
+                            alt={item.title} 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <Badge className="bg-agent-blue/90 text-white text-xs border-0 mb-1">
+                            {item.category || "Technologie"}
+                          </Badge>
+                          <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple">
+                            {item.title}
+                          </h4>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             
             {/* Share buttons */}
             <div className="mt-5 pt-4 border-t border-gray-200">
