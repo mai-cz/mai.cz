@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { 
@@ -49,7 +48,7 @@ const NewsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState(true);
 
@@ -106,13 +105,19 @@ const NewsPage = () => {
   const featuredNews = news.find(article => article.is_featured) || news[0];
   const latestNews = news.filter(article => article.id !== featuredNews?.id);
   
-  const filteredNews = searchQuery 
-    ? latestNews.filter(item => 
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        (item.excerpt && item.excerpt.toLowerCase().includes(searchQuery.toLowerCase())) || 
-        (item.category && item.category.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
-    : latestNews;
+  // Filter news based on active category and search query
+  const filteredNews = news.filter(article => {
+    const matchesSearch = searchQuery 
+      ? article.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        (article.excerpt && article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()))
+      : true;
+      
+    const matchesCategory = activeCategory === "all" 
+      ? true 
+      : article.category?.toLowerCase() === activeCategory.toLowerCase();
+      
+    return matchesSearch && matchesCategory;
+  });
 
   // Helper function to format date
   const formatDate = (dateString: string | null) => {
@@ -340,7 +345,12 @@ const NewsPage = () => {
         {/* Categories tabs - enlarged and more vibrant */}
         <section className="bg-white/60 backdrop-blur-xl py-5 sticky top-[116px] z-10 shadow-sm border-b border-gray-100">
           <div className="container mx-auto px-4 sm:px-6">
-            <Tabs defaultValue="all" className="w-full" onValueChange={(value) => setActiveCategory(value)}>
+            <Tabs 
+              defaultValue="all" 
+              value={activeCategory}
+              className="w-full" 
+              onValueChange={setActiveCategory}
+            >
               <TabsList className="bg-gray-100/50 p-2 rounded-full w-full h-auto flex justify-start overflow-x-auto scrollbar-none gap-2">
                 <TabsTrigger 
                   value="all" 

@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
+import { Comments } from "@/components/Comments";
 
 // Interface pro článek z databáze
 interface NewsArticle {
@@ -175,20 +175,26 @@ const ArticleDetail = () => {
     });
   };
 
-  // Handle share
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: article?.title,
-        text: article?.excerpt || "",
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      toast({
-        title: "Odkaz zkopírován",
-        description: "Odkaz na článek byl zkopírován do schránky",
-      });
+  // Handle share button click
+  const handleShare = async () => {
+    const shareData = {
+      title: article?.title,
+      text: article?.excerpt || "",
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share && /mobile/i.test(navigator.userAgent)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: "Odkaz zkopírován",
+          description: "Odkaz na článek byl zkopírován do schránky"
+        });
+      }
+    } catch (err) {
+      console.error("Error sharing:", err);
     }
   };
 
@@ -485,6 +491,11 @@ const ArticleDetail = () => {
               </div>
             </div>
           </article>
+        </div>
+        
+        {/* Add comments section */}
+        <div className="mt-12">
+          <Comments articleId={article.id} />
         </div>
       </main>
       <Footer />
