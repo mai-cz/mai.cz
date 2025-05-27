@@ -13,7 +13,11 @@ import {
   ThumbsUp, 
   Bookmark,
   Activity,
-  Radio
+  Radio,
+  Facebook,
+  Twitter,
+  Linkedin,
+  Send as Whatsapp
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
@@ -487,6 +491,66 @@ const ArticleDetail = () => {
                   onClick={handleShare}
                 >
                   <Share2 className="h-5 w-5" />
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full h-10 w-10 bg-white/90"
+                  title="Sdílet na Facebooku"
+                >
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Facebook className="h-5 w-5 text-[#1877f3]" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full h-10 w-10 bg-white/90"
+                  title="Sdílet na Twitteru"
+                >
+                  <a
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(article?.title || '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Twitter className="h-5 w-5 text-[#1da1f2]" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full h-10 w-10 bg-white/90"
+                  title="Sdílet na LinkedIn"
+                >
+                  <a
+                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.href)}&title=${encodeURIComponent(article?.title || '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Linkedin className="h-5 w-5 text-[#0077b5]" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full h-10 w-10 bg-white/90"
+                  title="Sdílet na WhatsApp"
+                >
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent((article?.title || '') + ' ' + window.location.href)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Whatsapp className="h-5 w-5 text-[#25d366]" />
+                  </a>
                 </Button>
               </div>
             </div>
