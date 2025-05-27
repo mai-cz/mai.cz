@@ -52,6 +52,15 @@ const NewsPage = () => {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState(true);
 
+  const categoryMap: Record<string, string> = {
+    tech: "Nové technologie",
+    research: "Výzkum",
+    regulation: "Regulace",
+    healthcare: "Zdravotnictví",
+    environment: "Životní prostředí",
+    ai: "Umělá inteligence",
+  };
+
   // Načtení článků z databáze
   useEffect(() => {
     const fetchArticles = async () => {
@@ -112,9 +121,9 @@ const NewsPage = () => {
         (article.excerpt && article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()))
       : true;
       
-    const matchesCategory = activeCategory === "all" 
-      ? true 
-      : article.category?.toLowerCase() === activeCategory.toLowerCase();
+    const matchesCategory = activeCategory === "all"
+      ? true
+      : article.category === categoryMap[activeCategory];
       
     return matchesSearch && matchesCategory;
   });
