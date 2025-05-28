@@ -96,8 +96,14 @@ const AdminPage = () => {
         .gte('created_at', weekAgo.toISOString());
 
       // Get number of news (scraped_articles) added today
-      const { count: newsToday } = await supabase
+      const { count: scrapedNewsToday } = await supabase
         .from('scraped_articles')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', today.toISOString());
+
+      // Get number of news (news_articles) added today
+      const { count: manualNewsToday } = await supabase
+        .from('news_articles')
         .select('*', { count: 'exact', head: true })
         .gte('created_at', today.toISOString());
 
@@ -107,7 +113,7 @@ const AdminPage = () => {
         newUsersToday: newUsersToday,
         onlineUsers: onlineUsers,
         communityPostsWeek: communityPostsWeek || 0,
-        newsToday: newsToday || 0,
+        newsToday: (scrapedNewsToday || 0) + (manualNewsToday || 0),
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -156,11 +162,13 @@ const AdminPage = () => {
     setCommunityPosts(Object.entries(postsByDay).map(([date, count]) => ({ date, count })));
 
     // 3. Novinky za posledních 30 dní
-    const newsRes = await supabase
-      .from('scraped_articles')
-      .select('created_at')
-      .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
-    const news = newsRes.data || [];
+    const fromDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const [scrapedRes, manualRes] = await Promise.all([
+      supabase.from('scraped_articles').select('created_at').gte('created_at', fromDate),
+      supabase.from('news_articles').select('created_at').gte('created_at', fromDate),
+    ]);
+    const scraped = scrapedRes.data || [];
+    const manual = manualRes.data || [];
     const newsByDay: Record<string, number> = {};
     for (let i = 0; i < 30; i++) {
       const d = new Date();
@@ -168,7 +176,11 @@ const AdminPage = () => {
       const key = d.toISOString().slice(0, 10);
       newsByDay[key] = 0;
     }
-    news.forEach((n: any) => {
+    scraped.forEach((n: any) => {
+      const day = n.created_at.slice(0, 10);
+      if (newsByDay[day] !== undefined) newsByDay[day]++;
+    });
+    manual.forEach((n: any) => {
       const day = n.created_at.slice(0, 10);
       if (newsByDay[day] !== undefined) newsByDay[day]++;
     });

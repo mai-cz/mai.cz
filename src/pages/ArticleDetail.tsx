@@ -460,11 +460,11 @@ const ArticleDetail = () => {
                                   alt={relatedArticle.title}
                                   className="w-full h-full object-cover"
                                 />
-                                <div className="absolute bottom-2 left-2">
-                                  <Badge className="bg-agent-blue text-white text-xs border-0 shadow-lg px-3 py-1 rounded-full font-semibold">
-                                    {relatedArticle.category || "Technologie"}
-                                  </Badge>
-                                </div>
+                                {relatedArticle.category && (
+                                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-agent-blue text-white shadow-lg backdrop-blur-sm border border-white/20">
+                                    {relatedArticle.category}
+                                  </span>
+                                )}
                               </div>
                               <CardContent className="p-4">
                                 <h4 className="font-bold text-sm line-clamp-2 mb-2 hover:text-agent-purple transition-colors">
@@ -489,39 +489,6 @@ const ArticleDetail = () => {
                 </div>
               )}
             </div>
-            
-            {/* Related articles grid - visual enhancement */}
-            {relatedArticles.length > 0 && (
-              <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-sm mb-8">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-3">
-                  <span className="bg-agent-red/20 h-5 w-2 rounded-sm"></span>
-                  Další články
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {relatedArticles.slice(0, 2).map((item, index) => (
-                    <Link to={`/news/${item.slug}`} key={item.id} className="group">
-                      <div className="flex gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors">
-                        <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden">
-                          <img 
-                            src={getImageUrl(item, index)} 
-                            alt={item.title} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <Badge className="bg-agent-blue/90 text-white text-xs border-0 mb-2">
-                            {item.category || "Technologie"}
-                          </Badge>
-                          <h4 className="text-sm font-medium line-clamp-2 group-hover:text-agent-purple transition-colors">
-                            {item.title}
-                          </h4>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
             
             {/* Share buttons - opravené */}
             <div className="pt-4 border-t border-gray-200">
