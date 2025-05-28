@@ -1,10 +1,10 @@
+
 import { marked } from 'marked';
 
 // Configure marked for safer rendering
 marked.setOptions({
   breaks: true,
-  gfm: true,
-  mangle: false
+  gfm: true
 });
 
 // Custom renderer for better styling
