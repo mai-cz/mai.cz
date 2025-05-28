@@ -27,7 +27,6 @@ interface NewsArticle {
   views: number;
   source_url?: string | null;
 }
-
 const NewsPage = () => {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [filteredArticles, setFilteredArticles] = useState<NewsArticle[]>([]);
@@ -35,26 +34,23 @@ const NewsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('Všechny');
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-
   useEffect(() => {
     const fetchArticles = async () => {
       setIsLoading(true);
       try {
-        const { data, error } = await supabase
-          .from('news_articles')
-          .select('*')
-          .order('published_at', { ascending: false });
-
+        const {
+          data,
+          error
+        } = await supabase.from('news_articles').select('*').order('published_at', {
+          ascending: false
+        });
         if (error) {
           throw error;
         }
-
         setArticles(data || []);
 
         // Extract unique categories
-        const uniqueCategories = [
-          ...new Set((data || []).map(article => article.category).filter(Boolean))
-        ] as string[];
+        const uniqueCategories = [...new Set((data || []).map(article => article.category).filter(Boolean))] as string[];
         setCategories(uniqueCategories);
       } catch (error) {
         console.error('Chyba při načítání článků:', error);
@@ -62,7 +58,6 @@ const NewsPage = () => {
         setIsLoading(false);
       }
     };
-
     fetchArticles();
     window.scrollTo(0, 0);
   }, []);
@@ -73,20 +68,13 @@ const NewsPage = () => {
 
     // Filter by category
     if (selectedCategory !== 'Všechny') {
-      filtered = filtered.filter(article => 
-        article.category?.toLowerCase() === selectedCategory.toLowerCase()
-      );
+      filtered = filtered.filter(article => article.category?.toLowerCase() === selectedCategory.toLowerCase());
     }
 
     // Filter by search term
     if (searchTerm) {
-      filtered = filtered.filter(article =>
-        article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        article.excerpt?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        article.content?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      filtered = filtered.filter(article => article.title.toLowerCase().includes(searchTerm.toLowerCase()) || article.excerpt?.toLowerCase().includes(searchTerm.toLowerCase()) || article.content?.toLowerCase().includes(searchTerm.toLowerCase()));
     }
-
     setFilteredArticles(filtered);
   }, [articles, selectedCategory, searchTerm]);
 
@@ -100,13 +88,7 @@ const NewsPage = () => {
     if (article.image_url) {
       return article.image_url;
     }
-
-    const images = [
-      "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3",
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3",
-      "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3",
-      "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3"
-    ];
+    const images = ["https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3", "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3", "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3", "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3"];
     return images[fallbackIndex % images.length];
   };
 
@@ -124,9 +106,7 @@ const NewsPage = () => {
       return dateString || "";
     }
   };
-
-  return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
+  return <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
@@ -139,33 +119,19 @@ const NewsPage = () => {
       <main className="flex-grow container py-8 relative z-10">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Nejnovější zprávy ze světa technologií
-          </h1>
-          <p className="text-lg text-gray-600">
-            Zůstaňte v obraze s našimi exkluzivními články a analýzami.
-          </p>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Nejnovější zprávy ze světa technologií 🤖</h1>
+          <p className="text-lg text-gray-600">Autonomně získává, zpracovává a publikuje  náš AI Novinář 🤖 24/7</p>
         </div>
 
         {/* Categories Filter */}
         <div className="mb-8">
           <div className="flex flex-wrap gap-3 justify-center">
-            {['Všechny', ...categories].map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => handleCategorySelect(category)}
-                className={`
+            {['Všechny', ...categories].map(category => <Button key={category} variant={selectedCategory === category ? "default" : "outline"} size="sm" onClick={() => handleCategorySelect(category)} className={`
                   transition-all duration-200 hover:scale-105
-                  ${selectedCategory === category 
-                    ? 'bg-black text-white shadow-lg border-black' 
-                    : 'bg-white text-black border border-black hover:bg-black hover:text-white'}
-                `}
-              >
+                  ${selectedCategory === category ? 'bg-black text-white shadow-lg border-black' : 'bg-white text-black border border-black hover:bg-black hover:text-white'}
+                `}>
                 {category}
-              </Button>
-            ))}
+              </Button>)}
           </div>
         </div>
 
@@ -173,54 +139,34 @@ const NewsPage = () => {
         <div className="mb-8 max-w-md mx-auto">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              type="text"
-              placeholder="Hledat články..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 bg-white/80 backdrop-blur-sm border-gray-200"
-            />
+            <Input type="text" placeholder="Hledat články..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10 bg-white/80 backdrop-blur-sm border-gray-200" />
           </div>
         </div>
 
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {isLoading ? (
-            // Loading skeletons
-            Array.from({ length: 6 }).map((_, index) => (
-              <Card key={index} className="overflow-hidden animate-pulse">
+          {isLoading ?
+        // Loading skeletons
+        Array.from({
+          length: 6
+        }).map((_, index) => <Card key={index} className="overflow-hidden animate-pulse">
                 <div className="aspect-video bg-gray-200" />
                 <CardContent className="p-4">
                   <div className="h-4 bg-gray-200 rounded mb-2" />
                   <div className="h-4 bg-gray-200 rounded mb-2 w-3/4" />
                   <div className="h-3 bg-gray-200 rounded w-1/2" />
                 </CardContent>
-              </Card>
-            ))
-          ) : filteredArticles.length === 0 ? (
-            <div className="col-span-full text-center py-12">
+              </Card>) : filteredArticles.length === 0 ? <div className="col-span-full text-center py-12">
               <div className="text-gray-500">
-                {searchTerm || selectedCategory !== 'Všechny' 
-                  ? 'Žádné články neodpovídají vašim kritériím.' 
-                  : 'Zatím nejsou k dispozici žádné články.'
-                }
+                {searchTerm || selectedCategory !== 'Všechny' ? 'Žádné články neodpovídají vašim kritériím.' : 'Zatím nejsou k dispozici žádné články.'}
               </div>
-            </div>
-          ) : (
-            filteredArticles.map((article, index) => (
-              <Card key={article.id} className="bg-white/90 backdrop-blur-sm border-0 shadow-sm overflow-hidden">
+            </div> : filteredArticles.map((article, index) => <Card key={article.id} className="bg-white/90 backdrop-blur-sm border-0 shadow-sm overflow-hidden">
                 <Link to={`/news/${article.slug}`}>
                   <div className="aspect-video relative">
-                    <img 
-                      src={getImageUrl(article, index)} 
-                      alt={article.title} 
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" 
-                    />
-                    {article.category && (
-                      <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-agent-blue text-white shadow-lg backdrop-blur-sm border border-white/20">
+                    <img src={getImageUrl(article, index)} alt={article.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    {article.category && <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-agent-blue text-white shadow-lg backdrop-blur-sm border border-white/20">
                         {article.category}
-                      </span>
-                    )}
+                      </span>}
                   </div>
                   <CardContent className="p-4">
                     <h3 className="text-lg font-bold text-gray-900 line-clamp-2 hover:text-agent-purple transition-colors duration-200">
@@ -239,9 +185,7 @@ const NewsPage = () => {
                     </div>
                   </CardContent>
                 </Link>
-              </Card>
-            ))
-          )}
+              </Card>)}
         </div>
 
         {/* Newsletter Section */}
@@ -249,8 +193,6 @@ const NewsPage = () => {
       </main>
       
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default NewsPage;
