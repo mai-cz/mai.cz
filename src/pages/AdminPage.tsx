@@ -228,198 +228,134 @@ const AdminPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow">
-        <div className="container py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold flex items-center gap-3 mb-2">
-              <Shield className="h-8 w-8 text-agent-purple" />
-              Administrace
-            </h1>
-            <p className="text-gray-600">
-              Správa uživatelů a systémových nastavení
-            </p>
+      <main className="flex-grow bg-gray-50/60">
+        <div className="container py-10 px-4 sm:px-6 lg:px-8">
+          {/* Headline */}
+          <div className="mb-10 text-center">
+            <h1 className="text-4xl md:text-5xl font-extrabold mb-2 bg-gradient-to-r from-agent-blue to-agent-purple bg-clip-text text-transparent">Admin Dashboard</h1>
+            <p className="text-lg text-gray-600">Rychlý přehled o dění v systému a správě uživatelů</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Celkem uživatelů
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.totalUsers
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Registrovaní uživatelé</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Shield className="h-4 w-4" />
-                  Administrátoři
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.totalAdmins
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Uživatelé s admin rolí</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4" />
-                  Aktivita
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.newUsersToday
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Nové registrace dnes</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Radio className="h-4 w-4 text-green-500" />
-                  Online uživatelé
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.onlineUsers
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Aktuálně online</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-agent-blue" />
-                  Příspěvky v komunitě
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.communityPostsWeek
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Za poslední týden</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Newspaper className="h-4 w-4 text-agent-red" />
-                  Novinky dnes
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {isLoadingStats ? (
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
-                  ) : (
-                    stats.newsToday
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">Přidané novinky dnes</p>
-              </CardContent>
-            </Card>
+          {/* Statistika - přehledové boxy */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 mb-12">
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <Newspaper className="h-7 w-7 text-agent-red mb-2" />
+              <div className="text-3xl font-extrabold text-agent-red">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newsToday}</div>
+              <div className="text-xs text-gray-500 mt-1">Novinky dnes</div>
+            </div>
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <BarChart3 className="h-7 w-7 text-agent-blue mb-2" />
+              <div className="text-3xl font-extrabold text-agent-blue">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newUsersToday}</div>
+              <div className="text-xs text-gray-500 mt-1">Registrace dnes</div>
+            </div>
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <Radio className="h-7 w-7 text-green-500 mb-2" />
+              <div className="text-3xl font-extrabold text-green-600">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.onlineUsers}</div>
+              <div className="text-xs text-gray-500 mt-1">Online</div>
+            </div>
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <Users className="h-7 w-7 text-gray-700 mb-2" />
+              <div className="text-3xl font-extrabold text-gray-800">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.totalUsers}</div>
+              <div className="text-xs text-gray-500 mt-1">Celkem uživatelů</div>
+            </div>
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <MessageCircle className="h-7 w-7 text-agent-blue mb-2" />
+              <div className="text-3xl font-extrabold text-agent-blue">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.communityPostsWeek}</div>
+              <div className="text-xs text-gray-500 mt-1">Příspěvky (týden)</div>
+            </div>
+            <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+              <Shield className="h-7 w-7 text-agent-purple mb-2" />
+              <div className="text-3xl font-extrabold text-agent-purple">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.totalAdmins}</div>
+              <div className="text-xs text-gray-500 mt-1">Administrátoři</div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            <Card>
+          {/* Grafy */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <Card className="rounded-2xl shadow bg-white">
               <CardHeader>
-                <CardTitle>Registrace uživatelů (30 dní)</CardTitle>
+                <CardTitle className="text-lg font-bold text-agent-blue">Registrace (30 dní)</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={userRegistrations} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
                     <YAxis allowDecimals={false} fontSize={12} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#7c3aed" />
+                    <Bar dataKey="count" fill="#2563eb" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="rounded-2xl shadow bg-white">
               <CardHeader>
-                <CardTitle>Příspěvky v komunitě (30 dní)</CardTitle>
+                <CardTitle className="text-lg font-bold text-agent-purple">Příspěvky v komunitě (30 dní)</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={communityPosts} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
                     <YAxis allowDecimals={false} fontSize={12} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#2563eb" />
+                    <Bar dataKey="count" fill="#7c3aed" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="rounded-2xl shadow bg-white">
               <CardHeader>
-                <CardTitle>Novinky (30 dní)</CardTitle>
+                <CardTitle className="text-lg font-bold text-agent-red">Novinky (30 dní)</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={newsPerDay} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
                     <YAxis allowDecimals={false} fontSize={12} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#f43f5e" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Top 5 nejaktivnějších uživatelů (příspěvky za měsíc)</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={topActiveUsers} layout="vertical" margin={{ top: 10, right: 30, left: 40, bottom: 0 }}>
-                    <XAxis type="number" allowDecimals={false} fontSize={12} />
-                    <YAxis dataKey="name" type="category" fontSize={12} width={100} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#10b981" />
+                    <Bar dataKey="count" fill="#f43f5e" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
           </div>
 
-          <UserManagement />
+          {/* Top aktivní uživatelé */}
+          <div className="mb-12">
+            <Card className="rounded-2xl shadow bg-white">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-green-600">Top 5 nejaktivnějších uživatelů (měsíc)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="divide-y divide-gray-100">
+                  {topActiveUsers.length === 0 ? (
+                    <div className="text-gray-400 py-6 text-center">Žádná data</div>
+                  ) : (
+                    topActiveUsers.map((user, idx) => (
+                      <div key={user.name} className="flex items-center justify-between py-3 px-2">
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg font-bold text-gray-700">{idx + 1}.</span>
+                          <span className="font-semibold text-gray-900">{user.name || 'Neznámý uživatel'}</span>
+                        </div>
+                        <span className="text-base font-bold text-green-600">{user.count}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* User management sekce */}
+          <div className="mb-16">
+            <Card className="rounded-2xl shadow bg-white">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-agent-blue">Správa uživatelů</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <UserManagement />
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </main>
       <Footer />
