@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +21,7 @@ interface NewsArticle {
   slug: string;
   is_live?: boolean;
   is_featured?: boolean;
+  source_url?: string | null;
 }
 
 const ContentSection = () => {

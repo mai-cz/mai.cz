@@ -25,6 +25,7 @@ interface NewsArticle {
   is_featured?: boolean;
   likes: number;
   views: number;
+  source_url?: string | null;
 }
 
 const NewsPage = () => {
@@ -158,9 +159,8 @@ const NewsPage = () => {
                 className={`
                   transition-all duration-200 hover:scale-105
                   ${selectedCategory === category 
-                    ? 'bg-agent-purple text-white shadow-lg' 
-                    : 'bg-white/80 hover:bg-agent-purple/10 border-agent-purple/20'
-                  }
+                    ? 'bg-black text-white shadow-lg border-black' 
+                    : 'bg-white text-black border border-black hover:bg-black hover:text-white'}
                 `}
               >
                 {category}
@@ -216,6 +216,11 @@ const NewsPage = () => {
                       alt={article.title} 
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" 
                     />
+                    {article.category && (
+                      <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-agent-blue text-white shadow-lg backdrop-blur-sm border border-white/20">
+                        {article.category}
+                      </span>
+                    )}
                   </div>
                   <CardContent className="p-4">
                     <h3 className="text-lg font-bold text-gray-900 line-clamp-2 hover:text-agent-purple transition-colors duration-200">

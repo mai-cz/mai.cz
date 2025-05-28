@@ -305,6 +305,7 @@ export type Database = {
           title: string
           updated_at: string | null
           views: number | null
+          source_url: string | null
         }
         Insert: {
           author?: string | null
@@ -323,6 +324,7 @@ export type Database = {
           title: string
           updated_at?: string | null
           views?: number | null
+          source_url?: string | null
         }
         Update: {
           author?: string | null
@@ -341,6 +343,7 @@ export type Database = {
           title?: string
           updated_at?: string | null
           views?: number | null
+          source_url?: string | null
         }
         Relationships: []
       }

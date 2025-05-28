@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 
 interface LogoProps {
@@ -15,11 +14,7 @@ const Logo = ({ size = "md", showBeta = true }: LogoProps) => {
 
   return (
     <Link to="/" className="flex items-center gap-2">
-      <img 
-        src="/lovable-uploads/0235ec47-d51d-4a4b-b18f-ecd837c17cc6.png" 
-        alt="MAI Logo" 
-        className={`${sizeClasses[size]} object-contain`} 
-      />
+      <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent text-3xl">MAI</span>
       {showBeta && (
         <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full">Beta</span>
       )}

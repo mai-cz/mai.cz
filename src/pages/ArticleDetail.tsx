@@ -51,6 +51,7 @@ interface NewsArticle {
   is_featured?: boolean;
   likes: number;
   views: number;
+  source_url?: string | null;
 }
 
 const ArticleDetail = () => {
@@ -460,7 +461,7 @@ const ArticleDetail = () => {
                                   className="w-full h-full object-cover"
                                 />
                                 <div className="absolute bottom-2 left-2">
-                                  <Badge className="bg-agent-purple text-white text-xs border-0 shadow-sm">
+                                  <Badge className="bg-agent-blue text-white text-xs border-0 shadow-lg px-3 py-1 rounded-full font-semibold">
                                     {relatedArticle.category || "Technologie"}
                                   </Badge>
                                 </div>
@@ -572,6 +573,12 @@ const ArticleDetail = () => {
                 </Button>
               </div>
             </div>
+            {/* Zdroj článku */}
+            {article.source_url && (
+              <div className="mt-8 text-sm text-gray-500 border-t pt-4">
+                Zdroj článku: <a href={article.source_url} target="_blank" rel="noopener noreferrer" className="text-agent-purple underline">{article.source_url}</a>
+              </div>
+            )}
           </article>
         </div>
         

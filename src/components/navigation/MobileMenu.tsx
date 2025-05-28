@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -114,8 +113,8 @@ const MobileMenu = ({ menuItems }: MobileMenuProps) => {
               variant="ghost"
               className={`justify-start text-lg font-medium py-3 px-4 h-auto rounded-lg transition-all ${
                 location.pathname === item.path ? 
-                "bg-agent-purple/10 text-agent-purple" : 
-                "hover:bg-gray-100"
+                "bg-agent-blue/10 text-agent-blue" : 
+                "hover:bg-blue-100 text-gray-700"
               }`}
               onClick={() => handleNavigation(item.path)}
             >

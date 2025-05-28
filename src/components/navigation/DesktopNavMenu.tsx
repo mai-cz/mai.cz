@@ -1,4 +1,3 @@
-
 import { Link, useLocation } from "react-router-dom";
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList } from "@/components/ui/navigation-menu";
 
@@ -22,8 +21,8 @@ const DesktopNavMenu = ({ menuItems }: DesktopNavMenuProps) => {
                 to={item.path} 
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   location.pathname === item.path ? 
-                  "text-agent-purple bg-agent-purple/10" : 
-                  "text-gray-600 hover:text-agent-purple hover:bg-gray-50"
+                  "text-agent-blue bg-agent-blue/10" : 
+                  "text-gray-600 hover:text-agent-blue hover:bg-blue-50"
                 }`}
               >
                 {item.label}
