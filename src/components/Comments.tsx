@@ -1,11 +1,14 @@
-import { useState, useEffect } from "react";
+
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Link } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { MessageCircle, Send, User } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 
 interface Comment {
   id: string;
@@ -20,46 +23,56 @@ interface CommentsProps {
   articleId: string;
 }
 
-export const Comments = ({ articleId }: CommentsProps) => {
-  // const { session } = useAuth();
-  const { toast } = useToast();
-  const [comment, setComment] = useState("");
+export const Comments: React.FC<CommentsProps> = ({ articleId }) => {
   const [comments, setComments] = useState<Comment[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [newComment, setNewComment] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+  
+  // Get current user session from Supabase directly
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      setUser(data?.user || null);
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
     };
-    fetchUser();
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
-    });
-    return () => {
-      authListener?.subscription.unsubscribe();
-    };
+    getUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  // Fetch comments
+  useEffect(() => {
+    fetchComments();
+  }, [articleId]);
+
   const fetchComments = async () => {
-    setIsLoading(true);
     try {
       const { data, error } = await supabase
-        .from("news_comments")
-        .select("*")
-        .eq("article_id", articleId)
-        .order("created_at", { ascending: false });
+        .from('news_comments')
+        .select(`
+          id,
+          content,
+          created_at,
+          user_id
+        `)
+        .eq('article_id', articleId)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       setComments(data || []);
     } catch (error) {
-      console.error("Error fetching comments:", error);
+      console.error('Error fetching comments:', error);
       toast({
-        title: "Chyba při načítání komentářů",
-        description: "Zkuste to prosím později",
+        title: "Chyba",
+        description: "Nepodařilo se načíst komentáře",
         variant: "destructive",
       });
     } finally {
@@ -67,32 +80,52 @@ export const Comments = ({ articleId }: CommentsProps) => {
     }
   };
 
-  // Submit comment
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !comment.trim()) return;
+    
+    if (!user) {
+      toast({
+        title: "Přihlášení požadováno",
+        description: "Pro přidání komentáře se musíte přihlásit",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!newComment.trim()) {
+      toast({
+        title: "Prázdný komentář",
+        description: "Komentář nemůže být prázdný",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSubmitting(true);
+    
     try {
-      const { error } = await supabase.from("news_comments").insert({
-        article_id: articleId,
-        content: comment.trim(),
-        user_id: user.id,
-      });
+      const { error } = await supabase
+        .from('news_comments')
+        .insert({
+          article_id: articleId,
+          user_id: user.id,
+          content: newComment.trim(),
+        });
 
       if (error) throw error;
 
-      setComment("");
-      fetchComments();
+      setNewComment("");
+      await fetchComments();
+      
       toast({
         title: "Komentář přidán",
         description: "Váš komentář byl úspěšně přidán",
       });
     } catch (error) {
-      console.error("Error adding comment:", error);
+      console.error('Error submitting comment:', error);
       toast({
-        title: "Chyba při přidávání komentáře",
-        description: "Zkuste to prosím později",
+        title: "Chyba",
+        description: "Nepodařilo se přidat komentář",
         variant: "destructive",
       });
     } finally {
@@ -100,87 +133,127 @@ export const Comments = ({ articleId }: CommentsProps) => {
     }
   };
 
-  // Load comments on mount
-  useEffect(() => {
-    fetchComments();
-  }, [articleId]);
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('cs-CZ', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container max-w-4xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-center py-8">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-t-agent-purple" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8 max-w-4xl mx-auto mt-4">
-      <div className="mb-2 flex items-center gap-2">
-        <h2 className="text-xl font-bold text-gray-900">Komentáře</h2>
-        <span className="text-gray-400 text-sm font-medium">({comments.length})</span>
-      </div>
-      <div className="border-t border-gray-100 my-4" />
-      {/* Comment form */}
-      {user ? (
-        <form onSubmit={handleSubmit} className="space-y-2">
-          <Textarea 
-            placeholder="Napište komentář..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            className="min-h-[80px] text-sm"
-          />
-          <div className="flex justify-end">
-            <Button 
-              type="submit" 
-              disabled={isSubmitting || !comment.trim()}
-              className="bg-gradient-to-r from-agent-purple to-agent-blue text-white px-6 py-2 rounded-lg text-sm shadow"
-            >
-              {isSubmitting ? "Odesílám..." : "Přidat komentář"}
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <div className="bg-gray-50 p-3 rounded-lg text-center text-sm">
-          <p className="text-gray-500 mb-2">Pro přidání komentáře se musíte přihlásit</p>
-          <Button 
-            variant="link" 
-            asChild 
-            className="text-agent-purple hover:text-agent-blue text-sm"
-          >
-            <Link to="/auth">Přihlásit se</Link>
-          </Button>
+    <div className="container max-w-4xl mx-auto px-4 py-8">
+      <div className="bg-white/90 backdrop-blur-sm rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-6">
+          <MessageCircle className="h-6 w-6 text-agent-purple" />
+          <h2 className="text-2xl font-bold text-gray-900">
+            Komentáře ({comments.length})
+          </h2>
         </div>
-      )}
-      <div className="border-t border-gray-100 my-4" />
-      {/* Comments list */}
-      <div className="space-y-3">
-        {isLoading ? (
-          <div className="text-center py-6">
-            <div className="h-6 w-6 animate-spin rounded-full border-4 border-t-agent-purple mx-auto" />
-            <p className="mt-2 text-gray-400 text-sm">Načítám komentáře...</p>
-          </div>
-        ) : comments.length > 0 ? (
-          comments.map((comment) => (
-            <div 
-              key={comment.id} 
-              className="bg-gray-50 p-3 rounded-lg flex items-start gap-3 border border-gray-100 shadow-sm"
-            >
-              <Avatar className="h-7 w-7 border border-gray-200 mt-1">
-                <AvatarImage src={comment.author_avatar} />
-                <AvatarFallback className="bg-agent-purple/10 text-agent-purple text-xs">
-                  {comment.author_name?.[0] || "U"}
+
+        {/* Comment form */}
+        {user ? (
+          <form onSubmit={handleSubmitComment} className="mb-8">
+            <div className="flex gap-4">
+              <Avatar className="h-10 w-10 flex-shrink-0">
+                <AvatarImage src={user.user_metadata?.avatar_url} />
+                <AvatarFallback className="bg-agent-purple/10 text-agent-purple">
+                  <User className="h-5 w-5" />
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="font-medium text-sm text-gray-900">
-                    {comment.author_name || "Uživatel"}
-                  </span>
-                  <span className="text-xs text-gray-400">
-                    {new Date(comment.created_at).toLocaleDateString('cs')}
-                  </span>
-                </div>
-                <p className="text-gray-700 text-sm leading-snug">{comment.content}</p>
+                <Textarea
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  placeholder="Napište svůj komentář..."
+                  className="mb-3 min-h-[100px] resize-none"
+                  disabled={isSubmitting}
+                />
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting || !newComment.trim()}
+                  className="bg-agent-purple hover:bg-agent-purple/90"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
+                      Odesílám...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4 mr-2" />
+                      Odeslat komentář
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
-          ))
+          </form>
         ) : (
-          <p className="text-center text-gray-400 py-6 text-sm">
-            Zatím zde nejsou žádné komentáře
-          </p>
+          <div className="bg-gray-50 rounded-lg p-6 mb-8 text-center">
+            <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+            <p className="text-gray-600 mb-4">
+              Pro přidání komentáře se musíte přihlásit
+            </p>
+            <Link to="/auth">
+              <Button className="bg-agent-purple hover:bg-agent-purple/90">
+                Přihlásit se
+              </Button>
+            </Link>
+          </div>
         )}
+
+        {/* Comments list */}
+        <div className="space-y-4">
+          {comments.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <MessageCircle className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+              <p>Zatím zde nejsou žádné komentáře.</p>
+              <p className="text-sm">Buďte první, kdo přidá komentář!</p>
+            </div>
+          ) : (
+            comments.map((comment) => (
+              <Card key={comment.id} className="border-0 shadow-sm">
+                <CardContent className="p-4">
+                  <div className="flex gap-3">
+                    <Avatar className="h-8 w-8 flex-shrink-0">
+                      <AvatarImage src={comment.author_avatar} />
+                      <AvatarFallback className="bg-agent-blue/10 text-agent-blue text-sm">
+                        <User className="h-4 w-4" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="font-medium text-gray-900">
+                          Uživatel
+                        </span>
+                        <span className="text-sm text-gray-500">
+                          {formatDate(comment.created_at)}
+                        </span>
+                      </div>
+                      <p className="text-gray-700 leading-relaxed">
+                        {comment.content}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

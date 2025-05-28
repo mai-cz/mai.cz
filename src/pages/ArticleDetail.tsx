@@ -33,6 +33,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { Comments } from "@/components/Comments";
+import { markdownToHtml } from "@/utils/markdown";
 
 // Interface pro článek z databáze
 interface NewsArticle {
@@ -179,26 +180,63 @@ const ArticleDetail = () => {
     });
   };
 
-  // Handle share button click
-  const handleShare = async () => {
+  // Handle share button click - opravená verze
+  const handleShare = async (platform?: string) => {
     const shareData = {
-      title: article?.title,
+      title: article?.title || "",
       text: article?.excerpt || "",
       url: window.location.href,
     };
 
     try {
-      if (navigator.share && /mobile/i.test(navigator.userAgent)) {
-        await navigator.share(shareData);
+      if (platform) {
+        // Share to specific platform
+        let shareUrl = "";
+        switch (platform) {
+          case "facebook":
+            shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareData.url)}`;
+            break;
+          case "twitter":
+            shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareData.url)}&text=${encodeURIComponent(shareData.title)}`;
+            break;
+          case "linkedin":
+            shareUrl = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareData.url)}&title=${encodeURIComponent(shareData.title)}`;
+            break;
+          case "whatsapp":
+            shareUrl = `https://wa.me/?text=${encodeURIComponent(shareData.title + ' ' + shareData.url)}`;
+            break;
+        }
+        if (shareUrl) {
+          window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        }
       } else {
-        await navigator.clipboard.writeText(window.location.href);
+        // Generic share or copy to clipboard
+        if (navigator.share && /mobile/i.test(navigator.userAgent)) {
+          await navigator.share(shareData);
+        } else {
+          await navigator.clipboard.writeText(shareData.url);
+          toast({
+            title: "Odkaz zkopírován",
+            description: "Odkaz na článek byl zkopírován do schránky"
+          });
+        }
+      }
+    } catch (err) {
+      console.error("Error sharing:", err);
+      // Fallback to copying URL
+      try {
+        await navigator.clipboard.writeText(shareData.url);
         toast({
           title: "Odkaz zkopírován",
           description: "Odkaz na článek byl zkopírován do schránky"
         });
+      } catch (clipboardErr) {
+        toast({
+          title: "Chyba sdílení",
+          description: "Nepodařilo se sdílet článek",
+          variant: "destructive"
+        });
       }
-    } catch (err) {
-      console.error("Error sharing:", err);
     }
   };
 
@@ -325,8 +363,9 @@ const ArticleDetail = () => {
               </div>
             </div>
 
-            {/* Article Content */}
+            {/* Article Content - aktualizováno pro markdown */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl p-6 md:p-8 shadow-sm mb-8">
+              {/* Live indicator and action buttons */}
               <div className="mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {article.is_live && <LiveIndicator variant="minimal" />}
@@ -361,18 +400,21 @@ const ArticleDetail = () => {
                 </div>
               </div>
               
-              {/* Content from database or fallback */}
+              {/* Content from database with proper markdown rendering */}
               <div className="prose prose-lg max-w-none">
                 {article.content ? (
                   <div 
-                    className="text-gray-800 leading-relaxed space-y-4"
-                    dangerouslySetInnerHTML={{ __html: article.content }} 
+                    className="markdown-content"
+                    dangerouslySetInnerHTML={{ __html: markdownToHtml(article.content) }} 
                   />
                 ) : (
                   <div className="text-gray-800 leading-relaxed space-y-6">
-                    <p className="text-lg">
-                      {article.excerpt || "Obsah článku je momentálně načítán..."}
-                    </p>
+                    <div 
+                      className="text-lg"
+                      dangerouslySetInnerHTML={{ 
+                        __html: markdownToHtml(article.excerpt || "Obsah článku je momentálně načítán...") 
+                      }} 
+                    />
                     
                     <div className="border-l-4 border-agent-purple bg-purple-50 p-6 rounded-r-lg">
                       <h2 className="text-xl font-bold mb-4 flex items-center gap-3 text-gray-900">
@@ -480,7 +522,7 @@ const ArticleDetail = () => {
               </div>
             )}
             
-            {/* Share buttons */}
+            {/* Share buttons - opravené */}
             <div className="pt-4 border-t border-gray-200">
               <div className="flex items-center gap-4">
                 <span className="text-gray-700 font-medium">Sdílet:</span>
@@ -488,79 +530,53 @@ const ArticleDetail = () => {
                   variant="outline" 
                   size="icon" 
                   className="rounded-full h-10 w-10 bg-white/90"
-                  onClick={handleShare}
+                  onClick={() => handleShare()}
                 >
                   <Share2 className="h-5 w-5" />
                 </Button>
                 <Button
-                  asChild
                   variant="outline"
                   size="icon"
                   className="rounded-full h-10 w-10 bg-white/90"
                   title="Sdílet na Facebooku"
+                  onClick={() => handleShare('facebook')}
                 >
-                  <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Facebook className="h-5 w-5 text-[#1877f3]" />
-                  </a>
+                  <Facebook className="h-5 w-5 text-[#1877f3]" />
                 </Button>
                 <Button
-                  asChild
                   variant="outline"
                   size="icon"
                   className="rounded-full h-10 w-10 bg-white/90"
                   title="Sdílet na Twitteru"
+                  onClick={() => handleShare('twitter')}
                 >
-                  <a
-                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(article?.title || '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Twitter className="h-5 w-5 text-[#1da1f2]" />
-                  </a>
+                  <Twitter className="h-5 w-5 text-[#1da1f2]" />
                 </Button>
                 <Button
-                  asChild
                   variant="outline"
                   size="icon"
                   className="rounded-full h-10 w-10 bg-white/90"
                   title="Sdílet na LinkedIn"
+                  onClick={() => handleShare('linkedin')}
                 >
-                  <a
-                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.href)}&title=${encodeURIComponent(article?.title || '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Linkedin className="h-5 w-5 text-[#0077b5]" />
-                  </a>
+                  <Linkedin className="h-5 w-5 text-[#0077b5]" />
                 </Button>
                 <Button
-                  asChild
                   variant="outline"
                   size="icon"
                   className="rounded-full h-10 w-10 bg-white/90"
                   title="Sdílet na WhatsApp"
+                  onClick={() => handleShare('whatsapp')}
                 >
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent((article?.title || '') + ' ' + window.location.href)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Whatsapp className="h-5 w-5 text-[#25d366]" />
-                  </a>
+                  <Whatsapp className="h-5 w-5 text-[#25d366]" />
                 </Button>
               </div>
             </div>
           </article>
         </div>
         
-        {/* Add comments section */}
-        <div className="mt-12">
-          <Comments articleId={article.id} />
-        </div>
+        {/* Comments section - moved and properly positioned */}
+        <Comments articleId={article.id} />
       </main>
       <Footer />
     </div>
