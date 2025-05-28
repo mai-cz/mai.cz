@@ -1,4 +1,3 @@
-
 import { marked } from 'marked';
 
 // Configure marked for safer rendering
@@ -80,23 +79,26 @@ marked.use({ renderer });
 
 export const markdownToHtml = (markdown: string): string => {
   if (!markdown) return '';
-  
+
+  // Fallback: ručně nahradit **něco** za <strong>něco</strong> pokud marked selže nebo markdown není správně rozpoznán
+  let safeMarkdown = markdown.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
   try {
-    const result = marked.parse(markdown);
+    const result = marked.parse(safeMarkdown);
     // Handle both string and Promise return types
     if (typeof result === 'string') {
       return result;
     } else if (result instanceof Promise) {
       // If it's a Promise, we need to handle it differently
       console.warn('Marked returned a Promise, falling back to simple paragraph');
-      return `<p class="mb-4 leading-relaxed text-gray-700">${markdown}</p>`;
+      return `<p class="mb-4 leading-relaxed text-gray-700">${safeMarkdown}</p>`;
     } else {
       return result as string;
     }
   } catch (error) {
     console.error('Error converting markdown to HTML:', error);
     // Fallback to simple paragraph wrapping
-    return `<p class="mb-4 leading-relaxed text-gray-700">${markdown}</p>`;
+    return `<p class="mb-4 leading-relaxed text-gray-700">${safeMarkdown}</p>`;
   }
 };
 
