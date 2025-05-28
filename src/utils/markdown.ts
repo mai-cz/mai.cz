@@ -1,11 +1,9 @@
-
 import { marked } from 'marked';
 
 // Configure marked for safer rendering
 marked.setOptions({
   breaks: true,
   gfm: true,
-  headerIds: false,
   mangle: false
 });
 
