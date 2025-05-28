@@ -5,14 +5,15 @@ import { marked } from 'marked';
 marked.setOptions({
   breaks: true,
   gfm: true,
+  headerIds: false,
+  mangle: false
 });
 
 // Custom renderer for better styling
 const renderer = new marked.Renderer();
 
 // Override heading rendering to add proper classes
-renderer.heading = (token) => {
-  const { text, depth } = token;
+renderer.heading = ({ text, depth }) => {
   const sizes = {
     1: 'text-3xl font-bold mb-6 mt-8',
     2: 'text-2xl font-bold mb-4 mt-6',
@@ -26,13 +27,12 @@ renderer.heading = (token) => {
 };
 
 // Override paragraph rendering
-renderer.paragraph = (token) => {
-  return `<p class="mb-4 leading-relaxed text-gray-700">${token.text}</p>`;
+renderer.paragraph = ({ text }) => {
+  return `<p class="mb-4 leading-relaxed text-gray-700">${text}</p>`;
 };
 
 // Override list rendering
-renderer.list = (token) => {
-  const { ordered, items } = token;
+renderer.list = ({ ordered, items }) => {
   const tag = ordered ? 'ol' : 'ul';
   const classes = ordered 
     ? 'list-decimal list-inside mb-4 space-y-2 text-gray-700' 
@@ -43,36 +43,39 @@ renderer.list = (token) => {
 };
 
 // Override blockquote rendering
-renderer.blockquote = (token) => {
-  return `<blockquote class="border-l-4 border-agent-purple bg-purple-50 p-4 my-6 italic rounded-r-lg">${token.text}</blockquote>`;
+renderer.blockquote = ({ text }) => {
+  return `<blockquote class="border-l-4 border-agent-purple bg-purple-50 p-4 my-6 italic rounded-r-lg">${text}</blockquote>`;
 };
 
 // Override code block rendering
-renderer.code = (token) => {
-  const { text, lang } = token;
+renderer.code = ({ text, lang }) => {
   return `<pre class="bg-gray-100 rounded-lg p-4 mb-4 overflow-x-auto"><code class="text-sm text-gray-800">${text}</code></pre>`;
 };
 
 // Override inline code rendering
-renderer.codespan = (token) => {
-  return `<code class="bg-gray-100 px-2 py-1 rounded text-sm text-gray-800">${token.text}</code>`;
+renderer.codespan = ({ text }) => {
+  return `<code class="bg-gray-100 px-2 py-1 rounded text-sm text-gray-800">${text}</code>`;
 };
 
 // Override link rendering
-renderer.link = (token) => {
-  const { href, title, text } = token;
+renderer.link = ({ href, title, text }) => {
   const titleAttr = title ? ` title="${title}"` : '';
   return `<a href="${href}"${titleAttr} class="text-agent-purple hover:text-agent-purple/80 underline transition-colors" target="_blank" rel="noopener noreferrer">${text}</a>`;
 };
 
 // Override strong/bold rendering
-renderer.strong = (token) => {
-  return `<strong class="font-bold text-gray-900">${token.text}</strong>`;
+renderer.strong = ({ text }) => {
+  return `<strong class="font-bold text-gray-900">${text}</strong>`;
 };
 
 // Override emphasis/italic rendering
-renderer.em = (token) => {
-  return `<em class="italic text-gray-700">${token.text}</em>`;
+renderer.em = ({ text }) => {
+  return `<em class="italic text-gray-700">${text}</em>`;
+};
+
+// Override list item rendering
+renderer.listitem = ({ text }) => {
+  return `<li class="leading-relaxed">${text}</li>`;
 };
 
 marked.use({ renderer });
@@ -81,14 +84,16 @@ export const markdownToHtml = (markdown: string): string => {
   if (!markdown) return '';
   
   try {
-    const result = marked(markdown);
+    const result = marked.parse(markdown);
     // Handle both string and Promise return types
     if (typeof result === 'string') {
       return result;
-    } else {
+    } else if (result instanceof Promise) {
       // If it's a Promise, we need to handle it differently
       console.warn('Marked returned a Promise, falling back to simple paragraph');
       return `<p class="mb-4 leading-relaxed text-gray-700">${markdown}</p>`;
+    } else {
+      return result as string;
     }
   } catch (error) {
     console.error('Error converting markdown to HTML:', error);
