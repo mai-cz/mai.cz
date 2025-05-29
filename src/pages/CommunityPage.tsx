@@ -1,10 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CommunityNavigation from "@/components/community/CommunityNavigation";
 import CommunityChat from "@/components/community/CommunityChat";
-import CommunitySidebar from "@/components/community/CommunitySidebar";
 import DiscussionsSection from "@/components/community/sections/DiscussionsSection";
 import UseCasesSection from "@/components/community/sections/UseCasesSection";
 import ExperiencesSection from "@/components/community/sections/ExperiencesSection";
@@ -16,7 +16,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lock } from "lucide-react";
 
 const CommunityPage = () => {
   const { toast } = useToast();
@@ -68,7 +67,7 @@ const CommunityPage = () => {
       <Navbar />
       <div className="flex-grow container py-8">
         {isAuthenticated ? (
-          isMobile ? (
+          <div className="max-w-4xl mx-auto space-y-8">
             <CommunityNavigation>
               <TabsContent value="discussions" className="mt-0">
                 <DiscussionsSection />
@@ -89,38 +88,12 @@ const CommunityPage = () => {
                 <CommunityChat />
               </TabsContent>
             </CommunityNavigation>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8">
-                <CommunityNavigation>
-                  <TabsContent value="discussions" className="mt-0">
-                    <DiscussionsSection />
-                  </TabsContent>
-                  <TabsContent value="use-cases" className="mt-0">
-                    <UseCasesSection />
-                  </TabsContent>
-                  <TabsContent value="experiences" className="mt-0">
-                    <ExperiencesSection />
-                  </TabsContent>
-                  <TabsContent value="automation" className="mt-0">
-                    <AutomationSection />
-                  </TabsContent>
-                  <TabsContent value="learning" className="mt-0">
-                    <LearningSection />
-                  </TabsContent>
-                  <TabsContent value="chat" className="mt-0">
-                    <CommunityChat />
-                  </TabsContent>
-                </CommunityNavigation>
-              </div>
-              <div className="lg:col-span-4">
-                <div className="space-y-6 sticky top-24">
-                  <CommunityChat />
-                  <CommunitySidebar />
-                </div>
-              </div>
+            
+            {/* Live chat zobrazený pouze když není aktivní chat tab */}
+            <div className="block">
+              <CommunityChat />
             </div>
-          )
+          </div>
         ) : (
           // Karta pro nepřihlášené uživatele
           <Card className="relative border border-gray-200 shadow-none bg-white p-0 text-center max-w-xl mx-auto overflow-hidden">
