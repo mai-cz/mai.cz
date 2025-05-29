@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -88,11 +87,6 @@ const CommunityPage = () => {
                 <CommunityChat />
               </TabsContent>
             </CommunityNavigation>
-            
-            {/* Live chat zobrazený pouze když není aktivní chat tab */}
-            <div className="block">
-              <CommunityChat />
-            </div>
           </div>
         ) : (
           // Karta pro nepřihlášené uživatele
