@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -93,21 +94,22 @@ const CommunityPage = () => {
           <Card className="relative border border-gray-200 shadow-none bg-white p-0 text-center max-w-xl mx-auto overflow-hidden">
             <div className="pointer-events-none absolute inset-0 rounded-xl" style={{boxShadow: '0 0 0 6px rgba(30,41,59,0.08), 0 4px 32px 0 rgba(30,41,59,0.10)'}} />
             <CardContent className="relative flex flex-col items-center py-14 px-8">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6 text-3xl">
-                <span>💼</span>
+              <div className="w-16 h-16 bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 rounded-full flex items-center justify-center mb-6 text-3xl">
+                <span>🤖</span>
               </div>
-              <h2 className="text-2xl font-extrabold mb-3 text-gray-900">Získejte přístup do AI komunity</h2>
+              <h2 className="text-2xl font-extrabold mb-3 text-gray-900">Připojte se k AI komunitě</h2>
               <ul className="text-left mb-10 space-y-3 max-w-xs mx-auto text-gray-700 text-base">
-                <li className="flex items-center gap-2"><span className="text-xl">🔒</span> Bezpečné sdílení firemních zkušeností</li>
-                <li className="flex items-center gap-2"><span className="text-xl">💡</span> Praktické B2B use-casy a inspirace</li>
-                <li className="flex items-center gap-2"><span className="text-xl">💬</span> Diskuse s experty a kolegy</li>
-                <li className="flex items-center gap-2"><span className="text-xl">📈</span> ROI, efektivita a měřitelné výsledky</li>
+                <li className="flex items-center gap-2"><span className="text-xl">💬</span> Diskutujte o AI agentech s experty</li>
+                <li className="flex items-center gap-2"><span className="text-xl">🎯</span> Sdílejte reálné use-casy a projekty</li>
+                <li className="flex items-center gap-2"><span className="text-xl">⚡</span> Objevte pokročilé automatizace</li>
+                <li className="flex items-center gap-2"><span className="text-xl">📚</span> Přístup k exkluzivním vzdělávacím materiálům</li>
+                <li className="flex items-center gap-2"><span className="text-xl">💡</span> Získejte zkušenosti od praktiků</li>
               </ul>
               <div className="flex flex-col sm:flex-row gap-3 w-full justify-center mt-2">
                 <Button onClick={() => navigate("/registrace")}
                   variant="gradient"
                   className="px-8 py-4 text-lg font-bold rounded-xl shadow bg-gradient-to-r from-agent-blue to-agent-purple hover:opacity-90 transition-all">
-                  Získat přístup do komunity
+                  Připojit se zdarma
                 </Button>
                 <Button variant="outline" onClick={() => navigate("/prihlaseni")}
                   className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl">
