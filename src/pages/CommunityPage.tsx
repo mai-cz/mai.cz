@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import CommunityFeed from "@/components/community/CommunityFeed";
+import CommunityNavigation from "@/components/community/CommunityNavigation";
 import CommunityChat from "@/components/community/CommunityChat";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DiscussionsSection from "@/components/community/sections/DiscussionsSection";
+import UseCasesSection from "@/components/community/sections/UseCasesSection";
+import ExperiencesSection from "@/components/community/sections/ExperiencesSection";
+import AutomationSection from "@/components/community/sections/AutomationSection";
+import LearningSection from "@/components/community/sections/LearningSection";
+import { TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,7 +50,7 @@ const CommunityPage = () => {
     if (!isLoading && isAuthenticated && !isWelcomed) {
       toast({
         title: "Vítejte v komunitě!",
-        description: "Sdílejte své zkušenosti a spojte se s ostatními AI nadšenci.",
+        description: "Prozkoumejte různé sekce komunity a spojte se s ostatními AI nadšenci.",
         variant: "success",
       });
       setIsWelcomed(true);
@@ -61,25 +66,52 @@ const CommunityPage = () => {
 
   return <div className="min-h-screen flex flex-col">
       <Navbar />
-      <div className="flex-grow container py-12">
+      <div className="flex-grow container py-8">
         {isAuthenticated ? (
           isMobile ? (
-            <Tabs defaultValue="feed" className="w-full">
-              <TabsList className="w-full mb-6">
-                <TabsTrigger value="feed" className="flex-1">Příspěvky</TabsTrigger>
-                <TabsTrigger value="chat" className="flex-1">Live Chat</TabsTrigger>
-              </TabsList>
-              <TabsContent value="feed" className="mt-0">
-                <CommunityFeed />
+            <CommunityNavigation>
+              <TabsContent value="discussions" className="mt-0">
+                <DiscussionsSection />
+              </TabsContent>
+              <TabsContent value="use-cases" className="mt-0">
+                <UseCasesSection />
+              </TabsContent>
+              <TabsContent value="experiences" className="mt-0">
+                <ExperiencesSection />
+              </TabsContent>
+              <TabsContent value="automation" className="mt-0">
+                <AutomationSection />
+              </TabsContent>
+              <TabsContent value="learning" className="mt-0">
+                <LearningSection />
               </TabsContent>
               <TabsContent value="chat" className="mt-0">
                 <CommunityChat />
               </TabsContent>
-            </Tabs>
+            </CommunityNavigation>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-8">
-                <CommunityFeed />
+                <CommunityNavigation>
+                  <TabsContent value="discussions" className="mt-0">
+                    <DiscussionsSection />
+                  </TabsContent>
+                  <TabsContent value="use-cases" className="mt-0">
+                    <UseCasesSection />
+                  </TabsContent>
+                  <TabsContent value="experiences" className="mt-0">
+                    <ExperiencesSection />
+                  </TabsContent>
+                  <TabsContent value="automation" className="mt-0">
+                    <AutomationSection />
+                  </TabsContent>
+                  <TabsContent value="learning" className="mt-0">
+                    <LearningSection />
+                  </TabsContent>
+                  <TabsContent value="chat" className="mt-0">
+                    <CommunityChat />
+                  </TabsContent>
+                </CommunityNavigation>
               </div>
               <div className="lg:col-span-4">
                 <div className="space-y-6 sticky top-24">

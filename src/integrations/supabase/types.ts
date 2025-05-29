@@ -302,10 +302,10 @@ export type Database = {
           published_at: string | null
           read_time: number | null
           slug: string
+          source_url: string | null
           title: string
           updated_at: string | null
           views: number | null
-          source_url: string | null
         }
         Insert: {
           author?: string | null
@@ -321,10 +321,10 @@ export type Database = {
           published_at?: string | null
           read_time?: number | null
           slug: string
+          source_url?: string | null
           title: string
           updated_at?: string | null
           views?: number | null
-          source_url?: string | null
         }
         Update: {
           author?: string | null
@@ -340,10 +340,10 @@ export type Database = {
           published_at?: string | null
           read_time?: number | null
           slug?: string
+          source_url?: string | null
           title?: string
           updated_at?: string | null
           views?: number | null
-          source_url?: string | null
         }
         Relationships: []
       }
