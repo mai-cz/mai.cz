@@ -17,8 +17,8 @@ const HeroSection = () => {
   return <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
       {/* Modern animated background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        {/* Main gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-blue-50/30 to-purple-50/40"></div>
+        {/* Main gradient background - mobile: více bílé zleva, desktop: původní */}
+        <div className="absolute inset-0 sm:bg-gradient-to-br sm:from-white sm:via-blue-50/30 sm:to-purple-50/40" style={{ background: 'linear-gradient(to right, white 0%, white 70%, #eff6ff 100%)' }}></div>
         
         {/* Large blob shapes */}
         <div className="absolute top-0 -right-64 w-[40rem] h-[40rem] bg-gradient-to-br from-agent-purple/20 to-agent-blue/10 rounded-full blur-3xl animate-pulse-slow opacity-70"></div>
@@ -37,9 +37,9 @@ const HeroSection = () => {
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center animate-fade-in">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-agent-purple/10 to-agent-blue/10 text-agent-purple mb-6">
-            <Sparkles className="h-4 w-4" />
-            <span className="text-sm font-medium">Objevte sílu AI</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white mb-6">
+            <Sparkles className="h-4 w-4 text-black" />
+            <span className="text-sm font-medium text-black">Ovládněte AI dříve, než to bude naopak</span>
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
@@ -85,14 +85,14 @@ Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
           <div className="mt-8">
             <h3 className="text-gray-500 font-medium mb-4 flex items-center justify-center gap-2">
               <Lightbulb className="h-4 w-4" />
-              Populární kategorie
+              Pro koho je to určeno?
             </h3>
-            <div className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-3 overflow-x-auto pb-6 sm:pb-0 px-4 sm:px-0 -mx-4 sm:mx-0">
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Markeťáci</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">E-shopaři</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Podnikatelé</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Freelanceři</Button>
-              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:border-agent-purple/80 hover:bg-agent-purple/5 hover:text-agent-purple font-medium whitespace-nowrap shadow-sm transition-all">Vývojáři</Button>
+            <div className="flex flex-wrap justify-center gap-1 pb-4 px-0">
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:bg-black hover:text-white hover:border-black font-medium whitespace-nowrap shadow-sm transition-all text-xs px-3 py-1">Markeťáci</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:bg-black hover:text-white hover:border-black font-medium whitespace-nowrap shadow-sm transition-all text-xs px-3 py-1">E-shopaři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:bg-black hover:text-white hover:border-black font-medium whitespace-nowrap shadow-sm transition-all text-xs px-3 py-1">Podnikatelé</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:bg-black hover:text-white hover:border-black font-medium whitespace-nowrap shadow-sm transition-all text-xs px-3 py-1">Freelanceři</Button>
+              <Button variant="outline" className="rounded-full border border-purple-200 bg-white hover:bg-black hover:text-white hover:border-black font-medium whitespace-nowrap shadow-sm transition-all text-xs px-3 py-1">Vývojáři</Button>
             </div>
           </div>
         </div>

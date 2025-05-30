@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +6,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import { Search, Plus, Edit, Trash2, CalendarDays } from "lucide-react";
 import { Newsletter } from "@/components/Newsletter";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { useNewsData, NewsArticle } from "@/hooks/useNewsData";
@@ -23,6 +22,20 @@ const NewsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<NewsArticle | undefined>();
+
+  // Výběr článků aktuálního týdne
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - ((now.getDay() + 6) % 7)); // pondělí
+  startOfWeek.setHours(0, 0, 0, 0);
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 7);
+  endOfWeek.setHours(23, 59, 59, 999);
+  const weekArticles = articles.filter(a => {
+    if (!a.published_at) return false;
+    const d = new Date(a.published_at);
+    return d >= startOfWeek && d < endOfWeek;
+  }).slice(0, 3);
 
   useEffect(() => {
     if (articles.length > 0) {
@@ -169,6 +182,42 @@ const NewsPage = () => {
             />
           </div>
         </div>
+
+        {/* Shrnutí aktuálního týdne */}
+        {weekArticles.length > 0 && (
+          <div className="mb-10">
+            <div className="flex items-center gap-3 mb-3">
+              <CalendarDays className="h-6 w-6 text-agent-blue" />
+              <span className="text-lg font-semibold text-agent-blue">Hlavní zprávy tohoto týdne</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {weekArticles.map((article, idx) => (
+                <Link to={`/news/${article.slug}`} key={article.id} className="group block bg-white/90 border border-agent-blue/10 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden">
+                  <div className="relative h-36 sm:h-32 md:h-28 overflow-hidden">
+                    <img
+                      src={getImageUrl(article, idx)}
+                      alt={article.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    {article.category && (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold bg-agent-blue text-white shadow border border-white/20">
+                        {article.category}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-bold text-base text-gray-900 mb-1 line-clamp-2 group-hover:text-agent-blue transition-colors">{article.title}</h3>
+                    <p className="text-xs text-gray-600 line-clamp-2 mb-1">{article.excerpt || 'Přečtěte si více...'}</p>
+                    <div className="flex items-center justify-between text-[11px] text-gray-500">
+                      <span>{formatDate(article.published_at)}</span>
+                      <span>{article.read_time || 5} min čtení</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">

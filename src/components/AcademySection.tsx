@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -113,9 +112,8 @@ const AcademySection = () => {
             <span className="text-sm font-medium text-gray-700">AI Akademie</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900 leading-tight">
-            Staňte se expertem na
-            <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent"> umělou inteligenci</span>
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-black">
+            Ovládněte AI dříve, než to bude naopak
           </h2>
           
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
@@ -238,7 +236,7 @@ const AcademySection = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {recommendedCourses.map((course) => (
-              <Card key={course.id} className="group hover:shadow-lg transition-all duration-300 border-0 shadow-sm bg-white">
+              <Card key={course.id} className="group hover:shadow-lg transition-all duration-300 border-0 shadow-sm bg-white group-hover:bg-agent-blue/10">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-start mb-4">
                     <Badge className={`
@@ -255,8 +253,8 @@ const AcademySection = () => {
                     </div>
                   </div>
                   
-                  <h4 className="text-lg font-bold mb-2 line-clamp-2 text-gray-900 group-hover:text-agent-purple transition-colors">{course.title}</h4>
-                  <p className="text-gray-600 text-sm line-clamp-2 mb-4">{course.description}</p>
+                  <h4 className="text-lg font-bold mb-2 line-clamp-2 text-gray-900 transition-colors">{course.title}</h4>
+                  <p className="text-gray-600 text-sm line-clamp-2 mb-4 transition-colors">{course.description}</p>
                   
                   <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
                     <div className="flex items-center gap-1">
@@ -272,7 +270,7 @@ const AcademySection = () => {
                   <Button 
                     variant="outline"
                     onClick={() => navigate(`/academy/${course.id}`)}
-                    className="w-full group-hover:border-agent-purple group-hover:text-agent-purple transition-colors"
+                    className="w-full transition-colors group-hover:bg-agent-blue group-hover:text-white group-hover:border-agent-blue"
                   >
                     Zobrazit kurz
                   </Button>
@@ -295,13 +293,13 @@ const AcademySection = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {studyMaterials.map((material) => (
                 <Link to={`/guides/${material.id}`} key={material.id} className="group">
-                  <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300 h-full">
+                  <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:bg-agent-blue/10 transition-all duration-300 h-full">
                     <div className="mb-4">
                       <Badge variant="outline" className="text-xs text-amber-700 border-amber-200 bg-amber-50">
                         {material.category}
                       </Badge>
                     </div>
-                    <h4 className="font-bold mb-2 group-hover:text-agent-purple transition-colors line-clamp-2">{material.title}</h4>
+                    <h4 className="font-bold mb-2 transition-colors line-clamp-2">{material.title}</h4>
                     <p className="text-sm text-gray-600 line-clamp-3">{material.description}</p>
                   </div>
                 </Link>

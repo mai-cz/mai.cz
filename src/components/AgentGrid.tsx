@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { agents, categories } from "@/data/agents";
 import AgentCard from "./AgentCard";
@@ -179,10 +178,10 @@ const AgentGrid = () => {
       {/* Improved horizontal tab navigation with a card container */}
       <div className="bg-white rounded-lg shadow-sm p-4 mb-8">
         <Tabs defaultValue="all" className="w-full" onValueChange={handleTabChange}>
-          <TabsList className="w-full flex flex-wrap justify-start gap-2 bg-gray-50 p-2 rounded-md">
+          <TabsList className="w-full flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-x-visible gap-2 sm:gap-2 bg-gray-50 p-2 rounded-md -mx-4 px-4 sm:mx-0 sm:px-2">
             <TabsTrigger 
               value="all" 
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-3 py-1 text-xs sm:px-4 sm:py-2 sm:text-base whitespace-nowrap"
             >
               Všichni agenti
             </TabsTrigger>
@@ -190,7 +189,7 @@ const AgentGrid = () => {
               <TabsTrigger 
                 key={category} 
                 value={category.toLowerCase()}
-                className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2"
+                className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-3 py-1 text-xs sm:px-4 sm:py-2 sm:text-base whitespace-nowrap"
               >
                 {getCategoryLabel(category)}
               </TabsTrigger>

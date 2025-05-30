@@ -17,7 +17,9 @@ import {
   Facebook,
   Twitter,
   Linkedin,
-  Send as Whatsapp
+  Send as Whatsapp,
+  Edit,
+  Trash2
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
@@ -34,6 +36,20 @@ import { Link } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { Comments } from "@/components/Comments";
 import { markdownToHtml } from "@/utils/markdown";
+import { useUserRoles } from "@/hooks/useUserRoles";
+import { useNewsData } from "@/hooks/useNewsData";
+import { NewsForm } from "@/components/admin/NewsForm";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 // Interface pro článek z databáze
 interface NewsArticle {
@@ -64,6 +80,10 @@ const ArticleDetail = () => {
   const [lastUpdated] = useState(new Date());
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const { isAdmin } = useUserRoles();
+  const { updateArticle, deleteArticle } = useNewsData();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -241,6 +261,24 @@ const ArticleDetail = () => {
     }
   };
 
+  const handleEdit = () => {
+    setIsFormOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!article) return;
+    await deleteArticle(article.id);
+    navigate("/news");
+  };
+
+  const handleSubmit = async (data: any) => {
+    if (!article) return;
+    await updateArticle(article.id, data);
+    setIsFormOpen(false);
+    // Refresh article after update
+    window.location.reload();
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -319,6 +357,43 @@ const ArticleDetail = () => {
                   <Clock className="h-4 w-4 mr-1" />
                   <span>{article.read_time || 5} min čtení</span>
                 </div>
+                {isAdmin && (
+                  <div className="flex gap-1 ml-4">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={handleEdit}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-8 w-8 p-0"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Smazat článek</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Opravdu chcete smazat článek "{article.title}"? Tato akce je nevratná.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Zrušit</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleDelete}>
+                            Smazat
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                )}
               </div>
               
               <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 leading-tight">{article.title}</h1>
@@ -551,6 +626,12 @@ const ArticleDetail = () => {
         
         {/* Comments section - moved and properly positioned */}
         <Comments articleId={article.id} />
+        <NewsForm
+          open={isFormOpen}
+          onOpenChange={setIsFormOpen}
+          article={article}
+          onSubmit={handleSubmit}
+        />
       </main>
       <Footer />
     </div>
