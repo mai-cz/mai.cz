@@ -190,125 +190,127 @@ const AgentDetail = () => {
               <p className="text-lg text-gray-700 mb-4 max-w-2xl mx-auto">{agentDetails.purpose}</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
                 <Button variant="gradient" className="text-lg font-bold px-8 py-4 rounded-xl">Vyzkoušet zdarma</Button>
-                <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl">Nezávazná konzultace</Button>
+                <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/contact')}>Nezávazná konzultace</Button>
               </div>
               <div className="text-sm text-gray-500">Poslední aktualizace: {agentDetails.lastUpdate}</div>
             </CardContent>
           </Card>
 
-          {/* Jak to funguje */}
-          <Card className="mb-10 border border-agent-blue/10 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12">
-              <h2 className="text-2xl font-bold text-agent-blue mb-4 text-center">Jak to funguje?</h2>
-              <div className="max-w-3xl mx-auto">
-                <AgentDiagram 
-                  examples={agentDetails.examples} 
-                  color={agent.color}
-                  getButtonColorClass={colorSchemes.getButtonColorClass}
-                  getBorderColorClass={colorSchemes.getBorderColorClass}
-                />
+          {/* Blur overlayed sekce - agenti v přípravě */}
+          <div className="relative">
+            <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
+              <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
+              <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
+                <span className="text-3xl md:text-4xl font-bold text-agent-blue mb-2">Agenti jsou v přípravě</span>
+                <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/contact' className='text-agent-purple underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Use-casy */}
-          <Card className="mb-10 border border-agent-purple/10 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12">
-              <h2 className="text-2xl font-bold text-agent-purple mb-4 text-center">Nejčastější využití v byznysu</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-                {agentDetails.useCase.map((uc, i) => (
-                  <Card key={i} className="group border border-agent-blue/10 bg-white/95 shadow-sm flex flex-col items-center p-6 hover:bg-agent-blue/10 transition">
-                    <Badge className="mb-3 bg-agent-blue/10 text-agent-blue">Use-case</Badge>
-                    <span className="font-bold text-lg mb-1 text-center">{uc}</span>
-                    <span className="text-gray-500 text-sm text-center">{agentDetails.purpose}</span>
-                  </Card>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Automatizace & šablony/workflows */}
-          <Card className="mb-10 border border-agent-orange/10 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12">
-              <h2 className="text-2xl font-bold text-agent-orange mb-4 text-center">Automatizace & šablony</h2>
-              <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-8 text-center max-w-3xl mx-auto">
-                <p className="text-gray-700 mb-4">Zrychlete nasazení díky připraveným šablonám a workflow. Vyberte si z nejčastějších automatizací nebo si vytvořte vlastní na míru.</p>
-                <div className="flex flex-wrap gap-3 justify-center">
-                  <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Automatizace objednávek</Badge>
-                  <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Reporting & analýzy</Badge>
-                  <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Zákaznická podpora</Badge>
-                  <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Marketingové kampaně</Badge>
-                  <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Vlastní workflow</Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* ROI & přínosy */}
-          <Card className="mb-10 border border-green-100 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12">
-              <h2 className="text-2xl font-bold text-green-600 mb-4 text-center">Přínosy & návratnost (ROI)</h2>
-              <div className="flex flex-wrap gap-6 justify-center mb-4">
-                <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
-                  <span className="text-3xl mb-2">⏱️</span>
-                  <span className="font-bold text-lg">Úspora času</span>
-                  <span className="text-gray-600 text-sm text-center">Průměrná úspora 20+ hodin měsíčně</span>
-                </Card>
-                <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
-                  <span className="text-3xl mb-2">💸</span>
-                  <span className="font-bold text-lg">Snížení nákladů</span>
-                  <span className="text-gray-600 text-sm text-center">Méně chyb, méně rutinní práce</span>
-                </Card>
-                <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
-                  <span className="text-3xl mb-2">🚀</span>
-                  <span className="font-bold text-lg">Rychlé nasazení</span>
-                  <span className="text-gray-600 text-sm text-center">Hotovo za pár dní, ne měsíců</span>
-                </Card>
-              </div>
-              <div className="mt-4 text-sm text-gray-700 text-center">Chcete vidět konkrétní příklady? <a href="/community#knowhow" className="text-agent-blue underline font-medium">Podívejte se na zkušenosti firem v komunitě</a></div>
-            </CardContent>
-          </Card>
-
-          {/* FAQ & technické detaily */}
-          <Card className="mb-10 border border-agent-blue/10 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12">
-              <h2 className="text-2xl font-bold text-agent-blue mb-4 text-center">Časté dotazy & technické detaily</h2>
-              <div className="max-w-3xl mx-auto">
-                <Tabs defaultValue="faq" className="w-full">
-                  <TabsList className="grid grid-cols-2 mb-8">
-                    <TabsTrigger value="faq" className="text-sm sm:text-base">FAQ</TabsTrigger>
-                    <TabsTrigger value="technical" className="text-sm sm:text-base">Technické parametry</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="faq">
-                    <AgentFaqSection faq={agentDetails.faq} />
-                  </TabsContent>
-                  <TabsContent value="technical">
-                    <AgentTechnicalSpecs
-                      tokens={agentDetails.tokens}
-                      maxOutputTokens={agentDetails.maxOutputTokens}
-                      latency={agentDetails.latency}
-                      modelVersion={agentDetails.modelVersion}
-                      responses={agentDetails.responses}
-                      dataRetention={agentDetails.dataRetention}
-                      pricingModel={agentDetails.pricingModel}
-                      creator={agentDetails.creator}
+            </div>
+            <div className="blur-sm select-none pointer-events-none" aria-hidden="true">
+              {/* Jak to funguje a další sekce */}
+              <Card className="mb-10 border border-agent-blue/10 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12">
+                  <h2 className="text-2xl font-bold text-agent-blue mb-4 text-center">Jak to funguje?</h2>
+                  <div className="max-w-3xl mx-auto">
+                    <AgentDiagram 
+                      examples={agentDetails.examples} 
+                      color={agent.color}
+                      getButtonColorClass={colorSchemes.getButtonColorClass}
+                      getBorderColorClass={colorSchemes.getBorderColorClass}
                     />
-                  </TabsContent>
-                </Tabs>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* CTA sekce */}
-          <Card className="mb-8 border border-agent-blue/10 shadow-sm bg-white/90">
-            <CardContent className="py-8 px-6 sm:px-12 text-center">
-              <h2 className="text-2xl font-bold mb-4">Chci nasadit agenta do svého byznysu</h2>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button variant="gradient" className="text-lg font-bold px-8 py-4 rounded-xl">Vyzkoušet zdarma</Button>
-                <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl">Nezávazná konzultace</Button>
-              </div>
-            </CardContent>
-          </Card>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="mb-10 border border-agent-purple/10 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12">
+                  <h2 className="text-2xl font-bold text-agent-purple mb-4 text-center">Nejčastější využití v byznysu</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+                    {agentDetails.useCase.map((uc, i) => (
+                      <Card key={i} className="group border border-agent-blue/10 bg-white/95 shadow-sm flex flex-col items-center p-6 hover:bg-agent-blue/10 transition">
+                        <Badge className="mb-3 bg-agent-blue/10 text-agent-blue">Use-case</Badge>
+                        <span className="font-bold text-lg mb-1 text-center">{uc}</span>
+                        <span className="text-gray-500 text-sm text-center">{agentDetails.purpose}</span>
+                      </Card>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="mb-10 border border-agent-orange/10 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12">
+                  <h2 className="text-2xl font-bold text-agent-orange mb-4 text-center">Automatizace & šablony</h2>
+                  <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-8 text-center max-w-3xl mx-auto">
+                    <p className="text-gray-700 mb-4">Zrychlete nasazení díky připraveným šablonám a workflow. Vyberte si z nejčastějších automatizací nebo si vytvořte vlastní na míru.</p>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                      <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Automatizace objednávek</Badge>
+                      <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Reporting & analýzy</Badge>
+                      <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Zákaznická podpora</Badge>
+                      <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Marketingové kampaně</Badge>
+                      <Badge className="bg-orange-100/60 border border-orange-200 text-orange-900 font-medium">Vlastní workflow</Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="mb-10 border border-green-100 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12">
+                  <h2 className="text-2xl font-bold text-green-600 mb-4 text-center">Přínosy & návratnost (ROI)</h2>
+                  <div className="flex flex-wrap gap-6 justify-center mb-4">
+                    <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
+                      <span className="text-3xl mb-2">⏱️</span>
+                      <span className="font-bold text-lg">Úspora času</span>
+                      <span className="text-gray-600 text-sm text-center">Průměrná úspora 20+ hodin měsíčně</span>
+                    </Card>
+                    <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
+                      <span className="text-3xl mb-2">💸</span>
+                      <span className="font-bold text-lg">Snížení nákladů</span>
+                      <span className="text-gray-600 text-sm text-center">Méně chyb, méně rutinní práce</span>
+                    </Card>
+                    <Card className="flex flex-col items-center border-0 bg-green-50/80 shadow-none p-6 w-56">
+                      <span className="text-3xl mb-2">🚀</span>
+                      <span className="font-bold text-lg">Rychlé nasazení</span>
+                      <span className="text-gray-600 text-sm text-center">Hotovo za pár dní, ne měsíců</span>
+                    </Card>
+                  </div>
+                  <div className="mt-4 text-sm text-gray-700 text-center">Chcete vidět konkrétní příklady? <a href="/community#knowhow" className="text-agent-blue underline font-medium">Podívejte se na zkušenosti firem v komunitě</a></div>
+                </CardContent>
+              </Card>
+              <Card className="mb-10 border border-agent-blue/10 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12">
+                  <h2 className="text-2xl font-bold text-agent-blue mb-4 text-center">Časté dotazy & technické detaily</h2>
+                  <div className="max-w-3xl mx-auto">
+                    <Tabs defaultValue="faq" className="w-full">
+                      <TabsList className="grid grid-cols-2 mb-8">
+                        <TabsTrigger value="faq" className="text-sm sm:text-base">FAQ</TabsTrigger>
+                        <TabsTrigger value="technical" className="text-sm sm:text-base">Technické parametry</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="faq">
+                        <AgentFaqSection faq={agentDetails.faq} />
+                      </TabsContent>
+                      <TabsContent value="technical">
+                        <AgentTechnicalSpecs
+                          tokens={agentDetails.tokens}
+                          maxOutputTokens={agentDetails.maxOutputTokens}
+                          latency={agentDetails.latency}
+                          modelVersion={agentDetails.modelVersion}
+                          responses={agentDetails.responses}
+                          dataRetention={agentDetails.dataRetention}
+                          pricingModel={agentDetails.pricingModel}
+                          creator={agentDetails.creator}
+                        />
+                      </TabsContent>
+                    </Tabs>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="mb-8 border border-agent-blue/10 shadow-sm bg-white/90">
+                <CardContent className="py-8 px-6 sm:px-12 text-center">
+                  <h2 className="text-2xl font-bold mb-4">Chci nasadit agenta do svého byznysu</h2>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <Button variant="gradient" className="text-lg font-bold px-8 py-4 rounded-xl">Vyzkoušet zdarma</Button>
+                    <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/contact')}>Nezávazná konzultace</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
       </main>
       <Footer />

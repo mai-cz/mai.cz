@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -106,6 +105,11 @@ const AcademyPage = () => {
     
     fetchData();
   }, [toast]);
+  
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   
   const renderSkeletons = (count: number) => {
     return Array(count).fill(0).map((_, index) => (

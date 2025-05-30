@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, Plus, Edit, Trash2, CalendarDays } from "lucide-react";
+import { Search, Plus, Edit, Trash2, CalendarDays, Newspaper } from "lucide-react";
 import { Newsletter } from "@/components/Newsletter";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { useNewsData, NewsArticle } from "@/hooks/useNewsData";
@@ -187,39 +187,50 @@ const NewsPage = () => {
         {weekArticles.length > 0 && (
           <div className="mb-10">
             <div className="flex items-center gap-3 mb-3">
-              <CalendarDays className="h-6 w-6 text-agent-blue" />
-              <span className="text-lg font-semibold text-agent-blue">Hlavní zprávy tohoto týdne</span>
+              <Newspaper className="h-7 w-7 text-agent-blue" />
+              <span className="text-2xl font-bold text-black">Hlavní zprávy tohoto týdne</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {weekArticles.map((article, idx) => (
-                <Link to={`/news/${article.slug}`} key={article.id} className="group block bg-white/90 border border-agent-blue/10 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden">
-                  <div className="relative h-36 sm:h-32 md:h-28 overflow-hidden">
-                    <img
-                      src={getImageUrl(article, idx)}
-                      alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    {article.category && (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold bg-agent-blue text-white shadow border border-white/20">
-                        {article.category}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <h3 className="font-bold text-base text-gray-900 mb-1 line-clamp-2 group-hover:text-agent-blue transition-colors">{article.title}</h3>
-                    <p className="text-xs text-gray-600 line-clamp-2 mb-1">{article.excerpt || 'Přečtěte si více...'}</p>
-                    <div className="flex items-center justify-between text-[11px] text-gray-500">
-                      <span>{formatDate(article.published_at)}</span>
-                      <span>{article.read_time || 5} min čtení</span>
+                <Card key={article.id} className="bg-white/90 backdrop-blur-sm border-0 shadow-sm overflow-hidden group relative">
+                  <Link to={`/news/${article.slug}`}>  
+                    <div className="aspect-video relative">
+                      <img
+                        src={getImageUrl(article, idx)}
+                        alt={article.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      {article.category && (
+                        <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-agent-blue text-white shadow-lg backdrop-blur-sm border border-white/20">
+                          {article.category}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                </Link>
+                    <CardContent className="p-4">
+                      <h3 className="text-lg font-bold text-gray-900 line-clamp-2 hover:text-agent-purple transition-colors duration-200">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-gray-500 mt-2 line-clamp-3">
+                        {article.excerpt || 'Přečtěte si více...'}
+                      </p>
+                      <div className="flex items-center justify-between mt-4">
+                        <span className="text-xs text-gray-500">
+                          {formatDate(article.published_at)}
+                        </span>
+                        <span className="text-xs text-gray-500 flex items-center">
+                          {article.read_time || 5} min čtení
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Link>
+                </Card>
               ))}
             </div>
           </div>
         )}
 
-        {/* Articles Grid */}
+        {/* Titulek nad gridem novinek */}
+        <h2 className="text-2xl font-bold text-black mb-6">Nejnovější zprávy</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {isLoading ? (
             // Loading skeletons

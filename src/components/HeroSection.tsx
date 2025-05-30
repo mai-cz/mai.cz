@@ -51,8 +51,7 @@ const HeroSection = () => {
             </span>
           </h1>
           
-          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. 
-Naši AI agenti šetří čas, vydělávají peníze a nekecají.</p>
+          <p className="text-xl sm:text-2xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto md:text-2xl">Nepotřebuješ další zázračný nástroj. Potřebuješ něco, co prostě maká. Naši AI agenti šetří čas, vytvářejí hodnotu a nekecají.</p>
           
           {/* Search bar - improved responsive version */}
           <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-10 sm:mb-12 drop-shadow-lg">
