@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { LiveIndicator } from "@/components/LiveIndicator";
+import { useNewsData } from "@/hooks/useNewsData";
 
 // Definice typu pro články z news_articles tabulky
 interface NewsArticle {
@@ -25,46 +26,8 @@ interface NewsArticle {
 }
 
 const ContentSection = () => {
-  const [news, setNews] = useState<NewsArticle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { articles: news, isLoading } = useNewsData();
   const { toast } = useToast();
-
-  // Načtení článků z Supabase
-  useEffect(() => {
-    const fetchArticles = async () => {
-      setIsLoading(true);
-      try {
-        const { data: articles, error } = await supabase
-          .from("news_articles")
-          .select("*")
-          .order("published_at", { ascending: false })
-          .limit(8);
-
-        if (error) {
-          throw error;
-        }
-
-        if (articles && articles.length > 0) {
-          setNews(articles);
-        } else {
-          // Fallback na ukázkové články pokud nejsou žádné v databázi
-          setNews(sampleNews);
-        }
-      } catch (error) {
-        console.error("Chyba při načítání článků:", error);
-        toast({
-          title: "Nepodařilo se načíst novinky",
-          description: "Používáme ukázkové články.",
-          variant: "destructive",
-        });
-        setNews(sampleNews);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchArticles();
-  }, [toast]);
 
   // Ukázkové články pro případ, že nemáme žádné články v databázi
   const sampleNews = [
@@ -153,6 +116,10 @@ const ContentSection = () => {
         {isLoading ? (
           <div className="flex justify-center items-center h-32">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple"></div>
+          </div>
+        ) : news.length === 0 ? (
+          <div className="text-center py-8 text-gray-500">
+            Zatím nejsou k dispozici žádné články.
           </div>
         ) : (
           <div className="grid grid-cols-12 gap-4 md:gap-6">
