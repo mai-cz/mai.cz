@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useUserRoles } from "@/hooks/useUserRoles";
@@ -5,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserManagement from "@/components/admin/UserManagement";
-import NewsManagement from "@/components/admin/NewsManagement";
+import { NewsManagement } from "@/components/admin/NewsManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper } from "lucide-react";
