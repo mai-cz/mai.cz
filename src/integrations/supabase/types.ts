@@ -9,6 +9,108 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      community_automations: {
+        Row: {
+          category: string
+          complexity: string
+          created_at: string
+          description: string
+          downloads: number | null
+          estimated_time: string
+          features: string[] | null
+          framework: string
+          id: string
+          language: string
+          rating: number | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          complexity: string
+          created_at?: string
+          description: string
+          downloads?: number | null
+          estimated_time: string
+          features?: string[] | null
+          framework: string
+          id?: string
+          language: string
+          rating?: number | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          complexity?: string
+          created_at?: string
+          description?: string
+          downloads?: number | null
+          estimated_time?: string
+          features?: string[] | null
+          framework?: string
+          id?: string
+          language?: string
+          rating?: number | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_experiences: {
+        Row: {
+          category: string
+          comments: number | null
+          content: string
+          created_at: string
+          difficulty: string
+          id: string
+          likes: number | null
+          rating: number | null
+          read_time: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          comments?: number | null
+          content: string
+          created_at?: string
+          difficulty: string
+          id?: string
+          likes?: number | null
+          rating?: number | null
+          read_time: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          comments?: number | null
+          content?: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          likes?: number | null
+          rating?: number | null
+          read_time?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       community_messages: {
         Row: {
           author_avatar: string | null
@@ -100,6 +202,54 @@ export type Database = {
           likes?: number
           media_type?: string | null
           media_url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_use_cases: {
+        Row: {
+          category: string
+          comments: number | null
+          company: string
+          created_at: string
+          description: string
+          id: string
+          likes: number | null
+          roi: string
+          tags: string[] | null
+          time_to_implement: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          comments?: number | null
+          company: string
+          created_at?: string
+          description: string
+          id?: string
+          likes?: number | null
+          roi: string
+          tags?: string[] | null
+          time_to_implement: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          comments?: number | null
+          company?: string
+          created_at?: string
+          description?: string
+          id?: string
+          likes?: number | null
+          roi?: string
+          tags?: string[] | null
+          time_to_implement?: string
+          title?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
