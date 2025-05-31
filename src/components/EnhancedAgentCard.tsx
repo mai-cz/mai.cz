@@ -9,17 +9,6 @@ import {
   DollarSign,
   Star,
   Users,
-  TrendingUp,
-  ShoppingBag,
-  BarChart,
-  MessageSquare,
-  Package,
-  Activity,
-  User,
-  Lightbulb,
-  Heart,
-  Book,
-  Database,
   ArrowRight,
   Zap
 } from "lucide-react";
@@ -34,117 +23,77 @@ interface EnhancedAgentCardProps {
 const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   
-  // Get the appropriate icon and illustration based on the agent type
-  const getAgentIcon = () => {
-    switch (agent.name) {
-      case "Marketingový agent":
-        return <ShoppingBag className="h-6 w-6" />;
-      case "SEO agent":
-        return <BarChart className="h-6 w-6" />;
-      case "Sales agent (outbound)":
-        return <Users className="h-6 w-6" />;
-      case "Support agent (mail/chat/voice)":
-        return <MessageSquare className="h-6 w-6" />;
-      case "Product content agent":
-        return <Package className="h-6 w-6" />;
-      case "Competitor intelligence agent":
-        return <Activity className="h-6 w-6" />;
-      case "Trend & news agent":
-        return <TrendingUp className="h-6 w-6" />;
-      case "Account manager agent":
-        return <User className="h-6 w-6" />;
-      case "Product idea validator":
-        return <Lightbulb className="h-6 w-6" />;
-      case "Terapeutický agent (Klidomat)":
-        return <Heart className="h-6 w-6" />;
-      case "Pohádkový agent (Pohadka.app)":
-        return <Book className="h-6 w-6" />;
-      case "AI chatbot z vlastních dat":
-        return <Database className="h-6 w-6" />;
-      default:
-        return <ShoppingBag className="h-6 w-6" />;
-    }
-  };
-
-  // Get illustration based on agent type
+  // Get professional illustration based on the agent type
   const getAgentIllustration = () => {
-    const baseStyle = "w-full h-32 object-cover rounded-t-lg";
-    
-    // Use gradients as placeholder illustrations
+    // Using actual images from the knowledge base for professional look
     switch (agent.category.toLowerCase()) {
       case "marketing":
         return (
-          <div className="w-full h-32 bg-gradient-to-br from-purple-400 via-pink-400 to-red-400 rounded-t-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-              {getAgentIcon()}
-            </div>
+          <div className="w-full h-48 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center overflow-hidden">
+            <img 
+              src="/lovable-uploads/0235ec47-d51d-4a4b-b18f-ecd837c17cc6.png" 
+              alt="Marketing Agent"
+              className="w-full h-full object-cover"
+            />
           </div>
         );
       case "e-commerce":
         return (
-          <div className="w-full h-32 bg-gradient-to-br from-blue-400 via-cyan-400 to-teal-400 rounded-t-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-              {getAgentIcon()}
+          <div className="w-full h-48 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-sm flex items-center justify-center">
+                <div className="w-12 h-12 bg-blue-500 rounded-xl"></div>
+              </div>
+              <div className="text-sm font-medium text-gray-700">E-commerce</div>
             </div>
           </div>
         );
       case "podpora":
         return (
-          <div className="w-full h-32 bg-gradient-to-br from-green-400 via-emerald-400 to-teal-400 rounded-t-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-              {getAgentIcon()}
+          <div className="w-full h-48 bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-sm flex items-center justify-center">
+                <div className="w-12 h-12 bg-green-500 rounded-xl"></div>
+              </div>
+              <div className="text-sm font-medium text-gray-700">Podpora</div>
             </div>
           </div>
         );
       case "analytika":
         return (
-          <div className="w-full h-32 bg-gradient-to-br from-orange-400 via-amber-400 to-yellow-400 rounded-t-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-              {getAgentIcon()}
+          <div className="w-full h-48 bg-gradient-to-br from-orange-50 to-amber-100 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-sm flex items-center justify-center">
+                <div className="w-12 h-12 bg-orange-500 rounded-xl"></div>
+              </div>
+              <div className="text-sm font-medium text-gray-700">Analytika</div>
             </div>
           </div>
         );
       default:
         return (
-          <div className="w-full h-32 bg-gradient-to-br from-gray-400 via-slate-400 to-zinc-400 rounded-t-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-              {getAgentIcon()}
+          <div className="w-full h-48 bg-gradient-to-br from-gray-50 to-slate-100 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-sm flex items-center justify-center">
+                <div className="w-12 h-12 bg-gray-500 rounded-xl"></div>
+              </div>
+              <div className="text-sm font-medium text-gray-700">AI Agent</div>
             </div>
           </div>
         );
     }
   };
   
-  // Enhanced color styles
+  // Minimalist color styles
   const style = useMemo(() => {
-    const getCardStyle = (color: Agent["color"]) => {
-      switch (color) {
-        case "primary":
-          return {
-            accent: "from-agent-purple to-agent-blue",
-            text: "text-agent-purple",
-            badge: "bg-agent-purple/10 text-agent-purple border-agent-purple/20",
-            button: "bg-agent-purple hover:bg-agent-purple/90"
-          };
-        case "secondary":
-          return {
-            accent: "from-agent-blue to-cyan-500",
-            text: "text-agent-blue",
-            badge: "bg-agent-blue/10 text-agent-blue border-agent-blue/20",
-            button: "bg-agent-blue hover:bg-agent-blue/90"
-          };
-        default:
-          return {
-            accent: "from-agent-orange to-agent-red",
-            text: "text-gray-800",
-            badge: "bg-gray-100 text-gray-700 border-gray-200",
-            button: "bg-gray-800 hover:bg-gray-700"
-          };
-      }
+    return {
+      accent: "from-slate-800 to-gray-900",
+      text: "text-slate-800",
+      badge: "bg-slate-100 text-slate-700 border-slate-200",
+      button: "bg-slate-800 hover:bg-slate-900 text-white",
+      roi: "bg-blue-50 text-blue-700 border-blue-200"
     };
-    
-    return getCardStyle(agent.color);
-  }, [agent.color]);
+  }, []);
 
   const formattedMoney = useMemo(() => {
     return new Intl.NumberFormat('cs-CZ').format(agent.moneySavingsPerMonth);
@@ -154,13 +103,13 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
     return (
       <Link to={`/agent/${agent.id}`}>
         <Card 
-          className="overflow-hidden border shadow-sm hover:shadow-md transition-all duration-300 bg-white"
+          className="overflow-hidden border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
           <div className="flex">
             {/* Illustration */}
-            <div className="w-32 h-32 flex-shrink-0">
+            <div className="w-40 h-32 flex-shrink-0">
               {getAgentIllustration()}
             </div>
             
@@ -168,44 +117,45 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             <div className="flex-grow p-6">
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <h3 className="font-semibold text-lg text-gray-800 mb-2">{agent.name}</h3>
+                  <h3 className="font-semibold text-lg text-slate-900 mb-2">{agent.name}</h3>
                   <div className="flex items-center gap-3 mb-2">
                     <Badge className={`font-normal border ${style.badge}`}>
                       {agent.category}
                     </Badge>
                     <div className="flex items-center">
-                      <Star className="h-4 w-4 text-yellow-500 fill-yellow-500 mr-1" />
-                      <span className="text-sm font-medium">{agent.rating}</span>
+                      <Star className="h-4 w-4 text-amber-500 fill-amber-500 mr-1" />
+                      <span className="text-sm font-medium text-slate-700">{agent.rating}</span>
                     </div>
                     <div className="flex items-center">
-                      <Users className="h-4 w-4 text-gray-500 mr-1" />
-                      <span className="text-sm text-gray-500">{agent.usageCount?.toLocaleString()}</span>
+                      <Users className="h-4 w-4 text-slate-500 mr-1" />
+                      <span className="text-sm text-slate-600">{agent.usageCount?.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
                 
-                <Badge variant="outline" className={`font-semibold ${style.text} bg-white`}>
+                <Badge variant="outline" className={`font-semibold ${style.roi}`}>
+                  <Zap className="h-3 w-3 mr-1" />
                   ROI {agent.roi}x
                 </Badge>
               </div>
               
-              <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+              <p className="text-slate-600 text-sm mb-4 line-clamp-2">
                 {agent.description}
               </p>
               
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-6 text-sm">
                   <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4 text-gray-500" />
-                    <span className="text-gray-600">{agent.timeSavingsPerMonth}h/měsíc</span>
+                    <Clock className="h-4 w-4 text-slate-500" />
+                    <span className="text-slate-600">{agent.timeSavingsPerMonth}h/měsíc</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <DollarSign className="h-4 w-4 text-gray-500" />
-                    <span className="text-gray-600">{formattedMoney} Kč/měsíc</span>
+                    <DollarSign className="h-4 w-4 text-slate-500" />
+                    <span className="text-slate-600">{formattedMoney} Kč/měsíc</span>
                   </div>
                 </div>
                 
-                <Button size="sm" className={`${style.button} text-white`}>
+                <Button size="sm" className={style.button}>
                   Prozkoumat
                   <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
@@ -221,73 +171,73 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
     <Link to={`/agent/${agent.id}`}>
       <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }} className="h-full">
         <Card 
-          className="relative h-full overflow-hidden border shadow-sm transition-all duration-300 bg-white hover:shadow-lg"
+          className="relative h-full overflow-hidden border-slate-200 shadow-sm transition-all duration-300 bg-white hover:shadow-lg"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
           {/* Illustration */}
           {getAgentIllustration()}
           
-          {/* Color accent line */}
+          {/* Subtle accent line */}
           <div 
-            className={`absolute top-32 left-0 right-0 h-1 bg-gradient-to-r ${style.accent} transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-300`}
+            className={`absolute top-48 left-0 right-0 h-0.5 bg-slate-800 transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-300`}
           />
           
-          <div className="p-5">
+          <div className="p-6">
             {/* Header */}
-            <div className="flex justify-between items-start mb-3">
+            <div className="flex justify-between items-start mb-4">
               <div className="flex-grow">
-                <h3 className="font-semibold text-lg text-gray-800 mb-2 line-clamp-1">
+                <h3 className="font-semibold text-xl text-slate-900 mb-2 line-clamp-2">
                   {agent.name}
                 </h3>
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge className={`font-normal border ${style.badge}`}>
+                <div className="flex items-center gap-2 mb-3">
+                  <Badge className={`font-normal border text-xs ${style.badge}`}>
                     {agent.category}
                   </Badge>
                 </div>
               </div>
               
-              <Badge variant="outline" className={`font-semibold ${style.text} bg-white ml-2`}>
+              <Badge variant="outline" className={`font-semibold ${style.roi} ml-2`}>
                 <Zap className="h-3 w-3 mr-1" />
                 {agent.roi}x
               </Badge>
             </div>
             
             {/* Stats */}
-            <div className="flex items-center gap-4 mb-3 text-sm">
+            <div className="flex items-center gap-4 mb-4 text-sm">
               <div className="flex items-center">
-                <Star className="h-4 w-4 text-yellow-500 fill-yellow-500 mr-1" />
-                <span className="font-medium">{agent.rating}</span>
+                <Star className="h-4 w-4 text-amber-500 fill-amber-500 mr-1" />
+                <span className="font-medium text-slate-700">{agent.rating}</span>
               </div>
               <div className="flex items-center">
-                <Users className="h-4 w-4 text-gray-500 mr-1" />
-                <span className="text-gray-500">{agent.usageCount?.toLocaleString()}</span>
+                <Users className="h-4 w-4 text-slate-500 mr-1" />
+                <span className="text-slate-600">{agent.usageCount?.toLocaleString()}</span>
               </div>
             </div>
             
             {/* Description */}
-            <p className="text-gray-600 text-sm leading-relaxed line-clamp-3 flex-grow mb-4">
+            <p className="text-slate-600 text-sm leading-relaxed line-clamp-3 flex-grow mb-6">
               {agent.description}
             </p>
             
             {/* Metrics */}
-            <div className="border-t border-gray-100 pt-4 space-y-2">
+            <div className="border-t border-slate-100 pt-4 space-y-3 mb-6">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1">
-                  <Clock className="h-4 w-4 text-gray-500" />
-                  <span className="text-gray-600">Úspora času:</span>
+                  <Clock className="h-4 w-4 text-slate-500" />
+                  <span className="text-slate-600">Úspora času:</span>
                 </div>
-                <span className={`font-medium ${style.text}`}>
+                <span className="font-medium text-slate-800">
                   {agent.timeSavingsPerMonth}h/měsíc
                 </span>
               </div>
               
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1">
-                  <DollarSign className="h-4 w-4 text-gray-500" />
-                  <span className="text-gray-600">Úspora peněz:</span>
+                  <DollarSign className="h-4 w-4 text-slate-500" />
+                  <span className="text-slate-600">Úspora peněz:</span>
                 </div>
-                <span className={`font-medium ${style.text}`}>
+                <span className="font-medium text-slate-800">
                   {formattedMoney} Kč/měsíc
                 </span>
               </div>
@@ -295,7 +245,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             
             {/* CTA */}
             <Button 
-              className={`w-full mt-4 ${style.button} text-white font-medium`}
+              className={`w-full ${style.button} font-medium`}
               size="sm"
             >
               Vyzkoušet agenta

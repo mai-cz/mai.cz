@@ -73,12 +73,12 @@ const AgentsPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50/30">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
       
       <main className="flex-grow">
         {/* Hero Section */}
-        <div className="bg-gradient-to-br from-white via-purple-50/30 to-blue-50/20 py-12 sm:py-16">
+        <div className="bg-gradient-to-br from-white via-slate-50 to-gray-100 py-12 sm:py-16">
           <div className="container px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <motion.h1 
@@ -87,12 +87,12 @@ const AgentsPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
               >
-                <span className="bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">
+                <span className="text-slate-900">
                   Katalog AI Agentů
                 </span>
               </motion.h1>
               <motion.p 
-                className="text-xl text-gray-600 mb-8"
+                className="text-xl text-slate-600 mb-8"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
@@ -108,11 +108,11 @@ const AgentsPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
                 <Input
                   type="text"
                   placeholder="Hledejte agenty podle názvu, kategorie nebo popisu..."
-                  className="pl-12 py-4 text-lg border-gray-200 focus-visible:ring-agent-purple shadow-sm rounded-xl"
+                  className="pl-12 py-4 text-lg border-slate-200 focus-visible:ring-slate-800 shadow-sm rounded-xl bg-white"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -122,12 +122,12 @@ const AgentsPage = () => {
         </div>
 
         {/* Filters and Controls */}
-        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="bg-white border-b border-slate-200 sticky top-0 z-10">
           <div className="container px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               {/* Results count */}
               <div className="flex items-center gap-4">
-                <p className="text-gray-600 font-medium">
+                <p className="text-slate-700 font-medium">
                   {filteredAgents.length} agentů nalezeno
                 </p>
                 {(searchQuery || selectedCategory !== "all") && (
@@ -138,7 +138,7 @@ const AgentsPage = () => {
                       setSearchQuery("");
                       setSelectedCategory("all");
                     }}
-                    className="text-gray-500 hover:text-gray-700"
+                    className="text-slate-500 hover:text-slate-700"
                   >
                     Vymazat filtry
                   </Button>
@@ -153,7 +153,7 @@ const AgentsPage = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsFilterOpen(!isFilterOpen)}
-                    className="lg:hidden"
+                    className="lg:hidden border-slate-200"
                   >
                     <SlidersHorizontal className="h-4 w-4" />
                   </Button>
@@ -163,7 +163,7 @@ const AgentsPage = () => {
                 <div className={`${isMobile && !isFilterOpen ? 'hidden' : 'flex'} items-center gap-3 ${isMobile ? 'flex-col w-full' : ''}`}>
                   {/* Category filter */}
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-40">
+                    <SelectTrigger className="w-40 border-slate-200">
                       <SelectValue placeholder="Kategorie" />
                     </SelectTrigger>
                     <SelectContent>
@@ -178,7 +178,7 @@ const AgentsPage = () => {
 
                   {/* Sort filter */}
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-40">
+                    <SelectTrigger className="w-40 border-slate-200">
                       <SelectValue placeholder="Řadit podle" />
                     </SelectTrigger>
                     <SelectContent>
@@ -191,13 +191,13 @@ const AgentsPage = () => {
                 </div>
 
                 {/* View mode toggle */}
-                <div className="bg-gray-100 p-1 rounded-md flex items-center">
+                <div className="bg-slate-100 p-1 rounded-md flex items-center">
                   <button
                     onClick={() => setViewMode("grid")}
                     className={`p-1.5 rounded ${
                       viewMode === "grid" 
-                        ? "bg-white text-gray-800 shadow-sm" 
-                        : "text-gray-500 hover:text-gray-700"
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
                     } transition-colors`}
                   >
                     <Grid className="h-4 w-4" />
@@ -206,8 +206,8 @@ const AgentsPage = () => {
                     onClick={() => setViewMode("list")}
                     className={`p-1.5 rounded ${
                       viewMode === "list" 
-                        ? "bg-white text-gray-800 shadow-sm" 
-                        : "text-gray-500 hover:text-gray-700"
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
                     } transition-colors`}
                   >
                     <List className="h-4 w-4" />
@@ -245,11 +245,11 @@ const AgentsPage = () => {
           ) : (
             <div className="text-center py-16">
               <div className="max-w-md mx-auto">
-                <Filter className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                <Filter className="h-16 w-16 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-slate-700 mb-2">
                   Žádní agenti nenalezeni
                 </h3>
-                <p className="text-gray-500">
+                <p className="text-slate-500">
                   Zkuste upravit vyhledávací kritéria nebo filtery.
                 </p>
                 <Button
@@ -258,7 +258,7 @@ const AgentsPage = () => {
                     setSearchQuery("");
                     setSelectedCategory("all");
                   }}
-                  className="mt-4"
+                  className="mt-4 border-slate-200"
                 >
                   Vymazat všechny filtry
                 </Button>
