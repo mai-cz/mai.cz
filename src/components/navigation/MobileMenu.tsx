@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, X, ChevronRight } from "lucide-react";
-import { UserMenu } from "./UserMenu";
+import UserMenu from "./UserMenu";
 
 export const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);

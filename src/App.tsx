@@ -54,9 +54,9 @@ function App() {
                 <Route path="/academy" element={<AcademyPage />} />
                 <Route path="/academy/course/:id" element={<CourseDetail />} />
                 <Route path="/resources/:id" element={<ResourceDetail />} />
-                <Route path="/saved" element={<AuthLayout><SavedResourcesPage /></AuthLayout>} />
+                <Route path="/saved" element={<SavedResourcesPage />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="/admin" element={<AuthLayout><AdminPage /></AuthLayout>} />
+                <Route path="/admin" element={<AdminPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

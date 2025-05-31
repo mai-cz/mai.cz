@@ -1,8 +1,8 @@
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import UserMenu from "./navigation/UserMenu";
-import MobileMenu from "./navigation/MobileMenu";
-import DesktopNavMenu from "./navigation/DesktopNavMenu";
+import { MobileMenu } from "./navigation/MobileMenu";
+import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
 import Logo from "./Logo";
 
 const Navbar = () => {

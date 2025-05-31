@@ -2,7 +2,7 @@
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { UserMenu } from "./UserMenu";
+import UserMenu from "./UserMenu";
 
 export const DesktopNavMenu = () => {
   return (
