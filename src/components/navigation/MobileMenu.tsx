@@ -6,7 +6,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Menu, X, ChevronRight } from "lucide-react";
 import UserMenu from "./UserMenu";
 
-export const MobileMenu = () => {
+interface MenuItem {
+  path: string;
+  label: string;
+}
+
+interface MobileMenuProps {
+  menuItems: MenuItem[];
+}
+
+export const MobileMenu = ({ menuItems }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
 
@@ -66,29 +75,16 @@ export const MobileMenu = () => {
               )}
             </div>
 
-            <Link 
-              to="/community" 
-              onClick={closeMenu}
-              className="py-2 font-medium hover:text-gray-600"
-            >
-              Komunita
-            </Link>
-            
-            <Link 
-              to="/academy" 
-              onClick={closeMenu}
-              className="py-2 font-medium hover:text-gray-600"
-            >
-              AI Akademie
-            </Link>
-            
-            <Link 
-              to="/news" 
-              onClick={closeMenu}
-              className="py-2 font-medium hover:text-gray-600"
-            >
-              Novinky
-            </Link>
+            {menuItems.map((item) => (
+              <Link 
+                key={item.path}
+                to={item.path} 
+                onClick={closeMenu}
+                className="py-2 font-medium hover:text-gray-600"
+              >
+                {item.label}
+              </Link>
+            ))}
             
             <Link 
               to="/contact" 

@@ -4,7 +4,16 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import UserMenu from "./UserMenu";
 
-export const DesktopNavMenu = () => {
+interface MenuItem {
+  path: string;
+  label: string;
+}
+
+interface DesktopNavMenuProps {
+  menuItems: MenuItem[];
+}
+
+export const DesktopNavMenu = ({ menuItems }: DesktopNavMenuProps) => {
   return (
     <div className="hidden md:flex items-center space-x-8">
       <NavigationMenu>
@@ -41,23 +50,13 @@ export const DesktopNavMenu = () => {
             </NavigationMenuContent>
           </NavigationMenuItem>
           
-          <NavigationMenuItem>
-            <Link to="/community" className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50">
-              Komunita
-            </Link>
-          </NavigationMenuItem>
-          
-          <NavigationMenuItem>
-            <Link to="/academy" className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50">
-              AI Akademie
-            </Link>
-          </NavigationMenuItem>
-          
-          <NavigationMenuItem>
-            <Link to="/news" className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50">
-              Novinky
-            </Link>
-          </NavigationMenuItem>
+          {menuItems.map((item) => (
+            <NavigationMenuItem key={item.path}>
+              <Link to={item.path} className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50">
+                {item.label}
+              </Link>
+            </NavigationMenuItem>
+          ))}
         </NavigationMenuList>
       </NavigationMenu>
       
