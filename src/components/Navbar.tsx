@@ -9,7 +9,7 @@ const Navbar = () => {
   const isMobile = useIsMobile();
   
   const menuItems = [
-    { path: "/marketplace", label: "Agenti" },
+    { path: "/agents", label: "Agenti" },
     { path: "/news", label: "Novinky" },
     { path: "/academy", label: "Akademie" },
     { path: "/community", label: "Komunita" },
