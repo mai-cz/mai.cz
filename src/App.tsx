@@ -3,90 +3,68 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ClerkProvider } from "@clerk/clerk-react";
+import { ToastProvider } from "@/components/ui/toast";
+import AuthLayout from "@/components/AuthLayout";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
 import AgentDetail from "./pages/AgentDetail";
 import SearchResults from "./pages/SearchResults";
-import NewsPage from "./pages/NewsPage";
-import AcademyPage from "./pages/AcademyPage";
-import CommunityPage from "./pages/CommunityPage";
-import CourseDetail from "./pages/CourseDetail";
-import ArticleDetail from "./pages/ArticleDetail";
-import ResourceDetail from "./pages/ResourceDetail";
 import AuthPage from "./pages/AuthPage";
 import AuthCallback from "./pages/AuthCallback";
-import AuthLayout from "./components/AuthLayout";
-import ContactPage from "./pages/ContactPage";
+import NewsPage from "./pages/NewsPage";
+import ArticleDetail from "./pages/ArticleDetail";
+import CommunityPage from "./pages/CommunityPage";
+import AcademyPage from "./pages/AcademyPage";
+import CourseDetail from "./pages/CourseDetail";
+import ResourceDetail from "./pages/ResourceDetail";
 import SavedResourcesPage from "./pages/SavedResourcesPage";
+import ContactPage from "./pages/ContactPage";
 import AdminPage from "./pages/AdminPage";
-import * as React from "react";
+import NotFound from "./pages/NotFound";
+import AgentsPage from "./pages/AgentsPage";
 
-// Scroll restoration component
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  
-  useEffect(() => {
-    // Simply set the window scroll position to top
-    // Using a direct approach without animations
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  
-  return null;
-};
-
-// Create a client
 const queryClient = new QueryClient();
 
-const App = () => {
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+if (!PUBLISHABLE_KEY) {
+  throw new Error("Missing Publishable Key");
+}
+
+function App() {
   return (
-    <React.StrictMode>
+    <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <div className="bg-white">
+          <ToastProvider>
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <ScrollToTop />
               <Routes>
-                {/* Public Routes */}
                 <Route path="/" element={<Index />} />
+                <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/agent/:id" element={<AgentDetail />} />
                 <Route path="/search" element={<SearchResults />} />
-                <Route path="/marketplace" element={<Index />} />
-                <Route path="/news" element={<NewsPage />} />
-                <Route path="/news/:id" element={<ArticleDetail />} />
-                <Route path="/academy" element={<AcademyPage />} />
-                <Route path="/academy/:id" element={<CourseDetail />} />
-                <Route path="/academy/course/:id" element={<CourseDetail />} />
-                <Route path="/academy/article/:id" element={<ArticleDetail />} />
-                <Route path="/academy/resource/:id" element={<ResourceDetail />} />
-                <Route path="/community" element={<CommunityPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/saved-resources" element={<SavedResourcesPage />} />
-                <Route path="/admin" element={<AdminPage />} />
-                
-                {/* Auth Routes */}
-                <Route path="/prihlaseni" element={<AuthPage />} />
-                <Route path="/registrace" element={<AuthPage />} />
+                <Route path="/auth" element={<AuthPage />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
-                
-                {/* Protected Routes */}
-                <Route element={<AuthLayout />}>
-                  {/* Add your protected routes here */}
-                  {/* <Route path="/dashboard" element={<Dashboard />} /> */}
-                </Route>
-                
-                {/* Catch-all route */}
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/news/:slug" element={<ArticleDetail />} />
+                <Route path="/community" element={<CommunityPage />} />
+                <Route path="/academy" element={<AcademyPage />} />
+                <Route path="/academy/course/:id" element={<CourseDetail />} />
+                <Route path="/resources/:id" element={<ResourceDetail />} />
+                <Route path="/saved" element={<AuthLayout><SavedResourcesPage /></AuthLayout>} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/admin" element={<AuthLayout><AdminPage /></AuthLayout>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>
-          </div>
+          </ToastProvider>
         </TooltipProvider>
       </QueryClientProvider>
-    </React.StrictMode>
+    </ClerkProvider>
   );
-};
+}
 
 export default App;
