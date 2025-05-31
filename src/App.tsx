@@ -4,9 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ClerkProvider } from "@clerk/clerk-react";
 import { ToastProvider } from "@/components/ui/toast";
-import AuthLayout from "@/components/AuthLayout";
 import Index from "./pages/Index";
 import AgentDetail from "./pages/AgentDetail";
 import SearchResults from "./pages/SearchResults";
@@ -26,44 +24,38 @@ import AgentsPage from "./pages/AgentsPage";
 
 const queryClient = new QueryClient();
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-
-if (!PUBLISHABLE_KEY) {
-  throw new Error("Missing Publishable Key");
-}
-
 function App() {
   return (
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <ToastProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/agents" element={<AgentsPage />} />
-                <Route path="/agent/:id" element={<AgentDetail />} />
-                <Route path="/search" element={<SearchResults />} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/auth/callback" element={<AuthCallback />} />
-                <Route path="/news" element={<NewsPage />} />
-                <Route path="/news/:slug" element={<ArticleDetail />} />
-                <Route path="/community" element={<CommunityPage />} />
-                <Route path="/academy" element={<AcademyPage />} />
-                <Route path="/academy/course/:id" element={<CourseDetail />} />
-                <Route path="/resources/:id" element={<ResourceDetail />} />
-                <Route path="/saved" element={<SavedResourcesPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/admin" element={<AdminPage />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-          </ToastProvider>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ClerkProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <ToastProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/agents" element={<AgentsPage />} />
+              <Route path="/agent/:id" element={<AgentDetail />} />
+              <Route path="/search" element={<SearchResults />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/prihlaseni" element={<AuthPage />} />
+              <Route path="/registrace" element={<AuthPage />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/news" element={<NewsPage />} />
+              <Route path="/news/:slug" element={<ArticleDetail />} />
+              <Route path="/community" element={<CommunityPage />} />
+              <Route path="/academy" element={<AcademyPage />} />
+              <Route path="/academy/course/:id" element={<CourseDetail />} />
+              <Route path="/resources/:id" element={<ResourceDetail />} />
+              <Route path="/saved" element={<SavedResourcesPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 
