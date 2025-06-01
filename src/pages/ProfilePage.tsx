@@ -27,6 +27,11 @@ const ProfilePage = () => {
   const [user, setUser] = useState<any>(null);
   const { toast } = useToast();
 
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     const fetchSavedResources = () => {
       setIsLoading(true);
@@ -126,27 +131,41 @@ const ProfilePage = () => {
       <div className="flex-grow container py-8 px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Aktivní Agenti */}
-          <Card>
+          <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>🤖 Aktivní Agenti</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Zde budou zobrazeni vaši aktivní AI agenti.</p>
               {/* TODO: Výpis agentů */}
+              {/* CTA pokud nejsou agenti */}
+              <div className="flex flex-col items-center justify-center py-6">
+                <span className="text-gray-400 text-3xl mb-2">🧠</span>
+                <p className="text-center text-gray-500 mb-4 text-base">Nemáte žádné aktivní AI agenty</p>
+                <Button asChild className="bg-black hover:bg-neutral-900 text-white px-6 py-2 rounded-md text-sm font-medium shadow-none">
+                  <Link to="/agenti">Prozkoumat agenty</Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
           {/* Přihlášené Kurzy */}
-          <Card>
+          <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>🎓 Přihlášené Kurzy</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Zde budou zobrazeny vaše kurzy, do kterých jste přihlášeni.</p>
               {/* TODO: Výpis kurzů */}
+              {/* CTA pokud nejsou kurzy */}
+              <div className="flex flex-col items-center justify-center py-6">
+                <span className="text-gray-400 text-3xl mb-2">📚</span>
+                <p className="text-center text-gray-500 mb-4 text-base">Nemáte žádné přihlášené kurzy</p>
+                <Button asChild className="bg-black hover:bg-neutral-900 text-white px-6 py-2 rounded-md text-sm font-medium shadow-none">
+                  <Link to="/akademie">Prozkoumat akademii</Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
           {/* Můj profil (editace) */}
-          <Card>
+          <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>👤 Můj profil</CardTitle>
             </CardHeader>
@@ -255,7 +274,7 @@ const ProfilePage = () => {
             </CardContent>
           </Card>
           {/* Kreditový systém */}
-          <Card>
+          <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>💳 Kreditový systém</CardTitle>
             </CardHeader>
@@ -272,15 +291,6 @@ const ProfilePage = () => {
         {isLoading ? (
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-agent-purple"></div>
-          </div>
-        ) : savedResources.length === 0 ? (
-          <div className="text-center py-16 bg-gray-50 rounded-lg">
-            <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené AI agenty nebo kurzy</h3>
-            <p className="text-gray-500 mt-2 mb-6">Své oblíbené AI agenty a kurzy si můžete ukládat kliknutím na ikonu záložky nebo tlačítko na detailu.</p>
-            <Button asChild className="bg-agent-purple hover:bg-agent-purple/90">
-              <Link to="/akademie">Prozkoumat akademii</Link>
-            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

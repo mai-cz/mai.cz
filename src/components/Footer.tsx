@@ -92,7 +92,7 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-5">Produkty</h3>
             <ul className="space-y-3">
-              <li><Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors">Agenti</Link></li>
+              <li><Link to="/agenti" className="text-gray-600 hover:text-agent-purple transition-colors">Agenti</Link></li>
               <li><Link to="/novinky" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
               <li><Link to="/akademie" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
               <li><Link to="/komunita" className="text-gray-600 hover:text-agent-purple transition-colors">Komunita</Link></li>

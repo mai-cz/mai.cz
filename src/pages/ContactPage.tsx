@@ -32,6 +32,11 @@ type ContactFormValues = z.infer<typeof formSchema>;
 const ContactPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Scroll to top on mount
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Initialize form
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(formSchema),

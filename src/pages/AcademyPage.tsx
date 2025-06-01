@@ -16,6 +16,7 @@ import { CourseCardSkeleton } from "@/components/academy/CourseCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CourseForm } from "@/components/academy/CourseForm";
 import { useUserRoles } from "@/hooks/useUserRoles";
+import { Link } from "react-router-dom";
 
 const AcademyPage = () => {
   const navigate = useNavigate();
@@ -262,12 +263,6 @@ const AcademyPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {courses.map((course) => (
                   <Card key={course.id} className="relative">
-                    {isAdmin && (
-                      <div className="absolute top-2 right-2 flex gap-2 z-10">
-                        <Button size="sm" variant="outline" onClick={() => { setEditingCourse(course); setCourseFormOpen(true); }}>Upravit</Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleCourseDelete(course.id)}>Smazat</Button>
-                      </div>
-                    )}
                     <div className="w-full">
                       <AspectRatio ratio={16/9} className="bg-muted">
                         <img 
@@ -376,11 +371,8 @@ const AcademyPage = () => {
           <div className="bg-slate-50 rounded-lg p-8 text-center border border-slate-100">
             <h2 className="text-2xl font-bold mb-4">Chcete personalizované vzdělávání?</h2>
             <p className="mb-6 text-gray-600">Nabízíme individuální konzultace a workshopy přizpůsobené vašim potřebám.</p>
-            <Button 
-              className="bg-slate-800 hover:bg-slate-700 text-white"
-              onClick={() => navigate('/contact')}
-            >
-              Zjistit více
+            <Button asChild className="bg-slate-800 hover:bg-slate-700 text-white">
+              <Link to="/kontakt">Zjistit více</Link>
             </Button>
           </div>
         </div>
