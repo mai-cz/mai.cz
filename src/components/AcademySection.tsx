@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -212,7 +213,7 @@ const AcademySection = () => {
                 
                 {/* CTA button */}
                 <Button 
-                  onClick={() => navigate(`/academy/${featuredCourse.id}`)}
+                  onClick={() => navigate(`/academy/course/${featuredCourse.id}`)}
                   variant="gradient"
                   className="w-full group"
                 >
@@ -269,7 +270,7 @@ const AcademySection = () => {
                   
                   <Button 
                     variant="outline"
-                    onClick={() => navigate(`/academy/${course.id}`)}
+                    onClick={() => navigate(`/academy/course/${course.id}`)}
                     className="w-full transition-colors group-hover:bg-agent-blue group-hover:text-white group-hover:border-agent-blue"
                   >
                     Zobrazit kurz
