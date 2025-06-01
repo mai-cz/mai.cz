@@ -135,7 +135,7 @@ const ProfilePage = () => {
             <CardHeader>
               <CardTitle>🤖 Aktivní Agenti</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               {/* TODO: Výpis agentů */}
               {/* CTA pokud nejsou agenti */}
               <div className="flex flex-col items-center justify-center py-6">
@@ -152,7 +152,7 @@ const ProfilePage = () => {
             <CardHeader>
               <CardTitle>🎓 Přihlášené Kurzy</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               {/* TODO: Výpis kurzů */}
               {/* CTA pokud nejsou kurzy */}
               <div className="flex flex-col items-center justify-center py-6">
@@ -169,7 +169,7 @@ const ProfilePage = () => {
             <CardHeader>
               <CardTitle>👤 Můj profil</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleProfileUpdate)} className="space-y-6">
                   <div className="flex items-center gap-4 mb-4">
@@ -265,7 +265,7 @@ const ProfilePage = () => {
                     )}
                   />
                   <div className="flex justify-end">
-                    <Button type="submit" disabled={isSubmitting} className="bg-agent-purple hover:bg-agent-purple/90 min-w-[120px]">
+                    <Button type="submit" disabled={isSubmitting} className="bg-black hover:bg-neutral-900 text-white min-w-[120px]">
                       {isSubmitting ? "Ukládám..." : "Uložit změny"}
                     </Button>
                   </div>
@@ -278,11 +278,16 @@ const ProfilePage = () => {
             <CardHeader>
               <CardTitle>💳 Kreditový systém</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <p>Nahrajte kredity pro používání AI agentů nebo placení kurzů.</p>
               {/* TODO: Komponenta pro dobíjení kreditů (Stripe později) */}
               <div className="mt-4 p-4 bg-gray-50 rounded text-sm text-gray-500">
                 Platby budou brzy možné přes Stripe.
+              </div>
+              <div className="mt-6 flex justify-center">
+                <Button className="bg-black hover:bg-neutral-900 text-white px-6 py-2 rounded-md text-sm font-medium shadow-none" disabled>
+                  Nahrát kredity
+                </Button>
               </div>
             </CardContent>
           </Card>
