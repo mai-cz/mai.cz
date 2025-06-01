@@ -102,9 +102,9 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-5">Společnost</h3>
             <ul className="space-y-3">
-              <li><Link to="/about" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
-              <li><Link to="/spoluprace" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
-              <li><Link to="/press" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
+              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
+              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
+              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
               <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Kontakt</Link></li>
             </ul>
           </div>
