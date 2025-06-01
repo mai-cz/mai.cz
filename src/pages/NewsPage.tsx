@@ -193,7 +193,7 @@ const NewsPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {weekArticles.map((article, idx) => (
                 <Card key={article.id} className="bg-white/90 backdrop-blur-sm border-0 shadow-sm overflow-hidden group relative">
-                  <Link to={`/news/${article.slug}`}>  
+                  <Link to={`/news/${article.slug}`} className="block">  
                     <div className="aspect-video relative">
                       <img
                         src={getImageUrl(article, idx)}
@@ -294,7 +294,7 @@ const NewsPage = () => {
                     </div>
                   </div>
                 )}
-                <Link to={`/news/${article.slug}`}>
+                <Link to={`/news/${article.slug}`} className="block">
                   <div className="aspect-video relative">
                     <img
                       src={getImageUrl(article, index)}

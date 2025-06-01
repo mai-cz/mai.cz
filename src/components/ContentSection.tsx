@@ -154,7 +154,7 @@ const ContentSection = () => {
                 <Card 
                   className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-lg transition-all duration-300 rounded-xl h-full"
                 >
-                  <ArticleLink article={news[0]}>
+                  <Link to={`/news/${news[0].slug}`} className="group block">
                     <div className="flex flex-col h-full">
                       <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden">
                         <img 
@@ -202,7 +202,7 @@ const ContentSection = () => {
                         </div>
                       </div>
                     </div>
-                  </ArticleLink>
+                  </Link>
                 </Card>
               </div>
               {/* Boční články - vertikální sloupec */}
@@ -212,7 +212,7 @@ const ContentSection = () => {
                     key={item.id} 
                     className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
                   >
-                    <ArticleLink article={item}>
+                    <Link to={`/news/${item.slug}`} className="group block">
                       <div className="flex h-full">
                         <div className="relative w-1/3 sm:w-2/5 h-full overflow-hidden">
                           <img 
@@ -251,7 +251,7 @@ const ContentSection = () => {
                           </div>
                         </div>
                       </div>
-                    </ArticleLink>
+                    </Link>
                   </Card>
                 ))}
               </div>
@@ -278,7 +278,7 @@ const ContentSection = () => {
                 key={item.id} 
                 className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
               >
-                <ArticleLink article={item}>
+                <Link to={`/news/${item.slug}`} className="group block">
                   <div className="flex flex-col h-full">
                     <div className="relative h-32 overflow-hidden">
                       <img 
@@ -323,7 +323,7 @@ const ContentSection = () => {
                       </div>
                     </div>
                   </div>
-                </ArticleLink>
+                </Link>
               </Card>
             ))}
           </div>
