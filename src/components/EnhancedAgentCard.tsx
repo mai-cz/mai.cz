@@ -12,7 +12,9 @@ import {
   ArrowRight,
   Zap,
   TrendingUp,
-  CheckCircle
+  CheckCircle,
+  Search,
+  Megaphone
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
@@ -27,6 +29,44 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
   
   // Get professional illustration based on the agent type with proper images
   const getAgentIllustration = () => {
+    const agentName = agent.name.toLowerCase();
+    
+    // Check for specific agent types first
+    if (agentName.includes("marketing") || agentName.includes("marketingový")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-100/40 to-pink-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                <Megaphone className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-purple-800">Marketing</div>
+            <div className="text-sm text-purple-600 mt-1">Digital Growth</div>
+          </div>
+        </div>
+      );
+    }
+    
+    if (agentName.includes("seo")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-green-100/40 to-emerald-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center">
+                <Search className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-green-800">SEO</div>
+            <div className="text-sm text-green-600 mt-1">Search Optimization</div>
+          </div>
+        </div>
+      );
+    }
+    
+    // Fall back to category-based illustrations
     switch (agent.category.toLowerCase()) {
       case "marketing":
         return (
@@ -194,7 +234,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
         className="h-full perspective-1000"
       >
         <Card 
-          className="relative h-full overflow-hidden border-slate-200 shadow-md transition-all duration-500 bg-white hover:shadow-2xl group transform-gpu"
+          className="relative h-full overflow-hidden border-slate-200 shadow-md transition-all duration-500 bg-white hover:shadow-2xl group transform-gpu flex flex-col"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -219,7 +259,8 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             className={`absolute top-48 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-500`}
           />
           
-          <div className="p-6">
+          {/* Content - flexible container */}
+          <div className="p-6 flex flex-col flex-grow">
             {/* Header */}
             <div className="mb-4">
               <h3 className="font-bold text-xl text-slate-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors duration-300">
@@ -243,7 +284,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             </div>
             
             {/* Description */}
-            <p className="text-slate-600 text-sm leading-relaxed line-clamp-3 mb-6">
+            <p className="text-slate-600 text-sm leading-relaxed line-clamp-3 mb-6 flex-grow">
               {agent.description}
             </p>
             
@@ -270,14 +311,16 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               </div>
             </div>
             
-            {/* Enhanced CTA */}
-            <Button 
-              className="w-full bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105"
-              size="sm"
-            >
-              <span className="mr-2">Vyzkoušet agenta</span>
-              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
-            </Button>
+            {/* Enhanced CTA - positioned at bottom */}
+            <div className="mt-auto">
+              <Button 
+                className="w-full bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105"
+                size="sm"
+              >
+                <span className="mr-2">Vyzkoušet agenta</span>
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
+              </Button>
+            </div>
           </div>
           
           {/* Subtle glow effect on hover */}
