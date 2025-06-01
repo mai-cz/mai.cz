@@ -1,4 +1,3 @@
-
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,14 @@ import {
   TrendingUp,
   CheckCircle,
   Search,
-  Megaphone
+  Megaphone,
+  ShoppingCart,
+  HeadphonesIcon,
+  BarChart3,
+  Lightbulb,
+  Bot,
+  Heart,
+  BookOpen
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
@@ -43,7 +49,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               </div>
             </div>
             <div className="text-lg font-semibold text-purple-800">Marketing</div>
-            <div className="text-sm text-purple-600 mt-1">Digital Growth</div>
+            <div className="text-sm text-purple-600 mt-1">Digitální růst</div>
           </div>
         </div>
       );
@@ -60,7 +66,177 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               </div>
             </div>
             <div className="text-lg font-semibold text-green-800">SEO</div>
-            <div className="text-sm text-green-600 mt-1">Search Optimization</div>
+            <div className="text-sm text-green-600 mt-1">Optimalizace vyhledávání</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("sales") || agentName.includes("outbound")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-orange-100/40 to-amber-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-amber-500 rounded-2xl flex items-center justify-center">
+                <TrendingUp className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-orange-800">Prodej</div>
+            <div className="text-sm text-orange-600 mt-1">Obchodní růst</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("support") || agentName.includes("podpora")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-100/40 to-purple-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center">
+                <HeadphonesIcon className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-blue-800">Zákaznická podpora</div>
+            <div className="text-sm text-blue-600 mt-1">24/7 asistent</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("product") && agentName.includes("content")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-cyan-50 via-teal-50 to-emerald-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-100/40 to-teal-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-teal-500 rounded-2xl flex items-center justify-center">
+                <ShoppingCart className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-cyan-800">Obsah produktů</div>
+            <div className="text-sm text-cyan-600 mt-1">Popisky a texty</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("competitor") || agentName.includes("intelligence")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-red-50 via-pink-50 to-rose-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-red-100/40 to-pink-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                <BarChart3 className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-red-800">Konkurenční analýza</div>
+            <div className="text-sm text-red-600 mt-1">Sledování trhu</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("trend") || agentName.includes("news")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-violet-100/40 to-purple-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-purple-500 rounded-2xl flex items-center justify-center">
+                <TrendingUp className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-violet-800">Trendy a novinky</div>
+            <div className="text-sm text-violet-600 mt-1">Aktuální informace</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("account") || agentName.includes("manager")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100/40 to-blue-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-2xl flex items-center justify-center">
+                <Users className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-indigo-800">Správa klientů</div>
+            <div className="text-sm text-indigo-600 mt-1">Vztahy s klienty</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("product") && agentName.includes("idea")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-yellow-50 via-amber-50 to-orange-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-yellow-100/40 to-amber-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-2xl flex items-center justify-center">
+                <Lightbulb className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-yellow-800">Validace nápadů</div>
+            <div className="text-sm text-yellow-600 mt-1">Ověření poptávky</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("terapeutický") || agentName.includes("klidomat")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-100/40 to-green-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-500 rounded-2xl flex items-center justify-center">
+                <Heart className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-emerald-800">Terapeutická podpora</div>
+            <div className="text-sm text-emerald-600 mt-1">Duševní pohoda</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("pohádkový") || agentName.includes("pohadka")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-pink-100/40 to-rose-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-pink-800">Pohádkový agent</div>
+            <div className="text-sm text-pink-600 mt-1">Personalizované příběhy</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (agentName.includes("chatbot") || agentName.includes("vlastních dat")) {
+      return (
+        <div className="w-full h-48 bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-50 flex items-center justify-center overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-100/40 to-gray-100/40" />
+          <div className="relative z-10 text-center p-8">
+            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-slate-500 to-gray-500 rounded-2xl flex items-center justify-center">
+                <Bot className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <div className="text-lg font-semibold text-slate-800">Vlastní chatbot</div>
+            <div className="text-sm text-slate-600 mt-1">Z vašich dat</div>
           </div>
         </div>
       );
@@ -71,12 +247,16 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
       case "marketing":
         return (
           <div className="w-full h-48 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center overflow-hidden relative">
-            <img 
-              src="/lovable-uploads/0235ec47-d51d-4a4b-b18f-ecd837c17cc6.png" 
-              alt="Marketing Agent"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-100/40 to-pink-100/40" />
+            <div className="relative z-10 text-center p-8">
+              <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                  <Megaphone className="w-8 h-8 text-white" />
+                </div>
+              </div>
+              <div className="text-lg font-semibold text-purple-800">Marketing</div>
+              <div className="text-sm text-purple-600 mt-1">Digitální růst</div>
+            </div>
           </div>
         );
       case "e-commerce":
@@ -86,7 +266,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             <div className="relative z-10 text-center p-8">
               <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center">
-                  <TrendingUp className="w-8 h-8 text-white" />
+                  <ShoppingCart className="w-8 h-8 text-white" />
                 </div>
               </div>
               <div className="text-lg font-semibold text-emerald-800">E-commerce</div>
@@ -101,11 +281,11 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             <div className="relative z-10 text-center p-8">
               <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center">
-                  <CheckCircle className="w-8 h-8 text-white" />
+                  <HeadphonesIcon className="w-8 h-8 text-white" />
                 </div>
               </div>
               <div className="text-lg font-semibold text-blue-800">Podpora</div>
-              <div className="text-sm text-blue-600 mt-1">24/7 Assistant</div>
+              <div className="text-sm text-blue-600 mt-1">24/7 asistent</div>
             </div>
           </div>
         );
@@ -116,11 +296,11 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             <div className="relative z-10 text-center p-8">
               <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl flex items-center justify-center">
-                  <TrendingUp className="w-8 h-8 text-white" />
+                  <BarChart3 className="w-8 h-8 text-white" />
                 </div>
               </div>
               <div className="text-lg font-semibold text-amber-800">Analytika</div>
-              <div className="text-sm text-amber-600 mt-1">Data Insights</div>
+              <div className="text-sm text-amber-600 mt-1">Datové přehledy</div>
             </div>
           </div>
         );
@@ -135,7 +315,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 </div>
               </div>
               <div className="text-lg font-semibold text-slate-800">AI Agent</div>
-              <div className="text-sm text-slate-600 mt-1">Universal Helper</div>
+              <div className="text-sm text-slate-600 mt-1">Univerzální pomocník</div>
             </div>
           </div>
         );
