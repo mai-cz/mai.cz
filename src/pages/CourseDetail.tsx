@@ -13,21 +13,22 @@ import {
   Clock, 
   Trophy, 
   Star,
-  Award 
+  Award,
+  Pencil,
+  Trash,
+  Plus
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Course, CourseLesson, CourseModule, CourseSkill } from "@/types/academy";
 import { CourseDetailSkeleton } from "@/components/academy/CourseDetailSkeleton";
-
-interface ExtendedCourseModule extends CourseModule {
-  lessons: CourseLesson[];
-}
-
-interface ExtendedCourse extends Omit<Course, 'skills'> {
-  modules: ExtendedCourseModule[];
-  skills: CourseSkill[];
-}
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { CourseForm } from "@/components/academy/CourseForm";
+import { useCourse } from "@/hooks/useAcademyData";
+import { ModuleForm } from "@/components/academy/ModuleForm";
+import { LessonForm } from "@/components/academy/LessonForm";
+import { testCourseOperations, checkRLSPolicies } from "@/utils/testCRUD";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const CourseDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -35,138 +36,58 @@ const CourseDetail = () => {
   const { toast } = useToast();
   
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [course, setCourse] = useState<ExtendedCourse | null>(null);
+  const { isAdmin, isLoading: rolesLoading } = useUserRoles();
+  const { course, isLoading, updateCourse, deleteCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson } = useCourse(id);
   const [userProgress, setUserProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<{title: string, description: string, icon: JSX.Element}[]>([]);
-  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [editCourseOpen, setEditCourseOpen] = useState(false);
+  const [editModuleOpen, setEditModuleOpen] = useState<{open: boolean, module?: any}>({open: false});
+  const [editLessonOpen, setEditLessonOpen] = useState<{open: boolean, lesson?: any, moduleId?: string}>({open: false});
+  const [deleteDialog, setDeleteDialog] = useState<{type: 'course'|'module'|'lesson'|null, id?: string, moduleId?: string}>({type: null});
+  const [addModuleOpen, setAddModuleOpen] = useState(false);
+  const [addLessonOpen, setAddLessonOpen] = useState<{open: boolean, moduleId?: string}>({open: false});
 
   useEffect(() => {
     const checkAuth = async () => {
-      setIsLoading(true);
-      try {
-        setLoadingProgress(10);
-        const { data } = await supabase.auth.getSession();
-        setIsAuthenticated(!!data.session);
+      const { data } = await supabase.auth.getSession();
+      setIsAuthenticated(!!data.session);
+      
+      // Calculate progress if course exists and user is authenticated
+      if (course && data.session) {
+        // Mock progress data
+        const firstModuleLessons = course.modules[0]?.lessons || [];
+        const completedLessonIds = firstModuleLessons
+          .slice(0, Math.min(3, firstModuleLessons.length))
+          .map(lesson => lesson.id);
+          
+        setCompletedLessons(completedLessonIds);
         
-        setLoadingProgress(20);
-        // Fetch the course data
-        if (id) {
-          const { data: courseData, error: courseError } = await supabase
-            .from('courses')
-            .select('*')
-            .eq('id', id)
-            .single();
-            
-          if (courseError) throw courseError;
-          
-          setLoadingProgress(40);
-          // Fetch course skills
-          const { data: skillsData, error: skillsError } = await supabase
-            .from('course_skills')
-            .select('*')
-            .eq('course_id', id)
-            .order('order_index');
-            
-          if (skillsError) throw skillsError;
-          
-          setLoadingProgress(60);
-          // Fetch course modules
-          const { data: modulesData, error: modulesError } = await supabase
-            .from('course_modules')
-            .select('*')
-            .eq('course_id', id)
-            .order('order_index');
-            
-          if (modulesError) throw modulesError;
-          
-          setLoadingProgress(75);
-          // Fetch all lessons for this course's modules
-          const extendedModules: ExtendedCourseModule[] = [];
-          
-          for (const module of modulesData) {
-            const { data: lessonsData, error: lessonsError } = await supabase
-              .from('course_lessons')
-              .select('*')
-              .eq('module_id', module.id)
-              .order('order_index');
-              
-            if (lessonsError) throw lessonsError;
-            
-            extendedModules.push({
-              ...module,
-              lessons: lessonsData
-            });
-            
-            setLoadingProgress(loadingProgress => Math.min(loadingProgress + 5, 90));
+        const totalLessons = course.modules.reduce(
+          (sum, module) => sum + module.lessons.length, 
+          0
+        );
+        
+        const progressPercentage = Math.round((completedLessonIds.length / totalLessons) * 100);
+        setUserProgress(progressPercentage);
+        
+        setAchievements([
+          {
+            title: "První krok",
+            description: "Dokončili jste první lekci",
+            icon: <CheckCircle className="h-6 w-6 text-green-500" />
+          },
+          {
+            title: "Na dobré cestě",
+            description: "Dokončili jste 25% kurzu",
+            icon: <Star className="h-6 w-6 text-yellow-500" />
           }
-          
-          // Combine all data into extended course object
-          const extendedCourse: ExtendedCourse = {
-            ...courseData,
-            skills: skillsData,
-            modules: extendedModules
-          };
-          
-          setCourse(extendedCourse);
-          
-          setLoadingProgress(95);
-          // If user is authenticated, calculate progress and achievements
-          if (data.session) {
-            // Mock progress data - in a real app, fetch from DB
-            // First 3 lessons of the first module are completed
-            const firstModuleLessons = extendedModules[0]?.lessons || [];
-            const completedLessonIds = firstModuleLessons
-              .slice(0, Math.min(3, firstModuleLessons.length))
-              .map(lesson => lesson.id);
-              
-            setCompletedLessons(completedLessonIds);
-            
-            // Count total lessons
-            const totalLessons = extendedModules.reduce(
-              (sum, module) => sum + module.lessons.length, 
-              0
-            );
-            
-            // Calculate progress percentage
-            const progressPercentage = Math.round((completedLessonIds.length / totalLessons) * 100);
-            setUserProgress(progressPercentage);
-            
-            // Add mock achievements
-            setAchievements([
-              {
-                title: "První krok",
-                description: "Dokončili jste první lekci",
-                icon: <CheckCircle className="h-6 w-6 text-green-500" />
-              },
-              {
-                title: "Na dobré cestě",
-                description: "Dokončili jste 25% kurzu",
-                icon: <Star className="h-6 w-6 text-yellow-500" />
-              }
-            ]);
-          }
-        }
-        setLoadingProgress(100);
-      } catch (error) {
-        console.error("Error fetching course:", error);
-        toast({
-          title: "Chyba při načítání kurzu",
-          description: "Nepodařilo se načíst data kurzu. Zkuste to prosím později.",
-          variant: "destructive",
-        });
-        navigate("/akademie");
-      } finally {
-        // Small delay to show completed progress bar before removing loading state
-        setTimeout(() => {
-          setIsLoading(false);
-        }, 300);
+        ]);
       }
     };
 
     checkAuth();
-  }, [id, navigate, toast]);
+  }, [course, id]);
 
   // Listen for auth changes
   useEffect(() => {
@@ -180,15 +101,12 @@ const CourseDetail = () => {
   }, []);
 
   const handleLessonClick = (lessonId: string) => {
-    // In a real app, you would update the user's progress in the database
-    // For now, just toggle the lesson completion status
     if (completedLessons.includes(lessonId)) {
       setCompletedLessons(completedLessons.filter(id => id !== lessonId));
     } else {
       setCompletedLessons([...completedLessons, lessonId]);
     }
     
-    // Recalculate progress
     if (course) {
       const totalLessons = course.modules.reduce(
         (sum, module) => sum + module.lessons.length, 
@@ -199,6 +117,149 @@ const CourseDetail = () => {
     }
   };
 
+  const handleCourseSubmit = async (data: any) => {
+    try {
+      console.log("=== UPDATING COURSE ===");
+      console.log("Course data:", data);
+      
+      await updateCourse(data);
+      setEditCourseOpen(false);
+      
+      toast({
+        title: "Úspěch",
+        description: "Kurz byl úspěšně upraven",
+      });
+    } catch (error) {
+      console.error('=== COURSE UPDATE FAILED ===');
+      console.error('Error updating course:', error);
+      toast({
+        title: "Chyba úpravy",
+        description: "Nepodařilo se upravit kurz",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleModuleSubmit = async (data: any) => {
+    try {
+      console.log("=== MODULE OPERATION ===");
+      console.log("Module data:", data);
+      console.log("Edit mode:", !!editModuleOpen.module);
+      
+      if (editModuleOpen.module) {
+        await updateModule(editModuleOpen.module.id, data);
+      } else {
+        await createModule(data);
+      }
+      setEditModuleOpen({open: false});
+      setAddModuleOpen(false);
+      
+      toast({
+        title: "Úspěch",
+        description: editModuleOpen.module ? "Sekce byla úspěšně upravena" : "Sekce byla úspěšně vytvořena",
+      });
+    } catch (error) {
+      console.error('=== MODULE OPERATION FAILED ===');
+      console.error('Error with module:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se upravit sekci",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleLessonSubmit = async (data: any) => {
+    try {
+      console.log("=== LESSON OPERATION ===");
+      console.log("Lesson data:", data);
+      console.log("Edit mode:", !!editLessonOpen.lesson);
+      console.log("Add mode module ID:", addLessonOpen.moduleId);
+      
+      if (editLessonOpen.lesson) {
+        await updateLesson(editLessonOpen.lesson.id, data);
+      } else if (addLessonOpen.moduleId) {
+        await createLesson(addLessonOpen.moduleId, data);
+      }
+      setEditLessonOpen({open: false});
+      setAddLessonOpen({open: false});
+      
+      toast({
+        title: "Úspěch",
+        description: editLessonOpen.lesson ? "Lekce byla úspěšně upravena" : "Lekce byla úspěšně vytvořena",
+      });
+    } catch (error) {
+      console.error('=== LESSON OPERATION FAILED ===');
+      console.error('Error with lesson:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se upravit lekci",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteDialog.type) return;
+    
+    try {
+      console.log("=== STARTING DELETE OPERATION ===");
+      console.log("Delete type:", deleteDialog.type);
+      console.log("Delete ID:", deleteDialog.id);
+      
+      switch (deleteDialog.type) {
+        case 'course':
+          console.log("Deleting course...");
+          await deleteCourse();
+          navigate('/akademie');
+          toast({
+            title: "Úspěch",
+            description: "Kurz byl úspěšně smazán",
+          });
+          break;
+        case 'module':
+          if (deleteDialog.id) {
+            console.log("Deleting module:", deleteDialog.id);
+            await deleteModule(deleteDialog.id);
+            toast({
+              title: "Úspěch",
+              description: "Sekce byla úspěšně smazána",
+            });
+          }
+          break;
+        case 'lesson':
+          if (deleteDialog.id) {
+            console.log("Deleting lesson:", deleteDialog.id);
+            await deleteLesson(deleteDialog.id);
+            toast({
+              title: "Úspěch",
+              description: "Lekce byla úspěšně smazána",
+            });
+          }
+          break;
+      }
+      setDeleteDialog({type: null});
+      console.log("=== DELETE OPERATION COMPLETED ===");
+    } catch (error) {
+      console.error("=== DELETE OPERATION FAILED ===");
+      console.error('Error deleting:', error);
+      toast({
+        title: "Chyba mazání",
+        description: "Nepodařilo se smazat obsah",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Debug function for testing
+  const runDebugTests = async () => {
+    console.log("🔍 Running debug tests...");
+    console.log("🔍 Current course:", course?.title);
+    console.log("🔍 Course ID:", id);
+    await checkRLSPolicies();
+    await testCourseOperations();
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -206,10 +267,24 @@ const CourseDetail = () => {
         <main className="flex-grow py-12">
           <div className="container">
             <div className="mb-4">
-              <Progress value={loadingProgress} className="h-1" />
-              <p className="text-center text-sm text-gray-500 mt-2">Načítání kurzu ({loadingProgress}%)</p>
+              <Progress value={50} className="h-1" />
+              <p className="text-center text-sm text-gray-500 mt-2">Načítání kurzu...</p>
             </div>
             <CourseDetailSkeleton />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow py-12">
+          <div className="container">
+            <p>Kurz nebyl nalezen.</p>
           </div>
         </main>
         <Footer />
@@ -224,18 +299,35 @@ const CourseDetail = () => {
         <div className="container">
           {course && (
             <>
-              <div className="mb-8">
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge className="bg-agent-purple">{course.level}</Badge>
-                  <span className="text-sm text-gray-500 flex items-center gap-1">
-                    <Clock size={14} /> {course.duration}
-                  </span>
-                  <span className="text-sm text-gray-500 flex items-center gap-1">
-                    <BookOpen size={14} /> {course.lessons} lekcí
-                  </span>
+              <div className="flex justify-between items-center mb-8">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge className="bg-agent-purple">{course.level}</Badge>
+                    <span className="text-sm text-gray-500 flex items-center gap-1">
+                      <Clock size={14} /> {course.duration}
+                    </span>
+                    <span className="text-sm text-gray-500 flex items-center gap-1">
+                      <BookOpen size={14} /> {course.lessons} lekcí
+                    </span>
+                  </div>
+                  <h1 className="text-3xl md:text-4xl font-bold mb-4">{course.title}</h1>
+                  <p className="text-lg text-gray-600">{course.description}</p>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-bold mb-4">{course.title}</h1>
-                <p className="text-lg text-gray-600">{course.description}</p>
+                <div className="flex gap-2">
+                  {isAdmin && (
+                    <Button variant="outline" size="sm" onClick={runDebugTests}>🔍 Debug</Button>
+                  )}
+                  {isAdmin && (
+                    <>
+                      <Button variant="outline" size="icon" onClick={() => setEditCourseOpen(true)}>
+                        <Pencil className="w-5 h-5" />
+                      </Button>
+                      <Button variant="outline" size="icon" onClick={() => setDeleteDialog({type: 'course', id: course.id})}>
+                        <Trash className="w-5 h-5 text-red-500" />
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
 
               {isAuthenticated ? (
@@ -265,18 +357,24 @@ const CourseDetail = () => {
                       <h2 className="text-2xl font-bold">Obsah kurzu</h2>
                       <div className="space-y-6">
                         {course.modules.map((module) => (
-                          <div key={module.id} className="space-y-4">
-                            <h3 className="text-xl font-semibold">{module.title}</h3>
-                            {module.description && (
-                              <p className="text-gray-600">{module.description}</p>
-                            )}
-                            
+                          <div key={module.id} className="space-y-4 border rounded p-4 relative">
+                            <div className="flex justify-between items-center">
+                              <div>
+                                <h3 className="text-xl font-semibold">{module.title}</h3>
+                                {module.description && (
+                                  <p className="text-gray-600">{module.description}</p>
+                                )}
+                              </div>
+                              {isAdmin && (
+                                <div className="flex gap-2">
+                                  <Button variant="ghost" size="icon" onClick={() => setEditModuleOpen({open: true, module})}><Pencil className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="icon" onClick={() => setDeleteDialog({type: 'module', id: module.id})}><Trash className="w-4 h-4 text-red-500" /></Button>
+                                </div>
+                              )}
+                            </div>
                             <div className="space-y-3">
                               {module.lessons.map((lesson) => (
-                                <Card 
-                                  key={lesson.id} 
-                                  className={`border-l-4 ${completedLessons.includes(lesson.id) ? 'border-l-green-500' : 'border-l-gray-200'}`}
-                                >
+                                <Card key={lesson.id} className={`border-l-4 ${completedLessons.includes(lesson.id) ? 'border-l-green-500' : 'border-l-gray-200'} relative`}>
                                   <CardContent className="p-4 flex items-center justify-between">
                                     <div className="flex items-center gap-4">
                                       <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-500">
@@ -289,130 +387,199 @@ const CourseDetail = () => {
                                         </p>
                                       </div>
                                     </div>
-                                    {completedLessons.includes(lesson.id) ? (
-                                      <CheckCircle className="h-5 w-5 text-green-500" />
-                                    ) : (
-                                      <Button 
-                                        size="sm"
-                                        onClick={() => handleLessonClick(lesson.id)}
-                                      >
-                                        Zahájit
-                                      </Button>
-                                    )}
+                                    <div className="flex gap-2 items-center">
+                                      {isAdmin && (
+                                        <>
+                                          <Button variant="ghost" size="icon" onClick={() => setEditLessonOpen({open: true, lesson, moduleId: module.id})}><Pencil className="w-4 h-4" /></Button>
+                                          <Button variant="ghost" size="icon" onClick={() => setDeleteDialog({type: 'lesson', id: lesson.id, moduleId: module.id})}><Trash className="w-4 h-4 text-red-500" /></Button>
+                                        </>
+                                      )}
+                                      {completedLessons.includes(lesson.id) ? (
+                                        <CheckCircle className="h-5 w-5 text-green-500" />
+                                      ) : (
+                                        <Button size="sm" onClick={() => handleLessonClick(lesson.id)}>
+                                          Zahájit
+                                        </Button>
+                                      )}
+                                    </div>
                                   </CardContent>
                                 </Card>
                               ))}
+                              {isAdmin && (
+                                <Button variant="outline" size="sm" className="mt-2" onClick={() => setAddLessonOpen({open: true, moduleId: module.id})}>
+                                  <Plus className="w-4 h-4 mr-1" /> Přidat lekci
+                                </Button>
+                              )}
                             </div>
                           </div>
                         ))}
+                        {isAdmin && (
+                          <Button variant="outline" size="sm" className="mt-4" onClick={() => setAddModuleOpen(true)}>
+                            <Plus className="w-4 h-4 mr-1" /> Přidat sekci
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Sidebar */}
+                  {/* Sidebar with course info and achievements */}
                   <div className="space-y-6">
-                    {/* Achievements card */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Trophy className="h-5 w-5 text-yellow-500" /> Úspěchy
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        {achievements.map((achievement, i) => (
-                          <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                            {achievement.icon}
-                            <div>
-                              <h4 className="font-medium">{achievement.title}</h4>
-                              <p className="text-sm text-gray-500">{achievement.description}</p>
-                            </div>
-                          </div>
-                        ))}
-                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg opacity-40">
-                          <Award className="h-6 w-6 text-agent-purple" />
-                          <div>
-                            <h4 className="font-medium">Expert v oboru</h4>
-                            <p className="text-sm text-gray-500">Dokončete celý kurz</p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
                     {/* Course info card */}
                     <Card>
-                      <CardHeader>
-                        <CardTitle>O kurzu</CardTitle>
+                      <CardHeader className="pb-2">
+                        <CardTitle>Informace o kurzu</CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        <div>
-                          <h4 className="font-medium mb-2">Co se naučíte:</h4>
-                          <ul className="space-y-1">
-                            {course.skills.map((skillItem) => (
-                              <li key={skillItem.id} className="flex items-center gap-2">
-                                <CheckCircle className="h-4 w-4 text-agent-purple flex-shrink-0" />
-                                <span className="text-sm">{skillItem.skill}</span>
-                              </li>
-                            ))}
-                          </ul>
+                        <div className="flex items-center gap-2">
+                          <Star className="h-4 w-4 text-yellow-500" />
+                          <span className="font-medium">{course.rating}</span>
+                          <span className="text-gray-500">z 5</span>
                         </div>
-                        
-                        <div className="pt-3 border-t border-gray-100">
-                          <p className="text-sm font-medium">Lektor: {course.instructor}</p>
-                          <p className="text-sm text-gray-500">Expertní znalosti v oblasti AI</p>
+                        <div className="flex items-center gap-2">
+                          <Trophy className="h-4 w-4 text-purple-500" />
+                          <span className="font-medium">{course.students}</span>
+                          <span className="text-gray-500">studentů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-blue-500" />
+                          <span className="font-medium">{course.duration}</span>
                         </div>
                       </CardContent>
                     </Card>
 
-                    {/* Next steps card */}
+                    {/* Skills section */}
+                    {course.skills && course.skills.length > 0 && (
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle>Co se naučíte</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-2">
+                            {course.skills.map((skill) => (
+                              <div key={skill.id} className="flex items-center gap-2">
+                                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />
+                                <span className="text-sm">{skill.skill}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Achievements section */}
                     <Card>
-                      <CardHeader>
-                        <CardTitle>Další kroky</CardTitle>
+                      <CardHeader className="pb-2">
+                        <CardTitle>Vaše úspěchy</CardTitle>
+                        <CardDescription>Odznaky, které jste získali</CardDescription>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                        <Button className="w-full bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90">
-                          Pokračovat v kurzu
-                        </Button>
-                        <Button variant="outline" className="w-full">
-                          Stáhnout materiály
-                        </Button>
+                      <CardContent>
+                        <div className="space-y-3">
+                          {achievements.map((achievement, index) => (
+                            <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                              {achievement.icon}
+                              <div>
+                                <h3 className="font-medium text-sm">{achievement.title}</h3>
+                                <p className="text-xs text-gray-500">{achievement.description}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </CardContent>
                     </Card>
                   </div>
                 </div>
               ) : (
-                // Locked content for non-authenticated users
-                <Card className="border-none shadow-xl bg-gradient-to-r from-gray-50 to-gray-100 p-8 text-center max-w-2xl mx-auto">
-                  <CardContent className="flex flex-col items-center py-12">
-                    <div className="w-20 h-20 bg-agent-purple/10 rounded-full flex items-center justify-center mb-6">
-                      <Lock className="h-10 w-10 text-agent-purple" />
-                    </div>
-                    <h2 className="text-2xl font-bold mb-2">Obsah pouze pro registrované uživatele</h2>
-                    <p className="text-gray-600 mb-8 max-w-md">
-                      Tento kurz je dostupný pouze pro registrované uživatele. Zaregistrujte se zdarma a získejte přístup ke všem kurzům.
-                    </p>
-                    <div className="space-x-4">
-                      <Button 
-                        onClick={() => navigate("/registrace")}
-                        className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 px-6"
-                      >
-                        Registrovat se zdarma
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        onClick={() => navigate("/prihlaseni")}
-                        className="border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5"
-                      >
-                        Přihlásit se
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                // Content for non-authenticated users
+                <div className="text-center py-12">
+                  <Lock className="mx-auto h-16 w-16 text-gray-400 mb-4" />
+                  <h2 className="text-2xl font-bold mb-4">Přihlaste se pro přístup ke kurzu</h2>
+                  <p className="text-gray-600 mb-8">
+                    Pro přístup k obsahu kurzu se musíte přihlásit do svého účtu.
+                  </p>
+                  <Button onClick={() => navigate('/ucet')}>
+                    Přihlásit se
+                  </Button>
+                </div>
               )}
             </>
           )}
         </div>
       </main>
       <Footer />
+
+      {/* Edit Course Dialog */}
+      <CourseForm
+        open={editCourseOpen}
+        onOpenChange={setEditCourseOpen}
+        course={course ? {
+          id: course.id,
+          title: course.title,
+          description: course.description,
+          level: course.level,
+          duration: course.duration,
+          lessons: course.lessons,
+          rating: course.rating,
+          students: course.students,
+          image_url: course.image_url,
+          instructor: course.instructor,
+          created_at: course.created_at,
+          updated_at: course.updated_at,
+          skills: course.skills.map(s => s.skill) // Convert array of objects to array of strings
+        } : undefined}
+        onSubmit={handleCourseSubmit}
+      />
+
+      {/* Edit Module Dialog */}
+      <ModuleForm
+        open={editModuleOpen.open}
+        onOpenChange={(open) => setEditModuleOpen({open})}
+        module={editModuleOpen.module}
+        onSubmit={handleModuleSubmit}
+      />
+
+      {/* Add Module Dialog */}
+      <ModuleForm
+        open={addModuleOpen}
+        onOpenChange={setAddModuleOpen}
+        onSubmit={handleModuleSubmit}
+      />
+
+      {/* Edit Lesson Dialog */}
+      <LessonForm
+        open={editLessonOpen.open}
+        onOpenChange={(open) => setEditLessonOpen({open: false})}
+        lesson={editLessonOpen.lesson}
+        onSubmit={handleLessonSubmit}
+      />
+
+      {/* Add Lesson Dialog */}
+      <LessonForm
+        open={addLessonOpen.open}
+        onOpenChange={(open) => setAddLessonOpen({open: false})}
+        onSubmit={handleLessonSubmit}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteDialog.type} onOpenChange={() => setDeleteDialog({type: null})}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Potvrzení smazání</AlertDialogTitle>
+          </AlertDialogHeader>
+          <p>
+            Opravdu chcete smazat tuto{' '}
+            {deleteDialog.type === 'course' && 'kurz'}
+            {deleteDialog.type === 'module' && 'sekci'}
+            {deleteDialog.type === 'lesson' && 'lekci'}
+            ? Tato akce je nevratná.
+          </p>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Zrušit</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+              Smazat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

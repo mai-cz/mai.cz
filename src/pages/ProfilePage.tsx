@@ -1,0 +1,322 @@
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Bookmark, Brain } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { Button } from "@/components/ui/button";
+import Footer from "@/components/Footer";
+import { toast } from "sonner";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useForm } from "react-hook-form";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+interface SavedResource {
+  id: string;
+  title: string;
+  type: string; // 'article', 'resource', 'course', etc.
+  path: string;
+}
+
+const ProfilePage = () => {
+  const [savedResources, setSavedResources] = useState<SavedResource[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+  const [user, setUser] = useState<any>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchSavedResources = () => {
+      setIsLoading(true);
+      try {
+        // Načtení uložených zdrojů z localStorage
+        const savedItems = localStorage.getItem("savedResources");
+        if (savedItems) {
+          setSavedResources(JSON.parse(savedItems));
+        }
+      } catch (error) {
+        console.error("Chyba při načítání uložených zdrojů:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSavedResources();
+  }, []);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+    };
+    fetchUser();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const form = useForm({
+    defaultValues: {
+      first_name: user?.user_metadata?.first_name || "",
+      last_name: user?.user_metadata?.last_name || "",
+      website: user?.user_metadata?.website || "",
+      company: user?.user_metadata?.company || "",
+      phone: user?.user_metadata?.phone || "",
+      avatar_url: user?.user_metadata?.avatar_url || "",
+    },
+    values: {
+      first_name: user?.user_metadata?.first_name || "",
+      last_name: user?.user_metadata?.last_name || "",
+      website: user?.user_metadata?.website || "",
+      company: user?.user_metadata?.company || "",
+      phone: user?.user_metadata?.phone || "",
+      avatar_url: user?.user_metadata?.avatar_url || "",
+    },
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleProfileUpdate = async (data: any) => {
+    setIsSubmitting(true);
+    const { first_name, last_name, website, company, phone, avatar_url } = data;
+    const { error } = await supabase.auth.updateUser({
+      data: {
+        first_name,
+        last_name,
+        website,
+        company,
+        phone,
+        avatar_url,
+      },
+    });
+    setIsSubmitting(false);
+    if (error) {
+      toast({ title: "Chyba", description: "Nepodařilo se uložit profil.", variant: "destructive" });
+    } else {
+      toast({ title: "Profil uložen", description: "Vaše údaje byly úspěšně aktualizovány." });
+    }
+  };
+
+  const handleRemove = (id: string) => {
+    const updatedResources = savedResources.filter(resource => resource.id !== id);
+    setSavedResources(updatedResources);
+    localStorage.setItem("savedResources", JSON.stringify(updatedResources));
+    toast({ title: "Odstraněno", description: "Zdroj byl odstraněn z uložených." });
+  };
+  
+  const handleOpen = (path: string) => {
+    navigate(path);
+  };
+  
+  const getResourceTypeLabel = (type: string) => {
+    switch (type) {
+      case 'article': return 'Článek';
+      case 'resource': return 'Zdroj';
+      case 'course': return 'Kurz';
+      default: return 'Obsah';
+    }
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      <div className="flex-grow container py-8 px-4 md:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Aktivní Agenti */}
+          <Card>
+            <CardHeader>
+              <CardTitle>🤖 Aktivní Agenti</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Zde budou zobrazeni vaši aktivní AI agenti.</p>
+              {/* TODO: Výpis agentů */}
+            </CardContent>
+          </Card>
+          {/* Přihlášené Kurzy */}
+          <Card>
+            <CardHeader>
+              <CardTitle>🎓 Přihlášené Kurzy</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Zde budou zobrazeny vaše kurzy, do kterých jste přihlášeni.</p>
+              {/* TODO: Výpis kurzů */}
+            </CardContent>
+          </Card>
+          {/* Můj profil (editace) */}
+          <Card>
+            <CardHeader>
+              <CardTitle>👤 Můj profil</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleProfileUpdate)} className="space-y-6">
+                  <div className="flex items-center gap-4 mb-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={form.watch("avatar_url") || user?.user_metadata?.avatar_url} />
+                      <AvatarFallback>
+                        {user?.user_metadata?.first_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <FormField
+                        control={form.control}
+                        name="avatar_url"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Avatar (URL)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="https://..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="first_name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Jméno</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Jméno" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="last_name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Příjmení</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Příjmení" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="company"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Firma</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Firma" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="website"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Web</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Telefon</FormLabel>
+                        <FormControl>
+                          <Input placeholder="+420..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={isSubmitting} className="bg-agent-purple hover:bg-agent-purple/90 min-w-[120px]">
+                      {isSubmitting ? "Ukládám..." : "Uložit změny"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+          {/* Kreditový systém */}
+          <Card>
+            <CardHeader>
+              <CardTitle>💳 Kreditový systém</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Nahrajte kredity pro používání AI agentů nebo placení kurzů.</p>
+              {/* TODO: Komponenta pro dobíjení kreditů (Stripe později) */}
+              <div className="mt-4 p-4 bg-gray-50 rounded text-sm text-gray-500">
+                Platby budou brzy možné přes Stripe.
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {isLoading ? (
+          <div className="flex justify-center items-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-agent-purple"></div>
+          </div>
+        ) : savedResources.length === 0 ? (
+          <div className="text-center py-16 bg-gray-50 rounded-lg">
+            <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené AI agenty nebo kurzy</h3>
+            <p className="text-gray-500 mt-2 mb-6">Své oblíbené AI agenty a kurzy si můžete ukládat kliknutím na ikonu záložky nebo tlačítko na detailu.</p>
+            <Button asChild className="bg-agent-purple hover:bg-agent-purple/90">
+              <Link to="/akademie">Prozkoumat akademii</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {savedResources.map((resource) => (
+              <div key={resource.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div className="p-4">
+                  <h3 className="font-semibold text-lg mb-1 line-clamp-2">{resource.title}</h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    {getResourceTypeLabel(resource.type)}
+                  </p>
+                  <div className="flex justify-between items-center">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleOpen(resource.path)}
+                    >
+                      Otevřít
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => handleRemove(resource.id)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      Odstranit
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default ProfilePage;

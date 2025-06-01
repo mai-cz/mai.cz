@@ -15,7 +15,7 @@ import CommunityPage from "./pages/CommunityPage";
 import AcademyPage from "./pages/AcademyPage";
 import CourseDetail from "./pages/CourseDetail";
 import ResourceDetail from "./pages/ResourceDetail";
-import SavedResourcesPage from "./pages/SavedResourcesPage";
+import ProfilePage from "./pages/ProfilePage";
 import ContactPage from "./pages/ContactPage";
 import AdminPage from "./pages/AdminPage";
 import NotFound from "./pages/NotFound";
@@ -62,7 +62,7 @@ function App() {
               <Route path="/akademie" element={<AcademyPage />} />
               <Route path="/akademie/kurz/:id" element={<CourseDetail />} />
               <Route path="/zdroje/:id" element={<ResourceDetail />} />
-              <Route path="/moje-ai" element={<SavedResourcesPage />} />
+              <Route path="/moje-ai" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="*" element={<NotFound />} />

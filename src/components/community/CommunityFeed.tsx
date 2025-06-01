@@ -13,6 +13,7 @@ import { cs } from "date-fns/locale";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Input } from "@/components/ui/input";
 import { useUserRoles } from "@/hooks/useUserRoles";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 type Post = {
   id: string;
@@ -39,6 +40,12 @@ const CommunityFeed = () => {
   const [userName, setUserName] = useState<string>("Uživatel");
   const videoRef = useRef<HTMLVideoElement>(null);
   const { isAdmin } = useUserRoles();
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editPost, setEditPost] = useState<Post | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [editMediaUrl, setEditMediaUrl] = useState("");
+  const [editMediaType, setEditMediaType] = useState<"image" | "video" | "youtube" | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   // Fetch current user data
   useEffect(() => {
@@ -323,6 +330,31 @@ const CommunityFeed = () => {
     }
   };
 
+  const openEditDialog = (post: Post) => {
+    setEditPost(post);
+    setEditContent(post.content);
+    setEditMediaUrl(post.media_url || "");
+    setEditMediaType(post.media_type || null);
+    setEditDialogOpen(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!editPost) return;
+    setIsEditing(true);
+    const { error } = await supabase
+      .from('community_posts')
+      .update({ content: editContent, media_url: editMediaUrl, media_type: editMediaType })
+      .eq('id', editPost.id);
+    setIsEditing(false);
+    if (error) {
+      toast.error("Nepodařilo se upravit příspěvek");
+      return;
+    }
+    setPosts(posts => posts.map(p => p.id === editPost.id ? { ...p, content: editContent, media_url: editMediaUrl, media_type: editMediaType } : p));
+    setEditDialogOpen(false);
+    toast.success("Příspěvek byl upraven");
+  };
+
   return (
     <div className="space-y-6">
       {userId ? (
@@ -441,13 +473,12 @@ const CommunityFeed = () => {
             key={post.id}
             className="bg-white/90 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-200 px-0 md:px-2 py-4 md:py-6 flex flex-col gap-2 group relative"
           >
-            {/* Edit/Delete actions for admin or post owner */}
             {(isAdmin || (userId && post.user_id === userId)) && (
               <div className="absolute top-4 right-6 flex gap-2 z-10">
                 <button
                   className="p-2 rounded-full hover:bg-black/10 text-black"
                   title="Upravit příspěvek"
-                  onClick={() => alert('Editace příspěvku bude implementována.')}
+                  onClick={() => openEditDialog(post)}
                 >
                   <Edit className="h-4 w-4" />
                 </button>
@@ -516,6 +547,38 @@ const CommunityFeed = () => {
           </div>
         ))}
       </div>
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Upravit příspěvek</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            className="min-h-[120px] mb-4"
+            value={editContent}
+            onChange={e => setEditContent(e.target.value)}
+            autoFocus
+          />
+          <Input
+            type="url"
+            placeholder="URL obrázku/videa/YouTube (volitelné)"
+            value={editMediaUrl}
+            onChange={e => {
+              setEditMediaUrl(e.target.value);
+              if (!e.target.value.trim()) setEditMediaType(null);
+              else if (e.target.value.match(/\.(jpeg|jpg|gif|png)$/i)) setEditMediaType("image");
+              else if (e.target.value.match(/\.(mp4|webm|ogg)$/i)) setEditMediaType("video");
+              else if (e.target.value.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) setEditMediaType("youtube");
+              else setEditMediaType(null);
+            }}
+            className="mb-2"
+          />
+          {editMediaUrl && renderMediaPreview(editMediaUrl, editMediaType)}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)} disabled={isEditing}>Zrušit</Button>
+            <Button onClick={handleEditSave} disabled={isEditing || !editContent.trim()}>{isEditing ? "Ukládám..." : "Uložit změny"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

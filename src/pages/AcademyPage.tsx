@@ -14,10 +14,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { CourseCardSkeleton } from "@/components/academy/CourseCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CourseForm } from "@/components/academy/CourseForm";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const AcademyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isAdmin } = useUserRoles();
   
   const [isLoading, setIsLoading] = useState(true);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -25,6 +28,8 @@ const AcademyPage = () => {
   const [guides, setGuides] = useState<Guide[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const [courseFormOpen, setCourseFormOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -115,6 +120,33 @@ const AcademyPage = () => {
     return Array(count).fill(0).map((_, index) => (
       <CourseCardSkeleton key={index} />
     ));
+  };
+  
+  const handleCourseSubmit = async (data: any) => {
+    if (editingCourse) {
+      // update
+      const { error } = await supabase.from('courses').update(data).eq('id', editingCourse.id);
+      if (!error) {
+        setCourses(courses => courses.map(c => c.id === editingCourse.id ? { ...c, ...data } : c));
+      }
+    } else {
+      // create
+      const { data: newCourse, error } = await supabase.from('courses').insert(data).select().single();
+      if (!error && newCourse) {
+        setCourses(courses => [newCourse, ...courses]);
+      }
+    }
+    setCourseFormOpen(false);
+    setEditingCourse(null);
+  };
+  
+  const handleCourseDelete = async (id: string) => {
+    if (window.confirm('Opravdu chcete smazat tento kurz?')) {
+      const { error } = await supabase.from('courses').delete().eq('id', id);
+      if (!error) {
+        setCourses(courses => courses.filter(c => c.id !== id));
+      }
+    }
   };
   
   // Loading state with progress bar and skeletons for a better UX
@@ -222,9 +254,20 @@ const AcademyPage = () => {
             </TabsList>
             
             <TabsContent value="courses">
+              <div className="mb-8 flex justify-end">
+                <Button onClick={() => { setEditingCourse(null); setCourseFormOpen(true); }}>
+                  + Přidat kurz
+                </Button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {courses.map((course) => (
-                  <Card key={course.id} className="overflow-hidden border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
+                  <Card key={course.id} className="relative">
+                    {isAdmin && (
+                      <div className="absolute top-2 right-2 flex gap-2 z-10">
+                        <Button size="sm" variant="outline" onClick={() => { setEditingCourse(course); setCourseFormOpen(true); }}>Upravit</Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleCourseDelete(course.id)}>Smazat</Button>
+                      </div>
+                    )}
                     <div className="w-full">
                       <AspectRatio ratio={16/9} className="bg-muted">
                         <img 
@@ -343,6 +386,12 @@ const AcademyPage = () => {
         </div>
       </main>
       <Footer />
+      <CourseForm
+        open={courseFormOpen}
+        onOpenChange={setCourseFormOpen}
+        course={editingCourse || undefined}
+        onSubmit={handleCourseSubmit}
+      />
     </div>
   );
 };
