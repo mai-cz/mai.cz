@@ -303,99 +303,29 @@ const AcademyPage = () => {
             </TabsContent>
             
             <TabsContent value="tutorials">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {tutorials.map((tutorial) => (
-                  <Card key={tutorial.id} className="overflow-hidden border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
-                    <div className="w-full">
-                      <AspectRatio ratio={16/9} className="bg-muted">
-                        <img 
-                          src={tutorial.image_url} 
-                          alt={tutorial.title} 
-                          className="w-full h-full object-cover"
-                        />
-                      </AspectRatio>
-                    </div>
-                    
-                    <CardHeader>
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                        <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200">{tutorial.category}</Badge>
-                        <span>•</span>
-                        <span>{tutorial.duration}</span>
-                      </div>
-                      <CardTitle className="text-lg">{tutorial.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">{tutorial.description}</CardDescription>
-                    </CardHeader>
-                    
-                    <CardFooter className="mt-auto">
-                      <Button 
-                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
-                        onClick={() => navigate(`/tutorials/${tutorial.id}`)}
-                      >
-                        Zobrazit návod
-                        <ChevronRight size={16} />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
+              <div className="flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border border-slate-100 p-8 text-center">
+                <BookOpen className="h-10 w-10 text-agent-purple mb-4" />
+                <h2 className="text-2xl font-bold mb-2">Návody budou brzy spuštěny</h2>
+                <p className="text-gray-600 mb-4 max-w-md">Zanechte nám svůj email a dáme vám vědět, jakmile budou návody dostupné.</p>
+                <WaitingListForm />
               </div>
             </TabsContent>
             
             <TabsContent value="guides">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {guides.map((guide) => (
-                  <Card key={guide.id} className="border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
-                    <CardHeader>
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                        <Book size={16} />
-                        <span>{guide.category}</span>
-                      </div>
-                      <CardTitle className="text-lg">{guide.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">{guide.description}</CardDescription>
-                    </CardHeader>
-                    <CardFooter className="mt-auto">
-                      <Button 
-                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
-                        onClick={() => navigate(`/guides/${guide.id}`)}
-                      >
-                        Číst průvodce
-                        <ChevronRight size={16} />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
-              
-              <div className="bg-slate-50 rounded-lg p-6 sm:p-8 text-center mt-8 border border-slate-100">
-                <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Potřebujete více informací?</h2>
-                <p className="mb-6 text-gray-600">Máme k dispozici specializované průvodce pro různé oblasti využití umělé inteligence.</p>
-                <Button className="bg-slate-800 hover:bg-slate-700 text-white">
-                  Prozkoumat specializované průvodce
-                </Button>
+              <div className="flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border border-slate-100 p-8 text-center">
+                <Book className="h-10 w-10 text-agent-purple mb-4" />
+                <h2 className="text-2xl font-bold mb-2">Průvodce budou brzy spuštěny</h2>
+                <p className="text-gray-600 mb-4 max-w-md">Zanechte nám svůj email a dáme vám vědět, jakmile budou průvodce dostupné.</p>
+                <WaitingListForm />
               </div>
             </TabsContent>
             
             <TabsContent value="resources">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {resources.map((resource) => (
-                  <Card key={resource.id} className="border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 bg-white h-full flex flex-col">
-                    <CardHeader>
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                        <span>{resource.type}</span>
-                      </div>
-                      <CardTitle className="text-lg">{resource.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">{resource.description}</CardDescription>
-                    </CardHeader>
-                    <CardFooter className="mt-auto">
-                      <Button 
-                        className="w-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center gap-2"
-                        onClick={() => navigate(`/academy/resource/${resource.id}`)}
-                      >
-                        Prozkoumat zdroj
-                        <ChevronRight size={16} />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
+              <div className="flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border border-slate-100 p-8 text-center">
+                <Award className="h-10 w-10 text-agent-purple mb-4" />
+                <h2 className="text-2xl font-bold mb-2">Zdroje budou brzy spuštěny</h2>
+                <p className="text-gray-600 mb-4 max-w-md">Zanechte nám svůj email a dáme vám vědět, jakmile budou zdroje dostupné.</p>
+                <WaitingListForm />
               </div>
             </TabsContent>
           </Tabs>
@@ -416,5 +346,30 @@ const AcademyPage = () => {
     </div>
   );
 };
+
+function WaitingListForm() {
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+  if (submitted) {
+    return <div className="text-green-600 font-medium mt-2">Děkujeme! Jakmile sekce spustíme, dáme vám vědět.</div>;
+  }
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 w-full max-w-xs mx-auto">
+      <input
+        type="email"
+        required
+        placeholder="Váš email"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+        className="border border-slate-200 rounded-lg px-4 py-2 flex-1 focus:outline-none focus:ring-2 focus:ring-agent-purple"
+      />
+      <Button type="submit" className="bg-agent-purple text-white px-6">Zapsat se</Button>
+    </form>
+  );
+}
 
 export default AcademyPage;
