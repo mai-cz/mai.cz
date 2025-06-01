@@ -1,4 +1,3 @@
-
 import { useIsMobile } from "@/hooks/use-mobile";
 import UserMenu from "./navigation/UserMenu";
 import { MobileMenu } from "./navigation/MobileMenu";
@@ -9,10 +8,10 @@ const Navbar = () => {
   const isMobile = useIsMobile();
   
   const menuItems = [
-    { path: "/agents", label: "Agenti" },
-    { path: "/news", label: "Novinky" },
-    { path: "/academy", label: "Akademie" },
-    { path: "/community", label: "Komunita" },
+    { path: "/agenti", label: "Agenti" },
+    { path: "/novinky", label: "Novinky" },
+    { path: "/akademie", label: "Akademie" },
+    { path: "/komunita", label: "Komunita" },
   ];
 
   return (

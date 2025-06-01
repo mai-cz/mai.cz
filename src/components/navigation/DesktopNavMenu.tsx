@@ -1,4 +1,3 @@
-
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,7 @@ export const DesktopNavMenu = ({ menuItems }: DesktopNavMenuProps) => {
       
       <div className="flex items-center space-x-4">
         <Button variant="outline" asChild>
-          <Link to="/contact">Kontakt</Link>
+          <Link to="/kontakt">Kontakt</Link>
         </Button>
       </div>
     </div>

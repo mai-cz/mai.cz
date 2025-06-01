@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -213,7 +212,7 @@ const AcademySection = () => {
                 
                 {/* CTA button */}
                 <Button 
-                  onClick={() => navigate(`/academy/course/${featuredCourse.id}`)}
+                  onClick={() => navigate(`/akademie/kurz/${featuredCourse.id}`)}
                   variant="gradient"
                   className="w-full group"
                 >
@@ -229,7 +228,7 @@ const AcademySection = () => {
         <div className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-2xl font-bold text-gray-900">Další kurzy</h3>
-            <Link to="/academy" className="text-agent-purple font-medium flex items-center hover:underline group">
+            <Link to="/akademie" className="text-agent-purple font-medium flex items-center hover:underline group">
               Zobrazit vše
               <ChevronRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
             </Link>
@@ -270,7 +269,7 @@ const AcademySection = () => {
                   
                   <Button 
                     variant="outline"
-                    onClick={() => navigate(`/academy/course/${course.id}`)}
+                    onClick={() => navigate(`/akademie/kurz/${course.id}`)}
                     className="w-full transition-colors group-hover:bg-agent-blue group-hover:text-white group-hover:border-agent-blue"
                   >
                     Zobrazit kurz
@@ -326,7 +325,7 @@ const AcademySection = () => {
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
-                onClick={() => navigate('/academy')} 
+                onClick={() => navigate('/akademie')} 
                 variant="gradient"
                 className="px-8 py-3 text-base group"
               >

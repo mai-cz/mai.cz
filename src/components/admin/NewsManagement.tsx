@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -124,7 +123,7 @@ export const NewsManagement = () => {
                 </div>
                 
                 <div className="flex gap-2 ml-4">
-                  <Link to={`/news/${article.slug}`}>
+                  <Link to={`/novinky/${article.slug}`}>
                     <Button variant="outline" size="sm">
                       <Eye className="h-4 w-4" />
                     </Button>

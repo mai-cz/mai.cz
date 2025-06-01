@@ -1,7 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Brain } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
@@ -63,8 +62,8 @@ const SavedResourcesPage = () => {
       <Navbar />
       <div className="flex-grow container py-8 px-4 md:px-6">
         <div className="flex items-center gap-2 mb-8">
-          <Bookmark className="h-6 w-6 text-agent-purple" />
-          <h1 className="text-2xl font-bold">Mé uložené zdroje</h1>
+          <Brain className="h-6 w-6 text-agent-purple" />
+          <h1 className="text-2xl font-bold">Moje AI</h1>
         </div>
 
         {isLoading ? (
@@ -73,11 +72,11 @@ const SavedResourcesPage = () => {
           </div>
         ) : savedResources.length === 0 ? (
           <div className="text-center py-16 bg-gray-50 rounded-lg">
-            <Bookmark className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené zdroje</h3>
-            <p className="text-gray-500 mt-2 mb-6">Zdroje si můžete ukládat kliknutím na ikonu záložky na stránce daného zdroje.</p>
+            <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-medium text-gray-700">Nemáte žádné uložené AI agenty nebo kurzy</h3>
+            <p className="text-gray-500 mt-2 mb-6">Své oblíbené AI agenty a kurzy si můžete ukládat kliknutím na ikonu záložky nebo tlačítko na detailu.</p>
             <Button asChild className="bg-agent-purple hover:bg-agent-purple/90">
-              <Link to="/academy">Prozkoumat akademii</Link>
+              <Link to="/akademie">Prozkoumat akademii</Link>
             </Button>
           </div>
         ) : (

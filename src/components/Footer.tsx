@@ -93,19 +93,19 @@ const Footer = () => {
             <h3 className="text-lg font-semibold mb-5">Produkty</h3>
             <ul className="space-y-3">
               <li><Link to="/marketplace" className="text-gray-600 hover:text-agent-purple transition-colors">Agenti</Link></li>
-              <li><Link to="/news" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
-              <li><Link to="/academy" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
-              <li><Link to="/community" className="text-gray-600 hover:text-agent-purple transition-colors">Komunita</Link></li>
+              <li><Link to="/novinky" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
+              <li><Link to="/akademie" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
+              <li><Link to="/komunita" className="text-gray-600 hover:text-agent-purple transition-colors">Komunita</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="text-lg font-semibold mb-5">Společnost</h3>
             <ul className="space-y-3">
-              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
-              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
-              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
-              <li><Link to="/contact" className="text-gray-600 hover:text-agent-purple transition-colors">Kontakt</Link></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Kontakt</Link></li>
             </ul>
           </div>
           

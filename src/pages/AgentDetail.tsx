@@ -178,7 +178,7 @@ const AgentDetail = () => {
         <div className="container py-8 px-4 sm:px-6 lg:px-8">
           <Button 
             variant="outline" 
-            onClick={() => navigate("/agents")} 
+            onClick={() => navigate("/agenti")} 
             className="mb-6 flex items-center gap-2"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -192,7 +192,7 @@ const AgentDetail = () => {
               <p className="text-lg text-gray-700 mb-4 max-w-2xl mx-auto">{agentDetails.purpose}</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
                 <Button variant="gradient" className="text-lg font-bold px-8 py-4 rounded-xl">Vyzkoušet zdarma</Button>
-                <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/contact')}>Nezávazná konzultace</Button>
+                <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/kontakt')}>Nezávazná konzultace</Button>
               </div>
               <div className="text-sm text-gray-500">Poslední aktualizace: {agentDetails.lastUpdate}</div>
             </CardContent>
@@ -205,7 +205,7 @@ const AgentDetail = () => {
                 <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
                 <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
                   <span className="text-3xl md:text-4xl font-bold text-agent-blue mb-2">Agenti jsou v přípravě</span>
-                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/contact' className='text-agent-purple underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
+                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/kontakt' className='text-agent-purple underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
                 </div>
               </div>
             )}
@@ -309,7 +309,7 @@ const AgentDetail = () => {
                   <h2 className="text-2xl font-bold mb-4">Chci nasadit agenta do svého byznysu</h2>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                     <Button variant="gradient" className="text-lg font-bold px-8 py-4 rounded-xl">Vyzkoušet zdarma</Button>
-                    <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/contact')}>Nezávazná konzultace</Button>
+                    <Button variant="outline" className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl" onClick={() => navigate('/kontakt')}>Nezávazná konzultace</Button>
                   </div>
                 </CardContent>
               </Card>

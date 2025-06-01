@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,7 @@ export const MobileMenu = ({ menuItems }: MobileMenuProps) => {
             ))}
             
             <Link 
-              to="/contact" 
+              to="/kontakt" 
               onClick={closeMenu}
               className="py-2 font-medium hover:text-gray-600"
             >

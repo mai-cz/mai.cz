@@ -109,7 +109,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
   }, [agent.moneySavingsPerMonth]);
 
   return (
-    <Link to={`/agent/${agent.id}`}>
+    <Link to={`/agenti/${agent.id}`}>
       <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }} className="h-full">
         <Card 
           className={`relative h-full flex flex-col overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md`}

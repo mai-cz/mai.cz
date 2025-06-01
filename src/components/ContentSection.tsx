@@ -104,7 +104,7 @@ const ContentSection = () => {
 
   // Příprava URL článku - používáme slug z databáze
   const getArticleUrl = (article: NewsArticle) => {
-    return `/news/${article.slug}`;
+    return `/novinky/${article.slug}`;
   };
 
   // Určení cíle odkazu (vždy interní)
@@ -154,7 +154,7 @@ const ContentSection = () => {
                 <Card 
                   className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-lg transition-all duration-300 rounded-xl h-full"
                 >
-                  <Link to={`/news/${news[0].slug}`} className="group block">
+                  <Link to={`/novinky/${news[0].slug}`} className="group block">
                     <div className="flex flex-col h-full">
                       <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden">
                         <img 
@@ -212,7 +212,7 @@ const ContentSection = () => {
                     key={item.id} 
                     className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
                   >
-                    <Link to={`/news/${item.slug}`} className="group block">
+                    <Link to={`/novinky/${item.slug}`} className="group block">
                       <div className="flex h-full">
                         <div className="relative w-1/3 sm:w-2/5 h-full overflow-hidden">
                           <img 
@@ -259,7 +259,7 @@ const ContentSection = () => {
             {/* Tlačítko zobrazit všechny novinky pouze na mobilu */}
             {isMobile && (
               <div className="mt-6 text-center sm:hidden">
-                <Link to="/news">
+                <Link to="/novinky">
                   <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white px-6 py-2 group">
                     <span>Zobrazit všechny novinky</span>
                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -278,7 +278,7 @@ const ContentSection = () => {
                 key={item.id} 
                 className="overflow-hidden border-0 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 rounded-xl h-full"
               >
-                <Link to={`/news/${item.slug}`} className="group block">
+                <Link to={`/novinky/${item.slug}`} className="group block">
                   <div className="flex flex-col h-full">
                     <div className="relative h-32 overflow-hidden">
                       <img 
@@ -330,7 +330,7 @@ const ContentSection = () => {
         )}
         {!isMobile && (
           <div className="mt-8 text-center">
-            <Link to="/news">
+            <Link to="/novinky">
               <Button className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white px-6 py-2 group">
                 <span>Zobrazit všechny novinky</span>
                 <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />

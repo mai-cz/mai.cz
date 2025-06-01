@@ -27,7 +27,11 @@ const queryClient = new QueryClient();
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    if (pathname.startsWith("/agent") || pathname === "/contact") {
+    if (
+      pathname.startsWith("/agent") ||
+      pathname === "/contact" ||
+      pathname.startsWith("/akademie/kurz")
+    ) {
       window.scrollTo(0, 0);
     }
   }, [pathname]);
@@ -45,22 +49,22 @@ function App() {
             <ScrollToTop />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/agents" element={<AgentsPage />} />
-              <Route path="/agent/:id" element={<AgentDetail />} />
-              <Route path="/search" element={<SearchResults />} />
-              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/agenti" element={<AgentsPage />} />
+              <Route path="/agenti/:id" element={<AgentDetail />} />
+              <Route path="/hledat" element={<SearchResults />} />
+              <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />
               <Route path="/registrace" element={<AuthPage />} />
-              <Route path="/auth/callback" element={<AuthCallback />} />
-              <Route path="/news" element={<NewsPage />} />
-              <Route path="/news/:slug" element={<ArticleDetail />} />
-              <Route path="/community" element={<CommunityPage />} />
-              <Route path="/academy" element={<AcademyPage />} />
-              <Route path="/academy/course/:id" element={<CourseDetail />} />
-              <Route path="/resources/:id" element={<ResourceDetail />} />
-              <Route path="/saved" element={<SavedResourcesPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/ucet/callback" element={<AuthCallback />} />
+              <Route path="/novinky" element={<NewsPage />} />
+              <Route path="/novinky/:slug" element={<ArticleDetail />} />
+              <Route path="/komunita" element={<CommunityPage />} />
+              <Route path="/akademie" element={<AcademyPage />} />
+              <Route path="/akademie/kurz/:id" element={<CourseDetail />} />
+              <Route path="/zdroje/:id" element={<ResourceDetail />} />
+              <Route path="/moje-ai" element={<SavedResourcesPage />} />
+              <Route path="/kontakt" element={<ContactPage />} />
+              <Route path="/administrace" element={<AdminPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

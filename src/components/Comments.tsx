@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -208,7 +207,7 @@ export const Comments: React.FC<CommentsProps> = ({ articleId }) => {
             <p className="text-gray-600 mb-4">
               Pro přidání komentáře se musíte přihlásit
             </p>
-            <Link to="/auth">
+            <Link to="/ucet">
               <Button className="bg-agent-purple hover:bg-agent-purple/90">
                 Přihlásit se
               </Button>

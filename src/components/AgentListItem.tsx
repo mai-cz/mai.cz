@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Agent } from "@/data/agents";
@@ -119,7 +118,7 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
       whileHover={{ scale: 1.01 }}
       className="w-full"
     >
-      <Link to={`/agent/${agent.id}`}>
+      <Link to={`/agenti/${agent.id}`}>
         <div
           className="relative bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden transition-all duration-300"
           onMouseEnter={() => setIsHovered(true)}

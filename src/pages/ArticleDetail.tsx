@@ -88,7 +88,7 @@ const ArticleDetail = () => {
   useEffect(() => {
     const fetchArticle = async () => {
       if (!slug) {
-        navigate("/news");
+        navigate("/novinky");
         return;
       }
 
@@ -106,7 +106,7 @@ const ArticleDetail = () => {
         }
 
         if (!articleData) {
-          navigate("/news");
+          navigate("/novinky");
           return;
         }
 
@@ -127,7 +127,7 @@ const ArticleDetail = () => {
         setRelatedArticles(relatedData || []);
       } catch (error) {
         console.error('Chyba při načítání článku:', error);
-        navigate("/news");
+        navigate("/novinky");
       } finally {
         setIsLoading(false);
       }
@@ -268,7 +268,7 @@ const ArticleDetail = () => {
   const handleDelete = async () => {
     if (!article) return;
     await deleteArticle(article.id);
-    navigate("/news");
+    navigate("/novinky");
   };
 
   const handleSubmit = async (data: any) => {
@@ -527,7 +527,7 @@ const ArticleDetail = () => {
                     <CarouselContent>
                       {relatedArticles.map((relatedArticle, index) => (
                         <CarouselItem key={relatedArticle.id} className="md:basis-1/2 p-1">
-                          <Link to={`/news/${relatedArticle.slug}`} className="block">
+                          <Link to={`/novinky/${relatedArticle.slug}`} className="block">
                             <Card className="border-0 shadow-sm overflow-hidden bg-white hover:shadow-md transition-shadow duration-300">
                               <div className="aspect-[16/9] relative">
                                 <img 

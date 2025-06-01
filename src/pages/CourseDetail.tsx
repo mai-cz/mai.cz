@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -157,7 +156,7 @@ const CourseDetail = () => {
           description: "Nepodařilo se načíst data kurzu. Zkuste to prosím později.",
           variant: "destructive",
         });
-        navigate("/academy");
+        navigate("/akademie");
       } finally {
         // Small delay to show completed progress bar before removing loading state
         setTimeout(() => {

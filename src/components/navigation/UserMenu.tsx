@@ -101,10 +101,10 @@ const UserMenu = () => {
         <DropdownMenuSeparator />
         <DropdownMenuItem 
           className="cursor-pointer"
-          onClick={() => navigate("/saved")}
+          onClick={() => navigate("/moje-ai")}
         >
           <Bookmark className="mr-2 h-4 w-4" />
-          <span>Uložené zdroje</span>
+          <span>Moje AI</span>
         </DropdownMenuItem>
         
         {!rolesLoading && isAdmin && (
@@ -112,7 +112,7 @@ const UserMenu = () => {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               className="cursor-pointer"
-              onClick={() => navigate("/admin")}
+              onClick={() => navigate("/administrace")}
             >
               <Shield className="mr-2 h-4 w-4" />
               <span>Administrace</span>
