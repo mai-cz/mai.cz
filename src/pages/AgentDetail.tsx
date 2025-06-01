@@ -20,12 +20,14 @@ import AgentCtaSection from "@/components/agent/AgentCtaSection";
 import * as colorSchemes from "@/utils/colorSchemes";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [agent, setAgent] = useState(agents.find((a) => a.id === id));
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const { isAdmin, isLoading: rolesLoading } = useUserRoles();
 
   // Sample additional agent details
   const [agentDetails, setAgentDetails] = useState({
@@ -196,16 +198,18 @@ const AgentDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Blur overlayed sekce - agenti v přípravě */}
+          {/* Conditionally rendered content - show blur overlay only for non-admin users */}
           <div className="relative">
-            <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
-              <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
-              <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
-                <span className="text-3xl md:text-4xl font-bold text-agent-blue mb-2">Agenti jsou v přípravě</span>
-                <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/contact' className='text-agent-purple underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
+            {!isAdmin && !rolesLoading && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
+                <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
+                <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
+                  <span className="text-3xl md:text-4xl font-bold text-agent-blue mb-2">Agenti jsou v přípravě</span>
+                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/contact' className='text-agent-purple underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
+                </div>
               </div>
-            </div>
-            <div className="blur-sm select-none pointer-events-none" aria-hidden="true">
+            )}
+            <div className={!isAdmin && !rolesLoading ? "blur-sm select-none pointer-events-none" : ""} aria-hidden={!isAdmin && !rolesLoading}>
               {/* Jak to funguje a další sekce */}
               <Card className="mb-10 border border-agent-blue/10 shadow-sm bg-white/90">
                 <CardContent className="py-8 px-6 sm:px-12">
