@@ -71,7 +71,7 @@ interface NewsArticle {
 }
 
 const ArticleDetail = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [article, setArticle] = useState<NewsArticle | null>(null);
@@ -87,7 +87,7 @@ const ArticleDetail = () => {
 
   useEffect(() => {
     const fetchArticle = async () => {
-      if (!id) {
+      if (!slug) {
         navigate("/news");
         return;
       }
@@ -98,7 +98,7 @@ const ArticleDetail = () => {
         const { data: articleData, error } = await supabase
           .from('news_articles')
           .select('*')
-          .eq('slug', id)
+          .eq('slug', slug)
           .maybeSingle();
 
         if (error) {
@@ -135,7 +135,7 @@ const ArticleDetail = () => {
 
     fetchArticle();
     window.scrollTo(0, 0);
-  }, [id, navigate]);
+  }, [slug, navigate]);
 
   // Helper function to get image URL based on article or fallback
   const getImageUrl = (article: NewsArticle, fallbackIndex: number = 0) => {

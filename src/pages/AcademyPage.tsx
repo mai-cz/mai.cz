@@ -292,7 +292,7 @@ const AcademyPage = () => {
                     <CardFooter className="pt-2 pb-5">
                       <Button 
                         className="w-full bg-slate-800 hover:bg-slate-700 text-white"
-                        onClick={() => navigate(`/academy/${course.id}`)}
+                        onClick={() => navigate(`/academy/course/${course.id}`)}
                       >
                         Zobrazit kurz
                       </Button>

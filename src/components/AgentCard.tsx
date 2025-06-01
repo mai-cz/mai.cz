@@ -1,4 +1,3 @@
-
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Agent } from "@/data/agents";
@@ -22,6 +21,7 @@ import {
 import { useState, useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 interface AgentCardProps {
   agent: Agent;
@@ -112,7 +112,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     <Link to={`/agent/${agent.id}`}>
       <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }} className="h-full">
         <Card 
-          className={`relative h-full overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md`}
+          className={`relative h-full flex flex-col overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md`}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -121,16 +121,17 @@ const AgentCard = ({ agent }: AgentCardProps) => {
             className={`absolute top-0 left-0 right-0 h-1.5 ${style.accent} transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-300`}
             aria-hidden="true"
           ></div>
-          
-          <div className="p-6 flex flex-col h-full">
+          <div className="p-6 flex flex-col h-full flex-1">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
-                <Avatar className={`w-10 h-10 rounded-lg shadow-md ${style.border}`}>
-                  <AvatarFallback className={`${style.iconBg} ${style.iconText}`}>
-                    {getAgentIcon()}
-                  </AvatarFallback>
-                </Avatar>
-                
+                {/* Obrázek nebo ikona agenta */}
+                {agent.imageUrl && agent.imageUrl !== "/placeholder.svg" ? (
+                  <img src={agent.imageUrl} alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                ) : (
+                  <Avatar className={`w-10 h-10 rounded-lg shadow-md ${style.border}`}>
+                    <AvatarFallback className={`${style.iconBg} ${style.iconText}`}>{getAgentIcon()}</AvatarFallback>
+                  </Avatar>
+                )}
                 <div>
                   <motion.h3 
                     className="font-medium text-lg text-gray-800"
@@ -141,18 +142,12 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                   >
                     {agent.name}
                   </motion.h3>
-                  <Badge className={`mt-1 font-normal border ${style.badge}`}>
-                    {agent.category}
-                  </Badge>
+                  <Badge className={`mt-1 font-normal border ${style.badge}`}>{agent.category}</Badge>
                 </div>
               </div>
             </div>
-            
-            <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 flex-grow mb-4">
-              {agent.description}
-            </p>
-            
-            <div className="border-t border-gray-100 pt-4 space-y-2">
+            <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">{agent.description}</p>
+            <div className="border-t border-gray-100 pt-4 space-y-2 mb-4">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-gray-500" aria-hidden="true" />
@@ -162,7 +157,6 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                   {agent.timeSavingsPerMonth} hod/měsíc
                 </Badge>
               </div>
-              
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4 text-gray-500" aria-hidden="true" />
@@ -173,6 +167,10 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 </Badge>
               </div>
             </div>
+          </div>
+          {/* Zarovnané tlačítko dole */}
+          <div className="px-6 pb-6 pt-2 mt-auto flex">
+            <Button variant="default" className="w-full">Vyzkoušet agenta</Button>
           </div>
         </Card>
       </motion.div>

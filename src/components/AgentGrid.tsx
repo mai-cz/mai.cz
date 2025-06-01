@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Grid, List, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const AgentGrid = () => {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -14,6 +15,7 @@ const AgentGrid = () => {
   const isMobile = useIsMobile();
   const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : agents.length);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
+  const navigate = useNavigate();
   
   // Reset visible items count when category changes
   useEffect(() => {
@@ -166,7 +168,7 @@ const AgentGrid = () => {
             </button>
           </div>
           
-          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300">
+          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300" onClick={() => navigate('/agents')}>
             <span className="transition-transform duration-300 mr-1">
               Zobrazit vše
             </span>

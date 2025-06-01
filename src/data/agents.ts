@@ -1,4 +1,3 @@
-
 export interface Agent {
   id: string;
   name: string;
@@ -22,7 +21,7 @@ export const agents: Agent[] = [
     roi: 4.8,
     timeSavingsPerMonth: 32,
     moneySavingsPerMonth: 15000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-marketing-alt.png",
     color: "primary",
     rating: 4.8,
     usageCount: 15420
@@ -35,7 +34,7 @@ export const agents: Agent[] = [
     roi: 4.5,
     timeSavingsPerMonth: 24,
     moneySavingsPerMonth: 12500,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-seo-alt.png",
     color: "primary",
     rating: 4.6,
     usageCount: 12300
@@ -48,7 +47,7 @@ export const agents: Agent[] = [
     roi: 4.2,
     timeSavingsPerMonth: 40,
     moneySavingsPerMonth: 50000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-sales.png",
     color: "secondary",
     rating: 4.5,
     usageCount: 18700
@@ -61,7 +60,7 @@ export const agents: Agent[] = [
     roi: 3.9,
     timeSavingsPerMonth: 80,
     moneySavingsPerMonth: 60000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-support.png",
     color: "secondary",
     rating: 4.3,
     usageCount: 9850
@@ -74,7 +73,7 @@ export const agents: Agent[] = [
     roi: 3.7,
     timeSavingsPerMonth: 25,
     moneySavingsPerMonth: 12000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-content.png",
     color: "secondary",
     rating: 4.4,
     usageCount: 11200
@@ -87,7 +86,7 @@ export const agents: Agent[] = [
     roi: 3.5,
     timeSavingsPerMonth: 20,
     moneySavingsPerMonth: 10000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-competitor.png",
     color: "neutral",
     rating: 4.2,
     usageCount: 14600
@@ -100,7 +99,7 @@ export const agents: Agent[] = [
     roi: 3.2,
     timeSavingsPerMonth: 16,
     moneySavingsPerMonth: 8000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-news.png",
     color: "neutral",
     rating: 4.1,
     usageCount: 8950
@@ -113,7 +112,7 @@ export const agents: Agent[] = [
     roi: 3.0,
     timeSavingsPerMonth: 24,
     moneySavingsPerMonth: 20000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-account.png",
     color: "neutral",
     rating: 4.3,
     usageCount: 10500
@@ -126,7 +125,7 @@ export const agents: Agent[] = [
     roi: 2.7,
     timeSavingsPerMonth: 15,
     moneySavingsPerMonth: 8000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-idea.png",
     color: "neutral",
     rating: 4.0,
     usageCount: 7820
@@ -139,7 +138,7 @@ export const agents: Agent[] = [
     roi: 2.5,
     timeSavingsPerMonth: 10,
     moneySavingsPerMonth: 0,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-therapy.png",
     color: "neutral",
     rating: 4.7,
     usageCount: 6450
@@ -152,7 +151,7 @@ export const agents: Agent[] = [
     roi: 3.1,
     timeSavingsPerMonth: 8,
     moneySavingsPerMonth: 5000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-fairy.png",
     color: "primary",
     rating: 4.9,
     usageCount: 9800
@@ -165,7 +164,7 @@ export const agents: Agent[] = [
     roi: 3.8,
     timeSavingsPerMonth: 30,
     moneySavingsPerMonth: 25000,
-    imageUrl: "/placeholder.svg",
+    imageUrl: "/img/agent-chatbot.png",
     color: "secondary",
     rating: 4.5,
     usageCount: 8200
