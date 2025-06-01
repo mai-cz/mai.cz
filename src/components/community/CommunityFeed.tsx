@@ -1,10 +1,9 @@
-
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageSquare, Share2, Users, Image, Video, Youtube, Play } from "lucide-react";
+import { Heart, MessageSquare, Share2, Users, Image, Video, Youtube, Play, Edit, Trash2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
@@ -13,6 +12,7 @@ import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Input } from "@/components/ui/input";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 type Post = {
   id: string;
@@ -25,6 +25,7 @@ type Post = {
   liked?: boolean;
   media_url?: string | null;
   media_type?: string | null;
+  user_id: string;
 };
 
 const CommunityFeed = () => {
@@ -37,6 +38,7 @@ const CommunityFeed = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("Uživatel");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { isAdmin } = useUserRoles();
 
   // Fetch current user data
   useEffect(() => {
@@ -430,65 +432,88 @@ const CommunityFeed = () => {
       
       <div className="space-y-4">
         {posts.length === 0 && (
-          <Card className="p-6 text-center text-muted-foreground">
+          <div className="p-6 text-center text-muted-foreground bg-white/80 rounded-2xl shadow-sm">
             <p>Zatím zde nejsou žádné příspěvky. Buďte první, kdo přidá příspěvek!</p>
-          </Card>
+          </div>
         )}
-        
         {posts.map((post) => (
-          <Card key={post.id} className="overflow-hidden">
-            <CardHeader className="pb-0">
-              <div className="flex items-center gap-3">
-                <Avatar>
-                  <AvatarFallback>{post.author_avatar || post.author_name.charAt(0)}</AvatarFallback>
-                  <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`} />
-                </Avatar>
-                <div>
-                  <p className="font-medium">{post.author_name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatTimeAgo(post.created_at)}
-                  </p>
-                </div>
+          <div
+            key={post.id}
+            className="bg-white/90 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-200 px-0 md:px-2 py-4 md:py-6 flex flex-col gap-2 group relative"
+          >
+            {/* Edit/Delete actions for admin or post owner */}
+            {(isAdmin || (userId && post.user_id === userId)) && (
+              <div className="absolute top-4 right-6 flex gap-2 z-10">
+                <button
+                  className="p-2 rounded-full hover:bg-black/10 text-black"
+                  title="Upravit příspěvek"
+                  onClick={() => alert('Editace příspěvku bude implementována.')}
+                >
+                  <Edit className="h-4 w-4" />
+                </button>
+                <button
+                  className="p-2 rounded-full hover:bg-red-50 text-red-600"
+                  title="Smazat příspěvek"
+                  onClick={async () => {
+                    if (window.confirm('Opravdu chcete smazat tento příspěvek?')) {
+                      await supabase.from('community_posts').delete().eq('id', post.id);
+                      setPosts(posts => posts.filter(p => p.id !== post.id));
+                      toast.success('Příspěvek byl smazán.');
+                    }
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-4">
-              <p className="whitespace-pre-wrap">{post.content}</p>
-              
+            )}
+            <div className="flex items-center gap-3 px-6">
+              <Avatar>
+                <AvatarFallback>{post.author_avatar || post.author_name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`} />
+              </Avatar>
+              <div>
+                <p className="font-medium">{post.author_name}</p>
+                <p className="text-xs text-gray-400">{formatTimeAgo(post.created_at)}</p>
+              </div>
+            </div>
+            <div className="pt-2 px-6 pb-2">
+              <p className="whitespace-pre-wrap text-base text-gray-900">{post.content}</p>
               {post.media_url && (
-                <div className="mt-2">
+                <div className="mt-3">
                   {renderMediaPreview(post.media_url, post.media_type)}
                 </div>
               )}
-            </CardContent>
-            <CardFooter className="border-t pt-4 flex justify-between">
+            </div>
+            <div className="flex justify-between items-center px-6 pt-2">
               <div className="flex gap-4">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={cn(post.liked && "text-red-500")}
+                  className={cn("text-black hover:bg-black/10", post.liked && "text-red-500")}
                   onClick={() => handleLike(post.id, post.liked)}
                 >
-                  <Heart className={cn("mr-1 h-4 w-4", post.liked && "fill-red-500")} />
+                  <Heart className={cn("mr-1 h-4 w-4", post.liked ? "fill-red-500" : "text-black")}/>
                   {post.likes}
                 </Button>
-                <Button variant="ghost" size="sm">
-                  <MessageSquare className="mr-1 h-4 w-4" />
+                <Button variant="ghost" size="sm" className="text-black hover:bg-black/10">
+                  <MessageSquare className="mr-1 h-4 w-4 text-black" />
                   {post.comments}
                 </Button>
               </div>
               <Button 
                 variant="ghost" 
                 size="sm" 
+                className="text-black hover:bg-black/10"
                 onClick={() => {
                   navigator.clipboard.writeText(window.location.href);
                   toast.success("Odkaz zkopírován do schránky");
                 }}
               >
-                <Share2 className="mr-1 h-4 w-4" />
+                <Share2 className="mr-1 h-4 w-4 text-black" />
                 Sdílet
               </Button>
-            </CardFooter>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
     </div>

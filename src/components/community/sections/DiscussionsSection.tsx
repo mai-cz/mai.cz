@@ -1,4 +1,3 @@
-
 import CommunityFeed from "../CommunityFeed";
 import { MessageSquare, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,8 +8,8 @@ const DiscussionsSection = () => {
       {/* Header bez Card wrapperu */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-agent-purple/10 rounded-lg">
-            <MessageSquare className="h-6 w-6 text-agent-purple" />
+          <div className="p-2 bg-black/5 rounded-lg">
+            <MessageSquare className="h-6 w-6 text-black" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Obecné diskuze</h1>
@@ -19,8 +18,8 @@ const DiscussionsSection = () => {
             </p>
           </div>
         </div>
-        <Button className="bg-agent-purple hover:bg-agent-purple/90 text-white">
-          <Plus className="h-4 w-4 mr-2" />
+        <Button className="bg-black hover:bg-neutral-800 text-white">
+          <Plus className="h-4 w-4 mr-2 text-white" />
           Nová diskuze
         </Button>
       </div>
