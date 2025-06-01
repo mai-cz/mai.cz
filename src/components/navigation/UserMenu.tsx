@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,7 +88,7 @@ const UserMenu = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="rounded-full h-10 w-10 p-0">
           <Avatar>
-            <AvatarFallback className="bg-agent-purple/10 text-agent-purple">
+            <AvatarFallback className="bg-white text-black border-2 border-black shadow-sm font-bold">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>

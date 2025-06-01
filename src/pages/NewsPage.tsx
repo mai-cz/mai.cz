@@ -136,7 +136,7 @@ const NewsPage = () => {
       
       <main className="flex-grow container py-8 relative z-10">
         {/* Hero Section */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 pt-5 pb-0 md:pt-8 md:pb-0">
           <div className="flex items-center justify-center gap-4 mb-4">
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Nejnovější zprávy ze světa AI</h1>
             {isAdmin && (
