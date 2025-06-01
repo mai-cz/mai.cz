@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { agents, categories } from "@/data/agents";
 import Navbar from "@/components/Navbar";
@@ -88,17 +87,16 @@ const AgentsPage = () => {
                 transition={{ duration: 0.5 }}
               >
                 <span className="text-slate-900">
-                  Katalog AI Agentů
+                  Agenti pracují za Vás
                 </span>
               </motion.h1>
               <motion.p 
-                className="text-xl text-slate-600 mb-8"
+                className="text-lg text-slate-600 mb-6"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
-                Prozkoumejte naši kompletní kolekci specializovaných AI agentů. 
-                Najděte ty pravé pro vaše potřeby a začněte šetřit čas i peníze.
+                Šetří váš čas, vytvářejí hodnotu a dávají svobodu Vám i vaší firmě. I když spíte.
               </motion.p>
 
               {/* Search Bar */}
