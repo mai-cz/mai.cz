@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, Suspense, lazy } from "react";
+import { useState, useEffect } from "react";
 import { agents } from "@/data/agents";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -9,26 +9,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import AgentVideoSection from "@/components/agent/AgentVideoSection";
-import { Helmet } from "react-helmet";
-import { Tables } from "@/integrations/supabase/types";
+import AgentDescriptionSection from "@/components/agent/AgentDescriptionSection";
+import AgentUseCasesSection from "@/components/agent/AgentUseCasesSection";
+import AgentResourcesSection from "@/components/agent/AgentResourcesSection";
+import AgentFaqTechSection from "@/components/agent/AgentFaqTechSection";
 import { supabase } from "@/integrations/supabase/client";
 
-// Lazy load těžké sekce (pokud jsou)
-const AgentDescriptionSection = lazy(() => import("@/components/agent/AgentDescriptionSection"));
-const AgentResourcesSection = lazy(() => import("@/components/agent/AgentResourcesSection"));
-
-/**
- * Detail AI agenta
- * - Semantic HTML, SEO, přístupnost
- * - Overlay pro nepřihlášené
- */
 const AgentDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [agent, setAgent] = useState<Tables<"agents"> | null>(null);
+  const [agent, setAgent] = useState<any>(null);
   const { userRole, isAdmin, isLoading: rolesLoading } = useUserRoles();
   const isGuest = userRole === null;
-  const [loading, setLoading] = useState(true);
 
   // Sample additional agent details
   const [agentDetails, setAgentDetails] = useState({
@@ -134,7 +126,7 @@ const AgentDetail = () => {
   useEffect(() => {
     if (!slug) return;
     const fetchAgent = async () => {
-      setLoading(true);
+      // 1. Načti agenta podle slugu
       const { data: agentData, error } = await supabase
         .from("agents")
         .select("*")
@@ -144,93 +136,138 @@ const AgentDetail = () => {
         navigate("/agenti");
         return;
       }
-      setAgent(agentData);
-      setLoading(false);
-      // Inkrementace views
-      await supabase.rpc("increment_agent_views", { agent_slug: slug });
+      // 2. Inkrementuj views stejně jako u novinek
+      let updatedViews = agentData.views;
+      try {
+        const { data: updated, error: updateError } = await supabase
+          .from("agents")
+          .update({ views: (agentData.views || 0) + 1 })
+          .eq("id", agentData.id)
+          .select()
+          .single();
+        if (!updateError && updated) {
+          updatedViews = updated.views;
+        }
+      } catch (e) { /* ignore */ }
+      setAgent({ ...agentData, views: updatedViews });
     };
     fetchAgent();
+    window.scrollTo(0, 0);
   }, [slug, navigate]);
 
-  if (loading || !agent) {
-    return (
-      <div className="min-h-screen flex flex-col bg-white">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center">
-          <div className="text-lg text-slate-500">Načítání agenta…</div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  if (!agent) return null;
 
   return (
-    <>
-      {/* SEO & meta tagy */}
-      <Helmet>
-        <title>{agent.name} | AI Agent | MAI.cz</title>
-        <meta name="description" content={agent.description} />
-        <meta property="og:title" content={`${agent.name} | AI Agent | MAI.cz`} />
-        <meta property="og:description" content={agent.description} />
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://mai.cz/agenti/${agent.slug}`} />
-        <meta property="og:image" content={agent.image_url || "/og-image.png"} />
-        <meta name="robots" content="index, follow" />
-      </Helmet>
-      <div className="min-h-screen flex flex-col bg-white">
-        <Navbar />
-        <main className="flex-grow" id="main-content">
-          <article className="container py-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto" aria-labelledby="agent-title">
-            <header className="mb-8">
-              <Button 
-                variant="outline" 
-                onClick={() => navigate("/agenti")} 
-                className="mb-8 flex items-center gap-2"
-                aria-label="Zpět na přehled agentů"
-              >
-                ← Zpět na agenty
-              </Button>
-              <h1 id="agent-title" className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                {agent.name}
-              </h1>
-              <p className="text-lg text-slate-600 mb-4">
-                {agent.description}
-              </p>
-              <div className="flex flex-wrap gap-2 mb-2">
-                <span className="inline-block bg-slate-100 text-slate-700 rounded px-3 py-1 text-sm font-medium">
-                  Kategorie: {agent.category}
-                </span>
-                <span className="inline-block bg-slate-100 text-slate-700 rounded px-3 py-1 text-sm font-medium">
-                  ROI: {agent.roi}
-                </span>
+    <div className="min-h-screen flex flex-col bg-white">
+      <Navbar />
+      <main className="flex-grow">
+        <div className="container py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate("/agenti")} 
+            className="mb-8 flex items-center gap-2 hover:bg-gray-50"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Zpět na přehled agentů
+          </Button>
+
+          {/* Hero Section */}
+          <div className="text-center mb-16">
+            <div className="flex justify-center mb-6">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center border border-gray-100">
+                <span className="text-3xl font-bold text-gray-800">{agent.name.charAt(0)}</span>
               </div>
-            </header>
-            {/* Popis agenta a zdroje */}
-            <Suspense fallback={<div>Načítání detailu…</div>}>
-              <section className="mb-8">
-                <AgentDescriptionSection examples={agentDetails.examples} capabilities={agentDetails.capabilities} />
-              </section>
-              <section className="mb-8">
-                <AgentResourcesSection resources={agentDetails.resources.map(r => ({ ...r, type: r.type as 'n8n' | 'pdf' | 'excel' | 'template' }))} />
-              </section>
-            </Suspense>
-            {/* Overlay pro nepřihlášené */}
-            <div className="relative">
-              {isGuest && !rolesLoading && (
-                <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
-                  <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
-                  <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
-                    <span className="text-3xl md:text-4xl font-bold text-blue-600 mb-2">Pro zobrazení detailu agenta se přihlaste</span>
-                    <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Zaregistrujte se nebo se přihlaste a získejte plný přístup k detailům a zdrojům AI agentů.</span>
-                  </div>
-                </div>
-              )}
             </div>
-          </article>
-        </main>
-        <Footer />
-      </div>
-    </>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">{agent.name}</h1>
+            <p className="text-xl text-gray-600 mb-6 max-w-3xl mx-auto">
+              Automatizace a optimalizace vašeho byznysu pomocí AI. Ušetřete čas, snižte náklady a zvyšte efektivitu.
+            </p>
+            <div className="flex justify-center items-center gap-4 mb-8">
+              <Badge variant="outline" className="px-4 py-2 text-sm font-medium">
+                {agent.category}
+              </Badge>
+              <div className="text-sm text-gray-500">
+                Poslední aktualizace: {agentDetails.lastUpdate}
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" className="px-8 py-3 text-lg font-semibold">
+                Vyzkoušet zdarma
+              </Button>
+              <Button variant="outline" size="lg" className="px-8 py-3 text-lg font-semibold" onClick={() => navigate('/kontakt')}>
+                Nezávazná konzultace
+              </Button>
+            </div>
+          </div>
+
+          {/* Od sekce popisu agenta až dolů - blur pro nepřihlášené */}
+          <div className="relative">
+            {isGuest && !rolesLoading && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
+                <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
+                <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
+                  <span className="text-3xl md:text-4xl font-bold text-blue-600 mb-2">Pro zobrazení detailu agenta se přihlaste</span>
+                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Zaregistrujte se nebo se přihlaste a získejte plný přístup k funkcím a detailům AI agentů.</span>
+                </div>
+              </div>
+            )}
+            <div className={isGuest && !rolesLoading ? "blur-sm select-none pointer-events-none" : ""} aria-hidden={isGuest && !rolesLoading}>
+              {/* Video Section */}
+              <AgentVideoSection videoUrl={agentDetails.videoUrl} agentName={agent.name} />
+
+              {/* Description Section */}
+              <AgentDescriptionSection 
+                examples={agentDetails.examples}
+                capabilities={agentDetails.capabilities}
+              />
+
+              {/* Use Cases Section */}
+              <AgentUseCasesSection useCases={agentDetails.realUseCases} />
+
+              {/* Resources Section */}
+              <AgentResourcesSection resources={agentDetails.resources.map(r => ({ ...r, type: r.type as 'n8n' | 'pdf' | 'excel' | 'template' }))} />
+
+              {/* FAQ & Technical Section */}
+              <AgentFaqTechSection 
+                faq={agentDetails.faq}
+                technicalSpecs={{
+                  tokens: agentDetails.tokens,
+                  maxOutputTokens: agentDetails.maxOutputTokens,
+                  latency: agentDetails.latency,
+                  modelVersion: agentDetails.modelVersion,
+                  responses: agentDetails.responses,
+                  dataRetention: agentDetails.dataRetention,
+                  pricingModel: agentDetails.pricingModel,
+                  creator: agentDetails.creator
+                }}
+              />
+
+              {/* CTA Section */}
+              <Card className="mt-16 bg-gradient-to-br from-blue-50 to-purple-50 border-blue-100">
+                <CardContent className="py-12 px-8 text-center">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                    Připraveni začít s agentem {agent.name}?
+                  </h2>
+                  <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Začněte ještě dnes a objevte, jak AI může transformovat váš byznys. 
+                    Žádné dlouhé smlouvy, žádné skryté poplatky.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button size="lg" className="px-8 py-3 text-lg font-semibold">
+                      Začít zdarma
+                    </Button>
+                    <Button variant="outline" size="lg" className="px-8 py-3 text-lg font-semibold" onClick={() => navigate('/kontakt')}>
+                      Domluvit konzultaci
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 };
 
