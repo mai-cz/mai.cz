@@ -76,17 +76,44 @@ const AgentDetail = () => {
     color: 'primary' as const
   };
 
+  // Create color scheme object for components that need it
+  const colorScheme = {
+    getBorderColorClass: (color: string) => color === 'primary' ? 'border-agent-purple/20' : 'border-gray-200',
+    getButtonColorClass: (color: string) => color === 'primary' ? 'bg-agent-purple hover:bg-agent-purple/90' : 'bg-blue-500 hover:bg-blue-600',
+    getBackgroundGradient: (color: string) => color === 'primary' ? 'from-agent-purple/5 to-agent-purple/10' : 'from-blue-50 to-blue-100',
+    getIconColorClass: (color: string) => color === 'primary' ? 'text-agent-purple' : 'text-blue-500'
+  };
+
+  // Create agent details for specs section
+  const agentDetails = {
+    context: agent.context || '32k tokenů',
+    privacyLevel: agent.privacy_level || 'Vysoké',
+    modelVersion: agent.model_version || '4.0',
+    speed: agent.speed || 'Rychlá'
+  };
+
+  // Format last update date
+  const lastUpdate = agent.updated_at ? new Date(agent.updated_at).toLocaleDateString('cs-CZ') : 'Neznámé';
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-grow">
-        <AgentHeroSection agent={transformedAgent} />
+        <AgentHeroSection 
+          agent={transformedAgent} 
+          colorScheme={colorScheme}
+          lastUpdate={lastUpdate}
+        />
         {agent.video_url && <AgentVideoSection videoUrl={agent.video_url} agentName={agent.name} />}
         <AgentDescriptionSection 
           examples={agent.examples}
           capabilities={agent.capabilities.map(c => c.capability)}
         />
-        <AgentSpecsSection agent={transformedAgent} />
+        <AgentSpecsSection 
+          agent={transformedAgent}
+          agentDetails={agentDetails}
+          colorScheme={colorScheme}
+        />
         <AgentCapabilitiesSection 
           capabilities={agent.capabilities.map(c => c.capability)}
           useCases={agent.use_cases.map(uc => uc.use_case)}
