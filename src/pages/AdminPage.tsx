@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useUserRoles } from "@/hooks/useUserRoles";
@@ -7,9 +6,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserManagement from "@/components/admin/UserManagement";
 import { NewsManagement } from "@/components/admin/NewsManagement";
+import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 
@@ -20,6 +20,7 @@ interface AdminStats {
   onlineUsers: number;
   communityPostsWeek: number;
   newsToday: number;
+  totalAgents: number;
 }
 
 const AdminPage = () => {
@@ -31,13 +32,14 @@ const AdminPage = () => {
     onlineUsers: 0,
     communityPostsWeek: 0,
     newsToday: 0,
+    totalAgents: 0,
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [userRegistrations, setUserRegistrations] = useState<any[]>([]);
   const [communityPosts, setCommunityPosts] = useState<any[]>([]);
   const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents'>('overview');
 
   useEffect(() => {
     if (isAdmin) {
@@ -111,6 +113,11 @@ const AdminPage = () => {
         .select('*', { count: 'exact', head: true })
         .gte('created_at', today.toISOString());
 
+      // Get total agents count
+      const { count: totalAgents } = await supabase
+        .from('agents')
+        .select('*', { count: 'exact', head: true });
+
       setStats({
         totalUsers: totalUsers || 0,
         totalAdmins: totalAdmins,
@@ -118,6 +125,7 @@ const AdminPage = () => {
         onlineUsers: onlineUsers,
         communityPostsWeek: communityPostsWeek || 0,
         newsToday: (scrapedNewsToday || 0) + (manualNewsToday || 0),
+        totalAgents: totalAgents || 0,
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -207,7 +215,7 @@ const AdminPage = () => {
     setTopActiveUsers(topUsers);
   };
 
-  // Zobrazení načítání
+  // Loading state
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -223,7 +231,7 @@ const AdminPage = () => {
     );
   }
 
-  // Přesměrování pokud není admin
+  // Redirect if not admin
   if (!isAdmin) {
     console.log('User is not admin, redirecting to home');
     return <Navigate to="/" replace />;
@@ -242,7 +250,7 @@ const AdminPage = () => {
 
           {/* Navigation Tabs */}
           <div className="mb-8">
-            <div className="flex gap-4 justify-center">
+            <div className="flex gap-4 justify-center flex-wrap">
               <Button 
                 variant={activeTab === 'overview' ? 'default' : 'outline'}
                 onClick={() => setActiveTab('overview')}
@@ -256,6 +264,12 @@ const AdminPage = () => {
                 Uživatelé
               </Button>
               <Button 
+                variant={activeTab === 'agents' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('agents')}
+              >
+                Agenti
+              </Button>
+              <Button 
                 variant={activeTab === 'news' ? 'default' : 'outline'}
                 onClick={() => setActiveTab('news')}
               >
@@ -266,8 +280,13 @@ const AdminPage = () => {
 
           {activeTab === 'overview' && (
             <>
-              {/* Statistika - přehledové boxy */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 mb-12">
+              {/* Statistics - overview boxes */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-6 mb-12">
+                <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+                  <Bot className="h-7 w-7 text-agent-purple mb-2" />
+                  <div className="text-3xl font-extrabold text-agent-purple">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.totalAgents}</div>
+                  <div className="text-xs text-gray-500 mt-1">AI Agenti</div>
+                </div>
                 <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
                   <Newspaper className="h-7 w-7 text-agent-red mb-2" />
                   <div className="text-3xl font-extrabold text-agent-red">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newsToday}</div>
@@ -385,6 +404,19 @@ const AdminPage = () => {
                 </CardHeader>
                 <CardContent>
                   <UserManagement />
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'agents' && (
+            <div className="mb-16">
+              <Card className="rounded-2xl shadow bg-white">
+                <CardHeader>
+                  <CardTitle className="text-lg font-bold text-agent-purple">Správa agentů</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <AgentManagement />
                 </CardContent>
               </Card>
             </div>
