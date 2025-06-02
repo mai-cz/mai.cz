@@ -264,20 +264,19 @@ const CommunityFeed = () => {
     }
   };
 
-  const detectMediaType = (url: string) => {
+  const detectMediaType = (url: string): "image" | "video" | "youtube" | null => {
     if (!url.trim()) {
-      setEditMediaType(null);
-      return;
+      return null;
     }
     
     if (url.match(/\.(jpeg|jpg|gif|png)$/i)) {
-      setEditMediaType("image");
+      return "image";
     } else if (url.match(/\.(mp4|webm|ogg)$/i)) {
-      setEditMediaType("video");
+      return "video";
     } else if (url.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) {
-      setEditMediaType("youtube");
+      return "youtube";
     } else {
-      setEditMediaType(null);
+      return null;
     }
   };
 
@@ -427,7 +426,8 @@ const CommunityFeed = () => {
                       onChange={(e) => {
                         setMediaUrl(e.target.value);
                         if (mediaType !== "youtube") {
-                          detectMediaType(e.target.value);
+                          const detectedType = detectMediaType(e.target.value);
+                          setMediaType(detectedType);
                         }
                       }}
                     />
@@ -564,11 +564,8 @@ const CommunityFeed = () => {
             value={editMediaUrl}
             onChange={e => {
               setEditMediaUrl(e.target.value);
-              if (!e.target.value.trim()) setEditMediaType(null);
-              else if (e.target.value.match(/\.(jpeg|jpg|gif|png)$/i)) setEditMediaType("image");
-              else if (e.target.value.match(/\.(mp4|webm|ogg)$/i)) setEditMediaType("video");
-              else if (e.target.value.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) setEditMediaType("youtube");
-              else setEditMediaType(null);
+              const detectedType = detectMediaType(e.target.value);
+              setEditMediaType(detectedType);
             }}
             className="mb-2"
           />
