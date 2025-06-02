@@ -427,7 +427,9 @@ const CommunityFeed = () => {
                         setMediaUrl(e.target.value);
                         if (mediaType !== "youtube") {
                           const detectedType = detectMediaType(e.target.value);
-                          setMediaType(detectedType);
+                          if (detectedType) {
+                            setMediaType(detectedType);
+                          }
                         }
                       }}
                     />
