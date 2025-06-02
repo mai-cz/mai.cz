@@ -77,19 +77,19 @@ const AgentDetail = () => {
     resources: [
       {
         title: "E-commerce Workflow Template",
-        type: "n8n",
+        type: "n8n" as const,
         description: "Kompletní automatizace objednávek a zákaznické komunikace",
         downloadUrl: "#"
       },
       {
         title: "Marketing Automation Guide",
-        type: "pdf",
+        type: "pdf" as const,
         description: "30-stránkový průvodce nastavením marketingových automatizací",
         downloadUrl: "#"
       },
       {
         title: "ROI Calculator Template",
-        type: "excel",
+        type: "excel" as const,
         description: "Šablona pro výpočet návratnosti investice do AI agentů",
         downloadUrl: "#"
       }

@@ -266,18 +266,18 @@ const CommunityFeed = () => {
 
   const detectMediaType = (url: string) => {
     if (!url.trim()) {
-      setMediaType(null);
+      setEditMediaType(null);
       return;
     }
     
     if (url.match(/\.(jpeg|jpg|gif|png)$/i)) {
-      setMediaType("image");
+      setEditMediaType("image");
     } else if (url.match(/\.(mp4|webm|ogg)$/i)) {
-      setMediaType("video");
+      setEditMediaType("video");
     } else if (url.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) {
-      setMediaType("youtube");
+      setEditMediaType("youtube");
     } else {
-      setMediaType(null);
+      setEditMediaType(null);
     }
   };
 
