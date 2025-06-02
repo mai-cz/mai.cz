@@ -9,18 +9,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UserRole } from "@/hooks/useUserRoles";
 import { Users, Shield, User } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 
 interface UserData {
   id: string;
   email: string;
   created_at: string;
   role: UserRole;
+  first_name?: string;
+  last_name?: string;
+  company?: string;
+  website?: string;
+  phone?: string;
   avatar_url?: string | null;
 }
 
 const UserManagement = () => {
   const [users, setUsers] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState("");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -107,6 +114,18 @@ const UserManagement = () => {
     return role === 'admin' ? <Shield className="h-4 w-4" /> : <User className="h-4 w-4" />;
   };
 
+  const filteredUsers = users.filter(user => {
+    const q = search.toLowerCase();
+    return (
+      user.email?.toLowerCase().includes(q) ||
+      user.first_name?.toLowerCase().includes(q) ||
+      user.last_name?.toLowerCase().includes(q) ||
+      user.company?.toLowerCase().includes(q) ||
+      user.website?.toLowerCase().includes(q) ||
+      user.phone?.toLowerCase().includes(q)
+    );
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -128,42 +147,69 @@ const UserManagement = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {users.length > 0 ? (
-          <div className="rounded-md border">
+          <div className="mb-4 max-w-xs">
+            <Input
+              placeholder="Hledat uživatele..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                    <TableHead>Avatar</TableHead>
+                  <TableHead className="w-16">Avatar</TableHead>
+                  <TableHead>Jméno</TableHead>
+                  <TableHead>Příjmení</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Registrován</TableHead>
-                  <TableHead>Akce</TableHead>
+                  <TableHead>Firma</TableHead>
+                  <TableHead>Web</TableHead>
+                  <TableHead>Telefon</TableHead>
+                  <TableHead className="w-32">Role</TableHead>
+                  <TableHead className="w-40">Registrován</TableHead>
+                  <TableHead className="w-48 text-right">Akce</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id}>
-                      <TableCell>
-                        <Avatar className="h-8 w-8">
-                          {user.avatar_url ? (
-                            <AvatarImage src={user.avatar_url} alt={user.email} />
-                          ) : (
-                            <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${user.email}`} alt={user.email} />
-                          )}
-                          <AvatarFallback>{user.email?.[0]?.toUpperCase() || "U"}</AvatarFallback>
-                        </Avatar>
-                      </TableCell>
-                    <TableCell className="font-medium">{user.email}</TableCell>
+                {filteredUsers.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={10} className="text-center py-8 text-gray-500">
+                      {search ? 'Žádní uživatelé neodpovídají hledání.' : 'Zatím nejsou v systému žádní uživatelé.'}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id} className="hover:bg-gray-50 transition-colors">
+                    <TableCell>
+                      <Avatar className="h-8 w-8">
+                        {user.avatar_url ? (
+                          <AvatarImage src={user.avatar_url} alt={user.email} />
+                        ) : (
+                          <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${user.email}`} alt={user.email} />
+                        )}
+                        <AvatarFallback>{user.first_name?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || "U"}</AvatarFallback>
+                      </Avatar>
+                    </TableCell>
+                    <TableCell className="font-medium text-gray-900 max-w-xs truncate">{user.first_name}</TableCell>
+                    <TableCell className="font-medium text-gray-900 max-w-xs truncate">{user.last_name}</TableCell>
+                    <TableCell className="text-gray-900 max-w-xs truncate">{user.email}</TableCell>
+                    <TableCell className="text-gray-700 max-w-xs truncate">{user.company}</TableCell>
+                    <TableCell className="text-gray-700 max-w-xs truncate">
+                      {user.website ? (
+                        <a href={user.website} target="_blank" rel="noopener noreferrer" className="hover:underline text-blue-700">{user.website}</a>
+                      ) : ''}
+                    </TableCell>
+                    <TableCell className="text-gray-700 max-w-xs truncate">{user.phone}</TableCell>
                     <TableCell>
                       <Badge variant={getRoleBadgeVariant(user.role)} className="flex items-center gap-1 w-fit">
                         {getRoleIcon(user.role)}
                         {user.role}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-gray-500">
                       {new Date(user.created_at).toLocaleDateString('cs-CZ')}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-right">
                       <Select
                         value={user.role}
                         onValueChange={(value: UserRole) => updateUserRole(user.id, value)}
@@ -182,15 +228,6 @@ const UserManagement = () => {
               </TableBody>
             </Table>
           </div>
-          ) : (
-            <div className="text-center py-8">
-              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Žádní uživatelé</h3>
-              <p className="text-gray-500">
-                Zatím nejsou v systému žádní uživatelé s definovanými rolemi.
-              </p>
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>

@@ -3,11 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Search, Eye } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Eye, Newspaper } from "lucide-react";
 import { useNewsData, NewsArticle } from "@/hooks/useNewsData";
 import { NewsForm } from "./NewsForm";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Link } from "react-router-dom";
+import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 
 export const NewsManagement = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -90,80 +91,100 @@ export const NewsManagement = () => {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4">
-        {filteredArticles.map((article) => (
-          <Card key={article.id}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-lg">{article.title}</h3>
-                    {article.is_live && (
-                      <Badge className="bg-red-500 text-white animate-pulse">
-                        LIVE
-                      </Badge>
-                    )}
-                    {article.is_featured && (
-                      <Badge className="bg-yellow-500 text-white">
-                        FEATURED
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <p className="text-sm text-gray-600 mb-2 line-clamp-2">
-                    {article.excerpt}
-                  </p>
-                  
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <span>📂 {article.category}</span>
-                    <span>👤 {article.author}</span>
-                    <span>⏱️ {article.read_time} min</span>
-                    <span>📅 {formatDate(article.published_at)}</span>
-                  </div>
-                </div>
-                
-                <div className="flex gap-2 ml-4">
-                  <Link to={`/novinky/${article.slug}`}>
-                    <Button variant="outline" size="sm">
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Button variant="outline" size="sm" onClick={() => handleEdit(article)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Smazat článek</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Opravdu chcete smazat článek "{article.title}"? Tato akce je nevratná.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Zrušit</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(article.id)}>
-                          Smazat
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-        
-        {filteredArticles.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            {searchTerm ? 'Žádné články neodpovídají vašemu vyhledávání.' : 'Zatím nejsou k dispozici žádné články.'}
+      <Card className="shadow-sm">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-16">Obrázek</TableHead>
+                  <TableHead>Název</TableHead>
+                  <TableHead>Kategorie</TableHead>
+                  <TableHead>Autor</TableHead>
+                  <TableHead>Datum</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-center">Zhlédnutí</TableHead>
+                  <TableHead className="text-right">Akce</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredArticles.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                      {searchTerm ? 'Žádné články neodpovídají vašemu vyhledávání.' : 'Zatím nejsou k dispozici žádné články.'}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {filteredArticles.map((article, idx) => (
+                  <TableRow key={article.id} className="hover:bg-gray-50 transition-colors">
+                    <TableCell className="align-middle">
+                      {article.image_url ? (
+                        <img src={article.image_url} alt={article.title} className="w-12 h-12 object-cover rounded-md border" />
+                      ) : (
+                        <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-300 text-xl font-bold border">
+                          <Newspaper className="w-6 h-6" />
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="align-middle font-medium max-w-xs truncate">
+                      <Link to={`/novinky/${article.slug}`} className="hover:underline">
+                        {article.title}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="align-middle text-gray-700">{article.category}</TableCell>
+                    <TableCell className="align-middle text-gray-700">{article.author}</TableCell>
+                    <TableCell className="align-middle text-gray-500">{formatDate(article.published_at)}</TableCell>
+                    <TableCell className="align-middle">
+                      <div className="flex gap-1">
+                        {article.is_live && (
+                          <Badge className="bg-red-500 text-white animate-pulse">LIVE</Badge>
+                        )}
+                        {article.is_featured && (
+                          <Badge className="bg-yellow-500 text-white">FEATURED</Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="align-middle text-center text-gray-700">{article.views}</TableCell>
+                    <TableCell className="align-middle text-right">
+                      <div className="flex gap-2 justify-end">
+                        <Link to={`/novinky/${article.slug}`}>
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                        <Button variant="outline" size="sm" onClick={() => handleEdit(article)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Smazat článek</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Opravdu chcete smazat článek "{article.title}"? Tato akce je nevratná.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Zrušit</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(article.id)}>
+                                Smazat
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
-        )}
-      </div>
+        </CardContent>
+      </Card>
 
       <NewsForm
         open={isFormOpen}

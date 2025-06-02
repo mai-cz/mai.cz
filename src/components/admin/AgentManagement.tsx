@@ -17,6 +17,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNavigate, Link } from "react-router-dom";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
 
 type Agent = Tables<"agents">;
 
@@ -27,6 +29,7 @@ export default function AgentManagement() {
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchAgents();
@@ -165,138 +168,92 @@ export default function AgentManagement() {
     );
   };
 
+  const filteredAgents = agents.filter(agent => {
+    const q = search.toLowerCase();
+    return (
+      agent.name?.toLowerCase().includes(q) ||
+      agent.category?.toLowerCase().includes(q) ||
+      agent.description?.toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <Card className="mb-8 shadow-md">
-      <CardHeader className="flex flex-row items-center justify-between bg-gradient-to-r from-agent-blue/10 to-agent-purple/10 rounded-t-lg">
-        <CardTitle className="text-xl font-bold text-agent-blue">Správa AI agentů</CardTitle>
-        <Button 
-          onClick={() => { setFormOpen(true); setEditingAgent(null); }}
-          className="bg-agent-blue hover:bg-agent-blue/90 text-white flex items-center gap-2"
-        >
-          <Plus className="w-4 h-4" /> Přidat agenta
-        </Button>
+    <Card className="space-y-6">
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span>Správa AI agentů</span>
+          <Button onClick={() => { setFormOpen(true); setEditingAgent(null); }}>
+            <Plus className="h-4 w-4 mr-2" />
+            Nový agent
+          </Button>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent>
         <AgentForm open={formOpen} onOpenChange={setFormOpen} agent={editingAgent} onSubmit={handleSubmit} />
-        {isLoading ? (
-          <div className="text-center py-16 text-gray-500 flex flex-col items-center">
-            <div className="w-10 h-10 border-4 border-agent-blue/30 border-t-agent-blue rounded-full animate-spin mb-4"></div>
-            <p>Načítání agentů...</p>
-          </div>
-        ) : agents.length === 0 ? (
-          <div className="text-center py-16 text-gray-500 flex flex-col items-center">
-            <AlertCircle className="w-10 h-10 text-gray-300 mb-4" />
-            <p className="text-gray-500 mb-2">Žádní agenti nebyli nalezeni</p>
-            <Button 
-              onClick={() => { setFormOpen(true); setEditingAgent(null); }}
-              variant="outline" 
-              className="mt-2"
-            >
-              <Plus className="w-4 h-4 mr-2" /> Vytvořit prvního agenta
-            </Button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Agent</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Popis</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Kategorie</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">ROI</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Úspora</th>
-                  <th className="py-3 px-4 text-right font-medium text-gray-600">Akce</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {agents.map((agent) => (
-                  <tr key={agent.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <AgentImage url={agent.image_url} name={agent.name} />
-                        <span className="font-medium text-gray-900">{agent.name}</span>
+        <div className="mb-4 max-w-xs">
+          <Input
+            placeholder="Hledat agenty..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-16">Obrázek</TableHead>
+                <TableHead>Název</TableHead>
+                <TableHead>Kategorie</TableHead>
+                <TableHead>ROI</TableHead>
+                <TableHead>Popis</TableHead>
+                <TableHead>Vytvořen</TableHead>
+                <TableHead className="text-right">Akce</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredAgents.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                    {search ? 'Žádní agenti neodpovídají hledání.' : 'Zatím nejsou v systému žádní agenti.'}
+                  </TableCell>
+                </TableRow>
+              )}
+              {filteredAgents.map((agent) => (
+                <TableRow key={agent.id} className="hover:bg-gray-50 transition-colors">
+                  <TableCell>
+                    {agent.image_url ? (
+                      <img src={agent.image_url} alt={agent.name} className="w-12 h-12 object-cover rounded-md border" />
+                    ) : (
+                      <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-300 text-xl font-bold border">
+                        <ImageOff className="w-6 h-6" />
                       </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="max-w-xs truncate" title={agent.description}>
-                        {agent.description}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <Badge variant="outline" className="font-normal">
-                        {agent.category}
-                      </Badge>
-                    </td>
-                    <td className="py-3 px-4">
-                      {getRoiBadge(agent.roi)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col">
-                        <span className="text-gray-600 text-xs">
-                          <span className="font-medium text-agent-blue">{agent.time_savings_per_month}</span> h/měsíc
-                        </span>
-                        <span className="text-gray-600 text-xs">
-                          <span className="font-medium text-green-600">{agent.money_savings_per_month.toLocaleString('cs-CZ')}</span> Kč/měsíc
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button 
-                              size="icon" 
-                              variant="ghost" 
-                              className="h-8 w-8 text-gray-500 hover:text-agent-blue mr-1"
-                              onClick={() => navigate(`/administrace/agent/${agent.id}`)}
-                            >
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Detail agenta</p>
-                          </TooltipContent>
-                        </Tooltip>
-
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button 
-                              size="icon" 
-                              variant="ghost" 
-                              className="h-8 w-8 text-gray-500 hover:text-agent-blue mr-1"
-                              onClick={() => { setEditingAgent(agent); setFormOpen(true); }}
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Upravit agenta</p>
-                          </TooltipContent>
-                        </Tooltip>
-
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button 
-                              size="icon" 
-                              variant="ghost" 
-                              className="h-8 w-8 text-gray-500 hover:text-red-600"
-                              onClick={() => handleDelete(agent.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Smazat agenta</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                    )}
+                  </TableCell>
+                  <TableCell className="font-medium text-gray-900 max-w-xs truncate">{agent.name}</TableCell>
+                  <TableCell className="text-gray-700">{agent.category}</TableCell>
+                  <TableCell>{getRoiBadge(agent.roi)}</TableCell>
+                  <TableCell className="text-gray-700 max-w-xs truncate">{agent.description}</TableCell>
+                  <TableCell className="text-gray-500">{new Date(agent.created_at).toLocaleDateString('cs-CZ')}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex gap-2 justify-end">
+                      <Button variant="outline" size="sm" onClick={() => { setEditingAgent(agent); setFormOpen(true); }}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(agent.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                      <Link to={`/administrace/agent/${agent.id}`}>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );

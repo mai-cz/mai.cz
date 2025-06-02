@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +29,22 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
     is_featured: article?.is_featured || false,
     slug: article?.slug || '',
   });
+
+  useEffect(() => {
+    setFormData({
+      title: article?.title || '',
+      excerpt: article?.excerpt || '',
+      content: article?.content || '',
+      category: article?.category || 'Technologie',
+      author: article?.author || 'AI Novinář',
+      image_url: article?.image_url || '',
+      source_url: article?.source_url || '',
+      read_time: article?.read_time || 5,
+      is_live: article?.is_live || false,
+      is_featured: article?.is_featured || false,
+      slug: article?.slug || '',
+    });
+  }, [article, open]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 

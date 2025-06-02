@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 type Post = {
   id: string;
@@ -15,6 +18,7 @@ type Post = {
 const CommunityPostListAdmin = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -46,34 +50,66 @@ const CommunityPostListAdmin = () => {
     return content.substring(0, maxLength) + "...";
   };
 
+  const filteredPosts = posts.filter(post => {
+    const q = search.toLowerCase();
+    return (
+      post.author_name?.toLowerCase().includes(q) ||
+      post.content?.toLowerCase().includes(q)
+    );
+  });
+
   if (isLoading) return <div>Načítám příspěvky...</div>;
-  if (posts.length === 0) return <div>Žádné příspěvky nebyly nalezeny.</div>;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-sm border-collapse">
-        <thead>
-          <tr className="bg-gray-50 border-b border-gray-200">
-            <th className="py-2 px-4 text-left font-medium text-gray-600">Autor</th>
-            <th className="py-2 px-4 text-left font-medium text-gray-600">Obsah</th>
-            <th className="py-2 px-4 text-left font-medium text-gray-600">Vytvořeno</th>
-            <th className="py-2 px-4 text-left font-medium text-gray-600">Reakce</th>
-          </tr>
-        </thead>
-        <tbody>
-          {posts.map((post) => (
-            <tr key={post.id} className="border-b border-gray-100 hover:bg-gray-50">
-              <td className="py-2 px-4 font-medium text-gray-900">{post.author_name}</td>
-              <td className="py-2 px-4 text-gray-700">{truncateContent(post.content)}</td>
-              <td className="py-2 px-4 text-gray-500">{formatTimeAgo(post.created_at)}</td>
-              <td className="py-2 px-4 text-gray-500">
-                {post.likes} ❤️ | {post.comments} 💬
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Card className="space-y-6">
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span>Správa příspěvků</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="mb-4 max-w-xs">
+          <Input
+            placeholder="Hledat příspěvky..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Autor</TableHead>
+                <TableHead>Obsah</TableHead>
+                <TableHead>Vytvořeno</TableHead>
+                <TableHead>Reakce</TableHead>
+                <TableHead className="text-right">Akce</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredPosts.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                    {search ? 'Žádné příspěvky neodpovídají hledání.' : 'Zatím nejsou v systému žádné příspěvky.'}
+                  </TableCell>
+                </TableRow>
+              )}
+              {filteredPosts.map((post) => (
+                <TableRow key={post.id} className="hover:bg-gray-50 transition-colors">
+                  <TableCell className="font-medium text-gray-900 max-w-xs truncate">{post.author_name}</TableCell>
+                  <TableCell className="text-gray-700 max-w-xs truncate">{truncateContent(post.content)}</TableCell>
+                  <TableCell className="text-gray-500">{formatTimeAgo(post.created_at)}</TableCell>
+                  <TableCell className="text-gray-500">{post.likes} ❤️ | {post.comments} 💬</TableCell>
+                  <TableCell className="text-right">
+                    {/* Akce (např. detail, smazat) lze doplnit zde */}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
