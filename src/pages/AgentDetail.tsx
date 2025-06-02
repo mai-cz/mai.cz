@@ -19,7 +19,8 @@ const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [agent, setAgent] = useState<any>(null);
-  const { isAdmin, isLoading: rolesLoading } = useUserRoles();
+  const { userRole, isAdmin, isLoading: rolesLoading } = useUserRoles();
+  const isGuest = userRole === null;
 
   // Sample additional agent details
   const [agentDetails, setAgentDetails] = useState({
@@ -199,19 +200,18 @@ const AgentDetail = () => {
             </div>
           </div>
 
-          {/* Conditionally rendered content */}
+          {/* Od sekce popisu agenta až dolů - blur pro nepřihlášené */}
           <div className="relative">
-            {!isAdmin && !rolesLoading && (
+            {isGuest && !rolesLoading && (
               <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
                 <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
                 <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
-                  <span className="text-3xl md:text-4xl font-bold text-blue-600 mb-2">Agenti jsou v přípravě</span>
-                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Pracujeme na zpřístupnění této funkce. Pokud chcete být mezi prvními, <a href='/kontakt' className='text-purple-600 underline font-semibold'>kontaktujte nás</a> nebo si domluvte nezávaznou konzultaci.</span>
+                  <span className="text-3xl md:text-4xl font-bold text-blue-600 mb-2">Pro zobrazení detailu agenta se přihlaste</span>
+                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Zaregistrujte se nebo se přihlaste a získejte plný přístup k funkcím a detailům AI agentů.</span>
                 </div>
               </div>
             )}
-            
-            <div className={!isAdmin && !rolesLoading ? "blur-sm select-none pointer-events-none" : ""} aria-hidden={!isAdmin && !rolesLoading}>
+            <div className={isGuest && !rolesLoading ? "blur-sm select-none pointer-events-none" : ""} aria-hidden={isGuest && !rolesLoading}>
               {/* Video Section */}
               <AgentVideoSection videoUrl={agentDetails.videoUrl} agentName={agent.name} />
 
@@ -225,7 +225,7 @@ const AgentDetail = () => {
               <AgentUseCasesSection useCases={agentDetails.realUseCases} />
 
               {/* Resources Section */}
-              <AgentResourcesSection resources={agentDetails.resources} />
+              <AgentResourcesSection resources={agentDetails.resources.map(r => ({ ...r, type: r.type as 'n8n' | 'pdf' | 'excel' | 'template' }))} />
 
               {/* FAQ & Technical Section */}
               <AgentFaqTechSection 

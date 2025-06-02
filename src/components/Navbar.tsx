@@ -3,9 +3,11 @@ import UserMenu from "./navigation/UserMenu";
 import { MobileMenu } from "./navigation/MobileMenu";
 import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
 import Logo from "./Logo";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const Navbar = () => {
   const isMobile = useIsMobile();
+  const { isAdmin } = useUserRoles();
   
   const menuItems = [
     { path: "/agenti", label: "Agenti" },
@@ -22,14 +24,14 @@ const Navbar = () => {
         </div>
         
         {/* Desktop Menu */}
-        <DesktopNavMenu menuItems={menuItems} />
+        <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
         
         <div className="flex items-center gap-3">
           {/* User Menu (Desktop) */}
           <UserMenu />
           
           {/* Mobile Menu */}
-          <MobileMenu menuItems={menuItems} />
+          <MobileMenu menuItems={menuItems} isAdmin={isAdmin} />
         </div>
       </div>
     </nav>

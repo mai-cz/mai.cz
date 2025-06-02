@@ -9,9 +9,10 @@ interface MenuItem {
 
 interface DesktopNavMenuProps {
   menuItems: MenuItem[];
+  isAdmin?: boolean;
 }
 
-export const DesktopNavMenu = ({ menuItems }: DesktopNavMenuProps) => {
+export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
   return (
     <div className="hidden md:flex items-center space-x-8">
       <NavigationMenu>
@@ -28,7 +29,7 @@ export const DesktopNavMenu = ({ menuItems }: DesktopNavMenuProps) => {
       
       <div className="flex items-center space-x-4">
         <Button variant="outline" asChild>
-          <Link to="/kontakt">Kontakt</Link>
+          <Link to={isAdmin ? "/administrace" : "/kontakt"}>{isAdmin ? "Administrace" : "Kontakt"}</Link>
         </Button>
       </div>
     </div>

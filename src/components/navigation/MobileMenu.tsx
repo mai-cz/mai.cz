@@ -12,9 +12,10 @@ interface MenuItem {
 
 interface MobileMenuProps {
   menuItems: MenuItem[];
+  isAdmin?: boolean;
 }
 
-export const MobileMenu = ({ menuItems }: MobileMenuProps) => {
+export const MobileMenu = ({ menuItems, isAdmin }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = () => {
@@ -47,11 +48,11 @@ export const MobileMenu = ({ menuItems }: MobileMenuProps) => {
             ))}
             
             <Link 
-              to="/kontakt" 
+              to={isAdmin ? "/administrace" : "/kontakt"}
               onClick={closeMenu}
               className="py-2 font-medium hover:text-gray-600"
             >
-              Kontakt
+              {isAdmin ? "Administrace" : "Kontakt"}
             </Link>
             
             <div className="pt-4 border-t">
