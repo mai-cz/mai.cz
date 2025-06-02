@@ -79,7 +79,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/agenti" element={<AgentsPage />} />
-              <Route path="/agenti/:id" element={<AgentDetail />} />
+              <Route path="/agenti/:slug" element={<AgentDetail />} />
               <Route path="/hledat" element={<SearchResults />} />
               <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />
@@ -94,7 +94,7 @@ function App() {
               <Route path="/moje-ai" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/administrace" element={<AdminPage />} />
-              <Route path="/administrace/agent/:id" element={<AgentDetailAdmin />} />
+              <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

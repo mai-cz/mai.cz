@@ -20,7 +20,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 
-type Agent = Tables<"agents"> & { views?: number };
+type Agent = Tables<"agents"> & { views?: number; slug: string };
 
 export default function AgentManagement() {
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -244,7 +244,7 @@ export default function AgentManagement() {
                       <Button variant="outline" size="sm" onClick={() => handleDelete(agent.id)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
-                      <Link to={`/administrace/agent/${agent.id}`}>
+                      <Link to={`/administrace/agent/${agent.slug}`}>
                         <Button variant="outline" size="sm">
                           <Eye className="h-4 w-4" />
                         </Button>

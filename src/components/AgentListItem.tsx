@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
 interface AgentListItemProps {
-  agent: Agent;
+  agent: Agent & { slug: string };
   index: number;
 }
 
@@ -118,7 +118,7 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
       whileHover={{ scale: 1.01 }}
       className="w-full"
     >
-      <Link to={`/agenti/${agent.id}`}>
+      <Link to={`/agenti/${agent.slug}`}>
         <div
           className="relative bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden transition-all duration-300"
           onMouseEnter={() => setIsHovered(true)}

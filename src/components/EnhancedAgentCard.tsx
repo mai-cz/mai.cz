@@ -27,7 +27,7 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 
 interface EnhancedAgentCardProps {
-  agent: Agent & { views?: number };
+  agent: Agent & { slug: string; views?: number };
   viewMode?: "grid" | "list";
 }
 
@@ -329,7 +329,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
 
   if (viewMode === "list") {
     return (
-      <Link to={`/agenti/${agent.id}`}>
+      <Link to={`/agenti/${agent.slug}`}>
         <motion.div
           whileHover={{ scale: 1.01, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}
           transition={{ duration: 0.2 }}
@@ -412,7 +412,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
   }
 
   return (
-    <Link to={`/agenti/${agent.id}`}>
+    <Link to={`/agenti/${agent.slug}`}>
       <motion.div 
         whileHover={{ 
           scale: 1.05,

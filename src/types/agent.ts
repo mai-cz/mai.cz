@@ -1,6 +1,7 @@
 export interface Agent {
   id: string;
   name: string;
+  slug: string;
   description: string;
   category: string;
   roi: number;

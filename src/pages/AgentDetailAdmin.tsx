@@ -25,7 +25,7 @@ import { PlusCircle, MinusCircle, Save } from "lucide-react";
 type Agent = Tables<"agents">;
 
 const AgentDetailAdmin = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
@@ -153,27 +153,20 @@ const AgentDetailAdmin = () => {
   // Načtení dat agenta
   useEffect(() => {
     const fetchAgent = async () => {
-      if (!id) return;
-      
+      if (!slug) return;
       try {
         setIsLoading(true);
-        console.log("Fetching agent with ID:", id);
-        
         const { data, error } = await supabase
           .from("agents")
           .select("*")
-          .eq("id", id)
+          .eq("slug", slug)
           .single();
-        
         if (error) {
           throw error;
         }
-        
         if (data) {
-          console.log("Fetched agent data:", data);
           setAgent(data);
         } else {
-          console.log("Agent not found");
           toast({
             title: "Agent nenalezen",
             description: "Požadovaný agent nebyl nalezen v databázi.",
@@ -192,11 +185,10 @@ const AgentDetailAdmin = () => {
         setIsLoading(false);
       }
     };
-    
     if (isAdmin && !rolesLoading) {
       fetchAgent();
     }
-  }, [id, isAdmin, rolesLoading, navigate, toast]);
+  }, [slug, isAdmin, rolesLoading, navigate, toast]);
 
   // Aktualizace dat agenta
   const handleUpdateAgent = async (updatedData: Partial<Agent>) => {

@@ -16,6 +16,7 @@ export interface Database {
         Row: {
           id: string
           name: string
+          slug: string | null
           description: string
           category: string
           roi: number
@@ -32,6 +33,7 @@ export interface Database {
         Insert: {
           id?: string
           name: string
+          slug?: string | null
           description: string
           category: string
           roi: number
@@ -48,6 +50,7 @@ export interface Database {
         Update: {
           id?: string
           name?: string
+          slug?: string | null
           description?: string
           category?: string
           roi?: number

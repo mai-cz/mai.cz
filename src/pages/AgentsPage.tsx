@@ -50,6 +50,7 @@ const AgentsPage = () => {
           usageCount: a.usage_count ?? undefined,
           createdAt: a.created_at,
           updatedAt: a.updated_at ?? undefined,
+          slug: a.slug,
         }));
         setAgents(agentsCamel);
         // Kategorie

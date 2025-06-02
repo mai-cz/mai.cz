@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type Agent = Tables<"agents">;
+type Agent = Tables<"agents"> & { slug: string };
 type AgentInsert = TablesInsert<"agents">;
 
 interface AgentFormProps {

@@ -16,7 +16,7 @@ import AgentFaqTechSection from "@/components/agent/AgentFaqTechSection";
 import { supabase } from "@/integrations/supabase/client";
 
 const AgentDetail = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
   const [agent, setAgent] = useState<any>(null);
   const { userRole, isAdmin, isLoading: rolesLoading } = useUserRoles();
@@ -124,13 +124,13 @@ const AgentDetail = () => {
   });
 
   useEffect(() => {
-    if (!id) return;
+    if (!slug) return;
     const fetchAgent = async () => {
-      // 1. Načti agenta
+      // 1. Načti agenta podle slugu
       const { data: agentData, error } = await supabase
         .from("agents")
         .select("*")
-        .eq("id", id)
+        .eq("slug", slug)
         .single();
       if (error || !agentData) {
         navigate("/agenti");
@@ -153,7 +153,7 @@ const AgentDetail = () => {
     };
     fetchAgent();
     window.scrollTo(0, 0);
-  }, [id, navigate]);
+  }, [slug, navigate]);
 
   if (!agent) return null;
 
