@@ -11,10 +11,12 @@ import {
   Plus,
   Search,
   AlertCircle,
-  ImageOff
+  ImageOff,
+  Eye
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useNavigate, Link } from "react-router-dom";
 
 type Agent = Tables<"agents">;
 
@@ -24,6 +26,7 @@ export default function AgentManagement() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAgents();
@@ -239,6 +242,22 @@ export default function AgentManagement() {
                     </td>
                     <td className="py-3 px-4 text-right">
                       <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              className="h-8 w-8 text-gray-500 hover:text-agent-blue mr-1"
+                              onClick={() => navigate(`/administrace/agent/${agent.id}`)}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Detail agenta</p>
+                          </TooltipContent>
+                        </Tooltip>
+
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button 

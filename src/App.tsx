@@ -20,6 +20,7 @@ import ContactPage from "./pages/ContactPage";
 import AdminPage from "./pages/AdminPage";
 import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
+import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ function App() {
               <Route path="/moje-ai" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/administrace" element={<AdminPage />} />
+              <Route path="/administrace/agent/:id" element={<AgentDetailAdmin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
