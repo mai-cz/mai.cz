@@ -1,392 +1,584 @@
-
-import React, { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useState, useEffect, useRef } from "react";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Heart, MessageSquare, Share2, Users, Image, Video, Youtube, Play, Edit, Trash2 } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { toast } from "@/components/ui/sonner";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { formatDistanceToNow } from "date-fns";
+import { cs } from "date-fns/locale";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageCircle, Share2, Send, Image, Video, Youtube, Upload } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useUserRoles } from "@/hooks/useUserRoles";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
-type MediaType = "image" | "video" | "youtube";
-
-interface Post {
+type Post = {
   id: string;
-  content: string;
   author_name: string;
   author_avatar: string | null;
+  content: string;
   created_at: string;
   likes: number;
   comments: number;
-  media_url: string | null;
-  media_type: MediaType | null;
+  liked?: boolean;
+  media_url?: string | null;
+  media_type?: string | null;
   user_id: string;
-}
+};
 
 const CommunityFeed = () => {
-  const { user } = useAuth();
-  const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
   const [newPost, setNewPost] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
-  const [mediaType, setMediaType] = useState<MediaType>("image");
-  const [isLoading, setIsLoading] = useState(false);
-  const [showMediaInput, setShowMediaInput] = useState(false);
+  const [mediaType, setMediaType] = useState<"image" | "video" | "youtube" | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userLikes, setUserLikes] = useState<Record<string, boolean>>({});
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string>("Uživatel");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { isAdmin } = useUserRoles();
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editPost, setEditPost] = useState<Post | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [editMediaUrl, setEditMediaUrl] = useState("");
+  const [editMediaType, setEditMediaType] = useState<"image" | "video" | "youtube" | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
-  const detectMediaType = (url: string): MediaType | null => {
-    if (url.includes('youtube.com') || url.includes('youtu.be')) {
-      return 'youtube';
-    }
-    if (url.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
-      return 'image';
-    }
-    if (url.match(/\.(mp4|webm|ogg|mov)$/i)) {
-      return 'video';
-    }
-    return null;
-  };
-
+  // Fetch current user data
   useEffect(() => {
-    fetchPosts();
+    const fetchUserData = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUserId(user.id);
+        // Use email as name if no other name is available
+        const displayName = user.user_metadata?.full_name || 
+                           user.user_metadata?.name ||
+                           user.email?.split('@')[0] || 
+                           "Uživatel";
+        setUserName(displayName);
+      }
+    };
+    
+    fetchUserData();
   }, []);
 
-  const fetchPosts = async () => {
-    try {
+  // Fetch posts
+  useEffect(() => {
+    const fetchPosts = async () => {
       const { data, error } = await supabase
         .from('community_posts')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      
-      // Type-safe conversion of database results
-      const typedPosts: Post[] = (data || []).map(post => ({
-        ...post,
-        media_type: post.media_type as MediaType | null
-      }));
-      
-      setPosts(typedPosts);
-    } catch (error) {
-      console.error('Error fetching posts:', error);
-      toast({
-        title: "Chyba při načítání příspěvků",
-        description: "Nepodařilo se načíst příspěvky",
-        variant: "destructive",
+      if (error) {
+        console.error("Error fetching posts:", error);
+        toast.error("Nepodařilo se načíst příspěvky");
+        return;
+      }
+
+      if (data) {
+        setPosts(data as Post[]);
+        
+        // If user is logged in, fetch their likes
+        if (userId) {
+          fetchUserLikes(userId, data.map((post: Post) => post.id));
+        }
+      }
+    };
+
+    fetchPosts();
+
+    // Set up realtime subscription for posts
+    const postsChannel = supabase
+      .channel('public:community_posts')
+      .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'community_posts' 
+      }, (payload) => {
+        if (payload.eventType === 'INSERT') {
+          setPosts(prevPosts => [payload.new as Post, ...prevPosts]);
+        } else if (payload.eventType === 'UPDATE') {
+          setPosts(prevPosts => 
+            prevPosts.map(post => post.id === payload.new.id ? payload.new as Post : post)
+          );
+        } else if (payload.eventType === 'DELETE') {
+          setPosts(prevPosts => 
+            prevPosts.filter(post => post.id !== payload.old.id)
+          );
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(postsChannel);
+    };
+  }, [userId]);
+
+  // Fetch user likes
+  const fetchUserLikes = async (userId: string, postIds: string[]) => {
+    if (!postIds.length) return;
+
+    const { data, error } = await supabase
+      .from('community_post_likes')
+      .select('post_id')
+      .eq('user_id', userId);
+    
+    if (error) {
+      console.error("Error fetching user likes:", error);
+      return;
+    }
+    
+    if (data) {
+      const likes: Record<string, boolean> = {};
+      data.forEach(like => {
+        likes[like.post_id] = true;
       });
+      
+      setUserLikes(likes);
+      
+      // Update posts with like status
+      setPosts(prevPosts => 
+        prevPosts.map(post => ({
+          ...post,
+          liked: likes[post.id] || false
+        }))
+      );
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !newPost.trim()) return;
+  const handlePostSubmit = async () => {
+    if (!newPost.trim() || !userId) return;
+    
+    setIsSubmitting(true);
+    
+    // Get the first character of the username for avatar fallback
+    const avatarText = userName.charAt(0).toUpperCase();
 
-    setIsLoading(true);
-    try {
-      const postData = {
-        content: newPost.trim(),
-        author_name: user.email?.split('@')[0] || 'Anonymní uživatel',
-        author_avatar: null,
-        user_id: user.id,
-        media_url: mediaUrl || null,
-        media_type: mediaUrl ? mediaType : null,
-      };
+    const newPostData = {
+      user_id: userId,
+      content: newPost,
+      author_name: userName,
+      author_avatar: avatarText,
+      media_url: mediaUrl || null,
+      media_type: mediaType || null
+    };
 
-      const { error } = await supabase
-        .from('community_posts')
-        .insert([postData]);
-
-      if (error) throw error;
-
-      setNewPost("");
-      setMediaUrl("");
-      setShowMediaInput(false);
-      await fetchPosts();
-      
-      toast({
-        title: "Příspěvek byl přidán",
-        description: "Váš příspěvek byl úspěšně publikován",
-      });
-    } catch (error) {
-      console.error('Error creating post:', error);
-      toast({
-        title: "Chyba při vytváření příspěvku",
-        description: "Nepodařilo se vytvořit příspěvek",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
+    const { data, error } = await supabase
+      .from('community_posts')
+      .insert(newPostData)
+      .select()
+      .single();
+    
+    setIsSubmitting(false);
+    
+    if (error) {
+      console.error("Error adding post:", error);
+      toast.error("Nepodařilo se přidat příspěvek");
+      return;
     }
+    
+    // Reset form
+    setNewPost("");
+    setMediaUrl("");
+    setMediaType(null);
+    
+    toast.success("Příspěvek byl úspěšně přidán");
   };
 
-  const handleLike = async (postId: string) => {
-    if (!user) return;
-
+  const handleLike = async (postId: string, currentlyLiked: boolean | undefined) => {
+    if (!userId) {
+      toast.error("Pro hodnocení příspěvku se prosím přihlaste");
+      return;
+    }
+    
     try {
-      // Check if user already liked this post
-      const { data: existingLike } = await supabase
-        .from('community_post_likes')
-        .select('id')
-        .eq('post_id', postId)
-        .eq('user_id', user.id)
-        .single();
-
-      if (existingLike) {
-        // Unlike the post
+      if (currentlyLiked) {
+        // Unlike post
         await supabase
           .from('community_post_likes')
           .delete()
-          .eq('post_id', postId)
-          .eq('user_id', user.id);
-
+          .eq('user_id', userId)
+          .eq('post_id', postId);
+        
+        // Fixed: Correct way to update the likes count
         await supabase
           .from('community_posts')
-          .update({ likes: posts.find(p => p.id === postId)!.likes - 1 })
+          .update({ likes: (await supabase.from('community_posts').select('likes').eq('id', postId).single()).data.likes - 1 })
           .eq('id', postId);
+        
+        setUserLikes(prev => ({
+          ...prev,
+          [postId]: false
+        }));
+        
+        setPosts(prevPosts => 
+          prevPosts.map(post => 
+            post.id === postId 
+              ? { ...post, likes: post.likes - 1, liked: false } 
+              : post
+          )
+        );
       } else {
-        // Like the post
+        // Like post
         await supabase
           .from('community_post_likes')
-          .insert([{ post_id: postId, user_id: user.id }]);
-
+          .insert({ user_id: userId, post_id: postId });
+        
+        // Fixed: Correct way to update the likes count
         await supabase
           .from('community_posts')
-          .update({ likes: posts.find(p => p.id === postId)!.likes + 1 })
+          .update({ likes: (await supabase.from('community_posts').select('likes').eq('id', postId).single()).data.likes + 1 })
           .eq('id', postId);
+        
+        setUserLikes(prev => ({
+          ...prev,
+          [postId]: true
+        }));
+        
+        setPosts(prevPosts => 
+          prevPosts.map(post => 
+            post.id === postId 
+              ? { ...post, likes: post.likes + 1, liked: true } 
+              : post
+          )
+        );
       }
-
-      await fetchPosts();
     } catch (error) {
-      console.error('Error handling like:', error);
+      console.error("Error updating like:", error);
+      toast.error("Nepodařilo se aktualizovat hodnocení");
     }
   };
 
-  const renderMedia = (post: Post) => {
-    if (!post.media_url) return null;
+  const formatTimeAgo = (dateString: string) => {
+    try {
+      return formatDistanceToNow(new Date(dateString), {
+        addSuffix: true,
+        locale: cs
+      });
+    } catch (error) {
+      return "";
+    }
+  };
 
-    switch (post.media_type) {
-      case 'youtube':
-        const videoId = post.media_url.includes('youtu.be') 
-          ? post.media_url.split('/').pop()
-          : post.media_url.split('v=')[1]?.split('&')[0];
+  const detectMediaType = (url: string) => {
+    if (!url.trim()) {
+      setMediaType(null);
+      return;
+    }
+    
+    if (url.match(/\.(jpeg|jpg|gif|png)$/i)) {
+      setMediaType("image");
+    } else if (url.match(/\.(mp4|webm|ogg)$/i)) {
+      setMediaType("video");
+    } else if (url.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) {
+      setMediaType("youtube");
+    } else {
+      setMediaType(null);
+    }
+  };
+
+  const getYoutubeEmbedUrl = (url: string) => {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return match && match[2].length === 11
+      ? `https://www.youtube.com/embed/${match[2]}`
+      : null;
+  };
+
+  const renderMediaPreview = (url: string, type: string | undefined | null) => {
+    if (!url || !type) return null;
+
+    switch (type) {
+      case "image":
+        return (
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md bg-muted">
+            <img src={url} alt="Náhled" className="object-cover w-full h-full" />
+          </AspectRatio>
+        );
+      case "video":
+        return (
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md bg-black">
+            <video 
+              ref={videoRef}
+              src={url} 
+              controls 
+              className="w-full h-full" 
+              preload="metadata"
+            />
+          </AspectRatio>
+        );
+      case "youtube":
+        const embedUrl = getYoutubeEmbedUrl(url);
+        if (!embedUrl) return null;
         
         return (
-          <div className="mt-3 rounded-lg overflow-hidden">
+          <AspectRatio ratio={16/9} className="overflow-hidden rounded-md">
             <iframe
-              width="100%"
-              height="315"
-              src={`https://www.youtube.com/embed/${videoId}`}
-              title="YouTube video"
-              frameBorder="0"
+              src={embedUrl}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              className="w-full"
+              className="w-full h-full"
             />
-          </div>
+          </AspectRatio>
         );
-      
-      case 'image':
-        return (
-          <div className="mt-3">
-            <img 
-              src={post.media_url} 
-              alt="Příloha" 
-              className="w-full max-w-md rounded-lg object-cover"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </div>
-        );
-      
-      case 'video':
-        return (
-          <div className="mt-3">
-            <video 
-              controls 
-              className="w-full max-w-md rounded-lg"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            >
-              <source src={post.media_url} type="video/mp4" />
-              Váš prohlížeč nepodporuje video tag.
-            </video>
-          </div>
-        );
-      
       default:
         return null;
     }
   };
 
+  const openEditDialog = (post: Post) => {
+    setEditPost(post);
+    setEditContent(post.content);
+    setEditMediaUrl(post.media_url || "");
+    setEditMediaType(post.media_type || null);
+    setEditDialogOpen(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!editPost) return;
+    setIsEditing(true);
+    const { error } = await supabase
+      .from('community_posts')
+      .update({ content: editContent, media_url: editMediaUrl, media_type: editMediaType })
+      .eq('id', editPost.id);
+    setIsEditing(false);
+    if (error) {
+      toast.error("Nepodařilo se upravit příspěvek");
+      return;
+    }
+    setPosts(posts => posts.map(p => p.id === editPost.id ? { ...p, content: editContent, media_url: editMediaUrl, media_type: editMediaType } : p));
+    setEditDialogOpen(false);
+    toast.success("Příspěvek byl upraven");
+  };
+
   return (
     <div className="space-y-6">
-      {/* Create Post Form */}
-      {user && (
+      {userId ? (
         <Card>
-          <CardHeader>
-            <h3 className="text-lg font-semibold">Sdílet nový příspěvek</h3>
+          <CardHeader className="pb-3">
+            <h3 className="text-lg font-medium">Vytvořit příspěvek</h3>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Textarea
-                placeholder="Co se děje?"
+            <div className="space-y-4">
+              <Textarea 
+                placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
+                className="min-h-[120px]"
                 value={newPost}
                 onChange={(e) => setNewPost(e.target.value)}
-                className="min-h-[100px]"
               />
               
-              {showMediaInput && (
-                <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant={mediaType === "image" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setMediaType("image")}
-                    >
-                      <Image className="h-4 w-4 mr-1" />
-                      Obrázek
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={mediaType === "video" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setMediaType("video")}
-                    >
-                      <Video className="h-4 w-4 mr-1" />
-                      Video
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={mediaType === "youtube" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setMediaType("youtube")}
-                    >
-                      <Youtube className="h-4 w-4 mr-1" />
-                      YouTube
-                    </Button>
-                  </div>
-                  
-                  <Input
-                    placeholder={
-                      mediaType === "youtube" 
-                        ? "Vložte YouTube URL" 
-                        : `Vložte URL ${mediaType === "image" ? "obrázku" : "videa"}`
-                    }
-                    value={mediaUrl}
-                    onChange={(e) => {
-                      setMediaUrl(e.target.value);
-                      if (mediaType !== "youtube") {
-                        const detectedType = detectMediaType(e.target.value);
-                        if (detectedType && (detectedType === "image" || detectedType === "video")) {
-                          setMediaType(detectedType);
-                        }
-                      }
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("image");
                     }}
-                  />
+                    className={cn(mediaType === "image" && "bg-blue-50")}
+                  >
+                    <Image className="mr-1 h-4 w-4" />
+                    Obrázek
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("video");
+                    }}
+                    className={cn(mediaType === "video" && "bg-blue-50")}
+                  >
+                    <Video className="mr-1 h-4 w-4" />
+                    Video
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setMediaUrl("");
+                      setMediaType("youtube");
+                    }}
+                    className={cn(mediaType === "youtube" && "bg-blue-50")}
+                  >
+                    <Youtube className="mr-1 h-4 w-4" />
+                    YouTube
+                  </Button>
+                </div>
+                
+                {mediaType && (
+                  <div className="space-y-2">
+                    <Input 
+                      type="url" 
+                      placeholder={
+                        mediaType === "image" ? "Vložte URL obrázku..." :
+                        mediaType === "video" ? "Vložte URL videa..." :
+                        "Vložte URL YouTube videa..."
+                      } 
+                      value={mediaUrl}
+                      onChange={(e) => {
+                        setMediaUrl(e.target.value);
+                        if (mediaType !== "youtube") {
+                          detectMediaType(e.target.value);
+                        }
+                      }}
+                    />
+                    
+                    {mediaUrl && (
+                      <div className="mt-2">
+                        {renderMediaPreview(mediaUrl, mediaType)}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <div className="text-xs text-muted-foreground">
+              Příspěvky jsou veřejné pro všechny uživatele komunity
+            </div>
+            <Button 
+              onClick={handlePostSubmit} 
+              disabled={!newPost.trim() || isSubmitting}
+            >
+              {isSubmitting ? "Publikuji..." : "Publikovat"}
+            </Button>
+          </CardFooter>
+        </Card>
+      ) : (
+        <Card className="bg-muted/50">
+          <CardContent className="pt-6 pb-6 text-center">
+            <p>Pro přidání příspěvku se prosím přihlaste.</p>
+          </CardContent>
+        </Card>
+      )}
+      
+      <div className="space-y-4">
+        {posts.length === 0 && (
+          <div className="p-6 text-center text-muted-foreground bg-white/80 rounded-2xl shadow-sm">
+            <p>Zatím zde nejsou žádné příspěvky. Buďte první, kdo přidá příspěvek!</p>
+          </div>
+        )}
+        {posts.map((post) => (
+          <div
+            key={post.id}
+            className="bg-white/90 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-200 px-0 md:px-2 py-4 md:py-6 flex flex-col gap-2 group relative"
+          >
+            {(isAdmin || (userId && post.user_id === userId)) && (
+              <div className="absolute top-4 right-6 flex gap-2 z-10">
+                <button
+                  className="p-2 rounded-full hover:bg-black/10 text-black"
+                  title="Upravit příspěvek"
+                  onClick={() => openEditDialog(post)}
+                >
+                  <Edit className="h-4 w-4" />
+                </button>
+                <button
+                  className="p-2 rounded-full hover:bg-red-50 text-red-600"
+                  title="Smazat příspěvek"
+                  onClick={async () => {
+                    if (window.confirm('Opravdu chcete smazat tento příspěvek?')) {
+                      await supabase.from('community_posts').delete().eq('id', post.id);
+                      setPosts(posts => posts.filter(p => p.id !== post.id));
+                      toast.success('Příspěvek byl smazán.');
+                    }
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            <div className="flex items-center gap-3 px-6">
+              <Avatar>
+                <AvatarFallback>{post.author_avatar || post.author_name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`} />
+              </Avatar>
+              <div>
+                <p className="font-medium">{post.author_name}</p>
+                <p className="text-xs text-gray-400">{formatTimeAgo(post.created_at)}</p>
+              </div>
+            </div>
+            <div className="pt-2 px-6 pb-2">
+              <p className="whitespace-pre-wrap text-base text-gray-900">{post.content}</p>
+              {post.media_url && (
+                <div className="mt-3">
+                  {renderMediaPreview(post.media_url, post.media_type)}
                 </div>
               )}
-              
-              <div className="flex justify-between items-center">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowMediaInput(!showMediaInput)}
-                >
-                  <Upload className="h-4 w-4 mr-1" />
-                  {showMediaInput ? "Zrušit média" : "Přidat média"}
-                </Button>
-                
+            </div>
+            <div className="flex justify-between items-center px-6 pt-2">
+              <div className="flex gap-4">
                 <Button 
-                  type="submit" 
-                  disabled={!newPost.trim() || isLoading}
-                  className="bg-agent-purple hover:bg-agent-purple/90"
+                  variant="ghost" 
+                  size="sm" 
+                  className={cn("text-black hover:bg-black/10", post.liked && "text-red-500")}
+                  onClick={() => handleLike(post.id, post.liked)}
                 >
-                  <Send className="h-4 w-4 mr-2" />
-                  {isLoading ? "Publikuji..." : "Publikovat"}
+                  <Heart className={cn("mr-1 h-4 w-4", post.liked ? "fill-red-500" : "text-black")}/>
+                  {post.likes}
+                </Button>
+                <Button variant="ghost" size="sm" className="text-black hover:bg-black/10">
+                  <MessageSquare className="mr-1 h-4 w-4 text-black" />
+                  {post.comments}
                 </Button>
               </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Posts Feed */}
-      <div className="space-y-4">
-        {posts.map((post) => (
-          <Card key={post.id}>
-            <CardContent className="pt-6">
-              <div className="flex items-start space-x-3">
-                <Avatar>
-                  <AvatarImage src={post.author_avatar || undefined} />
-                  <AvatarFallback>
-                    {post.author_name.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-sm">{post.author_name}</p>
-                    <span className="text-gray-500 text-xs">
-                      {new Date(post.created_at).toLocaleDateString('cs-CZ')}
-                    </span>
-                  </div>
-                  
-                  <p className="mt-2 text-gray-900 whitespace-pre-wrap">{post.content}</p>
-                  
-                  {renderMedia(post)}
-                  
-                  <div className="flex items-center gap-6 mt-4 pt-3 border-t">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleLike(post.id)}
-                      className="text-gray-500 hover:text-red-500"
-                    >
-                      <Heart className="h-4 w-4 mr-1" />
-                      {post.likes}
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-500 hover:text-blue-500"
-                    >
-                      <MessageCircle className="h-4 w-4 mr-1" />
-                      {post.comments}
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-500 hover:text-green-500"
-                    >
-                      <Share2 className="h-4 w-4 mr-1" />
-                      Sdílet
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-black hover:bg-black/10"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Odkaz zkopírován do schránky");
+                }}
+              >
+                <Share2 className="mr-1 h-4 w-4 text-black" />
+                Sdílet
+              </Button>
+            </div>
+          </div>
         ))}
       </div>
-      
-      {posts.length === 0 && (
-        <Card>
-          <CardContent className="text-center py-12">
-            <p className="text-gray-500">Zatím zde nejsou žádné příspěvky.</p>
-            {user && (
-              <p className="text-sm text-gray-400 mt-2">
-                Buďte první, kdo něco sdílí!
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      )}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Upravit příspěvek</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            className="min-h-[120px] mb-4"
+            value={editContent}
+            onChange={e => setEditContent(e.target.value)}
+            autoFocus
+          />
+          <Input
+            type="url"
+            placeholder="URL obrázku/videa/YouTube (volitelné)"
+            value={editMediaUrl}
+            onChange={e => {
+              setEditMediaUrl(e.target.value);
+              if (!e.target.value.trim()) setEditMediaType(null);
+              else if (e.target.value.match(/\.(jpeg|jpg|gif|png)$/i)) setEditMediaType("image");
+              else if (e.target.value.match(/\.(mp4|webm|ogg)$/i)) setEditMediaType("video");
+              else if (e.target.value.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) setEditMediaType("youtube");
+              else setEditMediaType(null);
+            }}
+            className="mb-2"
+          />
+          {editMediaUrl && renderMediaPreview(editMediaUrl, editMediaType)}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)} disabled={isEditing}>Zrušit</Button>
+            <Button onClick={handleEditSave} disabled={isEditing || !editContent.trim()}>{isEditing ? "Ukládám..." : "Uložit změny"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
