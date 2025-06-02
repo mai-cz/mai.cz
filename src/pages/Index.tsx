@@ -1,11 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, Suspense, lazy } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import AgentGrid from "@/components/AgentGrid";
-import ContentSection from "@/components/ContentSection";
-import AcademySection from "@/components/AcademySection";
 import Footer from "@/components/Footer";
+import { Helmet } from "react-helmet";
+
+// Lazy load těžké sekce (pokud jsou)
+const AgentGrid = lazy(() => import("@/components/AgentGrid"));
+const ContentSection = lazy(() => import("@/components/ContentSection"));
+const AcademySection = lazy(() => import("@/components/AcademySection"));
 
 const Index = () => {
   useEffect(() => {
@@ -29,23 +32,40 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col relative">
-      {/* Enhanced decorative background elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-96 h-96 bg-gradient-to-br from-agent-purple/15 to-agent-blue/10 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-tr from-agent-orange/15 to-agent-red/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/3 left-1/3 transform -translate-x-1/2 w-64 h-64 bg-gradient-to-r from-agent-blue/5 to-agent-purple/5 rounded-full blur-2xl animate-pulse-slow"></div>
+    <>
+      {/* SEO & meta tagy */}
+      <Helmet>
+        <title>MAI.cz – AI agenti pro firmy, marketing a e-commerce</title>
+        <meta name="description" content="Objevte AI agenty pro automatizaci, marketing, podporu a analýzu. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
+        <meta property="og:title" content="MAI.cz – AI agenti pro firmy, marketing a e-commerce" />
+        <meta property="og:description" content="Objevte AI agenty pro automatizaci, marketing, podporu a analýzu. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/" />
+        <meta property="og:image" content="/og-image.png" />
+        <meta name="robots" content="index, follow" />
+      </Helmet>
+      {/* Dekorativní pozadí */}
+      <div className="min-h-screen flex flex-col relative">
+        <header>
+          <Navbar />
+        </header>
+        <main className="flex-grow relative z-10" id="main-content">
+          {/* Hero sekce */}
+          <HeroSection />
+          {/* Lazy loaded sekce pro rychlejší FCP */}
+          <Suspense fallback={<div className="py-16 text-center">Načítám agenty…</div>}>
+            <AgentGrid />
+          </Suspense>
+          <Suspense fallback={<div className="py-16 text-center">Načítám obsah…</div>}>
+            <ContentSection />
+          </Suspense>
+          <Suspense fallback={<div className="py-16 text-center">Načítám akademii…</div>}>
+            <AcademySection />
+          </Suspense>
+        </main>
+        <Footer />
       </div>
-      
-      <Navbar />
-      <main className="flex-grow relative z-10">
-        <HeroSection />
-        <AgentGrid />
-        <ContentSection />
-        <AcademySection />
-      </main>
-      <Footer />
-    </div>
+    </>
   );
 };
 
