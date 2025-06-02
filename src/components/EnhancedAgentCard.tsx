@@ -7,7 +7,6 @@ import {
   Clock, 
   DollarSign,
   Star,
-  Users,
   ArrowRight,
   Zap,
   TrendingUp,
@@ -153,23 +152,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             </div>
             <div className="text-lg font-semibold text-violet-800">Trendy a novinky</div>
             <div className="text-sm text-violet-600 mt-1">Aktuální informace</div>
-          </div>
-        </div>
-      );
-    }
-
-    if (agentName.includes("account") || agentName.includes("manager")) {
-      return (
-        <div className="w-full h-48 bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 flex items-center justify-center overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100/40 to-blue-100/40" />
-          <div className="relative z-10 text-center p-8">
-            <div className="w-24 h-24 mx-auto mb-6 bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg flex items-center justify-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-2xl flex items-center justify-center">
-                <Users className="w-8 h-8 text-white" />
-              </div>
-            </div>
-            <div className="text-lg font-semibold text-indigo-800">Správa klientů</div>
-            <div className="text-sm text-indigo-600 mt-1">Vztahy s klienty</div>
           </div>
         </div>
       );
@@ -343,46 +325,31 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               {/* Illustration */}
               <div className="w-48 h-36 flex-shrink-0 relative">
                 {getAgentIllustration()}
-                <div className={`absolute inset-0 bg-gradient-to-r from-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                {/* Views badge */}
-                <div className="absolute top-2 right-2 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
+                {/* Badge views vpravo nahoře */}
+                <Badge className="absolute top-2 right-2 font-medium border bg-slate-50 text-blue-700 border-blue-200 px-3 py-1 flex items-center gap-1 h-7 z-10">
                   <Eye className="h-4 w-4 text-blue-400" />
                   <span>{agent.views ?? 0}</span>
-                </div>
+                </Badge>
+                <div className={`absolute inset-0 bg-gradient-to-r from-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
               </div>
-              
               {/* Content */}
               <div className="flex-grow p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex-grow">
-                    <h3 className="font-bold text-xl text-slate-900 mb-3 group-hover:text-blue-600 transition-colors duration-200">
-                      {agent.name}
-                    </h3>
-                    <div className="flex items-center gap-4 mb-3">
-                      <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1">
-                        {agent.category}
-                      </Badge>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                        <span className="text-sm font-semibold text-slate-700">{agent.rating}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4 text-slate-500" />
-                        <span className="text-sm text-slate-600 font-medium">{agent.usageCount?.toLocaleString()}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <Badge variant="outline" className="font-bold bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border-blue-200 px-3 py-1">
-                    <Zap className="h-3 w-3 mr-1 text-blue-500" />
+                <h3 className="font-bold text-xl text-slate-900 mb-2 group-hover:text-blue-600 transition-colors duration-200">
+                  {agent.name}
+                </h3>
+                {/* Kategorie vlevo, ROI vpravo */}
+                <div className="flex items-center justify-between mb-4">
+                  <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1 flex items-center gap-1 h-7">
+                    {agent.category}
+                  </Badge>
+                  <Badge className="font-medium border bg-slate-50 text-blue-700 border-blue-200 px-3 py-1 flex items-center gap-1 h-7">
+                    <Zap className="h-4 w-4 text-blue-500" />
                     ROI {agent.roi}x
                   </Badge>
                 </div>
-                
                 <p className="text-slate-600 text-sm mb-6 line-clamp-2 leading-relaxed">
                   {agent.description}
                 </p>
-                
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-8 text-sm">
                     <div className="flex items-center gap-2 bg-green-50 px-3 py-1 rounded-full">
@@ -393,10 +360,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                       <DollarSign className="h-4 w-4 text-blue-600" />
                       <span className="text-blue-700 font-medium">{formattedMoney} Kč/měsíc</span>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <Eye className="h-4 w-4 text-blue-400" />
-                    <span>{agent.views ?? 0}</span>
                   </div>
                   <Button className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 group-hover:scale-105 transition-transform duration-200">
                     Prozkoumat
@@ -430,29 +393,24 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
           {/* Illustration */}
           <div className="relative">
             {getAgentIllustration()}
-            
-            {/* Hover overlay */}
-            <div className={`absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-            
-            {/* ROI Badge - positioned over image */}
-            <div className="absolute top-4 right-4">
-              <Badge variant="outline" className="font-bold bg-white/95 backdrop-blur-sm text-blue-700 border-blue-200 px-3 py-1 shadow-lg">
-                <Zap className="h-3 w-3 mr-1 text-blue-500" />
-                {agent.roi}x ROI
-              </Badge>
-            </div>
-            {/* Views badge */}
-            <div className="absolute top-4 left-4 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
+            {/* Badge views vpravo nahoře */}
+            <Badge className="absolute top-2 right-2 font-medium border bg-slate-50 text-blue-700 border-blue-200 px-3 py-1 flex items-center gap-1 h-7 z-10">
               <Eye className="h-4 w-4 text-blue-400" />
               <span>{agent.views ?? 0}</span>
-            </div>
+            </Badge>
+            {/* Hover overlay */}
+            <div className={`absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
           </div>
-          
-          {/* Gradient accent line */}
-          <div 
-            className={`absolute top-48 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 transform ${isHovered ? 'scale-x-100' : 'scale-x-0'} origin-left transition-transform duration-500`}
-          />
-          
+          {/* Kategorie vlevo, ROI vpravo */}
+          <div className="flex items-center justify-between px-6 pt-4 pb-2">
+            <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1 flex items-center gap-1 h-7">
+              {agent.category}
+            </Badge>
+            <Badge className="font-medium border bg-slate-50 text-blue-700 border-blue-200 px-3 py-1 flex items-center gap-1 h-7">
+              <Zap className="h-4 w-4 text-blue-500" />
+              ROI {agent.roi}x
+            </Badge>
+          </div>
           {/* Content - flexible container */}
           <div className="p-6 flex flex-col flex-grow">
             {/* Header */}
@@ -460,28 +418,11 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               <h3 className="font-bold text-xl text-slate-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors duration-300">
                 {agent.name}
               </h3>
-              <div className="flex items-center justify-between mb-4">
-                <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1">
-                  {agent.category}
-                </Badge>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                    <span className="font-semibold text-slate-700">{agent.rating}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4 text-slate-500" />
-                    <span className="text-slate-600 font-medium">{agent.usageCount?.toLocaleString()}</span>
-                  </div>
-                </div>
-              </div>
             </div>
-            
             {/* Description */}
             <p className="text-slate-600 text-sm leading-relaxed line-clamp-3 mb-6 flex-grow">
               {agent.description}
             </p>
-            
             {/* Metrics with enhanced styling */}
             <div className="border-t border-slate-100 pt-4 space-y-3 mb-6">
               <div className="flex items-center justify-between">
@@ -493,7 +434,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 </div>
                 <span className="text-xs text-slate-500 font-medium">Úspora času</span>
               </div>
-              
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 bg-blue-50 px-3 py-2 rounded-lg">
                   <DollarSign className="h-4 w-4 text-blue-600" />
@@ -504,7 +444,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 <span className="text-xs text-slate-500 font-medium">Úspora peněz</span>
               </div>
             </div>
-            
             {/* Enhanced CTA - positioned at bottom */}
             <div className="mt-auto">
               <Button 
@@ -516,7 +455,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               </Button>
             </div>
           </div>
-          
           {/* Subtle glow effect on hover */}
           <div className={`absolute inset-0 rounded-lg bg-gradient-to-br from-blue-400/10 via-transparent to-purple-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
         </Card>

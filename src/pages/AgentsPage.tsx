@@ -57,6 +57,7 @@ const AgentsPage = () => {
           createdAt: a.created_at,
           updatedAt: a.updated_at ?? undefined,
           slug: a.slug,
+          views: a.views ?? 0,
         }));
         setAgents(agentsCamel);
         // Kategorie
