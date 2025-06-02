@@ -60,7 +60,14 @@ const CommunityFeed = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setPosts(data || []);
+      
+      // Type-safe conversion of database results
+      const typedPosts: Post[] = (data || []).map(post => ({
+        ...post,
+        media_type: post.media_type as MediaType | null
+      }));
+      
+      setPosts(typedPosts);
     } catch (error) {
       console.error('Error fetching posts:', error);
       toast({

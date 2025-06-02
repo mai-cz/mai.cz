@@ -94,7 +94,8 @@ export function useAgents() {
   const fetchAgents = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
+      // Use any type temporarily until Supabase types are updated
+      const { data, error } = await (supabase as any)
         .from('agents')
         .select('*')
         .order('created_at', { ascending: false });
@@ -116,13 +117,13 @@ export function useAgents() {
   const fetchAgentWithDetails = async (id: string): Promise<AgentWithDetails | null> => {
     try {
       const [agentRes, capabilitiesRes, languagesRes, examplesRes, useCasesRes, resourcesRes, faqRes] = await Promise.all([
-        supabase.from('agents').select('*').eq('id', id).single(),
-        supabase.from('agent_capabilities').select('*').eq('agent_id', id).order('order_index'),
-        supabase.from('agent_languages').select('*').eq('agent_id', id).order('order_index'),
-        supabase.from('agent_examples').select('*').eq('agent_id', id).order('order_index'),
-        supabase.from('agent_use_cases').select('*').eq('agent_id', id).order('order_index'),
-        supabase.from('agent_resources').select('*').eq('agent_id', id).order('order_index'),
-        supabase.from('agent_faq').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agents').select('*').eq('id', id).single(),
+        (supabase as any).from('agent_capabilities').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agent_languages').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agent_examples').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agent_use_cases').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agent_resources').select('*').eq('agent_id', id).order('order_index'),
+        (supabase as any).from('agent_faq').select('*').eq('agent_id', id).order('order_index'),
       ]);
 
       if (agentRes.error) throw agentRes.error;
@@ -149,7 +150,7 @@ export function useAgents() {
 
   const createAgent = async (agentData: Omit<Agent, 'id' | 'created_at' | 'updated_at'>) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('agents')
         .insert([agentData])
         .select()
@@ -177,7 +178,7 @@ export function useAgents() {
 
   const updateAgent = async (id: string, agentData: Partial<Agent>) => {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('agents')
         .update(agentData)
         .eq('id', id);
@@ -204,7 +205,7 @@ export function useAgents() {
 
   const deleteAgent = async (id: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('agents')
         .delete()
         .eq('id', id);
