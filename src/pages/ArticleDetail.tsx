@@ -110,7 +110,21 @@ const ArticleDetail = () => {
           return;
         }
 
-        setArticle(articleData);
+        // INKREMENTACE VIEWS
+        let updatedViews = articleData.views;
+        try {
+          const { data: updated, error: updateError } = await supabase
+            .from('news_articles')
+            .update({ views: (articleData.views || 0) + 1 })
+            .eq('id', articleData.id)
+            .select()
+            .single();
+          if (!updateError && updated) {
+            updatedViews = updated.views;
+          }
+        } catch (e) { /* ignore */ }
+
+        setArticle({ ...articleData, views: updatedViews });
 
         // Načtení souvisejících článků
         const { data: relatedData, error: relatedError } = await supabase

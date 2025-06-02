@@ -20,7 +20,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 
-type Agent = Tables<"agents">;
+type Agent = Tables<"agents"> & { views?: number };
 
 export default function AgentManagement() {
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -207,6 +207,7 @@ export default function AgentManagement() {
                 <TableHead>ROI</TableHead>
                 <TableHead>Popis</TableHead>
                 <TableHead>Vytvořen</TableHead>
+                <TableHead>Zhlédnutí</TableHead>
                 <TableHead className="text-right">Akce</TableHead>
               </TableRow>
             </TableHeader>
@@ -234,6 +235,7 @@ export default function AgentManagement() {
                   <TableCell>{getRoiBadge(agent.roi)}</TableCell>
                   <TableCell className="text-gray-700 max-w-xs truncate">{agent.description}</TableCell>
                   <TableCell className="text-gray-500">{new Date(agent.created_at).toLocaleDateString('cs-CZ')}</TableCell>
+                  <TableCell>{agent.views ?? 0}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex gap-2 justify-end">
                       <Button variant="outline" size="sm" onClick={() => { setEditingAgent(agent); setFormOpen(true); }}>

@@ -22,6 +22,7 @@ import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const queryClient = new QueryClient();
 
@@ -39,7 +40,34 @@ function ScrollToTop() {
   return null;
 }
 
+function generateSessionId() {
+  // Jednoduchý UUID v4 generátor
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+function useWebSession() {
+  useEffect(() => {
+    const sessionKey = 'web_session_id';
+    let sessionId = localStorage.getItem(sessionKey);
+    if (!sessionId) {
+      sessionId = generateSessionId();
+      localStorage.setItem(sessionKey, sessionId);
+      // Získání user agentu
+      const userAgent = navigator.userAgent;
+      // Zaznamenej pouze session_id a user_agent do Supabase
+      supabase.from('web_sessions').insert({
+        session_id: sessionId,
+        user_agent: userAgent
+      });
+    }
+  }, []);
+}
+
 function App() {
+  useWebSession();
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

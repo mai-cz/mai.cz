@@ -14,7 +14,7 @@ export const NewsManagement = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<NewsArticle | undefined>();
   const [searchTerm, setSearchTerm] = useState('');
-  const { articles, isLoading, createArticle, updateArticle, deleteArticle } = useNewsData();
+  const { articles, isLoading, createArticle, updateArticle, deleteArticle, refetch } = useNewsData();
 
   const filteredArticles = articles.filter(article =>
     article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -70,10 +70,15 @@ export const NewsManagement = () => {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span>Správa novinek</span>
-            <Button onClick={openCreateForm}>
-              <Plus className="h-4 w-4 mr-2" />
-              Nový článek
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={refetch}>
+                Obnovit
+              </Button>
+              <Button onClick={openCreateForm}>
+                <Plus className="h-4 w-4 mr-2" />
+                Nový článek
+              </Button>
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent>

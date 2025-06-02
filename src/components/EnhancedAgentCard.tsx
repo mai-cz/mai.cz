@@ -20,13 +20,14 @@ import {
   Lightbulb,
   Bot,
   Heart,
-  BookOpen
+  BookOpen,
+  Eye
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 
 interface EnhancedAgentCardProps {
-  agent: Agent;
+  agent: Agent & { views?: number };
   viewMode?: "grid" | "list";
 }
 
@@ -343,6 +344,11 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               <div className="w-48 h-36 flex-shrink-0 relative">
                 {getAgentIllustration()}
                 <div className={`absolute inset-0 bg-gradient-to-r from-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                {/* Views badge */}
+                <div className="absolute top-2 right-2 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
+                  <Eye className="h-4 w-4 text-blue-400" />
+                  <span>{agent.views ?? 0}</span>
+                </div>
               </div>
               
               {/* Content */}
@@ -388,7 +394,10 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                       <span className="text-blue-700 font-medium">{formattedMoney} Kč/měsíc</span>
                     </div>
                   </div>
-                  
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <Eye className="h-4 w-4 text-blue-400" />
+                    <span>{agent.views ?? 0}</span>
+                  </div>
                   <Button className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 group-hover:scale-105 transition-transform duration-200">
                     Prozkoumat
                     <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform duration-200" />
@@ -431,6 +440,11 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 <Zap className="h-3 w-3 mr-1 text-blue-500" />
                 {agent.roi}x ROI
               </Badge>
+            </div>
+            {/* Views badge */}
+            <div className="absolute top-4 left-4 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
+              <Eye className="h-4 w-4 text-blue-400" />
+              <span>{agent.views ?? 0}</span>
             </div>
           </div>
           

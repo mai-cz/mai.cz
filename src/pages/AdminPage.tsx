@@ -23,6 +23,8 @@ interface AdminStats {
   onlineUsers: number;
   communityPostsWeek: number;
   newsToday: number;
+  uniqueSessions: number;
+  landingPageViewsToday: number;
 }
 
 const AdminPage = () => {
@@ -34,6 +36,8 @@ const AdminPage = () => {
     onlineUsers: 0,
     communityPostsWeek: 0,
     newsToday: 0,
+    uniqueSessions: 0,
+    landingPageViewsToday: 0,
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [userRegistrations, setUserRegistrations] = useState<any[]>([]);
@@ -42,6 +46,7 @@ const AdminPage = () => {
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community'>('overview');
   const navigate = useNavigate();
+  const [landingPageViewsPerDay, setLandingPageViewsPerDay] = useState<any[]>([]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -115,6 +120,15 @@ const AdminPage = () => {
         .select('*', { count: 'exact', head: true })
         .gte('created_at', today.toISOString());
 
+      // Get number of landing page visits today (all visits, not just unique sessions)
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+      const { count: landingPageViewsToday, error: landingPageViewsTodayError } = await supabase
+        .from('landing_page_views')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', todayDate.toISOString());
+      if (landingPageViewsTodayError) throw landingPageViewsTodayError;
+
       setStats({
         totalUsers: totalUsers || 0,
         totalAdmins: totalAdmins,
@@ -122,6 +136,8 @@ const AdminPage = () => {
         onlineUsers: onlineUsers,
         communityPostsWeek: communityPostsWeek || 0,
         newsToday: (scrapedNewsToday || 0) + (manualNewsToday || 0),
+        uniqueSessions: landingPageViewsToday || 0,
+        landingPageViewsToday: landingPageViewsToday || 0,
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -209,6 +225,31 @@ const AdminPage = () => {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
     setTopActiveUsers(topUsers);
+
+    // 4. Návštěvy landing page za posledních 30 dní
+    const fromDateLanding = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    fromDateLanding.setHours(0, 0, 0, 0);
+    const { data: landingViewsData, error: landingViewsError } = await supabase
+      .from('landing_page_views')
+      .select('created_at')
+      .gte('created_at', fromDateLanding.toISOString());
+    if (landingViewsError) {
+      setLandingPageViewsPerDay([]);
+    } else {
+      // Vytvořím pole s 30 dny zpět
+      const viewsByDay: Record<string, number> = {};
+      for (let i = 0; i < 30; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - (29 - i));
+        const key = d.toISOString().slice(0, 10);
+        viewsByDay[key] = 0;
+      }
+      (landingViewsData || []).forEach((v: any) => {
+        const day = v.created_at.slice(0, 10);
+        if (viewsByDay[day] !== undefined) viewsByDay[day]++;
+      });
+      setLandingPageViewsPerDay(Object.entries(viewsByDay).map(([date, count]) => ({ date, count })));
+    }
   };
 
   // Zobrazení načítání
@@ -295,7 +336,7 @@ const AdminPage = () => {
           {activeTab === 'overview' && (
             <>
               {/* Statistika - přehledové boxy */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 mb-12">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-6 mb-12">
                 <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
                   <Newspaper className="h-7 w-7 text-agent-red mb-2" />
                   <div className="text-3xl font-extrabold text-agent-red">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newsToday}</div>
@@ -326,10 +367,15 @@ const AdminPage = () => {
                   <div className="text-3xl font-extrabold text-agent-purple">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.totalAdmins}</div>
                   <div className="text-xs text-gray-500 mt-1">Administrátoři</div>
                 </div>
+                <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+                  <BarChart3 className="h-7 w-7 text-agent-orange mb-2" />
+                  <div className="text-3xl font-extrabold text-agent-orange">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.landingPageViewsToday}</div>
+                  <div className="text-xs text-gray-500 mt-1">Návštěvy dnes</div>
+                </div>
               </div>
 
               {/* Grafy */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
                 <Card className="rounded-2xl shadow bg-white">
                   <CardHeader>
                     <CardTitle className="text-lg font-bold text-agent-blue">Registrace (30 dní)</CardTitle>
@@ -375,6 +421,21 @@ const AdminPage = () => {
                     </ResponsiveContainer>
                   </CardContent>
                 </Card>
+                <Card className="rounded-2xl shadow bg-white">
+                  <CardHeader>
+                    <CardTitle className="text-lg font-bold text-agent-orange">Návštěvy landing page (30 dní)</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={220}>
+                      <BarChart data={landingPageViewsPerDay} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                        <XAxis dataKey="date" tickFormatter={d => d.slice(5)} fontSize={12} />
+                        <YAxis allowDecimals={false} fontSize={12} />
+                        <Tooltip />
+                        <Bar dataKey="count" fill="#f59e42" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
               </div>
 
               {/* Top aktivní uživatelé */}
@@ -402,6 +463,33 @@ const AdminPage = () => {
                   </CardContent>
                 </Card>
               </div>
+
+              {/* Přehled statistik */}
+              <Card className="mb-8">
+                <CardHeader>
+                  <CardTitle>Přehled</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div>
+                      <div className="text-2xl font-bold">{stats.totalUsers}</div>
+                      <div className="text-gray-500">Uživatelů</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold">{stats.totalAdmins}</div>
+                      <div className="text-gray-500">Adminů</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold">{stats.newsToday}</div>
+                      <div className="text-gray-500">Novinek dnes</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold">{stats.uniqueSessions}</div>
+                      <div className="text-gray-500">Návštěv webu</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </>
           )}
 

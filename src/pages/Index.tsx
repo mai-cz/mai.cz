@@ -1,4 +1,5 @@
-
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AgentGrid from "@/components/AgentGrid";
@@ -7,6 +8,26 @@ import AcademySection from "@/components/AcademySection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
+  useEffect(() => {
+    const saveLandingPageView = async () => {
+      const sessionKey = 'web_session_id';
+      let sessionId = localStorage.getItem(sessionKey);
+      if (!sessionId) {
+        sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        localStorage.setItem(sessionKey, sessionId);
+      }
+      const userAgent = navigator.userAgent;
+      const { error } = await supabase.from('landing_page_views').insert({
+        session_id: sessionId,
+        user_agent: userAgent
+      });
+      if (error) {
+        console.error('Chyba při zápisu návštěvy landing page:', error);
+      }
+    };
+    saveLandingPageView();
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col relative">
       {/* Enhanced decorative background elements */}

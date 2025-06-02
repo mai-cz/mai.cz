@@ -10,15 +10,55 @@ import { Search, Filter, Grid, List, SlidersHorizontal } from "lucide-react";
 import { motion } from "framer-motion";
 import EnhancedAgentCard from "@/components/EnhancedAgentCard";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
+import { Tables } from "@/integrations/supabase/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
 const AgentsPage = () => {
+  const [agents, setAgents] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("roi");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [filteredAgents, setFilteredAgents] = useState(agents);
+  const [filteredAgents, setFilteredAgents] = useState<any[]>([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const isMobile = useIsMobile();
+  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<string[]>([]);
+
+  // Načti agenty ze Supabase
+  useEffect(() => {
+    const fetchAgents = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("agents")
+        .select("*");
+      if (!error && data) {
+        // Převod na camelCase pro kompatibilitu s EnhancedAgentCard
+        const agentsCamel = data.map((a: Tables<"agents">) => ({
+          id: a.id,
+          name: a.name,
+          description: a.description,
+          category: a.category,
+          roi: a.roi,
+          timeSavingsPerMonth: a.time_savings_per_month,
+          moneySavingsPerMonth: a.money_savings_per_month,
+          imageUrl: a.image_url,
+          color: a.color,
+          rating: a.rating ?? undefined,
+          usageCount: a.usage_count ?? undefined,
+          createdAt: a.created_at,
+          updatedAt: a.updated_at ?? undefined,
+        }));
+        setAgents(agentsCamel);
+        // Kategorie
+        setCategories(Array.from(new Set(agentsCamel.map((ag) => ag.category))));
+      }
+      setLoading(false);
+    };
+    fetchAgents();
+  }, []);
 
   // Filter and sort agents
   useEffect(() => {
@@ -59,7 +99,7 @@ const AgentsPage = () => {
     });
 
     setFilteredAgents(filtered);
-  }, [searchQuery, selectedCategory, sortBy]);
+  }, [searchQuery, selectedCategory, sortBy, agents]);
 
   const container = {
     hidden: { opacity: 0 },
@@ -126,7 +166,7 @@ const AgentsPage = () => {
               {/* Results count */}
               <div className="flex items-center gap-4">
                 <p className="text-slate-700 font-medium">
-                  {filteredAgents.length} agentů nalezeno
+                  {loading ? "Načítání..." : `${filteredAgents.length} agentů nalezeno`}
                 </p>
                 {(searchQuery || selectedCategory !== "all") && (
                   <Button
@@ -218,7 +258,49 @@ const AgentsPage = () => {
 
         {/* Agents Grid */}
         <div className="container px-4 sm:px-6 lg:px-8 py-8">
-          {filteredAgents.length > 0 ? (
+          {loading ? (
+            <div className={`grid gap-6 ${
+              viewMode === "grid"
+                ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                : "grid-cols-1 lg:grid-cols-2 gap-4"
+            }`}>
+              {[...Array(8)].map((_, i) => (
+                <Card key={i} className="overflow-hidden border-slate-200 shadow-sm bg-white h-full flex flex-col animate-pulse">
+                  {/* Obrázek skeleton */}
+                  <div className="w-full h-48 bg-slate-100" />
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between mb-2">
+                      <Skeleton className="h-5 w-24" />
+                      <Skeleton className="h-5 w-10" />
+                    </div>
+                    <Skeleton className="h-7 w-full mb-2" />
+                    <Skeleton className="h-4 w-full mb-1" />
+                    <Skeleton className="h-4 w-3/4" />
+                  </CardHeader>
+                  <CardContent className="pt-0 pb-3 flex-grow">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
+                      <div className="border-t border-gray-100 pt-4 mt-4 grid grid-cols-2 gap-3">
+                        {[1, 2, 3, 4].map((j) => (
+                          <div key={j}>
+                            <Skeleton className="h-3 w-20 mb-1" />
+                            <Skeleton className="h-5 w-16" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="pt-2 pb-5">
+                    <Skeleton className="h-10 w-full" />
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          ) : filteredAgents.length > 0 ? (
             <motion.div 
               className={`grid gap-6 ${
                 viewMode === "grid" 

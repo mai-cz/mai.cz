@@ -37,7 +37,7 @@ const CourseDetail = () => {
   
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const { isAdmin, isLoading: rolesLoading } = useUserRoles();
-  const { course, isLoading, updateCourse, deleteCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson } = useCourse(id);
+  const { course, isLoading, updateCourse, deleteCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson, setCourse } = useCourse(id);
   const [userProgress, setUserProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<{title: string, description: string, icon: JSX.Element}[]>([]);
@@ -83,6 +83,14 @@ const CourseDetail = () => {
             icon: <Star className="h-6 w-6 text-yellow-500" />
           }
         ]);
+      }
+      // INKREMENTACE VIEWS
+      if (course && course.id) {
+        await supabase
+          .from("courses")
+          .update({ views: (course.views || 0) + 1 })
+          .eq("id", course.id);
+        if (setCourse) setCourse((prev: any) => ({ ...prev, views: (prev?.views || 0) + 1 }));
       }
     };
 

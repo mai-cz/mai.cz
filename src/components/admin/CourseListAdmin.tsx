@@ -63,6 +63,7 @@ const CourseListAdmin = () => {
                 <TableHead>Studentů</TableHead>
                 <TableHead>Popis</TableHead>
                 <TableHead>Vytvořen</TableHead>
+                <TableHead>Zhlédnutí</TableHead>
                 <TableHead className="text-right">Akce</TableHead>
               </TableRow>
             </TableHeader>
@@ -90,6 +91,7 @@ const CourseListAdmin = () => {
                   <TableCell>{course.students}</TableCell>
                   <TableCell className="text-gray-700 max-w-xs truncate">{course.description}</TableCell>
                   <TableCell className="text-gray-500">{new Date(course.created_at).toLocaleDateString('cs-CZ')}</TableCell>
+                  <TableCell>{course.views ?? 0}</TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="outline" onClick={() => navigate(`/akademie/kurz/${course.id}`)}>
                       Detail

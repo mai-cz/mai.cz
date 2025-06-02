@@ -27,6 +27,7 @@ export interface Database {
           usage_count: number | null
           created_at: string
           updated_at: string | null
+          views: number
         }
         Insert: {
           id?: string
@@ -42,6 +43,7 @@ export interface Database {
           usage_count?: number | null
           created_at?: string
           updated_at?: string | null
+          views?: number
         }
         Update: {
           id?: string
@@ -57,6 +59,7 @@ export interface Database {
           usage_count?: number | null
           created_at?: string
           updated_at?: string | null
+          views?: number
         }
       }
       courses: {
@@ -71,6 +74,7 @@ export interface Database {
           instructor: string | null
           created_at: string | null
           updated_at: string | null
+          views: number
         }
         Insert: {
           id?: string
@@ -83,6 +87,7 @@ export interface Database {
           instructor?: string | null
           created_at?: string | null
           updated_at?: string | null
+          views?: number
         }
         Update: {
           id?: string
@@ -95,7 +100,31 @@ export interface Database {
           instructor?: string | null
           created_at?: string | null
           updated_at?: string | null
+          views?: number
         }
+      }
+      landing_page_views: {
+        Row: {
+          id: string;
+          session_id: string | null;
+          user_agent: string | null;
+          created_at: string | null;
+          ip_address: string | null;
+        };
+        Insert: {
+          id?: string;
+          session_id?: string | null;
+          user_agent?: string | null;
+          created_at?: string | null;
+          ip_address?: string | null;
+        };
+        Update: {
+          id?: string;
+          session_id?: string | null;
+          user_agent?: string | null;
+          created_at?: string | null;
+          ip_address?: string | null;
+        };
       }
       // Add additional tables as needed
     }

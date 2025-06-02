@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { agents } from "@/data/agents";
@@ -14,11 +13,12 @@ import AgentDescriptionSection from "@/components/agent/AgentDescriptionSection"
 import AgentUseCasesSection from "@/components/agent/AgentUseCasesSection";
 import AgentResourcesSection from "@/components/agent/AgentResourcesSection";
 import AgentFaqTechSection from "@/components/agent/AgentFaqTechSection";
+import { supabase } from "@/integrations/supabase/client";
 
 const AgentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [agent, setAgent] = useState(agents.find((a) => a.id === id));
+  const [agent, setAgent] = useState<any>(null);
   const { isAdmin, isLoading: rolesLoading } = useUserRoles();
 
   // Sample additional agent details
@@ -76,18 +76,21 @@ const AgentDetail = () => {
     ],
     resources: [
       {
+        id: "resource-1",
         title: "E-commerce Workflow Template",
         type: "n8n",
         description: "Kompletní automatizace objednávek a zákaznické komunikace",
         downloadUrl: "#"
       },
       {
+        id: "resource-2",
         title: "Marketing Automation Guide",
         type: "pdf",
         description: "30-stránkový průvodce nastavením marketingových automatizací",
         downloadUrl: "#"
       },
       {
+        id: "resource-3",
         title: "ROI Calculator Template",
         type: "excel",
         description: "Šablona pro výpočet návratnosti investice do AI agentů",
@@ -120,12 +123,36 @@ const AgentDetail = () => {
   });
 
   useEffect(() => {
-    if (!agent) {
-      navigate("/");
-      return;
-    }
+    if (!id) return;
+    const fetchAgent = async () => {
+      // 1. Načti agenta
+      const { data: agentData, error } = await supabase
+        .from("agents")
+        .select("*")
+        .eq("id", id)
+        .single();
+      if (error || !agentData) {
+        navigate("/agenti");
+        return;
+      }
+      // 2. Inkrementuj views stejně jako u novinek
+      let updatedViews = agentData.views;
+      try {
+        const { data: updated, error: updateError } = await supabase
+          .from("agents")
+          .update({ views: (agentData.views || 0) + 1 })
+          .eq("id", agentData.id)
+          .select()
+          .single();
+        if (!updateError && updated) {
+          updatedViews = updated.views;
+        }
+      } catch (e) { /* ignore */ }
+      setAgent({ ...agentData, views: updatedViews });
+    };
+    fetchAgent();
     window.scrollTo(0, 0);
-  }, [agent, navigate]);
+  }, [id, navigate]);
 
   if (!agent) return null;
 

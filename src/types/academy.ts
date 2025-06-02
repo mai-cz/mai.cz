@@ -1,4 +1,3 @@
-
 export interface Course {
   id: string;
   title: string;
@@ -14,6 +13,7 @@ export interface Course {
   updated_at?: string;
   course_skills?: CourseSkill[];
   skills?: string[];
+  views?: number;
 }
 
 export interface CourseSkill {
@@ -69,7 +69,8 @@ export interface Resource {
   id: string;
   title: string;
   description: string;
-  type: string;
+  type: "n8n" | "pdf" | "excel" | "template";
+  downloadUrl: string;
   created_at?: string;
   updated_at?: string;
 }
