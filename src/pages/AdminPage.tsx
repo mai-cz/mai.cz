@@ -113,8 +113,8 @@ const AdminPage = () => {
         .select('*', { count: 'exact', head: true })
         .gte('created_at', today.toISOString());
 
-      // Get total agents count
-      const { count: totalAgents } = await supabase
+      // Get total agents count using any type until Supabase types are updated
+      const { count: totalAgents } = await (supabase as any)
         .from('agents')
         .select('*', { count: 'exact', head: true });
 

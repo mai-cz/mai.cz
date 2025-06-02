@@ -65,26 +65,45 @@ const AgentDetail = () => {
     );
   }
 
+  // Transform database agent to match existing component interfaces
+  const transformedAgent = {
+    ...agent,
+    roi: 4.5,
+    timeSavingsPerMonth: 25,
+    moneySavingsPerMonth: 15000,
+    imageUrl: agent.image_url || '/img/agent-default.png',
+    color: 'primary' as const
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-grow">
-        <AgentHeroSection agent={agent} />
-        {agent.video_url && <AgentVideoSection videoUrl={agent.video_url} />}
+        <AgentHeroSection agent={transformedAgent} />
+        {agent.video_url && <AgentVideoSection videoUrl={agent.video_url} agentName={agent.name} />}
         <AgentDescriptionSection 
-          description={agent.description || ''}
           examples={agent.examples}
+          capabilities={agent.capabilities.map(c => c.capability)}
         />
-        <AgentSpecsSection agent={agent} />
+        <AgentSpecsSection agent={transformedAgent} />
         <AgentCapabilitiesSection 
-          capabilities={agent.capabilities}
-          languages={agent.languages}
+          capabilities={agent.capabilities.map(c => c.capability)}
+          useCases={agent.use_cases.map(uc => uc.use_case)}
+          languages={agent.languages.map(l => l.language)}
+          colorButtonClass="bg-agent-purple"
         />
         {agent.use_cases.length > 0 && (
-          <AgentUseCasesSection useCases={agent.use_cases} />
+          <AgentUseCasesSection useCases={agent.use_cases.map(uc => ({
+            ...uc,
+            useCase: uc.use_case,
+            timeSaved: uc.time_saved
+          }))} />
         )}
         {agent.resources.length > 0 && (
-          <AgentResourcesSection resources={agent.resources} />
+          <AgentResourcesSection resources={agent.resources.map(r => ({
+            ...r,
+            downloadUrl: r.download_url
+          }))} />
         )}
         {agent.faq.length > 0 && (
           <AgentFaqSection faq={agent.faq} />
