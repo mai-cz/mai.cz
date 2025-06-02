@@ -6,698 +6,107 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export type Database = {
+// Define the color type for agents
+export type AgentColor = 'primary' | 'secondary' | 'neutral';
+
+export interface Database {
   public: {
     Tables: {
-      community_automations: {
+      agents: {
         Row: {
-          category: string
-          complexity: string
-          created_at: string
-          description: string
-          downloads: number | null
-          estimated_time: string
-          features: string[] | null
-          framework: string
           id: string
-          language: string
+          name: string
+          description: string
+          category: string
+          roi: number
+          time_savings_per_month: number
+          money_savings_per_month: number
+          image_url: string
+          color: AgentColor
           rating: number | null
-          tags: string[] | null
-          title: string
-          updated_at: string
-          user_id: string
+          usage_count: number | null
+          created_at: string
+          updated_at: string | null
         }
         Insert: {
-          category: string
-          complexity: string
-          created_at?: string
-          description: string
-          downloads?: number | null
-          estimated_time: string
-          features?: string[] | null
-          framework: string
           id?: string
-          language: string
+          name: string
+          description: string
+          category: string
+          roi: number
+          time_savings_per_month: number
+          money_savings_per_month: number
+          image_url: string
+          color: AgentColor
           rating?: number | null
-          tags?: string[] | null
-          title: string
-          updated_at?: string
-          user_id: string
+          usage_count?: number | null
+          created_at?: string
+          updated_at?: string | null
         }
         Update: {
-          category?: string
-          complexity?: string
-          created_at?: string
+          id?: string
+          name?: string
           description?: string
-          downloads?: number | null
-          estimated_time?: string
-          features?: string[] | null
-          framework?: string
-          id?: string
-          language?: string
-          rating?: number | null
-          tags?: string[] | null
-          title?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      community_experiences: {
-        Row: {
-          category: string
-          comments: number | null
-          content: string
-          created_at: string
-          difficulty: string
-          id: string
-          likes: number | null
-          rating: number | null
-          read_time: string
-          tags: string[] | null
-          title: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          category: string
-          comments?: number | null
-          content: string
-          created_at?: string
-          difficulty: string
-          id?: string
-          likes?: number | null
-          rating?: number | null
-          read_time: string
-          tags?: string[] | null
-          title: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
           category?: string
-          comments?: number | null
-          content?: string
-          created_at?: string
-          difficulty?: string
-          id?: string
-          likes?: number | null
+          roi?: number
+          time_savings_per_month?: number
+          money_savings_per_month?: number
+          image_url?: string
+          color?: AgentColor
           rating?: number | null
-          read_time?: string
-          tags?: string[] | null
-          title?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      community_messages: {
-        Row: {
-          author_avatar: string | null
-          author_name: string
-          content: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          author_avatar?: string | null
-          author_name: string
-          content: string
+          usage_count?: number | null
           created_at?: string
-          id?: string
-          user_id: string
+          updated_at?: string | null
         }
-        Update: {
-          author_avatar?: string | null
-          author_name?: string
-          content?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      community_post_likes: {
-        Row: {
-          created_at: string
-          id: string
-          post_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          post_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          post_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "community_post_likes_post_id_fkey"
-            columns: ["post_id"]
-            isOneToOne: false
-            referencedRelation: "community_posts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      community_posts: {
-        Row: {
-          author_avatar: string | null
-          author_name: string
-          comments: number
-          content: string
-          created_at: string
-          id: string
-          likes: number
-          media_type: string | null
-          media_url: string | null
-          user_id: string
-        }
-        Insert: {
-          author_avatar?: string | null
-          author_name: string
-          comments?: number
-          content: string
-          created_at?: string
-          id?: string
-          likes?: number
-          media_type?: string | null
-          media_url?: string | null
-          user_id: string
-        }
-        Update: {
-          author_avatar?: string | null
-          author_name?: string
-          comments?: number
-          content?: string
-          created_at?: string
-          id?: string
-          likes?: number
-          media_type?: string | null
-          media_url?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      community_use_cases: {
-        Row: {
-          category: string
-          comments: number | null
-          company: string
-          created_at: string
-          description: string
-          id: string
-          likes: number | null
-          roi: string
-          tags: string[] | null
-          time_to_implement: string
-          title: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          category: string
-          comments?: number | null
-          company: string
-          created_at?: string
-          description: string
-          id?: string
-          likes?: number | null
-          roi: string
-          tags?: string[] | null
-          time_to_implement: string
-          title: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          category?: string
-          comments?: number | null
-          company?: string
-          created_at?: string
-          description?: string
-          id?: string
-          likes?: number | null
-          roi?: string
-          tags?: string[] | null
-          time_to_implement?: string
-          title?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      course_lessons: {
-        Row: {
-          content: string
-          created_at: string
-          duration_minutes: number
-          id: string
-          module_id: string
-          order_index: number
-          title: string
-          updated_at: string
-          video_url: string | null
-        }
-        Insert: {
-          content: string
-          created_at?: string
-          duration_minutes: number
-          id?: string
-          module_id: string
-          order_index: number
-          title: string
-          updated_at?: string
-          video_url?: string | null
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          duration_minutes?: number
-          id?: string
-          module_id?: string
-          order_index?: number
-          title?: string
-          updated_at?: string
-          video_url?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "course_lessons_module_id_fkey"
-            columns: ["module_id"]
-            isOneToOne: false
-            referencedRelation: "course_modules"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      course_modules: {
-        Row: {
-          course_id: string
-          created_at: string
-          description: string | null
-          id: string
-          order_index: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          course_id: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          order_index: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          course_id?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          order_index?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "course_modules_course_id_fkey"
-            columns: ["course_id"]
-            isOneToOne: false
-            referencedRelation: "courses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      course_skills: {
-        Row: {
-          course_id: string
-          id: string
-          order_index: number
-          skill: string
-        }
-        Insert: {
-          course_id: string
-          id?: string
-          order_index: number
-          skill: string
-        }
-        Update: {
-          course_id?: string
-          id?: string
-          order_index?: number
-          skill?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "course_skills_course_id_fkey"
-            columns: ["course_id"]
-            isOneToOne: false
-            referencedRelation: "courses"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       courses: {
         Row: {
-          created_at: string
-          description: string
-          duration: string
           id: string
-          image_url: string
-          instructor: string
-          lessons: number
-          level: string
-          rating: number
+          title: string
+          description: string
+          image_url: string | null
           students: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          description: string
-          duration: string
-          id?: string
-          image_url: string
-          instructor: string
-          lessons: number
-          level: string
-          rating: number
-          students?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          description?: string
-          duration?: string
-          id?: string
-          image_url?: string
-          instructor?: string
-          lessons?: number
-          level?: string
-          rating?: number
-          students?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      guides: {
-        Row: {
-          category: string
-          created_at: string
-          description: string
-          id: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          category: string
-          created_at?: string
-          description: string
-          id?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          created_at?: string
-          description?: string
-          id?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      news_articles: {
-        Row: {
-          author: string | null
-          category: string | null
-          content: string | null
+          duration: number | null
+          level: string | null
+          instructor: string | null
           created_at: string | null
-          excerpt: string | null
-          id: string
-          image_url: string | null
-          is_featured: boolean | null
-          is_live: boolean | null
-          likes: number | null
-          published_at: string | null
-          read_time: number | null
-          slug: string
-          source_url: string | null
-          title: string
           updated_at: string | null
-          views: number | null
         }
         Insert: {
-          author?: string | null
-          category?: string | null
-          content?: string | null
-          created_at?: string | null
-          excerpt?: string | null
           id?: string
-          image_url?: string | null
-          is_featured?: boolean | null
-          is_live?: boolean | null
-          likes?: number | null
-          published_at?: string | null
-          read_time?: number | null
-          slug: string
-          source_url?: string | null
           title: string
+          description: string
+          image_url?: string | null
+          students?: number
+          duration?: number | null
+          level?: string | null
+          instructor?: string | null
+          created_at?: string | null
           updated_at?: string | null
-          views?: number | null
         }
         Update: {
-          author?: string | null
-          category?: string | null
-          content?: string | null
-          created_at?: string | null
-          excerpt?: string | null
           id?: string
-          image_url?: string | null
-          is_featured?: boolean | null
-          is_live?: boolean | null
-          likes?: number | null
-          published_at?: string | null
-          read_time?: number | null
-          slug?: string
-          source_url?: string | null
           title?: string
-          updated_at?: string | null
-          views?: number | null
-        }
-        Relationships: []
-      }
-      news_comments: {
-        Row: {
-          article_id: string
-          content: string
-          created_at: string | null
-          id: string
-          updated_at: string | null
-          user_id: string
-        }
-        Insert: {
-          article_id: string
-          content: string
-          created_at?: string | null
-          id?: string
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          article_id?: string
-          content?: string
-          created_at?: string | null
-          id?: string
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "news_comments_article_id_fkey"
-            columns: ["article_id"]
-            isOneToOne: false
-            referencedRelation: "news_articles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      newsletter_subscriptions: {
-        Row: {
-          created_at: string
-          email: string
-          id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      resources: {
-        Row: {
-          created_at: string
-          description: string
-          id: string
-          title: string
-          type: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          description: string
-          id?: string
-          title: string
-          type: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
           description?: string
-          id?: string
-          title?: string
-          type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      scraped_articles: {
-        Row: {
-          author: string | null
-          category: string | null
-          content: string | null
-          created_at: string
-          excerpt: string | null
-          id: string
-          image_url: string | null
-          original_url: string
-          published_date: string | null
-          read_time: number | null
-          title: string
-        }
-        Insert: {
-          author?: string | null
-          category?: string | null
-          content?: string | null
-          created_at?: string
-          excerpt?: string | null
-          id?: string
           image_url?: string | null
-          original_url: string
-          published_date?: string | null
-          read_time?: number | null
-          title: string
-        }
-        Update: {
-          author?: string | null
-          category?: string | null
-          content?: string | null
-          created_at?: string
-          excerpt?: string | null
-          id?: string
-          image_url?: string | null
-          original_url?: string
-          published_date?: string | null
-          read_time?: number | null
-          title?: string
-        }
-        Relationships: []
-      }
-      tutorials: {
-        Row: {
-          category: string
-          created_at: string
-          description: string
-          duration: string
-          id: string
-          image_url: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          category: string
-          created_at?: string
-          description: string
-          duration: string
-          id?: string
-          image_url: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          created_at?: string
-          description?: string
-          duration?: string
-          id?: string
-          image_url?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          created_at: string | null
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
+          students?: number
+          duration?: number | null
+          level?: string | null
+          instructor?: string | null
           created_at?: string | null
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id: string
+          updated_at?: string | null
         }
-        Update: {
-          created_at?: string | null
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
       }
+      // Add additional tables as needed
     }
     Views: {
-      community_stats: {
-        Row: {
-          discussions: number | null
-          members: number | null
-          posts_today: number | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _user_id: string
-          _role: Database["public"]["Enums"]["app_role"]
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
-      app_role: "admin" | "user"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -705,115 +114,6 @@ export type Database = {
   }
 }
 
-type DefaultSchema = Database[Extract<keyof Database, "public">]
-
-export type Tables<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof Database },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
-  }
-    ? keyof (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
-    }
-    ? R
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
-      }
-      ? R
-      : never
-    : never
-
-export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
-  }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
-    }
-    ? I
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
-      }
-      ? I
-      : never
-    : never
-
-export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
-  }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
-    }
-    ? U
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
-      }
-      ? U
-      : never
-    : never
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof Database },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof Database
-  }
-    ? keyof Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof Database },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof Database
-  }
-    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
-
-export const Constants = {
-  public: {
-    Enums: {
-      app_role: ["admin", "user"],
-    },
-  },
-} as const
+export type Tables<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
+export type TablesInsert<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Insert']
+export type TablesUpdate<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Update']

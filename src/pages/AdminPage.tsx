@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useUserRoles } from "@/hooks/useUserRoles";
@@ -7,11 +6,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserManagement from "@/components/admin/UserManagement";
 import { NewsManagement } from "@/components/admin/NewsManagement";
+import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import { useNavigate } from "react-router-dom";
+import CourseListAdmin from "@/components/admin/CourseListAdmin";
+import CommunityPostListAdmin from "@/components/admin/CommunityPostListAdmin";
 
 interface AdminStats {
   totalUsers: number;
@@ -37,7 +40,8 @@ const AdminPage = () => {
   const [communityPosts, setCommunityPosts] = useState<any[]>([]);
   const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community'>('overview');
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (isAdmin) {
@@ -242,24 +246,48 @@ const AdminPage = () => {
 
           {/* Navigation Tabs */}
           <div className="mb-8">
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap gap-4 justify-center">
               <Button 
                 variant={activeTab === 'overview' ? 'default' : 'outline'}
                 onClick={() => setActiveTab('overview')}
               >
+                <BarChart3 className="w-4 h-4 mr-2" />
                 Přehled
               </Button>
               <Button 
                 variant={activeTab === 'users' ? 'default' : 'outline'}
                 onClick={() => setActiveTab('users')}
               >
+                <Users className="w-4 h-4 mr-2" />
                 Uživatelé
               </Button>
               <Button 
                 variant={activeTab === 'news' ? 'default' : 'outline'}
                 onClick={() => setActiveTab('news')}
               >
-                Správa novinek
+                <Newspaper className="w-4 h-4 mr-2" />
+                Novinky
+              </Button>
+              <Button 
+                variant={activeTab === 'agents' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('agents')}
+              >
+                <Bot className="w-4 h-4 mr-2" />
+                AI Agenti
+              </Button>
+              <Button 
+                variant={activeTab === 'academy' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('academy')}
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                Akademie
+              </Button>
+              <Button 
+                variant={activeTab === 'community' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('community')}
+              >
+                <MessagesSquare className="w-4 h-4 mr-2" />
+                Komunita
               </Button>
             </div>
           </div>
@@ -393,6 +421,134 @@ const AdminPage = () => {
           {activeTab === 'news' && (
             <div className="mb-16">
               <NewsManagement />
+            </div>
+          )}
+
+          {activeTab === 'agents' && (
+            <div className="mb-16">
+              <AgentManagement />
+            </div>
+          )}
+
+          {activeTab === 'academy' && (
+            <div className="mb-16">
+              <Card className="rounded-2xl shadow-md mb-8">
+                <CardHeader className="flex flex-row items-center justify-between bg-gradient-to-r from-agent-blue/10 to-agent-purple/10 rounded-t-lg">
+                  <CardTitle className="text-xl font-bold text-agent-blue">Správa akademie</CardTitle>
+                  <Button 
+                    onClick={() => navigate('/akademie')}
+                    className="bg-gray-800 hover:bg-gray-700 text-white"
+                  >
+                    <BookOpen className="w-4 h-4 mr-2" /> Přejít do akademie
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="border border-gray-200 shadow-sm hover:shadow transition-shadow">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center">
+                          <Book className="w-5 h-5 mr-2 text-agent-blue" /> Kurzy
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-500 mb-4">Správa kurzů, sekcí a lekcí v akademii</p>
+                        <Button 
+                          onClick={() => navigate('/akademie')}
+                          className="w-full bg-gray-800 hover:bg-gray-700 text-white"
+                        >
+                          Spravovat kurzy
+                        </Button>
+                      </CardContent>
+                    </Card>
+                    <Card className="border border-gray-200 shadow-sm hover:shadow transition-shadow">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center">
+                          <BookOpen className="w-5 h-5 mr-2 text-agent-purple" /> Materiály
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-500 mb-4">Správa studijních materiálů a návodů</p>
+                        <Button 
+                          onClick={() => navigate('/akademie')}
+                          className="w-full bg-gray-800 hover:bg-gray-700 text-white"
+                        >
+                          Spravovat materiály
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CardContent>
+              </Card>
+              {/* Course List */}
+              <Card className="rounded-2xl shadow bg-white">
+                <CardHeader>
+                  <CardTitle className="text-lg font-bold text-agent-blue">Existující kurzy</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CourseListAdmin />
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'community' && (
+            <div className="mb-16">
+              <Card className="rounded-2xl shadow-md mb-8">
+                <CardHeader className="flex flex-row items-center justify-between bg-gradient-to-r from-agent-blue/10 to-agent-purple/10 rounded-t-lg">
+                  <CardTitle className="text-xl font-bold text-agent-blue">Správa komunity</CardTitle>
+                  <Button 
+                    onClick={() => navigate('/komunita')}
+                    className="bg-gray-800 hover:bg-gray-700 text-white"
+                  >
+                    <MessagesSquare className="w-4 h-4 mr-2" /> Přejít do komunity
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="border border-gray-200 shadow-sm hover:shadow transition-shadow">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center">
+                          <MessageCircle className="w-5 h-5 mr-2 text-agent-blue" /> Příspěvky
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-500 mb-4">Správa příspěvků a komentářů v komunitě</p>
+                        <Button 
+                          onClick={() => navigate('/komunita')}
+                          className="w-full bg-gray-800 hover:bg-gray-700 text-white"
+                        >
+                          Spravovat příspěvky
+                        </Button>
+                      </CardContent>
+                    </Card>
+                    <Card className="border border-gray-200 shadow-sm hover:shadow transition-shadow">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center">
+                          <Shield className="w-5 h-5 mr-2 text-agent-purple" /> Moderace
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-500 mb-4">Moderování diskusí a nahlášeného obsahu</p>
+                        <Button 
+                          onClick={() => navigate('/komunita')}
+                          className="w-full bg-gray-800 hover:bg-gray-700 text-white"
+                        >
+                          Spravovat moderaci
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CardContent>
+              </Card>
+              {/* Community Post List */}
+              <Card className="rounded-2xl shadow bg-white">
+                <CardHeader>
+                  <CardTitle className="text-lg font-bold text-agent-blue">Nejnovější příspěvky</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CommunityPostListAdmin />
+                </CardContent>
+              </Card>
             </div>
           )}
         </div>
