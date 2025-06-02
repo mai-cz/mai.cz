@@ -68,6 +68,7 @@ const AgentDetail = () => {
   // Transform database agent to match existing component interfaces
   const transformedAgent = {
     ...agent,
+    description: agent.description || 'Popis agenta není k dispozici',
     roi: 4.5,
     timeSavingsPerMonth: 25,
     moneySavingsPerMonth: 15000,
