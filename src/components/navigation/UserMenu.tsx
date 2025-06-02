@@ -58,6 +58,15 @@ const UserMenu = () => {
     return user.email.substring(0, 1).toUpperCase();
   };
 
+  // Show loading skeleton while checking user
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-gray-100 animate-pulse" />
+      </div>
+    );
+  }
+
   // Show login/register buttons if user is not logged in
   if (!isLoading && !user) {
     return (

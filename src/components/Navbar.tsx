@@ -26,7 +26,7 @@ const Navbar = () => {
         {/* Desktop Menu */}
         <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-[240px] justify-end">
           {/* User Menu (Desktop) */}
           <UserMenu />
           
