@@ -90,8 +90,8 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
       )}
 
       {/* Bottom Navigation Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
-        <div className="flex justify-around items-center h-16 bg-white">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] bg-white">
+        <div className="flex justify-around items-center h-16 bg-white border-t border-gray-100">
           {navigationItems.slice(0, 5).map((item) => (
             <Link 
               key={item.path}
@@ -118,7 +118,7 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
           ))}
         </div>
         {/* iOS Safe Area */}
-        <div className="h-6 bg-white" />
+        <div className="h-6 bg-white pb-safe" />
       </div>
     </>
   );
