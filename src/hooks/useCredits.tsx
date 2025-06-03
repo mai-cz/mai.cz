@@ -20,11 +20,9 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
+      // Use rpc or raw query since user_credits table is not in types yet
       const { data, error } = await supabase
-        .from("user_credits")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
+        .rpc('get_user_credits', { user_id_param: user.id });
 
       if (error && error.code !== "PGRST116") {
         console.error("Error fetching credits:", error);
@@ -50,12 +48,9 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
+      // Use rpc for transactions as well
       const { data, error } = await supabase
-        .from("credit_transactions")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
+        .rpc('get_user_transactions', { user_id_param: user.id });
 
       if (error) {
         console.error("Error fetching transactions:", error);
