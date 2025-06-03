@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Globe, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface UrlScrapingDialogProps {
   open: boolean;
@@ -44,36 +45,47 @@ export const UrlScrapingDialog = ({ open, onOpenChange, onScrapingComplete }: Ur
     setIsSubmitting(true);
 
     try {
-      // Odeslání POST requestu na webhook
-      const response = await fetch('https://agenti.mai.cz/webhook/novy-clanek-z-webu', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      console.log('Volám Supabase edge funkci s URL:', url.trim());
+      
+      // Volání Supabase edge funkce
+      const { data, error } = await supabase.functions.invoke('scrape-article', {
+        body: {
           url: url.trim()
-        })
+        }
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (error) {
+        console.error('Supabase edge funkce chyba:', error);
+        throw new Error(error.message || 'Chyba při volání edge funkce');
       }
 
-      const result = await response.json();
+      console.log('Edge funkce odpověď:', data);
       
-      toast({
-        title: "Úspěch!",
-        description: "Článek je zpracováván z poskytnuté URL. Výsledek bude brzy k dispozici.",
-      });
+      if (data.success) {
+        toast({
+          title: "Úspěch!",
+          description: data.message || "Článek je zpracováván z poskytnuté URL. Výsledek bude brzy k dispozici.",
+        });
+        
+        setUrl("");
+        onOpenChange(false);
+        onScrapingComplete?.();
+      } else {
+        throw new Error(data.error || 'Neznámá chyba při zpracování');
+      }
       
-      setUrl("");
-      onOpenChange(false);
-      onScrapingComplete?.();
     } catch (error) {
-      console.error('Chyba při odesílání na webhook:', error);
+      console.error('Detailní chyba při volání edge funkce:', error);
+      
+      let errorMessage = "Nepodařilo se vytvořit článek z poskytnuté URL";
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Chyba při vytváření článku",
-        description: error instanceof Error ? error.message : "Nepodařilo se vytvořit článek z poskytnuté URL",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
