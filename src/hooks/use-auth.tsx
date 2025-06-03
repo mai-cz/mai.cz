@@ -1,9 +1,8 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Provider } from "@supabase/supabase-js";
+import { Provider, User } from "@supabase/supabase-js";
 
 export type AuthFormType = "signin" | "signup";
 
@@ -15,6 +14,30 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  
+  // Check for user on mount
+  useEffect(() => {
+    const getUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (!error && data?.user) {
+        setUser(data.user);
+      }
+    };
+    
+    getUser();
+    
+    // Listen for auth changes
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
   
   // Email/password authentication
   const signInWithPassword = async (email: string, password: string) => {
@@ -26,6 +49,8 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       });
 
       if (error) throw error;
+      
+      setUser(data.user);
       
       toast({
         title: "Přihlášení úspěšné",
@@ -112,6 +137,8 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
+      setUser(null);
+      
       toast({
         title: "Odhlášení úspěšné",
         description: "Byl jste úspěšně odhlášen",
@@ -129,6 +156,7 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
   };
 
   return {
+    user,
     isLoading,
     signInWithPassword,
     signUpWithPassword,

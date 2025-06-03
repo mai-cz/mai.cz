@@ -13,7 +13,6 @@ export interface Course {
   updated_at?: string;
   course_skills?: CourseSkill[];
   skills?: string[];
-  views?: number;
 }
 
 export interface CourseSkill {

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -17,7 +16,6 @@ export interface NewsArticle {
   is_live?: boolean;
   is_featured?: boolean;
   likes: number;
-  views: number;
   source_url?: string | null;
   created_at?: string;
   updated_at?: string;

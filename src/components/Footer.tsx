@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube } from "lucide-react";
+import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube, Facebook, Instagram } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
+import Logo from "./Logo";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -56,103 +57,71 @@ const Footer = () => {
   };
 
   return (
-    <footer className="border-t border-gray-100 bg-gradient-to-b from-white to-gray-50/70 relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute -left-24 -bottom-24 w-64 h-64 bg-gradient-to-tr from-agent-purple/10 to-blue-100/20 rounded-full blur-3xl"></div>
-        <div className="absolute -right-32 top-10 w-72 h-72 bg-gradient-to-bl from-agent-orange/10 to-agent-purple/5 rounded-full blur-3xl"></div>
-      </div>
-      
-      <div className="container px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          <div className="space-y-4">
-            <Link to="/" className="inline-block mb-4">
-              <div className="flex items-center">
-                <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent text-3xl">MAI</span>
-                <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full ml-2">Beta</span>
-              </div>
-            </Link>
-            <p className="text-gray-600">Najděte perfektní AI asistenty pro zlepšení vašeho pracovního postupu a zvýšení produktivity.</p>
-            <div className="flex space-x-3 pt-2">
-              <a href="#" className="text-gray-500 hover:text-agent-purple transition-colors">
-                <Github className="h-5 w-5" />
+    <footer className="bg-white border-t border-gray-200 py-8 md:py-12 pb-24 md:pb-12">
+      <div className="container">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Logo and social links */}
+          <div className="col-span-1">
+            <Logo size="md" showBeta={false} />
+            <p className="text-gray-600 mt-4 text-sm">
+              Platforma pro umělou inteligenci, která vám pomůže s každodenními úkoly.
+            </p>
+            <div className="flex space-x-4 mt-6">
+              <a href="#" className="text-gray-500 hover:text-gray-700">
+                <Facebook className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-agent-blue transition-colors">
+              <a href="#" className="text-gray-500 hover:text-gray-700">
+                <Instagram className="h-5 w-5" />
+              </a>
+              <a href="#" className="text-gray-500 hover:text-gray-700">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-agent-purple transition-colors" target="_blank" rel="noopener noreferrer">
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-agent-orange transition-colors" target="_blank" rel="noopener noreferrer">
+              <a href="#" className="text-gray-500 hover:text-gray-700">
                 <Youtube className="h-5 w-5" />
+              </a>
+              <a href="#" className="text-gray-500 hover:text-gray-700">
+                <Linkedin className="h-5 w-5" />
               </a>
             </div>
           </div>
           
-          <div>
-            <h3 className="text-lg font-semibold mb-5">Produkty</h3>
-            <ul className="space-y-3">
-              <li><Link to="/agenti" className="text-gray-600 hover:text-agent-purple transition-colors">Agenti</Link></li>
-              <li><Link to="/novinky" className="text-gray-600 hover:text-agent-purple transition-colors">Novinky</Link></li>
-              <li><Link to="/akademie" className="text-gray-600 hover:text-agent-purple transition-colors">Akademie</Link></li>
-              <li><Link to="/komunita" className="text-gray-600 hover:text-agent-purple transition-colors">Komunita</Link></li>
+          {/* Navigation links */}
+          <div className="col-span-1">
+            <h3 className="font-semibold mb-4">Navigace</h3>
+            <ul className="space-y-2">
+              <li><Link to="/" className="text-gray-600 hover:text-gray-900">Domů</Link></li>
+              <li><Link to="/agenti" className="text-gray-600 hover:text-gray-900">Agenti</Link></li>
+              <li><Link to="/novinky" className="text-gray-600 hover:text-gray-900">Novinky</Link></li>
+              <li><Link to="/akademie" className="text-gray-600 hover:text-gray-900">Akademie</Link></li>
+              <li><Link to="/komunita" className="text-gray-600 hover:text-gray-900">Komunita</Link></li>
             </ul>
           </div>
           
-          <div>
-            <h3 className="text-lg font-semibold mb-5">Společnost</h3>
-            <ul className="space-y-3">
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">O nás</Link></li>
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Spolupráce</Link></li>
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Pro média</Link></li>
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-agent-purple transition-colors">Kontakt</Link></li>
+          {/* Legal links */}
+          <div className="col-span-1">
+            <h3 className="font-semibold mb-4">Právní informace</h3>
+            <ul className="space-y-2">
+              <li><Link to="/podminky" className="text-gray-600 hover:text-gray-900">Podmínky použití</Link></li>
+              <li><Link to="/soukromi" className="text-gray-600 hover:text-gray-900">Ochrana soukromí</Link></li>
+              <li><Link to="/cookies" className="text-gray-600 hover:text-gray-900">Cookies</Link></li>
             </ul>
           </div>
           
-          <div>
-            <h3 className="text-lg font-semibold mb-5">Odběr novinek</h3>
-            <p className="text-gray-600 mb-4">Přihlaste se k odběru novinek a zůstaňte v obraze.</p>
-            <form onSubmit={handleSubscribe} className="flex space-x-2">
-              <div className="relative flex-grow">
-                <AtSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input 
-                  type="email" 
-                  placeholder="Váš e-mail" 
-                  className="pl-10 pr-4 py-2 rounded-l-lg rounded-r-none border-r-0" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-              <Button 
-                type="submit" 
-                className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 rounded-l-none px-4"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-              </Button>
-            </form>
+          {/* Contact */}
+          <div className="col-span-1">
+            <h3 className="font-semibold mb-4">Kontakt</h3>
+            <ul className="space-y-2">
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Kontaktujte nás</Link></li>
+              <li><Link to="/podpora" className="text-gray-600 hover:text-gray-900">Podpora</Link></li>
+              <li><a href="mailto:info@mai.cz" className="text-gray-600 hover:text-gray-900">info@mai.cz</a></li>
+            </ul>
           </div>
         </div>
         
-        <div className="border-t border-gray-100 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between">
-          <p className="text-gray-500 text-sm mb-4 md:mb-0">
-            &copy; {new Date().getFullYear()} MAI. Všechna práva vyhrazena.
+        <div className="mt-12 pt-8 border-t border-gray-200 text-center">
+          <p className="text-gray-600 text-sm">
+            &copy; {new Date().getFullYear()} Mai.cz. Všechna práva vyhrazena.
           </p>
-          <div className="flex flex-wrap justify-center md:justify-end gap-4">
-            <Link to="/privacy" className="text-gray-500 text-sm hover:text-agent-purple transition-colors">Ochrana soukromí</Link>
-            <Link to="/terms" className="text-gray-500 text-sm hover:text-agent-purple transition-colors">Podmínky užití</Link>
-            <Link to="/cookies" className="text-gray-500 text-sm hover:text-agent-purple transition-colors">Cookies</Link>
-            <span className="text-gray-400 text-sm flex items-center">
-              <span>Vytvořeno s</span>
-              <Heart className="h-3 w-3 mx-1 text-agent-red" />
-              <span>v České republice</span>
-            </span>
-          </div>
         </div>
       </div>
     </footer>

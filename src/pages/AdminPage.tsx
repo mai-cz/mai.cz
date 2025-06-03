@@ -9,7 +9,7 @@ import { NewsManagement } from "@/components/admin/NewsManagement";
 import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,8 @@ interface AdminStats {
   newsToday: number;
   uniqueSessions: number;
   landingPageViewsToday: number;
+  courseViewsToday: number;
+  newsViewsToday: number;
 }
 
 const AdminPage = () => {
@@ -38,6 +40,8 @@ const AdminPage = () => {
     newsToday: 0,
     uniqueSessions: 0,
     landingPageViewsToday: 0,
+    courseViewsToday: 0,
+    newsViewsToday: 0,
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [userRegistrations, setUserRegistrations] = useState<any[]>([]);
@@ -129,6 +133,22 @@ const AdminPage = () => {
         .gte('created_at', todayDate.toISOString());
       if (landingPageViewsTodayError) throw landingPageViewsTodayError;
 
+      // Get number of course views today
+      const { count: courseViewsToday, error: courseViewsTodayError } = await supabase
+        .from('views')
+        .select('*', { count: 'exact', head: true })
+        .eq('entity_type', 'course')
+        .gte('created_at', todayDate.toISOString());
+      if (courseViewsTodayError) throw courseViewsTodayError;
+
+      // Get number of news article views today
+      const { count: newsViewsToday, error: newsViewsTodayError } = await supabase
+        .from('views')
+        .select('*', { count: 'exact', head: true })
+        .eq('entity_type', 'news_article')
+        .gte('created_at', todayDate.toISOString());
+      if (newsViewsTodayError) throw newsViewsTodayError;
+
       setStats({
         totalUsers: totalUsers || 0,
         totalAdmins: totalAdmins,
@@ -138,6 +158,8 @@ const AdminPage = () => {
         newsToday: (scrapedNewsToday || 0) + (manualNewsToday || 0),
         uniqueSessions: landingPageViewsToday || 0,
         landingPageViewsToday: landingPageViewsToday || 0,
+        courseViewsToday: courseViewsToday || 0,
+        newsViewsToday: newsViewsToday || 0,
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -336,7 +358,7 @@ const AdminPage = () => {
           {activeTab === 'overview' && (
             <>
               {/* Statistika - přehledové boxy */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-6 mb-12">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-6 mb-8">
                 <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
                   <Newspaper className="h-7 w-7 text-agent-red mb-2" />
                   <div className="text-3xl font-extrabold text-agent-red">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newsToday}</div>
@@ -367,10 +389,24 @@ const AdminPage = () => {
                   <div className="text-3xl font-extrabold text-agent-purple">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.totalAdmins}</div>
                   <div className="text-xs text-gray-500 mt-1">Administrátoři</div>
                 </div>
+              </div>
+
+              {/* Zhlédnutí - nový řádek s kostkami pro zhlédnutí */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-6 mb-12">
                 <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
-                  <BarChart3 className="h-7 w-7 text-agent-orange mb-2" />
+                  <Eye className="h-7 w-7 text-agent-orange mb-2" />
                   <div className="text-3xl font-extrabold text-agent-orange">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.landingPageViewsToday}</div>
-                  <div className="text-xs text-gray-500 mt-1">Návštěvy dnes</div>
+                  <div className="text-xs text-gray-500 mt-1">Návštěvy webu dnes</div>
+                </div>
+                <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+                  <Eye className="h-7 w-7 text-agent-purple mb-2" />
+                  <div className="text-3xl font-extrabold text-agent-purple">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.courseViewsToday}</div>
+                  <div className="text-xs text-gray-500 mt-1">Zhlédnutí kurzů dnes</div>
+                </div>
+                <div className="rounded-2xl bg-white shadow p-6 flex flex-col items-center">
+                  <Eye className="h-7 w-7 text-agent-red mb-2" />
+                  <div className="text-3xl font-extrabold text-agent-red">{isLoadingStats ? <div className="h-7 w-7 animate-spin rounded-full border-4 border-t-agent-purple" /> : stats.newsViewsToday}</div>
+                  <div className="text-xs text-gray-500 mt-1">Zhlédnutí novinek dnes</div>
                 </div>
               </div>
 

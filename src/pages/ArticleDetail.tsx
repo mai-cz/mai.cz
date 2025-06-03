@@ -19,7 +19,8 @@ import {
   Linkedin,
   Send as Whatsapp,
   Edit,
-  Trash2
+  Trash2,
+  Eye
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
@@ -66,9 +67,18 @@ interface NewsArticle {
   is_live?: boolean;
   is_featured?: boolean;
   likes: number;
-  views: number;
+  views?: number;
   source_url?: string | null;
 }
+
+const getOrCreateSessionId = () => {
+  let sessionId = localStorage.getItem('mai_session_id');
+  if (!sessionId) {
+    sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    localStorage.setItem('mai_session_id', sessionId);
+  }
+  return sessionId;
+};
 
 const ArticleDetail = () => {
   const { slug } = useParams();
@@ -84,6 +94,7 @@ const ArticleDetail = () => {
   const { updateArticle, deleteArticle } = useNewsData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [viewsCount, setViewsCount] = useState<number>(0);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -110,21 +121,41 @@ const ArticleDetail = () => {
           return;
         }
 
-        // INKREMENTACE VIEWS
-        let updatedViews = articleData.views;
-        try {
-          const { data: updated, error: updateError } = await supabase
-            .from('news_articles')
-            .update({ views: (articleData.views || 0) + 1 })
-            .eq('id', articleData.id)
-            .select()
-            .single();
-          if (!updateError && updated) {
-            updatedViews = updated.views;
-          }
-        } catch (e) { /* ignore */ }
+        setArticle(articleData);
 
-        setArticle({ ...articleData, views: updatedViews });
+        // --- INKREMENTACE VIEWS ---
+        try {
+          const { error: insertError } = await supabase.from('views').insert({
+            entity_type: 'news_article',
+            entity_id: articleData.id,
+            session_id: getOrCreateSessionId(),
+            user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+          });
+          if (insertError) {
+            console.error('Chyba při zápisu do views:', insertError);
+            toast({
+              title: 'Chyba při zápisu zhlédnutí',
+              description: insertError.message,
+              variant: 'destructive',
+            });
+          }
+        } catch (e) {
+          console.error('Výjimka při zápisu do views:', e);
+          toast({
+            title: 'Výjimka při zápisu zhlédnutí',
+            description: String(e),
+            variant: 'destructive',
+          });
+        }
+        // --- NAČTENÍ POČTU VIEWS ---
+        try {
+          const { count, error: countError } = await supabase
+            .from('views')
+            .select('*', { count: 'exact', head: true })
+            .eq('entity_type', 'news_article')
+            .eq('entity_id', articleData.id);
+          if (!countError) setViewsCount(count || 0);
+        } catch (e) {}
 
         // Načtení souvisejících článků
         const { data: relatedData, error: relatedError } = await supabase
@@ -408,6 +439,11 @@ const ArticleDetail = () => {
                     </AlertDialog>
                   </div>
                 )}
+                {/* Zobrazení počtu zhlédnutí */}
+                <div className="flex items-center text-gray-500 text-sm ml-2">
+                  <Eye className="h-4 w-4 mr-1" />
+                  <span>{viewsCount} zhlédnutí</span>
+                </div>
               </div>
               
               <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 leading-tight">{article.title}</h1>

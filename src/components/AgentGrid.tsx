@@ -45,7 +45,6 @@ const AgentGrid = () => {
           createdAt: a.created_at,
           updatedAt: a.updated_at ?? undefined,
           slug: a.slug || a.id,
-          views: a.views ?? 0,
         }));
         setAgents(agentsCamel);
         setCategories(Array.from(new Set(agentsCamel.map((agent) => agent.category))));

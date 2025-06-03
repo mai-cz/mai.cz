@@ -193,22 +193,19 @@ const AgentDetailAdmin = () => {
   // Aktualizace dat agenta
   const handleUpdateAgent = async (updatedData: Partial<Agent>) => {
     if (!agent) return;
-    
+    // Zajisti, že views se nikdy neaktualizují přes admin (views jsou pouze v tabulce views)
+    const { views, ...dataWithoutViews } = updatedData;
     try {
       const { error } = await supabase
         .from("agents")
-        .update(updatedData)
+        .update(dataWithoutViews)
         .eq("id", agent.id);
-      
       if (error) throw error;
-      
-      setAgent(prev => prev ? { ...prev, ...updatedData } : prev);
-      
+      setAgent(prev => prev ? { ...prev, ...dataWithoutViews } : prev);
       toast({
         title: "Úspěch",
         description: "Agent byl úspěšně aktualizován.",
       });
-      
       setEditAgentOpen(false);
     } catch (error) {
       console.error("Error updating agent:", error);

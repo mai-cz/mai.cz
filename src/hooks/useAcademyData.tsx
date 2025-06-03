@@ -8,18 +8,21 @@ export type CourseModule = Tables<"course_modules">;
 export type CourseLesson = Tables<"course_lessons">;
 export type CourseSkill = Tables<"course_skills">;
 
-type CourseInsert = Database['public']['Tables']['courses']['Insert'];
-type CourseModuleInsert = Database['public']['Tables']['course_modules']['Insert'];
-type CourseLessonInsert = Database['public']['Tables']['course_lessons']['Insert'];
+export type ExtendedCourseLesson = CourseLesson;
 
-export interface ExtendedCourseModule extends CourseModule {
-  lessons: CourseLesson[];
-}
+export type ExtendedCourseModule = CourseModule & {
+  lessons: ExtendedCourseLesson[];
+};
 
-export interface ExtendedCourse extends Omit<Course, 'skills'> {
+export type ExtendedCourse = Course & {
   modules: ExtendedCourseModule[];
   skills: CourseSkill[];
-}
+  viewCount?: number;
+};
+
+export type CourseInsert = Database['public']['Tables']['courses']['Insert'];
+export type CourseModuleInsert = Database['public']['Tables']['course_modules']['Insert'];
+export type CourseLessonInsert = Database['public']['Tables']['course_lessons']['Insert'];
 
 export function useCourses() {
   const [courses, setCourses] = useState<ExtendedCourse[]>([]);
@@ -496,10 +499,24 @@ export function useCourse(courseId: string | undefined) {
       
       console.log("✅ All lessons loaded for", extendedModules.length, "modules");
       
+      // Fetch view count for the course
+      const { count: viewCount, error: viewCountError } = await supabase
+        .from('views')
+        .select('*', { count: 'exact', head: true })
+        .eq('entity_type', 'course')
+        .eq('entity_id', courseId);
+      
+      if (viewCountError) {
+        console.error("⚠️ View count error (non-critical):", viewCountError);
+      } else {
+        console.log("✅ View count loaded:", viewCount);
+      }
+      
       const extendedCourse: ExtendedCourse = {
         ...courseData,
         skills: skillsData || [],
-        modules: extendedModules
+        modules: extendedModules,
+        viewCount: viewCount || 0
       };
       
       setCourse(extendedCourse);

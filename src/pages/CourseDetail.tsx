@@ -16,7 +16,8 @@ import {
   Award,
   Pencil,
   Trash,
-  Plus
+  Plus,
+  Eye
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +31,15 @@ import { LessonForm } from "@/components/academy/LessonForm";
 import { testCourseOperations, checkRLSPolicies } from "@/utils/testCRUD";
 import { useUserRoles } from "@/hooks/useUserRoles";
 
+const getOrCreateSessionId = () => {
+  let sessionId = localStorage.getItem('mai_session_id');
+  if (!sessionId) {
+    sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    localStorage.setItem('mai_session_id', sessionId);
+  }
+  return sessionId;
+};
+
 const CourseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -37,7 +47,7 @@ const CourseDetail = () => {
   
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const { isAdmin, isLoading: rolesLoading } = useUserRoles();
-  const { course, isLoading, updateCourse, deleteCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson, setCourse } = useCourse(id);
+  const { course, isLoading, updateCourse, deleteCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson } = useCourse(id);
   const [userProgress, setUserProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<{title: string, description: string, icon: JSX.Element}[]>([]);
@@ -84,18 +94,40 @@ const CourseDetail = () => {
           }
         ]);
       }
-      // INKREMENTACE VIEWS
-      if (course && course.id) {
-        await supabase
-          .from("courses")
-          .update({ views: (course.views || 0) + 1 })
-          .eq("id", course.id);
-        if (setCourse) setCourse((prev: any) => ({ ...prev, views: (prev?.views || 0) + 1 }));
-      }
     };
 
     checkAuth();
   }, [course, id]);
+
+  useEffect(() => {
+    // Track course view when the course is loaded
+    if (course && id) {
+      const trackView = async () => {
+        try {
+          // Insert view record
+          const { error: insertError } = await supabase.from('views').insert({
+            entity_type: 'course',
+            entity_id: id,
+            session_id: getOrCreateSessionId(),
+            user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+          });
+          
+          if (insertError) {
+            console.error('Chyba při zápisu do views:', insertError);
+            toast({
+              title: 'Chyba při zápisu zhlédnutí',
+              description: insertError.message,
+              variant: 'destructive',
+            });
+          }
+        } catch (e) {
+          console.error('Výjimka při zpracování views:', e);
+        }
+      };
+      
+      trackView();
+    }
+  }, [course, id, toast]);
 
   // Listen for auth changes
   useEffect(() => {
@@ -317,6 +349,11 @@ const CourseDetail = () => {
                     <span className="text-sm text-gray-500 flex items-center gap-1">
                       <BookOpen size={14} /> {course.lessons} lekcí
                     </span>
+                    {isAdmin && (
+                      <span className="text-sm text-gray-500 flex items-center gap-1">
+                        <Eye size={14} /> {course.viewCount || 0} zhlédnutí
+                      </span>
+                    )}
                   </div>
                   <h1 className="text-3xl md:text-4xl font-bold mb-4">{course.title}</h1>
                   <p className="text-lg text-gray-600">{course.description}</p>

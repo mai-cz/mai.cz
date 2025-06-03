@@ -20,7 +20,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 
-type Agent = Tables<"agents"> & { views?: number; slug: string };
+type Agent = Tables<"agents"> & { slug: string };
 
 export default function AgentManagement() {
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -42,9 +42,8 @@ export default function AgentManagement() {
         .from("agents")
         .select("*")
         .order("created_at", { ascending: false });
-      
       if (error) throw error;
-      if (data) setAgents(data);
+      setAgents(data || []);
     } catch (error) {
       console.error("Error fetching agents:", error);
       toast({
@@ -65,9 +64,7 @@ export default function AgentManagement() {
           .from("agents")
           .update(data)
           .eq("id", editingAgent.id);
-        
         if (error) throw error;
-        
         setAgents(prev => prev.map(a => a.id === editingAgent.id ? { ...a, ...data } : a));
         toast({
           title: "Úspěch",
@@ -80,7 +77,6 @@ export default function AgentManagement() {
           .insert(data)
           .select()
           .single();
-        
         if (error) throw error;
         if (newAgent) {
           setAgents(prev => [newAgent, ...prev]);
@@ -207,7 +203,6 @@ export default function AgentManagement() {
                 <TableHead>ROI</TableHead>
                 <TableHead>Popis</TableHead>
                 <TableHead>Vytvořen</TableHead>
-                <TableHead>Zhlédnutí</TableHead>
                 <TableHead className="text-right">Akce</TableHead>
               </TableRow>
             </TableHeader>
@@ -235,7 +230,6 @@ export default function AgentManagement() {
                   <TableCell>{getRoiBadge(agent.roi)}</TableCell>
                   <TableCell className="text-gray-700 max-w-xs truncate">{agent.description}</TableCell>
                   <TableCell className="text-gray-500">{new Date(agent.created_at).toLocaleDateString('cs-CZ')}</TableCell>
-                  <TableCell>{agent.views ?? 0}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex gap-2 justify-end">
                       <Button variant="outline" size="sm" onClick={() => { setEditingAgent(agent); setFormOpen(true); }}>

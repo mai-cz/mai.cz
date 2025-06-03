@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,17 +9,45 @@ import { NewsForm } from "./NewsForm";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Link } from "react-router-dom";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
+import { supabase } from "@/integrations/supabase/client";
 
 export const NewsManagement = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<NewsArticle | undefined>();
   const [searchTerm, setSearchTerm] = useState('');
   const { articles, isLoading, createArticle, updateArticle, deleteArticle, refetch } = useNewsData();
+  const [viewsMap, setViewsMap] = useState<Record<string, number>>({});
 
   const filteredArticles = articles.filter(article =>
     article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     article.category?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  useEffect(() => {
+    const fetchViews = async () => {
+      if (articles.length === 0) return;
+      console.log('Načítám views pro články:', articles.map(a => a.id));
+      const map: Record<string, number> = {};
+      await Promise.all(
+        articles.map(async (a) => {
+          const { count, error } = await supabase
+            .from('views')
+            .select('*', { count: 'exact', head: true })
+            .eq('entity_type', 'news_article')
+            .eq('entity_id', a.id);
+          if (error) {
+            console.error(`Chyba při načítání views pro článek ${a.id}:`, error);
+          } else {
+            console.log(`Views pro článek ${a.id}: ${count}`);
+          }
+          map[a.id] = !error && typeof count === 'number' ? count : 0;
+        })
+      );
+      console.log('ViewsMap:', map);
+      setViewsMap(map);
+    };
+    fetchViews();
+  }, [articles]);
 
   const handleSubmit = async (data: any) => {
     if (editingArticle) {
@@ -108,14 +136,14 @@ export const NewsManagement = () => {
                   <TableHead>Autor</TableHead>
                   <TableHead>Datum</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-center">Zhlédnutí</TableHead>
+                  <TableHead>Zhlédnutí</TableHead>
                   <TableHead className="text-right">Akce</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredArticles.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={9} className="text-center py-8 text-gray-500">
                       {searchTerm ? 'Žádné články neodpovídají vašemu vyhledávání.' : 'Zatím nejsou k dispozici žádné články.'}
                     </TableCell>
                   </TableRow>
@@ -149,7 +177,9 @@ export const NewsManagement = () => {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="align-middle text-center text-gray-700">{article.views}</TableCell>
+                    <TableCell className="align-middle text-center">
+                      {typeof viewsMap[article.id] === 'number' ? viewsMap[article.id] : '...'}
+                    </TableCell>
                     <TableCell className="align-middle text-right">
                       <div className="flex gap-2 justify-end">
                         <Link to={`/novinky/${article.slug}`}>
