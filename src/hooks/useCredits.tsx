@@ -2,20 +2,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
-interface UserCredits {
-  balance: number;
-  user_id: string;
-}
-
-interface CreditTransaction {
-  id: string;
-  amount: number;
-  type: string;
-  description: string;
-  status: string;
-  created_at: string;
-}
+import type { UserCredits, CreditTransaction } from "@/types/credits";
 
 export function useCredits() {
   const [credits, setCredits] = useState<UserCredits | null>(null);
@@ -44,7 +31,13 @@ export function useCredits() {
         return;
       }
 
-      setCredits(data || { balance: 0, user_id: user.id });
+      setCredits(data || { 
+        id: '', 
+        balance: 0, 
+        user_id: user.id, 
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      });
     } catch (error) {
       console.error("Error fetching credits:", error);
     } finally {

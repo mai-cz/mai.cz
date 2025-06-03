@@ -1,5 +1,6 @@
+
 import { useState, useEffect, useCallback } from "react";
-import { agents, categories } from "@/data/agents";
+import { supabase } from "@/integrations/supabase/client";
 import AgentCard from "./AgentCard";
 import AgentListItem from "./AgentListItem";
 import { Button } from "@/components/ui/button";
@@ -10,20 +11,47 @@ import { Grid, List, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const AgentGrid = () => {
+  const [agents, setAgents] = useState<any[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState("all");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("list"); // Default to list view
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const isMobile = useIsMobile();
-  const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : agents.length);
+  const [visibleItems, setVisibleItems] = useState(isMobile ? 4 : 12);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
   
+  // Load agents from Supabase
+  useEffect(() => {
+    const fetchAgents = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("agents")
+        .select("*");
+      
+      if (!error && data) {
+        // Convert to expected format with slug
+        const agentsWithSlug = data.map((agent) => ({
+          ...agent,
+          slug: agent.slug || agent.id, // fallback to id if slug is missing
+        }));
+        setAgents(agentsWithSlug);
+        // Get unique categories
+        setCategories(Array.from(new Set(agentsWithSlug.map((agent) => agent.category))));
+      }
+      setLoading(false);
+    };
+    
+    fetchAgents();
+  }, []);
+
   // Reset visible items count when category changes
   useEffect(() => {
     setVisibleItems(isMobile ? 4 : 12);
   }, [activeCategory, isMobile]);
 
-  // Sort agents by ROI (highest first) - moved outside render cycle for better performance
-  const sortedAgents = [...agents].sort((a, b) => b.roi - a.roi);
+  // Sort agents by ROI (highest first)
+  const sortedAgents = [...agents].sort((a, b) => (b.roi || 0) - (a.roi || 0));
   
   const filteredAgents = activeCategory === "all" 
     ? sortedAgents 
@@ -35,11 +63,9 @@ const AgentGrid = () => {
   // Calculate maximum height across all tabs to prevent layout shifts
   useEffect(() => {
     const calculateMaxHeight = () => {
-      // Get all tab contents
       const tabContents = document.querySelectorAll('[data-state="inactive"]');
       let maxHeight = 0;
       
-      // Find the maximum height
       tabContents.forEach(content => {
         const height = content.scrollHeight;
         if (height > maxHeight) {
@@ -47,7 +73,6 @@ const AgentGrid = () => {
         }
       });
       
-      // Add active tab height too
       const activeTab = document.querySelector('[data-state="active"]');
       if (activeTab) {
         const activeHeight = activeTab.scrollHeight;
@@ -59,10 +84,8 @@ const AgentGrid = () => {
       return maxHeight > 0 ? maxHeight : null;
     };
     
-    // Set initial height
     setContentHeight(calculateMaxHeight());
     
-    // Update height on window resize
     const handleResize = () => {
       setContentHeight(calculateMaxHeight());
     };
@@ -71,39 +94,26 @@ const AgentGrid = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, [activeCategory, visibleItems]);
 
-  // Memoized loadMore function to prevent unnecessary re-renders
   const loadMore = useCallback(() => {
     setVisibleItems(prev => prev + 4);
   }, []);
 
-  // Animation variants
   const container = {
-    hidden: {
-      opacity: 0
-    },
+    hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+      transition: { staggerChildren: 0.1 }
     }
   };
 
-  // Manage tab change without scroll jump
   const handleTabChange = (value: string) => {
-    // Get the current scroll position
     const scrollY = window.scrollY;
-    
-    // Change the tab
     setActiveCategory(value);
-    
-    // Return to the same scroll position
     setTimeout(() => {
       window.scrollTo(0, scrollY);
     }, 0);
   };
 
-  // Enhanced category labels
   const getCategoryLabel = (category: string) => {
     switch(category.toLowerCase()) {
       case "marketing": return "Marketing";
@@ -115,6 +125,14 @@ const AgentGrid = () => {
       default: return category;
     }
   };
+
+  if (loading) {
+    return (
+      <section className="container px-4 sm:px-6 py-12 sm:py-20">
+        <div className="text-center">Načítání agentů...</div>
+      </section>
+    );
+  }
 
   return (
     <section className="container px-4 sm:px-6 py-12 sm:py-20">
@@ -142,7 +160,6 @@ const AgentGrid = () => {
         </div>
         
         <div className="flex items-center gap-2">
-          {/* View mode toggle */}
           <div className="bg-gray-100 p-1 rounded-md flex items-center mr-3">
             <button
               onClick={() => setViewMode("list")}
@@ -168,7 +185,7 @@ const AgentGrid = () => {
             </button>
           </div>
           
-          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300" onClick={() => navigate('/agents')}>
+          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300" onClick={() => navigate('/agenti')}>
             <span className="transition-transform duration-300 mr-1">
               Zobrazit vše
             </span>
@@ -177,7 +194,6 @@ const AgentGrid = () => {
         </div>
       </div>
 
-      {/* Improved horizontal tab navigation with a card container */}
       <div className="bg-white rounded-lg shadow-sm p-4 mb-8">
         <Tabs defaultValue="all" className="w-full" onValueChange={handleTabChange}>
           <TabsList className="w-full flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-x-visible gap-2 sm:gap-2 bg-gray-50 p-2 rounded-md -mx-4 px-4 sm:mx-0 sm:px-2">
@@ -211,7 +227,7 @@ const AgentGrid = () => {
                     variants={container} 
                     initial="hidden" 
                     animate="show"
-                    key={`${activeCategory}-${viewMode}`} // Add key to reset animation when category changes
+                    key={`${activeCategory}-${viewMode}`}
                   >
                     {displayedAgents.map((agent, index) => (
                       viewMode === "grid" ? (

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Tables, TablesInsert, AgentColor } from "@/integrations/supabase/types";
+import { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { Check, X } from "lucide-react";
 import {
   Select,
@@ -26,7 +26,8 @@ interface AgentFormProps {
 }
 
 // Define valid colors for the form
-const colors: AgentColor[] = ["primary", "secondary", "neutral"];
+const colors = ["primary", "secondary", "neutral"] as const;
+type AgentColor = typeof colors[number];
 
 // Define available categories
 const categories = ["Marketing", "E-commerce", "Podpora", "Analytika"];
@@ -61,7 +62,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
         time_savings_per_month: agent.time_savings_per_month?.toString() || "",
         money_savings_per_month: agent.money_savings_per_month?.toString() || "",
         image_url: agent.image_url || "",
-        color: agent.color || "primary",
+        color: (agent.color as AgentColor) || "primary",
         rating: agent.rating?.toString() || "",
         usage_count: agent.usage_count?.toString() || "",
       });
@@ -94,7 +95,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
         time_savings_per_month: parseInt(data.time_savings_per_month, 10) || 0,
         money_savings_per_month: parseInt(data.money_savings_per_month, 10) || 0,
         image_url: data.image_url,
-        color: data.color as AgentColor,
+        color: data.color,
         rating: data.rating ? parseFloat(data.rating) : null,
         usage_count: data.usage_count ? parseInt(data.usage_count, 10) : null,
       };
@@ -373,4 +374,4 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
       </DialogContent>
     </Dialog>
   );
-} 
+}

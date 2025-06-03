@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { agents, Agent } from "@/data/agents";
+import { supabase } from "@/integrations/supabase/client";
 import AgentCard from "@/components/AgentCard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -16,47 +16,61 @@ const SearchResults = () => {
   const queryParams = new URLSearchParams(location.search);
   const initialQuery = queryParams.get("q") || "";
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [results, setResults] = useState<Agent[]>([]);
+  const [results, setResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Search function
-  const searchAgents = (query: string) => {
-    const lowercaseQuery = query.toLowerCase();
-    // Get all matching agents
-    const matchedAgents = agents.filter(
-      (agent) =>
-        agent.name.toLowerCase().includes(lowercaseQuery) ||
-        agent.description.toLowerCase().includes(lowercaseQuery) ||
-        agent.category.toLowerCase().includes(lowercaseQuery)
-    );
+  // Load agents from Supabase
+  useEffect(() => {
+    const fetchAgents = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("agents")
+        .select("*");
+      
+      if (!error && data) {
+        // Convert to expected format with slug
+        const agentsWithSlug = data.map((agent) => ({
+          ...agent,
+          slug: agent.slug || agent.id, // fallback to id if slug is missing
+        }));
+        
+        // Filter based on search query
+        const lowercaseQuery = initialQuery.toLowerCase();
+        const matchedAgents = agentsWithSlug.filter(
+          (agent) =>
+            agent.name.toLowerCase().includes(lowercaseQuery) ||
+            agent.description.toLowerCase().includes(lowercaseQuery) ||
+            agent.category.toLowerCase().includes(lowercaseQuery)
+        );
+        
+        // Sort by ROI
+        setResults(matchedAgents.sort((a, b) => (b.roi || 0) - (a.roi || 0)));
+      }
+      setLoading(false);
+    };
     
-    // Sort by ROI
-    return matchedAgents.sort((a, b) => b.roi - a.roi);
-  };
+    fetchAgents();
+  }, [initialQuery]);
 
   // Handle new search
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Save current scroll position
     const scrollY = window.scrollY;
-    
-    // Set searching state to prevent layout shifts
     setIsSearching(true);
     
     navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
     
-    // Reset scroll position after navigation
     setTimeout(() => {
       window.scrollTo(0, scrollY);
       setIsSearching(false);
     }, 0);
   };
 
-  // Update results when query changes
+  // Update search query when URL changes
   useEffect(() => {
     setSearchQuery(initialQuery);
-    setResults(searchAgents(initialQuery));
   }, [initialQuery]);
 
   return (
@@ -67,7 +81,6 @@ const SearchResults = () => {
           Výsledky vyhledávání
         </h1>
 
-        {/* Search form */}
         <div className="max-w-3xl mb-8 sm:mb-12">
           <form onSubmit={handleSearch} className="relative">
             <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
@@ -90,14 +103,16 @@ const SearchResults = () => {
           </form>
         </div>
 
-        {/* Results count */}
         <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
-          Nalezeno {results.length} výsledků pro "{initialQuery}"
+          {loading ? "Načítání..." : `Nalezeno ${results.length} výsledků pro "${initialQuery}"`}
         </p>
 
-        {/* Results */}
         <div className="min-h-[200px]">
-          {results.length > 0 ? (
+          {loading ? (
+            <div className="text-center py-12 sm:py-16">
+              <p className="text-gray-600">Načítání výsledků...</p>
+            </div>
+          ) : results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {results.map((agent) => (
                 <AgentCard key={agent.id} agent={agent} />
