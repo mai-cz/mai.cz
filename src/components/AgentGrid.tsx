@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AgentCard from "./AgentCard";
@@ -30,14 +29,26 @@ const AgentGrid = () => {
         .select("*");
       
       if (!error && data) {
-        // Convert to expected format with slug
-        const agentsWithSlug = data.map((agent) => ({
-          ...agent,
-          slug: agent.slug || agent.id, // fallback to id if slug is missing
+        // Převod na camelCase pro kompatibilitu s AgentCard/AgentListItem
+        const agentsCamel = data.map((a: any) => ({
+          id: a.id,
+          name: a.name,
+          description: a.description,
+          category: a.category,
+          roi: a.roi,
+          timeSavingsPerMonth: a.time_savings_per_month,
+          moneySavingsPerMonth: a.money_savings_per_month,
+          imageUrl: a.image_url,
+          color: a.color,
+          rating: a.rating ?? undefined,
+          usageCount: a.usage_count ?? undefined,
+          createdAt: a.created_at,
+          updatedAt: a.updated_at ?? undefined,
+          slug: a.slug || a.id,
+          views: a.views ?? 0,
         }));
-        setAgents(agentsWithSlug);
-        // Get unique categories
-        setCategories(Array.from(new Set(agentsWithSlug.map((agent) => agent.category))));
+        setAgents(agentsCamel);
+        setCategories(Array.from(new Set(agentsCamel.map((agent) => agent.category))));
       }
       setLoading(false);
     };

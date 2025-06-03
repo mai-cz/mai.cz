@@ -324,7 +324,10 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
   };
   
   const formattedMoney = useMemo(() => {
-    return new Intl.NumberFormat('cs-CZ').format(agent.moneySavingsPerMonth);
+    if (typeof agent.moneySavingsPerMonth === 'number' && !isNaN(agent.moneySavingsPerMonth)) {
+      return new Intl.NumberFormat('cs-CZ').format(agent.moneySavingsPerMonth);
+    }
+    return null;
   }, [agent.moneySavingsPerMonth]);
 
   if (viewMode === "list") {
@@ -344,11 +347,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
               <div className="w-48 h-36 flex-shrink-0 relative">
                 {getAgentIllustration()}
                 <div className={`absolute inset-0 bg-gradient-to-r from-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                {/* Views badge */}
-                <div className="absolute top-2 right-2 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
-                  <Eye className="h-4 w-4 text-blue-400" />
-                  <span>{agent.views ?? 0}</span>
-                </div>
               </div>
               
               {/* Content */}
@@ -358,25 +356,16 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                     <h3 className="font-bold text-xl text-slate-900 mb-3 group-hover:text-blue-600 transition-colors duration-200">
                       {agent.name}
                     </h3>
-                    <div className="flex items-center gap-4 mb-3">
+                    <div className="flex items-center justify-between mb-4">
                       <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1">
                         {agent.category}
                       </Badge>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                        <span className="text-sm font-semibold text-slate-700">{agent.rating}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4 text-slate-500" />
-                        <span className="text-sm text-slate-600 font-medium">{agent.usageCount?.toLocaleString()}</span>
+                      <div className="flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600 ml-auto">
+                        <Eye className="h-4 w-4 text-blue-400" />
+                        <span>{agent.views ?? 0}</span>
                       </div>
                     </div>
                   </div>
-                  
-                  <Badge variant="outline" className="font-bold bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border-blue-200 px-3 py-1">
-                    <Zap className="h-3 w-3 mr-1 text-blue-500" />
-                    ROI {agent.roi}x
-                  </Badge>
                 </div>
                 
                 <p className="text-slate-600 text-sm mb-6 line-clamp-2 leading-relaxed">
@@ -387,16 +376,12 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                   <div className="flex items-center gap-8 text-sm">
                     <div className="flex items-center gap-2 bg-green-50 px-3 py-1 rounded-full">
                       <Clock className="h-4 w-4 text-green-600" />
-                      <span className="text-green-700 font-medium">{agent.timeSavingsPerMonth}h/měsíc</span>
+                      <span className="text-green-700 font-medium">{typeof agent.timeSavingsPerMonth === 'number' && !isNaN(agent.timeSavingsPerMonth) ? agent.timeSavingsPerMonth : '–'}h/měsíc</span>
                     </div>
                     <div className="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full">
                       <DollarSign className="h-4 w-4 text-blue-600" />
-                      <span className="text-blue-700 font-medium">{formattedMoney} Kč/měsíc</span>
+                      <span className="text-blue-700 font-medium">{formattedMoney !== null ? `${formattedMoney} Kč/měsíc` : '– Kč/měsíc'}</span>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <Eye className="h-4 w-4 text-blue-400" />
-                    <span>{agent.views ?? 0}</span>
                   </div>
                   <Button className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 group-hover:scale-105 transition-transform duration-200">
                     Prozkoumat
@@ -433,19 +418,6 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
             
             {/* Hover overlay */}
             <div className={`absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-            
-            {/* ROI Badge - positioned over image */}
-            <div className="absolute top-4 right-4">
-              <Badge variant="outline" className="font-bold bg-white/95 backdrop-blur-sm text-blue-700 border-blue-200 px-3 py-1 shadow-lg">
-                <Zap className="h-3 w-3 mr-1 text-blue-500" />
-                {agent.roi}x ROI
-              </Badge>
-            </div>
-            {/* Views badge */}
-            <div className="absolute top-4 left-4 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600">
-              <Eye className="h-4 w-4 text-blue-400" />
-              <span>{agent.views ?? 0}</span>
-            </div>
           </div>
           
           {/* Gradient accent line */}
@@ -464,15 +436,9 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 <Badge className="font-medium border bg-slate-50 text-slate-700 border-slate-200 px-3 py-1">
                   {agent.category}
                 </Badge>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                    <span className="font-semibold text-slate-700">{agent.rating}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4 text-slate-500" />
-                    <span className="text-slate-600 font-medium">{agent.usageCount?.toLocaleString()}</span>
-                  </div>
+                <div className="flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 shadow text-xs text-gray-600 ml-auto">
+                  <Eye className="h-4 w-4 text-blue-400" />
+                  <span>{agent.views ?? 0}</span>
                 </div>
               </div>
             </div>
@@ -488,20 +454,28 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
                 <div className="flex items-center gap-2 bg-green-50 px-3 py-2 rounded-lg">
                   <Clock className="h-4 w-4 text-green-600" />
                   <span className="text-green-700 font-medium text-sm">
-                    {agent.timeSavingsPerMonth}h/měsíc
+                    {typeof agent.timeSavingsPerMonth === 'number' && !isNaN(agent.timeSavingsPerMonth) ? agent.timeSavingsPerMonth : '–'}h/měsíc
                   </span>
                 </div>
                 <span className="text-xs text-slate-500 font-medium">Úspora času</span>
               </div>
-              
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 bg-blue-50 px-3 py-2 rounded-lg">
                   <DollarSign className="h-4 w-4 text-blue-600" />
                   <span className="text-blue-700 font-medium text-sm">
-                    {formattedMoney} Kč/měsíc
+                    {formattedMoney !== null ? `${formattedMoney} Kč/měsíc` : '– Kč/měsíc'}
                   </span>
                 </div>
                 <span className="text-xs text-slate-500 font-medium">Úspora peněz</span>
+              </div>
+              <div className="flex items-center justify-between mt-2">
+                <div className="flex items-center gap-2 bg-yellow-50 px-3 py-2 rounded-lg">
+                  <Zap className="h-4 w-4 text-yellow-600" />
+                  <span className="text-yellow-700 font-medium text-sm">
+                    ROI {agent.roi}x
+                  </span>
+                </div>
+                <span className="text-xs text-slate-500 font-medium">Návratnost investice</span>
               </div>
             </div>
             

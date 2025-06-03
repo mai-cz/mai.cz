@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,14 +33,6 @@ const AgentHeroSection = ({ agent, colorScheme, lastUpdate }: AgentHeroSectionPr
                 <div className="flex items-center">
                   <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                   <span className="ml-1 font-medium">{agent.rating}</span>
-                </div>
-              )}
-              {agent.usageCount && (
-                <div className="flex items-center">
-                  <Users className="h-4 w-4 text-gray-500 mr-1" />
-                  <span className="text-sm text-gray-500 font-medium">
-                    {agent.usageCount.toLocaleString()} použití
-                  </span>
                 </div>
               )}
               <div className="flex items-center">
