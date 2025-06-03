@@ -20,17 +20,24 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Since the tables don't exist yet, we'll create mock data for now
-      // This will be replaced once the actual tables are created
-      const mockCredits: UserCredits = {
-        id: 'mock-id',
-        balance: 0,
-        user_id: user.id,
+      const { data, error } = await supabase
+        .from("user_credits")
+        .select("*")
+        .eq("user_id", user.id)
+        .single();
+
+      if (error && error.code !== "PGRST116") {
+        console.error("Error fetching credits:", error);
+        return;
+      }
+
+      setCredits(data || { 
+        id: '', 
+        balance: 0, 
+        user_id: user.id, 
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
-      };
-
-      setCredits(mockCredits);
+      });
     } catch (error) {
       console.error("Error fetching credits:", error);
     } finally {
@@ -43,8 +50,19 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Mock transactions for now
-      setTransactions([]);
+      const { data, error } = await supabase
+        .from("credit_transactions")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error("Error fetching transactions:", error);
+        return;
+      }
+
+      setTransactions(data || []);
     } catch (error) {
       console.error("Error fetching transactions:", error);
     }

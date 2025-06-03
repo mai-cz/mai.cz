@@ -334,7 +334,7 @@ const CommunityFeed = () => {
     setEditPost(post);
     setEditContent(post.content);
     setEditMediaUrl(post.media_url || "");
-    setEditMediaType((post.media_type as "image" | "video" | "youtube") || null);
+    setEditMediaType(post.media_type || null);
     setEditDialogOpen(true);
   };
 
@@ -564,17 +564,11 @@ const CommunityFeed = () => {
             value={editMediaUrl}
             onChange={e => {
               setEditMediaUrl(e.target.value);
-              if (!e.target.value.trim()) {
-                setEditMediaType(null);
-              } else if (e.target.value.match(/\.(jpeg|jpg|gif|png)$/i)) {
-                setEditMediaType("image");
-              } else if (e.target.value.match(/\.(mp4|webm|ogg)$/i)) {
-                setEditMediaType("video");
-              } else if (e.target.value.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) {
-                setEditMediaType("youtube");
-              } else {
-                setEditMediaType(null);
-              }
+              if (!e.target.value.trim()) setEditMediaType(null);
+              else if (e.target.value.match(/\.(jpeg|jpg|gif|png)$/i)) setEditMediaType("image");
+              else if (e.target.value.match(/\.(mp4|webm|ogg)$/i)) setEditMediaType("video");
+              else if (e.target.value.match(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/i)) setEditMediaType("youtube");
+              else setEditMediaType(null);
             }}
             className="mb-2"
           />

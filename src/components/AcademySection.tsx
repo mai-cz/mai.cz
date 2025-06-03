@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
-import { Course, Guide, ExtendedCourse } from "@/types/academy";
+import { Course, Guide } from "@/types/academy";
 import { useToast } from "@/hooks/use-toast";
 
 const AcademySection = () => {
@@ -15,8 +15,8 @@ const AcademySection = () => {
   const { toast } = useToast();
   
   const [isLoading, setIsLoading] = useState(true);
-  const [featuredCourse, setFeaturedCourse] = useState<ExtendedCourse | null>(null);
-  const [recommendedCourses, setRecommendedCourses] = useState<ExtendedCourse[]>([]);
+  const [featuredCourse, setFeaturedCourse] = useState<Course | null>(null);
+  const [recommendedCourses, setRecommendedCourses] = useState<Course[]>([]);
   const [studyMaterials, setStudyMaterials] = useState<Guide[]>([]);
   
   useEffect(() => {
@@ -35,10 +35,9 @@ const AcademySection = () => {
         if (featuredError) throw featuredError;
         
         // Process featured course to extract skills
-        const processedFeaturedCourse: ExtendedCourse = {
+        const processedFeaturedCourse: Course = {
           ...featuredData,
-          skills: featuredData.course_skills?.map((skillObj: any) => skillObj.skill) || [],
-          modules: [] // Initialize empty modules array
+          skills: featuredData.course_skills?.map((skillObj: any) => skillObj.skill) || []
         };
         
         setFeaturedCourse(processedFeaturedCourse);
@@ -53,10 +52,9 @@ const AcademySection = () => {
         if (coursesError) throw coursesError;
         
         // Process recommended courses
-        const processedCourses: ExtendedCourse[] = coursesData.map((course: any) => ({
+        const processedCourses: Course[] = coursesData.map((course: any) => ({
           ...course,
-          skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || [],
-          modules: [] // Initialize empty modules array
+          skills: course.course_skills?.map((skillObj: any) => skillObj.skill) || []
         }));
         
         setRecommendedCourses(processedCourses);
