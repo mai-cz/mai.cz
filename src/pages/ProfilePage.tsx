@@ -1,10 +1,10 @@
+
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Bookmark, Brain } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
-import { toast } from "sonner";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
@@ -12,11 +12,14 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useForm } from "react-hook-form";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useCredits } from "@/hooks/useCredits";
+import CreditsPurchase from "@/components/credits/CreditsPurchase";
+import CreditsBalance from "@/components/credits/CreditsBalance";
 
 interface SavedResource {
   id: string;
   title: string;
-  type: string; // 'article', 'resource', 'course', etc.
+  type: string;
   path: string;
 }
 
@@ -26,17 +29,37 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const { verifyPayment } = useCredits();
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  // Zpracuj návrat z platby
+  useEffect(() => {
+    const payment = searchParams.get("payment");
+    const sessionId = searchParams.get("session_id");
+    
+    if (payment === "success" && sessionId) {
+      verifyPayment(sessionId);
+      // Vyčisti URL parametry
+      navigate("/moje-ai", { replace: true });
+    } else if (payment === "cancelled") {
+      toast({
+        title: "Platba zrušena",
+        description: "Platba byla zrušena uživatelem",
+        variant: "destructive",
+      });
+      navigate("/moje-ai", { replace: true });
+    }
+  }, [searchParams, navigate, verifyPayment, toast]);
+
   useEffect(() => {
     const fetchSavedResources = () => {
       setIsLoading(true);
       try {
-        // Načtení uložených zdrojů z localStorage
         const savedItems = localStorage.getItem("savedResources");
         if (savedItems) {
           setSavedResources(JSON.parse(savedItems));
@@ -136,8 +159,6 @@ const ProfilePage = () => {
               <CardTitle>🤖 Aktivní Agenti</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              {/* TODO: Výpis agentů */}
-              {/* CTA pokud nejsou agenti */}
               <div className="flex flex-col items-center justify-center py-6">
                 <span className="text-gray-400 text-3xl mb-2">🧠</span>
                 <p className="text-center text-gray-500 mb-4 text-base">Nemáte žádné aktivní AI agenty</p>
@@ -147,14 +168,13 @@ const ProfilePage = () => {
               </div>
             </CardContent>
           </Card>
+
           {/* Přihlášené Kurzy */}
           <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>🎓 Přihlášené Kurzy</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              {/* TODO: Výpis kurzů */}
-              {/* CTA pokud nejsou kurzy */}
               <div className="flex flex-col items-center justify-center py-6">
                 <span className="text-gray-400 text-3xl mb-2">📚</span>
                 <p className="text-center text-gray-500 mb-4 text-base">Nemáte žádné přihlášené kurzy</p>
@@ -164,6 +184,7 @@ const ProfilePage = () => {
               </div>
             </CardContent>
           </Card>
+
           {/* Můj profil (editace) */}
           <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
@@ -273,59 +294,53 @@ const ProfilePage = () => {
               </Form>
             </CardContent>
           </Card>
+
           {/* Kreditový systém */}
           <Card className="shadow-xl border border-gray-100 rounded-2xl bg-white/90">
             <CardHeader>
               <CardTitle>💳 Kreditový systém</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              <p>Nahrajte kredity pro používání AI agentů nebo placení kurzů.</p>
-              {/* TODO: Komponenta pro dobíjení kreditů (Stripe později) */}
-              <div className="mt-4 p-4 bg-gray-50 rounded text-sm text-gray-500">
-                Platby budou brzy možné přes Stripe.
-              </div>
-              <div className="mt-6 flex justify-center">
-                <Button className="bg-black hover:bg-neutral-900 text-white px-6 py-2 rounded-md text-sm font-medium shadow-none" disabled>
-                  Nahrát kredity
-                </Button>
+              <div className="space-y-6">
+                <CreditsBalance />
+                <CreditsPurchase />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-agent-purple"></div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {savedResources.map((resource) => (
-              <div key={resource.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-1 line-clamp-2">{resource.title}</h3>
-                  <p className="text-sm text-gray-500 mb-4">
-                    {getResourceTypeLabel(resource.type)}
-                  </p>
-                  <div className="flex justify-between items-center">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => handleOpen(resource.path)}
-                    >
-                      Otevřít
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => handleRemove(resource.id)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    >
-                      Odstranit
-                    </Button>
+        {!isLoading && savedResources.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-2xl font-bold mb-6">Uložené zdroje</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {savedResources.map((resource) => (
+                <div key={resource.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                  <div className="p-4">
+                    <h3 className="font-semibold text-lg mb-1 line-clamp-2">{resource.title}</h3>
+                    <p className="text-sm text-gray-500 mb-4">
+                      {getResourceTypeLabel(resource.type)}
+                    </p>
+                    <div className="flex justify-between items-center">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleOpen(resource.path)}
+                      >
+                        Otevřít
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => handleRemove(resource.id)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        Odstranit
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
