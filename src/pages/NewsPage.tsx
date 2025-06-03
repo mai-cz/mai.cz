@@ -6,11 +6,12 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, Plus, Edit, Trash2, CalendarDays, Newspaper } from "lucide-react";
+import { Search, Plus, Edit, Trash2, CalendarDays, Newspaper, Globe } from "lucide-react";
 import { Newsletter } from "@/components/Newsletter";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { useNewsData, NewsArticle } from "@/hooks/useNewsData";
 import { NewsForm } from "@/components/admin/NewsForm";
+import { UrlScrapingDialog } from "@/components/admin/UrlScrapingDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const NewsPage = () => {
@@ -21,6 +22,7 @@ const NewsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('Všechny');
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isScrapingDialogOpen, setIsScrapingDialogOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<NewsArticle | undefined>();
 
   // Výběr článků aktuálního týdne
@@ -123,6 +125,15 @@ const NewsPage = () => {
     setIsFormOpen(true);
   };
 
+  const openScrapingDialog = () => {
+    setIsScrapingDialogOpen(true);
+  };
+
+  const handleScrapingComplete = () => {
+    // Refresh článků po úspěšném scrapování
+    window.location.reload();
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
       {/* Decorative elements */}
@@ -137,15 +148,29 @@ const NewsPage = () => {
       <main className="flex-grow container py-8 relative z-10">
         {/* Hero Section */}
         <div className="text-center mb-12 pt-5 pb-0 md:pt-8 md:pb-0">
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Nejnovější zprávy ze světa AI</h1>
-            {isAdmin && (
-              <Button onClick={openCreateForm} className="bg-agent-purple hover:bg-agent-purple/90">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Nejnovější zprávy ze světa AI</h1>
+          
+          {/* Tlačítka pro administrátory - vystředěná */}
+          {isAdmin && (
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <Button 
+                onClick={openCreateForm} 
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2"
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Nový článek
               </Button>
-            )}
-          </div>
+              <Button 
+                onClick={openScrapingDialog}
+                variant="outline"
+                className="border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-2"
+              >
+                <Globe className="h-4 w-4 mr-2" />
+                Vysrapuj
+              </Button>
+            </div>
+          )}
+          
           <p className="text-lg text-gray-600">Autonomně získává, zpracovává a publikuje  náš AI Novinář 🤖 24/7</p>
         </div>
 
@@ -340,6 +365,12 @@ const NewsPage = () => {
         onOpenChange={setIsFormOpen}
         article={editingArticle}
         onSubmit={handleSubmit}
+      />
+
+      <UrlScrapingDialog
+        open={isScrapingDialogOpen}
+        onOpenChange={setIsScrapingDialogOpen}
+        onScrapingComplete={handleScrapingComplete}
       />
     </div>
   );
