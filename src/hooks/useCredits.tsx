@@ -20,22 +20,17 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Use rpc or raw query since user_credits table is not in types yet
-      const { data, error } = await supabase
-        .rpc('get_user_credits', { user_id_param: user.id });
-
-      if (error && error.code !== "PGRST116") {
-        console.error("Error fetching credits:", error);
-        return;
-      }
-
-      setCredits(data || { 
-        id: '', 
-        balance: 0, 
-        user_id: user.id, 
+      // Since the tables don't exist yet, we'll create mock data for now
+      // This will be replaced once the actual tables are created
+      const mockCredits: UserCredits = {
+        id: 'mock-id',
+        balance: 0,
+        user_id: user.id,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
-      });
+      };
+
+      setCredits(mockCredits);
     } catch (error) {
       console.error("Error fetching credits:", error);
     } finally {
@@ -48,16 +43,8 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Use rpc for transactions as well
-      const { data, error } = await supabase
-        .rpc('get_user_transactions', { user_id_param: user.id });
-
-      if (error) {
-        console.error("Error fetching transactions:", error);
-        return;
-      }
-
-      setTransactions(data || []);
+      // Mock transactions for now
+      setTransactions([]);
     } catch (error) {
       console.error("Error fetching transactions:", error);
     }

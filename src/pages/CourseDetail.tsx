@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,16 +17,25 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { useAcademyData } from '@/hooks/useAcademyData';
-import { ExtendedCourse } from '@/types/academy';
+import { useCourse } from '@/hooks/useAcademyData';
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/sonner"
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 
 const CourseDetail = () => {
   const { id } = useParams();
 
-  const { course, isLoading, updateCourse, modules, lessons, skills, addModule, updateModule, deleteModule, addLesson, updateLesson, deleteLesson, addSkill, updateSkill, deleteSkill, refetch } = useAcademyData().getCourseDetail(id!);
+  const { course, isLoading, updateCourse, createModule, updateModule, deleteModule, createLesson, updateLesson, deleteLesson, refetch } = useCourse(id);
+
+  if (!course && !isLoading) {
+    return (
+      <div className="container py-12">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Kurz nenalezen</h1>
+          <p className="text-gray-600">Tento kurz neexistuje nebo byl smazán.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container py-12">
@@ -61,7 +71,7 @@ const CourseDetail = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {skills?.map((skill) => (
+                  {course?.skills?.map((skill) => (
                     <Badge key={skill.id} variant="secondary">{skill.skill}</Badge>
                   ))}
                 </div>
@@ -74,11 +84,11 @@ const CourseDetail = () => {
               </CardHeader>
               <CardContent>
                 <Accordion type="single" collapsible className="w-full">
-                  {modules?.map((module) => (
+                  {course?.modules?.map((module) => (
                     <AccordionItem key={module.id} value={module.id}>
                       <AccordionTrigger>{module.title}</AccordionTrigger>
                       <AccordionContent>
-                        {lessons?.filter((lesson) => lesson.module_id === module.id).map((lesson) => (
+                        {module.lessons?.map((lesson) => (
                           <div key={lesson.id} className="py-2">
                             {lesson.title}
                           </div>
