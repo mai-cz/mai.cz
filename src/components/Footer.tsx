@@ -112,6 +112,7 @@ const Footer = () => {
             <h3 className="font-semibold mb-4">Kontakt</h3>
             <ul className="space-y-2">
               <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Kontaktujte nás</Link></li>
+              <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900">O nás</Link></li>
               <li><Link to="/podpora" className="text-gray-600 hover:text-gray-900">Podpora</Link></li>
               <li><a href="mailto:info@mai.cz" className="text-gray-600 hover:text-gray-900">info@mai.cz</a></li>
             </ul>
