@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,6 +22,7 @@ import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import AboutPage from "./pages/AboutPage";
+import ContentPage from "./pages/ContentPage";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -88,6 +88,7 @@ function App() {
               <Route path="/prihlaseni" element={<AuthPage />} />
               <Route path="/registrace" element={<AuthPage />} />
               <Route path="/ucet/callback" element={<AuthCallback />} />
+              <Route path="/obsah" element={<ContentPage />} />
               <Route path="/novinky" element={<NewsPage />} />
               <Route path="/novinky/:slug" element={<ArticleDetail />} />
               <Route path="/komunita" element={<CommunityPage />} />

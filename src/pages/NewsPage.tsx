@@ -235,7 +235,7 @@ const NewsPage = () => {
                       <h3 className="text-lg font-bold text-gray-900 line-clamp-2 hover:text-agent-purple transition-colors duration-200">
                         {article.title}
                       </h3>
-                      <p className="text-sm text-gray-500 mt-2 line-clamp-3">
+                      <p className="text-sm text-gray-500 mt-2 line-clamp-2">
                         {article.excerpt || 'Přečtěte si více...'}
                       </p>
                       <div className="flex items-center justify-between mt-4">
@@ -336,7 +336,7 @@ const NewsPage = () => {
                     <h3 className="text-lg font-bold text-gray-900 line-clamp-2 hover:text-agent-purple transition-colors duration-200">
                       {article.title}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-2 line-clamp-3">
+                    <p className="text-sm text-gray-500 mt-2 line-clamp-2">
                       {article.excerpt || 'Přečtěte si více...'}
                     </p>
                     <div className="flex items-center justify-between mt-4">

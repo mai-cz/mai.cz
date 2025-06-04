@@ -176,7 +176,9 @@ const ContentSection = () => {
                         </div>
                         <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 z-10">
                           <h3 className="font-bold text-2xl md:text-3xl text-white mb-2 group-hover:text-agent-blue/90 transition-colors">{news[0].title}</h3>
-                          <p className="hidden sm:block text-white/90 line-clamp-2 mb-4">{news[0].excerpt || ""}</p>
+                          <p className="hidden sm:block text-white/90 line-clamp-1 mb-4">
+                            {news[0].excerpt ? news[0].excerpt.substring(0, Math.floor(news[0].excerpt.length / 2)) + (news[0].excerpt.length > 100 ? "..." : "") : ""}
+                          </p>
                           <div className="flex flex-wrap items-center justify-between">
                             <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-0">
                               <div className="flex items-center gap-1.5 text-white/90 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full">

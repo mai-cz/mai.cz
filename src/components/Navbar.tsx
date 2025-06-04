@@ -4,7 +4,7 @@ import { MobileMenu } from "./navigation/MobileMenu";
 import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
 import Logo from "./Logo";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Home, User, Newspaper, BookOpen, MessagesSquare } from "lucide-react";
+import { Home, Settings, FileText, MessagesSquare } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
@@ -24,9 +24,8 @@ const Navbar = () => {
   
   // Hlavní menu položky s ikonami
   const menuItems = [
-    { path: "/agenti", label: "Agenti", icon: <User className="h-5 w-5" /> },
-    { path: "/novinky", label: "Novinky", icon: <Newspaper className="h-5 w-5" /> },
-    { path: "/akademie", label: "Akademie", icon: <BookOpen className="h-5 w-5" /> },
+    { path: "/agenti", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
+    { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
     { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
@@ -58,7 +57,7 @@ const Navbar = () => {
                 className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
                 onClick={() => navigate("/prihlaseni")}
               >
-                <User className="mr-2 h-4 w-4" />
+                <Home className="mr-2 h-4 w-4" />
                 Přihlášení
               </Button>
             )}

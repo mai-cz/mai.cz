@@ -1,7 +1,8 @@
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Shield } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface MenuItem {
   path: string;
@@ -15,13 +16,40 @@ interface DesktopNavMenuProps {
 }
 
 export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
+  const location = useLocation();
+
+  // Helper function to determine if an item is active
+  const isItemActive = (itemPath: string) => {
+    if (itemPath === "/") {
+      return location.pathname === "/";
+    }
+    
+    // Special case for "Obsah" - activate for /obsah, /novinky, and /akademie
+    if (itemPath === "/obsah") {
+      return location.pathname.startsWith("/obsah") || 
+             location.pathname.startsWith("/novinky") || 
+             location.pathname.startsWith("/akademie");
+    }
+    
+    return location.pathname === itemPath || 
+           (itemPath !== "/" && location.pathname.startsWith(itemPath));
+  };
+
   return (
     <div className="hidden md:flex items-center space-x-8">
       <NavigationMenu>
         <NavigationMenuList>
           {menuItems.map((item) => (
             <NavigationMenuItem key={item.path}>
-              <Link to={item.path} className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50">
+              <Link 
+                to={item.path} 
+                className={cn(
+                  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+                  isItemActive(item.path) 
+                    ? "bg-gray-100 text-gray-900 font-semibold" 
+                    : ""
+                )}
+              >
                 {item.label}
               </Link>
             </NavigationMenuItem>
