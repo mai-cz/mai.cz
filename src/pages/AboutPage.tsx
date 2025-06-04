@@ -18,7 +18,7 @@ const AboutPage = () => {
         <main className="flex-grow">
           {/* Hero Section */}
           <div className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white">
-            <div className="container py-24 max-w-4xl">
+            <div className="container mx-auto px-6 py-24 max-w-4xl">
               <div className="text-center mb-16">
                 <div className="flex items-center justify-center gap-4 mb-10">
                   <Globe className="h-10 w-10 text-slate-600" />
@@ -55,7 +55,7 @@ const AboutPage = () => {
           </div>
 
           {/* Content Sections */}
-          <div className="container py-20 max-w-5xl space-y-24">
+          <div className="container mx-auto px-6 py-20 max-w-5xl space-y-24">
             
             {/* Proč MAI vzniká */}
             <section className="grid md:grid-cols-12 gap-12 items-start">
@@ -82,7 +82,7 @@ const AboutPage = () => {
 
             {/* Co je MAI */}
             <section className="grid md:grid-cols-12 gap-12 items-start">
-              <div className="md:col-span-4 order-2 md:order-1">
+              <div className="md:col-span-8 order-2 md:order-1">
                 <div className="space-y-6">
                   <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
                     <div className="flex items-center gap-3 mb-3">
@@ -113,7 +113,7 @@ const AboutPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="md:col-span-8 order-1 md:order-2">
+              <div className="md:col-span-4 order-1 md:order-2">
                 <div className="flex items-center gap-3 mb-6">
                   <Wrench className="h-6 w-6 text-slate-600" />
                   <h2 className="text-3xl font-light text-gray-900">Co je MAI</h2>
@@ -122,7 +122,7 @@ const AboutPage = () => {
             </section>
 
             {/* Čemu věříme */}
-            <section className="bg-gray-900 text-white rounded-2xl p-12 md:p-16 relative overflow-hidden">
+            <section className="bg-gray-900 text-white rounded-2xl p-12 md:p-16 relative overflow-hidden mx-auto">
               <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-slate-600/30 to-slate-700/30 rounded-full blur-3xl"></div>
               
               <div className="relative">
