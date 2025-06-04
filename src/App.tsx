@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +22,7 @@ import AdminPage from "./pages/AdminPage";
 import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
+import AboutPage from "./pages/AboutPage";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -32,7 +34,8 @@ function ScrollToTop() {
     if (
       pathname.startsWith("/agent") ||
       pathname === "/contact" ||
-      pathname.startsWith("/akademie/kurz")
+      pathname.startsWith("/akademie/kurz") ||
+      pathname === "/o-nas"
     ) {
       window.scrollTo(0, 0);
     }
@@ -93,6 +96,7 @@ function App() {
               <Route path="/zdroje/:id" element={<ResourceDetail />} />
               <Route path="/moje-ai" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
+              <Route path="/o-nas" element={<AboutPage />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
               <Route path="*" element={<NotFound />} />

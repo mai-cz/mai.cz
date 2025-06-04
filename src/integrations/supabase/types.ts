@@ -25,6 +25,7 @@ export type Database = {
           time_savings_per_month: number
           updated_at: string | null
           usage_count: number | null
+          views: number
         }
         Insert: {
           category: string
@@ -41,6 +42,7 @@ export type Database = {
           time_savings_per_month: number
           updated_at?: string | null
           usage_count?: number | null
+          views?: number
         }
         Update: {
           category?: string
@@ -57,6 +59,7 @@ export type Database = {
           time_savings_per_month?: number
           updated_at?: string | null
           usage_count?: number | null
+          views?: number
         }
         Relationships: []
       }
@@ -77,6 +80,7 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          views: number
         }
         Insert: {
           category: string
@@ -94,6 +98,7 @@ export type Database = {
           title: string
           updated_at?: string
           user_id: string
+          views?: number
         }
         Update: {
           category?: string
@@ -111,6 +116,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          views?: number
         }
         Relationships: []
       }
@@ -129,6 +135,7 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          views: number
         }
         Insert: {
           category: string
@@ -144,6 +151,7 @@ export type Database = {
           title: string
           updated_at?: string
           user_id: string
+          views?: number
         }
         Update: {
           category?: string
@@ -159,6 +167,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          views?: number
         }
         Relationships: []
       }
@@ -272,6 +281,7 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          views: number
         }
         Insert: {
           category: string
@@ -287,6 +297,7 @@ export type Database = {
           title: string
           updated_at?: string
           user_id: string
+          views?: number
         }
         Update: {
           category?: string
@@ -302,6 +313,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          views?: number
         }
         Relationships: []
       }
@@ -430,6 +442,7 @@ export type Database = {
           students: number
           title: string
           updated_at: string
+          views: number
         }
         Insert: {
           created_at?: string
@@ -444,6 +457,7 @@ export type Database = {
           students?: number
           title: string
           updated_at?: string
+          views?: number
         }
         Update: {
           created_at?: string
@@ -458,6 +472,7 @@ export type Database = {
           students?: number
           title?: string
           updated_at?: string
+          views?: number
         }
         Relationships: []
       }
@@ -469,6 +484,7 @@ export type Database = {
           id: string
           title: string
           updated_at: string
+          views: number
         }
         Insert: {
           category: string
@@ -477,6 +493,7 @@ export type Database = {
           id?: string
           title: string
           updated_at?: string
+          views?: number
         }
         Update: {
           category?: string
@@ -485,6 +502,7 @@ export type Database = {
           id?: string
           title?: string
           updated_at?: string
+          views?: number
         }
         Relationships: []
       }
@@ -530,6 +548,7 @@ export type Database = {
           source_url: string | null
           title: string
           updated_at: string | null
+          views: number | null
         }
         Insert: {
           author?: string | null
@@ -548,6 +567,7 @@ export type Database = {
           source_url?: string | null
           title: string
           updated_at?: string | null
+          views?: number | null
         }
         Update: {
           author?: string | null
@@ -566,6 +586,7 @@ export type Database = {
           source_url?: string | null
           title?: string
           updated_at?: string | null
+          views?: number | null
         }
         Relationships: []
       }
@@ -665,6 +686,7 @@ export type Database = {
           published_date: string | null
           read_time: number | null
           title: string
+          views: number
         }
         Insert: {
           author?: string | null
@@ -678,6 +700,7 @@ export type Database = {
           published_date?: string | null
           read_time?: number | null
           title: string
+          views?: number
         }
         Update: {
           author?: string | null
@@ -691,6 +714,7 @@ export type Database = {
           published_date?: string | null
           read_time?: number | null
           title?: string
+          views?: number
         }
         Relationships: []
       }
@@ -704,6 +728,7 @@ export type Database = {
           image_url: string
           title: string
           updated_at: string
+          views: number
         }
         Insert: {
           category: string
@@ -714,6 +739,7 @@ export type Database = {
           image_url: string
           title: string
           updated_at?: string
+          views?: number
         }
         Update: {
           category?: string
@@ -724,6 +750,7 @@ export type Database = {
           image_url?: string
           title?: string
           updated_at?: string
+          views?: number
         }
         Relationships: []
       }
@@ -745,6 +772,33 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      views: {
+        Row: {
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          session_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          session_id?: string | null
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -775,33 +829,6 @@ export type Database = {
         }
         Relationships: []
       }
-      views: {
-        Row: {
-          id: string;
-          entity_type: string;
-          entity_id: string;
-          created_at: string;
-          session_id: string | null;
-          user_agent: string | null;
-        };
-        Insert: {
-          id?: string;
-          entity_type: string;
-          entity_id: string;
-          created_at?: string;
-          session_id?: string | null;
-          user_agent?: string | null;
-        };
-        Update: {
-          id?: string;
-          entity_type?: string;
-          entity_id?: string;
-          created_at?: string;
-          session_id?: string | null;
-          user_agent?: string | null;
-        };
-        Relationships: [];
-      };
     }
     Views: {
       community_stats: {
@@ -820,6 +847,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
         }
         Returns: boolean
+      }
+      increment_agent_views: {
+        Args: { agent_slug: string }
+        Returns: undefined
       }
     }
     Enums: {
