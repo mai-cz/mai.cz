@@ -1,7 +1,7 @@
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Shield } from "lucide-react";
+import { Shield, Brain } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MenuItem {
@@ -59,9 +59,9 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
       
       <div className="flex items-center space-x-4">
         <Button variant="outline" asChild className="flex items-center gap-2">
-          <Link to={isAdmin ? "/administrace" : "/kontakt"}>
-            {isAdmin && <Shield className="h-4 w-4" />}
-            {isAdmin ? "Administrace" : "Kontakt"}
+          <Link to={isAdmin ? "/administrace" : "/nahradi-te"}>
+            {isAdmin ? <Shield className="h-4 w-4" /> : <Brain className="h-4 w-4" />}
+            {isAdmin ? "Administrace" : "Nahradí tě?"}
           </Link>
         </Button>
       </div>

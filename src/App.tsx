@@ -24,6 +24,8 @@ import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import AboutPage from "./pages/AboutPage";
 import ContentPage from "./pages/ContentPage";
 import ToolDetail from "./pages/ToolDetail";
+import AutomationCalculator from "./pages/AutomationCalculator";
+import AutomationResult from "./pages/AutomationResult";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -99,6 +101,8 @@ function App() {
               <Route path="/moje-ai" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/o-nas" element={<AboutPage />} />
+              <Route path="/nahradi-te" element={<AutomationCalculator />} />
+              <Route path="/nahradi-te/vysledek/:id" element={<AutomationResult />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
               <Route path="/nastroje/:slug" element={<ToolDetail />} />

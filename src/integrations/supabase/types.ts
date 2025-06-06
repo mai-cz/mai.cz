@@ -63,6 +63,51 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_analysis: {
+        Row: {
+          agent_name: string | null
+          agent_slug: string | null
+          created_at: string
+          f_tech: number
+          h_human: number
+          id: string
+          job_description: string
+          p_physical: number
+          resilient_tasks: string[]
+          risk_score: number
+          summary: string
+          threatened_tasks: string[]
+        }
+        Insert: {
+          agent_name?: string | null
+          agent_slug?: string | null
+          created_at?: string
+          f_tech: number
+          h_human: number
+          id?: string
+          job_description: string
+          p_physical: number
+          resilient_tasks?: string[]
+          risk_score: number
+          summary: string
+          threatened_tasks?: string[]
+        }
+        Update: {
+          agent_name?: string | null
+          agent_slug?: string | null
+          created_at?: string
+          f_tech?: number
+          h_human?: number
+          id?: string
+          job_description?: string
+          p_physical?: number
+          resilient_tasks?: string[]
+          risk_score?: number
+          summary?: string
+          threatened_tasks?: string[]
+        }
+        Relationships: []
+      }
       community_automations: {
         Row: {
           category: string

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, FileText, MessagesSquare, Settings, Shield } from "lucide-react";
+import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Brain } from "lucide-react";
 import UserMenu from "./UserMenu";
 import { cn } from "@/lib/utils";
 
@@ -34,12 +34,18 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
     { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
-  // Add admin link if user is admin
+  // Add admin link if user is admin, otherwise add "Nahradí tě?" link
   if (isAdmin) {
     navigationItems.push({ 
       path: "/administrace", 
       label: "Admin", 
       icon: <Shield className="h-5 w-5" /> 
+    });
+  } else {
+    navigationItems.push({ 
+      path: "/nahradi-te", 
+      label: "AI?", 
+      icon: <Brain className="h-5 w-5" /> 
     });
   }
 
@@ -54,6 +60,11 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
       return location.pathname.startsWith("/obsah") || 
              location.pathname.startsWith("/novinky") || 
              location.pathname.startsWith("/akademie");
+    }
+
+    // Special case for "Nahradí tě?" - activate for /nahradi-te paths
+    if (itemPath === "/nahradi-te") {
+      return location.pathname.startsWith("/nahradi-te");
     }
     
     return location.pathname === itemPath || 
@@ -96,14 +107,14 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
                 ))}
                 
                 <Link 
-                  to={isAdmin ? "/administrace" : "/kontakt"}
+                  to={isAdmin ? "/administrace" : "/nahradi-te"}
                   onClick={closeMenu}
                   className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
                 >
                   <div className="w-5 h-5 text-gray-600">
-                    {isAdmin ? <Shield className="h-5 w-5" /> : <MessagesSquare className="h-5 w-5" />}
+                    {isAdmin ? <Shield className="h-5 w-5" /> : <Brain className="h-5 w-5" />}
                   </div>
-                  <span>{isAdmin ? "Administrace" : "Kontakt"}</span>
+                  <span>{isAdmin ? "Administrace" : "Nahradí tě?"}</span>
                 </Link>
                 
                 <div className="pt-4 mt-4 border-t border-gray-200">
