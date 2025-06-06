@@ -23,6 +23,7 @@ import AgentsPage from "./pages/AgentsPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import AboutPage from "./pages/AboutPage";
 import ContentPage from "./pages/ContentPage";
+import ToolDetail from "./pages/ToolDetail";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -100,6 +101,7 @@ function App() {
               <Route path="/o-nas" element={<AboutPage />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
+              <Route path="/nastroje/:slug" element={<ToolDetail />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
