@@ -32,33 +32,33 @@ interface AITool {
 
 const aiTools: AITool[] = [
   // Text & Language Models
-  { id: "1", name: "ChatGPT", description: "Nejpokročilejší konverzační AI od OpenAI pro texty a kód", category: "Text", useCase: "Konverzace", url: "https://chat.openai.com", isPaid: true, userCount: "100M+", isPopular: true, favicon: "https://cdn.oaistatic.com/_next/static/media/favicon-32x32.630a2b99.png" },
+  { id: "1", name: "ChatGPT", description: "Nejpokročilejší konverzační AI od OpenAI pro texty a kód", category: "Text", useCase: "Konverzace", url: "https://chat.openai.com", isPaid: true, userCount: "100M+", isPopular: true, favicon: "https://chat.openai.com/favicon.ico" },
   { id: "2", name: "Claude", description: "Anthropic AI asistent s pokročilou analýzou dokumentů", category: "Text", useCase: "Analýza", url: "https://claude.ai", isPaid: true, userCount: "10M+", isPopular: true, favicon: "https://claude.ai/favicon.ico" },
-  { id: "3", name: "Gemini", description: "Google AI s multimodálními schopnostmi", category: "Text", useCase: "Výzkum", url: "https://gemini.google.com", isPaid: false, userCount: "50M+", isPopular: true, favicon: "https://www.gstatic.com/lamda/images/favicon_v1_150160cddceafb39e7a11ea15d58f4dbefd0fad0.png" },
-  { id: "4", name: "Perplexity", description: "AI vyhledávač s aktuálními informacemi", category: "Text", useCase: "Výzkum", url: "https://perplexity.ai", isPaid: true, userCount: "5M+", favicon: "https://turing.perplexity.ai/favicon.svg" },
+  { id: "3", name: "Gemini", description: "Google AI s multimodálními schopnostmi", category: "Text", useCase: "Výzkum", url: "https://gemini.google.com", isPaid: false, userCount: "50M+", isPopular: true, favicon: "https://www.google.com/favicon.ico" },
+  { id: "4", name: "Perplexity", description: "AI vyhledávač s aktuálními informacemi", category: "Text", useCase: "Výzkum", url: "https://perplexity.ai", isPaid: true, userCount: "5M+", favicon: "https://perplexity.ai/favicon.ico" },
   { id: "5", name: "Grammarly", description: "AI asistent pro kontrolu gramatiky a stylu psaní", category: "Text", useCase: "Editace", url: "https://grammarly.com", isPaid: true, userCount: "30M+", favicon: "https://static.grammarly.com/assets/files/6a9161ce02b1a09c3b7f2ea3dd6e77dd/favicon-32x32.png" },
-  { id: "6", name: "Notion AI", description: "AI funkce pro produktivitu a organizaci poznámek", category: "Text", useCase: "Produktivita", url: "https://notion.so", isPaid: true, userCount: "20M+", favicon: "https://www.notion.so/images/favicon.ico" },
-  { id: "7", name: "Jasper", description: "AI copywriting pro marketingový obsah", category: "Text", useCase: "Marketing", url: "https://jasper.ai", isPaid: true, userCount: "2M+", favicon: "https://assets.jasper.ai/favicon/favicon-32x32.png" },
-  { id: "8", name: "Copy.ai", description: "AI asistent pro tvorbu marketingového obsahu", category: "Text", useCase: "Marketing", url: "https://copy.ai", isPaid: true, userCount: "1M+", favicon: "https://copy.ai/favicon-32x32.png" },
-  { id: "9", name: "Writesonic", description: "AI nástroj pro copywriting a tvorbu obsahu", category: "Text", useCase: "Marketing", url: "https://writesonic.com", isPaid: true, userCount: "3M+", favicon: "https://writesonic.com/favicon-32x32.png" },
+  { id: "6", name: "Notion AI", description: "AI funkce pro produktivitu a organizaci poznámek", category: "Text", useCase: "Produktivita", url: "https://notion.so", isPaid: true, userCount: "20M+", favicon: "https://www.notion.so/favicon.ico" },
+  { id: "7", name: "Jasper", description: "AI copywriting pro marketingový obsah", category: "Text", useCase: "Marketing", url: "https://jasper.ai", isPaid: true, userCount: "2M+", favicon: "https://cdn.jasper.ai/assets/img/favicon/favicon-32x32.png" },
+  { id: "8", name: "Copy.ai", description: "AI asistent pro tvorbu marketingového obsahu", category: "Text", useCase: "Marketing", url: "https://copy.ai", isPaid: true, userCount: "1M+", favicon: "https://copy.ai/favicon.ico" },
+  { id: "9", name: "Writesonic", description: "AI nástroj pro copywriting a tvorbu obsahu", category: "Text", useCase: "Marketing", url: "https://writesonic.com", isPaid: true, userCount: "3M+", favicon: "https://writesonic.com/favicon.ico" },
   { id: "10", name: "QuillBot", description: "AI nástroj pro přeformulování a zlepšování textu", category: "Text", useCase: "Editace", url: "https://quillbot.com", isPaid: true, userCount: "15M+", favicon: "https://quillbot.com/favicon.ico" },
   
   // Image & Visual AI
   { id: "11", name: "Midjourney", description: "Nejkvalitnější AI generátor obrázků z textových popisů", category: "Obrázky", useCase: "Kreativita", url: "https://midjourney.com", isPaid: true, userCount: "15M+", isPopular: true, favicon: "https://cdn.midjourney.com/favicon.ico" },
-  { id: "12", name: "DALL-E 3", description: "OpenAI nástroj pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://openai.com/dall-e-3", isPaid: true, userCount: "8M+", isPopular: true, favicon: "https://cdn.oaistatic.com/_next/static/media/favicon-32x32.630a2b99.png" },
-  { id: "13", name: "Stable Diffusion", description: "Open-source AI pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://stability.ai", isPaid: false, userCount: "5M+", favicon: "https://stability.ai/favicon.png" },
+  { id: "12", name: "DALL-E 3", description: "OpenAI nástroj pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://openai.com/dall-e-3", isPaid: true, userCount: "8M+", isPopular: true, favicon: "https://openai.com/favicon.ico" },
+  { id: "13", name: "Stable Diffusion", description: "Open-source AI pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://stability.ai", isPaid: false, userCount: "5M+", favicon: "https://stability.ai/favicon.ico" },
   { id: "14", name: "Leonardo AI", description: "AI platforma pro tvorbu uměleckých děl", category: "Obrázky", useCase: "Kreativita", url: "https://leonardo.ai", isPaid: true, userCount: "2M+", favicon: "https://leonardo.ai/favicon.ico" },
   { id: "15", name: "Firefly", description: "Adobe AI pro generování obrázků a efektů", category: "Obrázky", useCase: "Design", url: "https://firefly.adobe.com", isPaid: true, userCount: "6M+", favicon: "https://www.adobe.com/favicon.ico" },
   { id: "16", name: "Canva AI", description: "AI funkce pro grafický design a prezentace", category: "Design", useCase: "Marketing", url: "https://canva.com", isPaid: false, userCount: "135M+", isPopular: true, favicon: "https://static.canva.com/web/images/favicon-1.ico" },
-  { id: "17", name: "Figma AI", description: "AI asistent pro UX/UI design a prototyping", category: "Design", useCase: "Prototyping", url: "https://figma.com", isPaid: false, userCount: "4M+", favicon: "https://static.figma.com/app/icon/1/favicon.svg" },
+  { id: "17", name: "Figma AI", description: "AI asistent pro UX/UI design a prototyping", category: "Design", useCase: "Prototyping", url: "https://figma.com", isPaid: false, userCount: "4M+", favicon: "https://static.figma.com/app/icon/1/favicon.ico" },
   { id: "18", name: "Photoshop AI", description: "Adobe AI nástroje integrované v Photoshopu", category: "Design", useCase: "Editace", url: "https://adobe.com/photoshop", isPaid: true, userCount: "25M+", favicon: "https://www.adobe.com/favicon.ico" },
   { id: "19", name: "Remove.bg", description: "AI pro automatické odstraňování pozadí", category: "Obrázky", useCase: "Editace", url: "https://remove.bg", isPaid: true, userCount: "12M+", favicon: "https://www.remove.bg/favicon-32x32.png" },
-  { id: "20", name: "Upscale.media", description: "AI pro zvětšování a zlepšování kvality obrázků", category: "Obrázky", useCase: "Editace", url: "https://upscale.media", isPaid: true, userCount: "500K+", favicon: "https://upscale.media/favicon-32x32.png" },
+  { id: "20", name: "Upscale.media", description: "AI pro zvětšování a zlepšování kvality obrázků", category: "Obrázky", useCase: "Editace", url: "https://upscale.media", isPaid: true, userCount: "500K+", favicon: "https://upscale.media/favicon.ico" },
   
   // Video & Animation
   { id: "21", name: "Runway ML", description: "Pokročilé AI nástroje pro video editaci a generování", category: "Video", useCase: "Tvorba obsahu", url: "https://runwayml.com", isPaid: true, userCount: "3M+", isPopular: true, favicon: "https://runwayml.com/favicon.ico" },
   { id: "22", name: "Pika Labs", description: "AI pro generování krátkých videí z textu", category: "Video", useCase: "Tvorba obsahu", url: "https://pika.art", isPaid: true, userCount: "1M+", favicon: "https://pika.art/favicon.ico" },
-  { id: "23", name: "Stable Video", description: "AI pro generování videí od Stability AI", category: "Video", useCase: "Tvorba obsahu", url: "https://stability.ai/video", isPaid: true, userCount: "800K+", favicon: "https://stability.ai/favicon.png" },
+  { id: "23", name: "Stable Video", description: "AI pro generování videí od Stability AI", category: "Video", useCase: "Tvorba obsahu", url: "https://stability.ai/video", isPaid: true, userCount: "800K+", favicon: "https://stability.ai/favicon.ico" },
   { id: "24", name: "Luma AI", description: "3D zachytávání a generování videí", category: "Video", useCase: "3D modelování", url: "https://lumalabs.ai", isPaid: false, userCount: "2M+", favicon: "https://lumalabs.ai/favicon.ico" },
   { id: "25", name: "D-ID", description: "AI pro tvorbu talking head videí", category: "Video", useCase: "Prezentace", url: "https://d-id.com", isPaid: true, userCount: "1.5M+", favicon: "https://d-id.com/favicon.ico" },
   { id: "26", name: "Synthesia", description: "AI avatary pro tvorbu prezentačních videí", category: "Video", useCase: "Prezentace", url: "https://synthesia.io", isPaid: true, userCount: "1.2M+", favicon: "https://synthesia.io/favicon.ico" },
@@ -134,33 +134,33 @@ const ContentPage = () => {
     return many;
   };
 
-  // Simplified categories and use cases with cleaner styling
+  // Get unique categories and use cases for filtering with enhanced styling
   const categories = [
-    { name: "Vše", icon: Globe },
-    { name: "Text", icon: FileText },
-    { name: "Obrázky", icon: Image },
-    { name: "Design", icon: Palette },
-    { name: "Video", icon: Video },
-    { name: "Audio", icon: Mic },
-    { name: "Kód", icon: Code },
-    { name: "Produktivita", icon: Zap },
-    { name: "Platformy", icon: Layers },
-    { name: "Agenti", icon: Brain },
-    { name: "Automatizace", icon: ArrowRight }
+    { name: "Vše", icon: Globe, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Text", icon: FileText, color: "bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200" },
+    { name: "Obrázky", icon: Image, color: "bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200" },
+    { name: "Design", icon: Palette, color: "bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200" },
+    { name: "Video", icon: Video, color: "bg-green-50 hover:bg-green-100 text-green-700 border-green-200" },
+    { name: "Audio", icon: Mic, color: "bg-yellow-50 hover:bg-yellow-100 text-yellow-700 border-yellow-200" },
+    { name: "Kód", icon: Code, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Produktivita", icon: Zap, color: "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200" },
+    { name: "Platformy", icon: Layers, color: "bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border-cyan-200" },
+    { name: "Agenti", icon: Brain, color: "bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200" },
+    { name: "Automatizace", icon: ArrowRight, color: "bg-red-50 hover:bg-red-100 text-red-700 border-red-200" }
   ];
 
   const useCases = [
-    { name: "Vše", icon: Globe },
-    { name: "Konverzace", icon: MessageSquare },
-    { name: "Analýza", icon: BarChart3 },
-    { name: "Výzkum", icon: Brain },
-    { name: "Editace", icon: Edit3 },
-    { name: "Kreativita", icon: Sparkles },
-    { name: "Marketing", icon: Megaphone },
-    { name: "Vývoj", icon: Code },
-    { name: "Business", icon: TrendingUp },
-    { name: "Prezentace", icon: Target },
-    { name: "Hudba", icon: Music }
+    { name: "Vše", icon: Globe, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Konverzace", icon: MessageSquare, color: "bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200" },
+    { name: "Analýza", icon: BarChart3, color: "bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200" },
+    { name: "Výzkum", icon: Brain, color: "bg-green-50 hover:bg-green-100 text-green-700 border-green-200" },
+    { name: "Editace", icon: Edit3, color: "bg-yellow-50 hover:bg-yellow-100 text-yellow-700 border-yellow-200" },
+    { name: "Kreativita", icon: Sparkles, color: "bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200" },
+    { name: "Marketing", icon: Megaphone, color: "bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200" },
+    { name: "Vývoj", icon: Code, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Business", icon: TrendingUp, color: "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200" },
+    { name: "Prezentace", icon: Target, color: "bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border-cyan-200" },
+    { name: "Hudba", icon: Music, color: "bg-red-50 hover:bg-red-100 text-red-700 border-red-200" }
   ];
 
   // Filter AI tools
@@ -308,6 +308,12 @@ const ContentPage = () => {
   const getCategoryIcon = (category: string) => {
     const categoryData = categories.find(cat => cat.name === category);
     return categoryData ? <categoryData.icon className="h-4 w-4" /> : <Wrench className="h-4 w-4" />;
+  };
+
+  // Get category color
+  const getCategoryColor = (category: string) => {
+    const categoryData = categories.find(cat => cat.name === category);
+    return categoryData ? categoryData.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-') : "bg-gray-50 text-gray-700 border-gray-200";
   };
 
   return (
@@ -724,10 +730,10 @@ const ContentPage = () => {
                   </div>
                 </div>
 
-                {/* Improved filtrace a hledání */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-6">
-                  {/* Enhanced Search */}
-                  <div className="flex flex-col lg:flex-row gap-4">
+                {/* Enhanced Filtrace a hledání */}
+                <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    {/* Enhanced Search */}
                     <div className="flex-1">
                       <div className="relative">
                         <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -740,16 +746,16 @@ const ContentPage = () => {
                       </div>
                     </div>
                     
-                    {/* Popular Toggle with better styling */}
+                    {/* Popular Toggle with new styling */}
                     <div className="flex items-center gap-3">
                       <Button
                         variant={showOnlyPopular ? "default" : "outline"}
                         size="lg"
                         onClick={() => setShowOnlyPopular(!showOnlyPopular)}
-                        className={`flex items-center gap-2 rounded-xl px-6 py-4 transition-all font-semibold ${
+                        className={`flex items-center gap-2 rounded-xl px-6 py-4 transition-all ${
                           showOnlyPopular 
                             ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white hover:from-orange-600 hover:to-red-700 shadow-lg' 
-                            : 'border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50 text-gray-700'
+                            : 'border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50'
                         }`}
                       >
                         <span className="text-lg">🚀</span>
@@ -758,65 +764,60 @@ const ContentPage = () => {
                     </div>
                   </div>
                   
-                  {/* Simplified and cleaner filters in single row with proper spacing */}
-                  <div className="space-y-4">
-                    {/* Category Filter */}
-                    <div className="space-y-3">
+                  {/* Enhanced Category Filter */}
+                  <div className="mt-8 pt-6 border-t border-gray-100">
+                    <div className="flex flex-wrap items-center gap-3 mb-6">
                       <div className="flex items-center gap-2">
-                        <Filter className="h-4 w-4 text-gray-500" />
-                        <span className="text-sm text-gray-600 font-medium">Kategorie</span>
+                        <Filter className="h-5 w-5 text-gray-500" />
+                        <span className="text-sm text-gray-600 font-semibold">Kategorie:</span>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        {categories.map(category => {
-                          const IconComponent = category.icon;
-                          return (
-                            <Button
-                              key={category.name}
-                              variant={selectedCategory === category.name ? "default" : "outline"}
-                              size="sm"
-                              onClick={() => setSelectedCategory(category.name)}
-                              className={`
-                                flex items-center gap-2 text-sm rounded-lg transition-all px-3 py-2 font-medium
-                                ${selectedCategory === category.name 
-                                  ? 'bg-gray-900 text-white shadow-sm hover:bg-gray-800' 
-                                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
-                                }
-                              `}
-                            >
-                              <IconComponent className="h-4 w-4" />
-                              {category.name}
-                            </Button>
-                          );
-                        })}
-                      </div>
+                      {categories.map(category => {
+                        const IconComponent = category.icon;
+                        return (
+                          <Button
+                            key={category.name}
+                            variant={selectedCategory === category.name ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedCategory(category.name)}
+                            className={`
+                              flex items-center gap-2 text-sm rounded-lg transition-all hover:scale-105 px-4 py-2 border-2
+                              ${selectedCategory === category.name 
+                                ? `${category.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-')} border-transparent font-semibold shadow-md` 
+                                : `${category.color} border-transparent hover:border-current`
+                              }
+                            `}
+                          >
+                            <IconComponent className="h-4 w-4" />
+                            {category.name}
+                          </Button>
+                        );
+                      })}
                     </div>
                     
-                    {/* Use Case Filter */}
-                    <div className="space-y-3">
-                      <span className="text-sm text-gray-600 font-medium">Účel použití</span>
-                      <div className="flex flex-wrap gap-2">
-                        {useCases.map(useCase => {
-                          const IconComponent = useCase.icon;
-                          return (
-                            <Button
-                              key={useCase.name}
-                              variant={selectedUseCase === useCase.name ? "default" : "outline"}
-                              size="sm"
-                              onClick={() => setSelectedUseCase(useCase.name)}
-                              className={`
-                                flex items-center gap-2 text-sm rounded-lg transition-all px-3 py-2 font-medium
-                                ${selectedUseCase === useCase.name 
-                                  ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700' 
-                                  : 'bg-white border-gray-200 text-gray-600 hover:bg-blue-50 hover:border-blue-300'
-                                }
-                              `}
-                            >
-                              <IconComponent className="h-4 w-4" />
-                              {useCase.name}
-                            </Button>
-                          );
-                        })}
-                      </div>
+                    {/* Enhanced Use Case Filter */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-sm text-gray-600 font-semibold">Účel:</span>
+                      {useCases.map(useCase => {
+                        const IconComponent = useCase.icon;
+                        return (
+                          <Button
+                            key={useCase.name}
+                            variant={selectedUseCase === useCase.name ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedUseCase(useCase.name)}
+                            className={`
+                              flex items-center gap-2 text-sm rounded-lg transition-all hover:scale-105 px-4 py-2 border-2
+                              ${selectedUseCase === useCase.name 
+                                ? `${useCase.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-')} border-transparent font-semibold shadow-md` 
+                                : `${useCase.color} border-transparent hover:border-current`
+                              }
+                            `}
+                          >
+                            <IconComponent className="h-4 w-4" />
+                            {useCase.name}
+                          </Button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -831,7 +832,7 @@ const ContentPage = () => {
                     <p className="text-gray-600">Zkuste upravit filtry nebo vyhledávací výraz</p>
                   </div>
                 ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredTools.map((tool) => (
                       <a
                         key={tool.id}
@@ -840,12 +841,12 @@ const ContentPage = () => {
                         rel="noopener noreferrer"
                         className="block group"
                       >
-                        <Card className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer h-full group-hover:scale-[1.02] group-hover:border-gray-300 bg-white">
-                          <CardHeader className="p-6">
-                            {/* Tool Header with Enhanced Favicon */}
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden group-hover:scale-110 transition-transform duration-300">
+                        <Card className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer h-full group-hover:scale-105 group-hover:border-gray-300 bg-white">
+                          <CardHeader className="p-8">
+                            {/* Tool Header with Favicon */}
+                            <div className="flex items-start justify-between mb-6">
+                              <div className="flex items-center gap-4">
+                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 ${getCategoryColor(tool.category)} relative overflow-hidden`}>
                                   {tool.favicon ? (
                                     <img 
                                       src={tool.favicon} 
@@ -857,8 +858,7 @@ const ContentPage = () => {
                                         const iconContainer = target.parentElement;
                                         if (iconContainer) {
                                           iconContainer.innerHTML = '';
-                                          const icon = getCategoryIcon(tool.category);
-                                          iconContainer.appendChild(icon as any);
+                                          iconContainer.appendChild(getCategoryIcon(tool.category) as any);
                                         }
                                       }}
                                     />
@@ -866,17 +866,23 @@ const ContentPage = () => {
                                     getCategoryIcon(tool.category)
                                   )}
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <CardTitle className="text-lg group-hover:text-gray-700 transition-colors duration-300 leading-tight truncate">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <CardTitle className="text-xl group-hover:text-gray-700 transition-colors duration-300 leading-tight">
                                       {tool.name}
                                     </CardTitle>
-                                    <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-gray-600 transition-colors flex-shrink-0" />
+                                    {tool.isPopular && (
+                                      <div className="bg-gradient-to-r from-orange-400 to-red-500 text-white text-xs px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                                        <span className="text-sm">🚀</span>
+                                        <span className="font-semibold">Oblíbené</span>
+                                      </div>
+                                    )}
+                                    <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
                                   </div>
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex items-center gap-3">
                                     <div className="flex items-center gap-1">
-                                      <Users className="h-3 w-3 text-blue-500" />
-                                      <span className="text-xs text-gray-600 font-medium">{tool.userCount}</span>
+                                      <Users className="h-4 w-4 text-blue-500" />
+                                      <span className="text-sm text-gray-600 font-medium">{tool.userCount} uživatelů</span>
                                     </div>
                                     <Badge 
                                       variant="outline" 
@@ -887,26 +893,20 @@ const ContentPage = () => {
                                   </div>
                                 </div>
                               </div>
-                              {tool.isPopular && (
-                                <div className="bg-gradient-to-r from-orange-400 to-red-500 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm font-semibold">
-                                  <span>🚀</span>
-                                  <span>Oblíbené</span>
-                                </div>
-                              )}
                             </div>
                             
                             {/* Tool Description */}
-                            <CardDescription className="text-gray-600 leading-relaxed mb-4 text-sm line-clamp-2">
+                            <CardDescription className="text-gray-600 leading-relaxed mb-6 text-base">
                               {tool.description}
                             </CardDescription>
                             
                             {/* Tool Tags */}
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <Badge className="text-xs font-medium bg-gray-100 text-gray-700 border-gray-200 flex items-center gap-1 px-2 py-1">
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <Badge className={`text-sm font-medium ${getCategoryColor(tool.category)} flex items-center gap-1.5 px-3 py-1`}>
                                 {getCategoryIcon(tool.category)}
                                 {tool.category}
                               </Badge>
-                              <Badge variant="outline" className="text-xs font-medium border-gray-200 px-2 py-1">
+                              <Badge variant="outline" className="text-sm font-medium border-2 px-3 py-1">
                                 {tool.useCase}
                               </Badge>
                             </div>
@@ -918,7 +918,7 @@ const ContentPage = () => {
                 )}
                 
                 {/* Results Summary */}
-                <div className="text-center pt-6 border-t border-gray-100">
+                <div className="text-center pt-8 border-t border-gray-100">
                   <p className="text-gray-600">
                     Zobrazeno <span className="font-semibold">{filteredTools.length}</span> z <span className="font-semibold">{aiTools.length}</span> nástrojů
                   </p>
