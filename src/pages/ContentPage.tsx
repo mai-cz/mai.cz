@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet";
-import { FileText, Newspaper, GraduationCap, BookOpen, Video, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles } from "lucide-react";
+import { FileText, Newspaper, GraduationCap, BookOpen, Wrench, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,57 @@ type NewsArticle = Tables<"news_articles">;
 type Course = Tables<"courses">;
 type Tutorial = Tables<"tutorials">;
 
+// AI Tools data
+interface AITool {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  useCase: string;
+  url: string;
+  isPaid: boolean;
+  rating: number;
+  imageUrl?: string;
+}
+
+const aiTools: AITool[] = [
+  // Text & Language
+  { id: "1", name: "ChatGPT", description: "Pokročilý jazykový model pro konverzace a tvorbu textu", category: "Text", useCase: "Psaní", url: "https://chat.openai.com", isPaid: true, rating: 4.8 },
+  { id: "2", name: "Claude", description: "AI asistent od Anthropic pro analýzu a tvorbu obsahu", category: "Text", useCase: "Analýza", url: "https://claude.ai", isPaid: true, rating: 4.7 },
+  { id: "3", name: "Gemini", description: "Google AI pro multimodální úkoly", category: "Text", useCase: "Výzkum", url: "https://gemini.google.com", isPaid: false, rating: 4.6 },
+  { id: "4", name: "Grammarly", description: "AI asistent pro kontrolu gramatiky a stylu", category: "Text", useCase: "Editace", url: "https://grammarly.com", isPaid: true, rating: 4.5 },
+  
+  // Image & Design
+  { id: "5", name: "Midjourney", description: "Generování obrázků z textových popisů", category: "Obrázky", useCase: "Kreativita", url: "https://midjourney.com", isPaid: true, rating: 4.9 },
+  { id: "6", name: "DALL-E 3", description: "OpenAI nástroj pro tvorbu obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://openai.com/dall-e-3", isPaid: true, rating: 4.7 },
+  { id: "7", name: "Canva AI", description: "AI funkce pro grafický design", category: "Design", useCase: "Marketing", url: "https://canva.com", isPaid: false, rating: 4.6 },
+  { id: "8", name: "Figma AI", description: "AI asistent pro UX/UI design", category: "Design", useCase: "Prototyping", url: "https://figma.com", isPaid: false, rating: 4.5 },
+  
+  // Video & Audio
+  { id: "9", name: "Runway ML", description: "AI nástroje pro video editaci a generování", category: "Video", useCase: "Tvorba obsahu", url: "https://runwayml.com", isPaid: true, rating: 4.8 },
+  { id: "10", name: "ElevenLabs", description: "Realistické hlasové klonování a TTS", category: "Audio", useCase: "Dabbing", url: "https://elevenlabs.io", isPaid: true, rating: 4.7 },
+  { id: "11", name: "Murf AI", description: "AI hlasový generátor pro prezentace", category: "Audio", useCase: "Prezentace", url: "https://murf.ai", isPaid: true, rating: 4.4 },
+  { id: "12", name: "Luma AI", description: "3D zachytávání a generování videí", category: "Video", useCase: "3D modelování", url: "https://lumalabs.ai", isPaid: false, rating: 4.6 },
+  
+  // Code & Development
+  { id: "13", name: "GitHub Copilot", description: "AI asistent pro programování", category: "Kód", useCase: "Vývoj", url: "https://github.com/copilot", isPaid: true, rating: 4.8 },
+  { id: "14", name: "Cursor", description: "AI-first code editor", category: "Kód", useCase: "Vývoj", url: "https://cursor.sh", isPaid: true, rating: 4.7 },
+  { id: "15", name: "v0", description: "AI nástroj pro generování UI komponent", category: "Kód", useCase: "Frontend", url: "https://v0.dev", isPaid: false, rating: 4.5 },
+  { id: "16", name: "Replit AI", description: "AI asistent pro online coding", category: "Kód", useCase: "Učení", url: "https://replit.com", isPaid: false, rating: 4.4 },
+  
+  // Productivity & Business
+  { id: "17", name: "Notion AI", description: "AI funkce pro produktivitu a organizaci", category: "Produktivita", useCase: "Organizace", url: "https://notion.so", isPaid: true, rating: 4.6 },
+  { id: "18", name: "Jasper", description: "AI copywriting pro marketing", category: "Text", useCase: "Marketing", url: "https://jasper.ai", isPaid: true, rating: 4.5 },
+  { id: "19", name: "Copy.ai", description: "AI asistent pro tvorbu marketingového obsahu", category: "Text", useCase: "Marketing", url: "https://copy.ai", isPaid: true, rating: 4.4 },
+  { id: "20", name: "Otter.ai", description: "AI přepis a poznámky z meetingů", category: "Audio", useCase: "Meetingy", url: "https://otter.ai", isPaid: false, rating: 4.5 },
+  
+  // AI Agents & Platforms
+  { id: "21", name: "LangChain", description: "Framework pro vývoj AI aplikací", category: "Platformy", useCase: "Vývoj", url: "https://langchain.com", isPaid: false, rating: 4.7 },
+  { id: "22", name: "AutoGPT", description: "Autonomní AI agent pro složité úkoly", category: "Agenti", useCase: "Automatizace", url: "https://autogpt.net", isPaid: false, rating: 4.3 },
+  { id: "23", name: "LangFlow", description: "Vizuální nástroj pro tvorbu AI workflow", category: "Platformy", useCase: "No-code", url: "https://langflow.org", isPaid: false, rating: 4.4 },
+  { id: "24", name: "Zapier AI", description: "AI automatizace pro business procesy", category: "Automatizace", useCase: "Business", url: "https://zapier.com/ai", isPaid: true, rating: 4.6 }
+];
+
 const ContentPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("novinky");
@@ -23,6 +74,10 @@ const ContentPage = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // AI Tools filtering
+  const [selectedCategory, setSelectedCategory] = useState<string>("Vše");
+  const [selectedUseCase, setSelectedUseCase] = useState<string>("Vše");
 
   // Helper funkce pro skloňování
   const getCountLabel = (count: number, singular: string, few: string, many: string) => {
@@ -30,6 +85,21 @@ const ContentPage = () => {
     if (count >= 2 && count <= 4) return few;
     return many;
   };
+
+  // Get unique categories and use cases for filtering
+  const categories = ["Vše", ...Array.from(new Set(aiTools.map(tool => tool.category)))];
+  const useCases = ["Vše", ...Array.from(new Set(aiTools.map(tool => tool.useCase)))];
+
+  // Filter AI tools
+  const filteredTools = aiTools.filter(tool => {
+    const matchesSearch = searchTerm === "" || 
+      tool.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tool.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "Vše" || tool.category === selectedCategory;
+    const matchesUseCase = selectedUseCase === "Vše" || tool.useCase === selectedUseCase;
+    
+    return matchesSearch && matchesCategory && matchesUseCase;
+  });
 
   // Kategorie obsahu
   const contentCategories = [
@@ -65,15 +135,14 @@ const ContentPage = () => {
       comingSoon: tutorials.length === 0
     },
     {
-      id: "webinare",
-      title: "Webináře", 
-      description: "Live vzdělávací obsahy",
-      icon: <Video className="h-5 w-5" />,
+      id: "nastroje",
+      title: "Nástroje", 
+      description: "Přehled nejlepších AI nástrojů",
+      icon: <Wrench className="h-5 w-5" />,
       color: "orange",
       gradient: "from-orange-500 to-red-600",
-      count: "0",
-      countLabel: "webinářů",
-      comingSoon: true
+      count: `${aiTools.length}`,
+      countLabel: getCountLabel(aiTools.length, "nástroj", "nástroje", "nástrojů")
     }
   ];
 
@@ -161,6 +230,23 @@ const ContentPage = () => {
     return `${readTime} min`;
   };
 
+  // Get category color
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      "Text": "bg-blue-100 text-blue-800 border-blue-200",
+      "Obrázky": "bg-purple-100 text-purple-800 border-purple-200",
+      "Design": "bg-pink-100 text-pink-800 border-pink-200",
+      "Video": "bg-green-100 text-green-800 border-green-200",
+      "Audio": "bg-yellow-100 text-yellow-800 border-yellow-200",
+      "Kód": "bg-gray-100 text-gray-800 border-gray-200",
+      "Produktivita": "bg-indigo-100 text-indigo-800 border-indigo-200",
+      "Platformy": "bg-cyan-100 text-cyan-800 border-cyan-200",
+      "Agenti": "bg-orange-100 text-orange-800 border-orange-200",
+      "Automatizace": "bg-red-100 text-red-800 border-red-200"
+    };
+    return colors[category] || "bg-gray-100 text-gray-800 border-gray-200";
+  };
+
   return (
     <>
       <Helmet>
@@ -228,7 +314,7 @@ const ContentPage = () => {
                               : 'bg-gray-100 text-gray-600'
                           }`}
                         >
-                          {category.count} {category.comingSoon ? 'webinářů' : category.countLabel}
+                          {category.count} {category.countLabel}
                         </Badge>
                       </div>
                     </TabsTrigger>
@@ -566,28 +652,132 @@ const ContentPage = () => {
                 )}
               </TabsContent>
 
-              <TabsContent value="webinare" className="space-y-8">
-                <div className="text-center py-16">
-                  <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                    <Video className="h-8 w-8 text-gray-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Webináře přicházejí brzy</h3>
-                  <p className="text-gray-600 mb-8">Připravujeme live vzdělávací obsahy s experty</p>
-                  <div className="grid md:grid-cols-3 gap-6 max-w-2xl mx-auto">
-                    {[
-                      { icon: Users, text: "Live diskuse" },
-                      { icon: Lightbulb, text: "Q&A sekce" },
-                      { icon: Calendar, text: "Expert hosté" }
-                    ].map((item, index) => (
-                      <div key={index} className="flex flex-col items-center gap-3 p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                          <item.icon className="h-5 w-5 text-gray-500" />
-                        </div>
-                        <span className="text-sm text-gray-600 text-center">{item.text}</span>
-                      </div>
-                    ))}
+              {/* AI Nástroje Content */}
+              <TabsContent value="nastroje" className="space-y-8">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h2 className="text-3xl font-bold text-gray-900 mb-2">AI Nástroje</h2>
+                    <p className="text-gray-600">Kompletní přehled nejlepších AI nástrojů pro všechny účely</p>
                   </div>
                 </div>
+
+                {/* Filtrace a hledání */}
+                <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+                  <div className="flex flex-col lg:flex-row gap-4">
+                    {/* Search */}
+                    <div className="flex-1">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                          placeholder="Hledat nástroje..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-10 pr-4 py-3 border-gray-300 rounded-lg focus:border-gray-400 focus:ring-gray-400"
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Category Filter */}
+                    <div className="flex gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <Filter className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm text-gray-600 font-medium">Kategorie:</span>
+                      </div>
+                      {categories.map(category => (
+                        <Button
+                          key={category}
+                          variant={selectedCategory === category ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedCategory(category)}
+                          className="text-xs"
+                        >
+                          {category}
+                        </Button>
+                      ))}
+                    </div>
+                    
+                    {/* Use Case Filter */}
+                    <div className="flex gap-2 flex-wrap">
+                      <span className="text-sm text-gray-600 font-medium">Účel:</span>
+                      {useCases.map(useCase => (
+                        <Button
+                          key={useCase}
+                          variant={selectedUseCase === useCase ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedUseCase(useCase)}
+                          className="text-xs"
+                        >
+                          {useCase}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* AI Tools Grid */}
+                {filteredTools.length === 0 ? (
+                  <div className="text-center py-16">
+                    <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                      <Wrench className="h-8 w-8 text-gray-400" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">Žádné nástroje nenalezeny</h3>
+                    <p className="text-gray-600">Zkuste upravit filtry nebo vyhledávací výraz</p>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredTools.map((tool) => (
+                      <a
+                        key={tool.id}
+                        href={tool.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block group"
+                      >
+                        <Card className="overflow-hidden rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer h-full">
+                          <CardHeader className="p-6">
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
+                                  <Wrench className="h-6 w-6 text-gray-600" />
+                                </div>
+                                <div>
+                                  <CardTitle className="text-lg group-hover:text-gray-700 transition-colors duration-300 leading-tight flex items-center gap-2">
+                                    {tool.name}
+                                    <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-gray-600" />
+                                  </CardTitle>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-yellow-500">⭐</span>
+                                      <span className="text-sm text-gray-600 font-medium">{tool.rating}</span>
+                                    </div>
+                                    {tool.isPaid && (
+                                      <Badge variant="outline" className="text-xs">
+                                        Placený
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <CardDescription className="text-gray-600 leading-relaxed mb-4">
+                              {tool.description}
+                            </CardDescription>
+                            
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Badge className={`text-xs ${getCategoryColor(tool.category)}`}>
+                                {tool.category}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {tool.useCase}
+                              </Badge>
+                            </div>
+                          </CardHeader>
+                        </Card>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
           </div>
@@ -599,4 +789,4 @@ const ContentPage = () => {
   );
 };
 
-export default ContentPage; 
+export default ContentPage;
