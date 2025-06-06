@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet";
-import { FileText, Newspaper, GraduationCap, BookOpen, Wrench, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles, Filter, Video } from "lucide-react";
+import { FileText, Newspaper, GraduationCap, BookOpen, Wrench, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles, Filter, Video, Star, Zap, Cpu, Palette, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ type NewsArticle = Tables<"news_articles">;
 type Course = Tables<"courses">;
 type Tutorial = Tables<"tutorials">;
 
-// AI Tools data
+// AI Tools data - Comprehensive list of current AI tools
 interface AITool {
   id: string;
   name: string;
@@ -27,44 +27,91 @@ interface AITool {
   isPaid: boolean;
   rating: number;
   imageUrl?: string;
+  isPopular?: boolean;
 }
 
 const aiTools: AITool[] = [
-  // Text & Language
-  { id: "1", name: "ChatGPT", description: "Pokročilý jazykový model pro konverzace a tvorbu textu", category: "Text", useCase: "Psaní", url: "https://chat.openai.com", isPaid: true, rating: 4.8 },
-  { id: "2", name: "Claude", description: "AI asistent od Anthropic pro analýzu a tvorbu obsahu", category: "Text", useCase: "Analýza", url: "https://claude.ai", isPaid: true, rating: 4.7 },
-  { id: "3", name: "Gemini", description: "Google AI pro multimodální úkoly", category: "Text", useCase: "Výzkum", url: "https://gemini.google.com", isPaid: false, rating: 4.6 },
-  { id: "4", name: "Grammarly", description: "AI asistent pro kontrolu gramatiky a stylu", category: "Text", useCase: "Editace", url: "https://grammarly.com", isPaid: true, rating: 4.5 },
+  // Text & Language Models
+  { id: "1", name: "ChatGPT", description: "Nejpokročilejší konverzační AI od OpenAI pro texty a kód", category: "Text", useCase: "Konverzace", url: "https://chat.openai.com", isPaid: true, rating: 4.8, isPopular: true },
+  { id: "2", name: "Claude", description: "Anthropic AI asistent s pokročilou analýzou dokumentů", category: "Text", useCase: "Analýza", url: "https://claude.ai", isPaid: true, rating: 4.7, isPopular: true },
+  { id: "3", name: "Gemini", description: "Google AI s multimodálními schopnostmi", category: "Text", useCase: "Výzkum", url: "https://gemini.google.com", isPaid: false, rating: 4.6, isPopular: true },
+  { id: "4", name: "Perplexity", description: "AI vyhledávač s aktuálními informacemi", category: "Text", useCase: "Výzkum", url: "https://perplexity.ai", isPaid: true, rating: 4.5 },
+  { id: "5", name: "Grammarly", description: "AI asistent pro kontrolu gramatiky a stylu psaní", category: "Text", useCase: "Editace", url: "https://grammarly.com", isPaid: true, rating: 4.5 },
+  { id: "6", name: "Notion AI", description: "AI funkce pro produktivitu a organizaci poznámek", category: "Text", useCase: "Produktivita", url: "https://notion.so", isPaid: true, rating: 4.6 },
+  { id: "7", name: "Jasper", description: "AI copywriting pro marketingový obsah", category: "Text", useCase: "Marketing", url: "https://jasper.ai", isPaid: true, rating: 4.5 },
+  { id: "8", name: "Copy.ai", description: "AI asistent pro tvorbu marketingového obsahu", category: "Text", useCase: "Marketing", url: "https://copy.ai", isPaid: true, rating: 4.4 },
+  { id: "9", name: "Writesonic", description: "AI nástroj pro copywriting a tvorbu obsahu", category: "Text", useCase: "Marketing", url: "https://writesonic.com", isPaid: true, rating: 4.3 },
+  { id: "10", name: "QuillBot", description: "AI nástroj pro přeformulování a zlepšování textu", category: "Text", useCase: "Editace", url: "https://quillbot.com", isPaid: true, rating: 4.4 },
   
-  // Image & Design
-  { id: "5", name: "Midjourney", description: "Generování obrázků z textových popisů", category: "Obrázky", useCase: "Kreativita", url: "https://midjourney.com", isPaid: true, rating: 4.9 },
-  { id: "6", name: "DALL-E 3", description: "OpenAI nástroj pro tvorbu obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://openai.com/dall-e-3", isPaid: true, rating: 4.7 },
-  { id: "7", name: "Canva AI", description: "AI funkce pro grafický design", category: "Design", useCase: "Marketing", url: "https://canva.com", isPaid: false, rating: 4.6 },
-  { id: "8", name: "Figma AI", description: "AI asistent pro UX/UI design", category: "Design", useCase: "Prototyping", url: "https://figma.com", isPaid: false, rating: 4.5 },
+  // Image & Visual AI
+  { id: "11", name: "Midjourney", description: "Nejkvalitnější AI generátor obrázků z textových popisů", category: "Obrázky", useCase: "Kreativita", url: "https://midjourney.com", isPaid: true, rating: 4.9, isPopular: true },
+  { id: "12", name: "DALL-E 3", description: "OpenAI nástroj pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://openai.com/dall-e-3", isPaid: true, rating: 4.7, isPopular: true },
+  { id: "13", name: "Stable Diffusion", description: "Open-source AI pro generování obrázků", category: "Obrázky", useCase: "Kreativita", url: "https://stability.ai", isPaid: false, rating: 4.6 },
+  { id: "14", name: "Leonardo AI", description: "AI platforma pro tvorbu uměleckých děl", category: "Obrázky", useCase: "Kreativita", url: "https://leonardo.ai", isPaid: true, rating: 4.5 },
+  { id: "15", name: "Firefly", description: "Adobe AI pro generování obrázků a efektů", category: "Obrázky", useCase: "Design", url: "https://firefly.adobe.com", isPaid: true, rating: 4.4 },
+  { id: "16", name: "Canva AI", description: "AI funkce pro grafický design a prezentace", category: "Design", useCase: "Marketing", url: "https://canva.com", isPaid: false, rating: 4.6, isPopular: true },
+  { id: "17", name: "Figma AI", description: "AI asistent pro UX/UI design a prototyping", category: "Design", useCase: "Prototyping", url: "https://figma.com", isPaid: false, rating: 4.5 },
+  { id: "18", name: "Photoshop AI", description: "Adobe AI nástroje integrované v Photoshopu", category: "Design", useCase: "Editace", url: "https://adobe.com/photoshop", isPaid: true, rating: 4.7 },
+  { id: "19", name: "Remove.bg", description: "AI pro automatické odstraňování pozadí", category: "Obrázky", useCase: "Editace", url: "https://remove.bg", isPaid: true, rating: 4.5 },
+  { id: "20", name: "Upscale.media", description: "AI pro zvětšování a zlepšování kvality obrázků", category: "Obrázky", useCase: "Editace", url: "https://upscale.media", isPaid: true, rating: 4.4 },
   
-  // Video & Audio
-  { id: "9", name: "Runway ML", description: "AI nástroje pro video editaci a generování", category: "Video", useCase: "Tvorba obsahu", url: "https://runwayml.com", isPaid: true, rating: 4.8 },
-  { id: "10", name: "ElevenLabs", description: "Realistické hlasové klonování a TTS", category: "Audio", useCase: "Dabbing", url: "https://elevenlabs.io", isPaid: true, rating: 4.7 },
-  { id: "11", name: "Murf AI", description: "AI hlasový generátor pro prezentace", category: "Audio", useCase: "Prezentace", url: "https://murf.ai", isPaid: true, rating: 4.4 },
-  { id: "12", name: "Luma AI", description: "3D zachytávání a generování videí", category: "Video", useCase: "3D modelování", url: "https://lumalabs.ai", isPaid: false, rating: 4.6 },
+  // Video & Animation
+  { id: "21", name: "Runway ML", description: "Pokročilé AI nástroje pro video editaci a generování", category: "Video", useCase: "Tvorba obsahu", url: "https://runwayml.com", isPaid: true, rating: 4.8, isPopular: true },
+  { id: "22", name: "Pika Labs", description: "AI pro generování krátkých videí z textu", category: "Video", useCase: "Tvorba obsahu", url: "https://pika.art", isPaid: true, rating: 4.6 },
+  { id: "23", name: "Stable Video", description: "AI pro generování videí od Stability AI", category: "Video", useCase: "Tvorba obsahu", url: "https://stability.ai/video", isPaid: true, rating: 4.5 },
+  { id: "24", name: "Luma AI", description: "3D zachytávání a generování videí", category: "Video", useCase: "3D modelování", url: "https://lumalabs.ai", isPaid: false, rating: 4.6 },
+  { id: "25", name: "D-ID", description: "AI pro tvorbu talking head videí", category: "Video", useCase: "Prezentace", url: "https://d-id.com", isPaid: true, rating: 4.3 },
+  { id: "26", name: "Synthesia", description: "AI avatary pro tvorbu prezentačních videí", category: "Video", useCase: "Prezentace", url: "https://synthesia.io", isPaid: true, rating: 4.4 },
+  { id: "27", name: "Kapwing AI", description: "AI nástroje pro video editaci online", category: "Video", useCase: "Editace", url: "https://kapwing.com", isPaid: true, rating: 4.2 },
+  
+  // Audio & Voice
+  { id: "28", name: "ElevenLabs", description: "Nejkvalitnější AI hlasové klonování a TTS", category: "Audio", useCase: "Dabbing", url: "https://elevenlabs.io", isPaid: true, rating: 4.7, isPopular: true },
+  { id: "29", name: "Murf AI", description: "AI hlasový generátor pro prezentace", category: "Audio", useCase: "Prezentace", url: "https://murf.ai", isPaid: true, rating: 4.4 },
+  { id: "30", name: "Speechify", description: "AI text-to-speech pro čtení dokumentů", category: "Audio", useCase: "Produktivita", url: "https://speechify.com", isPaid: true, rating: 4.5 },
+  { id: "31", name: "Otter.ai", description: "AI přepis a poznámky z meetingů", category: "Audio", useCase: "Meetingy", url: "https://otter.ai", isPaid: false, rating: 4.5 },
+  { id: "32", name: "Descript", description: "AI editace audia a videa pomocí textu", category: "Audio", useCase: "Editace", url: "https://descript.com", isPaid: true, rating: 4.6 },
+  { id: "33", name: "Adobe Podcast", description: "AI pro zlepšování kvality audio nahrávek", category: "Audio", useCase: "Editace", url: "https://podcast.adobe.com", isPaid: false, rating: 4.3 },
+  { id: "34", name: "Suno AI", description: "AI pro generování hudby z textových popisů", category: "Audio", useCase: "Hudba", url: "https://suno.ai", isPaid: true, rating: 4.4 },
+  { id: "35", name: "AIVA", description: "AI skladatel pro tvorbu hudby", category: "Audio", useCase: "Hudba", url: "https://aiva.ai", isPaid: true, rating: 4.2 },
   
   // Code & Development
-  { id: "13", name: "GitHub Copilot", description: "AI asistent pro programování", category: "Kód", useCase: "Vývoj", url: "https://github.com/copilot", isPaid: true, rating: 4.8 },
-  { id: "14", name: "Cursor", description: "AI-first code editor", category: "Kód", useCase: "Vývoj", url: "https://cursor.sh", isPaid: true, rating: 4.7 },
-  { id: "15", name: "v0", description: "AI nástroj pro generování UI komponent", category: "Kód", useCase: "Frontend", url: "https://v0.dev", isPaid: false, rating: 4.5 },
-  { id: "16", name: "Replit AI", description: "AI asistent pro online coding", category: "Kód", useCase: "Učení", url: "https://replit.com", isPaid: false, rating: 4.4 },
+  { id: "36", name: "GitHub Copilot", description: "AI asistent pro programování od GitHubu", category: "Kód", useCase: "Vývoj", url: "https://github.com/copilot", isPaid: true, rating: 4.8, isPopular: true },
+  { id: "37", name: "Cursor", description: "AI-first code editor s pokročilými funkcemi", category: "Kód", useCase: "Vývoj", url: "https://cursor.sh", isPaid: true, rating: 4.7, isPopular: true },
+  { id: "38", name: "v0", description: "AI nástroj pro generování UI komponent od Vercel", category: "Kód", useCase: "Frontend", url: "https://v0.dev", isPaid: false, rating: 4.5 },
+  { id: "39", name: "Replit AI", description: "AI asistent pro online coding a učení", category: "Kód", useCase: "Učení", url: "https://replit.com", isPaid: false, rating: 4.4 },
+  { id: "40", name: "Tabnine", description: "AI autocompletování kódu pro všechny IDE", category: "Kód", useCase: "Vývoj", url: "https://tabnine.com", isPaid: true, rating: 4.3 },
+  { id: "41", name: "CodeWhisperer", description: "Amazon AI asistent pro programování", category: "Kód", useCase: "Vývoj", url: "https://aws.amazon.com/codewhisperer", isPaid: false, rating: 4.2 },
+  { id: "42", name: "Codeium", description: "Bezplatný AI asistent pro kód", category: "Kód", useCase: "Vývoj", url: "https://codeium.com", isPaid: false, rating: 4.4 },
   
   // Productivity & Business
-  { id: "17", name: "Notion AI", description: "AI funkce pro produktivitu a organizaci", category: "Produktivita", useCase: "Organizace", url: "https://notion.so", isPaid: true, rating: 4.6 },
-  { id: "18", name: "Jasper", description: "AI copywriting pro marketing", category: "Text", useCase: "Marketing", url: "https://jasper.ai", isPaid: true, rating: 4.5 },
-  { id: "19", name: "Copy.ai", description: "AI asistent pro tvorbu marketingového obsahu", category: "Text", useCase: "Marketing", url: "https://copy.ai", isPaid: true, rating: 4.4 },
-  { id: "20", name: "Otter.ai", description: "AI přepis a poznámky z meetingů", category: "Audio", useCase: "Meetingy", url: "https://otter.ai", isPaid: false, rating: 4.5 },
+  { id: "43", name: "Zapier AI", description: "AI automatizace pro business procesy", category: "Automatizace", useCase: "Business", url: "https://zapier.com/ai", isPaid: true, rating: 4.6 },
+  { id: "44", name: "Monday.com AI", description: "AI funkce pro projektový management", category: "Produktivita", useCase: "Management", url: "https://monday.com", isPaid: true, rating: 4.4 },
+  { id: "45", name: "Gamma", description: "AI pro tvorbu prezentací a dokumentů", category: "Produktivita", useCase: "Prezentace", url: "https://gamma.app", isPaid: true, rating: 4.5 },
+  { id: "46", name: "Beautiful.AI", description: "AI asistent pro tvorbu prezentací", category: "Produktivita", useCase: "Prezentace", url: "https://beautiful.ai", isPaid: true, rating: 4.3 },
+  { id: "47", name: "Tome", description: "AI storytelling platforma pro prezentace", category: "Produktivita", useCase: "Prezentace", url: "https://tome.app", isPaid: true, rating: 4.4 },
+  { id: "48", name: "Krisp", description: "AI pro potlačení hluku během hovorů", category: "Produktivita", useCase: "Meetingy", url: "https://krisp.ai", isPaid: true, rating: 4.5 },
   
   // AI Agents & Platforms
-  { id: "21", name: "LangChain", description: "Framework pro vývoj AI aplikací", category: "Platformy", useCase: "Vývoj", url: "https://langchain.com", isPaid: false, rating: 4.7 },
-  { id: "22", name: "AutoGPT", description: "Autonomní AI agent pro složité úkoly", category: "Agenti", useCase: "Automatizace", url: "https://autogpt.net", isPaid: false, rating: 4.3 },
-  { id: "23", name: "LangFlow", description: "Vizuální nástroj pro tvorbu AI workflow", category: "Platformy", useCase: "No-code", url: "https://langflow.org", isPaid: false, rating: 4.4 },
-  { id: "24", name: "Zapier AI", description: "AI automatizace pro business procesy", category: "Automatizace", useCase: "Business", url: "https://zapier.com/ai", isPaid: true, rating: 4.6 }
+  { id: "49", name: "AutoGPT", description: "Autonomní AI agent pro složité úkoly", category: "Agenti", useCase: "Automatizace", url: "https://autogpt.net", isPaid: false, rating: 4.3 },
+  { id: "50", name: "LangChain", description: "Framework pro vývoj AI aplikací", category: "Platformy", useCase: "Vývoj", url: "https://langchain.com", isPaid: false, rating: 4.7 },
+  { id: "51", name: "LangFlow", description: "Vizuální nástroj pro tvorbu AI workflow", category: "Platformy", useCase: "No-code", url: "https://langflow.org", isPaid: false, rating: 4.4 },
+  { id: "52", name: "Flowise", description: "Drag & drop nástroj pro AI aplikace", category: "Platformy", useCase: "No-code", url: "https://flowiseai.com", isPaid: false, rating: 4.3 },
+  { id: "53", name: "Make.com", description: "No-code automatizace s AI integrací", category: "Automatizace", useCase: "Business", url: "https://make.com", isPaid: true, rating: 4.5 },
+  { id: "54", name: "n8n", description: "Open-source workflow automatizace", category: "Automatizace", useCase: "Business", url: "https://n8n.io", isPaid: false, rating: 4.4 },
+  
+  // Search & Research
+  { id: "55", name: "Phind", description: "AI vyhledávač specializovaný na programování", category: "Text", useCase: "Vývoj", url: "https://phind.com", isPaid: false, rating: 4.4 },
+  { id: "56", name: "You.com", description: "AI vyhledávač s personalizací", category: "Text", useCase: "Výzkum", url: "https://you.com", isPaid: false, rating: 4.2 },
+  { id: "57", name: "Consensus", description: "AI pro vyhledávání ve vědeckých publikacích", category: "Text", useCase: "Výzkum", url: "https://consensus.app", isPaid: true, rating: 4.3 },
+  { id: "58", name: "Semantic Scholar", description: "AI-powered akademický vyhledávač", category: "Text", useCase: "Výzkum", url: "https://semanticscholar.org", isPaid: false, rating: 4.4 },
+  
+  // Specialized Tools
+  { id: "59", name: "Loom AI", description: "AI funkce pro nahrávání a editaci screencastů", category: "Video", useCase: "Komunikace", url: "https://loom.com", isPaid: true, rating: 4.4 },
+  { id: "60", name: "Calendly AI", description: "AI asistent pro plánování meetingů", category: "Produktivita", useCase: "Plánování", url: "https://calendly.com", isPaid: true, rating: 4.3 },
+  { id: "61", name: "Superhuman", description: "AI-powered email klient", category: "Produktivita", useCase: "Email", url: "https://superhuman.com", isPaid: true, rating: 4.6 },
+  { id: "62", name: "Lavender", description: "AI asistent pro sales emaily", category: "Text", useCase: "Sales", url: "https://lavender.ai", isPaid: true, rating: 4.2 },
+  { id: "63", name: "Crystal", description: "AI pro analýzu osobnosti v komunikaci", category: "Text", useCase: "Komunikace", url: "https://crystalknows.com", isPaid: true, rating: 4.1 },
+  { id: "64", name: "Topaz Labs", description: "AI pro zlepšování kvality fotek a videí", category: "Obrázky", useCase: "Editace", url: "https://topazlabs.com", isPaid: true, rating: 4.5 }
 ];
 
 const ContentPage = () => {
@@ -78,6 +125,7 @@ const ContentPage = () => {
   // AI Tools filtering
   const [selectedCategory, setSelectedCategory] = useState<string>("Vše");
   const [selectedUseCase, setSelectedUseCase] = useState<string>("Vše");
+  const [showOnlyPopular, setShowOnlyPopular] = useState<boolean>(false);
 
   // Helper funkce pro skloňování
   const getCountLabel = (count: number, singular: string, few: string, many: string) => {
@@ -97,8 +145,9 @@ const ContentPage = () => {
       tool.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "Vše" || tool.category === selectedCategory;
     const matchesUseCase = selectedUseCase === "Vše" || tool.useCase === selectedUseCase;
+    const matchesPopular = !showOnlyPopular || tool.isPopular;
     
-    return matchesSearch && matchesCategory && matchesUseCase;
+    return matchesSearch && matchesCategory && matchesUseCase && matchesPopular;
   });
 
   // Kategorie obsahu
@@ -230,21 +279,38 @@ const ContentPage = () => {
     return `${readTime} min`;
   };
 
+  // Get category icon
+  const getCategoryIcon = (category: string) => {
+    const icons: Record<string, React.ReactNode> = {
+      "Text": <FileText className="h-4 w-4" />,
+      "Obrázky": <Palette className="h-4 w-4" />,
+      "Design": <Sparkles className="h-4 w-4" />,
+      "Video": <Video className="h-4 w-4" />,
+      "Audio": <Mic className="h-4 w-4" />,
+      "Kód": <Cpu className="h-4 w-4" />,
+      "Produktivita": <Zap className="h-4 w-4" />,
+      "Platformy": <Wrench className="h-4 w-4" />,
+      "Agenti": <Users className="h-4 w-4" />,
+      "Automatizace": <ArrowRight className="h-4 w-4" />
+    };
+    return icons[category] || <Wrench className="h-4 w-4" />;
+  };
+
   // Get category color
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
-      "Text": "bg-blue-100 text-blue-800 border-blue-200",
-      "Obrázky": "bg-purple-100 text-purple-800 border-purple-200",
-      "Design": "bg-pink-100 text-pink-800 border-pink-200",
-      "Video": "bg-green-100 text-green-800 border-green-200",
-      "Audio": "bg-yellow-100 text-yellow-800 border-yellow-200",
-      "Kód": "bg-gray-100 text-gray-800 border-gray-200",
-      "Produktivita": "bg-indigo-100 text-indigo-800 border-indigo-200",
-      "Platformy": "bg-cyan-100 text-cyan-800 border-cyan-200",
-      "Agenti": "bg-orange-100 text-orange-800 border-orange-200",
-      "Automatizace": "bg-red-100 text-red-800 border-red-200"
+      "Text": "bg-blue-50 text-blue-700 border-blue-200",
+      "Obrázky": "bg-purple-50 text-purple-700 border-purple-200",
+      "Design": "bg-pink-50 text-pink-700 border-pink-200",
+      "Video": "bg-green-50 text-green-700 border-green-200",
+      "Audio": "bg-yellow-50 text-yellow-700 border-yellow-200",
+      "Kód": "bg-gray-50 text-gray-700 border-gray-200",
+      "Produktivita": "bg-indigo-50 text-indigo-700 border-indigo-200",
+      "Platformy": "bg-cyan-50 text-cyan-700 border-cyan-200",
+      "Agenti": "bg-orange-50 text-orange-700 border-orange-200",
+      "Automatizace": "bg-red-50 text-red-700 border-red-200"
     };
-    return colors[category] || "bg-gray-100 text-gray-800 border-gray-200";
+    return colors[category] || "bg-gray-50 text-gray-700 border-gray-200";
   };
 
   return (
@@ -652,7 +718,7 @@ const ContentPage = () => {
                 )}
               </TabsContent>
 
-              {/* AI Nástroje Content */}
+              {/* Enhanced AI Nástroje Content */}
               <TabsContent value="nastroje" className="space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
@@ -661,24 +727,39 @@ const ContentPage = () => {
                   </div>
                 </div>
 
-                {/* Filtrace a hledání */}
-                <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
-                  <div className="flex flex-col lg:flex-row gap-4">
-                    {/* Search */}
+                {/* Enhanced Filtrace a hledání */}
+                <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    {/* Enhanced Search */}
                     <div className="flex-1">
                       <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                         <Input
-                          placeholder="Hledat nástroje..."
+                          placeholder="Hledat nástroje podle názvu nebo popisu..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className="pl-10 pr-4 py-3 border-gray-300 rounded-lg focus:border-gray-400 focus:ring-gray-400"
+                          className="pl-12 pr-4 py-4 text-base border-gray-300 rounded-xl focus:border-gray-400 focus:ring-gray-400 bg-gray-50 focus:bg-white transition-all"
                         />
                       </div>
                     </div>
                     
-                    {/* Category Filter */}
-                    <div className="flex gap-2 flex-wrap">
+                    {/* Popular Toggle */}
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant={showOnlyPopular ? "default" : "outline"}
+                        size="lg"
+                        onClick={() => setShowOnlyPopular(!showOnlyPopular)}
+                        className="flex items-center gap-2 rounded-xl px-6"
+                      >
+                        <Star className="h-4 w-4" />
+                        Pouze populární
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {/* Enhanced Category Filter */}
+                  <div className="mt-6 pt-6 border-t border-gray-100">
+                    <div className="flex flex-wrap items-center gap-3 mb-4">
                       <div className="flex items-center gap-2">
                         <Filter className="h-4 w-4 text-gray-500" />
                         <span className="text-sm text-gray-600 font-medium">Kategorie:</span>
@@ -689,15 +770,15 @@ const ContentPage = () => {
                           variant={selectedCategory === category ? "default" : "outline"}
                           size="sm"
                           onClick={() => setSelectedCategory(category)}
-                          className="text-xs"
+                          className="text-sm rounded-lg transition-all hover:scale-105"
                         >
                           {category}
                         </Button>
                       ))}
                     </div>
                     
-                    {/* Use Case Filter */}
-                    <div className="flex gap-2 flex-wrap">
+                    {/* Enhanced Use Case Filter */}
+                    <div className="flex flex-wrap items-center gap-3">
                       <span className="text-sm text-gray-600 font-medium">Účel:</span>
                       {useCases.map(useCase => (
                         <Button
@@ -705,7 +786,7 @@ const ContentPage = () => {
                           variant={selectedUseCase === useCase ? "default" : "outline"}
                           size="sm"
                           onClick={() => setSelectedUseCase(useCase)}
-                          className="text-xs"
+                          className="text-sm rounded-lg transition-all hover:scale-105"
                         >
                           {useCase}
                         </Button>
@@ -714,7 +795,7 @@ const ContentPage = () => {
                   </div>
                 </div>
 
-                {/* AI Tools Grid */}
+                {/* Enhanced AI Tools Grid */}
                 {filteredTools.length === 0 ? (
                   <div className="text-center py-16">
                     <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
@@ -724,7 +805,7 @@ const ContentPage = () => {
                     <p className="text-gray-600">Zkuste upravit filtry nebo vyhledávací výraz</p>
                   </div>
                 ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredTools.map((tool) => (
                       <a
                         key={tool.id}
@@ -733,42 +814,55 @@ const ContentPage = () => {
                         rel="noopener noreferrer"
                         className="block group"
                       >
-                        <Card className="overflow-hidden rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer h-full">
-                          <CardHeader className="p-6">
-                            <div className="flex items-start justify-between mb-3">
-                              <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
-                                  <Wrench className="h-6 w-6 text-gray-600" />
+                        <Card className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer h-full group-hover:scale-105 group-hover:border-gray-300">
+                          <CardHeader className="p-8">
+                            {/* Tool Header */}
+                            <div className="flex items-start justify-between mb-6">
+                              <div className="flex items-center gap-4">
+                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 ${getCategoryColor(tool.category)}`}>
+                                  {getCategoryIcon(tool.category)}
                                 </div>
-                                <div>
-                                  <CardTitle className="text-lg group-hover:text-gray-700 transition-colors duration-300 leading-tight flex items-center gap-2">
-                                    {tool.name}
-                                    <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-gray-600" />
-                                  </CardTitle>
-                                  <div className="flex items-center gap-2 mt-1">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <CardTitle className="text-xl group-hover:text-gray-700 transition-colors duration-300 leading-tight">
+                                      {tool.name}
+                                    </CardTitle>
+                                    {tool.isPopular && (
+                                      <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                                        <Star className="h-3 w-3 fill-current" />
+                                        <span className="font-medium">Populární</span>
+                                      </div>
+                                    )}
+                                    <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                                  </div>
+                                  <div className="flex items-center gap-3">
                                     <div className="flex items-center gap-1">
                                       <span className="text-yellow-500">⭐</span>
                                       <span className="text-sm text-gray-600 font-medium">{tool.rating}</span>
                                     </div>
-                                    {tool.isPaid && (
-                                      <Badge variant="outline" className="text-xs">
-                                        Placený
-                                      </Badge>
-                                    )}
+                                    <Badge 
+                                      variant="outline" 
+                                      className={`text-xs ${tool.isPaid ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-green-50 text-green-700 border-green-200'}`}
+                                    >
+                                      {tool.isPaid ? 'Placený' : 'Zdarma'}
+                                    </Badge>
                                   </div>
                                 </div>
                               </div>
                             </div>
                             
-                            <CardDescription className="text-gray-600 leading-relaxed mb-4">
+                            {/* Tool Description */}
+                            <CardDescription className="text-gray-600 leading-relaxed mb-6 text-base">
                               {tool.description}
                             </CardDescription>
                             
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <Badge className={`text-xs ${getCategoryColor(tool.category)}`}>
+                            {/* Tool Tags */}
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <Badge className={`text-sm font-medium ${getCategoryColor(tool.category)} flex items-center gap-1`}>
+                                {getCategoryIcon(tool.category)}
                                 {tool.category}
                               </Badge>
-                              <Badge variant="outline" className="text-xs">
+                              <Badge variant="outline" className="text-sm font-medium">
                                 {tool.useCase}
                               </Badge>
                             </div>
@@ -778,6 +872,13 @@ const ContentPage = () => {
                     ))}
                   </div>
                 )}
+                
+                {/* Results Summary */}
+                <div className="text-center pt-8 border-t border-gray-100">
+                  <p className="text-gray-600">
+                    Zobrazeno <span className="font-semibold">{filteredTools.length}</span> z <span className="font-semibold">{aiTools.length}</span> nástrojů
+                  </p>
+                </div>
               </TabsContent>
             </Tabs>
           </div>
