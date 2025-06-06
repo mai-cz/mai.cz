@@ -20,7 +20,10 @@ import {
   Send as Whatsapp,
   Edit,
   Trash2,
-  Eye
+  Eye,
+  Bot,
+  Sparkles,
+  ArrowRight
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LiveIndicator } from "@/components/LiveIndicator";
@@ -95,6 +98,36 @@ const ArticleDetail = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [viewsCount, setViewsCount] = useState<number>(0);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Check authentication status
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsLoggedIn(!!data.session);
+    };
+    
+    checkAuth();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoggedIn(!!session);
+    });
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Handle Agent CTA click
+  const handleAgentCTA = () => {
+    if (isLoggedIn) {
+      // Redirect to agent detail (assuming there's an AI Novář agent)
+      navigate('/agenti/ai-novar');
+    } else {
+      // Redirect to registration
+      navigate('/registrace');
+    }
+  };
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -122,6 +155,21 @@ const ArticleDetail = () => {
         }
 
         setArticle(articleData);
+
+        // Jednorázová aktualizace autora v databázi (spustí se jen jednou)
+        if (articleData.author === "AI Novinář") {
+          try {
+            await supabase
+              .from('news_articles')
+              .update({ author: "Agent Ráďar – AI žurnalista MAI.cz" })
+              .eq('id', articleData.id);
+            
+            // Aktualizuj lokální stav
+            setArticle(prev => prev ? { ...prev, author: "Agent Ráďar – AI žurnalista MAI.cz" } : null);
+          } catch (updateError) {
+            console.error('Chyba při aktualizaci autora:', updateError);
+          }
+        }
 
         // --- INKREMENTACE VIEWS ---
         try {
@@ -344,9 +392,9 @@ const ArticleDetail = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-white via-blue-50/30 to-purple-50/20">
+      {/* Background effects */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>
         <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-gradient-to-tr from-agent-orange/10 to-agent-red/5 rounded-full blur-3xl"></div>
         <div className="absolute top-40 left-1/2 transform -translate-x-1/2 w-40 h-40 bg-gradient-to-r from-agent-blue/5 to-agent-purple/5 rounded-full blur-2xl animate-pulse-slow"></div>
@@ -359,7 +407,7 @@ const ArticleDetail = () => {
         <div className="container mx-auto flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Radio className="h-4 w-4 animate-pulse" />
-            <span className="text-sm font-medium">Nejnovější události ze světa technologií</span>
+            <span className="text-sm font-medium">Toto je výstup AI agenta. Takhle může vypadat budoucnost zpravodajství i ve vaší firmě.</span>
           </div>
           <div className="hidden md:flex items-center gap-1 text-white/80 text-xs">
             <Clock className="h-3 w-3" />
@@ -455,13 +503,13 @@ const ArticleDetail = () => {
               <div className="flex items-center justify-between mb-5 p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10 border-2 border-white shadow-sm">
-                    <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" alt="AI Novinář" />
+                    <AvatarImage src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?ixlib=rb-4.0.3" alt="Agent Ráďar – AI žurnalista MAI.cz" />
                     <AvatarFallback className="bg-agent-blue/10 text-agent-blue">AI</AvatarFallback>
                   </Avatar>
                   
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-lg">{article.author || "AI Novinář"}</span>
+                      <span className="font-medium text-lg">{article.author || "Agent Ráďar – AI žurnalista MAI.cz"}</span>
                       <Badge variant="outline" className="text-xs bg-agent-blue/10 border-0 text-agent-blue flex gap-1 items-center">
                         <Activity className="h-3 w-3" />
                         Verified
@@ -671,6 +719,50 @@ const ArticleDetail = () => {
                 Zdroj článku: <a href={article.source_url} target="_blank" rel="noopener noreferrer" className="text-agent-purple underline">{article.source_url}</a>
               </div>
             )}
+
+            {/* AI Agent CTA Section */}
+            <div className="mt-12 bg-gradient-to-r from-purple-500 to-blue-600 rounded-2xl p-8 text-white relative overflow-hidden">
+              {/* Background decoration */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-8 translate-x-8"></div>
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-4 -translate-x-4"></div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Bot className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold">AI Novář pro váš web</h3>
+                    <p className="text-white/80 text-sm">Automatizované zpravodajství pomocí AI</p>
+                  </div>
+                </div>
+                
+                <p className="text-white/90 mb-6 leading-relaxed">
+                  Tento článek byl vytvořen pomocí AI agenta, který dokáže automaticky sledovat a zpracovávat 
+                  nejnovější informace z technologického světa. Představte si, jak by podobný agent mohl 
+                  fungovat pro vaši firmu nebo oblast podnikání.
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  <Button 
+                    onClick={handleAgentCTA}
+                    size="lg"
+                    className="bg-white text-purple-600 hover:bg-white/90 font-semibold px-6 py-3 flex items-center gap-2"
+                  >
+                    <Sparkles className="h-5 w-5" />
+                    {isLoggedIn ? "Prozkoumat AI Nováře" : "Vyzkoušej agenta AI Nováře pro svůj web"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  
+                  {!isLoggedIn && (
+                    <div className="text-white/80 text-sm flex items-center gap-2">
+                      <div className="w-2 h-2 bg-white/60 rounded-full"></div>
+                      <span>Registrace zdarma</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </article>
         </div>
         

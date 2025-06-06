@@ -20,6 +20,11 @@ const AuthPage = () => {
   
   const { isLoading, signInWithPassword, signUpWithPassword, signInWithOAuth } = useAuth();
 
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     // Check if user is already authenticated
     const checkAuth = async () => {
@@ -211,35 +216,6 @@ const AuthPage = () => {
               )}
             </div>
           </div>
-          
-          {/* Benefits for Registration */}
-          {!isSignIn && (
-            <div className="mt-8 bg-white/60 backdrop-blur-sm rounded-xl p-6 border border-gray-100">
-              <h3 className="text-sm font-medium text-gray-900 mb-3 text-center">
-                Proč si vytvořit účet?
-              </h3>
-              <div className="space-y-2">
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-green-500" />
-                  </div>
-                  <span>Přístup ke všem AI agentům</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-blue-500" />
-                  </div>
-                  <span>Uložení oblíbených nástrojů</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-purple-500" />
-                  </div>
-                  <span>Personalizované doporučení</span>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </main>
       <Footer />

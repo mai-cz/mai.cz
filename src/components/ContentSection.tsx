@@ -51,7 +51,7 @@ const ContentSection = () => {
       if (!a.author) return;
       counts[a.author] = (counts[a.author] || 0) + 1;
     });
-    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "AI Novinář";
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Agent Ráďar – AI žurnalista MAI.cz";
   })();
 
   // Ukázkové články pro případ, že nemáme žádné články v databázi
@@ -63,7 +63,7 @@ const ContentSection = () => {
       published_at: "2025-05-10",
       category: "Nové technologie",
       read_time: 5,
-      author: "AI Novinář",
+      author: "Agent Ráďar – AI žurnalista MAI.cz",
       image_url: null,
       slug: "openai-gpt-5",
       is_live: true,
@@ -134,7 +134,7 @@ const ContentSection = () => {
           <h2 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent">Novinky & Aktuálně</h2>
           <p className="text-gray-600">
             Objevte nejnovější zprávy ze světa AI a technologií, plně spravované
-            <span className="font-medium"> AI Novinářem</span>
+            <span className="font-medium"> Agentem Ráďar</span>
           </p>
         </div>
         
@@ -183,7 +183,7 @@ const ContentSection = () => {
                             <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-0">
                               <div className="flex items-center gap-1.5 text-white/90 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full">
                                 <Activity className="h-3.5 w-3.5 text-agent-blue" />
-                                <span className="text-xs sm:text-sm">{news[0].author || "AI Novinář"}</span>
+                                <span className="text-xs sm:text-sm">{news[0].author || "Agent Ráďar – AI žurnalista MAI.cz"}</span>
                               </div>
                               <div className="flex items-center gap-1.5 text-white/90 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full">
                                 <Clock className="h-3 w-3" />
@@ -316,7 +316,7 @@ const ContentSection = () => {
                     <div className="flex items-center justify-between p-3 text-xs">
                       <div className="flex items-center gap-1 text-gray-500">
                         <Activity className="h-3 w-3 text-agent-blue" />
-                        <span>{item.author || "AI Novinář"}</span>
+                        <span>{item.author || "Agent Ráďar – AI žurnalista MAI.cz"}</span>
                       </div>
                       
                       <div className="flex items-center gap-1 text-gray-500">

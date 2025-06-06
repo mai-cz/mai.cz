@@ -44,6 +44,30 @@ const NewsPage = () => {
       // Extract unique categories
       const uniqueCategories = [...new Set(articles.map(article => article.category).filter(Boolean))] as string[];
       setCategories(uniqueCategories);
+
+      // Jednorázová aktualizace všech článků s autorem "AI Novinář"
+      const updateOldAuthors = async () => {
+        const articlesToUpdate = articles.filter(article => article.author === "AI Novinář");
+        if (articlesToUpdate.length > 0) {
+          try {
+            await supabase
+              .from('news_articles')
+              .update({ author: "Agent Ráďar – AI žurnalista MAI.cz" })
+              .in('id', articlesToUpdate.map(a => a.id));
+            
+            console.log(`Aktualizováno ${articlesToUpdate.length} článků s novým autorem.`);
+            
+            // Obnovit data po aktualizaci
+            setTimeout(() => {
+              window.location.reload();
+            }, 1000);
+          } catch (error) {
+            console.error('Chyba při aktualizaci autorů:', error);
+          }
+        }
+      };
+
+      updateOldAuthors();
     }
     window.scrollTo(0, 0);
   }, [articles]);
@@ -171,7 +195,7 @@ const NewsPage = () => {
             </div>
           )}
           
-          <p className="text-lg text-gray-600">Autonomně získává, zpracovává a publikuje  náš AI Novinář 🤖 24/7</p>
+          <p className="text-lg text-gray-600">Autonomně získává, zpracovává a publikuje  náš Agent Ráďar – AI žurnalista MAI.cz 🤖 24/7</p>
         </div>
 
         {/* Categories Filter */}
