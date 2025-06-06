@@ -3,13 +3,12 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet";
-import { FileText, Newspaper, GraduationCap, BookOpen, Wrench, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles, Filter, Video, Star, Zap, Cpu, Palette, Mic, Brain, Rocket, Globe, Shield, Image, PenTool, MessageSquare, BarChart3, Database, Mail, Camera, Megaphone, TrendingUp, Layers, Code, Edit3, Target, Headphones, Music, X, SlidersHorizontal } from "lucide-react";
+import { FileText, Newspaper, GraduationCap, BookOpen, Wrench, Lightbulb, ArrowRight, Calendar, Clock, ExternalLink, Play, Download, Users, Search, Sparkles, Filter, Video, Star, Zap, Cpu, Palette, Mic, Brain, Rocket, Globe, Shield, Image, PenTool, MessageSquare, BarChart3, Database, Mail, Camera, Megaphone, TrendingUp, Layers, Code, Edit3, Target, Headphones, Music } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
 
@@ -127,7 +126,6 @@ const ContentPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("Vše");
   const [selectedUseCase, setSelectedUseCase] = useState<string>("Vše");
   const [showOnlyPopular, setShowOnlyPopular] = useState<boolean>(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Helper funkce pro skloňování
   const getCountLabel = (count: number, singular: string, few: string, many: string) => {
@@ -317,112 +315,6 @@ const ContentPage = () => {
     const categoryData = categories.find(cat => cat.name === category);
     return categoryData ? categoryData.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-') : "bg-gray-50 text-gray-700 border-gray-200";
   };
-
-  // Enhanced Filter Component
-  const FilterControls = ({ isMobile = false }: { isMobile?: boolean }) => (
-    <div className={`space-y-6 ${isMobile ? 'p-0' : ''}`}>
-      {/* Popular Toggle */}
-      <div className="flex flex-col gap-3">
-        <h4 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <Sparkles className="h-4 w-4" />
-          Oblíbené nástroje
-        </h4>
-        <Button
-          variant={showOnlyPopular ? "default" : "outline"}
-          size="sm"
-          onClick={() => setShowOnlyPopular(!showOnlyPopular)}
-          className={`flex items-center gap-2 justify-start h-10 transition-all ${
-            showOnlyPopular 
-              ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white hover:from-orange-600 hover:to-red-700' 
-              : 'border-gray-200 hover:border-orange-300 hover:bg-orange-50'
-          }`}
-        >
-          <span className="text-base">🚀</span>
-          Zobrazit pouze oblíbené
-        </Button>
-      </div>
-
-      {/* Category Filter */}
-      <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <Layers className="h-4 w-4" />
-          Kategorie
-        </h4>
-        <div className="grid grid-cols-2 gap-2">
-          {categories.map(category => {
-            const IconComponent = category.icon;
-            return (
-              <Button
-                key={category.name}
-                variant={selectedCategory === category.name ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category.name)}
-                className={`
-                  flex items-center gap-2 text-xs h-9 transition-all justify-start
-                  ${selectedCategory === category.name 
-                    ? 'bg-blue-500 text-white hover:bg-blue-600 border-blue-500' 
-                    : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700'
-                  }
-                `}
-              >
-                <IconComponent className="h-3.5 w-3.5 flex-shrink-0" />
-                <span className="truncate">{category.name}</span>
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-      
-      {/* Use Case Filter */}
-      <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <Target className="h-4 w-4" />
-          Účel použití
-        </h4>
-        <div className="grid grid-cols-2 gap-2">
-          {useCases.map(useCase => {
-            const IconComponent = useCase.icon;
-            return (
-              <Button
-                key={useCase.name}
-                variant={selectedUseCase === useCase.name ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedUseCase(useCase.name)}
-                className={`
-                  flex items-center gap-2 text-xs h-9 transition-all justify-start
-                  ${selectedUseCase === useCase.name 
-                    ? 'bg-green-500 text-white hover:bg-green-600 border-green-500' 
-                    : 'border-gray-200 hover:border-green-300 hover:bg-green-50 text-gray-700'
-                  }
-                `}
-              >
-                <IconComponent className="h-3.5 w-3.5 flex-shrink-0" />
-                <span className="truncate">{useCase.name}</span>
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Clear Filters */}
-      {(selectedCategory !== "Vše" || selectedUseCase !== "Vše" || showOnlyPopular) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setSelectedCategory("Vše");
-            setSelectedUseCase("Vše");
-            setShowOnlyPopular(false);
-            if (isMobile) setIsFilterOpen(false);
-          }}
-          className="w-full text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-        >
-          <X className="h-4 w-4 mr-2" />
-          Vymazat filtry
-        </Button>
-      )}
-    </div>
-  );
 
   return (
     <>
@@ -838,67 +730,95 @@ const ContentPage = () => {
                   </div>
                 </div>
 
-                {/* Enhanced Search and Filter Section */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                  {/* Search Bar */}
-                  <div className="p-6 border-b border-gray-100">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                      <div className="flex-1">
-                        <div className="relative">
-                          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                          <Input
-                            placeholder="Hledat nástroje podle názvu nebo popisu..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-12 pr-4 py-4 text-base border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-all"
-                          />
-                        </div>
+                {/* Enhanced Filtrace a hledání */}
+                <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    {/* Enhanced Search */}
+                    <div className="flex-1">
+                      <div className="relative">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input
+                          placeholder="Hledat nástroje podle názvu nebo popisu..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-12 pr-4 py-4 text-base border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-all shadow-sm"
+                        />
                       </div>
-                      
-                      {/* Mobile Filter Toggle */}
-                      <div className="sm:hidden">
-                        <Sheet open={isFilterOpen} onOpenChange={setIsFilterOpen}>
-                          <SheetTrigger asChild>
-                            <Button 
-                              variant="outline" 
-                              size="lg"
-                              className="w-full flex items-center gap-2 rounded-xl border-gray-300 hover:border-blue-500 hover:bg-blue-50"
-                            >
-                              <SlidersHorizontal className="h-5 w-5" />
-                              Filtry
-                              {(selectedCategory !== "Vše" || selectedUseCase !== "Vše" || showOnlyPopular) && (
-                                <Badge className="bg-blue-500 text-white text-xs">
-                                  {[
-                                    selectedCategory !== "Vše" ? 1 : 0,
-                                    selectedUseCase !== "Vše" ? 1 : 0,
-                                    showOnlyPopular ? 1 : 0
-                                  ].reduce((a, b) => a + b, 0)}
-                                </Badge>
-                              )}
-                            </Button>
-                          </SheetTrigger>
-                          <SheetContent side="bottom" className="h-[80vh]">
-                            <SheetHeader className="mb-6">
-                              <SheetTitle className="flex items-center gap-2">
-                                <Filter className="h-5 w-5" />
-                                Filtry AI nástrojů
-                              </SheetTitle>
-                              <SheetDescription>
-                                Vyberte filtry pro zobrazení požadovaných nástrojů
-                              </SheetDescription>
-                            </SheetHeader>
-                            <div className="overflow-y-auto max-h-[calc(80vh-120px)]">
-                              <FilterControls isMobile={true} />
-                            </div>
-                          </SheetContent>
-                        </Sheet>
-                      </div>
+                    </div>
+                    
+                    {/* Popular Toggle with new styling */}
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant={showOnlyPopular ? "default" : "outline"}
+                        size="lg"
+                        onClick={() => setShowOnlyPopular(!showOnlyPopular)}
+                        className={`flex items-center gap-2 rounded-xl px-6 py-4 transition-all ${
+                          showOnlyPopular 
+                            ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white hover:from-orange-600 hover:to-red-700 shadow-lg' 
+                            : 'border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50'
+                        }`}
+                      >
+                        <span className="text-lg">🚀</span>
+                        Oblíbené
+                      </Button>
                     </div>
                   </div>
                   
-                  {/* Desktop Filters */}
-                  <div className="hidden sm:block p-6">
-                    <FilterControls />
+                  {/* Enhanced Category Filter */}
+                  <div className="mt-8 pt-6 border-t border-gray-100">
+                    <div className="flex flex-wrap items-center gap-3 mb-6">
+                      <div className="flex items-center gap-2">
+                        <Filter className="h-5 w-5 text-gray-500" />
+                        <span className="text-sm text-gray-600 font-semibold">Kategorie:</span>
+                      </div>
+                      {categories.map(category => {
+                        const IconComponent = category.icon;
+                        return (
+                          <Button
+                            key={category.name}
+                            variant={selectedCategory === category.name ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedCategory(category.name)}
+                            className={`
+                              flex items-center gap-2 text-sm rounded-lg transition-all hover:scale-105 px-4 py-2 border-2
+                              ${selectedCategory === category.name 
+                                ? `${category.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-')} border-transparent font-semibold shadow-md` 
+                                : `${category.color} border-transparent hover:border-current`
+                              }
+                            `}
+                          >
+                            <IconComponent className="h-4 w-4" />
+                            {category.name}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    
+                    {/* Enhanced Use Case Filter */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-sm text-gray-600 font-semibold">Účel:</span>
+                      {useCases.map(useCase => {
+                        const IconComponent = useCase.icon;
+                        return (
+                          <Button
+                            key={useCase.name}
+                            variant={selectedUseCase === useCase.name ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedUseCase(useCase.name)}
+                            className={`
+                              flex items-center gap-2 text-sm rounded-lg transition-all hover:scale-105 px-4 py-2 border-2
+                              ${selectedUseCase === useCase.name 
+                                ? `${useCase.color.replace('hover:bg-', 'bg-').replace(' text-', ' text-').replace(' border-', ' border-')} border-transparent font-semibold shadow-md` 
+                                : `${useCase.color} border-transparent hover:border-current`
+                              }
+                            `}
+                          >
+                            <IconComponent className="h-4 w-4" />
+                            {useCase.name}
+                          </Button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
