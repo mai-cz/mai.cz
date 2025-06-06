@@ -195,7 +195,7 @@ const AgentGrid = () => {
             </button>
           </div>
           
-          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300" onClick={() => navigate('/agenti')}>
+          <Button variant="outline" className="font-medium transition-all duration-300 border-gray-300" onClick={() => navigate('/platforma')}>
             <span className="transition-transform duration-300 mr-1">
               Zobrazit vše
             </span>

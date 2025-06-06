@@ -38,8 +38,8 @@ const ToolDetail = () => {
   // Handle Agent Builder button click
   const handleAgentBuilderClick = () => {
     if (isLoggedIn) {
-      // Redirect to Agenti page if logged in
-      navigate('/agenti');
+      // Redirect to Platforma page if logged in
+      navigate('/platforma');
     } else {
       // Redirect to registration if not logged in
       navigate('/registrace');

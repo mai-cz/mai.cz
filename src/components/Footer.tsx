@@ -90,7 +90,7 @@ const Footer = () => {
             <h3 className="font-semibold mb-4">Navigace</h3>
             <ul className="space-y-2">
               <li><Link to="/" className="text-gray-600 hover:text-gray-900">Domů</Link></li>
-              <li><Link to="/agenti" className="text-gray-600 hover:text-gray-900">Agenti</Link></li>
+              <li><Link to="/platforma" className="text-gray-600 hover:text-gray-900">Platforma</Link></li>
               <li><Link to="/novinky" className="text-gray-600 hover:text-gray-900">Novinky</Link></li>
               <li><Link to="/akademie" className="text-gray-600 hover:text-gray-900">Akademie</Link></li>
               <li><Link to="/komunita" className="text-gray-600 hover:text-gray-900">Komunita</Link></li>

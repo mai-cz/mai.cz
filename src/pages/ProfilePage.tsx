@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Bookmark, Brain } from "lucide-react";
@@ -163,7 +162,7 @@ const ProfilePage = () => {
                 <span className="text-gray-400 text-3xl mb-2">🧠</span>
                 <p className="text-center text-gray-500 mb-4 text-base">Nemáte žádné aktivní AI agenty</p>
                 <Button asChild className="bg-black hover:bg-neutral-900 text-white px-6 py-2 rounded-md text-sm font-medium shadow-none">
-                  <Link to="/agenti">Prozkoumat agenty</Link>
+                  <Link to="/platforma">Prozkoumat agenty</Link>
                 </Button>
               </div>
             </CardContent>

@@ -123,7 +123,7 @@ const AgentsPage = () => {
         <meta property="og:title" content="AI Agenti – Přehled | MAI.cz" />
         <meta property="og:description" content="Prozkoumejte AI agenty pro marketing, e-commerce a podporu. Najděte ideálního asistenta pro váš byznys." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/agenti" />
+        <meta property="og:url" content="https://mai.cz/platforma" />
         <meta property="og:image" content="/og-image.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>

@@ -29,7 +29,7 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
   // Define navigation items with icons
   const navigationItems = [
     { path: "/", label: "Domů", icon: <Home className="h-5 w-5" /> },
-    { path: "/agenti", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
+    { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
     { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];

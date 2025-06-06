@@ -82,8 +82,8 @@ function App() {
             <ScrollToTop />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/agenti" element={<AgentsPage />} />
-              <Route path="/agenti/:slug" element={<AgentDetail />} />
+              <Route path="/platforma" element={<AgentsPage />} />
+              <Route path="/platforma/:slug" element={<AgentDetail />} />
               <Route path="/hledat" element={<SearchResults />} />
               <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />

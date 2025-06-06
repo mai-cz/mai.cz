@@ -118,7 +118,7 @@ export const AgentListItem = ({ agent, index }: AgentListItemProps) => {
       whileHover={{ scale: 1.01 }}
       className="w-full"
     >
-      <Link to={`/agenti/${agent.slug}`}>
+      <Link to={`/platforma/${agent.slug}`}>
         <div
           className="relative bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden transition-all duration-300"
           onMouseEnter={() => setIsHovered(true)}

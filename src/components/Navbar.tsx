@@ -24,7 +24,7 @@ const Navbar = () => {
   
   // Hlavní menu položky s ikonami
   const menuItems = [
-    { path: "/agenti", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
+    { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
     { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];

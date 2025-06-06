@@ -57,10 +57,6 @@ const NewsPage = () => {
             
             console.log(`Aktualizováno ${articlesToUpdate.length} článků s novým autorem.`);
             
-            // Obnovit data po aktualizaci
-            setTimeout(() => {
-              window.location.reload();
-            }, 1000);
           } catch (error) {
             console.error('Chyba při aktualizaci autorů:', error);
           }
@@ -155,7 +151,6 @@ const NewsPage = () => {
 
   const handleScrapingComplete = () => {
     // Refresh článků po úspěšném scrapování
-    window.location.reload();
   };
 
   return (
