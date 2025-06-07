@@ -289,7 +289,8 @@ const ContentPage = () => {
                         }`}>
                           {category.title}
                         </h3>
-                        <p className={`text-xs mb-2 ${
+                        {/* Hide description on mobile to clean up the layout */}
+                        <p className={`text-xs mb-2 hidden md:block ${
                           activeTab === category.id ? 'text-white/80' : 'text-gray-500'
                         }`}>
                           {category.description}

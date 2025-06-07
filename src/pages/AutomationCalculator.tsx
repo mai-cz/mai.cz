@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,11 @@ const AutomationCalculator = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [analysisStep, setAnalysisStep] = useState(0);
   const navigate = useNavigate();
+
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const analysisSteps = [
     { 
@@ -429,4 +435,4 @@ const AutomationCalculator = () => {
   );
 };
 
-export default AutomationCalculator; 
+export default AutomationCalculator;
