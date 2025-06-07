@@ -4,32 +4,42 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ToastProvider } from "@/components/ui/toast";
-import Index from "./pages/Index";
-import AgentDetail from "./pages/AgentDetail";
-import SearchResults from "./pages/SearchResults";
-import AuthPage from "./pages/AuthPage";
-import AuthCallback from "./pages/AuthCallback";
-import NewsPage from "./pages/NewsPage";
-import ArticleDetail from "./pages/ArticleDetail";
-import CommunityPage from "./pages/CommunityPage";
-import AcademyPage from "./pages/AcademyPage";
-import CourseDetail from "./pages/CourseDetail";
-import ResourceDetail from "./pages/ResourceDetail";
-import ProfilePage from "./pages/ProfilePage";
-import ContactPage from "./pages/ContactPage";
-import AdminPage from "./pages/AdminPage";
-import NotFound from "./pages/NotFound";
-import AgentsPage from "./pages/AgentsPage";
-import AgentDetailAdmin from "./pages/AgentDetailAdmin";
-import AboutPage from "./pages/AboutPage";
-import ContentPage from "./pages/ContentPage";
-import ToolDetail from "./pages/ToolDetail";
-import AutomationCalculator from "./pages/AutomationCalculator";
-import AutomationResult from "./pages/AutomationResult";
-import { useEffect } from "react";
+import { useEffect, useState, Suspense, lazy } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-const queryClient = new QueryClient();
+// Lazy load všech stránek pro rychlejší initial load
+import Index from "./pages/Index";
+const AgentDetail = lazy(() => import("./pages/AgentDetail"));
+const SearchResults = lazy(() => import("./pages/SearchResults"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const NewsPage = lazy(() => import("./pages/NewsPage"));
+const ArticleDetail = lazy(() => import("./pages/ArticleDetail"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const AcademyPage = lazy(() => import("./pages/AcademyPage"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const ResourceDetail = lazy(() => import("./pages/ResourceDetail"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AgentsPage = lazy(() => import("./pages/AgentsPage"));
+const AgentDetailAdmin = lazy(() => import("./pages/AgentDetailAdmin"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContentPage = lazy(() => import("./pages/ContentPage"));
+const ToolDetail = lazy(() => import("./pages/ToolDetail"));
+const AutomationCalculator = lazy(() => import("./pages/AutomationCalculator"));
+const AutomationResult = lazy(() => import("./pages/AutomationResult"));
+
+// Optimalizovaný QueryClient
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minut
+      gcTime: 1000 * 60 * 10, // 10 minut  
+    },
+  },
+});
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -54,26 +64,43 @@ function generateSessionId() {
   });
 }
 
-function useWebSession() {
+// Odložené session tracking - spustí se až po načtení
+function useDeferredWebSession() {
   useEffect(() => {
-    const sessionKey = 'web_session_id';
-    let sessionId = localStorage.getItem(sessionKey);
-    if (!sessionId) {
-      sessionId = generateSessionId();
-      localStorage.setItem(sessionKey, sessionId);
-      // Získání user agentu
-      const userAgent = navigator.userAgent;
-      // Zaznamenej pouze session_id a user_agent do Supabase
-      supabase.from('web_sessions').insert({
-        session_id: sessionId,
-        user_agent: userAgent
-      });
-    }
+    // Počkáme 3 sekundy pro načtení hero sekce
+    const timer = setTimeout(() => {
+      const sessionKey = 'web_session_id';
+      let sessionId = localStorage.getItem(sessionKey);
+      if (!sessionId) {
+        sessionId = generateSessionId();
+        localStorage.setItem(sessionKey, sessionId);
+        // Získání user agentu
+        const userAgent = navigator.userAgent;
+        // Zaznamenej pouze session_id a user_agent do Supabase
+        supabase.from('web_sessions').insert({
+          session_id: sessionId,
+          user_agent: userAgent
+        });
+      }
+    }, 3000);
+
+    return () => clearTimeout(timer);
   }, []);
 }
 
+// Loading fallback pro lazy loaded komponenty
+const PageLoadingFallback = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="text-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+      <p className="text-gray-600">Načítám stránku...</p>
+    </div>
+  </div>
+);
+
 function App() {
-  useWebSession();
+  useDeferredWebSession();
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -82,32 +109,34 @@ function App() {
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/platforma" element={<AgentsPage />} />
-              <Route path="/platforma/:slug" element={<AgentDetail />} />
-              <Route path="/hledat" element={<SearchResults />} />
-              <Route path="/ucet" element={<AuthPage />} />
-              <Route path="/prihlaseni" element={<AuthPage />} />
-              <Route path="/registrace" element={<AuthPage />} />
-              <Route path="/ucet/callback" element={<AuthCallback />} />
-              <Route path="/obsah" element={<ContentPage />} />
-              <Route path="/novinky" element={<NewsPage />} />
-              <Route path="/novinky/:slug" element={<ArticleDetail />} />
-              <Route path="/komunita" element={<CommunityPage />} />
-              <Route path="/akademie" element={<AcademyPage />} />
-              <Route path="/akademie/kurz/:id" element={<CourseDetail />} />
-              <Route path="/zdroje/:id" element={<ResourceDetail />} />
-              <Route path="/moje-ai" element={<ProfilePage />} />
-              <Route path="/kontakt" element={<ContactPage />} />
-              <Route path="/o-nas" element={<AboutPage />} />
-              <Route path="/nahradi-te" element={<AutomationCalculator />} />
-              <Route path="/nahradi-te/vysledek/:id" element={<AutomationResult />} />
-              <Route path="/administrace" element={<AdminPage />} />
-              <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
-              <Route path="/nastroje/:slug" element={<ToolDetail />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<PageLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/platforma" element={<AgentsPage />} />
+                <Route path="/platforma/:slug" element={<AgentDetail />} />
+                <Route path="/hledat" element={<SearchResults />} />
+                <Route path="/ucet" element={<AuthPage />} />
+                <Route path="/prihlaseni" element={<AuthPage />} />
+                <Route path="/registrace" element={<AuthPage />} />
+                <Route path="/ucet/callback" element={<AuthCallback />} />
+                <Route path="/obsah" element={<ContentPage />} />
+                <Route path="/novinky" element={<NewsPage />} />
+                <Route path="/novinky/:slug" element={<ArticleDetail />} />
+                <Route path="/komunita" element={<CommunityPage />} />
+                <Route path="/akademie" element={<AcademyPage />} />
+                <Route path="/akademie/kurz/:id" element={<CourseDetail />} />
+                <Route path="/zdroje/:id" element={<ResourceDetail />} />
+                <Route path="/moje-ai" element={<ProfilePage />} />
+                <Route path="/kontakt" element={<ContactPage />} />
+                <Route path="/o-nas" element={<AboutPage />} />
+                <Route path="/nahradi-te" element={<AutomationCalculator />} />
+                <Route path="/nahradi-te/vysledek/:id" element={<AutomationResult />} />
+                <Route path="/administrace" element={<AdminPage />} />
+                <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
+                <Route path="/nastroje/:slug" element={<ToolDetail />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </ToastProvider>
       </TooltipProvider>

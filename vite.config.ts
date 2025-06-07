@@ -19,4 +19,43 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunk pro hlavní knihovny
+          vendor: ['react', 'react-dom'],
+          // UI knihovny odděleně
+          ui: ['@radix-ui/react-slot', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
+          // Router a queries
+          routing: ['react-router-dom', '@tanstack/react-query'],
+          // Supabase a auth
+          backend: ['@supabase/supabase-js'],
+          // Utility knihovny
+          utils: ['clsx', 'tailwind-merge', 'date-fns', 'zod'],
+          // Framer motion a animace
+          animations: ['framer-motion'],
+        },
+      },
+    },
+    // Optimalizované chunking
+    chunkSizeWarningLimit: 1000,
+    // Preload modules
+    modulePreload: {
+      polyfill: true,
+    },
+  },
+  // Optimalizované dependencies - odstraníme problematické exclude
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      '@supabase/supabase-js',
+    ],
+    exclude: [
+      // Pouze velké knihovny co se skutečně mají načíst později
+      'framer-motion',
+    ],
+  },
 }));
