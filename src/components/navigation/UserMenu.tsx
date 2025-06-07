@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, LogOut, Sparkles, Bookmark, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
@@ -17,6 +17,12 @@ import {
 export interface UserData {
   email?: string | null;
   id?: string;
+  user_metadata?: {
+    avatar_url?: string;
+    first_name?: string;
+    last_name?: string;
+    [key: string]: any;
+  };
 }
 
 const UserMenu = () => {
@@ -54,8 +60,25 @@ const UserMenu = () => {
   }, []);
 
   const getUserInitials = () => {
-    if (!user || !user.email) return "U";
-    return user.email.substring(0, 1).toUpperCase();
+    if (!user) return "U";
+    
+    // Try to get initials from first_name and last_name
+    const firstName = user.user_metadata?.first_name;
+    const lastName = user.user_metadata?.last_name;
+    
+    if (firstName && lastName) {
+      return (firstName[0] + lastName[0]).toUpperCase();
+    } else if (firstName) {
+      return firstName[0].toUpperCase();
+    } else if (user.email) {
+      return user.email[0].toUpperCase();
+    }
+    
+    return "U";
+  };
+
+  const getUserAvatarUrl = () => {
+    return user?.user_metadata?.avatar_url || null;
   };
 
   // Show loading skeleton while checking user
@@ -97,6 +120,7 @@ const UserMenu = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="rounded-full h-10 w-10 p-0">
           <Avatar>
+            <AvatarImage src={getUserAvatarUrl()} alt="Uživatelský avatar" />
             <AvatarFallback className="bg-white text-black border-2 border-black shadow-sm font-bold">
               {getUserInitials()}
             </AvatarFallback>

@@ -121,17 +121,16 @@ const AutomationResult = () => {
         });
       } else {
         await navigator.clipboard.writeText(window.location.href);
-        // Toast notification would go here if you have a toast system
-        alert("Odkaz byl zkopírován do schránky");
+        toast.success("Odkaz byl zkopírován do schránky");
       }
     } catch (error) {
       console.error("Sharing failed:", error);
       // Fallback to copying URL
       try {
         await navigator.clipboard.writeText(window.location.href);
-        alert("Odkaz byl zkopírován do schránky");
+        toast.success("Odkaz byl zkopírován do schránky");
       } catch (clipboardErr) {
-        alert("Nepodařilo se zkopírovat odkaz");
+        toast.error("Nepodařilo se zkopírovat odkaz");
       }
     }
   };
