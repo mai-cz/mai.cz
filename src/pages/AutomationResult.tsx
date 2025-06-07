@@ -18,10 +18,7 @@ import {
   XCircle,
   Target,
   Share2,
-  Download,
-  Twitter,
-  Linkedin,
-  Facebook
+  Download
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -97,6 +94,12 @@ const AutomationResult = () => {
     return "Nízké riziko";
   };
 
+  const getRiskMetaImage = (score: number) => {
+    if (score >= 70) return "/meta-img-nahradite-high.png";
+    if (score >= 40) return "/meta-img-nahradite-medium.png";
+    return "/meta-img-nahradite-low.png";
+  };
+
   const generateShareText = () => {
     if (!analysis) return "";
     const riskLabel = getRiskLabel(analysis.risk_score);
@@ -108,20 +111,29 @@ const AutomationResult = () => {
     return `${getRiskLabel(analysis.risk_score)}: ${analysis.risk_score}% riziko automatizace\n\nZjištěno pomocí MAI.cz AI kalkulačky`;
   };
 
-  const shareOnTwitter = () => {
-    const text = encodeURIComponent(generateShareText());
-    const url = encodeURIComponent(window.location.href);
-    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
-  };
-
-  const shareOnLinkedIn = () => {
-    const url = encodeURIComponent(window.location.href);
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
-  };
-
-  const shareOnFacebook = () => {
-    const url = encodeURIComponent(window.location.href);
-    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+  const shareLink = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%)` : 'Výsledek AI analýzy automatizace',
+          text: generateShareText(),
+          url: window.location.href
+        });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        // Toast notification would go here if you have a toast system
+        alert("Odkaz byl zkopírován do schránky");
+      }
+    } catch (error) {
+      console.error("Sharing failed:", error);
+      // Fallback to copying URL
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Odkaz byl zkopírován do schránky");
+      } catch (clipboardErr) {
+        alert("Nepodařilo se zkopírovat odkaz");
+      }
+    }
   };
 
   const downloadResultImage = async () => {
@@ -268,7 +280,7 @@ const AutomationResult = () => {
           {/* Open Graph */}
           <meta property="og:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy` : 'Výsledek AI analýzy automatizace'} />
           <meta property="og:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
-          <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta property="og:image" content={analysis ? getRiskMetaImage(analysis.risk_score) : "/meta-img-nahradite.png"} />
           <meta property="og:url" content={window.location.href} />
           <meta property="og:type" content="article" />
           <meta property="og:site_name" content="MAI.cz" />
@@ -277,7 +289,7 @@ const AutomationResult = () => {
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%)` : 'Výsledek AI analýzy automatizace'} />
           <meta name="twitter:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
-          <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta name="twitter:image" content={analysis ? getRiskMetaImage(analysis.risk_score) : "/meta-img-nahradite.png"} />
           
           {/* Additional meta tags */}
           <meta name="author" content="MAI.cz" />
@@ -309,7 +321,7 @@ const AutomationResult = () => {
         {/* Open Graph */}
         <meta property="og:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy` : 'Výsledek AI analýzy automatizace'} />
         <meta property="og:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
-        <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta property="og:image" content={analysis ? getRiskMetaImage(analysis.risk_score) : "/meta-img-nahradite.png"} />
         <meta property="og:url" content={window.location.href} />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="MAI.cz" />
@@ -318,7 +330,7 @@ const AutomationResult = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%)` : 'Výsledek AI analýzy automatizace'} />
         <meta name="twitter:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
-        <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta name="twitter:image" content={analysis ? getRiskMetaImage(analysis.risk_score) : "/meta-img-nahradite.png"} />
         
         {/* Additional meta tags */}
         <meta name="author" content="MAI.cz" />
@@ -570,39 +582,14 @@ const AutomationResult = () => {
                   Stáhnout obrázek
                 </Button>
                 
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 mr-2">Sdílet na:</span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={shareOnTwitter}
-                    className="border-gray-300 hover:border-gray-400 hover:bg-blue-50"
-                    title="Sdílet na Twitter"
-                  >
-                    <Twitter className="h-4 w-4 mr-2" />
-                    Twitter
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={shareOnLinkedIn}
-                    className="border-gray-300 hover:border-gray-400 hover:bg-blue-50"
-                    title="Sdílet na LinkedIn"
-                  >
-                    <Linkedin className="h-4 w-4 mr-2" />
-                    LinkedIn
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={shareOnFacebook}
-                    className="border-gray-300 hover:border-gray-400 hover:bg-blue-50"
-                    title="Sdílet na Facebook"
-                  >
-                    <Facebook className="h-4 w-4 mr-2" />
-                    Facebook
-                  </Button>
-                </div>
+                <Button
+                  variant="outline"
+                  onClick={shareLink}
+                  className="border-gray-300 hover:border-gray-400 min-w-[160px]"
+                >
+                  <Share2 className="h-4 w-4 mr-2" />
+                  Sdílet odkaz
+                </Button>
               </div>
             </div>
           </div>

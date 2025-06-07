@@ -147,7 +147,7 @@ const AutomationCalculator = () => {
           {/* Open Graph */}
           <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
           <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta property="og:image" content={`/meta-img-nahradite.png`} />
           <meta property="og:url" content={window.location.href} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content="MAI.cz" />
@@ -156,7 +156,7 @@ const AutomationCalculator = () => {
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
           <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
           
           {/* Additional meta tags */}
           <meta name="author" content="MAI.cz" />
@@ -242,7 +242,7 @@ const AutomationCalculator = () => {
         {/* Open Graph */}
         <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
         <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta property="og:image" content={`/meta-img-nahradite.png`} />
         <meta property="og:url" content={window.location.href} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="MAI.cz" />
@@ -251,7 +251,7 @@ const AutomationCalculator = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
         <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
         
         {/* Additional meta tags */}
         <meta name="author" content="MAI.cz" />

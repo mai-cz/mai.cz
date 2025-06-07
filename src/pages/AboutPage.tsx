@@ -10,6 +10,11 @@ const AboutPage = () => {
       <Helmet>
         <title>O nás - MAI.cz</title>
         <meta name="description" content="Manifest MAI - Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty." />
+        <meta property="og:title" content="O nás - MAI.cz" />
+        <meta property="og:description" content="Manifest MAI - Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty." />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="/ai-platform-meta.png" />
+        <meta name="robots" content="index, follow" />
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-gray-50">

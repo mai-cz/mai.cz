@@ -41,7 +41,7 @@ const Index = () => {
         <meta property="og:description" content="Objevte AI agenty pro automatizaci, marketing, podporu a analýzu. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/" />
-        <meta property="og:image" content="/og-image.png" />
+        <meta property="og:image" content="/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       {/* Dekorativní pozadí */}
