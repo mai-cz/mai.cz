@@ -1,3 +1,4 @@
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet";
@@ -8,13 +9,22 @@ const AboutPage = () => {
   return (
     <>
       <Helmet>
-        <title>O nás - MAI.cz</title>
-        <meta name="description" content="Manifest MAI - Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty." />
-        <meta property="og:title" content="O nás - MAI.cz" />
-        <meta property="og:description" content="Manifest MAI - Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty." />
+        <title>O nás – Manifest MAI | Budoucnost AI v Česku</title>
+        <meta name="description" content="Poznajte manifest MAI – Nepotřebuješ víc nástrojů, potřebuješ systém, který myslí jako ty. Naše vize AI platformy pro českou komunitu." />
+        <meta property="og:title" content="O nás – Manifest MAI | Budoucnost AI v Česku" />
+        <meta property="og:description" content="Poznajte manifest MAI – Nepotřebuješ víc nástrojů, potřebuješ systém, který myslí jako ty. Naše vize AI platformy pro českou komunitu." />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="/ai-platform-meta.png" />
+        <meta property="og:url" content="https://mai.cz/o-nas" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="cs_CZ" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="O nás – Manifest MAI | Budoucnost AI v Česku" />
+        <meta name="twitter:description" content="Poznajte manifest MAI – Nepotřebuješ víc nástrojů, potřebuješ systém, který myslí jako ty." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://mai.cz/o-nas" />
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-gray-50">

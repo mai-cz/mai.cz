@@ -1,502 +1,354 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Brain, AlertTriangle, TrendingUp, Sparkles, Zap, Search, CheckCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
-import { motion, AnimatePresence } from "framer-motion";
-import AutomationStats from "@/components/AutomationStats";
+import Footer from "@/components/Footer";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowRight, Calculator, Clock, DollarSign, TrendingUp, Bot, Zap, Target } from "lucide-react";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
 
 const AutomationCalculator = () => {
-  const [jobDescription, setJobDescription] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [analysisStep, setAnalysisStep] = useState(0);
+  const [step, setStep] = useState(1);
+  const [companyName, setCompanyName] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [employeeCount, setEmployeeCount] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [taskFrequency, setTaskFrequency] = useState("");
+  const [timeSpent, setTimeSpent] = useState("");
+  const [hourlyRate, setHourlyRate] = useState("");
+  const [toolPreference, setToolPreference] = useState("");
+  const [dataPrivacy, setDataPrivacy] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [progress, setProgress] = useState(0);
   const navigate = useNavigate();
+  const { toast } = useToast();
 
-  // Scroll to top when component mounts
+  const nextStep = () => {
+    setStep(step + 1);
+    setProgress(progress + 20);
+  };
+
+  const prevStep = () => {
+    setStep(step - 1);
+    setProgress(progress - 20);
+  };
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    // Validate all fields
+    if (!companyName || !industry || !employeeCount || !taskDescription || !taskFrequency || !timeSpent || !hourlyRate || !toolPreference || !dataPrivacy || !termsAgreed) {
+      toast({
+        title: "Chyba",
+        description: "Prosím vyplňte všechna pole.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Prepare data for submission
+    const formData = {
+      company_name: companyName,
+      industry: industry,
+      employee_count: employeeCount,
+      task_description: taskDescription,
+      task_frequency: taskFrequency,
+      time_spent: timeSpent,
+      hourly_rate: hourlyRate,
+      tool_preference: toolPreference,
+      data_privacy: dataPrivacy,
+      terms_agreed: termsAgreed,
+    };
+
+    try {
+      // Insert data into Supabase
+      const { data, error } = await supabase
+        .from("automation_calculator_results")
+        .insert([formData])
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Error submitting form:", error);
+        toast({
+          title: "Chyba",
+          description: "Nepodařilo se uložit data. Zkuste to prosím znovu.",
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Redirect to the result page with the ID
+      navigate(`/nahradi-te/vysledek/${data.id}`);
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast({
+        title: "Chyba",
+        description: "Došlo k neočekávané chybě. Zkuste to prosím později.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const analysisSteps = [
-    { 
-      icon: Search, 
-      title: "Analyzuji popis práce",
-      description: "Rozebírám jednotlivé úkoly a odpovědnosti"
-    },
-    { 
-      icon: Brain, 
-      title: "Vyhodnocuji automatizaci",
-      description: "Porovnávám s databází AI technologií"
-    },
-    { 
-      icon: Zap, 
-      title: "Počítám rizikové skóre",
-      description: "Aplikuji algoritmus hodnocení rizik"
-    },
-    { 
-      icon: CheckCircle, 
-      title: "Generuji doporučení",
-      description: "Připravuji konkrétní návrhy a tipy"
-    }
-  ];
-
-  const commonProfessions = [
-    {
-      title: "Programátor webových aplikací",
-      description: "Jsem full-stack vývojář pracující na webových aplikacích. Vyvíjím frontend v Reactu, backend v Node.js, spravuji databáze a nasazuji aplikace na cloud servery. Denně píšu kód, debuguji chyby, optimalizuji výkon a komunikuji s klienty o technických požadavcích."
-    },
-    {
-      title: "Účetní pro malé podniky a živnostníky",
-      description: "Starám se o vedení účetnictví pro malé firmy a živnostníky. Zpracovávám faktury, vedí účetní deník, připravuji daňová přiznání, komunikuji s finančním úřadem a poradím klientům v daňových otázkách. Měsíčně zpracuji asi 200 dokladů a vedu evidenci pro 15 klientů."
-    },
-    {
-      title: "Marketingový specialista, PPC",
-      description: "Specializuji se na online marketing a PPC kampaně. Spravuji Google Ads, Facebook reklamy, analyzuji data v Google Analytics, optimalizuji konverze a ROI. Denně kontroluji výkonnost kampaní, upravuji nabídky a klíčová slova, připravuji reporty pro klienty."
-    },
-    {
-      title: "YouTuber/Influencer",
-      description: "Vytvářím obsah pro YouTube a sociální sítě. Natáčím videa, píšu scénáře, stříhám v Premiere Pro, optimalizuji thumbnaily a titulky pro SEO. Komunikuji s fanoušky, spolupracuji s brands na sponzorovaném obsahu a analyzuji metriky výkonnosti. Týdně vydám 3-4 videa a spravuji Instagram, TikTok."
-    },
-    {
-      title: "Kadeřnice, pánský střih",
-      description: "Jsem kadeřnice specializující se na pánské účesy. Stříhám vlasy, holím, upravuji vousy a knír. Konzultuji s klienty o vhodném stylu, doporučuji péči o vlasy a používám profesionální nástroje. Denně obslouží 8-12 klientů a vedu rezervační systém."
-    },
-    {
-      title: "HR pro logistickou firmu",
-      description: "Pracuji jako HR specialista v logistické společnosti. Starám se o nábor řidičů a skladníků, vedí personální agendu, organizuji školení, řeším pracovní konflikty a komunikuji s úřady práce. Spravuji dokumenty pro 150 zaměstnanců a koordinuji směnové plány."
-    },
-    {
-      title: "Projektový manažer ve stavebnictví",
-      description: "Řídi stavební projekty od přípravy po dokončení. Koordinuji subdodavatele, sleduji harmonogramy, kontroluji rozpočty, komunikuji s investory a úřady. Denně vedu porady, řeším technické problémy a aktualizuji projektovou dokumentaci."
-    },
-    {
-      title: "Fotbalista",
-      description: "Jsem profesionální fotbalista. Denně trénuji techniku, kondici a taktiku. Účastním se zápasů, regeneračních aktivit a mediálních povinností. Komunikuji s trenéry, fyzioterapeuty a fanoušky. Udržuji si sportovní formu a rozvíjím herní dovednosti."
-    }
-  ];
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isLoading) {
-      interval = setInterval(() => {
-        setAnalysisStep((prev) => (prev + 1) % analysisSteps.length);
-      }, 2000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isLoading]);
-
-  const handleProfessionClick = (profession: typeof commonProfessions[0]) => {
-    setJobDescription(profession.description);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!jobDescription.trim()) {
-      toast.error("Prosím zadejte popis vaší práce");
-      return;
-    }
-
-    if (jobDescription.trim().length < 10) {
-      toast.error("Popis práce musí být delší než 10 znaků");
-      return;
-    }
-
-    setIsLoading(true);
-    setAnalysisStep(0);
-
-    try {
-      const { data, error } = await supabase.functions.invoke('automation-calculator', {
-        body: { jobDescription: jobDescription.trim() }
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      if (data.success && data.analysisId) {
-        await new Promise(resolve => setTimeout(resolve, 2500));
-        toast.success("Analýza dokončena!");
-        navigate(`/nahradi-te/vysledek/${data.analysisId}`);
-      } else {
-        throw new Error(data.error || 'Neočekávaná chyba');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      toast.error("Chyba při analýze práce. Zkuste to prosím znovu.");
-    } finally {
-      setIsLoading(false);
-      setAnalysisStep(0);
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <>
-        <Helmet>
-          <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
-          <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          
-          {/* Open Graph */}
-          <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-          <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta property="og:image" content={`/meta-img-nahradite.png`} />
-          <meta property="og:url" content={window.location.href} />
-          <meta property="og:type" content="website" />
-          <meta property="og:site_name" content="MAI.cz" />
-          
-          {/* Twitter Card */}
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-          <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
-          
-          {/* Additional meta tags */}
-          <meta name="author" content="MAI.cz" />
-          <meta name="robots" content="index, follow" />
-          <link rel="canonical" href={window.location.href} />
-        </Helmet>
-        
-        <Navbar />
-        <div className="min-h-screen bg-white relative overflow-hidden flex items-center justify-center">
-          <div className="absolute inset-0 -z-10">
-            <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-gradient-to-br from-purple-50/50 to-blue-50/30 rounded-full blur-3xl opacity-60 animate-pulse"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-blue-50/40 to-purple-50/20 rounded-full blur-3xl opacity-50 animate-pulse" style={{ animationDelay: '1s' }}></div>
-          </div>
-          
-          <div className="text-center max-w-lg mx-auto px-4">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100"
-            >
-              <div className="mb-6">
-                <motion.div
-                  key={analysisStep}
-                  initial={{ scale: 0.5, opacity: 0, rotateY: -90 }}
-                  animate={{ scale: 1, opacity: 1, rotateY: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-purple-100 to-blue-100 rounded-2xl flex items-center justify-center"
-                >
-                  {(() => {
-                    const IconComponent = analysisSteps[analysisStep].icon;
-                    return <IconComponent className="h-8 w-8 text-purple-600" />;
-                  })()}
-                </motion.div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={analysisStep}
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -20, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                    {analysisSteps[analysisStep].title}
-                  </h3>
-                  <p className="text-gray-600 mb-6 leading-relaxed">
-                    {analysisSteps[analysisStep].description}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="flex justify-center items-center gap-2 mb-4">
-                {analysisSteps.map((_, index) => (
-                  <motion.div
-                    key={index}
-                    className={`w-2 h-2 rounded-full ${
-                      index === analysisStep ? 'bg-purple-600' : 'bg-gray-200'
-                    }`}
-                    animate={index === analysisStep ? { scale: [1, 1.3, 1] } : {}}
-                    transition={{ duration: 0.5, repeat: Infinity }}
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Analýza může trvat několik sekund...
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </>
-    );
-  }
-
   return (
     <>
       <Helmet>
-        <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
-        <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        
-        {/* Open Graph */}
-        <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-        <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta property="og:image" content={`/meta-img-nahradite.png`} />
-        <meta property="og:url" content={window.location.href} />
+        <title>AI Kalkulačka – Kolik vám AI ušetří? | MAI.cz</title>
+        <meta name="description" content="Zjistěte, kolik času a peněz vám může ušetřit automatizace s AI. Bezplatná kalkulačka ROI pro váš byznys s detailní analýzou úspor." />
+        <meta property="og:title" content="AI Kalkulačka – Kolik vám AI ušetří? | MAI.cz" />
+        <meta property="og:description" content="Zjistěte, kolik času a peněz vám může ušetřit automatizace s AI. Bezplatná kalkulačka ROI pro váš byznys s detailní analýzou úspor." />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="MAI.cz" />
-        
-        {/* Twitter Card */}
+        <meta property="og:url" content="https://mai.cz/nahradi-te" />
+        <meta property="og:image" content="https://mai.cz/meta-img-nahradite.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="cs_CZ" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-        <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
-        
-        {/* Additional meta tags */}
-        <meta name="author" content="MAI.cz" />
+        <meta name="twitter:title" content="AI Kalkulačka – Kolik vám AI ušetří? | MAI.cz" />
+        <meta name="twitter:description" content="Zjistěte, kolik času a peněz vám může ušetřit automatizace s AI. Bezplatná kalkulačka ROI pro váš byznys." />
+        <meta name="twitter:image" content="https://mai.cz/meta-img-nahradite.png" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={window.location.href} />
+        <link rel="canonical" href="https://mai.cz/nahradi-te" />
       </Helmet>
-      
-      <Navbar />
-      <div className="min-h-screen bg-white relative overflow-hidden">
-        {/* Minimalistické pozadí s jemnými tvary */}
-        <div className="absolute inset-0 -z-10">
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.6 }}
-            transition={{ duration: 2, ease: "easeOut" }}
-            className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-gradient-to-br from-purple-50/50 to-blue-50/30 rounded-full blur-3xl"
-          />
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.5 }}
-            transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
-            className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-blue-50/40 to-purple-50/20 rounded-full blur-3xl"
-          />
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMSIgc3Ryb2tlLXdpZHRoPSIwLjMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')] opacity-5"></div>
-        </div>
+      <div className="min-h-screen flex flex-col bg-gray-50">
+        <Navbar />
+        <main className="flex-grow">
+          <section className="bg-gradient-to-br from-white via-slate-50 to-gray-100 py-12 sm:py-16" aria-labelledby="agents-hero-title">
+            <div className="container px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto text-center">
+                <motion.h1
+                  id="agents-hero-title"
+                  className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 text-slate-900"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <Calculator className="inline-block h-8 w-8 mr-2 align-middle" />
+                  Zjistěte, kolik vám AI ušetří
+                </motion.h1>
+                <motion.p
+                  className="text-lg text-slate-600 mb-6"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                >
+                  Spočítejte si potenciál úspor díky automatizaci s umělou inteligencí.
+                </motion.p>
+                <div className="max-w-md mx-auto">
+                  <Progress value={progress} className="h-2 rounded-full mb-4" />
+                  <Badge variant="outline">Krok {step} z 5</Badge>
+                </div>
+              </div>
+            </div>
+          </section>
 
-        <div className="container mx-auto px-4 py-16 lg:py-24 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            {/* Badge */}
-            <motion.div 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 bg-white border border-purple-100 px-4 py-2 rounded-full text-sm font-medium mb-8 shadow-sm hover:shadow-md transition-shadow"
-            >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-              >
-                <Sparkles className="h-4 w-4 text-purple-600" />
-              </motion.div>
-              <span className="text-gray-700">AI Kalkulačka automatizace</span>
-            </motion.div>
-            
-            {/* Hlavní nadpis */}
-            <motion.h1 
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-5xl lg:text-6xl font-bold mb-6 text-gray-900"
-            >
-              <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                Nahradí tě AI?
-              </span>
-            </motion.h1>
-            
-            <motion.p 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
-            >
-              Zjisti, jak je tvoje práce ohrožená automatizací a co s tím můžeš udělat. 
-              Naše pokročilá analýza vyhodnotí tvou pozici a navrhne konkrétní kroky.
-            </motion.p>
-
-            {/* Hlavní karta formuláře */}
+          <div className="container px-4 sm:px-6 lg:px-8 py-12">
             <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
+              className="max-w-3xl mx-auto"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
             >
-              <Card className="max-w-2xl mx-auto mb-16 border-0 shadow-xl bg-white hover:shadow-2xl transition-shadow duration-500">
-                <CardHeader className="text-center pb-6">
-                  <CardTitle className="text-2xl text-gray-900 mb-2">
-                    Popište svou práci
-                  </CardTitle>
-                  <CardDescription className="text-gray-600 text-base">
-                    Zadejte co nejpodrobnější popis vaší práce, úkolů a odpovědností
+              <Card className="shadow-md border-0">
+                <CardHeader className="pb-2">
+                  {step === 1 && <CardTitle>Informace o vaší firmě</CardTitle>}
+                  {step === 2 && <CardTitle>Popis automatizovaného úkolu</CardTitle>}
+                  {step === 3 && <CardTitle>Časová náročnost</CardTitle>}
+                  {step === 4 && <CardTitle>Technologické preference</CardTitle>}
+                  {step === 5 && <CardTitle>Souhlas s podmínkami</CardTitle>}
+                  <CardDescription>
+                    {step === 1 && "Zadejte základní údaje o vaší společnosti."}
+                    {step === 2 && "Popište úkol, který chcete automatizovat."}
+                    {step === 3 && "Kolik času nyní trávíte tímto úkolem?"}
+                    {step === 4 && "Máte nějaké preference ohledně použitých nástrojů?"}
+                    {step === 5 && "Pro dokončení kalkulace prosím potvrďte následující."}
                   </CardDescription>
                 </CardHeader>
-                
-                <CardContent className="pt-0">
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <motion.div
-                      whileFocus={{ scale: 1.02 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Textarea
-                        placeholder="Např. 'Jsem účetní v malém e-shopu. Starám se o vedení účetnictví, fakturaci, daňové přiznání a komunikaci s dodavateli. Denně zpracovávám asi 50 faktur a připravujem měsíční reporty pro vedení.'"
-                        value={jobDescription}
-                        onChange={(e) => setJobDescription(e.target.value)}
-                        className="min-h-[140px] text-base border-gray-200 focus:border-purple-300 focus:ring-purple-100 transition-all duration-300"
-                        disabled={isLoading}
-                      />
-                    </motion.div>
-                    
-                    <motion.div
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <Button 
-                        type="submit" 
-                        className="w-full py-3 text-lg bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
-                        disabled={isLoading || !jobDescription.trim()}
-                      >
-                        <Brain className="mr-2 h-5 w-5" />
-                        Spustit analýzu
-                      </Button>
-                    </motion.div>
-                    
-                    {/* Nejčastější profese */}
-                    <div className="mt-6">
-                      <div className="text-center mb-4">
-                        <h4 className="text-sm font-semibold text-gray-800 mb-2">
-                          📌 Nejčastější profese
-                        </h4>
-                        <p className="text-xs text-gray-600">
-                          Klikněte pro rychlé vyplnění
-                        </p>
-                      </div>
-                      
-                      <div className="grid grid-cols-2 gap-2">
-                        {commonProfessions.map((profession, index) => (
-                          <button
-                            key={index}
-                            type="button"
-                            onClick={() => handleProfessionClick(profession)}
-                            className="text-left p-3 bg-gray-50 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-100 focus:border-purple-300"
-                          >
-                            <div className="flex items-center gap-2">
-                              <div className="w-1.5 h-1.5 bg-purple-500 rounded-full flex-shrink-0"></div>
-                              <span className="text-xs font-medium text-gray-900 leading-tight">
-                                {profession.title}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    {/* Informace o analýze */}
-                    <div className="text-center space-y-4 mt-6">
-                      <p className="text-sm text-gray-600 flex items-center justify-center gap-2">
-                        📊 Naše AI analyzuje technickou proveditelnost, lidský faktor a míru rutinnosti vaší práce.
-                      </p>
-                      
-                      <div className="bg-gray-50 rounded-lg p-4 text-left">
-                        <h4 className="text-sm font-semibold text-gray-800 mb-3">Co získáte po analýze:</h4>
-                        <div className="space-y-2">
-                          <div className="flex items-start gap-2 text-sm text-gray-700">
-                            <span className="text-green-500 mt-0.5">✅</span>
-                            <span>Dozvíš se, kolik % tvé práce lze nahradit</span>
-                          </div>
-                          <div className="flex items-start gap-2 text-sm text-gray-700">
-                            <span className="text-green-500 mt-0.5">✅</span>
-                            <span>Uvidíš, které části práce jsou nejvíce ohrožené</span>
-                          </div>
-                          <div className="flex items-start gap-2 text-sm text-gray-700">
-                            <span className="text-green-500 mt-0.5">✅</span>
-                            <span>Získáš návrh konkrétního AI agenta</span>
-                          </div>
+                <CardContent>
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    {step === 1 && (
+                      <>
+                        <div>
+                          <Label htmlFor="companyName">Název společnosti</Label>
+                          <Input
+                            type="text"
+                            id="companyName"
+                            value={companyName}
+                            onChange={(e) => setCompanyName(e.target.value)}
+                            required
+                          />
                         </div>
-                      </div>
+                        <div>
+                          <Label htmlFor="industry">Odvětví</Label>
+                          <Select value={industry} onValueChange={setIndustry}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Vyberte odvětví" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="E-commerce">E-commerce</SelectItem>
+                              <SelectItem value="Marketing">Marketing</SelectItem>
+                              <SelectItem value="Finance">Finance</SelectItem>
+                              <SelectItem value="IT">IT</SelectItem>
+                              <SelectItem value="HR">HR</SelectItem>
+                              <SelectItem value="Jiné">Jiné</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="employeeCount">Počet zaměstnanců</Label>
+                          <Input
+                            type="number"
+                            id="employeeCount"
+                            value={employeeCount}
+                            onChange={(e) => setEmployeeCount(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {step === 2 && (
+                      <>
+                        <div>
+                          <Label htmlFor="taskDescription">Popis úkolu</Label>
+                          <Textarea
+                            id="taskDescription"
+                            value={taskDescription}
+                            onChange={(e) => setTaskDescription(e.target.value)}
+                            rows={4}
+                            required
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {step === 3 && (
+                      <>
+                        <div>
+                          <Label htmlFor="taskFrequency">Jak často se úkol opakuje?</Label>
+                          <Select value={taskFrequency} onValueChange={setTaskFrequency}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Vyberte frekvenci" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Denně">Denně</SelectItem>
+                              <SelectItem value="Týdně">Týdně</SelectItem>
+                              <SelectItem value="Měsíčně">Měsíčně</SelectItem>
+                              <SelectItem value="Kvartálně">Kvartálně</SelectItem>
+                              <SelectItem value="Ročně">Ročně</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="timeSpent">Kolik času vám úkol zabere?</Label>
+                          <Input
+                            type="number"
+                            id="timeSpent"
+                            value={timeSpent}
+                            onChange={(e) => setTimeSpent(e.target.value)}
+                            required
+                            placeholder="v hodinách"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="hourlyRate">Průměrná hodinová sazba</Label>
+                          <Input
+                            type="number"
+                            id="hourlyRate"
+                            value={hourlyRate}
+                            onChange={(e) => setHourlyRate(e.target.value)}
+                            required
+                            placeholder="v Kč"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {step === 4 && (
+                      <>
+                        <div>
+                          <Label htmlFor="toolPreference">Preferovaný nástroj</Label>
+                          <RadioGroup value={toolPreference} onValueChange={setToolPreference}>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="MAI Agent" id="r1" />
+                              <Label htmlFor="r1">MAI Agent</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="Jiné" id="r2" />
+                              <Label htmlFor="r2">Jiné</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="Nevím" id="r3" />
+                              <Label htmlFor="r3">Nevím</Label>
+                            </div>
+                          </RadioGroup>
+                        </div>
+                      </>
+                    )}
+
+                    {step === 5 && (
+                      <>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox id="dataPrivacy" checked={dataPrivacy} onCheckedChange={() => setDataPrivacy(!dataPrivacy)} />
+                          <Label htmlFor="dataPrivacy">
+                            Souhlasím se zpracováním osobních údajů
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox id="termsAgreed" checked={termsAgreed} onCheckedChange={() => setTermsAgreed(!termsAgreed)} />
+                          <Label htmlFor="termsAgreed">
+                            Souhlasím s podmínkami používání
+                          </Label>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="flex justify-between">
+                      {step > 1 && (
+                        <Button variant="secondary" onClick={prevStep} type="button">
+                          Předchozí
+                        </Button>
+                      )}
+                      {step < 5 && (
+                        <Button onClick={nextStep} type="button">
+                          Další
+                        </Button>
+                      )}
+                      {step === 5 && (
+                        <Button type="submit" disabled={isSubmitting}>
+                          {isSubmitting ? "Odesílám..." : "Spočítat úspory"}
+                        </Button>
+                      )}
                     </div>
                   </form>
                 </CardContent>
               </Card>
             </motion.div>
-
-            {/* Statistiky */}
-            <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.7 }}
-              className="mb-16"
-            >
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                  Již analyzovali svou práci
-                </h2>
-                <p className="text-gray-600">
-                  Připojte se k tisícům lidí, kteří zjistili, jak AI ovlivní jejich kariéru
-                </p>
-              </div>
-              <AutomationStats />
-            </motion.div>
-
-            {/* Info karty */}
-            <motion.div 
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.9 }}
-              className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto"
-            >
-              {[
-                {
-                  icon: AlertTriangle,
-                  title: "Ohrožené úkoly",
-                  description: "Identifikujeme části vaší práce, které mohou být automatizovány",
-                  color: "text-orange-500",
-                  delay: 0
-                },
-                {
-                  icon: TrendingUp,
-                  title: "Odolné úkoly", 
-                  description: "Ukážeme, které vaše schopnosti zůstávají nezastupitelné",
-                  color: "text-green-500",
-                  delay: 0.1
-                },
-                {
-                  icon: Brain,
-                  title: "AI doporučení",
-                  description: "Navrhneme konkrétní AI nástroje pro zvýšení produktivity",
-                  color: "text-blue-500",
-                  delay: 0.2
-                }
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ y: 30, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 1.1 + item.delay }}
-                  whileHover={{ 
-                    y: -5,
-                    transition: { duration: 0.2 }
-                  }}
-                >
-                  <Card className="border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-300 p-6 text-center h-full">
-                    <motion.div
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <item.icon className={`h-8 w-8 ${item.color} mx-auto mb-4`} />
-                    </motion.div>
-                    <h3 className="font-semibold text-gray-900 mb-2">{item.title}</h3>
-                    <p className="text-sm text-gray-600">
-                      {item.description}
-                    </p>
-                  </Card>
-                </motion.div>
-              ))}
-            </motion.div>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     </>
   );

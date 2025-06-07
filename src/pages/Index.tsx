@@ -1,3 +1,4 @@
+
 import { useEffect, Suspense, lazy } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
@@ -35,14 +36,22 @@ const Index = () => {
     <>
       {/* SEO & meta tagy */}
       <Helmet>
-        <title>MAI.cz – AI agenti pro firmy, marketing a e-commerce</title>
-        <meta name="description" content="Objevte AI agenty pro automatizaci, marketing, podporu a analýzu. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
-        <meta property="og:title" content="MAI.cz – AI agenti pro firmy, marketing a e-commerce" />
-        <meta property="og:description" content="Objevte AI agenty pro automatizaci, marketing, podporu a analýzu. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
+        <title>MAI.cz – #1 AI Platforma v České Republice</title>
+        <meta name="description" content="Objevte specializované AI agenty pro e-commerce, marketing a automatizaci podnikání. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
+        <meta property="og:title" content="MAI.cz – #1 AI Platforma v České Republice" />
+        <meta property="og:description" content="Objevte specializované AI agenty pro e-commerce, marketing a automatizaci podnikání. Ušetřete čas, zvyšte efektivitu a získejte náskok s MAI.cz." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/" />
-        <meta property="og:image" content="/ai-platform-meta.png" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="cs_CZ" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="MAI.cz – #1 AI Platforma v České Republice" />
+        <meta name="twitter:description" content="Objevte specializované AI agenty pro e-commerce, marketing a automatizaciju podnikání." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://mai.cz/" />
       </Helmet>
       {/* Dekorativní pozadí */}
       <div className="min-h-screen flex flex-col relative">
