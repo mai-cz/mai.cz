@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +8,8 @@ import { Loader2, Brain, AlertTriangle, TrendingUp, Sparkles, Zap, Search, Check
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
+import AutomationStats from "@/components/AutomationStats";
+import { Helmet } from "react-helmet";
 
 const AutomationCalculator = () => {
   const [jobDescription, setJobDescription] = useState("");
@@ -139,6 +140,30 @@ const AutomationCalculator = () => {
   if (isLoading) {
     return (
       <>
+        <Helmet>
+          <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
+          <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+          
+          {/* Open Graph */}
+          <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
+          <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+          <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta property="og:url" content={window.location.href} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="MAI.cz" />
+          
+          {/* Twitter Card */}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
+          <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+          <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          
+          {/* Additional meta tags */}
+          <meta name="author" content="MAI.cz" />
+          <meta name="robots" content="index, follow" />
+          <link rel="canonical" href={window.location.href} />
+        </Helmet>
+        
         <Navbar />
         <div className="min-h-screen bg-white relative overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 -z-10">
@@ -210,6 +235,30 @@ const AutomationCalculator = () => {
 
   return (
     <>
+      <Helmet>
+        <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
+        <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+        
+        {/* Open Graph */}
+        <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
+        <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+        <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta property="og:url" content={window.location.href} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="MAI.cz" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
+        <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+        <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        
+        {/* Additional meta tags */}
+        <meta name="author" content="MAI.cz" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={window.location.href} />
+      </Helmet>
+      
       <Navbar />
       <div className="min-h-screen bg-white relative overflow-hidden">
         {/* Minimalistické pozadí s jemnými tvary */}
@@ -373,11 +422,29 @@ const AutomationCalculator = () => {
               </Card>
             </motion.div>
 
+            {/* Statistiky */}
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.7 }}
+              className="mb-16"
+            >
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                  Již analyzovali svou práci
+                </h2>
+                <p className="text-gray-600">
+                  Připojte se k tisícům lidí, kteří zjistili, jak AI ovlivní jejich kariéru
+                </p>
+              </div>
+              <AutomationStats />
+            </motion.div>
+
             {/* Info karty */}
             <motion.div 
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
+              transition={{ duration: 0.8, delay: 0.9 }}
               className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto"
             >
               {[
@@ -407,7 +474,7 @@ const AutomationCalculator = () => {
                   key={index}
                   initial={{ y: 30, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 1 + item.delay }}
+                  transition={{ duration: 0.6, delay: 1.1 + item.delay }}
                   whileHover={{ 
                     y: -5,
                     transition: { duration: 0.2 }

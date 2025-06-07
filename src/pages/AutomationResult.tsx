@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
+import AutomationStats from "@/components/AutomationStats";
+import { Helmet } from "react-helmet";
 
 type AutomationAnalysis = Database['public']['Tables']['automation_analysis']['Row'];
 
@@ -259,6 +261,30 @@ const AutomationResult = () => {
   if (isLoading) {
     return (
       <>
+        <Helmet>
+          <title>{analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy - MAI.cz` : 'Výsledek AI analýzy - MAI.cz'}</title>
+          <meta name="description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. ${analysis.summary.slice(0, 150)}...` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+          
+          {/* Open Graph */}
+          <meta property="og:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy` : 'Výsledek AI analýzy automatizace'} />
+          <meta property="og:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+          <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          <meta property="og:url" content={window.location.href} />
+          <meta property="og:type" content="article" />
+          <meta property="og:site_name" content="MAI.cz" />
+          
+          {/* Twitter Card */}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%)` : 'Výsledek AI analýzy automatizace'} />
+          <meta name="twitter:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+          <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+          
+          {/* Additional meta tags */}
+          <meta name="author" content="MAI.cz" />
+          <meta name="robots" content="index, follow" />
+          <link rel="canonical" href={window.location.href} />
+        </Helmet>
+        
         <Navbar />
         <div className="min-h-screen bg-white flex items-center justify-center">
           <div className="text-center">
@@ -276,6 +302,30 @@ const AutomationResult = () => {
 
   return (
     <>
+      <Helmet>
+        <title>{analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy - MAI.cz` : 'Výsledek AI analýzy - MAI.cz'}</title>
+        <meta name="description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. ${analysis.summary.slice(0, 150)}...` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+        
+        {/* Open Graph */}
+        <meta property="og:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%) | Výsledek analýzy` : 'Výsledek AI analýzy automatizace'} />
+        <meta property="og:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+        <meta property="og:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        <meta property="og:url" content={window.location.href} />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="MAI.cz" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={analysis ? `${getRiskLabel(analysis.risk_score)} automatizace (${analysis.risk_score}%)` : 'Výsledek AI analýzy automatizace'} />
+        <meta name="twitter:description" content={analysis ? `Vaše práce má ${analysis.risk_score}% riziko automatizace. Zjistěte, které úkoly jsou ohrožené a jak se připravit na budoucnost.` : 'Podívejte se na výsledky vaší AI analýzy automatizace práce.'} />
+        <meta name="twitter:image" content={`${window.location.origin}/meta-img-nahradite.png`} />
+        
+        {/* Additional meta tags */}
+        <meta name="author" content="MAI.cz" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={window.location.href} />
+      </Helmet>
+      
       <Navbar />
       <div className="min-h-screen bg-white relative overflow-hidden">
         {/* Jemné pozadí */}
@@ -370,6 +420,19 @@ const AutomationResult = () => {
                   </div>
                 </CardContent>
               </Card>
+            </div>
+
+            {/* Statistiky */}
+            <div className="max-w-6xl mx-auto mb-12">
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                  Statistiky analýz
+                </h2>
+                <p className="text-gray-600">
+                  Podívejte se, jak si vedou ostatní uživatelé
+                </p>
+              </div>
+              <AutomationStats />
             </div>
 
             {/* Technical Analysis */}
