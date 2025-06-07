@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ToastProvider } from "@/components/ui/toast";
 import { useEffect, useState, Suspense, lazy } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import PageSkeleton from "@/components/skeletons/PageSkeleton";
 
 // Lazy load všech stránek pro rychlejší initial load
 import Index from "./pages/Index";
@@ -88,16 +89,6 @@ function useDeferredWebSession() {
   }, []);
 }
 
-// Loading fallback pro lazy loaded komponenty
-const PageLoadingFallback = () => (
-  <div className="min-h-screen flex items-center justify-center">
-    <div className="text-center">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-      <p className="text-gray-600">Načítám stránku...</p>
-    </div>
-  </div>
-);
-
 function App() {
   useDeferredWebSession();
 
@@ -109,7 +100,7 @@ function App() {
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
-            <Suspense fallback={<PageLoadingFallback />}>
+            <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/platforma" element={<AgentsPage />} />
