@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -246,7 +247,7 @@ const ContentPage = () => {
         
         <main className="flex-grow">
           {/* Content Tabs */}
-          <div className="container mx-auto px-6 py-12 max-w-6xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               {/* Tab Navigation */}
               <div className="mb-12">
