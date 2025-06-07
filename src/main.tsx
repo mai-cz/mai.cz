@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
@@ -8,5 +9,6 @@ if (!rootElement) throw new Error('Root element not found');
 
 const root = createRoot(rootElement);
 
-// Progressive enhancement - HTML fallback se nahradí React aplikací
-root.render(<App />);
+root.render(
+  <App />
+);

@@ -133,15 +133,6 @@
   }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
-  }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
-
 @layer utilities {
   .animate-gradient {
     animation: gradient 8s ease infinite;
@@ -153,17 +144,6 @@
   
   .animate-pulse-subtle {
     animation: pulse-subtle 3s ease-in-out infinite;
-  }
-  
-  .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      #f3f4f6 25%,
-      #e5e7eb 50%,
-      #f3f4f6 75%
-    );
-    background-size: 200px 100%;
-    animation: shimmer 1.5s infinite;
   }
   
   .bg-size-200 {
