@@ -9,12 +9,13 @@ import { NewsManagement } from "@/components/admin/NewsManagement";
 import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye, Brain } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { useNavigate } from "react-router-dom";
 import CourseListAdmin from "@/components/admin/CourseListAdmin";
 import CommunityPostListAdmin from "@/components/admin/CommunityPostListAdmin";
+import AutomationAnalysisListAdmin from "@/components/admin/AutomationAnalysisListAdmin";
 
 interface AdminStats {
   totalUsers: number;
@@ -48,7 +49,7 @@ const AdminPage = () => {
   const [communityPosts, setCommunityPosts] = useState<any[]>([]);
   const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community' | 'automation'>('overview');
   const navigate = useNavigate();
   const [landingPageViewsPerDay, setLandingPageViewsPerDay] = useState<any[]>([]);
 
@@ -351,6 +352,13 @@ const AdminPage = () => {
               >
                 <MessagesSquare className="w-4 h-4 mr-2" />
                 Komunita
+              </Button>
+              <Button 
+                variant={activeTab === 'automation' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('automation')}
+              >
+                <Brain className="w-4 h-4 mr-2" />
+                AI Kalkulačka
               </Button>
             </div>
           </div>
@@ -673,6 +681,12 @@ const AdminPage = () => {
                   <CommunityPostListAdmin />
                 </CardContent>
               </Card>
+            </div>
+          )}
+
+          {activeTab === 'automation' && (
+            <div className="mb-16">
+              <AutomationAnalysisListAdmin />
             </div>
           )}
         </div>
