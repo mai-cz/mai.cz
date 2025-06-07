@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { agents, categories } from "@/data/agents";
 import Navbar from "@/components/Navbar";
@@ -119,22 +118,14 @@ const AgentsPage = () => {
     <>
       {/* SEO & meta tagy */}
       <Helmet>
-        <title>AI Agenti – Platforma pro automatizaci | MAI.cz</title>
-        <meta name="description" content="Prozkoumejte našu kolekci specializovaných AI agentů pro marketing, e-commerce, podporu zákazníků a automatizaci. Ušetřete až 15 hodin týdně." />
-        <meta property="og:title" content="AI Agenti – Platforma pro automatizaci | MAI.cz" />
-        <meta property="og:description" content="Prozkoumejte našu kolekci specializovaných AI agentů pro marketing, e-commerce, podporu zákazníků a automatizaci. Ušetřete až 15 hodin týdně." />
+        <title>AI Agenti – Přehled | MAI.cz</title>
+        <meta name="description" content="Prozkoumejte AI agenty pro marketing, e-commerce a podporu. Najděte ideálního asistenta pro váš byznys." />
+        <meta property="og:title" content="AI Agenti – Přehled | MAI.cz" />
+        <meta property="og:description" content="Prozkoumejte AI agenty pro marketing, e-commerce a podporu. Najděte ideálního asistenta pro váš byznys." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/platforma" />
-        <meta property="og:image" content="https://mai.cz/meta-img-agents.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:locale" content="cs_CZ" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Agenti – Platforma pro automatizaci | MAI.cz" />
-        <meta name="twitter:description" content="Prozkoumejte našu kolekci specializovaných AI agentů pro marketing, e-commerce, podporu zákazníků a automatizaci." />
-        <meta name="twitter:image" content="https://mai.cz/meta-img-agents.png" />
+        <meta property="og:image" content="/meta-img-agents.png" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://mai.cz/platforma" />
       </Helmet>
       <div className="min-h-screen flex flex-col bg-slate-50">
         <header>
