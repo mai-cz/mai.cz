@@ -6,31 +6,200 @@
     <title>#1 AI Platforma v ČR</title>
     <meta name="description" content="Objevte specializované AI agenty pro e-commerce, marketing a správu podnikání. Šetřete čas a vydělávejte více." />
     <meta name="author" content="MAI" />
-    <meta name="keywords" content="ai platforma, umělá inteligence, marketing, e-commerce, podnikání, česká republika" />
+    <meta name="keywords" content="ai platforma, ai agenti,umělá inteligence, marketing, e-commerce, podnikání, česká republika" />
 
     <meta property="og:title" content="#1 AI Platforma v ČR" />
     <meta property="og:description" content="Objevte specializované AI agenty pro e-commerce, marketing a správu podnikání. Šetřete čas a vydělávejte více." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/ai-platform-meta.png" />
-    <meta property="og:locale" content="cs_CZ" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="/ai-platform-meta.png" />
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZQFD5GJMM7"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-ZQFD5GJMM7');
+    </script>
     
     <!-- Favicon -->
     <link rel="icon" href="/favicon.png" type="image/png" />
     
-    <!-- Preconnect to improve loading performance -->
+    <!-- Resource hints pro rychlejší loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.gpteng.co" />
     
-    <!-- Add Google Fonts -->
+    <!-- Preload nejdůležitější font -->
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2" as="font" type="font/woff2" crossorigin />
+    
+    <!-- Kritické CSS pro hero sekci - zabrání FOUC -->
+    <style>
+      /* Reset a základní styly */
+      *, *::before, *::after { box-sizing: border-box; }
+      * { margin: 0; }
+      body { 
+        line-height: 1.5; 
+        -webkit-font-smoothing: antialiased; 
+        font-family: 'Inter', system-ui, sans-serif;
+        background: #ffffff;
+      }
+      
+      /* Základní layout */
+      #root { min-height: 100vh; display: flex; flex-direction: column; }
+      
+      /* Navbar */
+      .hero-navbar {
+        position: relative;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(229, 231, 235, 0.5);
+      }
+      
+      .hero-navbar-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 70px;
+      }
+      
+      .hero-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #111827;
+      }
+      
+      /* Hero container */
+      .hero-container { 
+        position: relative; 
+        overflow: hidden; 
+        padding: 4rem 0 6rem 0; 
+        flex-grow: 1;
+        background: linear-gradient(to right, white 0%, white 70%, #eff6ff 100%);
+      }
+      
+      /* Background animations - velmi jemné pro performance */
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      
+      .hero-blob-1 {
+        position: absolute;
+        top: 0;
+        right: -16rem;
+        width: 40rem;
+        height: 40rem;
+        background: radial-gradient(circle, rgba(155, 135, 245, 0.15) 0%, rgba(14, 165, 233, 0.08) 100%);
+        border-radius: 50%;
+        filter: blur(60px);
+        animation: pulse-subtle 4s ease-in-out infinite;
+      }
+      
+      /* Hero content */
+      .hero-content { 
+        max-width: 64rem; 
+        margin: 0 auto; 
+        text-align: center; 
+        padding: 0 1rem;
+        position: relative;
+        z-index: 10;
+      }
+      
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #111827;
+      }
+      
+      .hero-title { 
+        font-size: clamp(2.25rem, 8vw, 4.5rem);
+        font-weight: 700; 
+        margin-bottom: 1.5rem; 
+        line-height: 1.1;
+        background: linear-gradient(135deg, #9b87f5 0%, #0EA5E9 50%, #9b87f5 100%);
+        background-size: 200% 200%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        animation: gradient-shift 8s ease infinite;
+      }
+      
+      .hero-subtitle {
+        font-size: 1.25rem;
+        color: #4b5563;
+        margin-bottom: 2.5rem;
+        line-height: 1.75;
+        max-width: 48rem;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      
+      /* Animace */
+      @keyframes pulse-subtle {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 0.4; }
+      }
+      
+      @keyframes gradient-shift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      
+      /* Responsive */
+      @media (max-width: 640px) {
+        .hero-container { padding: 2rem 0 4rem 0; }
+        .hero-subtitle { font-size: 1.125rem; }
+        .hero-blob-1 { right: -20rem; width: 30rem; height: 30rem; }
+      }
+    </style>
+    
+    <!-- Google Fonts -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Immediate hero content pro instant render -->
+      <div class="hero-navbar">
+        <div class="hero-navbar-content">
+          <div class="hero-logo">MAI.cz</div>
+        </div>
+      </div>
+      <div class="hero-container">
+        <div class="hero-bg">
+          <div class="hero-blob-1"></div>
+        </div>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span>✨ Ovládněte AI dříve, než to bude naopak</span>
+          </div>
+          
+          <h1 class="hero-title">
+            Agenti, co šetří čas<br />
+            a dávají svobodu
+          </h1>
+          
+          <p class="hero-subtitle">
+            Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty.
+          </p>
+        </div>
+      </div>
+    </div>
     <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
     <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
     <script type="module" src="/src/main.tsx"></script>
