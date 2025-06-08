@@ -76,10 +76,10 @@ const Footer = () => {
               <a href="#" className="text-gray-500 hover:text-gray-700">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-gray-700">
+              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-gray-700">
                 <Youtube className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-gray-700">
+              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-gray-700">
                 <Linkedin className="h-5 w-5" />
               </a>
             </div>
@@ -113,8 +113,8 @@ const Footer = () => {
             <ul className="space-y-2">
               <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Kontaktujte nás</Link></li>
               <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900">O nás</Link></li>
-              <li><Link to="/podpora" className="text-gray-600 hover:text-gray-900">Podpora</Link></li>
-              <li><a href="mailto:info@mai.cz" className="text-gray-600 hover:text-gray-900">info@mai.cz</a></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Podpora</Link></li>
+              <li><a href="mailto:ai@mai.cz" className="text-gray-600 hover:text-gray-900">ai@mai.cz</a></li>
             </ul>
           </div>
         </div>

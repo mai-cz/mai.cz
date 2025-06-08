@@ -26,6 +26,9 @@ import ContentPage from "./pages/ContentPage";
 import ToolDetail from "./pages/ToolDetail";
 import AutomationCalculator from "./pages/AutomationCalculator";
 import AutomationResult from "./pages/AutomationResult";
+import CookiesPage from "./pages/CookiesPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -85,7 +88,8 @@ function App() {
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/platforma" element={<AgentsPage />} />
-              <Route path="/platforma/:slug" element={<AgentDetail />} />
+              <Route path="/agenti" element={<AgentsPage />} />
+              <Route path="/platforma/agenti/:slug" element={<AgentDetail />} />
               <Route path="/hledat" element={<SearchResults />} />
               <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />
@@ -106,6 +110,9 @@ function App() {
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
               <Route path="/nastroje/:slug" element={<ToolDetail />} />
+              <Route path="/cookies" element={<CookiesPage />} />
+              <Route path="/soukromi" element={<PrivacyPage />} />
+              <Route path="/podminky" element={<TermsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

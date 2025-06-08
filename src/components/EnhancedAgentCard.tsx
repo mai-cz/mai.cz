@@ -332,7 +332,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
 
   if (viewMode === "list") {
     return (
-      <Link to={`/platforma/${agent.slug}`}>
+      <Link to={`/platforma/agenti/${agent.slug}`}>
         <motion.div
           whileHover={{ scale: 1.01, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}
           transition={{ duration: 0.2 }}
@@ -397,7 +397,7 @@ const EnhancedAgentCard = ({ agent, viewMode = "grid" }: EnhancedAgentCardProps)
   }
 
   return (
-    <Link to={`/platforma/${agent.slug}`}>
+    <Link to={`/platforma/agenti/${agent.slug}`} className="block">
       <motion.div 
         whileHover={{ 
           scale: 1.05,
