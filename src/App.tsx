@@ -29,6 +29,7 @@ import AutomationResult from "./pages/AutomationResult";
 import CookiesPage from "./pages/CookiesPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
+import DashboardPage from "./pages/DashboardPage";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -113,6 +114,7 @@ function App() {
               <Route path="/cookies" element={<CookiesPage />} />
               <Route path="/soukromi" element={<PrivacyPage />} />
               <Route path="/podminky" element={<TermsPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
