@@ -69,6 +69,7 @@ import QuickFunctionsPage from "@/components/dashboard/QuickFunctionsPage";
 import OverviewPage from "@/components/dashboard/OverviewPage";
 import HistoryPage from "@/components/dashboard/HistoryPage";
 import MyDataPage from "@/components/dashboard/MyDataPage";
+import { DashboardLoading } from "@/components/ui/dashboard-loading";
 
 interface UploadedFile {
   name: string;
@@ -130,6 +131,7 @@ interface MenuItem {
 
 const DashboardPage = () => {
   const [user, setUser] = useState<any>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [urlInput, setUrlInput] = useState("");
   const [textInput, setTextInput] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -168,23 +170,43 @@ const DashboardPage = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigate("/prihlaseni");
-        return;
+      const startTime = Date.now();
+      
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          navigate("/prihlaseni");
+          return;
+        }
+        
+        setUser(user);
+        
+        // Load all user's data when user is set
+        await Promise.all([
+          loadUserFiles(user.id),
+          loadUserUrls(user.id),
+          loadUserTexts(user.id),
+          loadUserActivities(user.id),
+          loadQuickFunctionHistory(user.id)
+        ]);
+        
+        // Ensure minimum loading time of 1.5 seconds for UX
+        const elapsedTime = Date.now() - startTime;
+        const minLoadingTime = 1500;
+        
+        if (elapsedTime < minLoadingTime) {
+          await new Promise(resolve => setTimeout(resolve, minLoadingTime - elapsedTime));
+        }
+        
+      } finally {
+        setIsInitialLoading(false);
       }
-      setUser(user);
-      // Load all user's data when user is set
-      loadUserFiles(user.id);
-      loadUserUrls(user.id);
-      loadUserTexts(user.id);
-      loadUserActivities(user.id);
-      loadQuickFunctionHistory(user.id);
     };
+    
     fetchUser();
   }, [navigate]);
 
-  const loadUserFiles = async (userId: string) => {
+  const loadUserFiles = async (userId: string): Promise<void> => {
     setIsLoadingFiles(true);
     try {
       // List files from user's folder in storage
@@ -218,7 +240,7 @@ const DashboardPage = () => {
     }
   };
 
-  const loadUserUrls = async (userId: string) => {
+  const loadUserUrls = async (userId: string): Promise<void> => {
     setIsLoadingUrls(true);
     try {
       const { data, error } = await supabase
@@ -240,7 +262,7 @@ const DashboardPage = () => {
     }
   };
 
-  const loadUserTexts = async (userId: string) => {
+  const loadUserTexts = async (userId: string): Promise<void> => {
     setIsLoadingTexts(true);
     try {
       const { data, error } = await supabase
@@ -262,7 +284,7 @@ const DashboardPage = () => {
     }
   };
 
-  const loadUserActivities = async (userId: string) => {
+  const loadUserActivities = async (userId: string): Promise<void> => {
     setIsLoadingActivities(true);
     try {
       const { data, error } = await supabase
@@ -311,7 +333,7 @@ const DashboardPage = () => {
     }
   };
 
-  const loadQuickFunctionHistory = async (userId: string) => {
+  const loadQuickFunctionHistory = async (userId: string): Promise<void> => {
     setIsLoadingHistory(true);
     try {
       const { data, error } = await supabase
@@ -878,8 +900,8 @@ const DashboardPage = () => {
     }
   };
 
-  if (!user) {
-    return null; // Loading or redirect
+  if (isInitialLoading) {
+    return <DashboardLoading />; // Loading or redirect
   }
 
   return (
