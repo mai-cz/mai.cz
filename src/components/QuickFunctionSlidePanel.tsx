@@ -1,0 +1,1381 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Switch } from './ui/switch';
+import { Badge } from './ui/badge';
+import { Separator } from './ui/separator';
+import { 
+  Loader2, Copy, Check, Brain, Sparkles, MessageSquare, Eye, Zap, Edit3, 
+  X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet
+} from 'lucide-react';
+import { toast } from './ui/use-toast';
+import { supabase } from '../lib/supabase';
+
+// Professional loading animation component
+const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
+  const steps = [
+    { icon: Brain, text: "Analyzuji váš požadavek...", color: "text-blue-500" },
+    { icon: Sparkles, text: "Aplikuji AI algoritmy...", color: "text-purple-500" },
+    { icon: MessageSquare, text: "Generuji obsah...", color: "text-green-500" },
+    { icon: Edit3, text: "Optimalizuji výsledek...", color: "text-orange-500" },
+    { icon: Eye, text: "Finalizuji a kontroluji...", color: "text-cyan-500" }
+  ];
+
+  return (
+    <div className="flex flex-col items-center justify-center h-full space-y-8 p-8">
+      {/* Main loading animation */}
+      <div className="relative">
+        <div className="w-20 h-20 border-4 border-gray-200 rounded-full"></div>
+        <div className="absolute top-0 left-0 w-20 h-20 border-4 border-blue-500 rounded-full animate-spin border-t-transparent"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Zap className="w-6 h-6 text-blue-500 animate-pulse" />
+        </div>
+      </div>
+
+      {/* Progress steps */}
+      <div className="space-y-3 w-full max-w-sm">
+        {steps.map((step, index) => {
+          const IconComponent = step.icon;
+          const isActive = index === currentStep;
+          const isCompleted = index < currentStep;
+          
+          return (
+            <div 
+              key={index}
+              className={`flex items-center space-x-3 p-2 rounded-lg transition-all duration-500 ${
+                isActive 
+                  ? 'bg-blue-50 border border-blue-200 scale-105' 
+                  : isCompleted 
+                    ? 'bg-green-50 border border-green-200 opacity-60'
+                    : 'bg-gray-50 border border-gray-200 opacity-40'
+              }`}
+            >
+              <div className={`p-1.5 rounded-full ${
+                isActive 
+                  ? 'bg-blue-100' 
+                  : isCompleted 
+                    ? 'bg-green-100' 
+                    : 'bg-gray-100'
+              }`}>
+                <IconComponent className={`w-3 h-3 ${
+                  isActive 
+                    ? step.color 
+                    : isCompleted 
+                      ? 'text-green-600' 
+                      : 'text-gray-400'
+                } ${isActive ? 'animate-pulse' : ''}`} />
+              </div>
+              <span className={`text-xs font-medium ${
+                isActive 
+                  ? 'text-blue-900' 
+                  : isCompleted 
+                    ? 'text-green-700' 
+                    : 'text-gray-500'
+              }`}>
+                {step.text}
+              </span>
+              {isCompleted && (
+                <Check className="w-3 h-3 text-green-600 ml-auto" />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Type-specific message */}
+      <div className="text-center space-y-2">
+        <p className="text-sm font-semibold text-gray-800">
+          {type === 'email' && 'Připravuji profesionální emailovou odpověď'}
+          {type === 'linkedin-post' && 'Vytvářím poutavý LinkedIn příspěvek'}
+          {type === 'sms-message' && 'Sestavuji stručnou SMS zprávu'}
+          {type === 'newsletter' && 'Designuji kreatativní newsletter'}
+          {!['email', 'linkedin-post', 'sms-message', 'newsletter'].includes(type) && 'Generuji váš obsah pomocí AI'}
+        </p>
+        <p className="text-xs text-gray-600">
+          Využíváme nejmodernější AI modely pro optimální výsledky
+        </p>
+      </div>
+
+      {/* Progress bar */}
+      <div className="w-full max-w-sm">
+        <div className="bg-gray-200 rounded-full h-1.5">
+          <div 
+            className="bg-blue-500 h-1.5 rounded-full transition-all duration-500 ease-out"
+            style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
+          ></div>
+        </div>
+        <p className="text-xs text-gray-500 mt-1 text-center">
+          {Math.round(((currentStep + 1) / steps.length) * 100)}% dokončeno
+        </p>
+      </div>
+    </div>
+  );
+};
+
+interface QuickFunctionSlidePanelProps {
+  type: 'facebook' | 'instagram' | 'twitter' | 'youtube' | 'tiktok' | 'blog' | 'product' | 'ads' | 'content-ideas' | 'email' | 'linkedin-post' | 'sms-message' | 'newsletter';
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  isOpen: boolean;
+  onClose: () => void;
+  onContentGenerated?: () => void;
+}
+
+interface FormData {
+  [key: string]: string | boolean;
+}
+
+interface UserFile {
+  id: string;
+  name: string;
+  path: string;
+  size: number;
+  type: string;
+  created_at: string;
+}
+
+interface UserUrl {
+  id: string;
+  url: string;
+  title?: string;
+  created_at: string;
+}
+
+interface UserText {
+  id: string;
+  title?: string;
+  content: string;
+  created_at: string;
+}
+
+export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = ({
+  type,
+  title,
+  description,
+  icon,
+  isOpen,
+  onClose,
+  onContentGenerated
+}) => {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
+  const [formData, setFormData] = useState<FormData>({});
+  const [selectedData, setSelectedData] = useState<string[]>([]);
+  const [userFiles, setUserFiles] = useState<UserFile[]>([]);
+  const [userUrls, setUserUrls] = useState<UserUrl[]>([]);
+  const [userTexts, setUserTexts] = useState<UserText[]>([]);
+  const [showDataSelector, setShowDataSelector] = useState(false);
+  const navigate = useNavigate();
+
+  // Load user data when panel opens
+  useEffect(() => {
+    if (isOpen) {
+      loadUserData();
+      setFormData({});
+      setSelectedData([]);
+      setLoadingStep(0);
+    }
+  }, [isOpen]);
+
+  const loadUserData = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Load files
+      const { data: files } = await supabase.storage
+        .from('user-files')
+        .list(user.id, { limit: 100 });
+      
+      if (files) {
+        const formattedFiles: UserFile[] = files.map(file => ({
+          id: file.id || '',
+          name: file.name.split('_').slice(1).join('_') || file.name,
+          path: `${user.id}/${file.name}`,
+          size: file.metadata?.size || 0,
+          type: file.metadata?.mimetype || '',
+          created_at: file.created_at || '',
+        }));
+        setUserFiles(formattedFiles);
+      }
+
+      // Load URLs
+      const { data: urls } = await supabase
+        .from('user_urls')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      
+      if (urls) setUserUrls(urls);
+
+      // Load texts
+      const { data: texts } = await supabase
+        .from('user_texts')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      
+      if (texts) setUserTexts(texts);
+
+    } catch (error) {
+      console.error('Error loading user data:', error);
+    }
+  };
+
+  const handleInputChange = (field: string, value: string | boolean) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const saveToHistory = async (content: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { error } = await supabase
+        .from('quick_function_history')
+        .insert({
+          user_id: session.user.id,
+          function_type: type,
+          function_title: title,
+          input_data: { ...formData, selectedData },
+          generated_content: content
+        });
+
+      if (error) {
+        console.error('Error saving to history:', error);
+      }
+    } catch (error) {
+      console.error('Error saving to history:', error);
+    }
+  };
+
+  const simulateLoadingSteps = () => {
+    const steps = [0, 1, 2, 3, 4];
+    const stepDuration = 800;
+    
+    steps.forEach((step, index) => {
+      setTimeout(() => {
+        setLoadingStep(step);
+      }, index * stepDuration);
+    });
+  };
+
+  const generateContent = async () => {
+    setIsGenerating(true);
+    setLoadingStep(0);
+
+    simulateLoadingSteps();
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Uživatel není přihlášen');
+      }
+
+      // Prepare context from selected data
+      let dataContext = '';
+      if (selectedData.length > 0) {
+        dataContext = `\n\nKontext z vybraných dat uživatele:\n${selectedData.join('\n')}`;
+      }
+
+      // Add data context to form data
+      const enhancedFormData = {
+        ...formData,
+        dataContext
+      };
+
+      const response = await fetch(`https://rfqtmyzhzfibmtxuzgpl.supabase.co/functions/v1/quick-function-${type}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(enhancedFormData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success && result.content) {
+        setTimeout(() => {
+          saveToHistory(result.content);
+          
+          if (onContentGenerated) {
+            onContentGenerated();
+          }
+          
+          onClose();
+          
+          const resultId = Date.now().toString();
+          const params = new URLSearchParams({
+            content: result.content,
+            title: title,
+            type: type,
+            id: resultId
+          });
+          
+          navigate(`/quick-function-result/${resultId}?${params.toString()}`);
+          
+          toast({
+            title: "Úspěch! 🎉",
+            description: "Obsah byl vygenerován a přesměrování na stránku s výsledkem",
+          });
+        }, 4000);
+      } else {
+        throw new Error(result.error || 'Nepodařilo se vygenerovat obsah');
+      }
+    } catch (error) {
+      console.error('Error generating content:', error);
+      toast({
+        title: "Chyba",
+        description: error instanceof Error ? error.message : "Nepodařilo se vygenerovat obsah",
+        variant: "destructive"
+      });
+    } finally {
+      setTimeout(() => {
+        setIsGenerating(false);
+      }, 4200);
+    }
+  };
+
+  const getFileIcon = (fileType: string) => {
+    if (fileType.startsWith('image/')) return <Image className="h-4 w-4" />;
+    if (fileType.includes('pdf')) return <FileText className="h-4 w-4" />;
+    if (fileType.includes('sheet') || fileType.includes('excel')) return <FileSpreadsheet className="h-4 w-4" />;
+    return <File className="h-4 w-4" />;
+  };
+
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  };
+
+  const toggleDataSelection = (dataType: string, id: string, content: string) => {
+    const dataKey = `${dataType}:${id}`;
+    setSelectedData(prev => {
+      const isSelected = prev.some(item => item.startsWith(dataKey));
+      if (isSelected) {
+        return prev.filter(item => !item.startsWith(dataKey));
+      } else {
+        const dataEntry = `${dataKey}:${content.substring(0, 200)}...`;
+        return [...prev, dataEntry];
+      }
+    });
+  };
+
+  const renderFormFields = () => {
+    switch (type) {
+      case 'email':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="original_email" className="text-sm font-medium text-gray-900">
+                Původní email <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="original_email"
+                placeholder="Vložte text emailu, na který chcete odpovědět..."
+                value={formData.original_email as string || ''}
+                onChange={(e) => handleInputChange('original_email', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="response_tone" className="text-sm font-medium text-gray-900">Ton odpovědi</Label>
+              <Select value={formData.response_tone as string || ''} onValueChange={(value) => handleInputChange('response_tone', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte ton" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="friendly">Přátelský</SelectItem>
+                  <SelectItem value="formal">Formální</SelectItem>
+                  <SelectItem value="brief">Stručný</SelectItem>
+                  <SelectItem value="detailed">Detailní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Klíčové body k zmínění</Label>
+              <Textarea
+                id="key_points"
+                placeholder="Např. termín dodávky, cena, další kroky..."
+                value={formData.key_points as string || ''}
+                onChange={(e) => handleInputChange('key_points', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
+      case 'linkedin-post':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Téma příspěvku <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. leadership, technologie, osobní brand..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="post_type" className="text-sm font-medium text-gray-900">Typ příspěvku</Label>
+              <Select value={formData.post_type as string || ''} onValueChange={(value) => handleInputChange('post_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="insight">Osobní náhled</SelectItem>
+                  <SelectItem value="tip">Praktický tip</SelectItem>
+                  <SelectItem value="story">Příběh/zkušenost</SelectItem>
+                  <SelectItem value="question">Otázka pro engagement</SelectItem>
+                  <SelectItem value="announcement">Oznámení</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. podnikatelé, HR manažeři, developeři..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+                Přidat relevantní hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'facebook':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Téma příspěvku <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. nový produkt, událost, tip..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="tone" className="text-sm font-medium text-gray-900">Ton komunikace</Label>
+              <Select value={formData.tone as string || ''} onValueChange={(value) => handleInputChange('tone', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte ton" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="friendly">Přátelský</SelectItem>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="casual">Neformální</SelectItem>
+                  <SelectItem value="humorous">Humorný</SelectItem>
+                  <SelectItem value="inspirational">Inspirativní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladí lidé, rodiče, profesionálové..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+                Zahrnout hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'instagram':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Téma postu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. lifestyle, móda, jídlo, cestování..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="style" className="text-sm font-medium text-gray-900">Styl</Label>
+              <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="aesthetic">Estetický</SelectItem>
+                  <SelectItem value="minimal">Minimalistický</SelectItem>
+                  <SelectItem value="vibrant">Živý a barevný</SelectItem>
+                  <SelectItem value="storytelling">Storytelling</SelectItem>
+                  <SelectItem value="motivational">Motivační</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladá generace 18-35, ženy 25-40..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+                Zahrnout populární hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'sms-message':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="message_purpose" className="text-sm font-medium text-gray-900">
+                Účel zprávy <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.message_purpose as string || ''} onValueChange={(value) => handleInputChange('message_purpose', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte účel" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="appointment">Domluva schůzky</SelectItem>
+                  <SelectItem value="reminder">Připomínka</SelectItem>
+                  <SelectItem value="confirmation">Potvrzení</SelectItem>
+                  <SelectItem value="follow_up">Follow-up</SelectItem>
+                  <SelectItem value="invitation">Pozvánka</SelectItem>
+                  <SelectItem value="update">Aktualizace</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="context" className="text-sm font-medium text-gray-900">Kontext/detaily</Label>
+              <Textarea
+                id="context"
+                placeholder="Např. termín, místo, důležité informace..."
+                value={formData.context as string || ''}
+                onChange={(e) => handleInputChange('context', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="tone" className="text-sm font-medium text-gray-900">Ton zprávy</Label>
+              <Select value={formData.tone as string || ''} onValueChange={(value) => handleInputChange('tone', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte ton" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="casual">Neformální</SelectItem>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="friendly">Přátelský</SelectItem>
+                  <SelectItem value="urgent">Naléhavý</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'newsletter':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Hlavní téma newsletteru <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. měsíční update, produktové novinky..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="key_content" className="text-sm font-medium text-gray-900">Klíčový obsah</Label>
+              <Textarea
+                id="key_content"
+                placeholder="Hlavní body, které chcete zahrnout..."
+                value={formData.key_content as string || ''}
+                onChange={(e) => handleInputChange('key_content', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="audience_type" className="text-sm font-medium text-gray-900">Typ publika</Label>
+              <Select value={formData.audience_type as string || ''} onValueChange={(value) => handleInputChange('audience_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="customers">Zákazníci</SelectItem>
+                  <SelectItem value="subscribers">Subscribers</SelectItem>
+                  <SelectItem value="employees">Zaměstnanci</SelectItem>
+                  <SelectItem value="partners">Partneři</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="call_to_action" className="text-sm font-medium text-gray-900">Call-to-action</Label>
+              <Input
+                id="call_to_action"
+                placeholder="Např. navštivte web, koupit produkt, registrovat se..."
+                value={formData.call_to_action as string || ''}
+                onChange={(e) => handleInputChange('call_to_action', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_personalization"
+                checked={formData.include_personalization as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_personalization', checked)}
+              />
+              <Label htmlFor="include_personalization" className="text-sm font-medium text-gray-900">
+                Personalizované oslovení
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'product':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="product_name" className="text-sm font-medium text-gray-900">
+                Název produktu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="product_name"
+                placeholder="Např. iPhone 15 Pro, Nike Air Max..."
+                value={formData.product_name as string || ''}
+                onChange={(e) => handleInputChange('product_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="product_features" className="text-sm font-medium text-gray-900">Klíčové vlastnosti</Label>
+              <Textarea
+                id="product_features"
+                placeholder="Hlavní vlastnosti a benefity produktu..."
+                value={formData.product_features as string || ''}
+                onChange={(e) => handleInputChange('product_features', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladí profesionálové, rodiče, sportovci..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_seo"
+                checked={formData.include_seo as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
+              />
+              <Label htmlFor="include_seo" className="text-sm font-medium text-gray-900">
+                SEO optimalizace
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'ads':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="campaign_goal" className="text-sm font-medium text-gray-900">
+                Cíl kampaně <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.campaign_goal as string || ''} onValueChange={(value) => handleInputChange('campaign_goal', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte cíl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="awareness">Povědomí o značce</SelectItem>
+                  <SelectItem value="traffic">Návštěvnost</SelectItem>
+                  <SelectItem value="leads">Generování leadů</SelectItem>
+                  <SelectItem value="sales">Prodeje</SelectItem>
+                  <SelectItem value="app_install">Instalace aplikace</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="product_service" className="text-sm font-medium text-gray-900">Produkt/služba</Label>
+              <Input
+                id="product_service"
+                placeholder="Co inzerujete..."
+                value={formData.product_service as string || ''}
+                onChange={(e) => handleInputChange('product_service', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Demografie, zájmy, chování..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ad_platform" className="text-sm font-medium text-gray-900">Platforma</Label>
+              <Select value={formData.ad_platform as string || ''} onValueChange={(value) => handleInputChange('ad_platform', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte platformu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google">Google Ads</SelectItem>
+                  <SelectItem value="facebook">Facebook Ads</SelectItem>
+                  <SelectItem value="instagram">Instagram Ads</SelectItem>
+                  <SelectItem value="linkedin">LinkedIn Ads</SelectItem>
+                  <SelectItem value="universal">Univerzální</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'blog':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Téma článku <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. AI v marketingu, tipy pro produktivitu..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="keywords" className="text-sm font-medium text-gray-900">Klíčová slova</Label>
+              <Input
+                id="keywords"
+                placeholder="Klíčová slova oddělená čárkami..."
+                value={formData.keywords as string || ''}
+                onChange={(e) => handleInputChange('keywords', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="article_length" className="text-sm font-medium text-gray-900">Délka článku</Label>
+              <Select value={formData.article_length as string || ''} onValueChange={(value) => handleInputChange('article_length', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte délku" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="short">Krátký (500-800 slov)</SelectItem>
+                  <SelectItem value="medium">Střední (800-1500 slov)</SelectItem>
+                  <SelectItem value="long">Dlouhý (1500+ slov)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Pro koho článek píšete..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_seo"
+                checked={formData.include_seo as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
+              />
+              <Label htmlFor="include_seo" className="text-sm font-medium text-gray-900">
+                SEO optimalizace
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'youtube':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_topic" className="text-sm font-medium text-gray-900">
+                Téma videa <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="video_topic"
+                placeholder="Např. tutorial, recenze, vlog..."
+                value={formData.video_topic as string || ''}
+                onChange={(e) => handleInputChange('video_topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="video_length" className="text-sm font-medium text-gray-900">Délka videa</Label>
+              <Select value={formData.video_length as string || ''} onValueChange={(value) => handleInputChange('video_length', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte délku" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="short">Krátké (pod 5 minut)</SelectItem>
+                  <SelectItem value="medium">Střední (5-15 minut)</SelectItem>
+                  <SelectItem value="long">Dlouhé (15+ minut)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Věková skupina, zájmy..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Hlavní body</Label>
+              <Textarea
+                id="key_points"
+                placeholder="Klíčové body, které chcete ve videu pokrýt..."
+                value={formData.key_points as string || ''}
+                onChange={(e) => handleInputChange('key_points', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_hooks"
+                checked={formData.include_hooks as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hooks', checked)}
+              />
+              <Label htmlFor="include_hooks" className="text-sm font-medium text-gray-900">
+                Poutavé hooky a CTA
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'tiktok':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_concept" className="text-sm font-medium text-gray-900">
+                Koncept videa <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.video_concept as string || ''} onValueChange={(value) => handleInputChange('video_concept', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte koncept" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dance">Tanec</SelectItem>
+                  <SelectItem value="comedy">Komedie</SelectItem>
+                  <SelectItem value="tutorial">Tutorial</SelectItem>
+                  <SelectItem value="transition">Přechod</SelectItem>
+                  <SelectItem value="storytelling">Příběh</SelectItem>
+                  <SelectItem value="trending">Aktuální trend</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="niche" className="text-sm font-medium text-gray-900">Niche/téma</Label>
+              <Input
+                id="niche"
+                placeholder="Např. fitness, móda, tech, vaření..."
+                value={formData.niche as string || ''}
+                onChange={(e) => handleInputChange('niche', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Gen Z, mileniálové, teenageři..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="mood" className="text-sm font-medium text-gray-900">Nálada videa</Label>
+              <Select value={formData.mood as string || ''} onValueChange={(value) => handleInputChange('mood', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte náladu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="energetic">Energické</SelectItem>
+                  <SelectItem value="chill">Klidné</SelectItem>
+                  <SelectItem value="funny">Vtipné</SelectItem>
+                  <SelectItem value="inspiring">Inspirativní</SelectItem>
+                  <SelectItem value="trendy">Trendy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+                Trendy hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'content-ideas':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="industry" className="text-sm font-medium text-gray-900">
+                Odvětví/obor <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="industry"
+                placeholder="Např. technologie, zdraví, finance..."
+                value={formData.industry as string || ''}
+                onChange={(e) => handleInputChange('industry', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="content_type" className="text-sm font-medium text-gray-900">Typ obsahu</Label>
+              <Select value={formData.content_type as string || ''} onValueChange={(value) => handleInputChange('content_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="social_media">Sociální sítě</SelectItem>
+                  <SelectItem value="blog">Blog články</SelectItem>
+                  <SelectItem value="video">Video obsah</SelectItem>
+                  <SelectItem value="email">Email marketing</SelectItem>
+                  <SelectItem value="mixed">Smíšený obsah</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Demografické údaje, zájmy..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="goals" className="text-sm font-medium text-gray-900">Cíle obsahu</Label>
+              <Textarea
+                id="goals"
+                placeholder="Co chcete dosáhnout? Engagement, prodeje, povědomí..."
+                value={formData.goals as string || ''}
+                onChange={(e) => handleInputChange('goals', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ideas_count" className="text-sm font-medium text-gray-900">Počet nápadů</Label>
+              <Select value={formData.ideas_count as string || ''} onValueChange={(value) => handleInputChange('ideas_count', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Kolik nápadů?" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10 nápadů</SelectItem>
+                  <SelectItem value="20">20 nápadů</SelectItem>
+                  <SelectItem value="30">30 nápadů (měsíc)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+                Téma <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Zadejte téma..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        );
+    }
+  };
+
+  const hasRequiredFields = () => {
+    switch (type) {
+      case 'email':
+        return formData.original_email;
+      case 'linkedin-post':
+      case 'facebook':
+      case 'instagram':
+      case 'newsletter':
+      case 'blog':
+        return formData.topic;
+      case 'sms-message':
+        return formData.message_purpose;
+      case 'product':
+        return formData.product_name;
+      case 'ads':
+        return formData.campaign_goal;
+      case 'youtube':
+        return formData.video_topic;
+      case 'tiktok':
+        return formData.video_concept;
+      case 'content-ideas':
+        return formData.industry;
+      default:
+        return formData.topic;
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity"
+        onClick={onClose}
+      />
+      
+      {/* Slide Panel */}
+      <div className={`fixed top-0 left-1/2 transform -translate-x-1/2 h-full w-[90%] max-w-5xl bg-white shadow-2xl z-50 transition-all duration-500 ease-in-out ${
+        isOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+      }`}>
+        {isGenerating ? (
+          <div className="h-full">
+            <AILoadingAnimation type={type} currentStep={loadingStep} />
+          </div>
+        ) : (
+          <div className="h-full flex">
+            {/* Left side - Form */}
+            <div className="flex-1 flex flex-col border-r border-gray-200">
+              {/* Header */}
+              <div className="flex-shrink-0 border-b border-gray-200 p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {icon}
+                    <div>
+                      <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+                      <p className="text-sm text-gray-600">{description}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onClose}
+                    className="h-8 w-8 p-0"
+                  >
+                    <X className="h-5 w-5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Content - Scrollable */}
+              <div className="flex-1 overflow-y-auto">
+                <div className="p-6 space-y-8">
+                  {/* Form Fields */}
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-4">Základní nastavení</h3>
+                    {renderFormFields()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="flex-shrink-0 border-t border-gray-200 p-6">
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={onClose}
+                    className="flex-1"
+                  >
+                    Zrušit
+                  </Button>
+                  <Button 
+                    onClick={generateContent}
+                    disabled={isGenerating || !hasRequiredFields()}
+                    className="flex-1"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Generuji...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Vygenerovat obsah
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right side - Data Integration */}
+            <div className="w-80 flex flex-col bg-gray-50">
+              {/* Data Integration Section */}
+              <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium text-gray-900">Použít vaše data</h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowDataSelector(!showDataSelector)}
+                    className="flex items-center gap-2"
+                  >
+                    <Database className="h-4 w-4" />
+                    {selectedData.length > 0 ? `Vybráno ${selectedData.length}` : 'Vybrat data'}
+                  </Button>
+                </div>
+                
+                {selectedData.length > 0 && (
+                  <div className="mb-4">
+                    <div className="flex flex-wrap gap-2">
+                      {selectedData.map((item, index) => {
+                        const [dataType, id] = item.split(':');
+                        return (
+                          <Badge 
+                            key={index} 
+                            variant="secondary" 
+                            className="flex items-center gap-1"
+                          >
+                            {dataType === 'file' && <File className="h-3 w-3" />}
+                            {dataType === 'url' && <LinkIcon className="h-3 w-3" />}
+                            {dataType === 'text' && <Type className="h-3 w-3" />}
+                            {dataType}
+                            <button
+                              onClick={() => {
+                                setSelectedData(prev => prev.filter((_, i) => i !== index));
+                              }}
+                              className="ml-1 hover:text-red-500"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Scrollable data section */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {showDataSelector && (
+                  <Card className="border-blue-200 bg-blue-50">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-medium text-blue-900">
+                        Vyberte data k použití v generování obsahu
+                      </CardTitle>
+                      <CardDescription className="text-xs text-blue-700">
+                        Vybraná data pomohou AI vytvořit relevantnější obsah
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {/* Files */}
+                      {userFiles.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                            <File className="h-4 w-4" />
+                            Soubory ({userFiles.length})
+                          </h4>
+                          <div className="space-y-1 max-h-32 overflow-y-auto">
+                            {userFiles.slice(0, 5).map((file) => {
+                              const dataKey = `file:${file.id}`;
+                              const isSelected = selectedData.some(item => item.startsWith(dataKey));
+                              return (
+                                <div
+                                  key={file.id}
+                                  className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                  }`}
+                                  onClick={() => toggleDataSelection('file', file.id, file.name)}
+                                >
+                                  {getFileIcon(file.type)}
+                                  <div className="flex-1 min-w-0">
+                                    <div className="text-xs font-medium truncate">{file.name}</div>
+                                    <div className="text-xs text-gray-500">{formatFileSize(file.size)}</div>
+                                  </div>
+                                  {isSelected && <Check className="h-4 w-4 text-blue-600" />}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* URLs */}
+                      {userUrls.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                            <LinkIcon className="h-4 w-4" />
+                            URL adresy ({userUrls.length})
+                          </h4>
+                          <div className="space-y-1 max-h-32 overflow-y-auto">
+                            {userUrls.slice(0, 5).map((url) => {
+                              const dataKey = `url:${url.id}`;
+                              const isSelected = selectedData.some(item => item.startsWith(dataKey));
+                              return (
+                                <div
+                                  key={url.id}
+                                  className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                  }`}
+                                  onClick={() => toggleDataSelection('url', url.id, url.url)}
+                                >
+                                  <LinkIcon className="h-4 w-4" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="text-xs font-medium truncate">{url.title || url.url}</div>
+                                    <div className="text-xs text-gray-500 truncate">{url.url}</div>
+                                  </div>
+                                  {isSelected && <Check className="h-4 w-4 text-blue-600" />}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Texts */}
+                      {userTexts.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                            <Type className="h-4 w-4" />
+                            Texty ({userTexts.length})
+                          </h4>
+                          <div className="space-y-1 max-h-32 overflow-y-auto">
+                            {userTexts.slice(0, 5).map((text) => {
+                              const dataKey = `text:${text.id}`;
+                              const isSelected = selectedData.some(item => item.startsWith(dataKey));
+                              return (
+                                <div
+                                  key={text.id}
+                                  className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                  }`}
+                                  onClick={() => toggleDataSelection('text', text.id, text.content)}
+                                >
+                                  <Type className="h-4 w-4" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="text-xs font-medium truncate">{text.title || 'Bez názvu'}</div>
+                                    <div className="text-xs text-gray-500 truncate">{text.content}</div>
+                                  </div>
+                                  {isSelected && <Check className="h-4 w-4 text-blue-600" />}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {userFiles.length === 0 && userUrls.length === 0 && userTexts.length === 0 && (
+                        <div className="text-center py-4">
+                          <Database className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                          <p className="text-sm text-gray-500">Zatím nemáte žádná data</p>
+                          <p className="text-xs text-gray-400">Nahrajte soubory, URL nebo texty pro lepší výsledky</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {!showDataSelector && (
+                  <div className="text-center py-8">
+                    <Database className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-sm text-gray-500 mb-2">Vylepšte výsledky pomocí vašich dat</p>
+                    <p className="text-xs text-gray-400">
+                      Klikněte na "Vybrat data" pro použití nahraných souborů, URL nebo textů
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}; 

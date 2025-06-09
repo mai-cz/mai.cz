@@ -30,6 +30,7 @@ import CookiesPage from "./pages/CookiesPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
+import QuickFunctionResultPage from "./pages/QuickFunctionResultPage";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -115,6 +116,7 @@ function App() {
               <Route path="/soukromi" element={<PrivacyPage />} />
               <Route path="/podminky" element={<TermsPage />} />
               <Route path="/dashboard/*" element={<DashboardPage />} />
+              <Route path="/quick-function-result/:id" element={<QuickFunctionResultPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

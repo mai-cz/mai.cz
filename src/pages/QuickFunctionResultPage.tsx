@@ -1,0 +1,271 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Copy, Check, Edit3, Share2, Download, ArrowLeft, Sparkles } from 'lucide-react';
+import { toast } from '../components/ui/use-toast';
+
+const QuickFunctionResultPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [isCopied, setIsCopied] = useState(false);
+  
+  // Get result data from URL params
+  const content = searchParams.get('content') || '';
+  const title = searchParams.get('title') || 'Generovaný obsah';
+  const type = searchParams.get('type') || '';
+  
+  useEffect(() => {
+    if (!content) {
+      navigate('/dashboard');
+    }
+  }, [content, navigate]);
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setIsCopied(true);
+      toast({
+        title: "Zkopírováno! ✨",
+        description: "Obsah byl zkopírován do schránky",
+      });
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (err) {
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se zkopírovat obsah",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const shareContent = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: title,
+          text: content,
+        });
+      } catch (err) {
+        console.log('Sharing failed:', err);
+      }
+    } else {
+      copyToClipboard();
+    }
+  };
+
+  const downloadAsText = () => {
+    const element = document.createElement('a');
+    const file = new Blob([content], { type: 'text/plain' });
+    element.href = URL.createObjectURL(file);
+    element.download = `${title.toLowerCase().replace(/\s+/g, '-')}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
+  const formatContent = (text: string) => {
+    // Basic formatting for better readability
+    return text
+      .split('\n')
+      .map((line, index) => {
+        // Handle headers (lines starting with #)
+        if (line.startsWith('# ')) {
+          return <h2 key={index} className="text-xl font-bold text-gray-900 mt-6 mb-3">{line.substring(2)}</h2>;
+        }
+        if (line.startsWith('## ')) {
+          return <h3 key={index} className="text-lg font-semibold text-gray-800 mt-4 mb-2">{line.substring(3)}</h3>;
+        }
+        if (line.startsWith('### ')) {
+          return <h4 key={index} className="text-md font-medium text-gray-700 mt-3 mb-2">{line.substring(4)}</h4>;
+        }
+        
+        // Handle bold text (**text**)
+        if (line.includes('**')) {
+          const parts = line.split('**');
+          return (
+            <p key={index} className="mb-3 leading-relaxed">
+              {parts.map((part, i) => 
+                i % 2 === 1 ? <strong key={i} className="font-semibold">{part}</strong> : part
+              )}
+            </p>
+          );
+        }
+        
+        // Handle bullet points
+        if (line.startsWith('- ') || line.startsWith('• ')) {
+          return (
+            <li key={index} className="mb-1 ml-4">
+              {line.substring(2)}
+            </li>
+          );
+        }
+        
+        // Handle numbered lists
+        if (/^\d+\.\s/.test(line)) {
+          return (
+            <li key={index} className="mb-1 ml-4 list-decimal">
+              {line.replace(/^\d+\.\s/, '')}
+            </li>
+          );
+        }
+        
+        // Empty line
+        if (line.trim() === '') {
+          return <br key={index} />;
+        }
+        
+        // Regular paragraph
+        return <p key={index} className="mb-3 leading-relaxed text-gray-700">{line}</p>;
+      });
+  };
+
+  const getTypeDisplayName = (type: string) => {
+    const typeMap = {
+      'email': 'Email odpověď',
+      'linkedin-post': 'LinkedIn příspěvek',
+      'sms-message': 'SMS zpráva',
+      'newsletter': 'Newsletter',
+      'facebook': 'Facebook příspěvek',
+      'instagram': 'Instagram post',
+      'twitter': 'Twitter/X příspěvek',
+      'youtube': 'YouTube scénář',
+      'tiktok': 'TikTok nápad',
+      'blog': 'Blogový článek',
+      'product': 'Popis produktu',
+      'ads': 'Reklama',
+      'content-ideas': 'Nápady na obsah'
+    };
+    return typeMap[type as keyof typeof typeMap] || 'Generovaný obsah';
+  };
+
+  if (!content) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto p-6">
+        {/* Header */}
+        <div className="mb-6">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className="mb-4 text-gray-600 hover:text-gray-800"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Zpět na dashboard
+          </Button>
+          
+          <div className="flex items-center gap-3 mb-2">
+            <Sparkles className="h-8 w-8 text-blue-500" />
+            <h1 className="text-3xl font-bold text-gray-900">
+              {getTypeDisplayName(type)}
+            </h1>
+          </div>
+          <p className="text-gray-600">
+            Váš obsah byl úspěšně vygenerován pomocí AI a je připraven k použití
+          </p>
+        </div>
+
+        {/* Success Banner */}
+        <Card className="mb-6 border-green-200 bg-green-50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Check className="h-5 w-5 text-green-600" />
+              <span className="font-medium text-green-800">
+                Obsah úspěšně vygenerován! 🎉
+              </span>
+            </div>
+            <p className="text-sm text-green-700 mt-1">
+              Můžete ho nyní zkopírovat, upravit nebo sdílet
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap gap-3 mb-6">
+          <Button onClick={copyToClipboard} className="flex items-center gap-2">
+            {isCopied ? (
+              <>
+                <Check className="h-4 w-4" />
+                Zkopírováno
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Kopírovat vše
+              </>
+            )}
+          </Button>
+          
+          <Button variant="outline" onClick={shareContent} className="flex items-center gap-2">
+            <Share2 className="h-4 w-4" />
+            Sdílet
+          </Button>
+          
+          <Button variant="outline" onClick={downloadAsText} className="flex items-center gap-2">
+            <Download className="h-4 w-4" />
+            Stáhnout
+          </Button>
+          
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/dashboard')}
+            className="flex items-center gap-2"
+          >
+            <Edit3 className="h-4 w-4" />
+            Vytvořit nový obsah
+          </Button>
+        </div>
+
+        {/* Content Display */}
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-blue-500" />
+              Vygenerovaný obsah
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="prose prose-gray max-w-none">
+              <div className="bg-white border border-gray-200 rounded-lg p-6 min-h-[300px]">
+                <div className="text-gray-800 leading-relaxed">
+                  {formatContent(content)}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer Actions */}
+        <div className="mt-8 text-center">
+          <div className="flex justify-center gap-4">
+            <Button
+              variant="outline"
+              onClick={() => window.location.reload()}
+              className="flex items-center gap-2"
+            >
+              <Edit3 className="h-4 w-4" />
+              Upravit parametry
+            </Button>
+            
+            <Button
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-2"
+            >
+              <Sparkles className="h-4 w-4" />
+              Vytvořit další obsah
+            </Button>
+          </div>
+          
+          <p className="text-sm text-gray-500 mt-4">
+            Obsah vygenerován pomocí nejmodernějších AI modelů • Mai.cz
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QuickFunctionResultPage; 
