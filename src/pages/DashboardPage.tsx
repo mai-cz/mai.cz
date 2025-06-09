@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { 
@@ -665,6 +666,23 @@ const DashboardPage = () => {
                 <CardContent>
                   <p className="text-sm text-gray-600 mb-4">
                     Vytváří obsah, spravuje kampaně a analyzuje výkonnost
+                  </p>
+                  <Button className="w-full">Vytvořit</Button>
+                </CardContent>
+              </Card>
+
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      📰
+                    </div>
+                    AI Novinář
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Vytváří novinky, články a reportáže na základě vašich zdrojů
                   </p>
                   <Button className="w-full">Vytvořit</Button>
                 </CardContent>
@@ -1397,4 +1415,4 @@ const DashboardPage = () => {
   );
 };
 
-export default DashboardPage; 
+export default DashboardPage;
