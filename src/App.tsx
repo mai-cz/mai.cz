@@ -114,7 +114,7 @@ function App() {
               <Route path="/cookies" element={<CookiesPage />} />
               <Route path="/soukromi" element={<PrivacyPage />} />
               <Route path="/podminky" element={<TermsPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/dashboard/*" element={<DashboardPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
