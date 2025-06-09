@@ -1,0 +1,80 @@
+{
+  "name": "Mai.cz - #1 AI Platforma v ČR",
+  "short_name": "Mai.cz",
+  "description": "Objevte specializované AI agenty pro e-commerce, marketing a správu podnikání. Šetřete čas a vydělávejte více.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#9b87f5",
+  "orientation": "portrait-primary",
+  "lang": "cs",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "productivity", 
+    "utilities",
+    "education"
+  ],
+  "screenshots": [
+    {
+      "src": "/ai-platform-meta.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "label": "Mai.cz AI Platforma"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI Agenti",
+      "short_name": "Agenti",
+      "description": "Prohlížet AI agenty",
+      "url": "/agenti",
+      "icons": [
+        {
+          "src": "/favicon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Akademie",
+      "short_name": "Kurzy",
+      "description": "AI kurzy a školení",
+      "url": "/akademie",
+      "icons": [
+        {
+          "src": "/favicon.png", 
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Novinky",
+      "short_name": "News",
+      "description": "Nejnovější články o AI",
+      "url": "/novinky",
+      "icons": [
+        {
+          "src": "/favicon.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+} 
