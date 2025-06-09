@@ -134,7 +134,7 @@ const UserMenu = () => {
         <DropdownMenuSeparator />
         <DropdownMenuItem 
           className="cursor-pointer"
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate("/moje-ai")}
         >
           <Bookmark className="mr-2 h-4 w-4" />
           <span>Moje AI</span>
