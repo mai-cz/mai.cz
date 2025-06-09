@@ -31,7 +31,8 @@ import {
   Clock,
   History,
   Bell,
-  Sparkles
+  Sparkles,
+  Copy
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -40,11 +41,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "../lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
 import { ChatWidget } from "@/components/chat/ChatWidget";
+import { QuickFunctionModal } from '../components/QuickFunctionModal';
+import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
 
 interface UploadedFile {
   name: string;
@@ -75,12 +78,20 @@ interface UserText {
 
 interface UserActivity {
   id: string;
-  type: 'agent' | 'function' | 'upload';
+  activity_type: string;
   title: string;
-  status: 'in_progress' | 'completed' | 'paused';
-  progress?: number;
-  last_updated: string;
   description?: string;
+  metadata?: any;
+  created_at: string;
+}
+
+interface QuickFunctionHistory {
+  id: string;
+  function_type: string;
+  function_title: string;
+  input_data: any;
+  generated_content: string;
+  created_at: string;
 }
 
 interface MenuSection {
@@ -106,9 +117,15 @@ const DashboardPage = () => {
   const [userUrls, setUserUrls] = useState<UserUrl[]>([]);
   const [userTexts, setUserTexts] = useState<UserText[]>([]);
   const [userActivities, setUserActivities] = useState<UserActivity[]>([]);
+  const [quickFunctionHistory, setQuickFunctionHistory] = useState<QuickFunctionHistory[]>([]);
+  const [selectedHistoryItem, setSelectedHistoryItem] = useState<QuickFunctionHistory | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [activeHistoryTab, setActiveHistoryTab] = useState("activities");
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [isLoadingUrls, setIsLoadingUrls] = useState(false);
   const [isLoadingTexts, setIsLoadingTexts] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isLoadingActivities, setIsLoadingActivities] = useState(false);
   const [isSavingUrl, setIsSavingUrl] = useState(false);
   const [isSavingText, setIsSavingText] = useState(false);
   const location = useLocation();
@@ -127,7 +144,8 @@ const DashboardPage = () => {
       loadUserFiles(user.id);
       loadUserUrls(user.id);
       loadUserTexts(user.id);
-      loadUserActivities();
+      loadUserActivities(user.id);
+      loadQuickFunctionHistory(user.id);
     };
     fetchUser();
   }, [navigate]);
@@ -210,47 +228,76 @@ const DashboardPage = () => {
     }
   };
 
-  const loadUserActivities = () => {
-    // Mock data for user activities
-    const mockActivities: UserActivity[] = [
-      {
-        id: "1",
-        type: "agent",
-        title: "E-commerce Agent",
-        status: "in_progress",
-        progress: 65,
-        last_updated: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        description: "Automatizace správy produktů a objednávek"
-      },
-      {
-        id: "2",
-        type: "function",
-        title: "Instagram post generátor",
-        status: "paused",
-        progress: 30,
-        last_updated: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-        description: "Vytváření obsahu pro Instagram"
-      },
-      {
-        id: "3",
-        type: "upload",
-        title: "Nahrávání databáze produktů",
-        status: "completed",
-        progress: 100,
-        last_updated: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        description: "Zpracování CSV souboru s 500 produkty"
-      },
-      {
-        id: "4",
-        type: "agent",
-        title: "Support chatbot",
-        status: "in_progress",
-        progress: 85,
-        last_updated: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-        description: "AI agent pro zákaznickou podporu"
+  const loadUserActivities = async (userId: string) => {
+    setIsLoadingActivities(true);
+    try {
+      const { data, error } = await supabase
+        .from('user_activities')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        console.error('Error loading user activities:', error);
+        return;
       }
-    ];
-    setUserActivities(mockActivities);
+
+      setUserActivities(data || []);
+    } catch (error) {
+      console.error('Error loading user activities:', error);
+    } finally {
+      setIsLoadingActivities(false);
+    }
+  };
+
+  const logActivity = async (activityType: string, title: string, description?: string, metadata?: any) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: activityType,
+          title: title,
+          description: description,
+          metadata: metadata
+        });
+
+      if (error) {
+        console.error('Error logging activity:', error);
+      } else {
+        // Refresh activities list
+        loadUserActivities(session.user.id);
+      }
+    } catch (error) {
+      console.error('Error logging activity:', error);
+    }
+  };
+
+  const loadQuickFunctionHistory = async (userId: string) => {
+    setIsLoadingHistory(true);
+    try {
+      const { data, error } = await supabase
+        .from('quick_function_history')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        console.error('Error loading quick function history:', error);
+        return;
+      }
+
+      setQuickFunctionHistory(data || []);
+    } catch (error) {
+      console.error('Error loading quick function history:', error);
+    } finally {
+      setIsLoadingHistory(false);
+    }
   };
 
   const saveUrl = async (url: string) => {
@@ -279,6 +326,14 @@ const DashboardPage = () => {
 
       // Add to local state
       setUserUrls(prev => [data, ...prev]);
+      
+      // Log activity
+      await logActivity(
+        'url_add',
+        `URL přidána: ${title}`,
+        `Přidána URL adresa ${url}`,
+        { url, domain: title }
+      );
       
       toast({ 
         title: "URL přidána", 
@@ -322,6 +377,14 @@ const DashboardPage = () => {
 
       // Add to local state
       setUserTexts(prev => [data, ...prev]);
+      
+      // Log activity
+      await logActivity(
+        'text_add',
+        `Text uložen: ${title}`,
+        `Přidán nový text (${content.length} znaků)`,
+        { title, contentLength: content.length }
+      );
       
       toast({ 
         title: "Text uložen", 
@@ -389,6 +452,14 @@ const DashboardPage = () => {
         loadUserFiles(user.id);
       }
 
+      // Log activity
+      await logActivity(
+        'file_delete',
+        `Soubor smazán: ${fileName}`,
+        `Smazán soubor ${fileName}`,
+        { fileName, filePath }
+      );
+
       toast({
         title: "Soubor smazán",
         description: `${fileName} byl úspěšně smazán`
@@ -405,6 +476,8 @@ const DashboardPage = () => {
 
   const deleteUrl = async (urlId: string) => {
     try {
+      const urlToDelete = userUrls.find(u => u.id === urlId);
+      
       const { error } = await supabase
         .from('user_urls')
         .delete()
@@ -416,6 +489,14 @@ const DashboardPage = () => {
 
       // Remove from local state
       setUserUrls(prev => prev.filter(url => url.id !== urlId));
+      
+      // Log activity
+      await logActivity(
+        'data_delete',
+        `URL smazána: ${urlToDelete?.title || 'Neznámá'}`,
+        `Smazána URL adresa ${urlToDelete?.url || ''}`,
+        { urlId, title: urlToDelete?.title, url: urlToDelete?.url }
+      );
       
       toast({
         title: "URL smazána",
@@ -433,6 +514,8 @@ const DashboardPage = () => {
 
   const deleteText = async (textId: string) => {
     try {
+      const textToDelete = userTexts.find(t => t.id === textId);
+      
       const { error } = await supabase
         .from('user_texts')
         .delete()
@@ -444,6 +527,14 @@ const DashboardPage = () => {
 
       // Remove from local state
       setUserTexts(prev => prev.filter(text => text.id !== textId));
+      
+      // Log activity
+      await logActivity(
+        'data_delete',
+        `Text smazán: ${textToDelete?.title || 'Bez názvu'}`,
+        `Smazán text (${textToDelete?.content?.length || 0} znaků)`,
+        { textId, title: textToDelete?.title, contentLength: textToDelete?.content?.length }
+      );
       
       toast({
         title: "Text smazán",
@@ -651,6 +742,14 @@ const DashboardPage = () => {
       // Reload files list to show new uploads
       loadUserFiles(currentUser.id);
 
+      // Log activity for file uploads
+      await logActivity(
+        'file_upload',
+        `${files.length} soubor(ů) nahráno`,
+        `Úspěšně nahráno ${files.length} soubor(ů)`,
+        { fileCount: files.length, fileNames: Array.from(files).map(f => f.name) }
+      );
+
     } catch (error: any) {
       console.error('Upload error details:', error);
       toast({ 
@@ -792,31 +891,37 @@ const DashboardPage = () => {
 
   // Component for History section
   const HistoryComponent = () => {
-    const getStatusColor = (status: string) => {
-      switch (status) {
-        case 'completed': return 'text-green-600 bg-green-100';
-        case 'in_progress': return 'text-blue-600 bg-blue-100';
-        case 'paused': return 'text-yellow-600 bg-yellow-100';
-        default: return 'text-gray-600 bg-gray-100';
-      }
-    };
-
-    const getStatusText = (status: string) => {
-      switch (status) {
-        case 'completed': return 'Dokončeno';
-        case 'in_progress': return 'Probíhá';
-        case 'paused': return 'Pozastaveno';
-        default: return 'Neznámý';
-      }
-    };
-
-    const getTypeIcon = (type: string) => {
-      switch (type) {
-        case 'agent': return <Brain className="h-5 w-5" />;
-        case 'function': return <Zap className="h-5 w-5" />;
-        case 'upload': return <Upload className="h-5 w-5" />;
+    const getActivityIcon = (activityType: string) => {
+      switch (activityType) {
+        case 'file_upload': return <Upload className="h-5 w-5" />;
+        case 'file_delete': return <Trash2 className="h-5 w-5" />;
+        case 'url_add': return <LinkIcon className="h-5 w-5" />;
+        case 'text_add': return <Type className="h-5 w-5" />;
+        case 'quick_function': return <Zap className="h-5 w-5" />;
+        case 'data_delete': return <Trash2 className="h-5 w-5" />;
+        case 'subscription_change': return <CreditCard className="h-5 w-5" />;
         default: return <FileText className="h-5 w-5" />;
       }
+    };
+
+    const getFunctionIcon = (functionType: string) => {
+      switch (functionType) {
+        case 'facebook': return <Facebook className="h-4 w-4 text-blue-600" />;
+        case 'instagram': return <Instagram className="h-4 w-4 text-pink-500" />;
+        case 'twitter': return <Twitter className="h-4 w-4 text-blue-400" />;
+        case 'youtube': return <Youtube className="h-4 w-4 text-red-500" />;
+        case 'tiktok': return <div className="w-4 h-4 bg-black rounded flex items-center justify-center text-white text-xs font-bold">T</div>;
+        case 'blog': return <FileText className="h-4 w-4 text-gray-600" />;
+        case 'product': return <ShoppingBag className="h-4 w-4 text-green-600" />;
+        case 'ads': return <Megaphone className="h-4 w-4 text-orange-500" />;
+        case 'content-ideas': return <Brain className="h-4 w-4 text-purple-500" />;
+        default: return <Zap className="h-4 w-4" />;
+      }
+    };
+
+    const viewQuickFunctionResult = (item: QuickFunctionHistory) => {
+      setSelectedHistoryItem(item);
+      setIsDetailModalOpen(true);
     };
 
     return (
@@ -826,77 +931,181 @@ const DashboardPage = () => {
           <p className="text-gray-600">Přehled vašich rozpracovaných a dokončených aktivit</p>
         </div>
 
-        <div className="space-y-4">
-          {userActivities.map((activity) => (
-            <Card key={activity.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-4 flex-1">
-                    <div className="flex-shrink-0 p-2 bg-gray-100 rounded-lg">
-                      {getTypeIcon(activity.type)}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold text-gray-900">{activity.title}</h3>
-                        <span className={cn(
-                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                          getStatusColor(activity.status)
-                        )}>
-                          {getStatusText(activity.status)}
-                        </span>
-                      </div>
-                      
-                      {activity.description && (
-                        <p className="text-sm text-gray-600 mb-3">{activity.description}</p>
-                      )}
-                      
-                      {activity.progress !== undefined && activity.status === 'in_progress' && (
-                        <div className="mb-3">
-                          <div className="flex items-center justify-between text-sm mb-1">
-                            <span className="text-gray-600">Pokrok</span>
-                            <span className="font-medium">{activity.progress}%</span>
+        <Tabs value={activeHistoryTab} onValueChange={setActiveHistoryTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="activities" className="flex items-center gap-2">
+              <Brain className="h-4 w-4" />
+              Aktivity uživatele ({userActivities.length})
+            </TabsTrigger>
+            <TabsTrigger value="quick-functions" className="flex items-center gap-2">
+              <Zap className="h-4 w-4" />
+              Rychlé funkce ({quickFunctionHistory.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="activities" className="mt-6">
+            {isLoadingActivities ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-500">Načítám aktivity...</p>
+              </div>
+            ) : userActivities.length === 0 ? (
+              <div className="text-center py-8">
+                <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 mb-2">Zatím nemáte žádné aktivity</p>
+                <p className="text-sm text-gray-400">
+                  Aktivity se zde zobrazí po nahrání souborů, vytvoření agentů a dalších akcích
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {userActivities.map((activity) => (
+                  <Card key={activity.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start gap-4 flex-1">
+                          <div className="flex-shrink-0 p-2 bg-gray-100 rounded-lg">
+                            {getActivityIcon(activity.activity_type)}
                           </div>
-                          <Progress value={activity.progress} className="h-2" />
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h3 className="font-semibold text-gray-900">{activity.title}</h3>
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-green-600 bg-green-100">
+                                Dokončeno
+                              </span>
+                            </div>
+                            
+                            {activity.description && (
+                              <p className="text-sm text-gray-600 mb-3">{activity.description}</p>
+                            )}
+                            
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>
+                                  {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </span>
+                              </div>
+                              <span className="text-gray-400">•</span>
+                              <span className="capitalize">{activity.activity_type.replace('_', ' ')}</span>
+                            </div>
+                          </div>
                         </div>
-                      )}
-                      
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          <span>
-                            Naposledy: {new Date(activity.last_updated).toLocaleDateString('cs-CZ', {
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
+                        
+                        <div className="flex gap-2">
+                          {activity.metadata && (
+                            <Button size="sm" variant="ghost">
+                              Detail
+                            </Button>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    {activity.status === 'paused' && (
-                      <Button size="sm" variant="outline">
-                        Pokračovat
-                      </Button>
-                    )}
-                    {activity.status === 'in_progress' && (
-                      <Button size="sm" variant="outline">
-                        Pozastavit
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost">
-                      Detail
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="quick-functions" className="mt-6">
+            {isLoadingHistory ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-500">Načítám historii...</p>
+              </div>
+            ) : quickFunctionHistory.length === 0 ? (
+              <div className="text-center py-8">
+                <Zap className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 mb-2">Zatím nemáte historii rychlých funkcí</p>
+                <p className="text-sm text-gray-400">
+                  Vygenerované obsahy se zde zobrazí po použití rychlých funkcí
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {quickFunctionHistory.map((item) => (
+                  <Card key={item.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start gap-4 flex-1">
+                          <div className="flex-shrink-0 p-2 bg-gray-50 rounded-lg">
+                            {getFunctionIcon(item.function_type)}
+                          </div>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h3 className="font-semibold text-gray-900">{item.function_title}</h3>
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-green-600 bg-green-100">
+                                Dokončeno
+                              </span>
+                            </div>
+                            
+                            <div className="text-sm text-gray-600 mb-3">
+                              <p className="mb-1">
+                                <strong>Vstupní data:</strong> {
+                                  Object.entries(item.input_data || {})
+                                    .filter(([key, value]) => value && key !== 'include_hashtags' && key !== 'include_seo')
+                                    .map(([key, value]) => `${key}: ${value}`)
+                                    .join(', ') || 'Není dostupné'
+                                }
+                              </p>
+                              <p className="text-xs text-gray-500 truncate">
+                                <strong>Náhled:</strong> {item.generated_content?.substring(0, 100)}...
+                              </p>
+                            </div>
+                            
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>
+                                  {new Date(item.created_at).toLocaleDateString('cs-CZ', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => viewQuickFunctionResult(item)}
+                          >
+                            Zobrazit
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => {
+                              navigator.clipboard.writeText(item.generated_content);
+                              toast({
+                                title: "Zkopírováno!",
+                                description: "Obsah byl zkopírován do schránky"
+                              });
+                            }}
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     );
   };
@@ -989,142 +1198,211 @@ const DashboardPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Social Media Templates */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Facebook className="h-5 w-5 text-blue-600" />
-              Facebook příspěvek
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Vytvoř poutavý příspěvek pro Facebook s hashtags
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="facebook"
+          title="Facebook příspěvek"
+          description="Vytvoř poutavý příspěvek pro Facebook s hashtags"
+          icon={<Facebook className="h-5 w-5 text-blue-600" />}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Facebook className="h-5 w-5 text-blue-600" />
+                Facebook příspěvek
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Vytvoř poutavý příspěvek pro Facebook s hashtags
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Instagram className="h-5 w-5 text-pink-500" />
-              Instagram post
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Trendy Instagram obsah s populárními hashtags
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="instagram"
+          title="Instagram post"
+          description="Trendy Instagram obsah s populárními hashtags"
+          icon={<Instagram className="h-5 w-5 text-pink-500" />}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Instagram className="h-5 w-5 text-pink-500" />
+                Instagram post
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Trendy Instagram obsah s populárními hashtags
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Twitter className="h-5 w-5 text-blue-400" />
-              Twitter/X příspěvek
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Stručný a výstižný tweet s maximálním dopadem
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="twitter"
+          title="Twitter/X příspěvek"
+          description="Stručný a výstižný tweet s maximálním dopadem"
+          icon={<Twitter className="h-5 w-5 text-blue-400" />}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Twitter className="h-5 w-5 text-blue-400" />
+                Twitter/X příspěvek
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Stručný a výstižný tweet s maximálním dopadem
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
         {/* Video Content */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Youtube className="h-5 w-5 text-red-500" />
-              YouTube scénář
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Kompletní scénář pro YouTube video včetně hooků
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="youtube"
+          title="YouTube scénář"
+          description="Kompletní scénář pro YouTube video včetně hooků"
+          icon={<Youtube className="h-5 w-5 text-red-500" />}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Youtube className="h-5 w-5 text-red-500" />
+                YouTube scénář
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Kompletní scénář pro YouTube video včetně hooků
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <div className="w-5 h-5 bg-black rounded flex items-center justify-center text-white text-xs font-bold">T</div>
-              TikTok nápad
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Virální nápady na TikTok videa s trendy tématy
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="tiktok"
+          title="TikTok nápad"
+          description="Virální nápady na TikTok videa s trendy tématy"
+          icon={<div className="w-5 h-5 bg-black rounded flex items-center justify-center text-white text-xs font-bold">T</div>}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <div className="w-5 h-5 bg-black rounded flex items-center justify-center text-white text-xs font-bold">T</div>
+                TikTok nápad
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Virální nápady na TikTok videa s trendy tématy
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
         {/* Business Content */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-gray-600" />
-              Blogový článek
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              SEO optimalizovaný článek s klíčovými slovy
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="blog"
+          title="Blogový článek"
+          description="SEO optimalizovaný článek s klíčovými slovy"
+          icon={<FileText className="h-5 w-5 text-gray-600" />}
+          onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-gray-600" />
+                Blogový článek
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                SEO optimalizovaný článek s klíčovými slovy
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShoppingBag className="h-5 w-5 text-green-600" />
-              Popis produktu
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Přesvědčivý popis produktu pro e-shop
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="product"
+          title="Popis produktu"
+          description="Přesvědčivý popis produktu pro e-shop"
+          icon={<ShoppingBag className="h-5 w-5 text-green-600" />}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShoppingBag className="h-5 w-5 text-green-600" />
+                Popis produktu
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Přesvědčivý popis produktu pro e-shop
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-orange-500" />
-              Reklama/Inzerát
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Efektivní reklamní text pro Google Ads nebo Facebook
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="ads"
+          title="Reklama/Inzerát"
+          description="Efektivní reklamní text pro Google Ads nebo Facebook"
+          icon={<Megaphone className="h-5 w-5 text-orange-500" />}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Megaphone className="h-5 w-5 text-orange-500" />
+                Reklama/Inzerát
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Efektivní reklamní text pro Google Ads nebo Facebook
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-purple-500" />
-              Nápady na obsah
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Kreativní nápady na obsah pro váš brand
-            </p>
-            <Button className="w-full" variant="outline">Vytvořit</Button>
-          </CardContent>
-        </Card>
+        <QuickFunctionModal
+          type="content-ideas"
+          title="Nápady na obsah"
+          description="Kreativní nápady na obsah pro váš brand"
+          icon={<Brain className="h-5 w-5 text-purple-500" />}
+        >
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-purple-500" />
+                Nápady na obsah
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Kreativní nápady na obsah pro váš brand
+              </p>
+              <Button className="w-full" variant="outline">Vytvořit</Button>
+            </CardContent>
+          </Card>
+        </QuickFunctionModal>
       </div>
     </div>
   );
@@ -1756,6 +2034,13 @@ const DashboardPage = () => {
       
       {/* Chat Widget */}
       <ChatWidget />
+      
+      {/* Quick Function Detail Modal */}
+      <QuickFunctionDetailModal
+        isOpen={isDetailModalOpen}
+        onOpenChange={setIsDetailModalOpen}
+        item={selectedHistoryItem}
+      />
     </div>
   );
 };
