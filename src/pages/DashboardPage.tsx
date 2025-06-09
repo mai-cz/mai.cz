@@ -29,7 +29,9 @@ import {
   ExternalLink,
   Shield,
   Clock,
-  History
+  History,
+  Bell,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -42,6 +44,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 
 interface UploadedFile {
   name: string;
@@ -1656,16 +1659,33 @@ const DashboardPage = () => {
 
   return (
     <div className="flex flex-col h-screen">
-      {/* Custom navbar for dashboard - 90% width, no menu */}
+      {/* Custom navbar for dashboard */}
       <nav className="py-4 border-b border-gray-100 bg-white sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
         <div className="flex items-center justify-between" style={{ width: "90%", margin: "0 auto" }}>
-          {/* Logo vlevo */}
-          <div className="flex items-center gap-2">
+          {/* Logo vlevo - zarovnané s levým menu */}
+          <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
             <Logo size="md" showBeta={true} />
           </div>
           
-          {/* Pravá část: pouze UserMenu */}
-          <div className="flex items-center">
+          {/* Pravá část: Postavit Agenty tlačítko, notifikace, UserMenu */}
+          <div className="flex items-center gap-3">
+            <Button 
+              className="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white font-medium px-6 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+              onClick={() => navigate("/dashboard/vytvorit-agenta")}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              Postavit Agenty
+            </Button>
+            
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-10 w-10 p-0 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-full relative"
+            >
+              <Bell className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full border-2 border-white"></span>
+            </Button>
+            
             <UserMenu />
           </div>
         </div>
@@ -1733,6 +1753,9 @@ const DashboardPage = () => {
           </div>
         </div>
       </div>
+      
+      {/* Chat Widget */}
+      <ChatWidget />
     </div>
   );
 };
