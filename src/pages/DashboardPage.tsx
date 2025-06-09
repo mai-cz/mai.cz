@@ -36,7 +36,11 @@ import {
   Mail,
   Linkedin,
   MessageSquare,
-  Newspaper
+  Newspaper,
+  Heart,
+  Share2,
+  TrendingUp,
+  Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -53,6 +57,10 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 import { QuickFunctionModal } from '../components/QuickFunctionModal';
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
 import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
+import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
+import CommunityFeed from "@/components/community/CommunityFeed";
+import CommunityChat from "@/components/community/CommunityChat";
+import CommunitySidebar from "@/components/community/CommunitySidebar";
 
 interface UploadedFile {
   name: string;
@@ -800,126 +808,187 @@ const DashboardPage = () => {
   };
 
   // Component for Overview section
-  const OverviewComponent = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Vítejte zpět, {user?.user_metadata?.first_name || "Agente"}! 👋
-        </h2>
-        <p className="text-gray-600">
-          Zde je přehled vašich AI projektů a aktivit
-        </p>
-      </div>
+  const OverviewComponent = () => {
+    // Kombinuj user activities a quick function history
+    const getAllActivities = () => {
+      const combinedActivities = [
+        ...userActivities.map(activity => ({
+          ...activity,
+          type: 'user_activity',
+          timestamp: new Date(activity.created_at).getTime()
+        })),
+        ...quickFunctionHistory.map(func => ({
+          id: func.id,
+          title: `${func.function_title} vygenerován`,
+          description: `Vytvořen obsah pomocí ${func.function_type}`,
+          activity_type: 'quick_function',
+          created_at: func.created_at,
+          type: 'quick_function',
+          timestamp: new Date(func.created_at).getTime()
+        }))
+      ];
+      
+      return combinedActivities
+        .sort((a, b) => b.timestamp - a.timestamp)
+        .slice(0, 6);
+    };
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-blue-900">
-              <Brain className="h-5 w-5" />
-              Aktivní Agenti
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-blue-900 mb-1">3</div>
-            <p className="text-blue-700 text-sm">+2 tento týden</p>
-          </CardContent>
-        </Card>
+    const allActivities = getAllActivities();
 
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-green-900">
-              <BarChart3 className="h-5 w-5" />
-              Úspory času
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-green-900 mb-1">24h</div>
-            <p className="text-green-700 text-sm">tento měsíc</p>
-          </CardContent>
-        </Card>
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Vítejte zpět, {user?.user_metadata?.first_name || "Agente"}! 👋
+          </h2>
+          <p className="text-gray-600">
+            Zde je přehled vašich AI projektů a aktivit
+          </p>
+        </div>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-violet-100 border-purple-200">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-purple-900">
-              <FileText className="h-5 w-5" />
-              Dokončené úkoly
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-purple-900 mb-1">156</div>
-            <p className="text-purple-700 text-sm">+23 dnes</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Nedávné aktivity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">E-commerce agent dokončen</p>
-                  <p className="text-sm text-gray-500">před 2 hodinami</p>
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-blue-900">
+                <Brain className="h-5 w-5" />
+                Uložená data
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-blue-900 mb-1">
+                {uploadedFiles.length + userUrls.length + userTexts.length}
               </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">Nový kurz zahájen</p>
-                  <p className="text-sm text-gray-500">dnes ráno</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">Data synchronizována</p>
-                  <p className="text-sm text-gray-500">včera</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              <p className="text-blue-700 text-sm">souborů, URL a textů</p>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Rychlé akce</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <Button 
-                onClick={() => navigate("/dashboard/vytvorit-agenta")}
-                className="w-full justify-start" 
-                variant="outline"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Vytvořit nového agenta
-              </Button>
-              <Button 
-                onClick={() => navigate("/dashboard/rychle-funkce")}
-                className="w-full justify-start" 
-                variant="outline"
-              >
-                <Zap className="h-4 w-4 mr-2" />
-                Rychlé AI funkce
-              </Button>
-              <Button 
-                onClick={() => navigate("/dashboard/moje-data")}
-                className="w-full justify-start" 
-                variant="outline"
-              >
-                <Database className="h-4 w-4 mr-2" />
-                Nahrát data
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+          <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-green-900">
+                <Zap className="h-5 w-5" />
+                Rychlé funkce
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-green-900 mb-1">
+                {quickFunctionHistory.length}
+              </div>
+              <p className="text-green-700 text-sm">vygenerovaných obsahů</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-violet-100 border-purple-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-purple-900">
+                <BarChart3 className="h-5 w-5" />
+                Celkové aktivity
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-purple-900 mb-1">
+                {userActivities.length + quickFunctionHistory.length}
+              </div>
+              <p className="text-purple-700 text-sm">provedených akcí</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Nedávné aktivity</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {(isLoadingActivities || isLoadingHistory) ? (
+                <div className="text-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                  <p className="text-sm text-gray-500">Načítám aktivity...</p>
+                </div>
+              ) : allActivities.length === 0 ? (
+                <div className="text-center py-6">
+                  <FileText className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+                  <p className="text-gray-500 mb-1">Zatím nemáte žádné aktivity</p>
+                  <p className="text-xs text-gray-400">
+                    Začněte nahráním dat nebo použitím rychlých funkcí
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {allActivities.map((activity) => (
+                    <div key={`${activity.type}-${activity.id}`} className="flex items-center gap-3">
+                      <div className={`w-2 h-2 rounded-full ${
+                        activity.activity_type === 'file_upload' ? 'bg-green-500' :
+                        activity.activity_type === 'url_add' ? 'bg-blue-500' :
+                        activity.activity_type === 'text_add' ? 'bg-purple-500' :
+                        activity.activity_type === 'quick_function' ? 'bg-orange-500' :
+                        activity.activity_type === 'data_delete' ? 'bg-red-500' :
+                        'bg-gray-500'
+                      }`}></div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm truncate">{activity.title}</p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {allActivities.length >= 6 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="w-full mt-2"
+                      onClick={() => navigate("/dashboard/historie")}
+                    >
+                      Zobrazit všechny aktivity
+                    </Button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Rychlé akce</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button 
+                  onClick={() => navigate("/dashboard/vytvorit-agenta")}
+                  className="w-full justify-start" 
+                  variant="outline"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Vytvořit nového agenta
+                </Button>
+                <Button 
+                  onClick={() => navigate("/dashboard/rychle-funkce")}
+                  className="w-full justify-start" 
+                  variant="outline"
+                >
+                  <Zap className="h-4 w-4 mr-2" />
+                  Rychlé AI funkce
+                </Button>
+                <Button 
+                  onClick={() => navigate("/dashboard/moje-data")}
+                  className="w-full justify-start" 
+                  variant="outline"
+                >
+                  <Database className="h-4 w-4 mr-2" />
+                  Nahrát data
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   // Component for History section
   const HistoryComponent = () => {
@@ -1918,71 +1987,283 @@ const DashboardPage = () => {
 
   const SubscriptionComponent = () => (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Předplatné</h2>
-        <p className="text-gray-600">Správa vašeho předplatného a fakturace</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Aktuální plán</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="font-medium">Free Plan</span>
-              <span className="text-green-600 font-medium">Aktivní</span>
-            </div>
-            <div className="text-sm text-gray-600">
-              <p>• 3 aktivní agenti</p>
-              <p>• 100 MB úložiště</p>
-              <p>• Základní podpora</p>
-            </div>
-            <Button className="w-full">Upgradovat na Pro</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <SubscriptionPlans />
     </div>
   );
 
-  const CommunityComponent = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Komunita</h2>
-        <p className="text-gray-600">Připojte se k AI komunitě a sdílejte zkušenosti</p>
-      </div>
+  const CommunityComponent = () => {
+    const [activeTab, setActiveTab] = useState("diskuze");
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>💬 Diskuze</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Zapojte se do diskuzí s ostatními uživateli AI
-            </p>
-            <Button asChild className="w-full">
-              <Link to="/komunita">Přejít na komunitu</Link>
-            </Button>
-          </CardContent>
-        </Card>
+    return (
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-4">
+          <h1 className="text-3xl font-bold text-gray-900">AI Komunita</h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Propojujeme firmy, experty a inovátory. Získejte odpovědi, know-how i kontakty.
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>📚 Akademie</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Vzdělávejte se v kurzech a workshopech
-            </p>
-            <Button asChild className="w-full">
-              <Link to="/akademie">Prohlédnout kurzy</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        {/* Navigation Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="diskuze" className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4" />
+              Diskuze
+            </TabsTrigger>
+            <TabsTrigger value="use-casy" className="flex items-center gap-2">
+              <Brain className="h-4 w-4" />
+              Use-casy
+            </TabsTrigger>
+            <TabsTrigger value="problemy" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Problémy
+            </TabsTrigger>
+            <TabsTrigger value="live-chat" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Live Chat
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Tab Content */}
+          <TabsContent value="diskuze" className="mt-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="h-5 w-5 text-blue-600" />
+                    Diskuze & příspěvky
+                  </CardTitle>
+                  <Button 
+                    onClick={() => navigate('/community/new')} 
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nový příspěvek
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <CommunityFeed />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="use-casy" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Brain className="h-5 w-5 text-green-600" />
+                  Firemní Use-casy & Inspirace
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <p className="text-gray-600">
+                    Praktické ukázky, reálné B2B zkušenosti a inspirace z firemní praxe
+                  </p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <Card className="border-green-200 bg-green-50">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <ShoppingBag className="h-6 w-6 text-green-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">AI v e-commerce</h3>
+                            <p className="text-sm text-gray-500">15+ případů</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Automatizace zákaznického servisu, personalizace a predikce chování zákazníků
+                        </p>
+                        <Button variant="outline" size="sm" className="w-full">
+                          Prohlédnout případy
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-blue-200 bg-blue-50">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <Megaphone className="h-6 w-6 text-blue-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">Marketing & Content</h3>
+                            <p className="text-sm text-gray-500">23+ případů</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Automatizace kampaní, tvorba obsahu a analýza výkonnosti s ROI 300%+
+                        </p>
+                        <Button variant="outline" size="sm" className="w-full">
+                          Prohlédnout případy
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-purple-200 bg-purple-50">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <BarChart3 className="h-6 w-6 text-purple-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">Data & Analytics</h3>
+                            <p className="text-sm text-gray-500">12+ případů</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Prediktivní modely, business intelligence a automatizace reportingu
+                        </p>
+                        <Button variant="outline" size="sm" className="w-full">
+                          Prohlédnout případy
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+                    <CardContent className="p-6">
+                      <h3 className="font-semibold text-gray-900 mb-3">💡 Sdílejte svůj use-case</h3>
+                      <p className="text-gray-600 mb-4">
+                        Máte zajímavé řešení nebo úspěšnou implementaci AI? Sdílejte s komunitou!
+                      </p>
+                      <Button className="bg-green-600 hover:bg-green-700 text-white">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Přidat use-case
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="problemy" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-red-600" />
+                  Problémy & Řešení
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <p className="text-gray-600">
+                    Narazili jste na problém s AI implementací? Najděte řešení nebo požádejte o pomoc.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="border-red-200 bg-red-50">
+                      <CardContent className="p-6">
+                        <h3 className="font-semibold text-gray-900 mb-3">🚨 Častые problémy</h3>
+                        <div className="space-y-3">
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                            <div>
+                              <p className="font-medium text-sm">Pomalé API response</p>
+                              <p className="text-xs text-gray-500">Optimalizace výkonu</p>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
+                            <div>
+                              <p className="font-medium text-sm">Vysoké náklady na tokeny</p>
+                              <p className="text-xs text-gray-500">Cost management strategie</p>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                            <div>
+                              <p className="font-medium text-sm">Integrace s legacy systémy</p>
+                              <p className="text-xs text-gray-500">Architektura a best practices</p>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-green-200 bg-green-50">
+                      <CardContent className="p-6">
+                        <h3 className="font-semibold text-gray-900 mb-3">✅ Rychlá řešení</h3>
+                        <div className="space-y-3">
+                          <Button variant="outline" size="sm" className="w-full justify-start">
+                            <FileText className="h-4 w-4 mr-2" />
+                            Knowledge Base
+                          </Button>
+                          <Button variant="outline" size="sm" className="w-full justify-start">
+                            <Users className="h-4 w-4 mr-2" />
+                            Komunita expertů
+                          </Button>
+                          <Button variant="outline" size="sm" className="w-full justify-start">
+                            <MessageSquare className="h-4 w-4 mr-2" />
+                            1:1 Konzultace
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-200">
+                    <CardContent className="p-6">
+                      <h3 className="font-semibold text-gray-900 mb-3">🆘 Potřebujete pomoc?</h3>
+                      <p className="text-gray-600 mb-4">
+                        Popište svůj problém a komunita vám pomůže najít řešení.
+                      </p>
+                      <Button className="bg-red-600 hover:bg-red-700 text-white">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Nahlásit problém
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="live-chat" className="mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Live Chat */}
+              <div className="lg:col-span-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-green-600" />
+                      Live Chat
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Rychlé rady a diskuze v reálném čase s ostatními členy komunity
+                    </p>
+                    <CommunityChat />
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Community Stats */}
+              <div>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5 text-purple-600" />
+                      Statistiky komunity
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CommunitySidebar />
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderContent = () => {
     switch (getCurrentPath()) {
