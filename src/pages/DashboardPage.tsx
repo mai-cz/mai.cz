@@ -61,20 +61,17 @@ import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import CommunityFeed from "@/components/community/CommunityFeed";
 import CommunityChat from "@/components/community/CommunityChat";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
+import SubscriptionPage from "@/components/dashboard/SubscriptionPage";
+import GuidesPage from "@/components/dashboard/GuidesPage";
+import CommunityPage from "@/components/dashboard/CommunityPage";
+import CreateAgentPage from "@/components/dashboard/CreateAgentPage";
+import ConfigureAgentPage from "@/components/dashboard/ConfigureAgentPage";
+import QuickFunctionsPage from "@/components/dashboard/QuickFunctionsPage";
+import OverviewPage from "@/components/dashboard/OverviewPage";
+import HistoryPage from "@/components/dashboard/HistoryPage";
+import MyDataPage from "@/components/dashboard/MyDataPage";
 import { DashboardLoading } from "@/components/ui/dashboard-loading";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
-import { Suspense, lazy } from "react";
-
-// Lazy load dashboard components for better performance
-const OverviewPage = lazy(() => import("@/components/dashboard/OverviewPage"));
-const HistoryPage = lazy(() => import("@/components/dashboard/HistoryPage"));
-const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPage"));
-const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
-const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
-const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
-const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
-const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
-const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
 
 interface UploadedFile {
   name: string;
@@ -268,39 +265,27 @@ const DashboardPage = () => {
     
     const currentPath = getCurrentPath();
     
-    // Debounce data loading to avoid unnecessary requests
-    const timeoutId = setTimeout(() => {
-      switch (currentPath) {
-        case "overview":
-          // Load only essential data for overview
-          if (userActivities.length === 0 && !isLoadingActivities) {
-            loadUserActivities(user.id);
-          }
-          if (quickFunctionHistory.length === 0 && !isLoadingHistory) {
-            loadQuickFunctionHistory(user.id);
-          }
-          break;
-        case "moje-data":
-          // Load data management related info only when needed
-          if (uploadedFiles.length === 0 && !isLoadingFiles) loadUserFiles(user.id);
-          if (userUrls.length === 0 && !isLoadingUrls) loadUserUrls(user.id);
-          if (userTexts.length === 0 && !isLoadingTexts) loadUserTexts(user.id);
-          break;
-        case "history":
-          // Load history data only when needed
-          if (quickFunctionHistory.length === 0 && !isLoadingHistory) {
-            loadQuickFunctionHistory(user.id);
-          }
-          if (userActivities.length === 0 && !isLoadingActivities) {
-            loadUserActivities(user.id);
-          }
-          break;
-        // Other pages don't need additional data loading
-      }
-    }, 100); // 100ms debounce
-
-    return () => clearTimeout(timeoutId);
-  }, [user, location.pathname, uploadedFiles.length, userUrls.length, userTexts.length, quickFunctionHistory.length, userActivities.length]);
+    switch (currentPath) {
+      case "overview":
+        // Load basic data for overview
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+      case "moje-data":
+        // Load data management related info
+        if (uploadedFiles.length === 0) loadUserFiles(user.id);
+        if (userUrls.length === 0) loadUserUrls(user.id);
+        if (userTexts.length === 0) loadUserTexts(user.id);
+        break;
+      case "history":
+        // Load history data
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+    }
+  }, [user, location.pathname]);
 
   const loadUserFiles = async (userId: string): Promise<void> => {
     setIsLoadingFiles(true);
@@ -880,41 +865,6 @@ const DashboardPage = () => {
     return "overview";
   };
 
-  // Loading component for individual pages
-  const PageLoading = () => (
-    <DashboardLoading variant="page" message="Načítám stránku..." />
-  );
-
-  // Preload component when hovering over menu item
-  const handleMenuHover = (pageId: string) => {
-    switch (pageId) {
-      case "overview":
-        import("@/components/dashboard/OverviewPage");
-        break;
-      case "history":
-        import("@/components/dashboard/HistoryPage");
-        break;
-      case "create-agent":
-        import("@/components/dashboard/CreateAgentPage");
-        break;
-      case "quick-functions":
-        import("@/components/dashboard/QuickFunctionsPage");
-        break;
-      case "moje-data":
-        import("@/components/dashboard/MyDataPage");
-        break;
-      case "guides":
-        import("@/components/dashboard/GuidesPage");
-        break;
-      case "subscription":
-        import("@/components/dashboard/SubscriptionPage");
-        break;
-      case "community":
-        import("@/components/dashboard/CommunityPage");
-        break;
-    }
-  };
-
   const handleUrlSubmit = async () => {
     if (!urlInput.trim()) {
       toast({
@@ -1037,7 +987,6 @@ const DashboardPage = () => {
           quickFunctionHistory={quickFunctionHistory}
           isLoadingActivities={isLoadingActivities}
           isLoadingHistory={isLoadingHistory}
-          userOnboardingData={userOnboardingData}
         />;
       case "history":
         return <HistoryPage 
@@ -1166,7 +1115,6 @@ const DashboardPage = () => {
                               ? "bg-blue-50 text-blue-700 border border-blue-200"
                               : "text-gray-700 hover:bg-gray-50"
                           )}
-                          onMouseEnter={() => handleMenuHover(item.id)}
                         >
                           <item.icon className="h-5 w-5" />
                           <div className="flex-1">
@@ -1186,62 +1134,60 @@ const DashboardPage = () => {
         {/* Main content area - full height, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 px-16 py-10 bg-gradient-to-br from-slate-50/50 via-gray-50/30 to-zinc-50/50 overflow-y-auto">
-            <Suspense fallback={<PageLoading />}>
-              <Routes>
-                <Route index element={<OverviewPage 
-                  user={user}
-                  uploadedFiles={uploadedFiles}
-                  userUrls={userUrls}
-                  userTexts={userTexts}
-                  userActivities={userActivities}
-                  quickFunctionHistory={quickFunctionHistory}
-                  isLoadingActivities={isLoadingActivities}
-                  isLoadingHistory={isLoadingHistory}
-                  userOnboardingData={userOnboardingData}
-                />} />
-                <Route path="historie" element={<HistoryPage 
-                  userActivities={userActivities}
-                  quickFunctionHistory={quickFunctionHistory}
-                  isLoadingActivities={isLoadingActivities}
-                  isLoadingHistory={isLoadingHistory}
-                  setSelectedHistoryItem={setSelectedHistoryItem}
-                  setIsDetailModalOpen={setIsDetailModalOpen}
-                />} />
-                <Route path="vytvorit-agenta" element={<CreateAgentPage />} />
-                <Route path="agent/:slug" element={<ConfigureAgentPage />} />
-                <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />} />
-                <Route path="moje-data" element={<MyDataPage 
-                  uploadedFiles={uploadedFiles}
-                  userUrls={userUrls}
-                  userTexts={userTexts}
-                  urlInput={urlInput}
-                  textInput={textInput}
-                  uploadProgress={uploadProgress}
-                  isUploading={isUploading}
-                  isLoadingFiles={isLoadingFiles}
-                  isLoadingUrls={isLoadingUrls}
-                  isLoadingTexts={isLoadingTexts}
-                  isSavingUrl={isSavingUrl}
-                  isSavingText={isSavingText}
-                  setUrlInput={setUrlInput}
-                  setTextInput={setTextInput}
-                  handleUrlSubmit={handleUrlSubmit}
-                  handleTextSubmit={handleTextSubmit}
-                  handleFileUpload={handleFileUpload}
-                  downloadFile={downloadFile}
-                  deleteFile={deleteFile}
-                  deleteUrl={deleteUrl}
-                  deleteText={deleteText}
-                  formatFileSize={formatFileSize}
-                  getFileIcon={getFileIcon}
-                  updateText={updateText}
-                />} />
-                <Route path="navody" element={<GuidesPage />} />
-                <Route path="predplatne" element={<SubscriptionPage />} />
-                <Route path="komunita" element={<CommunityPage />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
-            </Suspense>
+            <Routes>
+              <Route index element={<OverviewPage 
+                user={user}
+                uploadedFiles={uploadedFiles}
+                userUrls={userUrls}
+                userTexts={userTexts}
+                userActivities={userActivities}
+                quickFunctionHistory={quickFunctionHistory}
+                isLoadingActivities={isLoadingActivities}
+                isLoadingHistory={isLoadingHistory}
+                userOnboardingData={userOnboardingData}
+              />} />
+              <Route path="historie" element={<HistoryPage 
+                userActivities={userActivities}
+                quickFunctionHistory={quickFunctionHistory}
+                isLoadingActivities={isLoadingActivities}
+                isLoadingHistory={isLoadingHistory}
+                setSelectedHistoryItem={setSelectedHistoryItem}
+                setIsDetailModalOpen={setIsDetailModalOpen}
+              />} />
+              <Route path="vytvorit-agenta" element={<CreateAgentPage />} />
+              <Route path="agent/:slug" element={<ConfigureAgentPage />} />
+              <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />} />
+              <Route path="moje-data" element={<MyDataPage 
+                uploadedFiles={uploadedFiles}
+                userUrls={userUrls}
+                userTexts={userTexts}
+                urlInput={urlInput}
+                textInput={textInput}
+                uploadProgress={uploadProgress}
+                isUploading={isUploading}
+                isLoadingFiles={isLoadingFiles}
+                isLoadingUrls={isLoadingUrls}
+                isLoadingTexts={isLoadingTexts}
+                isSavingUrl={isSavingUrl}
+                isSavingText={isSavingText}
+                setUrlInput={setUrlInput}
+                setTextInput={setTextInput}
+                handleUrlSubmit={handleUrlSubmit}
+                handleTextSubmit={handleTextSubmit}
+                handleFileUpload={handleFileUpload}
+                downloadFile={downloadFile}
+                deleteFile={deleteFile}
+                deleteUrl={deleteUrl}
+                deleteText={deleteText}
+                formatFileSize={formatFileSize}
+                getFileIcon={getFileIcon}
+                updateText={updateText}
+              />} />
+              <Route path="navody" element={<GuidesPage />} />
+              <Route path="predplatne" element={<SubscriptionPage />} />
+              <Route path="komunita" element={<CommunityPage />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
           </div>
         </div>
       </div>
