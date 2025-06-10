@@ -2,18 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Copy, Check, Edit3, Share2, Download, ArrowLeft, Sparkles } from 'lucide-react';
+import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
+import { Copy, Check, Edit3, Share2, Download, ArrowLeft, Sparkles, Star } from 'lucide-react';
 import { toast } from '../components/ui/use-toast';
+import { supabase } from '../integrations/supabase/client';
 
 const QuickFunctionResultPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [isCopied, setIsCopied] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [hasRated, setHasRated] = useState(false);
   
   // Get result data from URL params
   const content = searchParams.get('content') || '';
   const title = searchParams.get('title') || 'Generovaný obsah';
   const type = searchParams.get('type') || '';
+  const id = searchParams.get('id') || '';
   
   useEffect(() => {
     if (!content) {
@@ -62,6 +69,98 @@ const QuickFunctionResultPage: React.FC = () => {
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+  };
+
+  const submitRating = async () => {
+    if (rating === 0) {
+      toast({
+        title: "Chyba",
+        description: "Prosím vyberte hodnocení (1-5 hvězd)",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast({
+          title: "Chyba",
+          description: "Musíte být přihlášeni pro hodnocení",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Najít odpovídající záznam v historii
+      const { data: historyData, error: searchError } = await supabase
+        .from('quick_function_history')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('function_type', type)
+        .eq('function_title', title)
+        .eq('generated_content', content)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (searchError || !historyData || historyData.length === 0) {
+        toast({
+          title: "Chyba",
+          description: "Nepodařilo se najít záznam pro hodnocení",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Aktualizovat hodnocení
+      const { error: updateError } = await supabase
+        .from('quick_function_history')
+        .update({ 
+          rating: rating,
+          feedback: feedback.trim() || null
+        })
+        .eq('id', historyData[0].id);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      setHasRated(true);
+      toast({
+        title: "Děkujeme! 🌟",
+        description: "Vaše hodnocení bylo uloženo a pomůže nám zlepšit naše AI funkce",
+      });
+    } catch (error) {
+      console.error('Error saving rating:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se uložit hodnocení",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const renderStars = () => {
+    return (
+      <div className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star
+            key={star}
+            className={`h-6 w-6 cursor-pointer transition-colors ${
+              star <= rating
+                ? 'text-yellow-400 fill-yellow-400'
+                : 'text-gray-300 hover:text-yellow-300'
+            }`}
+            onClick={() => setRating(star)}
+          />
+        ))}
+        {rating > 0 && (
+          <span className="text-sm text-gray-600 ml-2">
+            {rating} {rating === 1 ? 'hvězda' : rating < 5 ? 'hvězdy' : 'hvězd'}
+          </span>
+        )}
+      </div>
+    );
   };
 
   const formatContent = (text: string) => {
@@ -235,6 +334,59 @@ const QuickFunctionResultPage: React.FC = () => {
                 </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* User Rating Section */}
+        <Card className="mt-8 border-blue-200 bg-blue-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-blue-800">
+              <Star className="h-5 w-5 text-blue-600" />
+              Hodnocení kvality
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {hasRated ? (
+              <div className="text-center py-4">
+                <div className="text-green-600 font-semibold mb-2">
+                  ✓ Děkujeme za vaše hodnocení!
+                </div>
+                <p className="text-sm text-gray-600">
+                  Vaše zpětná vazba nám pomáhá kontinuálně zlepšovat naše AI funkce.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Jak jste spokojeni s kvalitou vygenerovaného obsahu?
+                  </Label>
+                  {renderStars()}
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Volitelný komentář (pomůže nám zlepšit naše AI)
+                  </Label>
+                  <Textarea
+                    placeholder="Co se vám líbilo nebo co by se dalo zlepšit?"
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    className="resize-none"
+                    rows={3}
+                  />
+                </div>
+                
+                <Button 
+                  onClick={submitRating}
+                  disabled={rating === 0}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Star className="h-4 w-4 mr-2" />
+                  Odeslat hodnocení
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 

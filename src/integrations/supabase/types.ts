@@ -919,6 +919,42 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_function_history: {
+        Row: {
+          id: string
+          user_id: string
+          function_type: string
+          function_title: string
+          input_data: Json
+          generated_content: string
+          created_at: string
+          rating: number | null
+          feedback: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          function_type: string
+          function_title: string
+          input_data?: Json
+          generated_content: string
+          created_at?: string
+          rating?: number | null
+          feedback?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          function_type?: string
+          function_title?: string
+          input_data?: Json
+          generated_content?: string
+          created_at?: string
+          rating?: number | null
+          feedback?: string | null
+        }
+        Relationships: []
+      }
       views: {
         Row: {
           created_at: string | null

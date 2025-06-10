@@ -9,13 +9,15 @@ import { NewsManagement } from "@/components/admin/NewsManagement";
 import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye, Brain } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye, Brain, TestTube, Zap } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { useNavigate } from "react-router-dom";
 import CourseListAdmin from "@/components/admin/CourseListAdmin";
 import CommunityPostListAdmin from "@/components/admin/CommunityPostListAdmin";
 import AutomationAnalysisListAdmin from "@/components/admin/AutomationAnalysisListAdmin";
+import TestManagement from "@/components/admin/TestManagement";
+import QuickFunctionManagement from "@/components/admin/QuickFunctionManagement";
 
 interface AdminStats {
   totalUsers: number;
@@ -49,7 +51,7 @@ const AdminPage = () => {
   const [communityPosts, setCommunityPosts] = useState<any[]>([]);
   const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community' | 'automation'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community' | 'automation' | 'tests' | 'quick-functions'>('overview');
   const navigate = useNavigate();
   const [landingPageViewsPerDay, setLandingPageViewsPerDay] = useState<any[]>([]);
 
@@ -359,6 +361,20 @@ const AdminPage = () => {
               >
                 <Brain className="w-4 h-4 mr-2" />
                 AI Kalkulačka
+              </Button>
+              <Button 
+                variant={activeTab === 'tests' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('tests')}
+              >
+                <TestTube className="w-4 h-4 mr-2" />
+                Unit Testy
+              </Button>
+              <Button 
+                variant={activeTab === 'quick-functions' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('quick-functions')}
+              >
+                <Zap className="w-4 h-4 mr-2" />
+                Rychlé funkce
               </Button>
             </div>
           </div>
@@ -687,6 +703,18 @@ const AdminPage = () => {
           {activeTab === 'automation' && (
             <div className="mb-16">
               <AutomationAnalysisListAdmin />
+            </div>
+          )}
+
+          {activeTab === 'tests' && (
+            <div className="mb-16">
+              <TestManagement />
+            </div>
+          )}
+
+          {activeTab === 'quick-functions' && (
+            <div className="mb-16">
+              <QuickFunctionManagement />
             </div>
           )}
         </div>
