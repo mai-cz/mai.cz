@@ -71,6 +71,7 @@ import OverviewPage from "@/components/dashboard/OverviewPage";
 import HistoryPage from "@/components/dashboard/HistoryPage";
 import MyDataPage from "@/components/dashboard/MyDataPage";
 import { DashboardLoading } from "@/components/ui/dashboard-loading";
+import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
 interface UploadedFile {
   name: string;
@@ -133,6 +134,8 @@ interface MenuItem {
 const DashboardPage = () => {
   const [user, setUser] = useState<any>(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [textInput, setTextInput] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -180,6 +183,9 @@ const DashboardPage = () => {
         
         setUser(user);
         
+        // Check if user needs onboarding
+        await checkOnboardingStatus(user.id);
+        
         // Only load essential data initially (activities for overview)
         await loadUserActivities(user.id);
         
@@ -190,6 +196,35 @@ const DashboardPage = () => {
     
     fetchUser();
   }, [navigate]);
+
+  const checkOnboardingStatus = async (userId: string) => {
+    setIsCheckingOnboarding(true);
+    try {
+      const { data, error } = await supabase
+        .from('user_onboarding')
+        .select('completed_at')
+        .eq('user_id', userId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows found
+        console.error('Error checking onboarding status:', error);
+        return;
+      }
+
+      // Show onboarding if no completed record found
+      setShowOnboarding(!data?.completed_at);
+    } catch (error) {
+      console.error('Error checking onboarding status:', error);
+      // If there's an error, don't show onboarding to avoid blocking user
+      setShowOnboarding(false);
+    } finally {
+      setIsCheckingOnboarding(false);
+    }
+  };
+
+  const handleOnboardingComplete = () => {
+    setShowOnboarding(false);
+  };
 
   // Lazy load data based on current page
   useEffect(() => {
@@ -919,12 +954,19 @@ const DashboardPage = () => {
     }
   };
 
-  if (isInitialLoading) {
-    return <DashboardLoading message="Ověřuji přihlášení..." />; // Loading or redirect
+  if (isInitialLoading || isCheckingOnboarding) {
+    return <DashboardLoading message="Načítám Vaše AI..." />; // Loading or redirect
   }
 
   return (
     <div className="flex flex-col h-screen">
+      {/* Onboarding Wizard */}
+      {showOnboarding && user && (
+        <OnboardingWizard 
+          user={user} 
+          onComplete={handleOnboardingComplete}
+        />
+      )}
       {/* Custom navbar for dashboard */}
       <nav className="py-4 border-b border-slate-200 bg-white sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
         <div className="flex items-center justify-between px-6">

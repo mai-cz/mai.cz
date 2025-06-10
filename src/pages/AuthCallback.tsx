@@ -37,7 +37,7 @@ const AuthCallback = () => {
 
         if (data?.session) {
           // Successfully authenticated
-          navigate('/');
+          navigate('/dashboard');
         } else {
           // No session found
           setError('Přihlášení se nezdařilo. Zkuste to prosím znovu.');

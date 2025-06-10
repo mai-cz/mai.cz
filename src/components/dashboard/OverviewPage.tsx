@@ -116,21 +116,23 @@ const OverviewPage = ({
   const gettingStartedSteps = [
     {
       id: 'community',
-      title: 'Představte se v komunitě',
+      title: 'Představte se',
       description: 'Připojte se k našim uživatelům a sdílejte zkušenosti',
       icon: Users,
       action: () => navigate('/dashboard/komunita'),
       completed: false,
-      color: 'from-blue-500 to-cyan-500'
+      color: 'from-blue-500 to-cyan-500',
+      number: 1
     },
     {
       id: 'data',
-      title: 'Nahrajte svá data',
+      title: 'Nahrajte data',
       description: 'Přidejte dokumenty pro personalizované AI agenty',
       icon: Upload,
       action: () => navigate('/dashboard/moje-data'),
       completed: uploadedFiles.length > 0 || userUrls.length > 0 || userTexts.length > 0,
-      color: 'from-green-500 to-emerald-500'
+      color: 'from-green-500 to-emerald-500',
+      number: 2
     },
     {
       id: 'functions',
@@ -139,16 +141,18 @@ const OverviewPage = ({
       icon: Zap,
       action: () => navigate('/dashboard/rychle-funkce'),
       completed: quickFunctionHistory.length > 0,
-      color: 'from-orange-500 to-yellow-500'
+      color: 'from-orange-500 to-yellow-500',
+      number: 3
     },
     {
       id: 'agent',
-      title: 'Použijte agenta pro svůj byznys',
+      title: 'Použijte agenta',
       description: 'Vytvořte specializovaného AI asistenta',
       icon: Target,
       action: () => navigate('/dashboard/vytvorit-agenta'),
       completed: false,
-      color: 'from-purple-500 to-pink-500'
+      color: 'from-purple-500 to-pink-500',
+      number: 4
     }
   ];
 
@@ -165,36 +169,36 @@ const OverviewPage = ({
 
       {/* Getting Started Section */}
       {isNewUser && (
-        <Card className="bg-slate-50 border-slate-200">
+        <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200 shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Sparkles className="h-5 w-5 text-slate-600" />
-              Začínáme
+            <CardTitle className="flex items-center gap-2 text-blue-900">
+              <Sparkles className="h-5 w-5 text-blue-600" />
+              Začínáme - Váš rychlý start
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-600 mb-6">
+            <p className="text-blue-800 mb-6 font-medium">
               Dokončte tyto kroky a naplno využijte potenciál AI pro váš byznys
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {gettingStartedSteps.map((step, index) => (
                 <div
                   key={step.id}
                   onClick={step.action}
-                  className="group p-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors"
+                  className="group p-5 rounded-xl border-2 border-white bg-white hover:bg-blue-50 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-blue-200"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-                      <step.icon className="w-4 h-4 text-slate-600" />
+                  <div className="flex items-start gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-r ${step.color} shadow-md`}>
+                      {step.number}
                     </div>
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-slate-900">{step.title}</h4>
+                      <div className="flex items-center gap-2 mb-2">
+                        <h4 className="font-semibold text-gray-900">{step.title}</h4>
                         {step.completed && (
-                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <CheckCircle className="w-5 h-5 text-green-600" />
                         )}
                       </div>
-                      <p className="text-sm text-slate-600">{step.description}</p>
+                      <p className="text-sm text-gray-600">{step.description}</p>
                     </div>
                   </div>
                 </div>

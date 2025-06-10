@@ -56,7 +56,7 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
         title: "Přihlášení úspěšné",
         description: "Vítejte zpět!",
       });
-      navigate(redirectTo);
+      navigate("/dashboard");
     } catch (error: any) {
       console.error("Authentication error:", error);
       toast({
