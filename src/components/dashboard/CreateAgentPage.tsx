@@ -247,7 +247,7 @@ const CreateAgentPage = () => {
     <div className="space-y-8">
       <div className="flex items-center justify-between border-b border-gray-200 pb-4">
         <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight mb-3">AI Agenti</h1>
+          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight mb-3">Sestavit tým AI agentů</h1>
           
           {/* Compact process steps */}
           <div className="flex items-center gap-6 text-sm">

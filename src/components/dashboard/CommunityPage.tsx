@@ -18,9 +18,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CommunityFeed from "@/components/community/CommunityFeed";
 import CommunityChat from "@/components/community/CommunityChat";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
+import CommunityProfiles from "@/components/community/CommunityProfiles";
 
 const CommunityPage = () => {
-  const [activeTab, setActiveTab] = useState("diskuze");
+  const [activeTab, setActiveTab] = useState("predstavte-se");
   const navigate = useNavigate();
 
   return (
@@ -35,7 +36,11 @@ const CommunityPage = () => {
 
       {/* Navigation Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="predstavte-se" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Představte se
+          </TabsTrigger>
           <TabsTrigger value="diskuze" className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4" />
             Diskuze
@@ -49,12 +54,26 @@ const CommunityPage = () => {
             Problémy
           </TabsTrigger>
           <TabsTrigger value="live-chat" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
+            <MessageSquare className="h-4 w-4" />
             Live Chat
           </TabsTrigger>
         </TabsList>
 
         {/* Tab Content */}
+        <TabsContent value="predstavte-se" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-purple-600" />
+                Představte se komunitě
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CommunityProfiles />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="diskuze" className="mt-6">
           <Card>
             <CardHeader>

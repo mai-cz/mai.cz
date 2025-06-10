@@ -5,7 +5,13 @@ import {
   Zap,
   BarChart3,
   FileText,
-  Plus
+  Plus,
+  Users,
+  CheckCircle,
+  ArrowRight,
+  Sparkles,
+  Upload,
+  Target
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -104,97 +110,202 @@ const OverviewPage = ({
 
   const allActivities = getAllActivities();
 
+  // Check if user is new (always show for now, or when they have less than 5 total activities)
+  const isNewUser = allActivities.length < 5;
+
+  const gettingStartedSteps = [
+    {
+      id: 'community',
+      title: 'Představte se v komunitě',
+      description: 'Připojte se k našim uživatelům a sdílejte zkušenosti',
+      icon: Users,
+      action: () => navigate('/dashboard/komunita'),
+      completed: false,
+      color: 'from-blue-500 to-cyan-500'
+    },
+    {
+      id: 'data',
+      title: 'Nahrajte svá data',
+      description: 'Přidejte dokumenty pro personalizované AI agenty',
+      icon: Upload,
+      action: () => navigate('/dashboard/moje-data'),
+      completed: uploadedFiles.length > 0 || userUrls.length > 0 || userTexts.length > 0,
+      color: 'from-green-500 to-emerald-500'
+    },
+    {
+      id: 'functions',
+      title: 'Vyzkoušejte rychlé funkce',
+      description: 'Začněte s jednoduchými AI nástroji',
+      icon: Zap,
+      action: () => navigate('/dashboard/rychle-funkce'),
+      completed: quickFunctionHistory.length > 0,
+      color: 'from-orange-500 to-yellow-500'
+    },
+    {
+      id: 'agent',
+      title: 'Použijte agenta pro svůj byznys',
+      description: 'Vytvořte specializovaného AI asistenta',
+      icon: Target,
+      action: () => navigate('/dashboard/vytvorit-agenta'),
+      completed: false,
+      color: 'from-purple-500 to-pink-500'
+    }
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-gray-900 mb-2">
           Vítejte zpět, {user?.user_metadata?.first_name || "Agente"}! 👋
         </h2>
-        <p className="text-gray-600">
+        <p className="text-gray-600 text-lg">
           Zde je přehled vašich AI projektů a aktivit
         </p>
       </div>
 
+      {/* Getting Started Section */}
+      {isNewUser && (
+        <Card className="bg-slate-50 border-slate-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <Sparkles className="h-5 w-5 text-slate-600" />
+              Začínáme
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-slate-600 mb-6">
+              Dokončte tyto kroky a naplno využijte potenciál AI pro váš byznys
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {gettingStartedSteps.map((step, index) => (
+                <div
+                  key={step.id}
+                  onClick={step.action}
+                  className="group p-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
+                      <step.icon className="w-4 h-4 text-slate-600" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-medium text-slate-900">{step.title}</h4>
+                        {step.completed && (
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                        )}
+                      </div>
+                      <p className="text-sm text-slate-600">{step.description}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
+        <Card className="group hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/dashboard/moje-data')}>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-blue-900">
-              <Brain className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-3 text-slate-900">
+              <div className="p-2 bg-slate-100 rounded-lg">
+                <Brain className="h-5 w-5 text-slate-600" />
+              </div>
               Uložená data
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-900 mb-1">
+            <div className="text-3xl font-bold text-slate-900 mb-1">
               {uploadedFiles.length + userUrls.length + userTexts.length}
             </div>
-            <p className="text-blue-700 text-sm">souborů, URL a textů</p>
+            <p className="text-slate-600 text-sm">souborů, URL a textů</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+        <Card className="group hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/dashboard/rychle-funkce')}>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-green-900">
-              <Zap className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-3 text-slate-900">
+              <div className="p-2 bg-slate-100 rounded-lg">
+                <Zap className="h-5 w-5 text-slate-600" />
+              </div>
               Rychlé funkce
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-900 mb-1">
+            <div className="text-3xl font-bold text-slate-900 mb-1">
               {quickFunctionHistory.length}
             </div>
-            <p className="text-green-700 text-sm">vygenerovaných obsahů</p>
+            <p className="text-slate-600 text-sm">vygenerovaných obsahů</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-violet-100 border-purple-200">
+        <Card className="group hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/dashboard/historie')}>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-purple-900">
-              <BarChart3 className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-3 text-slate-900">
+              <div className="p-2 bg-slate-100 rounded-lg">
+                <BarChart3 className="h-5 w-5 text-slate-600" />
+              </div>
               Celkové aktivity
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-purple-900 mb-1">
+            <div className="text-3xl font-bold text-slate-900 mb-1">
               {userActivities.length + quickFunctionHistory.length}
             </div>
-            <p className="text-purple-700 text-sm">provedených akcí</p>
+            <p className="text-slate-600 text-sm">provedených akcí</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card className="hover:shadow-md transition-shadow">
           <CardHeader>
-            <CardTitle>Nedávné aktivity</CardTitle>
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-slate-100 rounded-lg">
+                <BarChart3 className="h-5 w-5 text-slate-600" />
+              </div>
+              Nedávné aktivity
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {(isLoadingActivities || isLoadingHistory) ? (
-              <div className="text-center py-4">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
+              <div className="text-center py-6">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3"></div>
                 <p className="text-sm text-gray-500">Načítám aktivity...</p>
               </div>
             ) : allActivities.length === 0 ? (
-              <div className="text-center py-6">
-                <FileText className="h-8 w-8 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-500 mb-1">Zatím nemáte žádné aktivity</p>
-                <p className="text-xs text-gray-400">
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FileText className="h-8 w-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500 mb-1 font-medium">Zatím nemáte žádné aktivity</p>
+                <p className="text-sm text-gray-400">
                   Začněte nahráním dat nebo použitím rychlých funkcí
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 {allActivities.map((activity) => (
-                  <div key={`${activity.type}-${activity.id}`} className="flex items-center gap-3">
-                    <div className={`w-2 h-2 rounded-full ${
-                      activity.activity_type === 'file_upload' ? 'bg-green-500' :
-                      activity.activity_type === 'url_add' ? 'bg-blue-500' :
-                      activity.activity_type === 'text_add' ? 'bg-purple-500' :
-                      activity.activity_type === 'quick_function' ? 'bg-orange-500' :
-                      activity.activity_type === 'data_delete' ? 'bg-red-500' :
-                      'bg-gray-500'
-                    }`}></div>
+                  <div key={`${activity.type}-${activity.id}`} className="group flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-sm ${
+                      activity.activity_type === 'file_upload' ? 'bg-green-100' :
+                      activity.activity_type === 'url_add' ? 'bg-blue-100' :
+                      activity.activity_type === 'text_add' ? 'bg-purple-100' :
+                      activity.activity_type === 'quick_function' ? 'bg-orange-100' :
+                      activity.activity_type === 'data_delete' ? 'bg-red-100' :
+                      'bg-gray-100'
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full ${
+                        activity.activity_type === 'file_upload' ? 'bg-green-500' :
+                        activity.activity_type === 'url_add' ? 'bg-blue-500' :
+                        activity.activity_type === 'text_add' ? 'bg-purple-500' :
+                        activity.activity_type === 'quick_function' ? 'bg-orange-500' :
+                        activity.activity_type === 'data_delete' ? 'bg-red-500' :
+                        'bg-gray-500'
+                      }`}></div>
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{activity.title}</p>
+                      <p className="font-medium text-sm text-gray-900 truncate group-hover:text-gray-800">{activity.title}</p>
                       <p className="text-xs text-gray-500">
                         {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
                           day: 'numeric',
@@ -210,10 +321,11 @@ const OverviewPage = ({
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="w-full mt-2"
+                    className="w-full mt-4 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
                     onClick={() => navigate("/dashboard/historie")}
                   >
                     Zobrazit všechny aktivity
+                    <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 )}
               </div>
@@ -221,18 +333,23 @@ const OverviewPage = ({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-md transition-shadow">
           <CardHeader>
-            <CardTitle>Rychlé akce</CardTitle>
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-slate-100 rounded-lg">
+                <Zap className="h-5 w-5 text-slate-600" />
+              </div>
+              Rychlé akce
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Button 
                 onClick={() => navigate("/dashboard/vytvorit-agenta")}
-                className="w-full justify-start" 
-                variant="outline"
+                className="w-full justify-start bg-slate-900 hover:bg-slate-800 text-white" 
+                variant="default"
               >
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus className="h-4 w-4 mr-3" />
                 Vytvořit nového agenta
               </Button>
               <Button 
@@ -240,7 +357,7 @@ const OverviewPage = ({
                 className="w-full justify-start" 
                 variant="outline"
               >
-                <Zap className="h-4 w-4 mr-2" />
+                <Zap className="h-4 w-4 mr-3" />
                 Rychlé AI funkce
               </Button>
               <Button 
@@ -248,7 +365,7 @@ const OverviewPage = ({
                 className="w-full justify-start" 
                 variant="outline"
               >
-                <Database className="h-4 w-4 mr-2" />
+                <Database className="h-4 w-4 mr-3" />
                 Nahrát data
               </Button>
             </div>

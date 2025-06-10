@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   ArrowLeft, 
   Bot, 
@@ -26,7 +27,10 @@ import {
   MessageCircle,
   FileText,
   Download,
-  Share2
+  Share2,
+  HelpCircle,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
@@ -70,6 +74,7 @@ const ConfigureAgentPage = () => {
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
   const [activeTab, setActiveTab] = useState("configure");
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   
   const [config, setConfig] = useState<AgentConfig>({
     name: "",
@@ -240,10 +245,149 @@ const ConfigureAgentPage = () => {
 
         <div className="flex items-center gap-2">
           <Badge variant="secondary">{agent.category}</Badge>
-          <div className="flex items-center gap-1">
-            <Star className="w-4 h-4 text-yellow-400 fill-current" />
-            <span className="text-sm text-gray-600">{agent.rating?.toFixed(1) || "4.0"}</span>
-          </div>
+          
+          <Dialog open={isHelpModalOpen} onOpenChange={setIsHelpModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" className="text-gray-700 border-gray-300 hover:bg-gray-50">
+                <HelpCircle className="w-4 h-4 mr-2" />
+                Jak tento agent funguje?
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-blue-500" />
+                  {agent.name} - Jak funguje?
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-6">
+                <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2">S čím tento agent pomůže:</h4>
+                  <div className="space-y-2 text-sm text-blue-800">
+                    {agent.category === 'Marketing' && (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Vytváření marketingových kampaní a strategií</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Analýza konkurence a tržních trendů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Optimalizace konverzí a ROI</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Personalizace obsahu pro různé segmenty</span>
+                        </div>
+                      </>
+                    )}
+                    {agent.category === 'E-commerce' && (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Optimalizace produktových stránek</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Správa inventáře a cenových strategií</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Analýza prodejních dat a trendů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Automatizace e-mailových kampaní</span>
+                        </div>
+                      </>
+                    )}
+                    {agent.category === 'Podpora' && (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Odpovídání na časté dotazy zákazníků</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Řešení základních technických problémů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Eskalace složitých případů na člověka</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>24/7 dostupnost bez přestávek</span>
+                        </div>
+                      </>
+                    )}
+                    {agent.category === 'Analytika' && (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Analýza dat a identifikace trendů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Vytváření reportů a dashboardů</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Predikce budoucích výsledků</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span>Doporučení pro optimalizaci</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+                  <h4 className="font-semibold text-red-900 mb-2">S čím tento agent nepomůže:</h4>
+                  <div className="space-y-2 text-sm text-red-800">
+                    <div className="flex items-center gap-2">
+                      <XCircle className="w-4 h-4 text-red-600" />
+                      <span>Náhrada lidského úsudku u kritických rozhodnutí</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <XCircle className="w-4 h-4 text-red-600" />
+                      <span>Přístup k aktuálním interním systémům (bez integrace)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <XCircle className="w-4 h-4 text-red-600" />
+                      <span>Právní nebo lékařské poradenství</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <XCircle className="w-4 h-4 text-red-600" />
+                      <span>Úkoly vyžadující fyzickou přítomnost</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-semibold text-gray-900 mb-2">💡 Jak maximalizovat efektivitu:</h4>
+                  <ul className="space-y-1 text-sm text-gray-700">
+                    <li>• Poskytněte agentovi co nejvíce kontextu o vašem byznysu</li>
+                    <li>• Nahrajte relevantní dokumenty a manuály</li>
+                    <li>• Definujte jasné instrukce a očekávání</li>
+                    <li>• Pravidelně testujte a upravujte nastavení</li>
+                  </ul>
+                </div>
+
+                <div className="text-center">
+                  <Button onClick={() => setIsHelpModalOpen(false)} className="bg-blue-600 hover:bg-blue-700">
+                    Rozumím, pokračovat v konfiguraci
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 

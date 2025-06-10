@@ -911,8 +911,8 @@ const DashboardPage = () => {
   return (
     <div className="flex flex-col h-screen">
       {/* Custom navbar for dashboard */}
-      <nav className="py-4 border-b border-gray-100 bg-white sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
-        <div className="flex items-center justify-between" style={{ width: "90%", margin: "0 auto" }}>
+      <nav className="py-4 border-b border-slate-200 bg-white sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
+        <div className="flex items-center justify-between px-6">
           {/* Logo vlevo - zarovnané s levým menu */}
           <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
             <Logo size="md" showBeta={true} />
@@ -942,10 +942,10 @@ const DashboardPage = () => {
         </div>
       </nav>
       
-      {/* Main dashboard container - 90% width, full height */}
-      <div className="flex-1 flex overflow-hidden" style={{ width: "90%", margin: "0 auto" }}>
+      {/* Main dashboard container - full width, full height */}
+      <div className="flex-1 flex overflow-hidden">
         {/* Left sidebar - fixed width, full height */}
-        <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <div className="w-64 bg-white border-r border-slate-200 flex flex-col">
           <div className="flex-shrink-0 p-6">
             <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
             <p className="text-sm text-gray-500">AI Agenti a nástroje</p>
@@ -989,7 +989,7 @@ const DashboardPage = () => {
 
         {/* Main content area - full height, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 p-8 bg-gray-50 overflow-y-auto">
+          <div className="flex-1 px-16 py-10 bg-gradient-to-br from-slate-50/50 via-gray-50/30 to-zinc-50/50 overflow-y-auto">
             <Routes>
               <Route index element={<OverviewPage 
                 user={user}

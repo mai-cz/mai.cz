@@ -15,6 +15,8 @@ const CommunityProfiles = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<any>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   
   // Form state
   const [name, setName] = useState("");
@@ -103,6 +105,11 @@ const CommunityProfiles = () => {
     setIsDialogOpen(true);
   };
 
+  const openProfileView = (profile: any) => {
+    setSelectedProfile(profile);
+    setIsViewDialogOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -120,7 +127,11 @@ const CommunityProfiles = () => {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {profiles.map((profile) => (
-          <Card key={profile.id} className="hover:shadow-md transition-shadow">
+          <Card 
+            key={profile.id} 
+            className="hover:shadow-md transition-shadow cursor-pointer border-2 hover:border-blue-200"
+            onClick={() => openProfileView(profile)}
+          >
             <CardContent className="pt-6">
               <div className="flex items-center gap-3 mb-4">
                 <Avatar className="h-12 w-12">
@@ -156,6 +167,10 @@ const CommunityProfiles = () => {
                     <span>{profile.location}</span>
                   </div>
                 )}
+              </div>
+              
+              <div className="mt-3 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                Klikněte pro více informací →
               </div>
             </CardContent>
           </Card>
@@ -243,6 +258,75 @@ const CommunityProfiles = () => {
               className="bg-gradient-to-r from-blue-500 to-purple-600 text-white"
             >
               {isLoading ? "Ukládám..." : "Uložit"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog pro zobrazení detailů profilu */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Detail profilu</DialogTitle>
+          </DialogHeader>
+          
+          {selectedProfile && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-xl">
+                    {selectedProfile.name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                  <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${selectedProfile.name}`} />
+                </Avatar>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">{selectedProfile.name}</h3>
+                  {selectedProfile.specialization && (
+                    <Badge variant="secondary" className="text-sm">
+                      {selectedProfile.specialization}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+              
+              {selectedProfile.bio && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">O sobě</label>
+                  <p className="text-gray-700 text-sm leading-relaxed">{selectedProfile.bio}</p>
+                </div>
+              )}
+              
+              {selectedProfile.company && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">Společnost</label>
+                  <div className="flex items-center gap-2 text-gray-700">
+                    <Building className="h-4 w-4" />
+                    <span>{selectedProfile.company}</span>
+                  </div>
+                </div>
+              )}
+              
+              {selectedProfile.location && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">Lokace</label>
+                  <div className="flex items-center gap-2 text-gray-700">
+                    <MapPin className="h-4 w-4" />
+                    <span>{selectedProfile.location}</span>
+                  </div>
+                </div>
+              )}
+              
+              <div className="pt-3 border-t border-gray-200">
+                <p className="text-xs text-gray-500">
+                  Člen od {new Date(selectedProfile.created_at).toLocaleDateString('cs-CZ')}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsViewDialogOpen(false)}>
+              Zavřít
             </Button>
           </DialogFooter>
         </DialogContent>
