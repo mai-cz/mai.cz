@@ -65,6 +65,7 @@ import SubscriptionPage from "@/components/dashboard/SubscriptionPage";
 import GuidesPage from "@/components/dashboard/GuidesPage";
 import CommunityPage from "@/components/dashboard/CommunityPage";
 import CreateAgentPage from "@/components/dashboard/CreateAgentPage";
+import ConfigureAgentPage from "@/components/dashboard/ConfigureAgentPage";
 import QuickFunctionsPage from "@/components/dashboard/QuickFunctionsPage";
 import OverviewPage from "@/components/dashboard/OverviewPage";
 import HistoryPage from "@/components/dashboard/HistoryPage";
@@ -719,6 +720,7 @@ const DashboardPage = () => {
     if (path === "/dashboard") return "overview";
     if (path.includes("/historie")) return "history";
     if (path.includes("/vytvorit-agenta")) return "create-agent";
+    if (path.includes("/agent/")) return "configure-agent";
     if (path.includes("/rychle-funkce")) return "quick-functions";
     if (path.includes("/moje-data")) return "my-data";
     if (path.includes("/predplatne")) return "subscription";
@@ -861,6 +863,8 @@ const DashboardPage = () => {
         />;
       case "create-agent":
         return <CreateAgentPage />;
+      case "configure-agent":
+        return <ConfigureAgentPage />;
       case "quick-functions":
         return <QuickFunctionsPage openSlidePanel={openSlidePanel} />;
       case "my-data":
@@ -1006,6 +1010,7 @@ const DashboardPage = () => {
                 setIsDetailModalOpen={setIsDetailModalOpen}
               />} />
               <Route path="vytvorit-agenta" element={<CreateAgentPage />} />
+              <Route path="agent/:slug" element={<ConfigureAgentPage />} />
               <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} />} />
               <Route path="moje-data" element={<MyDataPage 
                 uploadedFiles={uploadedFiles}

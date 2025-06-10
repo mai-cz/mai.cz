@@ -118,7 +118,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
 };
 
 interface QuickFunctionSlidePanelProps {
-  type: 'facebook' | 'instagram' | 'twitter' | 'youtube' | 'tiktok' | 'blog' | 'product' | 'ads' | 'content-ideas' | 'email' | 'linkedin-post' | 'sms-message' | 'newsletter';
+  type: 'facebook' | 'instagram' | 'twitter' | 'youtube' | 'tiktok' | 'blog' | 'product' | 'ads' | 'content-ideas' | 'email' | 'linkedin-post' | 'sms-message' | 'newsletter' | 'ad-image-generator' | 'video-transcription' | 'audio-transcription' | 'language-translation' | 'presentation-maker' | 'logo-generator';
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -1062,6 +1062,473 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
           </div>
         );
 
+      case 'ad-image-generator':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="product_name" className="text-sm font-medium text-gray-900">
+                Produkt/Služba <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="product_name"
+                placeholder="Např. online kurz, aplikace, služby..."
+                value={formData.product_name as string || ''}
+                onChange={(e) => handleInputChange('product_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="style" className="text-sm font-medium text-gray-900">Styl obrázku</Label>
+              <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="moderní a přitažlivý">Moderní a přitažlivý</SelectItem>
+                  <SelectItem value="profesionální">Profesionální</SelectItem>
+                  <SelectItem value="minimalistický">Minimalistický</SelectItem>
+                  <SelectItem value="kreativní a barevný">Kreativní a barevný</SelectItem>
+                  <SelectItem value="elegantní">Elegantní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Věk, zájmy, demografika..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="image_format" className="text-sm font-medium text-gray-900">Formát obrázku</Label>
+              <Select value={formData.image_format as string || ''} onValueChange={(value) => handleInputChange('image_format', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte formát" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="landscape">Landscape (1344x768)</SelectItem>
+                  <SelectItem value="square">Square (1024x1024)</SelectItem>
+                  <SelectItem value="portrait">Portrait (768x1344)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="primary_color" className="text-sm font-medium text-gray-900">Hlavní barva</Label>
+              <Input
+                id="primary_color"
+                placeholder="Např. modrá, červená, #FF5733..."
+                value={formData.primary_color as string || ''}
+                onChange={(e) => handleInputChange('primary_color', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="call_to_action" className="text-sm font-medium text-gray-900">Call-to-action text</Label>
+              <Input
+                id="call_to_action"
+                placeholder="Např. Koupit nyní, Zjistit více..."
+                value={formData.call_to_action as string || ''}
+                onChange={(e) => handleInputChange('call_to_action', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="primary_message" className="text-sm font-medium text-gray-900">Hlavní zpráva</Label>
+              <Textarea
+                id="primary_message"
+                placeholder="Hlavní text, který má být na obrázku..."
+                value={formData.primary_message as string || ''}
+                onChange={(e) => handleInputChange('primary_message', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="color_scheme" className="text-sm font-medium text-gray-900">Barevné schéma</Label>
+              <Select value={formData.color_scheme as string || ''} onValueChange={(value) => handleInputChange('color_scheme', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Preferované barvy" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="blue_white">Modrá & bílá</SelectItem>
+                  <SelectItem value="red_black">Červená & černá</SelectItem>
+                  <SelectItem value="green_white">Zelená & bílá</SelectItem>
+                  <SelectItem value="purple_gold">Fialová & zlatá</SelectItem>
+                  <SelectItem value="brand_colors">Barvy mé značky</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'video-transcription':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_url" className="text-sm font-medium text-gray-900">
+                URL videa <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="video_url"
+                placeholder="https://youtube.com/watch?v=... nebo https://vimeo.com/..."
+                value={formData.video_url as string || ''}
+                onChange={(e) => handleInputChange('video_url', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="language" className="text-sm font-medium text-gray-900">Jazyk videa</Label>
+              <Select value={formData.language as string || ''} onValueChange={(value) => handleInputChange('language', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jazyk mluvené řeči" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cs">Čeština</SelectItem>
+                  <SelectItem value="en">Angličtina</SelectItem>
+                  <SelectItem value="de">Němčina</SelectItem>
+                  <SelectItem value="fr">Francouzština</SelectItem>
+                  <SelectItem value="auto">Automatická detekce</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="include_timestamps"
+                  checked={formData.include_timestamps as boolean || false}
+                  onChange={(e) => handleInputChange('include_timestamps', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="include_timestamps">Zahrnout časové značky</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="speaker_labels"
+                  checked={formData.speaker_labels as boolean || false}
+                  onChange={(e) => handleInputChange('speaker_labels', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="speaker_labels">Rozlišovat řečníky</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="generate_summary"
+                  checked={formData.generate_summary as boolean || false}
+                  onChange={(e) => handleInputChange('generate_summary', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="generate_summary">Generovat shrnutí</Label>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'audio-transcription':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="audio_url" className="text-sm font-medium text-gray-900">
+                Zvukový soubor/URL <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="audio_url"
+                placeholder="URL nebo nahrajte soubor (MP3, WAV, M4A...)"
+                value={formData.audio_url as string || ''}
+                onChange={(e) => handleInputChange('audio_url', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="content_type" className="text-sm font-medium text-gray-900">Typ obsahu</Label>
+              <Select value={formData.content_type as string || ''} onValueChange={(value) => handleInputChange('content_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Typ nahrávky" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="interview">Rozhovor</SelectItem>
+                  <SelectItem value="meeting">Schůzka</SelectItem>
+                  <SelectItem value="podcast">Podcast</SelectItem>
+                  <SelectItem value="lecture">Přednáška</SelectItem>
+                  <SelectItem value="phone_call">Telefonát</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="language" className="text-sm font-medium text-gray-900">Jazyk nahrávky</Label>
+              <Select value={formData.language as string || ''} onValueChange={(value) => handleInputChange('language', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jazyk mluvené řeči" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cs">Čeština</SelectItem>
+                  <SelectItem value="en">Angličtina</SelectItem>
+                  <SelectItem value="de">Němčina</SelectItem>
+                  <SelectItem value="fr">Francouzština</SelectItem>
+                  <SelectItem value="auto">Automatická detekce</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="include_timestamps"
+                  checked={formData.include_timestamps as boolean || false}
+                  onChange={(e) => handleInputChange('include_timestamps', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="include_timestamps">Časové značky</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="speaker_labels"
+                  checked={formData.speaker_labels as boolean || false}
+                  onChange={(e) => handleInputChange('speaker_labels', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="speaker_labels">Identifikace řečníků</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="clean_text"
+                  checked={formData.clean_text as boolean || false}
+                  onChange={(e) => handleInputChange('clean_text', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="clean_text">Vyčištěný text (bez "ehm", "mmm")</Label>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'language-translation':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="source_text" className="text-sm font-medium text-gray-900">
+                Text k překladu <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="source_text"
+                placeholder="Vložte text, který chcete přeložit..."
+                value={formData.source_text as string || ''}
+                onChange={(e) => handleInputChange('source_text', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="source_language" className="text-sm font-medium text-gray-900">Zdrojový jazyk</Label>
+              <Select value={formData.source_language as string || ''} onValueChange={(value) => handleInputChange('source_language', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jazyk originálu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">Automatická detekce</SelectItem>
+                  <SelectItem value="cs">Čeština</SelectItem>
+                  <SelectItem value="en">Angličtina</SelectItem>
+                  <SelectItem value="de">Němčina</SelectItem>
+                  <SelectItem value="fr">Francouzština</SelectItem>
+                  <SelectItem value="es">Španělština</SelectItem>
+                  <SelectItem value="it">Italština</SelectItem>
+                  <SelectItem value="ru">Ruština</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_language" className="text-sm font-medium text-gray-900">
+                Cílový jazyk <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.target_language as string || ''} onValueChange={(value) => handleInputChange('target_language', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jazyk překladu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cs">Čeština</SelectItem>
+                  <SelectItem value="en">Angličtina</SelectItem>
+                  <SelectItem value="de">Němčina</SelectItem>
+                  <SelectItem value="fr">Francouzština</SelectItem>
+                  <SelectItem value="es">Španělština</SelectItem>
+                  <SelectItem value="it">Italština</SelectItem>
+                  <SelectItem value="ru">Ruština</SelectItem>
+                  <SelectItem value="ja">Japonština</SelectItem>
+                  <SelectItem value="zh">Čínština</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="translation_style" className="text-sm font-medium text-gray-900">Styl překladu</Label>
+              <Select value={formData.translation_style as string || ''} onValueChange={(value) => handleInputChange('translation_style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jak překládat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="formal">Formální</SelectItem>
+                  <SelectItem value="casual">Neformální</SelectItem>
+                  <SelectItem value="business">Obchodní</SelectItem>
+                  <SelectItem value="technical">Technický</SelectItem>
+                  <SelectItem value="creative">Kreativní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'presentation-maker':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="presentation_topic" className="text-sm font-medium text-gray-900">
+                Téma prezentace <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="presentation_topic"
+                placeholder="Např. Marketing strategie 2024, Nový produkt..."
+                value={formData.presentation_topic as string || ''}
+                onChange={(e) => handleInputChange('presentation_topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="audience" className="text-sm font-medium text-gray-900">Publikum</Label>
+              <Select value={formData.audience as string || ''} onValueChange={(value) => handleInputChange('audience', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Pro koho je prezentace" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="executives">Vedení společnosti</SelectItem>
+                  <SelectItem value="team">Tým/kolegové</SelectItem>
+                  <SelectItem value="clients">Klienti</SelectItem>
+                  <SelectItem value="investors">Investoři</SelectItem>
+                  <SelectItem value="students">Studenti</SelectItem>
+                  <SelectItem value="general">Široká veřejnost</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="slide_count" className="text-sm font-medium text-gray-900">Počet slidů</Label>
+              <Select value={formData.slide_count as string || ''} onValueChange={(value) => handleInputChange('slide_count', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Délka prezentace" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5-10">Krátká (5-10 slidů)</SelectItem>
+                  <SelectItem value="10-15">Střední (10-15 slidů)</SelectItem>
+                  <SelectItem value="15-25">Dlouhá (15-25 slidů)</SelectItem>
+                  <SelectItem value="25+">Komplexní (25+ slidů)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="presentation_style" className="text-sm font-medium text-gray-900">Styl prezentace</Label>
+              <Select value={formData.presentation_style as string || ''} onValueChange={(value) => handleInputChange('presentation_style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vizuální styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="creative">Kreativní</SelectItem>
+                  <SelectItem value="minimalist">Minimalistický</SelectItem>
+                  <SelectItem value="corporate">Korporátní</SelectItem>
+                  <SelectItem value="modern">Moderní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Klíčové body</Label>
+              <Textarea
+                id="key_points"
+                placeholder="Hlavní body, které chcete pokrýt..."
+                value={formData.key_points as string || ''}
+                onChange={(e) => handleInputChange('key_points', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
+      case 'logo-generator':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="company_name" className="text-sm font-medium text-gray-900">
+                Název společnosti <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="company_name"
+                placeholder="Název vaší firmy nebo značky..."
+                value={formData.company_name as string || ''}
+                onChange={(e) => handleInputChange('company_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="industry" className="text-sm font-medium text-gray-900">Odvětví</Label>
+              <Select value={formData.industry as string || ''} onValueChange={(value) => handleInputChange('industry', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Oblast podnikání" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="technology">Technologie</SelectItem>
+                  <SelectItem value="finance">Finance</SelectItem>
+                  <SelectItem value="healthcare">Zdravotnictví</SelectItem>
+                  <SelectItem value="education">Vzdělávání</SelectItem>
+                  <SelectItem value="retail">Maloobchod</SelectItem>
+                  <SelectItem value="food">Stravování</SelectItem>
+                  <SelectItem value="creative">Kreativní služby</SelectItem>
+                  <SelectItem value="consulting">Poradenství</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="logo_style" className="text-sm font-medium text-gray-900">Styl loga</Label>
+              <Select value={formData.logo_style as string || ''} onValueChange={(value) => handleInputChange('logo_style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Preferovaný styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="minimalist">Minimalistický</SelectItem>
+                  <SelectItem value="modern">Moderní</SelectItem>
+                  <SelectItem value="classic">Klasický</SelectItem>
+                  <SelectItem value="playful">Hravý</SelectItem>
+                  <SelectItem value="elegant">Elegantní</SelectItem>
+                  <SelectItem value="bold">Výrazný</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="colors" className="text-sm font-medium text-gray-900">Preferované barvy</Label>
+              <Input
+                id="colors"
+                placeholder="Např. modrá, červená, zelená..."
+                value={formData.colors as string || ''}
+                onChange={(e) => handleInputChange('colors', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="logo_elements" className="text-sm font-medium text-gray-900">Prvky loga</Label>
+              <Textarea
+                id="logo_elements"
+                placeholder="Co by mělo logo obsahovat? Symboly, ikony, specifické prvky..."
+                value={formData.logo_elements as string || ''}
+                onChange={(e) => handleInputChange('logo_elements', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="space-y-6">
@@ -1104,6 +1571,18 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return formData.video_concept;
       case 'content-ideas':
         return formData.industry;
+      case 'ad-image-generator':
+        return formData.product_name;
+      case 'video-transcription':
+        return formData.video_url;
+      case 'audio-transcription':
+        return formData.audio_url;
+      case 'language-translation':
+        return formData.source_text && formData.target_language;
+      case 'presentation-maker':
+        return formData.presentation_topic;
+      case 'logo-generator':
+        return formData.company_name;
       default:
         return formData.topic;
     }
@@ -1120,8 +1599,8 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
       />
       
       {/* Slide Panel */}
-      <div className={`fixed top-0 left-1/2 transform -translate-x-1/2 h-full w-[90%] max-w-5xl bg-white shadow-2xl z-50 transition-all duration-500 ease-in-out ${
-        isOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+      <div className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-[85vh] w-[90%] max-w-6xl bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 transition-all duration-500 ease-in-out ${
+        isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
       }`}>
         {isGenerating ? (
           <div className="h-full">
@@ -1132,20 +1611,33 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             {/* Left side - Form */}
             <div className="flex-1 flex flex-col border-r border-gray-200">
               {/* Header */}
-              <div className="flex-shrink-0 border-b border-gray-200 p-6">
+              <div className="flex-shrink-0 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border-b border-gray-200 p-6 rounded-t-2xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {icon}
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-white rounded-xl shadow-sm border border-gray-100">
+                      {icon}
+                    </div>
                     <div>
-                      <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-                      <p className="text-sm text-gray-600">{description}</p>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">{title}</h2>
+                      <p className="text-sm text-gray-600 mt-1">{description}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <div className="flex items-center gap-1">
+                          <Sparkles className="h-3 w-3 text-blue-500" />
+                          <span className="text-xs text-blue-600 font-medium">AI Powered</span>
+                        </div>
+                        <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+                        <div className="flex items-center gap-1">
+                          <Zap className="h-3 w-3 text-green-500" />
+                          <span className="text-xs text-green-600 font-medium">Rychlé</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={onClose}
-                    className="h-8 w-8 p-0"
+                    className="h-9 w-9 p-0 hover:bg-white/80 rounded-xl"
                   >
                     <X className="h-5 w-5" />
                   </Button>
@@ -1157,26 +1649,33 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 <div className="p-6 space-y-8">
                   {/* Form Fields */}
                   <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Základní nastavení</h3>
-                    {renderFormFields()}
+                    <div className="flex items-center gap-2 mb-6">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <Edit3 className="h-4 w-4 text-blue-600" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-gray-900">Základní nastavení</h3>
+                    </div>
+                    <div className="space-y-6">
+                      {renderFormFields()}
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="flex-shrink-0 border-t border-gray-200 p-6">
+              <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 p-6 rounded-bl-2xl">
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
                     onClick={onClose}
-                    className="flex-1"
+                    className="flex-1 h-12 font-medium"
                   >
                     Zrušit
                   </Button>
                   <Button 
                     onClick={generateContent}
                     disabled={isGenerating || !hasRequiredFields()}
-                    className="flex-1"
+                    className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                   >
                     {isGenerating ? (
                       <>
@@ -1191,28 +1690,37 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                     )}
                   </Button>
                 </div>
+                {!hasRequiredFields() && (
+                  <p className="text-xs text-gray-500 mt-2 text-center">
+                    Vyplňte požadovaná pole pro pokračování
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Right side - Data Integration */}
-            <div className="w-80 flex flex-col bg-gray-50">
+            <div className="w-80 flex flex-col bg-gradient-to-b from-gray-50 to-gray-100 rounded-tr-2xl">
               {/* Data Integration Section */}
-              <div className="p-6 border-b border-gray-200">
+              <div className="p-6 border-b border-gray-200 bg-white/50 rounded-tr-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-medium text-gray-900">Použít vaše data</h3>
+                  <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                    <Database className="h-5 w-5 text-blue-500" />
+                    Vaše data
+                  </h3>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setShowDataSelector(!showDataSelector)}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 h-9 px-3 bg-white/80 hover:bg-white border-blue-200 hover:border-blue-300"
                   >
-                    <Database className="h-4 w-4" />
-                    {selectedData.length > 0 ? `Vybráno ${selectedData.length}` : 'Vybrat data'}
+                    <Plus className="h-4 w-4" />
+                    {selectedData.length > 0 ? `Vybráno ${selectedData.length}` : 'Přidat'}
                   </Button>
                 </div>
                 
                 {selectedData.length > 0 && (
                   <div className="mb-4">
+                    <p className="text-xs text-gray-600 mb-2 font-medium">Vybraná data:</p>
                     <div className="flex flex-wrap gap-2">
                       {selectedData.map((item, index) => {
                         const [dataType, id] = item.split(':');
@@ -1220,17 +1728,17 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                           <Badge 
                             key={index} 
                             variant="secondary" 
-                            className="flex items-center gap-1"
+                            className="flex items-center gap-1 bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 transition-colors"
                           >
                             {dataType === 'file' && <File className="h-3 w-3" />}
                             {dataType === 'url' && <LinkIcon className="h-3 w-3" />}
                             {dataType === 'text' && <Type className="h-3 w-3" />}
-                            {dataType}
+                            <span className="text-xs">{dataType}</span>
                             <button
                               onClick={() => {
                                 setSelectedData(prev => prev.filter((_, i) => i !== index));
                               }}
-                              className="ml-1 hover:text-red-500"
+                              className="ml-1 hover:text-red-500 transition-colors"
                             >
                               <X className="h-3 w-3" />
                             </button>

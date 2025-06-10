@@ -15,7 +15,13 @@ import {
   Twitter,
   Youtube,
   ShoppingBag,
-  Megaphone
+  Megaphone,
+  Image,
+  Video,
+  Mic,
+  Languages,
+  Presentation,
+  Palette
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -84,6 +90,12 @@ const HistoryPage = ({
       case 'product': return <ShoppingBag className="h-4 w-4 text-green-600" />;
       case 'ads': return <Megaphone className="h-4 w-4 text-orange-500" />;
       case 'content-ideas': return <Brain className="h-4 w-4 text-purple-500" />;
+      case 'ad-image-generator': return <Image className="h-4 w-4 text-blue-500" />;
+      case 'video-transcription': return <Video className="h-4 w-4 text-purple-600" />;
+      case 'audio-transcription': return <Mic className="h-4 w-4 text-red-500" />;
+      case 'language-translation': return <Languages className="h-4 w-4 text-green-600" />;
+      case 'presentation-maker': return <Presentation className="h-4 w-4 text-indigo-600" />;
+      case 'logo-generator': return <Palette className="h-4 w-4 text-pink-600" />;
       default: return <Zap className="h-4 w-4" />;
     }
   };

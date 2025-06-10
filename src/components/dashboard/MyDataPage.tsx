@@ -103,24 +103,64 @@ const MyDataPage = ({
         <p className="text-gray-600">Spravujte vaše soubory a data pro AI agenty</p>
       </div>
 
-      {/* Security Notice */}
-      <Card className="bg-green-50 border-green-200">
-        <CardContent className="pt-6">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0">
-              <Shield className="h-6 w-6 text-green-600" />
+      {/* Enhanced Security Information */}
+      <div className="grid md:grid-cols-2 gap-6 mb-6">
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0">
+                <Shield className="h-8 w-8 text-blue-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-blue-900 mb-3 text-lg">Enterprise-grade bezpečnost</h3>
+                <ul className="text-sm text-blue-800 space-y-2">
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
+                    <span><strong>AES-256 šifrování</strong> všech vašich dat</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
+                    <span><strong>Zero-knowledge architektura</strong> - k vašim datům máte přístup pouze vy</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
+                    <span><strong>ISO 27001 certifikované</strong> servery v EU</span>
+                  </li>
+                </ul>
+              </div>
             </div>
-            <div>
-              <h3 className="font-semibold text-green-900 mb-2">Bezpečnost vašich dat</h3>
-              <p className="text-sm text-green-800 leading-relaxed">
-                Všechna vaše data jsou v naprostém bezpečí. Máte k nim přístup pouze vy, 
-                vše je šifrované a ukládáno v souladu s GDPR a dalšími zákony na ochranu osobních údajů. 
-                Vaše data nikdy nesdílíme s třetími stranami bez vašeho výslovného souhlasu.
-              </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0">
+                <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">✓</span>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-bold text-green-900 mb-3 text-lg">Právní garance</h3>
+                <ul className="text-sm text-green-800 space-y-2">
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
+                    <span><strong>100% GDPR compliance</strong> s auditovanými procesy</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
+                    <span><strong>Žádné sdílení</strong> s třetími stranami, nikdy</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
+                    <span><strong>Vaše vlastnictví dat</strong> s právem na export</span>
+                  </li>
+                </ul>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       <Tabs defaultValue="upload" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
