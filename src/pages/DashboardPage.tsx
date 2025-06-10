@@ -61,20 +61,17 @@ import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import CommunityFeed from "@/components/community/CommunityFeed";
 import CommunityChat from "@/components/community/CommunityChat";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
+import SubscriptionPage from "@/components/dashboard/SubscriptionPage";
+import GuidesPage from "@/components/dashboard/GuidesPage";
+import CommunityPage from "@/components/dashboard/CommunityPage";
+import CreateAgentPage from "@/components/dashboard/CreateAgentPage";
+import ConfigureAgentPage from "@/components/dashboard/ConfigureAgentPage";
+import QuickFunctionsPage from "@/components/dashboard/QuickFunctionsPage";
+import OverviewPage from "@/components/dashboard/OverviewPage";
+import HistoryPage from "@/components/dashboard/HistoryPage";
+import MyDataPage from "@/components/dashboard/MyDataPage";
 import { DashboardLoading } from "@/components/ui/dashboard-loading";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
-import { Suspense, lazy } from "react";
-
-// Lazy load dashboard components for better performance
-const OverviewPage = lazy(() => import("@/components/dashboard/OverviewPage"));
-const HistoryPage = lazy(() => import("@/components/dashboard/HistoryPage"));
-const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPage"));
-const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
-const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
-const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
-const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
-const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
-const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
 
 interface UploadedFile {
   name: string;
@@ -262,45 +259,33 @@ const DashboardPage = () => {
     }
   };
 
-  // Lazy load data based on current page
+  // Load data based on current page
   useEffect(() => {
     if (!user) return;
     
     const currentPath = getCurrentPath();
     
-    // Debounce data loading to avoid unnecessary requests
-    const timeoutId = setTimeout(() => {
-      switch (currentPath) {
-        case "overview":
-          // Load only essential data for overview
-          if (userActivities.length === 0 && !isLoadingActivities) {
-            loadUserActivities(user.id);
-          }
-          if (quickFunctionHistory.length === 0 && !isLoadingHistory) {
-            loadQuickFunctionHistory(user.id);
-          }
-          break;
-        case "moje-data":
-          // Load data management related info only when needed
-          if (uploadedFiles.length === 0 && !isLoadingFiles) loadUserFiles(user.id);
-          if (userUrls.length === 0 && !isLoadingUrls) loadUserUrls(user.id);
-          if (userTexts.length === 0 && !isLoadingTexts) loadUserTexts(user.id);
-          break;
-        case "history":
-          // Load history data only when needed
-          if (quickFunctionHistory.length === 0 && !isLoadingHistory) {
-            loadQuickFunctionHistory(user.id);
-          }
-          if (userActivities.length === 0 && !isLoadingActivities) {
-            loadUserActivities(user.id);
-          }
-          break;
-        // Other pages don't need additional data loading
-      }
-    }, 100); // 100ms debounce
-
-    return () => clearTimeout(timeoutId);
-  }, [user, location.pathname, uploadedFiles.length, userUrls.length, userTexts.length, quickFunctionHistory.length, userActivities.length]);
+    switch (currentPath) {
+      case "overview":
+        // Load basic data for overview
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+      case "moje-data":
+        // Load data management related info
+        if (uploadedFiles.length === 0) loadUserFiles(user.id);
+        if (userUrls.length === 0) loadUserUrls(user.id);
+        if (userTexts.length === 0) loadUserTexts(user.id);
+        break;
+      case "history":
+        // Load history data
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+    }
+  }, [user, location.pathname]);
 
   const loadUserFiles = async (userId: string): Promise<void> => {
     setIsLoadingFiles(true);
@@ -882,37 +867,17 @@ const DashboardPage = () => {
 
   // Loading component for individual pages
   const PageLoading = () => (
-    <DashboardLoading variant="page" message="Načítám stránku..." />
+    <div className="flex items-center justify-center h-64">
+      <div className="flex items-center gap-3">
+        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <span className="text-gray-600">Načítám stránku...</span>
+      </div>
+    </div>
   );
 
-  // Preload component when hovering over menu item
+  // Menu hover handler - simplified for now
   const handleMenuHover = (pageId: string) => {
-    switch (pageId) {
-      case "overview":
-        import("@/components/dashboard/OverviewPage");
-        break;
-      case "history":
-        import("@/components/dashboard/HistoryPage");
-        break;
-      case "create-agent":
-        import("@/components/dashboard/CreateAgentPage");
-        break;
-      case "quick-functions":
-        import("@/components/dashboard/QuickFunctionsPage");
-        break;
-      case "moje-data":
-        import("@/components/dashboard/MyDataPage");
-        break;
-      case "guides":
-        import("@/components/dashboard/GuidesPage");
-        break;
-      case "subscription":
-        import("@/components/dashboard/SubscriptionPage");
-        break;
-      case "community":
-        import("@/components/dashboard/CommunityPage");
-        break;
-    }
+    // Hover functionality can be added back later
   };
 
   const handleUrlSubmit = async () => {
@@ -1186,8 +1151,7 @@ const DashboardPage = () => {
         {/* Main content area - full height, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 px-16 py-10 bg-gradient-to-br from-slate-50/50 via-gray-50/30 to-zinc-50/50 overflow-y-auto">
-            <Suspense fallback={<PageLoading />}>
-              <Routes>
+            <Routes>
                 <Route index element={<OverviewPage 
                   user={user}
                   uploadedFiles={uploadedFiles}
@@ -1241,7 +1205,6 @@ const DashboardPage = () => {
                 <Route path="komunita" element={<CommunityPage />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
-            </Suspense>
           </div>
         </div>
       </div>
