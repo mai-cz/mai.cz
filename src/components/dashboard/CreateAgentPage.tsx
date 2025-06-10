@@ -13,7 +13,7 @@ import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, F
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+
 
 interface Agent {
   id: string;
@@ -45,7 +45,7 @@ interface NewAgentForm {
 
 const CreateAgentPage = () => {
   const [agents, setAgents] = useState<Agent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const { toast } = useToast();
@@ -155,13 +155,13 @@ const CreateAgentPage = () => {
     const avatar = getAgentAvatar(agent);
 
     return (
-      <Card className="relative overflow-hidden hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group bg-white border border-gray-200 hover:border-gray-300">
+              <Card className="relative overflow-hidden hover:shadow-xl transition-shadow duration-200 cursor-pointer group bg-white border border-gray-200 hover:border-gray-300">
         {/* Subtle gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 via-purple-50/0 to-blue-50/0 group-hover:from-blue-50/30 group-hover:via-purple-50/20 group-hover:to-blue-50/30 transition-all duration-300"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 via-purple-50/0 to-blue-50/0 group-hover:from-blue-50/30 group-hover:via-purple-50/20 group-hover:to-blue-50/30 transition-opacity duration-200"></div>
         
         <CardHeader className="relative pb-3">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center group-hover:from-blue-50 group-hover:to-purple-50 transition-all duration-300 border border-gray-200 group-hover:border-blue-200">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center group-hover:from-blue-50 group-hover:to-purple-50 transition-colors duration-200 border border-gray-200 group-hover:border-blue-200">
               <span className="text-2xl">{avatar}</span>
             </div>
             <div className="flex-1">
@@ -188,7 +188,7 @@ const CreateAgentPage = () => {
         
         <CardContent className="relative pt-0 space-y-4">
           {/* Impact metrics - compact but visible */}
-          <div className="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg group-hover:bg-blue-50/50 transition-all duration-300">
+          <div className="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg group-hover:bg-blue-50/50 transition-colors duration-200">
             <div className="text-center">
               <p className="text-lg font-semibold text-gray-900">{agent.roi}x</p>
               <p className="text-xs text-gray-500">ROI</p>
@@ -207,12 +207,12 @@ const CreateAgentPage = () => {
 
           <Button 
             onClick={handleUseAgent}
-            className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 transition-all duration-300 group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:shadow-lg"
+            className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 transition-colors duration-200 group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:shadow-lg"
             size="lg"
           >
             <Bot className="w-4 h-4 mr-2" />
             {useCase.action}
-            <ArrowRight className="w-4 h-4 ml-2 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
+            <ArrowRight className="w-4 h-4 ml-2 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200" />
           </Button>
         </CardContent>
       </Card>
@@ -363,7 +363,7 @@ const CreateAgentPage = () => {
             <button
               key={category.id}
               onClick={() => setSelectedCategory(category.id)}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
                 selectedCategory === category.id
                   ? 'bg-blue-500 text-white shadow-md'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -381,15 +381,10 @@ const CreateAgentPage = () => {
         {loading ? (
           Array.from({ length: 6 }).map((_, i) => <LoadingSkeleton key={i} />)
         ) : filteredAgents.length > 0 ? (
-          filteredAgents.map((agent, index) => (
-            <motion.div
-              key={agent.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: index * 0.1 }}
-            >
+          filteredAgents.map((agent) => (
+            <div key={agent.id}>
               <AgentCard agent={agent} />
-            </motion.div>
+            </div>
           ))
         ) : (
           <div className="col-span-full text-center py-12">

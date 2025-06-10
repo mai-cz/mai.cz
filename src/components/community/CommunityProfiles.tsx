@@ -2,11 +2,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send } from "lucide-react";
+import { Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 type IntroPost = {
   id: string;
@@ -23,6 +24,7 @@ const CommunityProfiles = () => {
   const [newIntro, setNewIntro] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userName, setUserName] = useState<string>("Uživatel");
+  const { isAdmin } = useUserRoles();
 
   useEffect(() => {
     fetchCurrentUser();
@@ -91,13 +93,14 @@ const CommunityProfiles = () => {
     setIsSubmitting(true);
     
     const introContent = `${newIntro} #představení`;
+    const avatarUrl = currentUser.user_metadata?.avatar_url || null;
     const avatarText = userName.charAt(0).toUpperCase();
 
     const newPost = {
       user_id: currentUser.id,
       content: introContent,
       author_name: userName,
-      author_avatar: avatarText
+      author_avatar: avatarUrl || avatarText
     };
 
     const { data, error } = await supabase
@@ -133,19 +136,18 @@ const CommunityProfiles = () => {
 
   return (
     <div className="space-y-4">
-      {/* Jednoduchý nadpis */}
-      <div className="border-b border-gray-200 pb-3">
-        <h3 className="text-lg font-medium text-gray-900">Představte se</h3>
-        <p className="text-sm text-gray-500">Krátce se představte komunitě</p>
-      </div>
-
       {/* Formulář pro nové představení */}
       {currentUser && (
         <div className="bg-gray-50 rounded-lg p-4 space-y-3">
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
               <AvatarFallback className="text-sm">{userName.charAt(0)}</AvatarFallback>
-              <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${userName}`} />
+              <AvatarImage 
+                src={currentUser?.user_metadata?.avatar_url 
+                  ? currentUser.user_metadata.avatar_url 
+                  : `https://api.dicebear.com/7.x/personas/svg?seed=${userName}`
+                } 
+              />
             </Avatar>
             <span className="text-sm font-medium text-gray-700">{userName}</span>
           </div>
@@ -179,13 +181,52 @@ const CommunityProfiles = () => {
               <AvatarFallback className="text-sm bg-blue-100 text-blue-700">
                 {post.author_avatar || post.author_name.charAt(0)}
               </AvatarFallback>
-              <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`} />
+              <AvatarImage 
+                src={post.author_avatar?.startsWith('http') 
+                  ? post.author_avatar 
+                  : `https://api.dicebear.com/7.x/personas/svg?seed=${post.author_name}`
+                } 
+              />
             </Avatar>
             
             <div className="flex-1 min-w-0">
-              <div className="flex items-baseline gap-2 mb-1">
-                <span className="text-sm font-medium text-gray-900">{post.author_name}</span>
-                <span className="text-xs text-gray-500">{formatTimeAgo(post.created_at)}</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="text-sm font-medium text-gray-900">{post.author_name}</span>
+                  <span className="text-xs text-gray-500">{formatTimeAgo(post.created_at)}</span>
+                </div>
+                {(isAdmin || (currentUser && post.user_id === currentUser.id)) && (
+                  <button
+                    className="p-1 text-gray-400 hover:text-red-500"
+                    title="Smazat příspěvek"
+                    onClick={async () => {
+                      if (window.confirm('Opravdu chcete smazat tento příspěvek?')) {
+                        try {
+                          console.log('Attempting to delete intro post:', post.id, 'isAdmin:', isAdmin, 'currentUserId:', currentUser?.id);
+                          
+                          const { error } = await supabase
+                            .from('community_posts')
+                            .delete()
+                            .eq('id', post.id);
+                          
+                          if (error) {
+                            console.error('Error deleting intro post:', error);
+                            toast.error(`Chyba při mazání: ${error.message}`);
+                            return;
+                          }
+                          
+                          setIntroPosts(posts => posts.filter(p => p.id !== post.id));
+                          toast.success('Příspěvek byl smazán.');
+                        } catch (error) {
+                          console.error('Unexpected error deleting intro post:', error);
+                          toast.error('Neočekávaná chyba při mazání příspěvku');
+                        }
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                )}
               </div>
               
               <div className="text-sm text-gray-700 leading-relaxed">

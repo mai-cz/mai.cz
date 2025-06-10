@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Upload,
   LinkIcon,
@@ -9,7 +9,10 @@ import {
   Download,
   Trash2,
   ExternalLink,
-  Shield
+  Shield,
+  Edit2,
+  Save,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -69,6 +72,7 @@ interface MyDataPageProps {
   deleteText: (textId: string) => void;
   formatFileSize: (bytes: number) => string;
   getFileIcon: (fileType: string) => React.ReactNode;
+  updateText?: (textId: string, content: string) => void;
 }
 
 const MyDataPage = ({
@@ -94,8 +98,65 @@ const MyDataPage = ({
   deleteUrl,
   deleteText,
   formatFileSize,
-  getFileIcon
+  getFileIcon,
+  updateText
 }: MyDataPageProps) => {
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [editingContent, setEditingContent] = useState<string>("");
+
+  const startEditing = (textId: string, content: string) => {
+    setEditingTextId(textId);
+    setEditingContent(content);
+    setTextInput(content);
+  };
+
+  const cancelEditing = () => {
+    setEditingTextId(null);
+    setEditingContent("");
+    setTextInput("");
+  };
+
+  const saveEdit = async () => {
+    if (editingTextId && updateText) {
+      await updateText(editingTextId, textInput);
+      setEditingTextId(null);
+      setEditingContent("");
+      setTextInput("");
+    }
+  };
+
+  const getFileThumbnail = (file: UploadedFile) => {
+    if (file.type.startsWith('image/')) {
+      // Pro obrázky zobrazíme skutečný náhled
+      return (
+        <div className="w-12 h-12 rounded-md overflow-hidden bg-gray-100 border">
+          <img 
+            src={`/api/file-thumbnail/${file.path}`} 
+            alt={file.name}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              // Fallback na ikonu pokud se náhled nepodaří načíst
+              e.currentTarget.style.display = 'none';
+              e.currentTarget.nextElementSibling?.classList.remove('hidden');
+            }}
+          />
+          <div className="hidden w-full h-full flex items-center justify-center">
+            <Image className="h-6 w-6 text-gray-400" />
+          </div>
+        </div>
+      );
+    } else {
+      // Pro ostatní soubory zobrazíme ikonu v barevném pozadí
+      return (
+        <div className="w-12 h-12 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
+          <div className="text-blue-600">
+            {getFileIcon(file.type)}
+          </div>
+        </div>
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -103,28 +164,28 @@ const MyDataPage = ({
         <p className="text-gray-600">Spravujte vaše soubory a data pro AI agenty</p>
       </div>
 
-      {/* Enhanced Security Information */}
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
+      {/* Kompaktnější karty s bezpečností a právními garancemi */}
+      <div className="grid md:grid-cols-2 gap-4 mb-6">
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-          <CardContent className="pt-6">
+          <CardContent className="pt-4 pb-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <Shield className="h-8 w-8 text-blue-600" />
+                <Shield className="h-6 w-6 text-blue-600" />
               </div>
               <div>
-                <h3 className="font-bold text-blue-900 mb-3 text-lg">Enterprise-grade bezpečnost</h3>
-                <ul className="text-sm text-blue-800 space-y-2">
+                <h3 className="font-bold text-blue-900 mb-2 text-base">Enterprise-grade bezpečnost</h3>
+                <ul className="text-xs text-blue-800 space-y-1">
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
-                    <span><strong>AES-256 šifrování</strong> všech vašich dat</span>
+                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <span><strong>AES-256 šifrování</strong> všech dat</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
-                    <span><strong>Zero-knowledge architektura</strong> - k vašim datům máte přístup pouze vy</span>
+                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <span><strong>Zero-knowledge architektura</strong></span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
-                    <span><strong>ISO 27001 certifikované</strong> servery v EU</span>
+                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <span><strong>ISO 27001 certifikované</strong> servery</span>
                   </li>
                 </ul>
               </div>
@@ -133,27 +194,27 @@ const MyDataPage = ({
         </Card>
 
         <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-          <CardContent className="pt-6">
+          <CardContent className="pt-4 pb-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">✓</span>
+                <div className="w-6 h-6 bg-green-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">✓</span>
                 </div>
               </div>
               <div>
-                <h3 className="font-bold text-green-900 mb-3 text-lg">Právní garance</h3>
-                <ul className="text-sm text-green-800 space-y-2">
+                <h3 className="font-bold text-green-900 mb-2 text-base">Právní garance</h3>
+                <ul className="text-xs text-green-800 space-y-1">
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
-                    <span><strong>100% GDPR compliance</strong> s auditovanými procesy</span>
+                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
+                    <span><strong>100% GDPR compliance</strong></span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
-                    <span><strong>Žádné sdílení</strong> s třetími stranami, nikdy</span>
+                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
+                    <span><strong>Žádné sdílení</strong> s třetími stranami</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full"></div>
-                    <span><strong>Vaše vlastnictví dat</strong> s právem na export</span>
+                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
+                    <span><strong>Vaše vlastnictví dat</strong></span>
                   </li>
                 </ul>
               </div>
@@ -283,16 +344,32 @@ const MyDataPage = ({
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
                   rows={8}
-                  className="resize-none"
+                  className="resize-y min-h-[120px] max-h-[400px]"
                 />
                 <div className="flex justify-between items-center mt-2">
                   <p className="text-xs text-gray-500">
                     Počet znaků: {textInput.length}
                   </p>
-                  <Button onClick={handleTextSubmit} disabled={isSavingText}>
-                    <Type className="h-4 w-4 mr-2" />
-                    {isSavingText ? "Ukládám..." : "Uložit text"}
-                  </Button>
+                  <div className="flex gap-2">
+                    {editingTextId && (
+                      <>
+                        <Button variant="outline" size="sm" onClick={cancelEditing}>
+                          <X className="h-4 w-4 mr-2" />
+                          Zrušit
+                        </Button>
+                        <Button size="sm" onClick={saveEdit} disabled={isSavingText}>
+                          <Save className="h-4 w-4 mr-2" />
+                          {isSavingText ? "Ukládám..." : "Uložit změny"}
+                        </Button>
+                      </>
+                    )}
+                    {!editingTextId && (
+                      <Button onClick={handleTextSubmit} disabled={isSavingText}>
+                        <Type className="h-4 w-4 mr-2" />
+                        {isSavingText ? "Ukládám..." : "Uložit text"}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -300,11 +377,14 @@ const MyDataPage = ({
         </TabsContent>
       </Tabs>
 
-      {/* Existing data display */}
+      {/* Uložená data s ikonou štítu */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            <span>Uložená data</span>
+            <div className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-blue-600" />
+              <span>Uložená data</span>
+            </div>
             <span className="text-sm font-normal text-gray-500">
               {uploadedFiles.length + userUrls.length + userTexts.length} celkem
             </span>
@@ -349,9 +429,7 @@ const MyDataPage = ({
                       className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="text-gray-500">
-                          {getFileIcon(file.type)}
-                        </div>
+                        {getFileThumbnail(file)}
                         <div className="flex-1 min-w-0">
                           <div className="font-medium text-gray-900 truncate">
                             {file.name.split('_').slice(1).join('_') || file.name}
@@ -485,15 +563,19 @@ const MyDataPage = ({
                   {userTexts.map((text) => (
                     <div
                       key={text.id}
-                      className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                      onClick={() => !editingTextId && startEditing(text.id, text.content)}
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         <div className="text-gray-500 mt-1">
                           <Type className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-gray-900 mb-1">
+                          <div className="font-medium text-gray-900 mb-1 flex items-center gap-2">
                             {text.title || 'Bez názvu'}
+                            {!editingTextId && (
+                              <Edit2 className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            )}
                           </div>
                           <div className="text-sm text-gray-600 line-clamp-2 mb-2">
                             {text.content}
@@ -513,8 +595,23 @@ const MyDataPage = ({
                       <div className="flex items-center gap-2 mt-1">
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startEditing(text.id, text.content);
+                          }}
+                          className="flex items-center gap-1"
+                        >
+                          <Edit2 className="h-3 w-3" />
+                          Editovat
+                        </Button>
+                        <Button
+                          size="sm"
                           variant="destructive"
-                          onClick={() => deleteText(text.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteText(text.id);
+                          }}
                           className="flex items-center gap-1"
                         >
                           <Trash2 className="h-3 w-3" />

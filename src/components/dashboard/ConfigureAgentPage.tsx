@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { motion } from "framer-motion";
+
 
 interface Agent {
   id: string;
@@ -70,7 +70,7 @@ const ConfigureAgentPage = () => {
   const { toast } = useToast();
   
   const [agent, setAgent] = useState<Agent | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
   const [activeTab, setActiveTab] = useState("configure");
@@ -213,12 +213,7 @@ const ConfigureAgentPage = () => {
   }
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="space-y-6"
-    >
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -774,7 +769,7 @@ const ConfigureAgentPage = () => {
           </Card>
         </TabsContent>
       </Tabs>
-    </motion.div>
+    </div>
   );
 };
 

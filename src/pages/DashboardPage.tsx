@@ -131,11 +131,19 @@ interface MenuItem {
   path: string;
 }
 
+interface UserOnboardingData {
+  use_cases: string[];
+  problems_expectations: string;
+  company_info: any;
+  phone_number: string;
+}
+
 const DashboardPage = () => {
   const [user, setUser] = useState<any>(null);
+  const [userOnboardingData, setUserOnboardingData] = useState<UserOnboardingData | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(false);
+
   const [urlInput, setUrlInput] = useState("");
   const [textInput, setTextInput] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -186,6 +194,9 @@ const DashboardPage = () => {
         // Check if user needs onboarding
         await checkOnboardingStatus(user.id);
         
+        // Load user onboarding data for personalization
+        await loadUserOnboardingData(user.id);
+        
         // Only load essential data initially (activities for overview)
         await loadUserActivities(user.id);
         
@@ -197,8 +208,28 @@ const DashboardPage = () => {
     fetchUser();
   }, [navigate]);
 
+  const loadUserOnboardingData = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('user_onboarding')
+        .select('use_cases, problems_expectations, company_info, phone_number')
+        .eq('user_id', userId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error loading user onboarding data:', error);
+        return;
+      }
+
+      if (data) {
+        setUserOnboardingData(data);
+      }
+    } catch (error) {
+      console.error('Error loading user onboarding data:', error);
+    }
+  };
+
   const checkOnboardingStatus = async (userId: string) => {
-    setIsCheckingOnboarding(true);
     try {
       const { data, error } = await supabase
         .from('user_onboarding')
@@ -217,13 +248,15 @@ const DashboardPage = () => {
       console.error('Error checking onboarding status:', error);
       // If there's an error, don't show onboarding to avoid blocking user
       setShowOnboarding(false);
-    } finally {
-      setIsCheckingOnboarding(false);
     }
   };
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
+    // Reload onboarding data after completion
+    if (user) {
+      loadUserOnboardingData(user.id);
+    }
   };
 
   // Lazy load data based on current page
@@ -239,7 +272,7 @@ const DashboardPage = () => {
           loadQuickFunctionHistory(user.id);
         }
         break;
-      case "my-data":
+      case "moje-data":
         // Load data management related info
         if (uploadedFiles.length === 0) loadUserFiles(user.id);
         if (userUrls.length === 0) loadUserUrls(user.id);
@@ -671,6 +704,59 @@ const DashboardPage = () => {
     }
   };
 
+  const updateText = async (textId: string, content: string) => {
+    if (!user) return;
+    
+    setIsSavingText(true);
+    try {
+      // Generate title from first few words
+      const title = content.split(' ').slice(0, 5).join(' ') + (content.split(' ').length > 5 ? '...' : '');
+      
+      const { data, error } = await supabase
+        .from('user_texts')
+        .update({
+          title: title,
+          content: content,
+          status: 'processed'
+        })
+        .eq('id', textId)
+        .select()
+        .single();
+
+      if (error) {
+        throw error;
+      }
+
+      // Update local state
+      setUserTexts(prev => prev.map(text => 
+        text.id === textId ? data : text
+      ));
+      
+      // Log activity
+      await logActivity(
+        'text_edit',
+        `Text upraven: ${title}`,
+        `Upraven text (${content.length} znaků)`,
+        { textId, title, contentLength: content.length }
+      );
+      
+      toast({ 
+        title: "Text upraven", 
+        description: "Text byl úspěšně upraven" 
+      });
+      
+    } catch (error: any) {
+      console.error('Error updating text:', error);
+      toast({ 
+        title: "Chyba", 
+        description: "Nepodařilo se upravit text", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsSavingText(false);
+    }
+  };
+
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -765,14 +851,14 @@ const DashboardPage = () => {
     }
   ];
 
-  const getCurrentPath = () => {
+  const getCurrentPath = (): string => {
     const path = location.pathname;
     if (path === "/dashboard") return "overview";
     if (path.includes("/historie")) return "history";
     if (path.includes("/vytvorit-agenta")) return "create-agent";
     if (path.includes("/agent/")) return "configure-agent";
     if (path.includes("/rychle-funkce")) return "quick-functions";
-    if (path.includes("/moje-data")) return "my-data";
+    if (path.includes("/moje-data")) return "moje-data";
     if (path.includes("/predplatne")) return "subscription";
     if (path.includes("/navody")) return "guides";
     if (path.includes("/komunita")) return "community";
@@ -916,8 +1002,8 @@ const DashboardPage = () => {
       case "configure-agent":
         return <ConfigureAgentPage />;
       case "quick-functions":
-        return <QuickFunctionsPage openSlidePanel={openSlidePanel} />;
-      case "my-data":
+        return <QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />;
+      case "moje-data":
         return <MyDataPage 
           uploadedFiles={uploadedFiles}
           userUrls={userUrls}
@@ -942,6 +1028,7 @@ const DashboardPage = () => {
           deleteText={deleteText}
           formatFileSize={formatFileSize}
           getFileIcon={getFileIcon}
+          updateText={updateText}
         />;
       case "guides":
         return <GuidesPage />;
@@ -954,7 +1041,7 @@ const DashboardPage = () => {
     }
   };
 
-  if (isInitialLoading || isCheckingOnboarding) {
+  if (isInitialLoading) {
     return <DashboardLoading message="Načítám Vaše AI..." />; // Loading or redirect
   }
 
@@ -1057,6 +1144,7 @@ const DashboardPage = () => {
                 quickFunctionHistory={quickFunctionHistory}
                 isLoadingActivities={isLoadingActivities}
                 isLoadingHistory={isLoadingHistory}
+                userOnboardingData={userOnboardingData}
               />} />
               <Route path="historie" element={<HistoryPage 
                 userActivities={userActivities}
@@ -1068,7 +1156,7 @@ const DashboardPage = () => {
               />} />
               <Route path="vytvorit-agenta" element={<CreateAgentPage />} />
               <Route path="agent/:slug" element={<ConfigureAgentPage />} />
-              <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} />} />
+              <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />} />
               <Route path="moje-data" element={<MyDataPage 
                 uploadedFiles={uploadedFiles}
                 userUrls={userUrls}
@@ -1093,6 +1181,7 @@ const DashboardPage = () => {
                 deleteText={deleteText}
                 formatFileSize={formatFileSize}
                 getFileIcon={getFileIcon}
+                updateText={updateText}
               />} />
               <Route path="navody" element={<GuidesPage />} />
               <Route path="predplatne" element={<SubscriptionPage />} />

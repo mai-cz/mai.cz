@@ -4,11 +4,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Users } from "lucide-react";
+import { Users, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow, format } from "date-fns";
 import { cs } from "date-fns/locale";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 type ChatMessage = {
   id: string;
@@ -29,6 +30,7 @@ const CommunityChat = () => {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { isAdmin } = useUserRoles();
 
   // Fetch current user data
   useEffect(() => {
@@ -150,14 +152,16 @@ const CommunityChat = () => {
     
     if (!newMessage.trim() || !userId) return;
     
-    // Get the first character of the username for avatar fallback
+    // Get current user data for avatar
+    const { data: { user } } = await supabase.auth.getUser();
+    const avatarUrl = user?.user_metadata?.avatar_url || null;
     const avatarText = userName.charAt(0).toUpperCase();
 
     const newMessageData = {
       user_id: userId,
       content: newMessage,
       author_name: userName,
-      author_avatar: avatarText
+      author_avatar: avatarUrl || avatarText
     };
 
     const { error } = await supabase
@@ -201,93 +205,135 @@ const CommunityChat = () => {
   }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            Live Chat
-            <div className="relative">
-              <span className="w-2.5 h-2.5 bg-green-500 rounded-full absolute top-0 right-0"></span>
-              <Users className="h-5 w-5 text-muted-foreground ml-1" />
-            </div>
+    <div className="h-[700px] bg-gradient-to-br from-white to-gray-50 rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      {/* Chat header s gradienty a moderním stylem */}
+      <div className="p-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-3 h-3 bg-green-300 rounded-full animate-pulse shadow-lg"></div>
+            <span className="font-semibold text-lg">Live Chat</span>
+            <span className="px-3 py-1 bg-white/20 rounded-full text-sm backdrop-blur-sm">
+              {onlineUsers} online
+            </span>
           </div>
-          <span className="text-sm font-normal text-muted-foreground">
-            {onlineUsers} online
-          </span>
-        </CardTitle>
-      </CardHeader>
-      <ScrollArea className="h-[450px] px-6" ref={scrollAreaRef}>
-        <div className="space-y-4 pb-4">
+          <div className="text-sm text-emerald-100">
+            Živá diskuze komunity
+          </div>
+        </div>
+      </div>
+
+      {/* Zprávy s moderním scrollbarem */}
+      <div className="flex-1 overflow-y-auto p-4 h-[580px]" ref={scrollAreaRef}>
+        <div className="space-y-3">
           {isLoading ? (
-            <div className="flex justify-center items-center h-[250px]">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple" />
+            <div className="flex justify-center items-center h-full">
+              <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : messages.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              Žádné zprávy. Buďte první, kdo napíše!
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">💬</div>
+              <p className="text-gray-500 text-lg font-medium">Žádné zprávy</p>
+              <p className="text-gray-400 text-sm">Buďte první, kdo napíše!</p>
             </div>
           ) : (
             messages.map((message) => (
               <div 
                 key={message.id} 
-                className={`flex items-start gap-3 ${message.isUser ? "justify-end" : ""}`}
+                className="flex gap-3 hover:bg-white/60 p-3 rounded-xl transition-all duration-200 group"
               >
-                {!message.isUser && (
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback>{message.author_avatar || message.author_name.charAt(0)}</AvatarFallback>
-                    {message.author_name !== "Systém" && (
-                      <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${message.author_name}`} />
+                <Avatar className="h-8 w-8 flex-shrink-0 ring-2 ring-white shadow-sm">
+                  <AvatarFallback className="text-xs bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-semibold">
+                    {message.author_avatar || message.author_name.charAt(0)}
+                  </AvatarFallback>
+                  {message.author_name !== "Systém" && (
+                    <AvatarImage 
+                      src={message.author_avatar?.startsWith('http') 
+                        ? message.author_avatar 
+                        : `https://api.dicebear.com/7.x/personas/svg?seed=${message.author_name}`
+                      } 
+                    />
+                  )}
+                </Avatar>
+                
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-sm font-semibold text-gray-900">{message.author_name}</span>
+                    <span className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {formatMessageTime(message.created_at)}
+                    </span>
+                    {(isAdmin || (userId && message.user_id === userId)) && message.author_name !== "Systém" && (
+                      <button
+                        className="p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
+                        title="Smazat zprávu"
+                        onClick={async () => {
+                          if (window.confirm('Opravdu chcete smazat tuto zprávu?')) {
+                            try {
+                              console.log('Attempting to delete message:', message.id, 'isAdmin:', isAdmin, 'userId:', userId);
+                              
+                              const { error } = await supabase
+                                .from('community_messages')
+                                .delete()
+                                .eq('id', message.id);
+                              
+                              if (error) {
+                                console.error('Error deleting message:', error);
+                                toast.error(`Chyba při mazání: ${error.message}`);
+                                return;
+                              }
+                              
+                              setMessages(msgs => msgs.filter(m => m.id !== message.id));
+                              toast.success('Zpráva byla smazána.');
+                            } catch (error) {
+                              console.error('Unexpected error deleting message:', error);
+                              toast.error('Neočekávaná chyba při mazání zprávy');
+                            }
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
                     )}
-                  </Avatar>
-                )}
-                <div className={`max-w-[80%]`}>
-                  <div 
-                    className={`px-4 py-2 rounded-lg text-sm ${
-                      message.isUser 
-                        ? "bg-agent-purple text-white" 
-                        : message.author_name === "Systém"
-                          ? "bg-gray-100 text-gray-700"
-                          : "bg-gray-200 text-gray-800"
-                    }`}
-                  >
+                  </div>
+                  <div className="text-sm text-gray-700 leading-relaxed">
                     {message.content}
                   </div>
-                  <div className="flex gap-2 mt-1 text-xs text-muted-foreground">
-                    {!message.isUser && <span>{message.author_name}</span>}
-                    <span>{formatMessageTime(message.created_at)}</span>
-                  </div>
                 </div>
-                {message.isUser && (
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback>{message.author_avatar || message.author_name.charAt(0)}</AvatarFallback>
-                    <AvatarImage src={`https://api.dicebear.com/7.x/personas/svg?seed=${message.author_name}`} />
-                  </Avatar>
-                )}
               </div>
             ))
           )}
           <div ref={messagesEndRef} />
         </div>
-      </ScrollArea>
-      <CardFooter className="pt-3 border-t">
+      </div>
+
+      {/* Moderní input s gradienty */}
+      <div className="p-4 bg-white border-t border-gray-100">
         <form 
-          className="flex w-full gap-2" 
+          className="flex gap-3 items-end" 
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
           }}
         >
-          <Input
-            placeholder={userId ? "Napište zprávu..." : "Pro odeslání zprávy se přihlaste"}
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            className="flex-1"
-            disabled={!userId}
-          />
-          <Button type="submit" disabled={!newMessage.trim() || !userId}>Odeslat</Button>
+          <div className="flex-1">
+            <Input
+              placeholder={userId ? "Napište zprávu do komunity..." : "Pro odeslání zprávy se přihlaste"}
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              className="border-gray-200 focus:border-emerald-400 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-sm placeholder-gray-400"
+              disabled={!userId}
+            />
+          </div>
+          <Button 
+            type="submit" 
+            disabled={!newMessage.trim() || !userId}
+            className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-xl px-6 py-3 shadow-lg transition-all duration-200 hover:shadow-xl"
+          >
+            <span className="mr-2">🚀</span>
+            Odeslat
+          </Button>
         </form>
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 };
 
