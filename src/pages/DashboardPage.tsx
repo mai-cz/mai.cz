@@ -171,8 +171,6 @@ const DashboardPage = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const startTime = Date.now();
-      
       try {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
@@ -182,22 +180,8 @@ const DashboardPage = () => {
         
         setUser(user);
         
-        // Load all user's data when user is set
-        await Promise.all([
-          loadUserFiles(user.id),
-          loadUserUrls(user.id),
-          loadUserTexts(user.id),
-          loadUserActivities(user.id),
-          loadQuickFunctionHistory(user.id)
-        ]);
-        
-        // Ensure minimum loading time of 1.5 seconds for UX
-        const elapsedTime = Date.now() - startTime;
-        const minLoadingTime = 1500;
-        
-        if (elapsedTime < minLoadingTime) {
-          await new Promise(resolve => setTimeout(resolve, minLoadingTime - elapsedTime));
-        }
+        // Only load essential data initially (activities for overview)
+        await loadUserActivities(user.id);
         
       } finally {
         setIsInitialLoading(false);
@@ -207,15 +191,44 @@ const DashboardPage = () => {
     fetchUser();
   }, [navigate]);
 
+  // Lazy load data based on current page
+  useEffect(() => {
+    if (!user) return;
+    
+    const currentPath = getCurrentPath();
+    
+    switch (currentPath) {
+      case "overview":
+        // Load basic data for overview
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+      case "my-data":
+        // Load data management related info
+        if (uploadedFiles.length === 0) loadUserFiles(user.id);
+        if (userUrls.length === 0) loadUserUrls(user.id);
+        if (userTexts.length === 0) loadUserTexts(user.id);
+        break;
+      case "history":
+        // Load history data
+        if (quickFunctionHistory.length === 0) {
+          loadQuickFunctionHistory(user.id);
+        }
+        break;
+    }
+  }, [user, location.pathname]);
+
   const loadUserFiles = async (userId: string): Promise<void> => {
     setIsLoadingFiles(true);
     try {
-      // List files from user's folder in storage
+      // List files from user's folder in storage with smaller limit
       const { data: files, error } = await supabase.storage
         .from('user-files')
         .list(userId, {
-          limit: 100,
+          limit: 50,
           offset: 0,
+          sortBy: { column: 'created_at', order: 'desc' }
         });
 
       if (error) {
@@ -246,9 +259,10 @@ const DashboardPage = () => {
     try {
       const { data, error } = await supabase
         .from('user_urls')
-        .select('*')
+        .select('id, url, title, description, status, created_at')
         .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(30);
 
       if (error) {
         console.error('Error loading user URLs:', error);
@@ -268,9 +282,10 @@ const DashboardPage = () => {
     try {
       const { data, error } = await supabase
         .from('user_texts')
-        .select('*')
+        .select('id, title, content, status, created_at')
         .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(30);
 
       if (error) {
         console.error('Error loading user texts:', error);
@@ -290,10 +305,10 @@ const DashboardPage = () => {
     try {
       const { data, error } = await supabase
         .from('user_activities')
-        .select('*')
+        .select('id, activity_type, title, description, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(20);
 
       if (error) {
         console.error('Error loading user activities:', error);
@@ -339,10 +354,10 @@ const DashboardPage = () => {
     try {
       const { data, error } = await supabase
         .from('quick_function_history')
-        .select('*')
+        .select('id, function_type, function_title, input_data, generated_content, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(20);
 
       if (error) {
         console.error('Error loading quick function history:', error);
@@ -905,7 +920,7 @@ const DashboardPage = () => {
   };
 
   if (isInitialLoading) {
-    return <DashboardLoading />; // Loading or redirect
+    return <DashboardLoading message="Ověřuji přihlášení..." />; // Loading or redirect
   }
 
   return (
