@@ -7,12 +7,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
+import { ChatMessage as ChatMessageComponent } from "./ChatMessage";
 
-interface ChatMessage {
+interface ChatMessageData {
   id: string;
   content: string;
   sender: 'user' | 'ai';
   timestamp: Date;
+  sources?: { title: string; url?: string }[];
+  context_used?: boolean;
 }
 
 interface UserData {
@@ -28,7 +31,7 @@ interface UserData {
 
 export const ChatWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -67,7 +70,7 @@ export const ChatWidget = () => {
         
         const kbCount = guestKbData?.length || 0;
         
-        const welcomeMsg = {
+        const welcomeMsg: ChatMessageData = {
           id: Date.now().toString(),
           content: `Ahoj! 👋 Jsem AI asistent MAI platformy.
 
@@ -81,7 +84,9 @@ Pro personalizované odpovědi se prosím přihlaste. Mohu vám ale pomoct s obe
 - "Jak nahrát data?"
 - "Jaké funkce nabízíte?"`,
           sender: 'ai' as const,
-          timestamp: new Date()
+          timestamp: new Date(),
+          context_used: kbCount > 0,
+          sources: []
         };
         setMessages([welcomeMsg]);
         setIsLoadingData(false);
@@ -142,11 +147,13 @@ Pro personalizované odpovědi se prosím přihlaste. Mohu vám ale pomoct s obe
       
       const knowledgeBaseCount = kbData?.length || 0;
       const welcomeMessage = generateWelcomeMessage(userName, userData, knowledgeBaseCount);
-      setMessages([{
+            setMessages([{
         id: Date.now().toString(),
         content: welcomeMessage,
-      sender: 'ai',
-      timestamp: new Date()
+        sender: 'ai',
+        timestamp: new Date(),
+        context_used: knowledgeBaseCount > 0,
+        sources: []
       }]);
 
     } catch (error) {
@@ -319,6 +326,35 @@ ${data.recentActivity[0] ? `🔥 **Poslední aktivita**: ${data.recentActivity[0
   };
 
   const generateDataBasedResponse = async (userMessage: string): Promise<string> => {
+    try {
+      // Call the Supabase Edge Function for LLM + RAG response
+      const { data, error } = await supabase.functions.invoke('chatbot-rag', {
+        body: {
+          message: userMessage,
+          user_id: userData?.user?.id,
+          conversation_id: conversationId
+        }
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw error;
+      }
+
+      if (data && data.response) {
+        return data.response;
+      } else {
+        throw new Error('No response from chatbot service');
+      }
+    } catch (error) {
+      console.error('Error calling chatbot service:', error);
+      
+      // Fallback to local response generation
+      return await generateLocalFallbackResponse(userMessage);
+    }
+  };
+
+  const generateLocalFallbackResponse = async (userMessage: string): Promise<string> => {
     const message = userMessage.toLowerCase();
     
     // First try to search knowledge base
@@ -505,7 +541,7 @@ Pro detailní ceník se přihlaste nebo kontaktujte podporu.`;
 Pro personalizované odpovědi se prosím přihlaste.`;
   };
 
-  const saveConversation = async (newMessage: ChatMessage) => {
+  const saveConversation = async (newMessage: ChatMessageData) => {
     if (!userData?.user || !conversationId) return;
 
     try {
@@ -528,7 +564,7 @@ Pro personalizované odpovědi se prosím přihlaste.`;
   const handleSendMessage = async () => {
     if (!inputValue.trim() || isTyping) return;
 
-    const userMessage: ChatMessage = {
+    const userMessage: ChatMessageData = {
       id: Date.now().toString(),
       content: inputValue.trim(),
       sender: 'user',
@@ -563,21 +599,49 @@ Pro personalizované odpovědi se prosím přihlaste.`;
       }
     }
 
-    try {
-      let response: string;
-      if (userData) {
-        response = await generateDataBasedResponse(userMessage.content);
-      } else {
-        response = await generateGuestResponse(userMessage.content);
+        try {
+      let response: { content: string; context_used: boolean; sources: any[] };
+      
+      // Use Edge Function for both authenticated and guest users
+      try {
+        const { data, error } = await supabase.functions.invoke('chatbot-rag', {
+          body: {
+            message: userMessage.content,
+            user_id: userData?.user?.id,
+            conversation_id: conversationId
+          }
+        });
+
+        if (error) throw error;
+        
+        // Extract response data including sources
+        const responseData = data?.response || 'Omlouvám se, nepodařilo se mi vygenerovat odpověď.';
+        const contextUsed = data?.context_used || false;
+        const sources = data?.sources || [];
+        
+        response = { content: responseData, context_used: contextUsed, sources };
+      } catch (edgeFunctionError) {
+        console.error('Edge function failed, using fallback:', edgeFunctionError);
+        
+        // Fallback to local generation
+        let fallbackResponse: string;
+        if (userData) {
+          fallbackResponse = await generateLocalFallbackResponse(userMessage.content);
+        } else {
+          fallbackResponse = await generateGuestResponse(userMessage.content);
+        }
+        response = { content: fallbackResponse, context_used: false, sources: [] };
       }
 
       // Simulate typing delay
-    setTimeout(() => {
-        const aiMessage: ChatMessage = {
+      setTimeout(() => {
+        const aiMessage: ChatMessageData = {
           id: (Date.now() + 1).toString(),
-          content: response,
+          content: response.content,
           sender: 'ai',
-          timestamp: new Date()
+          timestamp: new Date(),
+          context_used: response.context_used,
+          sources: response.sources
         };
         setMessages(prev => [...prev, aiMessage]);
         setIsTyping(false);
@@ -588,7 +652,7 @@ Pro personalizované odpovědi se prosím přihlaste.`;
 
     } catch (error) {
       console.error('Error generating response:', error);
-      const errorMessage: ChatMessage = {
+      const errorMessage: ChatMessageData = {
         id: (Date.now() + 1).toString(),
         content: 'Omlouvám se, došlo k chybě při generování odpovědi. Zkuste to prosím znovu.',
         sender: 'ai',
@@ -670,24 +734,9 @@ Pro personalizované odpovědi se prosím přihlaste.`;
             
             <CardContent className="p-0 h-[520px] flex flex-col">
               <ScrollArea className="flex-1 p-4">
-                <div className="space-y-4">
-                {messages.map((message) => (
-                  <div
-                    key={message.id}
-                      className={`flex ${
-                        message.sender === 'user' ? 'justify-end' : 'justify-start'
-                      }`}
-                    >
-                      <div
-                        className={`max-w-[85%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap ${
-                          message.sender === 'user'
-                            ? 'bg-primary text-primary-foreground ml-4'
-                            : 'bg-secondary text-secondary-foreground mr-4'
-                      }`}
-                    >
-                      {message.content}
-                      </div>
-                    </div>
+                                <div className="space-y-4">
+                  {messages.map((message) => (
+                    <ChatMessageComponent key={message.id} message={message} />
                   ))}
                   
                   {isTyping && (
