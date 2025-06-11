@@ -136,6 +136,8 @@ interface UserOnboardingData {
   problems_expectations: string;
   company_info: any;
   phone_number: string;
+  ai_preference: string;
+  ai_savviness: string;
 }
 
 const DashboardPage = () => {
@@ -212,7 +214,7 @@ const DashboardPage = () => {
     try {
       const { data, error } = await supabase
         .from('user_onboarding')
-        .select('use_cases, problems_expectations, company_info, phone_number')
+        .select('use_cases, problems_expectations, company_info, phone_number, ai_preference, ai_savviness')
         .eq('user_id', userId)
         .single();
 

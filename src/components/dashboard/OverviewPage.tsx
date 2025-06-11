@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import PersonalizedGreeting from './PersonalizedGreeting';
 
 interface UploadedFile {
   name: string;
@@ -68,6 +69,8 @@ interface UserOnboardingData {
   problems_expectations: string;
   company_info: any;
   phone_number: string;
+  ai_preference: string;
+  ai_savviness: string;
 }
 
 interface OverviewPageProps {
@@ -251,15 +254,12 @@ const OverviewPage = ({
 
   return (
     <div className="space-y-6">
-      {/* Simplified Header */}
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Vítejte, {user?.user_metadata?.first_name || "Agente"}! 👋
-        </h2>
-        <p className="text-gray-600">
-          Váš AI dashboard je připraven k použití
-        </p>
-      </div>
+      {/* Personalized Greeting */}
+      <PersonalizedGreeting 
+        user={user}
+        lastActivity={allActivities[0]?.created_at}
+        quickFunctionCount={quickFunctionHistory.length}
+      />
 
       {/* Main Action Cards - Most Important */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">

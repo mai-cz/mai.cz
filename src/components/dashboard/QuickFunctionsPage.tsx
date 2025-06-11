@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+
 interface QuickFunctionsPageProps {
   openSlidePanel: (type: string, title: string, description: string, icon: React.ReactNode) => void;
   userOnboardingData?: {
@@ -52,6 +53,7 @@ interface QuickFunction {
 const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctionsPageProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showAllFunctions, setShowAllFunctions] = useState<boolean>(false);
+
 
   const functions: QuickFunction[] = [
     // TOP ROI - Most Used
@@ -300,6 +302,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
     ? remainingFunctions 
     : remainingFunctions.slice(0, 8);
 
+  const handleFunctionClick = (func: QuickFunction) => {
+    openSlidePanel(func.id, func.title, func.description, func.icon);
+  };
+
   return (
     <div className="space-y-6">
       {/* Simplified Header with Workflow */}
@@ -368,7 +374,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
           {topFunctions.map((func, index) => (
             <Card 
               key={func.id}
-              onClick={() => openSlidePanel(func.id, func.title, func.description, func.icon)}
+              onClick={() => handleFunctionClick(func)}
               className="group cursor-pointer hover:shadow-md transition-shadow duration-200 border-2 hover:border-blue-200"
             >
               <CardContent className="p-4">
@@ -411,7 +417,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
             {functionsToShow.map((func) => (
               <Card 
                 key={func.id}
-                onClick={() => openSlidePanel(func.id, func.title, func.description, func.icon)}
+                onClick={() => handleFunctionClick(func)}
                 className="group cursor-pointer hover:shadow-sm transition-shadow duration-200 hover:border-gray-300"
               >
                 <CardContent className="p-3">

@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star } from "lucide-react";
+import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -48,6 +48,7 @@ const CreateAgentPage = () => {
   const [loading, setLoading] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -61,6 +62,16 @@ const CreateAgentPage = () => {
 
   useEffect(() => {
     fetchAgents();
+    
+    // Zkontroluj, zda je to první návštěva této stránky
+    const hasVisitedCreateAgentPage = localStorage.getItem('hasVisitedCreateAgentPage');
+    
+    if (!hasVisitedCreateAgentPage) {
+      // Otevři modal při první návštěvě
+      setIsHelpDialogOpen(true);
+      // Označ, že uživatel navštívil stránku
+      localStorage.setItem('hasVisitedCreateAgentPage', 'true');
+    }
   }, []);
 
   const fetchAgents = async () => {
@@ -243,6 +254,10 @@ const CreateAgentPage = () => {
     </Card>
   );
 
+  const toggleVideoPlayback = () => {
+    setIsVideoPlaying(!isVideoPlaying);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between border-b border-gray-200 pb-4">
@@ -318,32 +333,46 @@ const CreateAgentPage = () => {
               </div>
 
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="font-semibold text-gray-900 mb-2">💡 Co můžete očekávat:</h4>
-                <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                    Úsporu 10-50 hodin práce měsíčně
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                    ROI 2-10x během prvních 3 měsíců
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                    Automatizaci opakujících se úkolů
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                    24/7 dostupnost bez odstávek
-                  </li>
-                </ul>
+                <h4 className="font-semibold text-gray-900 mb-4">🎥 Podívejte se, jak to funguje:</h4>
+                
+                {/* Mock video player */}
+                <div className="relative bg-gray-900 rounded-lg overflow-hidden aspect-video mb-4">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/80 to-purple-600/80 flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 cursor-pointer hover:bg-white/30 transition-colors duration-200" onClick={toggleVideoPlayback}>
+                        {isVideoPlaying ? (
+                          <Pause className="w-8 h-8 text-white" />
+                        ) : (
+                          <Play className="w-8 h-8 text-white ml-1" />
+                        )}
+                      </div>
+                      <p className="text-sm font-medium">
+                        {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
+                      </p>
+                      <p className="text-xs opacity-80 mt-1">Ukázka práce s AI agenty (3:45)</p>
+                    </div>
+                  </div>
+                  
+                  {/* Mock video progress bar */}
+                  {isVideoPlaying && (
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                      <div className="h-full bg-white/80 w-1/3"></div>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">
+                    Krátké video ukáže reálný příklad použití AI agentů v praxi
+                  </p>
+                </div>
               </div>
 
               <div className="text-center">
                 <p className="text-sm text-gray-600 mb-4">
                   Začněte s agentem, který vyřeší váš nejnaléhavější problém
                 </p>
-                                 <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-blue-600 hover:bg-blue-700">
+                <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-blue-600 hover:bg-blue-700">
                   Rozumím, vyberu si agenta
                 </Button>
               </div>

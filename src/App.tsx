@@ -18,6 +18,7 @@ import ResourceDetail from "./pages/ResourceDetail";
 import ProfilePage from "./pages/ProfilePage";
 import ContactPage from "./pages/ContactPage";
 import AdminPage from "./pages/AdminPage";
+import ChatbotConfig from "./pages/admin/ChatbotConfig";
 import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
@@ -111,6 +112,7 @@ function App() {
               <Route path="/nahradi-te/vysledek/:id" element={<AutomationResult />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
+              <Route path="/admin/chatbot-config" element={<ChatbotConfig />} />
               <Route path="/nastroje/:slug" element={<ToolDetail />} />
               <Route path="/cookies" element={<CookiesPage />} />
               <Route path="/soukromi" element={<PrivacyPage />} />

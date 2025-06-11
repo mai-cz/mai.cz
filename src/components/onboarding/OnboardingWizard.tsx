@@ -17,7 +17,12 @@ import {
   ArrowLeft,
   CheckCircle,
   Sparkles,
-  Check
+  Check,
+  Clock,
+  Palette,
+  Code,
+  GraduationCap,
+  TrendingUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -39,6 +44,8 @@ interface OnboardingData {
     website: string;
   };
   phoneNumber: string;
+  aiPreference: string;
+  aiSavviness: string;
 }
 
 const useCaseOptions = [
@@ -72,7 +79,9 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
       industry: "",
       website: ""
     },
-    phoneNumber: ""
+    phoneNumber: "",
+    aiPreference: "",
+    aiSavviness: ""
   });
   const { toast } = useToast();
 
@@ -106,7 +115,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
     
     try {
       // Mock verification process
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 1500));
       
       // Save onboarding data to Supabase
       const { error } = await supabase
@@ -117,6 +126,9 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
           problems_expectations: data.problemsExpectations,
           company_info: data.companyInfo,
           phone_number: data.phoneNumber,
+          ai_preference: data.aiPreference,
+          work_style: '',
+          ai_savviness: data.aiSavviness,
           completed_at: new Date().toISOString()
         });
 
@@ -128,7 +140,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
       setMockVerifying(false);
       
       // Show completion animation
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
       toast({
         title: "Vítejte na palubě!",
@@ -149,7 +161,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
   };
 
   const canProceedStep1 = data.useCases.length > 0;
-  const canProceedStep2 = data.problemsExpectations.trim().length > 10;
+  const canProceedStep2 = data.aiPreference !== "" && data.aiSavviness !== "";
   const canProceedStep3 = data.companyInfo.type && data.phoneNumber.trim().length > 8;
 
   if (isCompleting) {
@@ -161,10 +173,10 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
             {mockVerifying ? (
               <>
                 <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center animate-pulse">
-                  <Phone className="h-8 w-8 text-white" />
+                  <Sparkles className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Ověřujeme kontakt a získáváme data</h3>
-                <p className="text-gray-600 mb-6">Připravujeme platformu na míru...</p>
+                <h3 className="text-xl font-semibold mb-2">Připravujeme platformu</h3>
+                <p className="text-gray-600 mb-6">Nastavujeme vše na míru...</p>
                 <div className="flex justify-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
                 </div>
@@ -175,7 +187,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                   <CheckCircle className="h-8 w-8 text-white" />
                 </div>
                 <h3 className="text-xl font-semibold mb-2">Vše je připraveno!</h3>
-                <p className="text-gray-600 mb-6">Vaše AI platforma je připravena na míru</p>
+                <p className="text-gray-600 mb-6">Vaša AI platforma je připravena</p>
                 <div className="flex justify-center">
                   <div className="animate-bounce">
                     <Sparkles className="h-8 w-8 text-purple-500" />
@@ -190,16 +202,16 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-      <Card className="w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-        <CardHeader className="text-center border-b">
-          <div className="flex items-center justify-center mb-4">
-            <Logo size="md" showBeta={false} />
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-2xl h-[85vh] flex flex-col">
+        <CardHeader className="text-center border-b flex-shrink-0 pb-4">
+          <div className="flex items-center justify-center mb-2">
+            <Logo size="sm" showBeta={false} />
           </div>
-          <CardTitle className="text-2xl">Vítejte v AI platformě!</CardTitle>
-          <p className="text-gray-600">Pojďme si nastavit platformu přesně na míru vašim potřebám</p>
+          <CardTitle className="text-xl">Vítejte v AI platformě!</CardTitle>
+          <p className="text-gray-600 text-sm">Pojďme si nastavit platformu na míru</p>
           
-          <div className="mt-6">
+          <div className="mt-4">
             <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
               <span>Krok {currentStep} z {totalSteps}</span>
               <span>{Math.round(progress)}%</span>
@@ -208,100 +220,194 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
           </div>
         </CardHeader>
 
-        <CardContent className="p-6">
-          {/* Step 1: Use Cases */}
+        <CardContent className="flex-1 overflow-y-auto p-6">
           {currentStep === 1 && (
             <div className="space-y-6">
               <div className="text-center">
-                <Brain className="h-12 w-12 mx-auto text-purple-600 mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Co chcete s AI řešit?</h3>
-                <p className="text-gray-600">Vyberte hlavní oblasti, kde vám AI může pomoci</p>
+                <Brain className="h-10 w-10 mx-auto text-purple-600 mb-3" />
+                <h3 className="text-lg font-semibold mb-2">Co chcete s AI řešit?</h3>
+                <p className="text-gray-600 text-sm">Vyberte hlavní oblasti pro vaši práci</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {useCaseOptions.map((option) => (
                   <button
                     key={option.id}
                     onClick={() => handleUseCaseToggle(option.id)}
                     className={cn(
-                      "flex items-center gap-3 p-4 rounded-lg border-2 transition-all",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm",
                       data.useCases.includes(option.id)
                         ? "border-purple-500 bg-purple-50 text-purple-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
                     <div className={cn(
-                      "w-10 h-10 rounded-lg flex items-center justify-center",
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
                       data.useCases.includes(option.id)
                         ? "bg-purple-100"
                         : "bg-gray-100"
                     )}>
                       {option.icon}
                     </div>
-                    <span className="font-medium text-left">{option.label}</span>
+                    <span className="font-medium text-left flex-1">{option.label}</span>
                     {data.useCases.includes(option.id) && (
-                      <Check className="h-5 w-5 ml-auto text-purple-600" />
+                      <Check className="h-4 w-4 text-purple-600 flex-shrink-0" />
                     )}
                   </button>
                 ))}
               </div>
 
               {data.useCases.length > 0 && (
-                <div className="bg-green-50 p-4 rounded-lg">
-                  <p className="text-green-800 font-medium">
-                    Skvělé! Vybrali jste: {data.useCases.length} oblasti
-                  </p>
-                </div>
+                <>
+                  <div className="bg-green-50 p-3 rounded-lg">
+                    <p className="text-green-800 font-medium text-sm">
+                      Skvělé! Vybrali jste: {data.useCases.length} oblasti
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Label htmlFor="problems" className="text-sm">Stručně popište vaše potřeby (volitelné)</Label>
+                    <Textarea
+                      id="problems"
+                      placeholder="Např. potřebujeme automatizovat zákaznickou podporu nebo zrychlit tvorbu obsahu..."
+                      value={data.problemsExpectations}
+                      onChange={(e) => setData(prev => ({ ...prev, problemsExpectations: e.target.value }))}
+                      className="min-h-[80px] text-sm"
+                    />
+                  </div>
+                </>
               )}
             </div>
           )}
 
-          {/* Step 2: Problems & Expectations */}
           {currentStep === 2 && (
             <div className="space-y-6">
               <div className="text-center">
-                <Target className="h-12 w-12 mx-auto text-blue-600 mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Jaké jsou vaše výzvy?</h3>
-                <p className="text-gray-600">Popište konkrétní problémy nebo cíle, se kterými vám AI má pomoct</p>
+                <Target className="h-10 w-10 mx-auto text-blue-600 mb-3" />
+                <h3 className="text-lg font-semibold mb-2">Váš pracovní styl</h3>
+                <p className="text-gray-600 text-sm">Pomůže nám přizpůsobit nástroje</p>
               </div>
 
-              <div className="space-y-4">
-                <Label htmlFor="problems">Popište vaše potřeby a očekávání *</Label>
-                <Textarea
-                  id="problems"
-                  placeholder="Např. Chceme automatizovat odpovědi zákazníkům, ušetřit čas při tvorbě obsahu, nebo lepší analýzu našich dat..."
-                  value={data.problemsExpectations}
-                  onChange={(e) => setData(prev => ({ ...prev, problemsExpectations: e.target.value }))}
-                  className="min-h-[120px]"
-                />
-                <div className="flex justify-between text-sm text-gray-500">
-                  <span>Minimum 10 znaků</span>
-                  <span>{data.problemsExpectations.length}/500</span>
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Chceš spíš AI, která ti šetří čas, nebo která ti pomáhá tvořit?</Label>
+                <div className="grid gap-3">
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, aiPreference: 'time-saving' }))}
+                    className={cn(
+                      "flex items-center gap-3 p-4 rounded-lg border-2 transition-all text-left",
+                      data.aiPreference === 'time-saving'
+                        ? "border-orange-500 bg-orange-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    )}
+                  >
+                    <Clock className="h-5 w-5 text-orange-600 flex-shrink-0" />
+                    <div className="flex-1">
+                      <span className="font-medium text-sm">AI, která šetří čas</span>
+                      <p className="text-gray-600 text-xs">Automatizace a optimalizace procesů</p>
+                    </div>
+                    {data.aiPreference === 'time-saving' && (
+                      <Check className="h-4 w-4 text-orange-600" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, aiPreference: 'creative' }))}
+                    className={cn(
+                      "flex items-center gap-3 p-4 rounded-lg border-2 transition-all text-left",
+                      data.aiPreference === 'creative'
+                        ? "border-purple-500 bg-purple-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    )}
+                  >
+                    <Palette className="h-5 w-5 text-purple-600 flex-shrink-0" />
+                    <div className="flex-1">
+                      <span className="font-medium text-sm">AI, která pomáhá tvořit</span>
+                      <p className="text-gray-600 text-xs">Brainstorming a tvorba obsahu</p>
+                    </div>
+                    {data.aiPreference === 'creative' && (
+                      <Check className="h-4 w-4 text-purple-600" />
+                    )}
+                  </button>
                 </div>
               </div>
 
-              {data.problemsExpectations.length > 10 && (
-                <div className="bg-blue-50 p-4 rounded-lg">
-                  <p className="text-blue-800 font-medium">
-                    Perfektní! Pomůžeme vám najít nejlepší řešení.
-                  </p>
+
+
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Vaše zkušenosti s AI nástroji</Label>
+                <div className="grid gap-2">
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, aiSavviness: 'beginner' }))}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      data.aiSavviness === 'beginner'
+                        ? "border-green-500 bg-green-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    )}
+                  >
+                    <GraduationCap className="h-4 w-4 text-green-600" />
+                    <div className="flex-1">
+                      <span className="font-medium text-sm">Začátečník</span>
+                      <p className="text-gray-600 text-xs">AI je pro mě nové, chci postupovat pomalu</p>
+                    </div>
+                    {data.aiSavviness === 'beginner' && (
+                      <Check className="h-4 w-4 text-green-600" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, aiSavviness: 'advanced' }))}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      data.aiSavviness === 'advanced'
+                        ? "border-orange-500 bg-orange-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    )}
+                  >
+                    <TrendingUp className="h-4 w-4 text-orange-600" />
+                    <div className="flex-1">
+                      <span className="font-medium text-sm">Pokročilý</span>
+                      <p className="text-gray-600 text-xs">Používám AI nástroje, chci pokročilé funkce</p>
+                    </div>
+                    {data.aiSavviness === 'advanced' && (
+                      <Check className="h-4 w-4 text-orange-600" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, aiSavviness: 'developer' }))}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      data.aiSavviness === 'developer'
+                        ? "border-purple-500 bg-purple-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    )}
+                  >
+                    <Code className="h-4 w-4 text-purple-600" />
+                    <div className="flex-1">
+                      <span className="font-medium text-sm">Developer</span>
+                      <p className="text-gray-600 text-xs">Vyvíjím s AI, chci API a maximální kontrolu</p>
+                    </div>
+                    {data.aiSavviness === 'developer' && (
+                      <Check className="h-4 w-4 text-purple-600" />
+                    )}
+                  </button>
                 </div>
-              )}
+              </div>
             </div>
           )}
 
-          {/* Step 3: Company Info & Phone */}
           {currentStep === 3 && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div className="text-center">
-                <Building2 className="h-12 w-12 mx-auto text-green-600 mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Řekněte nám o sobě</h3>
-                <p className="text-gray-600">Pomůže nám to lépe přizpůsobit platformu</p>
+                <Building2 className="h-10 w-10 mx-auto text-gray-600 mb-3" />
+                <h3 className="text-lg font-semibold mb-2">Kontakt</h3>
+                <p className="text-gray-600 text-sm">Pro případné konzultace</p>
               </div>
 
-              <div className="grid gap-4">
+              <div className="space-y-4">
                 <div>
-                  <Label htmlFor="companyType">Typ organizace *</Label>
+                  <Label htmlFor="companyType" className="text-sm">Typ organizace *</Label>
                   <select
                     id="companyType"
                     value={data.companyInfo.type}
@@ -309,7 +415,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                       ...prev,
                       companyInfo: { ...prev.companyInfo, type: e.target.value }
                     }))}
-                    className="w-full mt-1 p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full mt-1 p-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
                     <option value="">Vyberte typ</option>
                     {companyTypes.map((type) => (
@@ -319,34 +425,8 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                 </div>
 
                 <div>
-                  <Label htmlFor="industry">Odvětví (volitelné)</Label>
-                  <Input
-                    id="industry"
-                    placeholder="Např. e-commerce, IT, zdravotnictví..."
-                    value={data.companyInfo.industry}
-                    onChange={(e) => setData(prev => ({
-                      ...prev,
-                      companyInfo: { ...prev.companyInfo, industry: e.target.value }
-                    }))}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="website">Web / E-shop (volitelné)</Label>
-                  <Input
-                    id="website"
-                    placeholder="Např. www.vase-firma.cz"
-                    value={data.companyInfo.website}
-                    onChange={(e) => setData(prev => ({
-                      ...prev,
-                      companyInfo: { ...prev.companyInfo, website: e.target.value }
-                    }))}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="phone">Telefonní číslo *</Label>
-                  <div className="relative">
+                  <Label htmlFor="phone" className="text-sm">Telefonní číslo *</Label>
+                  <div className="relative mt-1">
                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <Input
                       id="phone"
@@ -354,32 +434,45 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                       placeholder="+420 123 456 789"
                       value={data.phoneNumber}
                       onChange={(e) => setData(prev => ({ ...prev, phoneNumber: e.target.value }))}
-                      className="pl-10"
+                      className="pl-10 text-sm"
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Pro případné konzultace a personalizované tipy
-                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="website" className="text-sm">Web (volitelné)</Label>
+                  <Input
+                    id="website"
+                    placeholder="www.vase-firma.cz"
+                    value={data.companyInfo.website}
+                    onChange={(e) => setData(prev => ({
+                      ...prev,
+                      companyInfo: { ...prev.companyInfo, website: e.target.value }
+                    }))}
+                    className="mt-1 text-sm"
+                  />
                 </div>
               </div>
 
               {canProceedStep3 && (
-                <div className="bg-green-50 p-4 rounded-lg">
-                  <p className="text-green-800 font-medium">
-                    Skvělé! Máme vše potřebné pro personalizaci.
+                <div className="bg-green-50 p-3 rounded-lg">
+                  <p className="text-green-800 font-medium text-sm">
+                    Skvělé! Vše je připraveno pro spuštění.
                   </p>
                 </div>
               )}
             </div>
           )}
+        </CardContent>
 
-          {/* Navigation */}
-          <div className="flex justify-between items-center mt-8 pt-6 border-t">
+        <div className="flex-shrink-0 border-t bg-gray-50">
+          <div className="flex justify-between items-center p-4">
             <Button
               variant="outline"
               onClick={handlePrevious}
               disabled={currentStep === 1}
               className="flex items-center gap-2"
+              size="sm"
             >
               <ArrowLeft className="h-4 w-4" />
               Zpět
@@ -405,6 +498,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                   (currentStep === 2 && !canProceedStep2)
                 }
                 className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                size="sm"
               >
                 Pokračovat
                 <ArrowRight className="h-4 w-4" />
@@ -414,13 +508,14 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                 onClick={handleComplete}
                 disabled={!canProceedStep3}
                 className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                size="sm"
               >
-                Dokončit nastavení
+                Dokončit
                 <Sparkles className="h-4 w-4" />
               </Button>
             )}
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );
