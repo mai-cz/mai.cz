@@ -53,6 +53,8 @@ import { supabase } from "../lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
+import NotificationDropdown from "@/components/navigation/NotificationDropdown";
+import PlatformSearch from "@/components/navigation/PlatformSearch";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { QuickFunctionModal } from '../components/QuickFunctionModal';
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
@@ -1080,6 +1082,11 @@ const DashboardPage = () => {
             <Logo size="md" showBeta={true} />
           </div>
           
+          {/* Vyhledávání uprostřed (pouze desktop) */}
+          <div className="hidden md:flex flex-1 justify-center max-w-md mx-8">
+            <PlatformSearch />
+          </div>
+          
           {/* Pravá část: Postavit Agenty tlačítko, notifikace, UserMenu */}
           <div className="flex items-center gap-3">
             <Button 
@@ -1090,14 +1097,7 @@ const DashboardPage = () => {
               Postavit Agenty
             </Button>
             
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-10 w-10 p-0 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-full relative"
-            >
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full border-2 border-white"></span>
-            </Button>
+            <NotificationDropdown />
             
             <UserMenu />
           </div>
@@ -1111,6 +1111,11 @@ const DashboardPage = () => {
           <div className="flex-shrink-0 p-6">
             <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
             <p className="text-sm text-gray-500">AI Agenti a nástroje</p>
+          </div>
+          
+          {/* Mobile Search - pouze na malých obrazovkách */}
+          <div className="md:hidden px-6 pb-4">
+            <PlatformSearch />
           </div>
 
           <nav className="flex-1 px-6 pb-6 overflow-y-auto">

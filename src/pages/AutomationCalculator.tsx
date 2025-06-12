@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Brain, AlertTriangle, TrendingUp, Sparkles, Zap, Search, CheckCircle } from "lucide-react";
+import { Loader2, Brain, AlertTriangle, TrendingUp, Sparkles, Zap, Search, CheckCircle, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,6 +17,10 @@ const AutomationCalculator = () => {
   const [jobDescription, setJobDescription] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [analysisStep, setAnalysisStep] = useState(0);
+  const [showEmailOverlay, setShowEmailOverlay] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
+  const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const [isSubmittingEmail, setIsSubmittingEmail] = useState(false);
   const navigate = useNavigate();
 
   // Scroll to top when component mounts
@@ -124,7 +130,8 @@ const AutomationCalculator = () => {
       if (data.success && data.analysisId) {
         await new Promise(resolve => setTimeout(resolve, 2500));
         toast.success("Analýza dokončena!");
-        navigate(`/nahradi-te/vysledek/${data.analysisId}`);
+        setAnalysisId(data.analysisId);
+        setShowEmailOverlay(true);
       } else {
         throw new Error(data.error || 'Neočekávaná chyba');
       }
@@ -134,6 +141,44 @@ const AutomationCalculator = () => {
     } finally {
       setIsLoading(false);
       setAnalysisStep(0);
+    }
+  };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!userEmail.trim()) {
+      toast.error("Prosím zadejte svůj email");
+      return;
+    }
+
+    setIsSubmittingEmail(true);
+
+    try {
+      // Uložení emailu přímo k analýze
+      const { error } = await supabase
+        .from('automation_analysis_emails')
+        .insert([
+          {
+            analysis_id: analysisId,
+            email: userEmail.trim()
+          }
+        ])
+        .select()
+        .single();
+
+      if (error && error.code !== '23505') { // Ignore duplicate email error for same analysis
+        throw error;
+      }
+      
+      toast.success("Email úspěšně uložen!");
+      setShowEmailOverlay(false);
+      navigate(`/nahradi-te/vysledek/${analysisId}`);
+    } catch (error) {
+      console.error('Error saving email:', error);
+      toast.error("Chyba při ukládání emailu. Zkuste to prosím znovu.");
+    } finally {
+      setIsSubmittingEmail(false);
     }
   };
 
@@ -498,6 +543,66 @@ const AutomationCalculator = () => {
           </div>
         </div>
       </div>
+
+      {showEmailOverlay && (
+        <Dialog open={showEmailOverlay} onOpenChange={setShowEmailOverlay}>
+          <DialogContent className="sm:max-w-md mx-auto">
+            <div className="absolute inset-0 bg-black/20 backdrop-blur-sm -z-10" />
+            <div className="bg-white rounded-2xl p-8 shadow-2xl">
+              <DialogHeader className="text-center mb-6">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
+                  <CheckCircle className="h-8 w-8 text-white" />
+                </div>
+                <DialogTitle className="text-2xl font-bold text-gray-900">
+                  Analýza dokončena!
+                </DialogTitle>
+                <p className="text-gray-600 mt-2">
+                  Pro zobrazení výsledků zadejte svůj email
+                </p>
+              </DialogHeader>
+              
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                    Emailová adresa
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input 
+                      id="email"
+                      type="email"
+                      placeholder="vas@email.cz"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      className="pl-10 h-12 border-gray-200 focus:border-purple-300 focus:ring-purple-200 text-base"
+                      required
+                    />
+                  </div>
+                </div>
+                
+                <Button 
+                  type="submit" 
+                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold text-base rounded-xl"
+                  disabled={isSubmittingEmail}
+                >
+                  {isSubmittingEmail ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Ukládám...
+                    </>
+                  ) : (
+                    "Zobrazit výsledky"
+                  )}
+                </Button>
+              </form>
+              
+              <p className="text-xs text-gray-500 text-center mt-4">
+                Výsledky vám také zašleme emailem
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 };

@@ -9,22 +9,45 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      academy_newsletter: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           category: string
           color: string
           created_at: string | null
           description: string
+          features: string | null
           id: string
           image_url: string
+          inputs: string | null
           money_savings_per_month: number
           name: string
+          outputs: string | null
           rating: number | null
           roi: number
           slug: string | null
+          target_audience: string | null
           time_savings_per_month: number
           updated_at: string | null
           usage_count: number | null
+          use_cases: string | null
           views: number
         }
         Insert: {
@@ -32,16 +55,21 @@ export type Database = {
           color: string
           created_at?: string | null
           description: string
+          features?: string | null
           id?: string
           image_url: string
+          inputs?: string | null
           money_savings_per_month: number
           name: string
+          outputs?: string | null
           rating?: number | null
           roi: number
           slug?: string | null
+          target_audience?: string | null
           time_savings_per_month: number
           updated_at?: string | null
           usage_count?: number | null
+          use_cases?: string | null
           views?: number
         }
         Update: {
@@ -49,16 +77,21 @@ export type Database = {
           color?: string
           created_at?: string | null
           description?: string
+          features?: string | null
           id?: string
           image_url?: string
+          inputs?: string | null
           money_savings_per_month?: number
           name?: string
+          outputs?: string | null
           rating?: number | null
           roi?: number
           slug?: string | null
+          target_audience?: string | null
           time_savings_per_month?: number
           updated_at?: string | null
           usage_count?: number | null
+          use_cases?: string | null
           views?: number
         }
         Relationships: []
@@ -105,6 +138,137 @@ export type Database = {
           risk_score?: number
           summary?: string
           threatened_tasks?: string[]
+        }
+        Relationships: []
+      }
+      automation_analysis_emails: {
+        Row: {
+          analysis_id: string
+          created_at: string | null
+          email: string
+          id: string
+        }
+        Insert: {
+          analysis_id: string
+          created_at?: string | null
+          email: string
+          id?: string
+        }
+        Update: {
+          analysis_id?: string
+          created_at?: string | null
+          email?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_analysis_emails_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "automation_analysis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_conversations: {
+        Row: {
+          created_at: string | null
+          feedback: string | null
+          id: string
+          messages: Json
+          satisfaction_rating: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          feedback?: string | null
+          id?: string
+          messages?: Json
+          satisfaction_rating?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          feedback?: string | null
+          id?: string
+          messages?: Json
+          satisfaction_rating?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      chatbot_config: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          max_tokens: number | null
+          name: string
+          system_prompt: string
+          temperature: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_tokens?: number | null
+          name?: string
+          system_prompt?: string
+          temperature?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_tokens?: number | null
+          name?: string
+          system_prompt?: string
+          temperature?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      chatbot_knowledge_base: {
+        Row: {
+          content: string
+          created_at: string | null
+          file_name: string | null
+          file_url: string | null
+          id: string
+          metadata: Json | null
+          tags: string[] | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          metadata?: Json | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          metadata?: Json | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -307,6 +471,45 @@ export type Database = {
           likes?: number
           media_type?: string | null
           media_url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          company: string | null
+          created_at: string
+          id: string
+          location: string | null
+          name: string
+          specialization: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          name: string
+          specialization?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          name?: string
+          specialization?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -691,6 +894,90 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          action_text: string | null
+          action_url: string | null
+          content: string
+          created_at: string | null
+          created_by: string | null
+          expires_at: string | null
+          icon: string | null
+          id: string
+          is_published: boolean
+          priority: number
+          published_at: string | null
+          target_audience: string
+          title: string
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          action_text?: string | null
+          action_url?: string | null
+          content: string
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean
+          priority?: number
+          published_at?: string | null
+          target_audience?: string
+          title: string
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          action_text?: string | null
+          action_url?: string | null
+          content?: string
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean
+          priority?: number
+          published_at?: string | null
+          target_audience?: string
+          title?: string
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      quick_function_history: {
+        Row: {
+          created_at: string | null
+          function_title: string
+          function_type: string
+          generated_content: string
+          id: string
+          input_data: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          function_title: string
+          function_type: string
+          generated_content: string
+          id?: string
+          input_data: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          function_title?: string
+          function_type?: string
+          generated_content?: string
+          id?: string
+          input_data?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       resources: {
         Row: {
           created_at: string
@@ -799,6 +1086,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_activities: {
+        Row: {
+          activity_type: string
+          created_at: string | null
+          description: string | null
+          id: string
+          metadata: Json | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          activity_type: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_files: {
         Row: {
           created_at: string | null
@@ -829,6 +1146,92 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_notifications: {
+        Row: {
+          created_at: string | null
+          dismissed_at: string | null
+          id: string
+          is_dismissed: boolean
+          is_read: boolean
+          notification_id: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          dismissed_at?: string | null
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          notification_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          dismissed_at?: string | null
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          notification_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_onboarding: {
+        Row: {
+          ai_preference: string | null
+          ai_savviness: string | null
+          company_info: Json | null
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          phone_number: string | null
+          problems_expectations: string | null
+          updated_at: string | null
+          use_cases: string[] | null
+          user_id: string
+          work_style: string | null
+        }
+        Insert: {
+          ai_preference?: string | null
+          ai_savviness?: string | null
+          company_info?: Json | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          phone_number?: string | null
+          problems_expectations?: string | null
+          updated_at?: string | null
+          use_cases?: string[] | null
+          user_id: string
+          work_style?: string | null
+        }
+        Update: {
+          ai_preference?: string | null
+          ai_savviness?: string | null
+          company_info?: Json | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          phone_number?: string | null
+          problems_expectations?: string | null
+          updated_at?: string | null
+          use_cases?: string[] | null
+          user_id?: string
+          work_style?: string | null
         }
         Relationships: []
       }
@@ -916,42 +1319,6 @@ export type Database = {
           updated_at?: string | null
           url?: string
           user_id?: string
-        }
-        Relationships: []
-      }
-      quick_function_history: {
-        Row: {
-          id: string
-          user_id: string
-          function_type: string
-          function_title: string
-          input_data: Json
-          generated_content: string
-          created_at: string
-          rating: number | null
-          feedback: string | null
-        }
-        Insert: {
-          id?: string
-          user_id: string
-          function_type: string
-          function_title: string
-          input_data?: Json
-          generated_content: string
-          created_at?: string
-          rating?: number | null
-          feedback?: string | null
-        }
-        Update: {
-          id?: string
-          user_id?: string
-          function_type?: string
-          function_title?: string
-          input_data?: Json
-          generated_content?: string
-          created_at?: string
-          rating?: number | null
-          feedback?: string | null
         }
         Relationships: []
       }

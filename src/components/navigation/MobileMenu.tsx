@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Brain } from "lucide-react";
 import UserMenu from "./UserMenu";
+import PlatformSearch from "./PlatformSearch";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 interface MenuItem {
   path: string;
@@ -21,17 +23,18 @@ interface MobileMenuProps {
 export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { user } = useAuth();
 
   const closeMenu = () => {
     setIsOpen(false);
   };
 
-  // Define navigation items with icons
+  // Define navigation items with icons - komunita se přesměruje na dashboard pro přihlášené
   const navigationItems = [
     { path: "/", label: "Domů", icon: <Home className="h-5 w-5" /> },
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
-    { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
+    { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
   // Add admin link if user is admin, otherwise add "Nahradí tě?" link
@@ -62,6 +65,12 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
              location.pathname.startsWith("/akademie");
     }
 
+    // Special case for "Komunita" - activate for both /komunita and /dashboard/komunita
+    if (itemPath === "/komunita" || itemPath === "/dashboard/komunita") {
+      return location.pathname === "/komunita" || 
+             location.pathname === "/dashboard/komunita";
+    }
+
     // Special case for "Nahradí tě?" - activate for /nahradi-te paths
     if (itemPath === "/nahradi-te") {
       return location.pathname.startsWith("/nahradi-te");
@@ -90,6 +99,11 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
               <SheetHeader className="border-b border-gray-100 pb-4">
                 <SheetTitle className="text-left text-lg font-semibold">Menu</SheetTitle>
               </SheetHeader>
+              
+              {/* Mobile Search */}
+              <div className="mt-4 mb-4">
+                <PlatformSearch />
+              </div>
               
               <div className="flex flex-col space-y-2 mt-6">
                 {menuItems.map((item) => (

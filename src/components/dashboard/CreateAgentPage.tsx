@@ -20,6 +20,11 @@ interface Agent {
   name: string;
   description: string;
   category: string;
+  target_audience?: string;
+  features?: string;
+  inputs?: string;
+  outputs?: string;
+  use_cases?: string;
   roi: number;
   time_savings_per_month: number;
   money_savings_per_month: number;
@@ -54,10 +59,11 @@ const CreateAgentPage = () => {
 
   const categories = [
     { id: 'all', name: 'Všechny agenty', icon: '🤖' },
-    { id: 'Marketing', name: 'Marketing', icon: '📈' },
-    { id: 'E-commerce', name: 'E-commerce', icon: '🛒' },
-    { id: 'Podpora', name: 'Zákaznická podpora', icon: '💬' },
-    { id: 'Analytika', name: 'Analytika', icon: '📊' }
+    { id: 'E-commerce & Prodej', name: 'E-commerce & Prodej', icon: '🛒' },
+    { id: 'Marketing & Reklama', name: 'Marketing & Reklama', icon: '📢' },
+    { id: 'Zákaznický servis', name: 'Zákaznický servis', icon: '🎧' },
+    { id: 'Analýza & Výzkum', name: 'Analýza & Výzkum', icon: '📊' },
+    { id: 'Plánování & Strategie', name: 'Plánování & Strategie', icon: '🎯' }
   ];
 
   useEffect(() => {
@@ -104,71 +110,37 @@ const CreateAgentPage = () => {
       navigate(`/dashboard/agent/${agent.slug}`);
     };
 
-    // Generate use case and benefits based on agent data
-    const getUseCaseInfo = (agent: Agent) => {
-      const useCases = {
-        'Marketing': {
-          headline: 'Automatizuje vaši marketingovou strategii',
-          benefit: 'Vytvoří kampaně, analyzuje konkurenci a optimalizuje konverze',
-          action: 'Spustit marketing'
-        },
-        'E-commerce': {
-          headline: 'Optimalizuje váš online obchod',
-          benefit: 'Zvýší prodeje, vylepší product pages a automatizuje inventory',
-          action: 'Boost prodeje'
-        },
-        'Podpora': {
-          headline: 'Vyřeší dotazy zákazníků 24/7',
-          benefit: 'Odpovídá na otázky, řeší problémy a eskaluje složité případy',
-          action: 'Aktivovat podporu'
-        },
-        'Analytika': {
-          headline: 'Analyzuje data a předpovídá trendy',
-          benefit: 'Vytváří reporty, identifikuje příležitosti a doporučuje akce',
-          action: 'Spustit analýzu'
-        }
-      };
-      
-      return useCases[agent.category as keyof typeof useCases] || {
-        headline: 'Automatizuje vaše business procesy',
-        benefit: 'Šetří čas, snižuje náklady a zvyšuje efektivitu',
-        action: 'Použít agenta'
-      };
-    };
-
-    // Generate cute modern avatars based on agent name/category
+    // Generate modern avatars based on agent name
     const getAgentAvatar = (agent: Agent) => {
       const avatars: { [key: string]: string } = {
-        'Account manager agent': '👔',
-        'AI chatbot z vlastních dat': '💬',
-        'Competitor intelligence agent': '🔍',
-        'Marketingový agent': '📈',
-        'Obchodník (Sales) agent': '💼',
-        'Pohádkový agent (Pohadko.cz)': '🧚‍♀️',
-        'Product content agent': '📝',
-        'Product idea validator': '💡',
-        'SEO agent': '🚀',
-        'Support agent (mail/chat/voice)': '💬',
-        'Terapeutický agent (Klidomat.cz)': '🧘‍♀️',
-        'Trend & news agent': '📰'
+        'Marketplace Prodejce': '🛍️',
+        'E-shop Copy Architect': '✍️',
+        'Reklamní Komando': '🎯',
+        'Sociální Showman': '📱',
+        'Reality & Auto Asistent': '🏠',
+        'Zákaznický AI Supporter': '🎧',
+        'Tržní Analytik & Konkurence Radar': '📊',
+        'AI Recenzní Architekt': '⭐',
+        'Rok v prodeji – Sezónní Plánovač': '📅',
+        'AI Výkupář / Sběrač příležitostí': '💎'
       };
       
       return avatars[agent.name] || (
-        agent.category === 'Marketing' ? '📊' :
-        agent.category === 'E-commerce' ? '🛒' :
-        agent.category === 'Podpora' ? '🤝' :
-        agent.category === 'Analytika' ? '📈' :
+        agent.category === 'Marketing & Reklama' ? '📢' :
+        agent.category === 'E-commerce & Prodej' ? '🛒' :
+        agent.category === 'Zákaznický servis' ? '🤝' :
+        agent.category === 'Analýza & Výzkum' ? '📈' :
+        agent.category === 'Plánování & Strategie' ? '🎯' :
         '🤖'
       );
     };
 
-    const useCase = getUseCaseInfo(agent);
     const avatar = getAgentAvatar(agent);
 
     return (
-              <Card className="relative overflow-hidden hover:shadow-xl transition-shadow duration-200 cursor-pointer group bg-white border border-gray-200 hover:border-gray-300">
+      <Card className="relative overflow-hidden hover:shadow-xl transition-shadow duration-200 cursor-pointer group bg-white border border-gray-200 hover:border-gray-300">
         {/* Subtle gradient overlay on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 via-purple-50/0 to-blue-50/0 group-hover:from-blue-50/30 group-hover:via-purple-50/20 group-hover:to-blue-50/30 transition-opacity duration-200"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 via-purple-50/0 to-blue-50/0 group-hover:from-blue-50/30 group-hover:via-purple-50/20 group-hover:to-blue-50/30 transition-opacity duration-200"></div>
         
         <CardHeader className="relative pb-3">
           <div className="flex items-center gap-3 mb-4">
@@ -183,21 +155,42 @@ const CreateAgentPage = () => {
                 {agent.category}
               </span>
             </div>
-
           </div>
           
-          {/* Main use case - this is the hero */}
+          {/* Description */}
           <div className="space-y-2">
-            <h4 className="text-lg font-medium text-gray-900 leading-snug group-hover:text-gray-800 transition-colors">
-              {useCase.headline}
-            </h4>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {useCase.benefit}
+            <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
+              {agent.description}
             </p>
           </div>
+
+          {/* Target Audience */}
+          {agent.target_audience && (
+            <div className="mt-3 p-2 bg-blue-50 rounded-lg border border-blue-100">
+              <p className="text-xs font-medium text-blue-800 mb-1">Pro koho:</p>
+              <p className="text-xs text-blue-700 leading-relaxed">
+                {agent.target_audience}
+              </p>
+            </div>
+          )}
         </CardHeader>
         
         <CardContent className="relative pt-0 space-y-4">
+          {/* Key Features */}
+          {agent.features && (
+            <div className="space-y-2">
+              <h5 className="text-xs font-semibold text-gray-800 uppercase tracking-wide">Klíčové funkce:</h5>
+              <div className="text-xs text-gray-600 leading-relaxed">
+                {agent.features.split('•').filter(f => f.trim()).slice(0, 3).map((feature, index) => (
+                  <div key={index} className="flex items-start gap-2 mb-1">
+                    <span className="text-blue-500 mt-0.5">•</span>
+                    <span>{feature.trim()}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Impact metrics - compact but visible */}
           <div className="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg group-hover:bg-blue-50/50 transition-colors duration-200">
             <div className="text-center">
@@ -214,7 +207,29 @@ const CreateAgentPage = () => {
             </div>
           </div>
 
-
+          {/* Inputs and Outputs - Expandable */}
+          {(agent.inputs || agent.outputs) && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {agent.inputs && (
+                  <div className="p-2 bg-green-50 rounded border border-green-100">
+                    <p className="font-semibold text-green-800 mb-1">Vstupy:</p>
+                    <p className="text-green-700 line-clamp-2">
+                      {agent.inputs.split('•')[1]?.trim() || agent.inputs.split('•')[0]?.trim()}
+                    </p>
+                  </div>
+                )}
+                {agent.outputs && (
+                  <div className="p-2 bg-purple-50 rounded border border-purple-100">
+                    <p className="font-semibold text-purple-800 mb-1">Výstupy:</p>
+                    <p className="text-purple-700 line-clamp-2">
+                      {agent.outputs.split('•')[0]?.trim()}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <Button 
             onClick={handleUseAgent}
@@ -222,7 +237,7 @@ const CreateAgentPage = () => {
             size="lg"
           >
             <Bot className="w-4 h-4 mr-2" />
-            {useCase.action}
+            Použít agenta
             <ArrowRight className="w-4 h-4 ml-2 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200" />
           </Button>
         </CardContent>

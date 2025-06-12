@@ -2,9 +2,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import UserMenu from "./navigation/UserMenu";
 import { MobileMenu } from "./navigation/MobileMenu";
 import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
+import NotificationDropdown from "./navigation/NotificationDropdown";
+import PlatformSearch from "./navigation/PlatformSearch";
 import Logo from "./Logo";
-import { useUserRoles } from "@/hooks/useUserRoles";
-import { Home, Settings, FileText, MessagesSquare, LayoutDashboard } from "lucide-react";
+
+import { Home, Settings, FileText, MessagesSquare, LayoutDashboard, Bot } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
@@ -18,15 +20,16 @@ import { useNavigate } from "react-router-dom";
  */
 const Navbar = () => {
   const isMobile = useIsMobile();
-  const { isAdmin } = useUserRoles();
+  // Note: isAdmin logic can be moved to user roles when needed
   const { user } = useAuth();
   const navigate = useNavigate();
   
-  // Hlavní menu položky s ikonami
+  // Hlavní menu položky s ikonami - komunita se přesměruje na dashboard pro přihlášené
   const menuItems = [
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
+    { path: "/agenti", label: "Agenti", icon: <Bot className="h-5 w-5" /> },
     { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
-    { path: "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
+    { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
   return (
@@ -37,11 +40,23 @@ const Navbar = () => {
           <Logo size="md" showBeta={true} />
         </div>
         
-        {/* Desktop menu uprostřed */}
-        <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
+        {/* Desktop menu + vyhledávání uprostřed */}
+        <div className="hidden md:flex items-center gap-6">
+          <DesktopNavMenu menuItems={menuItems} isAdmin={false} />
+          <div className="w-80">
+            <PlatformSearch />
+          </div>
+        </div>
         
-        {/* Pravá část: Dashboard + UserMenu + MobileMenu, vždy pevná šířka */}
-        <div className="flex items-center gap-3 w-[280px] justify-end">
+        {/* Pravá část: Notifikace + Dashboard + UserMenu + MobileMenu */}
+        <div className="flex items-center gap-3 w-[320px] justify-end">
+          {/* Notifikace (pouze pro přihlášené uživatele na desktopu) */}
+          {user && (
+            <div className="hidden md:block">
+              <NotificationDropdown />
+            </div>
+          )}
+          
           {/* Dashboard Button (Desktop) - only for logged in users */}
           {user && (
             <div className="hidden md:block">
@@ -61,10 +76,11 @@ const Navbar = () => {
             <UserMenu />
           </div>
           
-          {/* Mobile Dashboard Button + User Menu or Login */}
+          {/* Mobile Dashboard Button + Notifikace + User Menu or Login */}
           <div className="md:hidden flex items-center gap-2">
             {user ? (
               <>
+                <NotificationDropdown />
                 <Button 
                   onClick={() => navigate("/dashboard")}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
@@ -86,8 +102,8 @@ const Navbar = () => {
             )}
           </div>
           
-          {/* Mobile Menu - Only Bottom Navigation */}
-          <MobileMenu menuItems={menuItems} isAdmin={isAdmin} showHamburger={false} />
+          {/* Mobile Menu - Hamburger + Bottom Navigation */}
+          <MobileMenu menuItems={menuItems} isAdmin={false} showHamburger={true} />
         </div>
       </div>
     </nav>

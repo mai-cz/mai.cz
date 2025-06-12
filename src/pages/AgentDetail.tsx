@@ -1,132 +1,96 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { agents } from "@/data/agents";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Play } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useUserRoles } from "@/hooks/useUserRoles";
-import AgentVideoSection from "@/components/agent/AgentVideoSection";
-import AgentDescriptionSection from "@/components/agent/AgentDescriptionSection";
-import AgentUseCasesSection from "@/components/agent/AgentUseCasesSection";
-import AgentResourcesSection from "@/components/agent/AgentResourcesSection";
-import AgentFaqTechSection from "@/components/agent/AgentFaqTechSection";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { 
+  ChevronLeft, 
+  Clock, 
+  DollarSign, 
+  TrendingUp, 
+  Star, 
+  Users, 
+  CheckCircle, 
+  Zap, 
+  ArrowRight,
+  PlayCircle,
+  Sparkles,
+  Mail,
+  Lock,
+  Loader2
+} from "lucide-react";
+import { Helmet } from "react-helmet";
+import { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
+import { motion } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
+/**
+ * Modern Agent Detail Page - Accessible to all users
+ * - Clear value proposition upfront
+ * - Immediate trial conversion focus
+ * - Professional, trust-inspiring design
+ * - No blur overlay or guest restrictions
+ */
 const AgentDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [agent, setAgent] = useState<any>(null);
-  const { userRole, isAdmin, isLoading: rolesLoading } = useUserRoles();
-  const isGuest = userRole === null;
+  const [agent, setAgent] = useState<Tables<"agents"> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [showRegistrationForm, setShowRegistrationForm] = useState(false);
+  const { user, signUpWithPassword, signInWithOAuth } = useAuth();
 
-  // Sample additional agent details
-  const [agentDetails, setAgentDetails] = useState({
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    context: "Až 10,000 tokenů kontextu",
-    responses: "Responzivní textové odpovědi s podporou kódu",
-    speed: "Rychlá",
-    latency: "Nízká (< 200ms)",
-    tokens: 10000,
-    maxOutputTokens: 4000,
-    modelVersion: "5.2",
-    lastUpdate: "10. května 2025",
-    pricingModel: "Kredit za použití",
-    creator: "AI Lab",
-    privacyLevel: "Vysoká",
-    dataRetention: "30 dní",
-    capabilities: [
-      "Text a kód", 
-      "Multimodální vstupy", 
-      "Analýza dat", 
-      "Asistence při programování", 
-      "Konverzační paměť"
-    ],
-    useCase: [
-      "Programování", 
-      "Analýza dat", 
-      "Psaní obsahu", 
-      "Vzdělávání"
-    ],
-    languages: ["Čeština", "Angličtina", "Němčina", "Slovenština"],
-    faq: [
-      {
-        question: "Jak agent zpracovává mé osobní údaje?",
-        answer: "Agent nezachovává žádné osobní údaje po uzavření konverzace. Veškerá data jsou šifrována a zpracovávána v souladu s GDPR."
-      },
-      {
-        question: "Mohu agenta používat pro komerční účely?",
-        answer: "Ano, agent je dostupný i pro komerční využití. Pro větší firmy nabízíme speciální balíčky s rozšířenými funkcemi."
-      },
-      {
-        question: "Jaké jazyky agent podporuje?",
-        answer: "Agent primárně podporuje češtinu a angličtinu, ale dokáže pracovat i s několika dalšími evropskými jazyky."
-      }
-    ],
-    examples: [
-      {
-        input: "Vytvoř mi úvodní text pro e-shop s módou",
-        output: "Vítejte v našem světě módy, kde styl potkává kvalitu. Objevte nejnovější trendy a nadčasové kousky, které promění váš šatník. Nakupujte chytře, vypadejte skvěle."
-      },
-      {
-        input: "Analyzuj tato prodejní data a najdi trendy",
-        output: "Z vašich dat vyplývá sezónní nárůst prodejů v říjnu (+28%) a pokles v únoru (-15%). Doporučuji posílit marketingové aktivity v únoru a připravit skladové zásoby na říjnovou špičku."
-      }
-    ],
-    resources: [
-      {
-        id: "resource-1",
-        title: "E-commerce Workflow Template",
-        type: "n8n",
-        description: "Kompletní automatizace objednávek a zákaznické komunikace",
-        downloadUrl: "#"
-      },
-      {
-        id: "resource-2",
-        title: "Marketing Automation Guide",
-        type: "pdf",
-        description: "30-stránkový průvodce nastavením marketingových automatizací",
-        downloadUrl: "#"
-      },
-      {
-        id: "resource-3",
-        title: "ROI Calculator Template",
-        type: "excel",
-        description: "Šablona pro výpočet návratnosti investice do AI agentů",
-        downloadUrl: "#"
-      }
-    ],
-    realUseCases: [
-      {
-        company: "E-shop Móda Plus",
-        useCase: "Automatizace produktových popisů",
-        roi: "320% za 6 měsíců",
-        timeSaved: "25 hodin týdně",
-        description: "Automatické generování SEO optimalizovaných popisů produktů zvýšilo konverze o 45%"
-      },
-      {
-        company: "Tech Startup",
-        useCase: "Zákaznická podpora 24/7",
-        roi: "280% za 4 měsíce", 
-        timeSaved: "40 hodin týdně",
-        description: "AI agent vyřešil 78% dotazů bez zásahu lidského operátora"
-      },
-      {
-        company: "Marketing Agency",
-        useCase: "Tvorba obsahu pro sociální sítě",
-        roi: "250% za 3 měsíce",
-        timeSaved: "15 hodin týdně",
-        description: "Automatizace tvorby postů zvýšila engagement klientů o 60%"
-      }
-    ]
-  });
+  // Mock additional agent data
+  const agentFeatures = [
+    "24/7 dostupnost",
+    "Instantní odpovědi", 
+    "Učení z vašich dat",
+    "Integrace s vašimi nástroji",
+    "Český support",
+    "GDPR compliance"
+  ];
+
+  const agentStats = {
+    totalUsers: Math.floor(Math.random() * 5000) + 1000,
+    averageTimeSaved: Math.floor(Math.random() * 20) + 10,
+    averageMoneySaved: Math.floor(Math.random() * 50000) + 20000,
+    satisfactionRate: 98
+  };
+
+  const useCaseExamples = [
+    {
+      scenario: "E-shop majitel",
+      problem: "Trávím 4 hodiny denně psaním popisků produktů",
+      solution: "Agent napíše SEO optimalizované popisky za 5 minut",
+      result: "Ušetřím 3,5 hodiny denně = 105 hodin měsíčně"
+    },
+    {
+      scenario: "Marketing manager",
+      problem: "Potřebuji denně tvořit obsah pro sociální sítě",
+      solution: "Agent vytvoří relevantní posty pro všechny platformy",
+      result: "Zvýšení engagementu o 45% při polovičním čase"
+    },
+    {
+      scenario: "Zákaznický support",
+      problem: "Opakují se stejné dotazy 24/7",
+      solution: "Agent odpovídá okamžitě na 80% dotazů",
+      result: "Zákazníci spokojeni, tým se věnuje složitějším případům"
+    }
+  ];
 
   useEffect(() => {
     if (!slug) return;
     const fetchAgent = async () => {
-      // 1. Načti agenta podle slugu
+      setLoading(true);
       const { data: agentData, error } = await supabase
         .from("agents")
         .select("*")
@@ -136,139 +100,471 @@ const AgentDetail = () => {
         navigate("/agenti");
         return;
       }
-      // 2. Inkrementuj views stejně jako u novinek
-      let updatedViews = agentData.views;
-      try {
-        const { data: updated, error: updateError } = await supabase
-          .from("agents")
-          .update({ views: (agentData.views || 0) + 1 })
-          .eq("id", agentData.id)
-          .select()
-          .single();
-        if (!updateError && updated) {
-          updatedViews = updated.views;
-        }
-      } catch (e) { /* ignore */ }
-      setAgent({ ...agentData, views: updatedViews });
+      setAgent(agentData);
+      setLoading(false);
     };
     fetchAgent();
-    window.scrollTo(0, 0);
   }, [slug, navigate]);
 
-  if (!agent) return null;
+  const handleTryAgent = () => {
+    if (user) {
+      // Redirect to dashboard or agent interface
+      navigate('/dashboard/vytvořit-agenta');
+    } else {
+      setShowAuthModal(true);
+      setShowRegistrationForm(false);
+    }
+  };
+
+  const handleRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsRegistering(true);
+    
+    try {
+      await signUpWithPassword(email, password);
+      setShowAuthModal(false);
+      toast.success("Účet úspěšně vytvořen!");
+      navigate('/dashboard/vytvořit-agenta');
+    } catch (error) {
+      console.error('Registration error:', error);
+      toast.error("Chyba při vytváření účtu");
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    try {
+      await signInWithOAuth("google");
+      setShowAuthModal(false);
+      navigate('/dashboard/vytvořit-agenta');
+    } catch (error) {
+      console.error('Google auth error:', error);
+      toast.error("Chyba při přihlášení");
+    }
+  };
+
+  if (loading || !agent) {
+    return (
+      <div className="min-h-screen flex flex-col bg-white">
+        <Navbar />
+        <main className="flex-grow flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="text-lg text-gray-500">Načítání agenta...</div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Navbar />
-      <main className="flex-grow">
-        <div className="container py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate("/agenti")} 
-            className="mb-8 flex items-center gap-2 hover:bg-gray-50"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Zpět na přehled agentů
-          </Button>
+    <>
+      <Helmet>
+        <title>{agent.name} | AI Agent | MAI.cz</title>
+        <meta name="description" content={`${agent.description} Ušetří ${agent.time_savings_per_month}h měsíčně. Vyzkoušejte zdarma.`} />
+        <meta property="og:title" content={`${agent.name} | AI Agent | MAI.cz`} />
+        <meta property="og:description" content={`${agent.description} Ušetří ${agent.time_savings_per_month}h měsíčně. Vyzkoušejte zdarma.`} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={`https://mai.cz/agenti/${agent.slug}`} />
+        <meta property="og:image" content={agent.image_url || "/ai-platform-meta.png"} />
+        <meta name="robots" content="index, follow" />
+      </Helmet>
+
+      <div className="min-h-screen flex flex-col bg-white">
+        <Navbar />
+        
+        <main className="flex-grow">
+          {/* Breadcrumb */}
+          <div className="border-b border-gray-200 bg-gray-50">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+              <Button 
+                variant="ghost" 
+                onClick={() => navigate("/agenti")} 
+                className="text-gray-600 hover:text-gray-900 p-0"
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" />
+                Zpět na agenty
+              </Button>
+            </div>
+          </div>
 
           {/* Hero Section */}
-          <div className="text-center mb-16">
-            <div className="flex justify-center mb-6">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center border border-gray-100">
-                <span className="text-3xl font-bold text-gray-800">{agent.name.charAt(0)}</span>
-              </div>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">{agent.name}</h1>
-            <p className="text-xl text-gray-600 mb-6 max-w-3xl mx-auto">
-              Automatizace a optimalizace vašeho byznysu pomocí AI. Ušetřete čas, snižte náklady a zvyšte efektivitu.
-            </p>
-            <div className="flex justify-center items-center gap-4 mb-8">
-              <Badge variant="outline" className="px-4 py-2 text-sm font-medium">
-                {agent.category}
-              </Badge>
-              <div className="text-sm text-gray-500">
-                Poslední aktualizace: {agentDetails.lastUpdate}
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="px-8 py-3 text-lg font-semibold">
-                Vyzkoušet zdarma
-              </Button>
-              <Button variant="outline" size="lg" className="px-8 py-3 text-lg font-semibold" onClick={() => navigate('/kontakt')}>
-                Nezávazná konzultace
-              </Button>
-            </div>
-          </div>
+          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 py-16">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="text-center"
+                >
+                  {/* Category badge */}
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200">
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    {agent.category}
+                  </Badge>
 
-          {/* Od sekce popisu agenta až dolů - blur pro nepřihlášené */}
-          <div className="relative">
-            {isGuest && !rolesLoading && (
-              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center">
-                <div className="backdrop-blur-md bg-white/70 w-full h-full absolute inset-0"></div>
-                <div className="relative z-10 w-full flex flex-col items-center pt-12 pb-4">
-                  <span className="text-3xl md:text-4xl font-bold text-blue-600 mb-2">Pro zobrazení detailu agenta se přihlaste</span>
-                  <span className="text-lg text-gray-700 mb-2 text-center max-w-xl">Zaregistrujte se nebo se přihlaste a získejte plný přístup k funkcím a detailům AI agentů.</span>
+                  {/* Agent name */}
+                  <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
+                    {agent.name}
+                  </h1>
+
+                  {/* Description */}
+                  <p className="text-xl text-gray-600 mb-8 leading-relaxed max-w-3xl mx-auto">
+                    {agent.description}
+                  </p>
+
+                  {/* Key metrics - MOST IMPORTANT */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div className="bg-emerald-50 rounded-2xl p-6 text-center">
+                      <Clock className="h-8 w-8 text-emerald-600 mx-auto mb-3" />
+                      <div className="text-3xl font-bold text-emerald-800 mb-1">
+                        {agent.time_savings_per_month}h
+                      </div>
+                      <div className="text-emerald-700 font-medium">ušetří čas měsíčně</div>
+                    </div>
+                    <div className="bg-blue-50 rounded-2xl p-6 text-center">
+                      <DollarSign className="h-8 w-8 text-blue-600 mx-auto mb-3" />
+                      <div className="text-3xl font-bold text-blue-800 mb-1">
+                        {agent.money_savings_per_month?.toLocaleString()} Kč
+                      </div>
+                      <div className="text-blue-700 font-medium">ušetří náklady měsíčně</div>
+                    </div>
+                    <div className="bg-purple-50 rounded-2xl p-6 text-center">
+                      <TrendingUp className="h-8 w-8 text-purple-600 mx-auto mb-3" />
+                      <div className="text-3xl font-bold text-purple-800 mb-1">
+                        {agent.roi}%
+                      </div>
+                      <div className="text-purple-700 font-medium">návratnost investice</div>
+                    </div>
+                  </div>
+
+                  {/* CTA Button */}
+                  <Button 
+                    onClick={handleTryAgent}
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <PlayCircle className="h-5 w-5 mr-2" />
+                    Vyzkoušet zdarma
+                    <ArrowRight className="h-5 w-5 ml-2" />
+                  </Button>
+
+                  {/* Trust indicators */}
+                  <div className="flex items-center justify-center gap-6 mt-6 text-sm text-gray-600">
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <span>Bez závazků</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Star className="h-4 w-4 text-yellow-400" />
+                      <span>4.9/5 hodnocení</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Users className="h-4 w-4 text-blue-500" />
+                      <span>{agentStats.totalUsers.toLocaleString()}+ uživatelů</span>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          {/* Features & Benefits */}
+          <section className="py-16 bg-white">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-6xl mx-auto">
+                {/* Features grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+                  {/* What it does */}
+                  <div>
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co umí</h2>
+                    <div className="space-y-4">
+                      {agentFeatures.map((feature, index) => (
+                        <div key={index} className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <CheckCircle className="h-4 w-4 text-blue-600" />
+                          </div>
+                          <span className="text-gray-700">{feature}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stats */}
+                  <div>
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Výsledky</h2>
+                    <div className="grid grid-cols-2 gap-4">
+                      <Card className="border-gray-200">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-gray-900 mb-1">
+                            {agentStats.averageTimeSaved}h
+                          </div>
+                          <div className="text-sm text-gray-600">průměrná úspora času denně</div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-gray-200">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-gray-900 mb-1">
+                            {agentStats.averageMoneySaved.toLocaleString()}
+                          </div>
+                          <div className="text-sm text-gray-600">Kč ušetřeno měsíčně</div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-gray-200">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-gray-900 mb-1">
+                            {agentStats.satisfactionRate}%
+                          </div>
+                          <div className="text-sm text-gray-600">spokojenost uživatelů</div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-gray-200">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-gray-900 mb-1">
+                            &lt;30s
+                          </div>
+                          <div className="text-sm text-gray-600">nastavení</div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Use cases */}
+                <div className="mb-16">
+                  <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
+                    Reálné příklady použití
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {useCaseExamples.map((useCase, index) => (
+                      <Card key={index} className="border-gray-200 hover:shadow-lg transition-shadow">
+                        <CardHeader>
+                          <CardTitle className="text-lg text-blue-600">
+                            {useCase.scenario}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <div className="text-sm font-medium text-gray-500 mb-1">Problém:</div>
+                            <div className="text-gray-700">{useCase.problem}</div>
+                          </div>
+                          <div>
+                            <div className="text-sm font-medium text-gray-500 mb-1">Řešení:</div>
+                            <div className="text-gray-700">{useCase.solution}</div>
+                          </div>
+                          <div className="bg-emerald-50 p-3 rounded-lg">
+                            <div className="text-sm font-medium text-emerald-700 mb-1">Výsledek:</div>
+                            <div className="text-emerald-800 font-semibold">{useCase.result}</div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Final CTA */}
+                <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 rounded-3xl p-12">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                    Připraveni začít?
+                  </h2>
+                  <p className="text-xl text-gray-600 mb-8">
+                    Aktivujte agenta během 30 sekund a začněte šetřit čas ještě dnes.
+                  </p>
+                  <Button 
+                    onClick={handleTryAgent}
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <Zap className="h-5 w-5 mr-2" />
+                    Aktivovat agenta zdarma
+                  </Button>
+                  <div className="mt-4 text-sm text-gray-600">
+                    ✓ Zdarma na vyzkoušení • ✓ Bez závazků • ✓ Aktivace za 30 sekund
+                  </div>
                 </div>
               </div>
-            )}
-            <div className={isGuest && !rolesLoading ? "blur-sm select-none pointer-events-none" : ""} aria-hidden={isGuest && !rolesLoading}>
-              {/* Video Section */}
-              <AgentVideoSection videoUrl={agentDetails.videoUrl} agentName={agent.name} />
-
-              {/* Description Section */}
-              <AgentDescriptionSection 
-                examples={agentDetails.examples}
-                capabilities={agentDetails.capabilities}
-              />
-
-              {/* Use Cases Section */}
-              <AgentUseCasesSection useCases={agentDetails.realUseCases} />
-
-              {/* Resources Section */}
-              <AgentResourcesSection resources={agentDetails.resources.map(r => ({ ...r, type: r.type as 'n8n' | 'pdf' | 'excel' | 'template' }))} />
-
-              {/* FAQ & Technical Section */}
-              <AgentFaqTechSection 
-                faq={agentDetails.faq}
-                technicalSpecs={{
-                  tokens: agentDetails.tokens,
-                  maxOutputTokens: agentDetails.maxOutputTokens,
-                  latency: agentDetails.latency,
-                  modelVersion: agentDetails.modelVersion,
-                  responses: agentDetails.responses,
-                  dataRetention: agentDetails.dataRetention,
-                  pricingModel: agentDetails.pricingModel,
-                  creator: agentDetails.creator
-                }}
-              />
-
-              {/* CTA Section */}
-              <Card className="mt-16 bg-gradient-to-br from-blue-50 to-purple-50 border-blue-100">
-                <CardContent className="py-12 px-8 text-center">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                    Připraveni začít s agentem {agent.name}?
-                  </h2>
-                  <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-                    Začněte ještě dnes a objevte, jak AI může transformovat váš byznys. 
-                    Žádné dlouhé smlouvy, žádné skryté poplatky.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Button size="lg" className="px-8 py-3 text-lg font-semibold">
-                      Začít zdarma
-                    </Button>
-                    <Button variant="outline" size="lg" className="px-8 py-3 text-lg font-semibold" onClick={() => navigate('/kontakt')}>
-                      Domluvit konzultaci
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+          </section>
+        </main>
+
+        {/* Auth Modal */}
+        <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
+          <DialogContent className="sm:max-w-md mx-auto">
+            <div className="bg-white rounded-2xl shadow-2xl">
+              <DialogHeader className="text-center p-6 border-b">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center">
+                  <Sparkles className="h-8 w-8 text-white" />
+                </div>
+                <DialogTitle className="text-2xl font-bold text-gray-900">
+                  {showRegistrationForm ? "Vytvořit účet" : `Aktivovat: ${agent.name}`}
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="p-6">
+                {!showRegistrationForm ? (
+                  <>
+                    <div className="text-center mb-8">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                        Začněte během 30 sekund
+                      </h3>
+                      <p className="text-gray-600">
+                        Vytvořte si účet zdarma a aktivujte svého AI agenta
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 mb-8">
+                      <div className="flex items-center gap-3">
+                        <CheckCircle className="h-4 w-4 text-emerald-500" />
+                        <span className="text-sm text-gray-700">Vyzkoušet zdarma, bez závazků</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <CheckCircle className="h-4 w-4 text-emerald-500" />
+                        <span className="text-sm text-gray-700">Aktivace za 30 sekund</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <CheckCircle className="h-4 w-4 text-emerald-500" />
+                        <span className="text-sm text-gray-700">Český zákaznický support</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <Button 
+                        className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-4 rounded-2xl text-lg"
+                        onClick={() => setShowRegistrationForm(true)}
+                      >
+                        Vytvořit účet zdarma
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        className="w-full py-4 rounded-2xl border-gray-300 hover:bg-gray-50"
+                        onClick={() => {
+                          setShowAuthModal(false);
+                          navigate('/prihlaseni');
+                        }}
+                      >
+                        Už mám účet
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-center mb-6">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                        Začněte zdarma
+                      </h3>
+                      <p className="text-gray-600">
+                        Vytvořte si účet a objevte svět AI agentů
+                      </p>
+                    </div>
+
+                    <div className="mb-6">
+                      <Button 
+                        type="button" 
+                        variant="outline"
+                        size="lg"
+                        className="w-full h-12 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-medium"
+                        onClick={handleGoogleAuth}
+                        disabled={isRegistering}
+                      >
+                        <svg className="mr-3 h-5 w-5" viewBox="0 0 24 24">
+                          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Registrovat se přes Google
+                      </Button>
+                    </div>
+
+                    <div className="relative my-6">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-200" />
+                      </div>
+                      <div className="relative flex justify-center text-sm">
+                        <span className="bg-white px-3 text-gray-500 font-medium">
+                          nebo pomocí emailu
+                        </span>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleRegistration} className="space-y-4">
+                      <div className="space-y-2">
+                        <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                          Emailová adresa
+                        </label>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input 
+                            id="email"
+                            type="email"
+                            placeholder="vas@email.cz"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+                            required
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <label htmlFor="password" className="text-sm font-medium text-gray-700">
+                          Heslo
+                        </label>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input 
+                            id="password"
+                            type="password"
+                            placeholder="Minimálně 6 znaků"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+                            required
+                            minLength={6}
+                          />
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        type="submit" 
+                        size="lg"
+                        className="w-full h-11 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white shadow-lg font-medium mt-6"
+                        disabled={isRegistering}
+                      >
+                        {isRegistering ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Vytváří se účet...
+                          </>
+                        ) : (
+                          "Vytvořit účet"
+                        )}
+                      </Button>
+                    </form>
+
+                    <div className="text-center mt-6">
+                      <Button 
+                        variant="ghost"
+                        className="text-gray-500 hover:text-gray-700"
+                        onClick={() => setShowRegistrationForm(false)}
+                      >
+                        ← Zpět
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Footer />
+      </div>
+    </>
   );
 };
 
-export default AgentDetail;
+export default AgentDetail; 

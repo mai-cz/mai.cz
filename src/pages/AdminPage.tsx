@@ -9,7 +9,7 @@ import { NewsManagement } from "@/components/admin/NewsManagement";
 import AgentManagement from "@/components/admin/AgentManagement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye, Brain, TestTube, Zap, Settings } from "lucide-react";
+import { Shield, Users, BarChart3, Radio, MessageCircle, Newspaper, Bot, BookOpen, Book, MessagesSquare, Eye, Brain, TestTube, Zap, Settings, Bell } from "lucide-react";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +18,7 @@ import CommunityPostListAdmin from "@/components/admin/CommunityPostListAdmin";
 import AutomationAnalysisListAdmin from "@/components/admin/AutomationAnalysisListAdmin";
 import TestManagement from "@/components/admin/TestManagement";
 import QuickFunctionManagement from "@/components/admin/QuickFunctionManagement";
+import NotificationManagement from "@/components/admin/NotificationManagement";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { useToast } from "@/hooks/use-toast";
 
@@ -55,7 +56,7 @@ const AdminPage = () => {
   const [communityPosts, setCommunityPosts] = useState<any[]>([]);
   const [newsPerDay, setNewsPerDay] = useState<any[]>([]);
   const [topActiveUsers, setTopActiveUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community' | 'automation' | 'tests' | 'quick-functions' | 'chatbot' | 'dev-tools'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'news' | 'agents' | 'academy' | 'community' | 'automation' | 'tests' | 'quick-functions' | 'chatbot' | 'notifications' | 'dev-tools'>('overview');
   const navigate = useNavigate();
   const [landingPageViewsPerDay, setLandingPageViewsPerDay] = useState<any[]>([]);
 
@@ -438,6 +439,13 @@ const AdminPage = () => {
                 >
                   <Brain className="w-4 h-4 mr-2" />
                   Chatbot
+                </Button>
+                <Button 
+                  variant={activeTab === 'notifications' ? 'default' : 'outline'}
+                  onClick={() => setActiveTab('notifications')}
+                >
+                  <Bell className="w-4 h-4 mr-2" />
+                  Notifikace
                 </Button>
                 <Button 
                   variant={activeTab === 'dev-tools' ? 'default' : 'outline'}
@@ -921,6 +929,12 @@ const AdminPage = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </div>
+            )}
+
+            {activeTab === 'notifications' && (
+              <div className="mb-16">
+                <NotificationManagement />
               </div>
             )}
           </div>

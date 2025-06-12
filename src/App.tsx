@@ -21,6 +21,7 @@ import AdminPage from "./pages/AdminPage";
 import ChatbotConfig from "./pages/admin/ChatbotConfig";
 import NotFound from "./pages/NotFound";
 import AgentsPage from "./pages/AgentsPage";
+import PlatformPage from "./pages/PlatformPage";
 import AgentDetailAdmin from "./pages/AgentDetailAdmin";
 import AboutPage from "./pages/AboutPage";
 import ContentPage from "./pages/ContentPage";
@@ -40,11 +41,18 @@ const queryClient = new QueryClient();
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
+    // Always scroll to top on route change for these pages
     if (
-      pathname.startsWith("/agent") ||
-      pathname === "/contact" ||
-      pathname.startsWith("/akademie/kurz") ||
-      pathname === "/o-nas"
+      pathname === "/" ||
+      pathname.startsWith("/agenti") ||
+      pathname === "/platforma" ||
+      pathname === "/obsah" ||
+      pathname === "/komunita" ||
+      pathname === "/kontakt" ||
+      pathname === "/o-nas" ||
+      pathname.startsWith("/akademie") ||
+      pathname.startsWith("/novinky") ||
+      pathname === "*" // 404 page
     ) {
       window.scrollTo(0, 0);
     }
@@ -90,9 +98,9 @@ function App() {
             <ScrollToTop />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/platforma" element={<AgentsPage />} />
+              <Route path="/platforma" element={<PlatformPage />} />
               <Route path="/agenti" element={<AgentsPage />} />
-              <Route path="/platforma/agenti/:slug" element={<AgentDetail />} />
+              <Route path="/agenti/:slug" element={<AgentDetail />} />
               <Route path="/hledat" element={<SearchResults />} />
               <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />

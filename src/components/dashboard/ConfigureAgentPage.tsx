@@ -41,6 +41,11 @@ interface Agent {
   name: string;
   description: string;
   category: string;
+  target_audience?: string;
+  features?: string;
+  inputs?: string;
+  outputs?: string;
+  use_cases?: string;
   roi: number;
   time_savings_per_month: number;
   money_savings_per_month: number;
@@ -248,100 +253,88 @@ const ConfigureAgentPage = () => {
                 Jak tento agent funguje?
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
+            <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden">
+              <DialogHeader className="pb-4">
                 <DialogTitle className="flex items-center gap-2">
                   <Bot className="w-5 h-5 text-blue-500" />
                   {agent.name} - Jak funguje?
                 </DialogTitle>
               </DialogHeader>
               
-              <div className="space-y-6">
-                <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                  <h4 className="font-semibold text-blue-900 mb-2">S čím tento agent pomůže:</h4>
-                  <div className="space-y-2 text-sm text-blue-800">
-                    {agent.category === 'Marketing' && (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Vytváření marketingových kampaní a strategií</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Analýza konkurence a tržních trendů</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Optimalizace konverzí a ROI</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Personalizace obsahu pro různé segmenty</span>
-                        </div>
-                      </>
-                    )}
-                    {agent.category === 'E-commerce' && (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Optimalizace produktových stránek</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Správa inventáře a cenových strategií</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Analýza prodejních dat a trendů</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Automatizace e-mailových kampaní</span>
-                        </div>
-                      </>
-                    )}
-                    {agent.category === 'Podpora' && (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Odpovídání na časté dotazy zákazníků</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Řešení základních technických problémů</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Eskalace složitých případů na člověka</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>24/7 dostupnost bez přestávek</span>
-                        </div>
-                      </>
-                    )}
-                    {agent.category === 'Analytika' && (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Analýza dat a identifikace trendů</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Vytváření reportů a dashboardů</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Predikce budoucích výsledků</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          <span>Doporučení pro optimalizaci</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
+              <div className="overflow-y-auto max-h-[calc(85vh-120px)] px-1 space-y-4">
+                {/* Agent Description */}
+                <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2">Popis agenta:</h4>
+                  <p className="text-sm text-blue-800 leading-relaxed">
+                    {agent.description}
+                  </p>
                 </div>
+
+                {/* Target Audience */}
+                {agent.target_audience && (
+                  <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+                    <h4 className="font-semibold text-green-900 mb-2">Cílová skupina:</h4>
+                    <p className="text-sm text-green-800 leading-relaxed">
+                      {agent.target_audience}
+                    </p>
+                  </div>
+                )}
+
+                {/* Features */}
+                {agent.features && (
+                  <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                    <h4 className="font-semibold text-blue-900 mb-2">Klíčové funkce:</h4>
+                    <div className="space-y-2 text-sm text-blue-800">
+                      {agent.features.split('•').filter(f => f.trim()).map((feature, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
+                          <span>{feature.trim()}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Inputs and Outputs */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {agent.inputs && (
+                    <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                      <h4 className="font-semibold text-yellow-900 mb-2">Co potřebuje (vstupy):</h4>
+                      <div className="space-y-1 text-sm text-yellow-800">
+                        {agent.inputs.split('•').filter(f => f.trim()).map((input, index) => (
+                          <div key={index} className="flex items-start gap-2">
+                            <span className="text-yellow-600 mt-0.5">•</span>
+                            <span>{input.trim()}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {agent.outputs && (
+                    <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                      <h4 className="font-semibold text-purple-900 mb-2">Co vytvoří (výstupy):</h4>
+                      <div className="space-y-1 text-sm text-purple-800">
+                        {agent.outputs.split('•').filter(f => f.trim()).map((output, index) => (
+                          <div key={index} className="flex items-start gap-2">
+                            <span className="text-purple-600 mt-0.5">•</span>
+                            <span>{output.trim()}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Use Cases */}
+                {agent.use_cases && (
+                  <div className="bg-indigo-50 rounded-lg p-4 border border-indigo-200">
+                    <h4 className="font-semibold text-indigo-900 mb-2">Případy použití:</h4>
+                    <p className="text-sm text-indigo-800 leading-relaxed">
+                      {agent.use_cases}
+                    </p>
+                  </div>
+                )}
 
                 <div className="bg-red-50 rounded-lg p-4 border border-red-200">
                   <h4 className="font-semibold text-red-900 mb-2">S čím tento agent nepomůže:</h4>
@@ -375,7 +368,7 @@ const ConfigureAgentPage = () => {
                   </ul>
                 </div>
 
-                <div className="text-center">
+                <div className="text-center pt-4 border-t border-gray-200">
                   <Button onClick={() => setIsHelpModalOpen(false)} className="bg-blue-600 hover:bg-blue-700">
                     Rozumím, pokračovat v konfiguraci
                   </Button>

@@ -30,6 +30,12 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
              location.pathname.startsWith("/novinky") || 
              location.pathname.startsWith("/akademie");
     }
+
+    // Special case for "Komunita" - activate for both /komunita and /dashboard/komunita
+    if (itemPath === "/komunita" || itemPath === "/dashboard/komunita") {
+      return location.pathname === "/komunita" || 
+             location.pathname === "/dashboard/komunita";
+    }
     
     return location.pathname === itemPath || 
            (itemPath !== "/" && location.pathname.startsWith(itemPath));
