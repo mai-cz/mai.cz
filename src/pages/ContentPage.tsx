@@ -209,17 +209,18 @@ const ContentPage = () => {
       color: "blue",
       gradient: "from-blue-500 to-cyan-600",
       count: `${courses.length}`,
-      countLabel: getCountLabel(courses.length, "kurz", "kurzy", "kurzů")
+      countLabel: getCountLabel(courses.length, "kurz", "kurzy", "kurzů"),
+      comingSoon: true
     },
     {
       id: "tutorialy",
-      title: "AI v Akci",
-      description: "Praktické návody krok za krokem",
+      title: "Demo (Ukázky)",
+      description: "Výstupy agentů a rychlé funkce",
       icon: <BookOpen className="h-5 w-5" />,
       color: "green",
       gradient: "from-green-500 to-emerald-600",
       count: `${tutorials.length}`,
-      countLabel: getCountLabel(tutorials.length, "tutoriál", "tutoriály", "tutoriálů"),
+      countLabel: getCountLabel(tutorials.length, "ukázka", "ukázky", "ukázek"),
       comingSoon: tutorials.length === 0
     },
     {

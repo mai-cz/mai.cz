@@ -3,7 +3,7 @@ import UserMenu from "./navigation/UserMenu";
 import { MobileMenu } from "./navigation/MobileMenu";
 import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
 import NotificationDropdown from "./navigation/NotificationDropdown";
-import PlatformSearch from "./navigation/PlatformSearch";
+// import PlatformSearch from "./navigation/PlatformSearch";
 import Logo from "./Logo";
 
 import { Home, Settings, FileText, MessagesSquare, LayoutDashboard, Bot } from "lucide-react";
@@ -40,24 +40,14 @@ const Navbar = () => {
           <Logo size="md" showBeta={true} />
         </div>
         
-        {/* Desktop menu + vyhledávání uprostřed */}
+        {/* Desktop menu uprostřed (bez vyhledávání) */}
         <div className="hidden md:flex items-center gap-6">
           <DesktopNavMenu menuItems={menuItems} isAdmin={false} />
-          <div className="w-80">
-            <PlatformSearch />
-          </div>
         </div>
         
-        {/* Pravá část: Notifikace + Dashboard + UserMenu + MobileMenu */}
+        {/* Pravá část: Dashboard + Notifikace + UserMenu + MobileMenu */}
         <div className="flex items-center gap-3 w-[320px] justify-end">
-          {/* Notifikace (pouze pro přihlášené uživatele na desktopu) */}
-          {user && (
-            <div className="hidden md:block">
-              <NotificationDropdown />
-            </div>
-          )}
-          
-          {/* Dashboard Button (Desktop) - only for logged in users */}
+          {/* Dashboard Button (Desktop) - pouze pro přihlášené uživatele */}
           {user && (
             <div className="hidden md:block">
               <Button 
@@ -71,6 +61,13 @@ const Navbar = () => {
             </div>
           )}
           
+          {/* Notifikace (pouze pro přihlášené uživatele na desktopu) */}
+          {user && (
+            <div className="hidden md:block">
+              <NotificationDropdown />
+            </div>
+          )}
+          
           {/* User Menu (Desktop) */}
           <div className="hidden md:block">
             <UserMenu />
@@ -80,7 +77,6 @@ const Navbar = () => {
           <div className="md:hidden flex items-center gap-2">
             {user ? (
               <>
-                <NotificationDropdown />
                 <Button 
                   onClick={() => navigate("/dashboard")}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
@@ -88,6 +84,7 @@ const Navbar = () => {
                 >
                   <LayoutDashboard className="h-4 w-4" />
                 </Button>
+                <NotificationDropdown />
                 <UserMenu />
               </>
             ) : (

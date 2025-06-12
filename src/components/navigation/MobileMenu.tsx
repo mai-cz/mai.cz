@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Brain } from "lucide-react";
 import UserMenu from "./UserMenu";
-import PlatformSearch from "./PlatformSearch";
+// import PlatformSearch from "./PlatformSearch";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -100,10 +100,10 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
                 <SheetTitle className="text-left text-lg font-semibold">Menu</SheetTitle>
               </SheetHeader>
               
-              {/* Mobile Search */}
-              <div className="mt-4 mb-4">
+              {/* Mobile Search - odebraná funkcionalita */}
+              {/* <div className="mt-4 mb-4">
                 <PlatformSearch />
-              </div>
+              </div> */}
               
               <div className="flex flex-col space-y-2 mt-6">
                 {menuItems.map((item) => (

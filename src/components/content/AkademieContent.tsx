@@ -1,165 +1,183 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { GraduationCap, Clock, Users, Star, Play, ArrowRight, Search } from "lucide-react";
+import { useState } from "react";
+import { GraduationCap, Bell, CheckCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { Tables } from "@/integrations/supabase/types";
-
-type Course = Tables<"courses">;
 
 const AkademieContent = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
-  // Načítání dat ze Supabase
-  useEffect(() => {
-    const fetchCourses = async () => {
-      setLoading(true);
-      try {
-        const { data: coursesData, error: coursesError } = await supabase
-          .from("courses")
-          .select("*")
-          .order("created_at", { ascending: false });
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) {
+      setError("Zadejte prosím platný email");
+      return;
+    }
 
-        if (coursesError) {
-          console.error("Error fetching courses:", coursesError);
-        } else {
-          setCourses(coursesData || []);
-        }
-      } catch (error) {
-        console.error("Error fetching courses:", error);
-      } finally {
-        setLoading(false);
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const { error: supabaseError } = await supabase
+        .from('academy_newsletter')
+        .insert([{ email }]);
+
+      if (supabaseError) {
+        throw supabaseError;
       }
-    };
 
-    fetchCourses();
-  }, []);
-
-  const filteredCourses = courses.filter(course =>
-    searchTerm === "" ||
-    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.level.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+      setIsSubmitted(true);
+      setEmail("");
+    } catch (err: any) {
+      if (err.code === '23505') {
+        setError("Tento email už je zaregistrovaný");
+      } else {
+        setError("Nastala chyba, zkuste to prosím znovu");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Dostupné kurzy</h2>
-          <p className="text-gray-600">Rozviňte své dovednosti s našimi odbornými kurzy</p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-4">
-          {/* Search for Courses */}
-          <div className="w-full sm:w-80">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Hledat v kurzech..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-3 border-gray-300 rounded-lg focus:border-gray-400 focus:ring-gray-400"
-              />
+    <div className="py-16 bg-gradient-to-br from-slate-50 via-white to-slate-50 relative overflow-hidden rounded-2xl">
+      {/* Dekorativní gradient v pozadí */}
+      <div className="absolute top-0 left-0 w-full h-full opacity-30">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-100/60 to-blue-100/40 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-blue-100/40 to-purple-100/20 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Elegant section header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white shadow-sm mb-8 border border-slate-100">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
+              <GraduationCap className="h-4 w-4 text-white" />
+            </div>
+            <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+          </div>
+          
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-black">
+            V přípravě
+          </h2>
+          
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+            Pracujeme na kompletní AI akademii s kurzy, certifikacemi a praktickými návody. 
+            Buďte první, kdo se dozví o spuštění!
+          </p>
+
+          {/* Coming soon features */}
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto mb-12">
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+              <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
+              <span className="text-sm text-gray-700">Kurzy od expertů</span>
+            </div>
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
+              <span className="text-sm text-gray-700">Praktické projekty</span>
+            </div>
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
+              <span className="text-sm text-gray-700">Oficiální certifikace</span>
+            </div>
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+              <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{animationDelay: '1.5s'}}></div>
+              <span className="text-sm text-gray-700">Komunitní podpora</span>
             </div>
           </div>
-          <Button variant="outline" size="lg" asChild className="rounded-lg hover:bg-gray-50 transition-all duration-300 whitespace-nowrap">
-            <Link to="/akademie">
-              Všechny kurzy
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Link>
-          </Button>
+        </div>
+
+        {/* Notification signup */}
+        <div className="text-center">
+          <div className="bg-white rounded-3xl p-10 md:p-16 border border-slate-100 shadow-lg max-w-4xl mx-auto relative overflow-hidden">
+            {/* Dekorativní pozadí */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-purple-100/50 to-transparent rounded-full blur-2xl"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-100/50 to-transparent rounded-full blur-2xl"></div>
+            
+            <div className="relative z-10">
+              {isSubmitted ? (
+                // Success state
+                <div className="text-center">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full flex items-center justify-center">
+                    <CheckCircle className="h-10 w-10 text-white" />
+                  </div>
+                  <h3 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">
+                    Děkujeme! 🎉
+                  </h3>
+                  <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Váš email byl úspěšně zaregistrován. Pošleme vám zprávu, jakmile bude AI Akademie spuštěna!
+                  </p>
+                </div>
+              ) : (
+                // Registration form
+                <>
+                  <div className="w-20 h-20 mx-auto mb-8 bg-gradient-to-r from-purple-100 to-blue-100 rounded-full flex items-center justify-center">
+                    <Bell className="h-10 w-10 text-purple-600" />
+                  </div>
+                  
+                  <h3 className="text-3xl md:text-4xl font-bold mb-6 text-gray-900">
+                    Získejte přednostní přístup
+                  </h3>
+                  <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Zanechte nám svůj email a budete první, kdo získá přístup k AI akademii včetně speciálních slev a exkluzivních materiálů.
+                  </p>
+                  
+                  <form onSubmit={handleSubmit} className="max-w-lg mx-auto">
+                    <div className="flex flex-col sm:flex-row gap-4 mb-4">
+                      <div className="flex-1">
+                        <Input
+                          type="email"
+                          placeholder="vas@email.cz"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full px-6 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
+                          disabled={isSubmitting}
+                        />
+                      </div>
+                      <Button 
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 rounded-2xl font-medium text-lg h-auto disabled:opacity-50"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                            Registruji...
+                          </>
+                        ) : (
+                          "Chci vědět první"
+                        )}
+                      </Button>
+                    </div>
+                    
+                    {error && (
+                      <p className="text-red-500 text-sm mb-4">{error}</p>
+                    )}
+                  </form>
+                  
+                  <div className="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <span>Žádný spam</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <span>Speciální slevy</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <span>Exkluzivní obsah</span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-      
-      {loading ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i} className="overflow-hidden rounded-lg animate-pulse">
-              <div className="aspect-[16/10] bg-gray-200"></div>
-              <CardHeader className="p-6">
-                <div className="h-4 bg-gray-200 rounded mb-3"></div>
-                <div className="h-6 bg-gray-200 rounded mb-3"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
-      ) : filteredCourses.length === 0 ? (
-        <div className="text-center py-16">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="h-8 w-8 text-gray-400" />
-          </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Žádné kurzy nenalezeny</h3>
-          <p className="text-gray-600">Zkuste upravit vyhledávací výraz nebo se vraťte později</p>
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((course, index) => (
-            <Link key={course.id} to={`/akademie/kurz/${course.id}`} className="block">
-              <Card className="group overflow-hidden rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer h-full">
-                <div className="aspect-[16/10] bg-gray-100 relative overflow-hidden">
-                  <img 
-                    src={course.image_url}
-                    alt={course.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&w=600";
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-12 h-12 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center">
-                        <Play className="h-6 w-6 text-gray-700 ml-0.5" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                <CardHeader className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <Badge variant="secondary" className="text-xs">
-                      {course.level}
-                    </Badge>
-                    <div className="flex items-center gap-1 text-sm text-gray-500">
-                      <Clock className="h-3 w-3" />
-                      {course.duration}
-                    </div>
-                  </div>
-                  
-                  <CardTitle className="text-lg line-clamp-2 group-hover:text-gray-700 transition-colors duration-300 leading-tight">
-                    {course.title}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2 text-gray-600 leading-relaxed mt-2">
-                    {course.description}
-                  </CardDescription>
-                  
-                  <div className="flex items-center justify-between pt-4 mt-4 border-t border-gray-100">
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4" />
-                        <span className="font-medium">{course.students}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-yellow-500">⭐</span>
-                        <span className="font-medium">{course.rating}</span>
-                      </div>
-                    </div>
-                    <div className="text-sm text-gray-600 font-medium">
-                      {course.instructor}
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

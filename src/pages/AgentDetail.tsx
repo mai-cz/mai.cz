@@ -49,43 +49,114 @@ const AgentDetail = () => {
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
 
-  // Mock additional agent data
-  const agentFeatures = [
-    "24/7 dostupnost",
-    "Instantní odpovědi", 
-    "Učení z vašich dat",
-    "Integrace s vašimi nástroji",
-    "Český support",
-    "GDPR compliance"
-  ];
-
-  const agentStats = {
-    totalUsers: Math.floor(Math.random() * 5000) + 1000,
-    averageTimeSaved: Math.floor(Math.random() * 20) + 10,
-    averageMoneySaved: Math.floor(Math.random() * 50000) + 20000,
-    satisfactionRate: 98
+  // Reálná data z databáze - funkce, vstupy, výstupy
+  const getAgentFeatures = (agent: Tables<"agents">) => {
+    if (agent.features) {
+      return agent.features.split(' • ').filter(feature => feature.trim().length > 0);
+    }
+    return [
+      "24/7 dostupnost",
+      "Instantní odpovědi", 
+      "Učení z vašich dat",
+      "Integrace s vašimi nástroji",
+      "Český support",
+      "GDPR compliance"
+    ];
   };
 
-  const useCaseExamples = [
-    {
-      scenario: "E-shop majitel",
-      problem: "Trávím 4 hodiny denně psaním popisků produktů",
-      solution: "Agent napíše SEO optimalizované popisky za 5 minut",
-      result: "Ušetřím 3,5 hodiny denně = 105 hodin měsíčně"
-    },
-    {
-      scenario: "Marketing manager",
-      problem: "Potřebuji denně tvořit obsah pro sociální sítě",
-      solution: "Agent vytvoří relevantní posty pro všechny platformy",
-      result: "Zvýšení engagementu o 45% při polovičním čase"
-    },
-    {
-      scenario: "Zákaznický support",
-      problem: "Opakují se stejné dotazy 24/7",
-      solution: "Agent odpovídá okamžitě na 80% dotazů",
-      result: "Zákazníci spokojeni, tým se věnuje složitějším případům"
+  const getAgentInputs = (agent: Tables<"agents">) => {
+    if (agent.inputs) {
+      return agent.inputs.split(' • ').filter(input => input.trim().length > 0);
     }
-  ];
+    return ["Základní informace o produktu/službě"];
+  };
+
+  const getAgentOutputs = (agent: Tables<"agents">) => {
+    if (agent.outputs) {
+      return agent.outputs.split(' • ').filter(output => output.trim().length > 0);
+    }
+    return ["Připravený obsah pro použití"];
+  };
+
+  const getRealisticUseCases = (agent: Tables<"agents">) => {
+    // Vytvoření realistických případů použití na základě kategorie agenta
+    const baseUseCases = {
+      "E-commerce & Prodej": [
+        {
+          scenario: "Majitel e-shopu",
+          problem: "Potřebuji napsat popisky pro 500+ produktů, trvá mi to celý týden",
+          solution: "Agent vytvoří SEO optimalizované popisky za pár minut",
+          result: `Úspora ${agent.time_savings_per_month}h měsíčně, lepší pozice ve vyhledávání`
+        },
+        {
+          scenario: "Marketplace prodejce",
+          problem: "Konkurence mě překonává lepšími texty produktů",
+          solution: "Agent připraví přesvědčivé popisky ve stylu mé značky",
+          result: `Nárůst konverzí o 35%, ušetřené náklady ${agent.money_savings_per_month?.toLocaleString()} Kč/měsíc`
+        },
+        {
+          scenario: "Dropshipping podnikatel",
+          problem: "Nemám čas na tvorbu kvalitních popisků produktů",
+          solution: "Agent transformuje technické specifikace do prodejního textu",
+          result: "Zvýšení prodeje o 28%, automatizace celého procesu"
+        }
+      ],
+      "Marketing & Reklama": [
+        {
+          scenario: "Freelance marketér",
+          problem: "Klienti potřebují různorodý obsah pro kampaně, nestíhám to",
+          solution: "Agent vytvoří kompletní sady reklamních textů podle platformy",
+          result: `Ušetří ${agent.time_savings_per_month}h měsíčně, obsluha 3x více klientů`
+        },
+        {
+          scenario: "Majitel malé firmy",
+          problem: "Reklama na Facebooku se nekonvertuje, nevím co dělám špatně",
+          solution: "Agent navrhne strukturu kampaně s účinnými CTA a texty",
+          result: `ROI kampaní vzrostlo na ${agent.roi}%, úspora ${agent.money_savings_per_month?.toLocaleString()} Kč/měsíc`
+        },
+        {
+          scenario: "Content creator",
+          problem: "Každý den musím vymyslet nový obsah pro sociální sítě",
+          solution: "Agent připraví varianty postů optimalizované pro každou síť",
+          result: "Konzistentní publikování, nárůst sledujících o 40%"
+        }
+      ]
+    };
+
+    return baseUseCases[agent.category as keyof typeof baseUseCases] || [
+      {
+        scenario: "Profesionál ve svém oboru",
+        problem: "Opakující se úkoly zabírají příliš mnoho času",
+        solution: `Agent ${agent.name} automatizuje klíčové procesy`,
+        result: `Ušetří ${agent.time_savings_per_month}h měsíčně, zvýší efektivitu o ${agent.roi}%`
+      },
+      {
+        scenario: "Malý podnikatel",
+        problem: "Potřebuji kvalitní výstup, ale nemám na to zdroje",
+        solution: "Agent poskytne profesionální řešení za zlomek ceny",
+        result: `Úspora nákladů ${agent.money_savings_per_month?.toLocaleString()} Kč měsíčně`
+      },
+      {
+        scenario: "Růstová společnost",
+        problem: "Potřebujeme škálovat procesy bez najímání nových lidí",
+        solution: "Agent zvládne práci několika specialistů současně",
+        result: "Škálování bez dodatečných personálních nákladů"
+      }
+    ];
+  };
+
+  // Použití reálných dat z databáze, fallback pokud není agent načten
+  const agentFeatures = agent ? getAgentFeatures(agent) : [];
+  const agentInputs = agent ? getAgentInputs(agent) : [];
+  const agentOutputs = agent ? getAgentOutputs(agent) : [];
+  const useCaseExamples = agent ? getRealisticUseCases(agent) : [];
+
+  const agentStats = {
+    totalUsers: agent?.usage_count || Math.floor(Math.random() * 5000) + 1000,
+    averageTimeSaved: Math.floor((agent?.time_savings_per_month || 40) / 30), // denní úspora
+    averageMoneySaved: agent?.money_savings_per_month || Math.floor(Math.random() * 50000) + 20000,
+    satisfactionRate: Math.round(agent?.rating || 4.8) * 20 // konverze 1-5 na procenta
+  };
 
   useEffect(() => {
     if (!slug) return;
@@ -277,7 +348,7 @@ const AgentDetail = () => {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-6xl mx-auto">
                 {/* Features grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16">
                   {/* What it does */}
                   <div>
                     <h2 className="text-3xl font-bold text-gray-900 mb-6">Co umí</h2>
@@ -293,42 +364,125 @@ const AgentDetail = () => {
                     </div>
                   </div>
 
-                  {/* Stats */}
+                  {/* Inputs */}
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Výsledky</h2>
-                    <div className="grid grid-cols-2 gap-4">
-                      <Card className="border-gray-200">
-                        <CardContent className="p-4 text-center">
-                          <div className="text-2xl font-bold text-gray-900 mb-1">
-                            {agentStats.averageTimeSaved}h
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co potřebuje</h2>
+                    <div className="space-y-4">
+                      {agentInputs.map((input, index) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center mt-1">
+                            <span className="text-emerald-600 font-bold text-sm">{index + 1}</span>
                           </div>
-                          <div className="text-sm text-gray-600">průměrná úspora času denně</div>
-                        </CardContent>
-                      </Card>
-                      <Card className="border-gray-200">
-                        <CardContent className="p-4 text-center">
-                          <div className="text-2xl font-bold text-gray-900 mb-1">
-                            {agentStats.averageMoneySaved.toLocaleString()}
+                          <span className="text-gray-700">{input}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Outputs */}
+                  <div>
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co vytvoří</h2>
+                    <div className="space-y-4">
+                      {agentOutputs.map((output, index) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mt-1">
+                            <Zap className="h-4 w-4 text-purple-600" />
                           </div>
-                          <div className="text-sm text-gray-600">Kč ušetřeno měsíčně</div>
-                        </CardContent>
-                      </Card>
-                      <Card className="border-gray-200">
-                        <CardContent className="p-4 text-center">
-                          <div className="text-2xl font-bold text-gray-900 mb-1">
-                            {agentStats.satisfactionRate}%
-                          </div>
-                          <div className="text-sm text-gray-600">spokojenost uživatelů</div>
-                        </CardContent>
-                      </Card>
-                      <Card className="border-gray-200">
-                        <CardContent className="p-4 text-center">
-                          <div className="text-2xl font-bold text-gray-900 mb-1">
-                            &lt;30s
-                          </div>
-                          <div className="text-sm text-gray-600">nastavení</div>
-                        </CardContent>
-                      </Card>
+                          <span className="text-gray-700">{output}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stats section */}
+                <div className="mb-16">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">Výsledky</h2>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Card className="border-gray-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                          {agentStats.averageTimeSaved}h
+                        </div>
+                        <div className="text-sm text-gray-600">průměrná úspora času denně</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="border-gray-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                          {agentStats.averageMoneySaved.toLocaleString()}
+                        </div>
+                        <div className="text-sm text-gray-600">Kč ušetřeno měsíčně</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="border-gray-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                          {agentStats.satisfactionRate}%
+                        </div>
+                        <div className="text-sm text-gray-600">spokojenost uživatelů</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="border-gray-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                          {agentStats.totalUsers.toLocaleString()}+
+                        </div>
+                        <div className="text-sm text-gray-600">aktivních uživatelů</div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
+                {/* Target Audience */}
+                {agent?.target_audience && (
+                  <div className="mb-16">
+                    <h2 className="text-3xl font-bold text-gray-900 text-center mb-6">
+                      Pro koho je určen
+                    </h2>
+                    <Card className="border-blue-200 bg-blue-50">
+                      <CardContent className="p-8 text-center">
+                        <Users className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                        <p className="text-lg text-gray-700 leading-relaxed">
+                          {agent.target_audience}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {/* Workflow */}
+                <div className="mb-16">
+                  <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
+                    Jak to funguje
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
+                        1
+                      </div>
+                      <h3 className="text-xl font-semibold mb-2">Vložte data</h3>
+                      <p className="text-gray-600">
+                        {agentInputs.length > 0 ? agentInputs[0] : "Zadejte potřebné informace"}
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
+                        2
+                      </div>
+                      <h3 className="text-xl font-semibold mb-2">AI zpracuje</h3>
+                      <p className="text-gray-600">
+                        Agent analyzuje a připraví optimalizovaný obsah podle vašich potřeb
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
+                        3
+                      </div>
+                      <h3 className="text-xl font-semibold mb-2">Získáte výsledky</h3>
+                      <p className="text-gray-600">
+                        {agentOutputs.length > 0 ? agentOutputs[0] : "Hotový obsah připravený k použití"}
+                      </p>
                     </div>
                   </div>
                 </div>
