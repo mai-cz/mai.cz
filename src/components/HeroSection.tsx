@@ -50,7 +50,7 @@ const HeroSection = () => {
             <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-purple bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">Pracovní OS nové éry.</span>
             <br /> 
             <span className="relative">
-              Agenti, co myslí a jednají jako ty.
+              Agenti, co makají za tebe.
               <span className="absolute -right-8 top-0 text-xl md:text-2xl lg:text-3xl -rotate-12 text-agent-orange"></span>
             </span>
           </h1>
