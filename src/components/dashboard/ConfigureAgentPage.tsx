@@ -146,6 +146,9 @@ const ConfigureAgentPage = () => {
       // Here you would save the configuration to your backend
       await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
       
+      // Log agent configuration activity
+      await logAgentActivity('agent_edit', `Konfigurace agenta: ${agent?.name}`, `Upravena konfigurace agenta ${agent?.name}`);
+      
       toast({
         title: "Konfigurace uložena",
         description: "Nastavení agenta bylo úspěšně uloženo"
@@ -158,6 +161,34 @@ const ConfigureAgentPage = () => {
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const logAgentActivity = async (activityType: string, title: string, description: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: activityType,
+          title: title,
+          description: description,
+          metadata: {
+            agent_id: agent?.id,
+            agent_name: agent?.name,
+            agent_slug: agent?.slug,
+            configuration: config
+          }
+        });
+
+      if (error) {
+        console.error('Error logging agent activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging agent activity:', error);
     }
   };
 
@@ -179,6 +210,9 @@ const ConfigureAgentPage = () => {
       const mockResponse = `Na základě vašeho dotazu "${testInput}" jako ${agent?.name} doporučuji následující řešení...\n\nToto je simulovaná odpověď AI agenta. V produkční verzi by zde byla skutečná odpověď od vašeho nakonfigurovaného agenta.`;
       
       setTestOutput(mockResponse);
+      
+      // Log agent activation
+      await logAgentActivity('agent_activate', `Spuštěn agent: ${agent?.name}`, `Agent ${agent?.name} zpracoval dotaz: "${testInput.substring(0, 50)}..."`);
       
       toast({
         title: "Agent dokončen",

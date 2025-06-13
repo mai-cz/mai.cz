@@ -51,6 +51,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { supabase } from "../lib/supabase";
 import { useToast } from "@/hooks/use-toast";
+import { useErrorHandler } from "@/hooks/useErrorHandler";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
 import NotificationDropdown from "@/components/navigation/NotificationDropdown";
@@ -166,12 +167,14 @@ const DashboardPage = () => {
     title: string;
     description: string;
     icon: React.ReactNode;
+    preFilledData?: any;
   }>({
     isOpen: false,
     type: '',
     title: '',
     description: '',
-    icon: null
+    icon: null,
+    preFilledData: undefined
   });
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [isLoadingUrls, setIsLoadingUrls] = useState(false);
@@ -183,6 +186,7 @@ const DashboardPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const errorHandler = useErrorHandler();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -444,13 +448,14 @@ const DashboardPage = () => {
     }
   };
 
-  const openSlidePanel = (type: string, title: string, description: string, icon: React.ReactNode) => {
+  const openSlidePanel = (type: string, title: string, description: string, icon: React.ReactNode, preFilledData?: any) => {
     setSlidePanel({
       isOpen: true,
       type,
       title,
       description,
-      icon
+      icon,
+      preFilledData
     });
   };
 
@@ -499,11 +504,9 @@ const DashboardPage = () => {
       });
       
     } catch (error: any) {
-      console.error('Error saving URL:', error);
-      toast({ 
-        title: "Chyba", 
-        description: "Nepodařilo se uložit URL", 
-        variant: "destructive" 
+      errorHandler.handleError(error, { 
+        context: 'save_url',
+        customTitle: 'Chyba při ukládání URL'
       });
     } finally {
       setIsSavingUrl(false);
@@ -550,11 +553,9 @@ const DashboardPage = () => {
       });
       
     } catch (error: any) {
-      console.error('Error saving text:', error);
-      toast({ 
-        title: "Chyba", 
-        description: "Nepodařilo se uložit text", 
-        variant: "destructive" 
+      errorHandler.handleError(error, { 
+        context: 'save_text',
+        customTitle: 'Chyba při ukládání textu'
       });
     } finally {
       setIsSavingText(false);
@@ -581,16 +582,22 @@ const DashboardPage = () => {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
+      // Log data export activity
+      await logActivity(
+        'data_export',
+        `Soubor stažen: ${fileName}`,
+        `Stažen soubor ${fileName} z úložiště`,
+        { fileName, filePath, fileSize: data.size }
+      );
+
       toast({
         title: "Soubor stažen",
         description: `${fileName} byl úspěšně stažen`
       });
     } catch (error: any) {
-      console.error('Download error:', error);
-      toast({
-        title: "Chyba při stahování",
-        description: error.message || "Nepodařilo se stáhnout soubor",
-        variant: "destructive"
+      errorHandler.handleError(error, { 
+        context: 'download_file',
+        customTitle: 'Chyba při stahování'
       });
     }
   };
@@ -1235,6 +1242,7 @@ const DashboardPage = () => {
         isOpen={slidePanel.isOpen}
         onClose={closeSlidePanel}
         onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
+        preFilledData={slidePanel.preFilledData}
       />
     </div>
   );

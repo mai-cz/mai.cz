@@ -21,7 +21,12 @@ import {
   Mic,
   Languages,
   Presentation,
-  Palette
+  Palette,
+  Download,
+  Settings,
+  Users,
+  MessageSquare,
+  Heart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -68,14 +73,23 @@ const HistoryPage = ({
 
   const getActivityIcon = (activityType: string) => {
     switch (activityType) {
-      case 'file_upload': return <Upload className="h-5 w-5" />;
-      case 'file_delete': return <Trash2 className="h-5 w-5" />;
-      case 'url_add': return <LinkIcon className="h-5 w-5" />;
-      case 'text_add': return <Type className="h-5 w-5" />;
-      case 'quick_function': return <Zap className="h-5 w-5" />;
-      case 'data_delete': return <Trash2 className="h-5 w-5" />;
-      case 'subscription_change': return <CreditCard className="h-5 w-5" />;
-      default: return <FileText className="h-5 w-5" />;
+      case 'file_upload': return <Upload className="h-5 w-5 text-blue-600" />;
+      case 'file_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
+      case 'url_add': return <LinkIcon className="h-5 w-5 text-green-600" />;
+      case 'text_add': return <Type className="h-5 w-5 text-purple-600" />;
+      case 'quick_function': return <Zap className="h-5 w-5 text-yellow-600" />;
+      case 'data_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
+      case 'subscription_change': return <CreditCard className="h-5 w-5 text-emerald-600" />;
+      case 'agent_create': return <Brain className="h-5 w-5 text-indigo-600" />;
+      case 'agent_edit': return <Settings className="h-5 w-5 text-orange-600" />;
+      case 'agent_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
+      case 'agent_activate': return <Settings className="h-5 w-5 text-green-600" />;
+      case 'community_post': return <MessageSquare className="h-5 w-5 text-blue-500" />;
+      case 'community_comment': return <Users className="h-5 w-5 text-teal-600" />;
+      case 'community_like': return <Heart className="h-5 w-5 text-pink-600" />;
+      case 'profile_update': return <Users className="h-5 w-5 text-gray-600" />;
+      case 'data_export': return <Download className="h-5 w-5 text-cyan-600" />;
+      default: return <FileText className="h-5 w-5 text-gray-500" />;
     }
   };
 
@@ -211,74 +225,115 @@ const HistoryPage = ({
           ) : (
             <div className="space-y-4">
               {quickFunctionHistory.map((item) => (
-                <Card key={item.id} className="hover:shadow-md transition-shadow">
+                <Card key={item.id} className="hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
                   <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="flex-shrink-0 p-2 bg-gray-50 rounded-lg">
-                          {getFunctionIcon(item.function_type)}
-                        </div>
-                        
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="font-semibold text-gray-900">{item.function_title}</h3>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-green-600 bg-green-100">
-                              Dokončeno
-                            </span>
+                    <div className="space-y-4">
+                      {/* Header */}
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="flex-shrink-0 p-2 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
+                            {getFunctionIcon(item.function_type)}
                           </div>
-                          
-                          <div className="text-sm text-gray-600 mb-3">
-                            <p className="mb-1">
-                              <strong>Vstupní data:</strong> {
-                                Object.entries(item.input_data || {})
-                                  .filter(([key, value]) => value && key !== 'include_hashtags' && key !== 'include_seo')
-                                  .map(([key, value]) => `${key}: ${value}`)
-                                  .join(', ') || 'Není dostupné'
-                              }
-                            </p>
-                            <p className="text-xs text-gray-500 truncate">
-                              <strong>Náhled:</strong> {item.generated_content?.substring(0, 100)}...
-                            </p>
-                          </div>
-                          
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              <span>
-                                {new Date(item.created_at).toLocaleDateString('cs-CZ', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                })}
+                          <div>
+                            <h3 className="font-semibold text-gray-900 text-lg">{item.function_title}</h3>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-emerald-600 bg-emerald-100">
+                                ✓ Dokončeno
                               </span>
+                              <div className="flex items-center gap-1 text-xs text-gray-500">
+                                <Clock className="h-3 w-3" />
+                                <span>
+                                  {new Date(item.created_at).toLocaleDateString('cs-CZ', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
+                        
+                        <div className="flex gap-2 flex-shrink-0">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => viewQuickFunctionResult(item)}
+                            className="text-xs"
+                          >
+                            Detail
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => {
+                              navigator.clipboard.writeText(item.generated_content);
+                              toast({
+                                title: "Zkopírováno!",
+                                description: "Obsah byl zkopírován do schránky"
+                              });
+                            }}
+                            className="text-xs"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => {
+                              const element = document.createElement('a');
+                              const file = new Blob([item.generated_content], { type: 'text/plain' });
+                              element.href = URL.createObjectURL(file);
+                              element.download = `${item.function_title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.txt`;
+                              document.body.appendChild(element);
+                              element.click();
+                              document.body.removeChild(element);
+                              toast({
+                                title: "Staženo!",
+                                description: "Soubor byl úspěšně stažen"
+                              });
+                            }}
+                            className="text-xs"
+                          >
+                            ⬇️
+                          </Button>
+                        </div>
                       </div>
-                      
-                      <div className="flex gap-2">
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => viewQuickFunctionResult(item)}
-                        >
-                          Zobrazit
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(item.generated_content);
-                            toast({
-                              title: "Zkopírováno!",
-                              description: "Obsah byl zkopírován do schránky"
-                            });
-                          }}
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
+
+                      {/* Content Preview */}
+                      <div className="bg-gray-50 rounded-lg p-4 border">
+                        <div className="mb-2">
+                          <span className="text-sm font-medium text-gray-700">Náhled výstupu:</span>
+                        </div>
+                        <div className="text-sm text-gray-800 leading-relaxed max-h-24 overflow-hidden">
+                          {item.generated_content?.substring(0, 200)}
+                          {item.generated_content?.length > 200 && (
+                            <span className="text-gray-500">...</span>
+                          )}
+                        </div>
+                        {item.generated_content?.length > 200 && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto mt-2"
+                            onClick={() => viewQuickFunctionResult(item)}
+                          >
+                            Zobrazit celý obsah →
+                          </Button>
+                        )}
                       </div>
+
+                      {/* Input Summary */}
+                      {item.input_data && Object.keys(item.input_data).length > 0 && (
+                        <div className="text-xs text-gray-600 bg-blue-50 rounded p-3">
+                          <span className="font-medium">Parametry: </span>
+                          {Object.entries(item.input_data)
+                            .filter(([key, value]) => value && key !== 'include_hashtags' && key !== 'include_seo')
+                            .map(([key, value]) => `${key}: ${String(value).substring(0, 30)}${String(value).length > 30 ? '...' : ''}`)
+                            .join(' • ') || 'Bez parametrů'}
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

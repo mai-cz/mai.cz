@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AgentForm } from "./AgentForm";
 import { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
+import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { 
   Pencil, 
   Trash2, 
@@ -66,6 +67,10 @@ export default function AgentManagement() {
           .eq("id", editingAgent.id);
         if (error) throw error;
         setAgents(prev => prev.map(a => a.id === editingAgent.id ? { ...a, ...data } : a));
+        
+        // Log agent edit activity
+        await logAdminActivity('agent_edit', `Agent upraven: ${data.name}`, `Upraven agent ${data.name} v administraci`);
+        
         toast({
           title: "Úspěch",
           description: "Agent byl úspěšně upraven",
@@ -80,6 +85,10 @@ export default function AgentManagement() {
         if (error) throw error;
         if (newAgent) {
           setAgents(prev => [newAgent, ...prev]);
+          
+          // Log agent creation activity
+          await logAdminActivity('agent_create', `Agent vytvořen: ${data.name}`, `Vytvořen nový agent ${data.name} v administraci`);
+          
           toast({
             title: "Úspěch",
             description: "Agent byl úspěšně vytvořen",
@@ -98,13 +107,45 @@ export default function AgentManagement() {
     }
   };
 
+  const logAdminActivity = async (activityType: string, title: string, description: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: activityType,
+          title: title,
+          description: description,
+          metadata: {
+            context: 'admin_panel'
+          }
+        });
+
+      if (error) {
+        console.error('Error logging admin activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging admin activity:', error);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (window.confirm("Opravdu chcete smazat tohoto agenta?")) {
       try {
+        // Get agent name before deletion
+        const agentToDelete = agents.find(a => a.id === id);
+        
         const { error } = await supabase.from("agents").delete().eq("id", id);
         if (error) throw error;
         
         setAgents(prev => prev.filter(a => a.id !== id));
+        
+        // Log agent deletion activity
+        await logAdminActivity('agent_delete', `Agent smazán: ${agentToDelete?.name || 'Neznámý'}`, `Smazán agent ${agentToDelete?.name || 'Neznámý'} z administrace`);
+        
         toast({
           title: "Úspěch",
           description: "Agent byl úspěšně smazán",

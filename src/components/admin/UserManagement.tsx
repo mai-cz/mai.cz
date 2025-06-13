@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
-import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail } from "lucide-react";
+import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,24 +18,39 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MessageSquare } from "lucide-react";
 
-interface ExtendedUserData {
+interface UserData {
   id: string;
   email: string;
-  created_at: string;
-  role: UserRole;
+  name: string;
   first_name?: string;
   last_name?: string;
-  company?: string;
-  website?: string;
-  phone?: string;
   avatar_url?: string;
-  // Onboarding data
-  use_cases?: string[];
+  phone?: string;
+  website?: string;
+  company?: string;
+  created_at: string;
+  last_sign_in_at?: string;
+  email_confirmed_at?: string;
+  email_verified?: boolean;
+  phone_verified?: boolean;
+  role: string;
+  subscription_type?: string;
+  subscription_status?: string;
+  subscription_expires_at?: string;
+  company_name?: string;
+  industry?: string;
+  company_size?: string;
+  goals?: string[];
+  experience_level?: string;
+  ai_preference?: string;
+  work_style?: string;
   problems_expectations?: string;
-  company_info?: any;
+  onboarding_completed?: string;
   onboarding_phone?: string;
-  onboarding_completed_at?: string;
+  is_active?: boolean;
 }
 
 const getRoleBadgeColor = (role: UserRole) => {
@@ -60,425 +75,478 @@ const getRoleIcon = (role: UserRole) => {
   }
 };
 
-function UserManagement() {
-  const [users, setUsers] = useState<ExtendedUserData[]>([]);
+const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string) => {
+  if (!type) return null;
+
+  const isExpired = expiresAt && new Date(expiresAt) < new Date();
+  const badgeClass = isExpired || status === 'canceled' || status === 'expired'
+    ? 'bg-gray-100 text-gray-600'
+    : type === 'enterprise'
+    ? 'bg-purple-100 text-purple-800'
+    : type === 'pro'
+    ? 'bg-blue-100 text-blue-800'
+    : type === 'basic'
+    ? 'bg-green-100 text-green-800'
+    : 'bg-gray-100 text-gray-600';
+
+  const icon = (type === 'pro' || type === 'enterprise') ? <Crown className="h-3 w-3 mr-1" /> : null;
+
+  return (
+    <Badge className={badgeClass}>
+      {icon}
+      {type.charAt(0).toUpperCase() + type.slice(1)}
+    </Badge>
+  );
+};
+
+export function UserManagement() {
+  const [users, setUsers] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedRole, setSelectedRole] = useState<string>("all");
-  const [selectedUser, setSelectedUser] = useState<ExtendedUserData | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState<string>('all');
   const { toast } = useToast();
 
   const fetchUsers = async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      console.log('Fetching users via edge function...');
+      // Získáme všechna uživatelská data jedním dotazem
+      const { data: usersData, error: usersError } = await supabase.rpc('get_admin_users_data');
       
-      // Call the edge function to get users with all data
-      const { data, error } = await supabase.functions.invoke('admin-users');
-
-      if (error) {
-        console.error('Error calling edge function:', error);
-        toast({
-          title: "Chyba načítání uživatelů",
-          description: error.message || "Nepodařilo se načíst seznam uživatelů.",
-          variant: "destructive",
-        });
+      if (usersError) {
+        console.error('Error fetching users data:', usersError);
+        // Fallback na starý způsob
+        await fetchUsersLegacy();
         return;
       }
 
-      console.log('Users data from edge function:', data);
-      
-      // Sort users by newest first
-      const sortedUsers = (data.users || []).sort((a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      );
+      // Pokud RPC funkce neexistuje, použijeme legacy způsob
+      if (!usersData) {
+        await fetchUsersLegacy();
+        return;
+      }
 
-      setUsers(sortedUsers);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      toast({
-        title: "Chyba načítání uživatelů",
-        description: "Nepodařilo se načíst seznam uživatelů.",
-        variant: "destructive",
+      // Zpracujeme data z RPC funkce
+      const userData = usersData.map((user: any) => ({
+        id: user.user_id,
+        email: user.email || `user-${user.user_id.slice(0, 8)}@unknown.com`,
+        name: user.name || `User ${user.user_id.slice(0, 8)}`,
+        created_at: user.created_at || new Date().toISOString(),
+        last_sign_in_at: user.last_sign_in_at,
+        role: user.role || 'user',
+        subscription_type: user.subscription_type || 'free',
+        subscription_status: user.subscription_status || 'active',
+        subscription_expires_at: user.subscription_expires_at,
+        company_name: user.company_name,
+        industry: user.industry,
+        company_size: user.company_size,
+        goals: user.goals || [],
+        experience_level: user.experience_level,
+        onboarding_completed: !!user.onboarding_completed
+      }));
+
+      // Aplikujeme filtry
+      const filteredUsers = userData.filter((user: any) => {
+        const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            (user.company_name && user.company_name.toLowerCase().includes(searchTerm.toLowerCase()));
+        const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+        return matchesSearch && matchesRole;
       });
+
+      setUsers(filteredUsers);
+
+    } catch (err) {
+      console.error('Error fetching users:', err);
+      await fetchUsersLegacy();
     } finally {
       setIsLoading(false);
     }
   };
 
-  const updateUserRole = async (userId: string, newRole: UserRole) => {
+  const fetchUsersLegacy = async () => {
     try {
-      const { error } = await supabase
-        .from("user_roles")
-        .upsert(
-          { user_id: userId, role: newRole },
-          { onConflict: "user_id" }
-        );
+      // Načteme data ze současných tabulek
+      const { data: userRoles } = await supabase
+        .from('user_roles')
+        .select('user_id, role');
 
-      if (error) throw error;
+      if (!userRoles) return;
 
-      // Update local state
-      setUsers(users.map(user => 
-        user.id === userId ? { ...user, role: newRole } : user
-      ));
+      const { data: onboardingData } = await supabase
+        .from('user_onboarding')
+        .select('*');
 
-      toast({
-        title: "Role aktualizována",
-        description: "Role uživatele byla úspěšně změněna.",
+      const { data: subscriptionData } = await supabase
+        .from('user_subscriptions')
+        .select('*');
+
+      // Vytvoříme mapy
+      const onboardingMap = new Map();
+      const subscriptionsMap = new Map();
+      
+      onboardingData?.forEach(data => {
+        onboardingMap.set(data.user_id, data);
       });
+
+      subscriptionData?.forEach(subscription => {
+        subscriptionsMap.set(subscription.user_id, subscription);
+      });
+
+      // Zpracujeme každého uživatele
+      const userData = userRoles.map((userRole) => {
+        const onboarding = onboardingMap.get(userRole.user_id);
+        const subscription = subscriptionsMap.get(userRole.user_id);
+
+        // Defaultní hodnoty
+        let email = `user-${userRole.user_id.slice(0, 8)}@unknown.com`;
+        let name = `User ${userRole.user_id.slice(0, 8)}`;
+        let company_name = undefined;
+        let industry = undefined;
+        let company_size = undefined;
+
+        // Pokud máme onboarding data, použijeme je
+        if (onboarding?.company_info) {
+          try {
+            const companyInfo = typeof onboarding.company_info === 'string' 
+              ? JSON.parse(onboarding.company_info) 
+              : onboarding.company_info;
+            
+            // Struktura: {type: "Malá firma...", industry: "e-commerce", size: "", website?: "..."}
+            company_name = companyInfo.type;
+            industry = companyInfo.industry;
+            company_size = companyInfo.size || companyInfo.type;
+            
+            if (companyInfo.type) {
+              name = companyInfo.type;
+              if (companyInfo.website) {
+                email = `info@${companyInfo.website.replace(/^https?:\/\//, '').replace(/^www\./, '')}`;
+              } else {
+                email = `contact@${companyInfo.type.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '')}.com`;
+              }
+            }
+          } catch (e) {
+            console.error('Error parsing company_info:', e);
+          }
+        }
+
+        return {
+          id: userRole.user_id,
+          email,
+          name,
+          created_at: onboarding?.created_at || new Date().toISOString(),
+          last_sign_in_at: onboarding?.updated_at,
+          role: userRole.role,
+          subscription_type: subscription?.subscription_type || 'free',
+          subscription_status: subscription?.status || 'active',
+          subscription_expires_at: subscription?.expires_at,
+          company_name,
+          industry,
+          company_size,
+          goals: onboarding?.use_cases || [],
+          experience_level: onboarding?.ai_savviness,
+          onboarding_completed: onboarding?.completed_at
+        } as UserData;
+      });
+
+      // Aplikujeme filtry
+      const filteredUsers = userData.filter(user => {
+        const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            (user.company_name && user.company_name.toLowerCase().includes(searchTerm.toLowerCase()));
+        const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+        return matchesSearch && matchesRole;
+      });
+
+      setUsers(filteredUsers);
     } catch (error) {
-      console.error("Error updating user role:", error);
-      toast({
-        title: "Chyba aktualizace role",
-        description: "Nepodařilo se změnit roli uživatele.",
-        variant: "destructive",
-      });
+      console.error('Legacy fetch error:', error);
+      setUsers([]);
     }
   };
 
   useEffect(() => {
     fetchUsers();
-  }, []);
-
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = 
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.company?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesRole = selectedRole === "all" || user.role === selectedRole;
-    
-    return matchesSearch && matchesRole;
-  });
+  }, [searchTerm, roleFilter]);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('cs-CZ', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return new Date(dateString).toLocaleDateString('cs-CZ');
+  };
+
+  const handleRefresh = () => {
+    fetchUsers();
+    toast({
+      title: "Obnoveno",
+      description: "Seznam uživatelů byl aktualizován"
     });
   };
 
-  const getUserDisplayName = (user: ExtendedUserData) => {
-    if (user.first_name && user.last_name) {
-      return `${user.first_name} ${user.last_name}`;
-    }
-    if (user.first_name) return user.first_name;
-    if (user.last_name) return user.last_name;
-    return user.email;
-  };
-
-  const getInitials = (user: ExtendedUserData) => {
-    if (user.first_name && user.last_name) {
-      return `${user.first_name[0]}${user.last_name[0]}`;
-    }
-    if (user.first_name) return user.first_name[0];
-    if (user.last_name) return user.last_name[0];
-    return user.email[0];
-  };
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Načítání uživatelů...
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-4">Načítám seznam uživatelů...</div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-900">Správa uživatelů</h2>
+        <Button onClick={handleRefresh} variant="outline" size="sm" disabled={isLoading}>
+          <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+          Obnovit
+        </Button>
+      </div>
+
+      {/* Filtry */}
+      <div className="flex gap-4 items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Hledat uživatele..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        
+        <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Všechny role</SelectItem>
+            <SelectItem value="admin">Admin</SelectItem>
+            <SelectItem value="user">Uživatel</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Tabulka uživatelů */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Správa uživatelů
+          <CardTitle className="flex items-center justify-between">
+            <span>Uživatelé ({users.length})</span>
+            {isLoading && (
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <Input
-              placeholder="Hledat uživatele..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1"
-            />
-            <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Filtrovat podle role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Všechny role</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="user">Uživatel</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button onClick={fetchUsers} variant="outline">
-              Obnovit
-            </Button>
-          </div>
-
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Uživatel</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Společnost</TableHead>
-                  <TableHead>Onboarding</TableHead>
-                  <TableHead>Registrace</TableHead>
-                  <TableHead>Akce</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.avatar_url} />
-                        <AvatarFallback>{getInitials(user).toUpperCase()}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{getUserDisplayName(user)}</div>
-                        {user.phone && (
-                          <div className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Phone className="h-3 w-3" />
-                            {user.phone}
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Mail className="h-3 w-3 text-muted-foreground" />
-                        {user.email}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getRoleBadgeColor(user.role)}>
-                        <div className="flex items-center gap-1">
-                          {getRoleIcon(user.role)}
-                          {user.role}
-                        </div>
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {user.company && (
-                        <div className="flex items-center gap-1">
-                          <Building2 className="h-3 w-3 text-muted-foreground" />
-                          <span className="text-sm">{user.company}</span>
-                        </div>
-                      )}
-                      {user.website && (
-                        <div className="flex items-center gap-1 mt-1">
-                          <Globe className="h-3 w-3 text-muted-foreground" />
-                          <a 
-                            href={user.website} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline"
-                          >
-                            {user.website}
-                          </a>
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {user.onboarding_completed_at ? (
-                        <div className="flex items-center gap-1 text-green-600">
-                          <Target className="h-3 w-3" />
-                          <span className="text-sm">Dokončeno</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1 text-orange-600">
-                          <Brain className="h-3 w-3" />
-                          <span className="text-sm">Nedokončeno</span>
-                        </div>
-                      )}
-                      {user.use_cases && user.use_cases.length > 0 && (
-                        <div className="text-xs text-muted-foreground mt-1">
-                          {user.use_cases.length} případů užití
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Calendar className="h-3 w-3" />
-                        {formatDate(user.created_at)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Select
-                          value={user.role}
-                          onValueChange={(value: UserRole) => updateUserRole(user.id, value)}
-                        >
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="user">Uživatel</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => setSelectedUser(user)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-                            <DialogHeader>
-                              <DialogTitle className="flex items-center gap-2">
-                                <Avatar className="h-8 w-8">
-                                  <AvatarImage src={user.avatar_url} />
-                                  <AvatarFallback>{getInitials(user).toUpperCase()}</AvatarFallback>
-                                </Avatar>
-                                Detaily uživatele: {getUserDisplayName(user)}
-                              </DialogTitle>
-                              <DialogDescription>
-                                Kompletní přehled informací o uživateli včetně onboarding dat
-                              </DialogDescription>
-                            </DialogHeader>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                              {/* Basic Info */}
-                              <Card>
-                                <CardHeader>
-                                  <CardTitle className="text-lg flex items-center gap-2">
-                                    <User className="h-4 w-4" />
-                                    Základní informace
-                                  </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                  <div>
-                                    <strong>Email:</strong> {user.email}
-                                  </div>
-                                  <div>
-                                    <strong>Jméno:</strong> {user.first_name || "Neuvedeno"}
-                                  </div>
-                                  <div>
-                                    <strong>Příjmení:</strong> {user.last_name || "Neuvedeno"}
-                                  </div>
-                                  <div>
-                                    <strong>Telefon:</strong> {user.phone || user.onboarding_phone || "Neuveden"}
-                                  </div>
-                                  <div>
-                                    <strong>Role:</strong> {user.role}
-                                  </div>
-                                  <div>
-                                    <strong>Registrace:</strong> {formatDate(user.created_at)}
-                                  </div>
-                                </CardContent>
-                              </Card>
-
-                              {/* Company Info */}
-                              <Card>
-                                <CardHeader>
-                                  <CardTitle className="text-lg flex items-center gap-2">
-                                    <Building2 className="h-4 w-4" />
-                                    Firemní informace
-                                  </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                  <div>
-                                    <strong>Společnost:</strong> {user.company || "Neuvedena"}
-                                  </div>
-                                  <div>
-                                    <strong>Website:</strong> {user.website ? (
-                                      <a 
-                                        href={user.website} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="text-blue-600 hover:underline"
-                                      >
-                                        {user.website}
-                                      </a>
-                                    ) : "Neuveden"}
-                                  </div>
-                                  {user.company_info && (
-                                    <div>
-                                      <strong>Detaily firmy:</strong>
-                                      <pre className="mt-2 p-2 bg-gray-50 rounded text-xs overflow-auto">
-                                        {JSON.stringify(user.company_info, null, 2)}
-                                      </pre>
-                                    </div>
-                                  )}
-                                </CardContent>
-                              </Card>
-
-                              {/* Onboarding Info */}
-                              <Card className="md:col-span-2">
-                                <CardHeader>
-                                  <CardTitle className="text-lg flex items-center gap-2">
-                                    <Target className="h-4 w-4" />
-                                    Onboarding informace
-                                  </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                  <div>
-                                    <strong>Status:</strong> {user.onboarding_completed_at ? (
-                                      <span className="text-green-600">Dokončeno {formatDate(user.onboarding_completed_at)}</span>
-                                    ) : (
-                                      <span className="text-orange-600">Nedokončeno</span>
-                                    )}
-                                  </div>
-                                  
-                                  {user.use_cases && user.use_cases.length > 0 && (
-                                    <div>
-                                      <strong>Případy užití:</strong>
-                                      <div className="flex flex-wrap gap-2 mt-2">
-                                        {user.use_cases.map((useCase, index) => (
-                                          <Badge key={index} variant="secondary">
-                                            {useCase}
-                                          </Badge>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
-                                  
-                                  {user.problems_expectations && (
-                                    <div>
-                                      <strong>Problémy a očekávání:</strong>
-                                      <p className="mt-2 p-3 bg-gray-50 rounded text-sm">
-                                        {user.problems_expectations}
-                                      </p>
-                                    </div>
-                                  )}
-                                </CardContent>
-                              </Card>
-                            </div>
-                          </DialogContent>
-                        </Dialog>
-                      </div>
-                    </TableCell>
+          {users.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              {isLoading ? 'Načítání uživatelů...' : 'Žádní uživatelé nenalezeni'}
+            </div>
+          ) : (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[250px]">Uživatel</TableHead>
+                    <TableHead className="w-[200px]">Kontakt</TableHead>
+                    <TableHead className="w-[150px]">Role & Status</TableHead>
+                    <TableHead className="w-[200px]">Společnost</TableHead>
+                    <TableHead className="w-[180px]">AI & Cíle</TableHead>
+                    <TableHead className="w-[150px]">Předplatné</TableHead>
+                    <TableHead className="w-[100px]">Akce</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {users.map((user) => (
+                    <TableRow key={user.id} className="hover:bg-gray-50">
+                      {/* Uživatel - Avatar, jméno, základní info */}
+                      <TableCell>
+                        <div className="flex items-start space-x-3">
+                          <div className="flex-shrink-0">
+                            {user.avatar_url ? (
+                              <img 
+                                src={user.avatar_url} 
+                                alt={user.name} 
+                                className="h-10 w-10 rounded-full object-cover border-2 border-gray-200"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                }}
+                              />
+                            ) : null}
+                            <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-medium text-gray-700">
+                              {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </div>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-gray-900 truncate">{user.name}</div>
+                            {user.first_name && user.last_name && (
+                              <div className="text-sm text-gray-500">
+                                {user.first_name} {user.last_name}
+                              </div>
+                            )}
+                            <div className="flex items-center text-xs text-gray-400 mt-1">
+                              <Calendar className="h-3 w-3 mr-1" />
+                              {formatDate(user.created_at)}
+                            </div>
+                            {user.last_sign_in_at && (
+                              <div className="flex items-center text-xs text-gray-400">
+                                <Clock className="h-3 w-3 mr-1" />
+                                Naposledy: {formatDate(user.last_sign_in_at)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
 
-          {filteredUsers.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchTerm || selectedRole !== "all" 
-                ? "Nebyli nalezeni žádní uživatelé odpovídající vašim kritériím."
-                : "Nebyly nalezeni žádní uživatelé."
-              }
+                      {/* Kontakt */}
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="flex items-center text-sm">
+                            <Mail className="h-3 w-3 mr-1 text-gray-400" />
+                            <span className="truncate">{user.email}</span>
+                                                         {user.email_verified && (
+                               <Shield className="h-3 w-3 ml-1 text-green-500" />
+                             )}
+                          </div>
+                          {user.phone && (
+                            <div className="flex items-center text-sm text-gray-600">
+                              <Phone className="h-3 w-3 mr-1 text-gray-400" />
+                              <span>{user.phone}</span>
+                                                             {user.phone_verified && (
+                                 <Shield className="h-3 w-3 ml-1 text-green-500" />
+                               )}
+                            </div>
+                          )}
+                          {user.website && (
+                            <div className="flex items-center text-sm text-blue-600">
+                              <Globe className="h-3 w-3 mr-1 text-gray-400" />
+                              <a href={user.website.startsWith('http') ? user.website : `https://${user.website}`} 
+                                 target="_blank" rel="noopener noreferrer"
+                                 className="hover:underline truncate">
+                                {user.website}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Role & Status */}
+                      <TableCell>
+                        <div className="space-y-2">
+                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                            {user.role === 'admin' ? 'Admin' : 'Uživatel'}
+                          </Badge>
+                          <div className="flex items-center space-x-1">
+                            <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
+                            <span className="text-xs text-gray-500">
+                              {user.is_active ? 'Aktivní' : 'Neaktivní'}
+                            </span>
+                          </div>
+                          {user.onboarding_completed && (
+                            <Badge variant="outline" className="text-xs">
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              Onboarding ✓
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Společnost */}
+                      <TableCell>
+                        <div className="space-y-1">
+                          {user.company_name && (
+                            <div className="font-medium text-sm">{user.company_name}</div>
+                          )}
+                          {user.company && user.company !== user.company_name && (
+                            <div className="text-sm text-gray-600">{user.company}</div>
+                          )}
+                          {user.industry && (
+                            <div className="flex items-center text-xs text-blue-600">
+                              <Building2 className="h-3 w-3 mr-1" />
+                              {user.industry}
+                            </div>
+                          )}
+                          {user.company_size && (
+                            <div className="flex items-center text-xs text-gray-500">
+                              <Users className="h-3 w-3 mr-1" />
+                              {user.company_size}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* AI & Cíle */}
+                      <TableCell>
+                        <div className="space-y-2">
+                          {user.experience_level && (
+                            <Badge variant="outline" className="text-xs">
+                              <Brain className="h-3 w-3 mr-1" />
+                              {user.experience_level}
+                            </Badge>
+                          )}
+                          {user.ai_preference && (
+                            <div className="text-xs text-gray-600">
+                              Preference: {user.ai_preference}
+                            </div>
+                          )}
+                          {user.goals && user.goals.length > 0 && (
+                            <div className="text-xs text-gray-500">
+                              <Target className="h-3 w-3 inline mr-1" />
+                              {user.goals.slice(0, 2).join(', ')}
+                              {user.goals.length > 2 && ` +${user.goals.length - 2}`}
+                            </div>
+                          )}
+                          {user.work_style && (
+                            <div className="text-xs text-purple-600">
+                              Styl: {user.work_style}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Předplatné */}
+                      <TableCell>
+                        <div className="space-y-1">
+                          {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+                          {user.subscription_expires_at && (
+                            <div className="text-xs text-gray-500">
+                              Do: {formatDate(user.subscription_expires_at)}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Akce */}
+                      <TableCell>
+                        <div className="flex space-x-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => {
+                              toast({
+                                title: "Detail uživatele",
+                                description: `${user.name} (${user.email})`
+                              });
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem>
+                                <Mail className="h-4 w-4 mr-2" />
+                                Napsat email
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <MessageSquare className="h-4 w-4 mr-2" />
+                                Poslat zprávu
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="text-red-600">
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Smazat
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>

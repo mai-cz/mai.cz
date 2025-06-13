@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Mail,
   Linkedin,
@@ -30,7 +31,7 @@ import { Badge } from "@/components/ui/badge";
 
 
 interface QuickFunctionsPageProps {
-  openSlidePanel: (type: string, title: string, description: string, icon: React.ReactNode) => void;
+  openSlidePanel: (type: string, title: string, description: string, icon: React.ReactNode, preFilledData?: any) => void;
   userOnboardingData?: {
     use_cases: string[];
     problems_expectations: string;
@@ -53,6 +54,40 @@ interface QuickFunction {
 const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctionsPageProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showAllFunctions, setShowAllFunctions] = useState<boolean>(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Check for edit mode and pre-fill data from URL parameters
+  useEffect(() => {
+    const editMode = searchParams.get('editMode');
+    const type = searchParams.get('type');
+    const inputDataParam = searchParams.get('inputData');
+
+    if (editMode === 'true' && type && inputDataParam) {
+      try {
+        const inputData = JSON.parse(decodeURIComponent(inputDataParam));
+        
+        // Find the function by type
+        const targetFunction = functions.find(func => func.id === type);
+        if (targetFunction) {
+          // Open the slide panel with pre-filled data
+          openSlidePanel(
+            targetFunction.id, 
+            targetFunction.title, 
+            targetFunction.description, 
+            targetFunction.icon,
+            inputData
+          );
+          
+          // Clear the URL parameters after opening the panel
+          setSearchParams({});
+        }
+      } catch (error) {
+        console.error('Error parsing input data from URL:', error);
+        // Clear invalid parameters
+        setSearchParams({});
+      }
+    }
+  }, [searchParams, setSearchParams, openSlidePanel]);
 
 
   const functions: QuickFunction[] = [

@@ -9,7 +9,8 @@ import { Helmet } from "react-helmet";
 const AgentGrid = lazy(() => import("@/components/AgentGrid"));
 const AcademySection = lazy(() => import("@/components/AcademySection"));
 
-const Index = () => {
+// Helper function for analytics
+const usePageAnalytics = () => {
   useEffect(() => {
     const saveLandingPageView = async () => {
       const sessionKey = 'web_session_id';
@@ -31,28 +32,45 @@ const Index = () => {
 
     saveLandingPageView();
   }, []);
+};
+
+// SEO metadata configuration
+const seoConfig = {
+  title: "MAI.cz - AI Agenti pro váš byznys | Automatizujte své procesy",
+  description: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru. Začněte zdarma!",
+  keywords: "AI agent, umělá inteligence, automatizace, chatbot, customer support, prodej, marketing",
+  canonical: "https://mai.cz",
+  ogTitle: "MAI.cz - AI Agenti pro váš byznys",
+  ogDescription: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru.",
+  ogImage: "https://mai.cz/og-image.jpg",
+  ogUrl: "https://mai.cz/"
+};
+
+const Index = () => {
+  // Use analytics hook
+  usePageAnalytics();
 
   return (
     <>
       <Helmet>
-        <title>MAI.cz - AI Agenti pro váš byznys | Automatizujte své procesy</title>
-        <meta name="description" content="Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru. Začněte zdarma!" />
-        <meta name="keywords" content="AI agent, umělá inteligence, automatizace, chatbot, customer support, prodej, marketing" />
-        <link rel="canonical" href="https://mai.cz" />
+        <title>{seoConfig.title}</title>
+        <meta name="description" content={seoConfig.description} />
+        <meta name="keywords" content={seoConfig.keywords} />
+        <link rel="canonical" href={seoConfig.canonical} />
         
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/" />
-        <meta property="og:title" content="MAI.cz - AI Agenti pro váš byznys" />
-        <meta property="og:description" content="Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru." />
-        <meta property="og:image" content="https://mai.cz/og-image.jpg" />
+        <meta property="og:url" content={seoConfig.ogUrl} />
+        <meta property="og:title" content={seoConfig.ogTitle} />
+        <meta property="og:description" content={seoConfig.ogDescription} />
+        <meta property="og:image" content={seoConfig.ogImage} />
 
         {/* Twitter */}
         <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content="https://mai.cz/" />
-        <meta property="twitter:title" content="MAI.cz - AI Agenti pro váš byznys" />
-        <meta property="twitter:description" content="Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru." />
-        <meta property="twitter:image" content="https://mai.cz/og-image.jpg" />
+        <meta property="twitter:url" content={seoConfig.ogUrl} />
+        <meta property="twitter:title" content={seoConfig.ogTitle} />
+        <meta property="twitter:description" content={seoConfig.ogDescription} />
+        <meta property="twitter:image" content={seoConfig.ogImage} />
       </Helmet>
       
       <div className="min-h-screen bg-white">

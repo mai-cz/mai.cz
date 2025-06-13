@@ -6,6 +6,7 @@ import { Card, CardContent } from './ui/card';
 import { Copy, Check, Edit, Download } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { Textarea } from './ui/textarea';
+import { supabase } from '@/lib/supabase';
 
 interface QuickFunctionDetailModalProps {
   isOpen: boolean;
@@ -47,23 +48,56 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
     }
   };
 
-  const downloadAsFile = () => {
+  const downloadAsFile = async () => {
     if (!item) return;
     
     const blob = new Blob([item.generated_content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${item.function_type}_${new Date(item.created_at).toISOString().split('T')[0]}.txt`;
+    const fileName = `${item.function_type}_${new Date(item.created_at).toISOString().split('T')[0]}.txt`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
+    // Log quick function export activity
+    await logQuickFunctionExport(fileName);
+    
     toast({
       title: "Staženo!",
       description: "Obsah byl stažen jako soubor",
     });
+  };
+
+  const logQuickFunctionExport = async (fileName: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || !item) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: 'data_export',
+          title: `Export rychlé funkce: ${item.function_title}`,
+          description: `Stažen výstup rychlé funkce ${item.function_title} jako ${fileName}`,
+          metadata: {
+            function_type: item.function_type,
+            function_title: item.function_title,
+            file_name: fileName,
+            content_length: item.generated_content.length,
+            export_source: 'quick_function_detail_modal'
+          }
+        });
+
+      if (error) {
+        console.error('Error logging quick function export:', error);
+      }
+    } catch (error) {
+      console.error('Error logging quick function export:', error);
+    }
   };
 
   const startEditing = () => {

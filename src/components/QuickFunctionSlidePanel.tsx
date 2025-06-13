@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { supabase } from '../lib/supabase';
+import { useErrorHandler } from '@/hooks/useErrorHandler';
 
 // Professional loading animation component
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -125,6 +126,7 @@ interface QuickFunctionSlidePanelProps {
   isOpen: boolean;
   onClose: () => void;
   onContentGenerated?: () => void;
+  preFilledData?: FormData;
 }
 
 interface FormData {
@@ -161,7 +163,8 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   icon,
   isOpen,
   onClose,
-  onContentGenerated
+  onContentGenerated,
+  preFilledData
 }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
@@ -172,16 +175,18 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   const [userTexts, setUserTexts] = useState<UserText[]>([]);
   const [showDataSelector, setShowDataSelector] = useState(false);
   const navigate = useNavigate();
+  const errorHandler = useErrorHandler();
 
   // Load user data when panel opens
   useEffect(() => {
     if (isOpen) {
       loadUserData();
-      setFormData({});
+      // Pre-fill form data if provided, otherwise clear form
+      setFormData(preFilledData || {});
       setSelectedData([]);
       setLoadingStep(0);
     }
-  }, [isOpen]);
+  }, [isOpen, preFilledData]);
 
   const loadUserData = async () => {
     try {
@@ -251,9 +256,42 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
       if (error) {
         console.error('Error saving to history:', error);
+      } else {
+        // Log activity for quick function usage
+        await logQuickFunctionActivity(content);
       }
     } catch (error) {
       console.error('Error saving to history:', error);
+    }
+  };
+
+  const logQuickFunctionActivity = async (content: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const contentPreview = content.substring(0, 100) + (content.length > 100 ? '...' : '');
+      
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: 'quick_function',
+          title: `Vygenerován obsah: ${title}`,
+          description: `Využita rychlá funkce pro ${type}. Náhled: ${contentPreview}`,
+          metadata: {
+            function_type: type,
+            function_title: title,
+            input_data: formData,
+            content_length: content.length
+          }
+        });
+
+      if (error) {
+        console.error('Error logging quick function activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging quick function activity:', error);
     }
   };
 
@@ -337,11 +375,9 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         throw new Error(result.error || 'Nepodařilo se vygenerovat obsah');
       }
     } catch (error) {
-      console.error('Error generating content:', error);
-      toast({
-        title: "Chyba",
-        description: error instanceof Error ? error.message : "Nepodařilo se vygenerovat obsah",
-        variant: "destructive"
+      errorHandler.handleError(error, { 
+        context: 'generate_content',
+        customTitle: 'Chyba při generování obsahu'
       });
     } finally {
       setTimeout(() => {

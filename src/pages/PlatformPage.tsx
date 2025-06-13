@@ -40,16 +40,175 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
 
-/**
- * Honest Platform page - realistic for a startup
- * - No fake metrics or user counts
- * - Real value AI can provide
- * - Honest about being new but capable
- * - Focus on genuine benefits and transparency
- */
-const PlatformPage = () => {
-  const [hoveredUseCase, setHoveredUseCase] = useState<number | null>(null);
-  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+// SEO metadata configuration
+const seoConfig = {
+  title: "MAI.cz - AI nástroje pro vaši práci",
+  description: "Praktické AI nástroje pro každodenní práci. Ušetřete čas na rutinních úkolech. Vyzkoušejte zdarma, bez závazků.",
+  ogUrl: "https://mai.cz/platforma",
+  ogImage: "/ai-platform-meta.png"
+};
+
+// Real use cases based on actual agents from database
+const useCases = [
+  {
+    icon: ShoppingCart,
+    title: "Marketplace prodejce",
+    description: "Komplexní pomocník pro tvorbu a optimalizaci inzerátů pro Bazoš, Sbazar, Facebook Marketplace a další platformy",
+    value: "32h/měsíc",
+    savings: "15 000 Kč",
+    example: "Zadáte produkt a platformu - agent vytvoří optimalizovaný inzerát s cenovou analýzou, SEO titulkem a doporučením nejlepší strategie prodeje.",
+    realistic: "Ušetří vám hodiny psaní inzerátů a research konkurence. Inzeráty budou profesionálnější a lépe se budou prodávat.",
+    features: "Generátor inzerátu přizpůsobený platformě • Cenový odhad podle trhu • SEO optimalizace titulků",
+    outputs: "Hotový inzerát připravený k publikování • Optimalizované fotografie produktu • Cenové doporučení",
+    color: "from-blue-500 to-emerald-500",
+    screenshot: "/meta-img-agents.png"
+  },
+  {
+    icon: Users,
+    title: "Sociální showman",
+    description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
+    value: "40h/měsíc",
+    savings: "25 000 Kč",
+    example: "Popíšete svůj produkt nebo službu - agent vytvoří sérii postů pro Instagram, TikTok i LinkedIn s viral hooks, hashtagy a časovým plánem publikování.",
+    realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které fungují.",
+    features: "Storytelling struktura • Viral hooks a engagement • Optimální časy pro publishing",
+    outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování",
+    color: "from-emerald-500 to-blue-500",
+    screenshot: "/ai-platform-meta.png"
+  },
+  {
+    icon: DollarSign,
+    title: "Reality a Auto Asistent",
+    description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
+    value: "24h/měsíc",
+    savings: "18 000 Kč",
+    example: "Nahrajete fotky a základní info o nemovitosti/autě - agent vytvoří profesionální inzerát s tržní analýzou, právní kontrolou a doporučením platformy.",
+    realistic: "Inzeráty budou znít profesionálně a budou obsahovat všechny důležité informace. Ušetří vám čas s research tržních cen.",
+    features: "Kompletní popis nemovitosti/auta • Cenové rozpětí podle trhu • Právní kontrola inzerátu",
+    outputs: "Profesionální inzerát • Cenová analýza trhu • Doporučení platformy",
+    color: "from-blue-500 to-emerald-600",
+    screenshot: "/meta-img-agents.png"
+  },
+  {
+    icon: PieChart,
+    title: "E-shop Auditor",
+    description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
+    value: "24h/měsíc",
+    savings: "35 000 Kč",
+    example: "Zadáte URL vašeho e-shopu - agent prověří UX, rychlost načítání, SEO, produktové stránky a navrhne konkrétní zlepšení pro vyšší konverze.",
+    realistic: "Dostanete detailní analýzu s konkrétními kroky k zlepšení. Odhalí problémy, které sami nevidíte a navrhne řešení.",
+    features: "Popis produktu ve stylu značky • Konverzní optimalizace • A/B testování variant textů",
+    outputs: "Optimalizované produktové stránky • SEO meta popisky • Konverzní doporučení",
+    color: "from-emerald-600 to-blue-500",
+    screenshot: "/ai-platform-meta.png"
+  }
+];
+
+// Concrete benefits with specific value propositions
+const realBenefits = [
+  {
+    icon: Clock,
+    title: "Měřitelná úspora času",
+    description: "V průměru 30+ hodin měsíčně",
+    benefit: "Místo psaní od nuly máte hotový draft za 2 minuty",
+    detail: "Naši uživatelé ušetří průměrně 1-2 hodiny denně na rutinních úkolech"
+  },
+  {
+    icon: DollarSign,
+    title: "Konkrétní finanční úspora",
+    description: "15-35 tisíc Kč měsíčně na outsourcingu",
+    benefit: "Nemusíte platit copywritery a analytiky",
+    detail: "Jeden agent nahradí práci, za kterou byste platili 20-50 tisíc měsíčně"
+  },
+  {
+    icon: Target,
+    title: "Lepší výsledky hned",
+    description: "AI zná nejlepší praktiky z tisíců projektů",
+    benefit: "Vaše texty a analýzy budou profesionálnější",
+    detail: "Agent používá osvědčené struktury a techniky, které fungují"
+  },
+  {
+    icon: Shield,
+    title: "České servery, plná kontrola",
+    description: "Data se nesdílejí s americkými firmami",
+    benefit: "Vaše obchodní tajemství zůstává v ČR",
+    detail: "GDPR compliance, žádné sdílení dat s OpenAI nebo Google"
+  }
+];
+
+const platformFeatures = [
+  {
+    icon: Bot,
+    title: "AI Agenti",
+    description: "Specializovaní asistenti pro různé úkoly",
+    detail: "Každý agent je navržený pro konkrétní typ práce - marketing, podporu, analýzy. Nemusíte se učit složité prompty, prostě popíšete co potřebujete.",
+    color: "from-blue-500 to-purple-500",
+    link: "/agenti",
+    screenshot: "/platforma-agenti.png"
+  },
+  {
+    icon: Zap,
+    title: "Rychlé funkce",
+    description: "Jednoduché nástroje pro každodenní práci",
+    detail: "Překlad, sumarizace, přepis textu, tvorba obsahu. Bez složitého nastavování - zadáte požadavek, dostanete výsledek.",
+    color: "from-emerald-500 to-teal-500",
+    link: "/obsah",
+    screenshot: "/platforma-rychle-funkce.png"
+  },
+  {
+    icon: Database,
+    title: "Vlastní data",
+    description: "Nahrajte dokumenty pro personalizaci",
+    detail: "Agent se naučí z vašich materiálů a bude odpovídat ve vašem stylu. Postupně si vybudujete vlastní knowledge base.",
+    color: "from-orange-500 to-red-500",
+    link: "/dashboard",
+    screenshot: "/platforma-moje-data.png"
+  },
+  {
+    icon: Users,
+    title: "Rozvíjející se komunita",
+    description: "Sdílení zkušeností s AI",
+    detail: "Začínáme malou komunitou lidí, kteří zkoušejí AI v práci. Sdílíme tipy, co funguje a co ne.",
+    color: "from-purple-500 to-pink-500",
+    link: "/komunita",
+    screenshot: "/platforma-komunita.png"
+  }
+];
+
+const howItWorks = [
+  {
+    step: "1",
+    title: "Vyberte nástroj",
+    description: "Agenta nebo rychlou funkci pro váš úkol",
+    icon: Target,
+    screenshot: "/meta-img-agents.png"
+  },
+  {
+    step: "2", 
+    title: "Popíšte co potřebujete",
+    description: "Čím konkrétněji, tím lepší výsledek",
+    icon: MessageSquare,
+    screenshot: "/ai-platform-meta.png"
+  },
+  {
+    step: "3",
+    title: "Upravte výsledek",
+    description: "AI vám dá základ, vy ho doladíte",
+    icon: Rocket,
+    screenshot: "/meta-img-agents.png"
+  }
+];
+
+// Real testimonial with specific results
+const testimonial = {
+  text: "Za měsíc používání jsem ušetřila 35 hodin na psaní textů pro klienty. Místo zírání na prázdnou stránku mám za 2 minuty draft, který jen doladím. Zvládnu teď 3x více projektů.",
+  author: "Jana Svobodová",
+  company: "Freelance copywriterka",
+  note: "Používá 4 měsíce"
+};
+
+// Helper functions for modal management
+const useModalHandlers = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [email, setEmail] = useState("");
@@ -61,166 +220,6 @@ const PlatformPage = () => {
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
 
-  // Real use cases based on actual agents from database
-  const useCases = [
-    {
-      icon: ShoppingCart,
-      title: "Marketplace prodejce",
-      description: "Komplexní pomocník pro tvorbu a optimalizaci inzerátů pro Bazoš, Sbazar, Facebook Marketplace a další platformy",
-      value: "32h/měsíc",
-      savings: "15 000 Kč",
-      example: "Zadáte produkt a platformu - agent vytvoří optimalizovaný inzerát s cenovou analýzou, SEO titulkem a doporučením nejlepší strategie prodeje.",
-      realistic: "Ušetří vám hodiny psaní inzerátů a research konkurence. Inzeráty budou profesionálnější a lépe se budou prodávat.",
-      features: "Generátor inzerátu přizpůsobený platformě • Cenový odhad podle trhu • SEO optimalizace titulků",
-      outputs: "Hotový inzerát připravený k publikování • Optimalizované fotografie produktu • Cenové doporučení",
-      color: "from-blue-500 to-emerald-500",
-      screenshot: "/meta-img-agents.png"
-    },
-    {
-      icon: Users,
-      title: "Sociální showman",
-      description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
-      value: "40h/měsíc",
-      savings: "25 000 Kč",
-      example: "Popíšete svůj produkt nebo službu - agent vytvoří sérii postů pro Instagram, TikTok i LinkedIn s viral hooks, hashtagy a časovým plánem publikování.",
-      realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které fungují.",
-      features: "Storytelling struktura • Viral hooks a engagement • Optimální časy pro publishing",
-      outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování",
-      color: "from-emerald-500 to-blue-500",
-      screenshot: "/ai-platform-meta.png"
-    },
-    {
-      icon: DollarSign,
-      title: "Reality a Auto Asistent",
-      description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
-      value: "24h/měsíc",
-      savings: "18 000 Kč",
-      example: "Nahrajete fotky a základní info o nemovitosti/autě - agent vytvoří profesionální inzerát s tržní analýzou, právní kontrolou a doporučením platformy.",
-      realistic: "Inzeráty budou znít profesionálně a budou obsahovat všechny důležité informace. Ušetří vám čas s research tržních cen.",
-      features: "Kompletní popis nemovitosti/auta • Cenové rozpětí podle trhu • Právní kontrola inzerátu",
-      outputs: "Profesionální inzerát • Cenová analýza trhu • Doporučení platformy",
-      color: "from-blue-500 to-emerald-600",
-      screenshot: "/meta-img-agents.png"
-    },
-    {
-      icon: PieChart,
-      title: "E-shop Auditor",
-      description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
-      value: "24h/měsíc",
-      savings: "35 000 Kč",
-      example: "Zadáte URL vašeho e-shopu - agent prověří UX, rychlost načítání, SEO, produktové stránky a navrhne konkrétní zlepšení pro vyšší konverze.",
-      realistic: "Dostanete detailní analýzu s konkrétními kroky k zlepšení. Odhalí problémy, které sami nevidíte a navrhne řešení.",
-      features: "Popis produktu ve stylu značky • Konverzní optimalizace • A/B testování variant textů",
-      outputs: "Optimalizované produktové stránky • SEO meta popisky • Konverzní doporučení",
-      color: "from-emerald-600 to-blue-500",
-      screenshot: "/ai-platform-meta.png"
-    }
-  ];
-
-  // Concrete benefits with specific value propositions
-  const realBenefits = [
-    {
-      icon: Clock,
-      title: "Měřitelná úspora času",
-      description: "V průměru 30+ hodin měsíčně",
-      benefit: "Místo psaní od nuly máte hotový draft za 2 minuty",
-      detail: "Naši uživatelé ušetří průměrně 1-2 hodiny denně na rutinních úkolech"
-    },
-    {
-      icon: DollarSign,
-      title: "Konkrétní finanční úspora",
-      description: "15-35 tisíc Kč měsíčně na outsourcingu",
-      benefit: "Nemusíte platit copywritery a analytiky",
-      detail: "Jeden agent nahradí práci, za kterou byste platili 20-50 tisíc měsíčně"
-    },
-    {
-      icon: Target,
-      title: "Lepší výsledky hned",
-      description: "AI zná nejlepší praktiky z tisíců projektů",
-      benefit: "Vaše texty a analýzy budou profesionálnější",
-      detail: "Agent používá osvědčené struktury a techniky, které fungují"
-    },
-    {
-      icon: Shield,
-      title: "České servery, plná kontrola",
-      description: "Data se nesdílejí s americkými firmami",
-      benefit: "Vaše obchodní tajemství zůstává v ČR",
-      detail: "GDPR compliance, žádné sdílení dat s OpenAI nebo Google"
-    }
-  ];
-
-  const platformFeatures = [
-    {
-      icon: Bot,
-      title: "AI Agenti",
-      description: "Specializovaní asistenti pro různé úkoly",
-      detail: "Každý agent je navržený pro konkrétní typ práce - marketing, podporu, analýzy. Nemusíte se učit složité prompty, prostě popíšete co potřebujete.",
-      color: "from-blue-500 to-purple-500",
-      link: "/agenti",
-      screenshot: "/platforma-agenti.png"
-    },
-    {
-      icon: Zap,
-      title: "Rychlé funkce",
-      description: "Jednoduché nástroje pro každodenní práci",
-      detail: "Překlad, sumarizace, přepis textu, tvorba obsahu. Bez složitého nastavování - zadáte požadavek, dostanete výsledek.",
-      color: "from-emerald-500 to-teal-500",
-      link: "/obsah",
-      screenshot: "/platforma-rychle-funkce.png"
-    },
-    {
-      icon: Database,
-      title: "Vlastní data",
-      description: "Nahrajte dokumenty pro personalizaci",
-      detail: "Agent se naučí z vašich materiálů a bude odpovídat ve vašem stylu. Postupně si vybudujete vlastní knowledge base.",
-      color: "from-orange-500 to-red-500",
-      link: "/dashboard",
-      screenshot: "/platforma-moje-data.png"
-    },
-    {
-      icon: Users,
-      title: "Rozvíjející se komunita",
-      description: "Sdílení zkušeností s AI",
-      detail: "Začínáme malou komunitou lidí, kteří zkoušejí AI v práci. Sdílíme tipy, co funguje a co ne.",
-      color: "from-purple-500 to-pink-500",
-      link: "/komunita",
-      screenshot: "/platforma-komunita.png"
-    }
-  ];
-
-  const howItWorks = [
-    {
-      step: "1",
-      title: "Vyberte nástroj",
-      description: "Agenta nebo rychlou funkci pro váš úkol",
-      icon: Target,
-      screenshot: "/meta-img-agents.png"
-    },
-    {
-      step: "2", 
-      title: "Popíšte co potřebujete",
-      description: "Čím konkrétněji, tím lepší výsledek",
-      icon: MessageSquare,
-      screenshot: "/ai-platform-meta.png"
-    },
-    {
-      step: "3",
-      title: "Upravte výsledek",
-      description: "AI vám dá základ, vy ho doladíte",
-      icon: Rocket,
-      screenshot: "/meta-img-agents.png"
-    }
-  ];
-
-  // Real testimonial with specific results
-  const testimonial = {
-    text: "Za měsíc používání jsem ušetřila 35 hodin na psaní textů pro klienty. Místo zírání na prázdnou stránku mám za 2 minuty draft, který jen doladím. Zvládnu teď 3x více projektů.",
-    author: "Jana Svobodová",
-    company: "Freelance copywriterka",
-    note: "Používá 4 měsíce"
-  };
-
-  // Handle registration modal
   const handleTryFree = () => {
     if (user) {
       navigate('/dashboard/vytvořit-agenta');
@@ -260,16 +259,67 @@ const PlatformPage = () => {
     setShowImageModal(true);
   };
 
+  return {
+    showAuthModal,
+    showRegistrationForm,
+    email,
+    password,
+    isRegistering,
+    showImageModal,
+    selectedImage,
+    setShowAuthModal,
+    setShowRegistrationForm,
+    setEmail,
+    setPassword,
+    setShowImageModal,
+    handleTryFree,
+    handleRegistration,
+    handleGoogleAuth,
+    handleImageClick
+  };
+};
+
+/**
+ * Honest Platform page - realistic for a startup
+ * - No fake metrics or user counts
+ * - Real value AI can provide
+ * - Honest about being new but capable
+ * - Focus on genuine benefits and transparency
+ */
+const PlatformPage = () => {
+  const [hoveredUseCase, setHoveredUseCase] = useState<number | null>(null);
+  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+  
+  // Use modal handlers hook
+  const {
+    showAuthModal,
+    showRegistrationForm,
+    email,
+    password,
+    isRegistering,
+    showImageModal,
+    selectedImage,
+    setShowAuthModal,
+    setShowRegistrationForm,
+    setEmail,
+    setPassword,
+    setShowImageModal,
+    handleTryFree,
+    handleRegistration,
+    handleGoogleAuth,
+    handleImageClick
+  } = useModalHandlers();
+
   return (
     <>
       <Helmet>
-        <title>MAI.cz - AI nástroje pro vaši práci</title>
-        <meta name="description" content="Praktické AI nástroje pro každodenní práci. Ušetřete čas na rutinních úkolech. Vyzkoušejte zdarma, bez závazků." />
-        <meta property="og:title" content="MAI.cz - AI nástroje pro vaši práci" />
-        <meta property="og:description" content="Praktické AI nástroje pro každodenní práci. Ušetřete čas na rutinních úkolech. Vyzkoušejte zdarma, bez závazků." />
+        <title>{seoConfig.title}</title>
+        <meta name="description" content={seoConfig.description} />
+        <meta property="og:title" content={seoConfig.title} />
+        <meta property="og:description" content={seoConfig.description} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/platforma" />
-        <meta property="og:image" content="/ai-platform-meta.png" />
+        <meta property="og:url" content={seoConfig.ogUrl} />
+        <meta property="og:image" content={seoConfig.ogImage} />
         <meta name="robots" content="index, follow" />
       </Helmet>
 
