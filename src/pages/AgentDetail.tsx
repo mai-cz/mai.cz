@@ -89,8 +89,8 @@ const AgentDetail = () => {
       setShowAuthModal(false);
       toast.success("Registrace úspěšná! Nyní můžete vyzkoušet agenta.");
       navigate('/dashboard/vytvořit-agenta');
-    } catch (error: any) {
-      toast.error(error.message || "Chyba při registraci");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Chyba při registraci");
     } finally {
       setIsRegistering(false);
     }
@@ -102,8 +102,8 @@ const AgentDetail = () => {
       setShowAuthModal(false);
       toast.success("Přihlášení úspěšné!");
       navigate('/dashboard/vytvořit-agenta');
-    } catch (error: any) {
-      toast.error(error.message || "Chyba při přihlášení");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Chyba při přihlášení");
     }
   };
 

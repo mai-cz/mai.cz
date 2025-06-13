@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Agent } from "@/data/agents";
+import { Tables } from "@/integrations/supabase/types";
 import { Link } from "react-router-dom";
 import { 
   Clock, 
@@ -24,7 +24,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 interface AgentCardProps {
-  agent: Agent & { slug: string };
+  agent: Tables<"agents"> & { slug: string };
 }
 
 const AgentCard = ({ agent }: AgentCardProps) => {
@@ -65,7 +65,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
   
   // Enhanced color styles with improved contrast
   const style = useMemo(() => {
-    const getCardStyle = (color: Agent["color"]) => {
+    const getCardStyle = (color: string) => {
       switch (color) {
         case "primary":
           return {
@@ -105,8 +105,8 @@ const AgentCard = ({ agent }: AgentCardProps) => {
 
   // Memoize number formatting to prevent unnecessary recalculations
   const formattedMoney = useMemo(() => {
-    return new Intl.NumberFormat('cs-CZ').format(agent.moneySavingsPerMonth);
-  }, [agent.moneySavingsPerMonth]);
+    return new Intl.NumberFormat('cs-CZ').format(agent.money_savings_per_month);
+  }, [agent.money_savings_per_month]);
 
   return (
     <Link to={`/agenti/${agent.slug}`}>
@@ -125,8 +125,8 @@ const AgentCard = ({ agent }: AgentCardProps) => {
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
                 {/* Obrázek nebo ikona agenta */}
-                {agent.imageUrl && agent.imageUrl !== "/placeholder.svg" ? (
-                  <img src={agent.imageUrl} alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                {agent.image_url && agent.image_url !== "/placeholder.svg" ? (
+                  <img src={agent.image_url} alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : (
                   <Avatar className={`w-10 h-10 rounded-lg shadow-md ${style.border}`}>
                     <AvatarFallback className={`${style.iconBg} ${style.iconText}`}>{getAgentIcon()}</AvatarFallback>
@@ -154,7 +154,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                   <span className="text-gray-600">Úspora času:</span>
                 </div>
                 <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
-                  {agent.timeSavingsPerMonth} hod/měsíc
+                  {agent.time_savings_per_month} hod/měsíc
                 </Badge>
               </div>
               <div className="flex items-center justify-between text-sm">
