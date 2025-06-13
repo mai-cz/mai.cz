@@ -19,24 +19,13 @@ const HeroSection = () => {
 
   return (
     <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
-      {/* Modern animated background */}
+      {/* Minimalistic gradient background with subtle grid */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        {/* Main gradient background - mobile: více bílé zleva, desktop: původní */}
-        <div className="absolute inset-0 sm:bg-gradient-to-br sm:from-white sm:via-blue-50/30 sm:to-purple-50/40" style={{ background: 'linear-gradient(to right, white 0%, white 70%, #eff6ff 100%)' }}></div>
-        
-        {/* Large blob shapes */}
-        <div className="absolute top-0 -right-64 w-[40rem] h-[40rem] bg-gradient-to-br from-agent-purple/20 to-agent-blue/10 rounded-full blur-3xl animate-pulse-slow opacity-70"></div>
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-gradient-to-tr from-agent-orange/10 to-agent-red/10 rounded-full blur-3xl animate-pulse-slow" style={{
-          animationDelay: "1.5s"
-        }}></div>
-        <div className="absolute top-1/2 left-1/3 w-60 h-60 bg-gradient-to-r from-agent-blue/10 to-agent-purple/5 rounded-full blur-3xl animate-pulse-slow" style={{
-          animationDelay: "2.7s"
-        }}></div>
+        {/* Simple white to light blue gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-blue-50/40"></div>
         
         {/* Subtle grid pattern */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]" style={{
-          opacity: 0.15
-        }}></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3Y2ZmIiBvcGFjaXR5PSIwLjA4IiBzdHJva2Utd2lkdGg9IjAuNSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIgLz48L3N2Zz4=')]"></div>
       </div>
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
