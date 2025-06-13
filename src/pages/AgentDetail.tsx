@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { 
   ChevronLeft, 
   Clock, 
-  DollarSign, 
   TrendingUp, 
   Star, 
   Users, 
@@ -152,13 +151,6 @@ const AgentDetail = () => {
   const agentInputs = agent ? getAgentInputs(agent) : [];
   const agentOutputs = agent ? getAgentOutputs(agent) : [];
   const useCaseExamples = agent ? getRealisticUseCases(agent) : [];
-
-  const agentStats = {
-    totalUsers: agent?.usage_count || Math.floor(Math.random() * 5000) + 1000,
-    averageTimeSaved: Math.floor((agent?.time_savings_per_month || 40) / 30), // denní úspora
-    averageMoneySaved: agent?.money_savings_per_month || Math.floor(Math.random() * 50000) + 20000,
-    satisfactionRate: Math.round(agent?.rating || 4.8) * 20 // konverze 1-5 na procenta
-  };
 
   // Fallback demo data for examples
   const demoExamples = [
@@ -325,7 +317,7 @@ const AgentDetail = () => {
                       transition={{ duration: 0.6, delay: 0.2 }}
                       className="bg-blue-50 rounded-2xl p-6 text-center border border-blue-100 hover:shadow-lg transition-all duration-300"
                     >
-                      <DollarSign className="h-8 w-8 text-blue-600 mx-auto mb-3" />
+                      <TrendingUp className="h-8 w-8 text-blue-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-blue-800 mb-1">
                         {agent.money_savings_per_month?.toLocaleString()} Kč
                       </div>
@@ -375,11 +367,11 @@ const AgentDetail = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 text-yellow-400" />
-                      <span>4.9/5 hodnocení</span>
+                      <span>{agent.rating}/5 hodnocení</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Users className="h-4 w-4 text-blue-500" />
-                      <span>{agentStats.totalUsers.toLocaleString()}+ uživatelů</span>
+                      <CheckCircle className="h-4 w-4 text-blue-500" />
+                      <span>Český support</span>
                     </div>
                   </motion.div>
                 </motion.div>
@@ -489,50 +481,7 @@ const AgentDetail = () => {
                   </motion.div>
                 </div>
 
-                {/* Stats section */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
-                  viewport={{ once: true }}
-                  className="mb-20"
-                >
-                  <h3 className="text-3xl font-bold text-gray-900 mb-8 text-center">Ověřené výsledky</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
-                      <CardContent className="p-6 text-center">
-                        <div className="text-3xl font-bold text-gray-900 mb-2">
-                          {agentStats.averageTimeSaved}h
-                        </div>
-                        <div className="text-sm text-gray-600">průměrná úspora času denně</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
-                      <CardContent className="p-6 text-center">
-                        <div className="text-3xl font-bold text-gray-900 mb-2">
-                          {agentStats.averageMoneySaved.toLocaleString()}
-                        </div>
-                        <div className="text-sm text-gray-600">Kč ušetřeno měsíčně</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
-                      <CardContent className="p-6 text-center">
-                        <div className="text-3xl font-bold text-gray-900 mb-2">
-                          {agentStats.satisfactionRate}%
-                        </div>
-                        <div className="text-sm text-gray-600">spokojenost uživatelů</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
-                      <CardContent className="p-6 text-center">
-                        <div className="text-3xl font-bold text-gray-900 mb-2">
-                          {agentStats.totalUsers.toLocaleString()}+
-                        </div>
-                        <div className="text-sm text-gray-600">aktivních uživatelů</div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </motion.div>
+
 
                 {/* Target Audience */}
                 {agent?.target_audience && (
