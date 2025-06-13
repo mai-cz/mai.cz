@@ -199,18 +199,18 @@ const ContentPage = () => {
       icon: <BookOpen className="h-5 w-5" />,
       color: "green",
       gradient: "from-green-500 to-emerald-600",
-      count: `${tutorials.length}`,
-      countLabel: getCountLabel(tutorials.length, "ukázka", "ukázky", "ukázek"),
-      comingSoon: tutorials.length === 0
+      count: "0",
+      countLabel: "ukázek",
+      comingSoon: true
     },
     {
       id: "demo-rychle-funkce",
       title: "Demo Rychlé Funkce",
-      description: "Jednoduché AI nástroje pro každodenní použití",
+      description: "AI nástroje pro každodenní použití",
       icon: <Wrench className="h-5 w-5" />,
       color: "blue",
       gradient: "from-blue-500 to-cyan-600",
-      count: "12",
+      count: "6",
       countLabel: "funkcí"
     },
     {
@@ -230,9 +230,9 @@ const ContentPage = () => {
       icon: <GraduationCap className="h-5 w-5" />,
       color: "blue",
       gradient: "from-blue-500 to-cyan-600",
-      count: `${courses.length}`,
-      countLabel: getCountLabel(courses.length, "kurz", "kurzy", "kurzů"),
-      comingSoon: true
+      count: "0",
+      countLabel: "kurzů",
+      comingSoon: false
     },
     {
       id: "nastroje",

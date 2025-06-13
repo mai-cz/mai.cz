@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { GraduationCap, Bell, CheckCircle, Loader2 } from "lucide-react";
+import { GraduationCap, Bell, CheckCircle, Loader2, Lock, Star, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 
 const AkademieContent = () => {
@@ -86,6 +88,107 @@ const AkademieContent = () => {
             <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
               <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{animationDelay: '1.5s'}}></div>
               <span className="text-sm text-gray-700">Komunitní podpora</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Mock kurzy s blur efektem */}
+        <div className="mb-16 relative">
+          <div className="filter blur-sm">
+            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {[
+                {
+                  title: "Úvod do AI pro začátečníky",
+                  description: "Základy umělé inteligence a jak ji využít v každodenním životě",
+                  instructor: "Jan Novák",
+                  students: "1,240",
+                  rating: "4.8",
+                  level: "Začátečník",
+                  image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&w=600"
+                },
+                {
+                  title: "ChatGPT pro firmy",
+                  description: "Praktické využití ChatGPT v businessu a automatizaci procesů",
+                  instructor: "Marie Svobodová",
+                  students: "892",
+                  rating: "4.9",
+                  level: "Středně pokročilý",
+                  image: "https://images.unsplash.com/photo-1686191128892-34a291ad7786?ixlib=rb-4.0.3&w=600"
+                },
+                {
+                  title: "AI nástroje pro kreativce",
+                  description: "Revoluce v designu, psaní a vytváření obsahu pomocí AI",
+                  instructor: "Tomáš Černý",
+                  students: "567",
+                  rating: "4.7",
+                  level: "Pokročilý",
+                  image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&w=600"
+                }
+              ].map((course, index) => (
+                <Card key={index} className="overflow-hidden bg-white border border-gray-200">
+                  <div className="aspect-[16/9] bg-gray-100 relative overflow-hidden">
+                    <img 
+                      src={course.image}
+                      alt={course.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between mb-2">
+                      <Badge className={`
+                        ${course.level === "Začátečník" ? "bg-green-50 text-green-700 border-green-200" : 
+                          course.level === "Středně pokročilý" ? "bg-blue-50 text-blue-700 border-blue-200" :
+                          "bg-purple-50 text-purple-700 border-purple-200"}`}
+                      >
+                        {course.level}
+                      </Badge>
+                      <div className="flex items-center gap-1 text-amber-500">
+                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                        <span className="text-xs font-medium">{course.rating}</span>
+                      </div>
+                    </div>
+                    
+                    <CardTitle className="text-lg">{course.title}</CardTitle>
+                    <p className="text-gray-600 text-sm mt-2">{course.description}</p>
+                  </CardHeader>
+
+                  <CardContent className="pt-2">
+                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                      <div className="flex items-center gap-1">
+                        <User className="h-3 w-3" />
+                        <span>{course.instructor}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <GraduationCap className="h-3 w-3" />
+                        <span>{course.students} studentů</span>
+                      </div>
+                    </div>
+                    
+                    <Button className="w-full bg-slate-800 hover:bg-slate-700 text-white">
+                      Zobrazit kurz
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+          
+          {/* Overlay s zámkem */}
+          <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] flex items-center justify-center">
+            <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-200 text-center max-w-md mx-4">
+              <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                <Lock className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                Kurzy v přípravě
+              </h3>
+              <p className="text-gray-600 mb-6">
+                Naše AI akademie se připravuje. Kurzy budou brzy k dispozici!
+              </p>
+              <Badge className="bg-purple-50 text-purple-700 border-purple-200 px-4 py-2">
+                Spuštění brzy
+              </Badge>
             </div>
           </div>
         </div>

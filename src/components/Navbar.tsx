@@ -28,7 +28,7 @@ const Navbar = () => {
   const menuItems = [
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/agenti", label: "Agenti", icon: <Bot className="h-5 w-5" /> },
-    { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
+    { path: "/obsah", label: "Demo", icon: <FileText className="h-5 w-5" /> },
     { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
@@ -45,7 +45,7 @@ const Navbar = () => {
           <DesktopNavMenu menuItems={menuItems} isAdmin={false} />
         </div>
         
-        {/* Pravá část: Dashboard + Notifikace + UserMenu + MobileMenu */}
+        {/* Pravá část: Dashboard + Notifikace + UserMenu */}
         <div className="flex items-center gap-3 w-[320px] justify-end">
           {/* Dashboard Button (Desktop) - pouze pro přihlášené uživatele */}
           {user && (
@@ -99,8 +99,8 @@ const Navbar = () => {
             )}
           </div>
           
-          {/* Mobile Menu - Hamburger + Bottom Navigation */}
-          <MobileMenu menuItems={menuItems} isAdmin={false} showHamburger={true} />
+          {/* Mobile Menu - Bottom Navigation (bez hamburger menu) */}
+          <MobileMenu menuItems={menuItems} isAdmin={false} showHamburger={false} />
         </div>
       </div>
     </nav>

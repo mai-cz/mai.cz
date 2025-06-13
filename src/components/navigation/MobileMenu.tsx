@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Brain } from "lucide-react";
+import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Bot } from "lucide-react";
 import UserMenu from "./UserMenu";
 // import PlatformSearch from "./PlatformSearch";
 import { cn } from "@/lib/utils";
@@ -33,22 +33,17 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
   const navigationItems = [
     { path: "/", label: "Domů", icon: <Home className="h-5 w-5" /> },
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
-    { path: "/obsah", label: "Obsah", icon: <FileText className="h-5 w-5" /> },
+    { path: "/agenti", label: "Agenti", icon: <Bot className="h-5 w-5" /> },
+    { path: "/obsah", label: "Demo", icon: <FileText className="h-5 w-5" /> },
     { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
-  // Add admin link if user is admin, otherwise add "Nahradí tě?" link
+  // Add admin link if user is admin (bez AI kalkulačky)
   if (isAdmin) {
     navigationItems.push({ 
       path: "/administrace", 
       label: "Admin", 
       icon: <Shield className="h-5 w-5" /> 
-    });
-  } else {
-    navigationItems.push({ 
-      path: "/nahradi-te", 
-      label: "AI?", 
-      icon: <Brain className="h-5 w-5" /> 
     });
   }
 
@@ -70,11 +65,6 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
       return location.pathname === "/komunita" || 
              location.pathname === "/dashboard/komunita";
     }
-
-    // Special case for "Nahradí tě?" - activate for /nahradi-te paths
-    if (itemPath === "/nahradi-te") {
-      return location.pathname.startsWith("/nahradi-te");
-    }
     
     return location.pathname === itemPath || 
            (itemPath !== "/" && location.pathname.startsWith(itemPath));
@@ -82,7 +72,7 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
 
   return (
     <>
-      {/* More menu button (top right) */}
+      {/* More menu button (top right) - zobrazuje se pouze pokud je povoleno */}
       {showHamburger && (
         <div className="md:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -120,16 +110,19 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
                   </Link>
                 ))}
                 
-                <Link 
-                  to={isAdmin ? "/administrace" : "/nahradi-te"}
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-5 h-5 text-gray-600">
-                    {isAdmin ? <Shield className="h-5 w-5" /> : <Brain className="h-5 w-5" />}
-                  </div>
-                  <span>{isAdmin ? "Administrace" : "Nahradí tě?"}</span>
-                </Link>
+                {/* Admin link pouze pro administrátory - bez AI kalkulačky */}
+                {isAdmin && (
+                  <Link 
+                    to="/administrace"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
+                  >
+                    <div className="w-5 h-5 text-gray-600">
+                      <Shield className="h-5 w-5" />
+                    </div>
+                    <span>Administrace</span>
+                  </Link>
+                )}
                 
                 <div className="pt-4 mt-4 border-t border-gray-200">
                   <UserMenu />
@@ -140,37 +133,50 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
         </div>
       )}
 
-      {/* Bottom Navigation Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] bg-white/95 backdrop-blur-sm pb-safe border-t-2 border-gray-100">
-        <div className="flex justify-around items-center h-16 bg-white/90">
+      {/* Enhanced Bottom Navigation Bar - výraznější UI/UX */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] bg-white/98 backdrop-blur-lg pb-safe border-t-2 border-gray-200">
+        <div className="flex justify-around items-center h-20 bg-gradient-to-t from-white to-white/95 px-2">
           {navigationItems.slice(0, 5).map((item) => (
             <Link 
               key={item.path}
               to={item.path} 
               className={cn(
-                "flex flex-col items-center justify-center px-3 py-1.5 text-xs rounded-xl transition-all duration-300 min-w-[60px]",
+                "flex flex-col items-center justify-center px-2 py-2 text-xs rounded-2xl transition-all duration-300 min-w-[64px] relative",
                 isItemActive(item.path)
-                  ? "text-black font-semibold" 
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "text-blue-600 font-bold transform scale-110" 
+                  : "text-gray-500 hover:text-gray-700 hover:scale-105"
               )}
             >
+              {/* Active indicator */}
+              {isItemActive(item.path) && (
+                <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-blue-600 rounded-full shadow-sm" />
+              )}
+              
               <div className={cn(
-                "p-2 rounded-xl transition-all duration-300 border-2",
+                "p-3 rounded-2xl transition-all duration-300 border-2 shadow-sm",
                 isItemActive(item.path)
-                  ? "bg-black/10 scale-110 border-black/20 shadow-sm" 
-                  : "border-transparent hover:bg-gray-50 hover:border-gray-200 hover:scale-105"
+                  ? "bg-blue-50 border-blue-200 shadow-blue-100/50" 
+                  : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300 hover:shadow-md"
               )}>
-                {item.icon}
+                <div className={cn(
+                  "transition-all duration-200",
+                  isItemActive(item.path) ? "text-blue-600" : "text-gray-600"
+                )}>
+                  {item.icon}
+                </div>
               </div>
               <span className={cn(
-                "mt-1.5 font-medium text-[10px] leading-tight",
-                isItemActive(item.path) ? "text-black" : "text-gray-600"
+                "mt-1 font-semibold text-[10px] leading-tight text-center",
+                isItemActive(item.path) ? "text-blue-600" : "text-gray-600"
               )}>
                 {item.label}
               </span>
             </Link>
           ))}
         </div>
+        
+        {/* Subtle home indicator line */}
+        <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gray-300 rounded-full opacity-60" />
       </div>
     </>
   );
