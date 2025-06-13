@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause } from "lucide-react";
+import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -57,6 +57,20 @@ const CreateAgentPage = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  // Agent name mappings according to required order and renames from /agenti page
+  const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
+    "Marketplace Prodejce": { newName: "Marketplace prodejce", order: 1 },
+    "Sociální Showman": { newName: "Sociální showman", order: 2 },
+    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
+    "Reklamní Komando": { newName: "Reklamní komando", order: 4 },
+    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 5 },
+    "E-shop Copy Architect": { newName: "E-shop Auditor", order: 6 },
+    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 7 },
+    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 8 },
+    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 9 },
+    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 10 }
+  };
+
   const categories = [
     { id: 'all', name: 'Všechny agenty', icon: '🤖' },
     { id: 'E-commerce & Prodej', name: 'E-commerce & Prodej', icon: '🛒' },
@@ -85,11 +99,28 @@ const CreateAgentPage = () => {
     try {
       const { data, error } = await supabase
         .from("agents")
-        .select("*")
-        .order("roi", { ascending: false });
+        .select("*");
 
       if (error) throw error;
-      setAgents(data || []);
+      
+      // Apply name mappings and sort by required order from /agenti page
+      const mappedAgents = (data || []).map(agent => {
+        const mapping = agentNameMappings[agent.name];
+        if (mapping) {
+          return {
+            ...agent,
+            name: mapping.newName,
+            originalName: agent.name,
+            sortOrder: mapping.order
+          };
+        }
+        return { ...agent, sortOrder: 999 }; // Put unmapped agents at the end
+      });
+
+      // Sort by required order (same as /agenti page)
+      mappedAgents.sort((a: any, b: any) => a.sortOrder - b.sortOrder);
+      
+      setAgents(mappedAgents);
     } catch (error: any) {
       toast({
         title: "Chyba při načítání agentů",
@@ -105,135 +136,118 @@ const CreateAgentPage = () => {
     ? agents 
     : agents.filter(agent => agent.category === selectedCategory);
 
+  // Get category emoji
+  const getCategoryEmoji = (category: string) => {
+    const categoryMap: { [key: string]: string } = {
+      'Marketing & Reklama': '📢',
+      'E-commerce & Prodej': '🛒',
+      'Zákaznický servis': '🎧',
+      'Analýza & Výzkum': '📊',
+      'Plánování & Strategie': '🎯',
+    };
+    return categoryMap[category] || '🤖';
+  };
+
+  // Get real agent data functions (same as AgentsList)
+  const getAgentFeatures = (agent: Agent) => {
+    if (agent.features) {
+      return agent.features.split(' • ').filter(feature => feature.trim().length > 0);
+    }
+    return [
+      "24/7 dostupnost",
+      "Instantní odpovědi", 
+      "Učení z vašich dat"
+    ];
+  };
+
+  const getAgentOutputs = (agent: Agent) => {
+    if (agent.outputs) {
+      return agent.outputs.split(' • ').filter(output => output.trim().length > 0);
+    }
+    return ["Připravený obsah pro použití"];
+  };
+
   const AgentCard = ({ agent }: { agent: Agent }) => {
     const handleUseAgent = () => {
       navigate(`/dashboard/agent/${agent.slug}`);
     };
 
-    // Generate modern avatars based on agent name
-    const getAgentAvatar = (agent: Agent) => {
-      const avatars: { [key: string]: string } = {
-        'Marketplace Prodejce': '🛍️',
-        'E-shop Copy Architect': '✍️',
-        'Reklamní Komando': '🎯',
-        'Sociální Showman': '📱',
-        'Reality & Auto Asistent': '🏠',
-        'Zákaznický AI Supporter': '🎧',
-        'Tržní Analytik & Konkurence Radar': '📊',
-        'AI Recenzní Architekt': '⭐',
-        'Rok v prodeji – Sezónní Plánovač': '📅',
-        'AI Výkupář / Sběrač příležitostí': '💎'
-      };
-      
-      return avatars[agent.name] || (
-        agent.category === 'Marketing & Reklama' ? '📢' :
-        agent.category === 'E-commerce & Prodej' ? '🛒' :
-        agent.category === 'Zákaznický servis' ? '🤝' :
-        agent.category === 'Analýza & Výzkum' ? '📈' :
-        agent.category === 'Plánování & Strategie' ? '🎯' :
-        '🤖'
-      );
-    };
-
-    const avatar = getAgentAvatar(agent);
+    const agentFeatures = getAgentFeatures(agent);
+    const agentOutputs = getAgentOutputs(agent);
 
     return (
-      <Card className="relative overflow-hidden hover:shadow-xl transition-shadow duration-200 cursor-pointer group bg-white border border-gray-200 hover:border-gray-300">
-        {/* Subtle gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 via-purple-50/0 to-blue-50/0 group-hover:from-blue-50/30 group-hover:via-purple-50/20 group-hover:to-blue-50/30 transition-opacity duration-200"></div>
-        
-        <CardHeader className="relative pb-3">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center group-hover:from-blue-50 group-hover:to-purple-50 transition-colors duration-200 border border-gray-200 group-hover:border-blue-200">
-              <span className="text-2xl">{avatar}</span>
+      <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 bg-white border border-gray-200 hover:border-gray-300 group">
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center group-hover:bg-gray-100 transition-colors duration-200">
+              <span className="text-xl">{getCategoryEmoji(agent.category)}</span>
             </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 group-hover:text-gray-800 transition-colors leading-tight">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-gray-900 leading-tight text-base">
                 {agent.name}
               </h3>
-              <span className="text-xs text-gray-500 font-medium uppercase tracking-wide">
-                {agent.category}
-              </span>
+              <div className="flex items-center gap-2 mt-1">
+                <Badge variant="secondary" className="bg-gray-100 text-gray-600 text-xs px-2 py-1">
+                  {agent.category}
+                </Badge>
+                <div className="flex items-center gap-1">
+                  <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                  <span className="text-xs text-gray-500">{agent.rating || 4.8}</span>
+                </div>
+              </div>
             </div>
           </div>
           
-          {/* Description */}
-          <div className="space-y-2">
-            <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
-              {agent.description}
-            </p>
-          </div>
-
-          {/* Target Audience */}
-          {agent.target_audience && (
-            <div className="mt-3 p-2 bg-blue-50 rounded-lg border border-blue-100">
-              <p className="text-xs font-medium text-blue-800 mb-1">Pro koho:</p>
-              <p className="text-xs text-blue-700 leading-relaxed">
-                {agent.target_audience}
-              </p>
-            </div>
-          )}
+          <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
+            {agent.description}
+          </p>
         </CardHeader>
         
-        <CardContent className="relative pt-0 space-y-4">
-          {/* Key Features */}
-          {agent.features && (
-            <div className="space-y-2">
-              <h5 className="text-xs font-semibold text-gray-800 uppercase tracking-wide">Klíčové funkce:</h5>
-              <div className="text-xs text-gray-600 leading-relaxed">
-                {agent.features.split('•').filter(f => f.trim()).slice(0, 3).map((feature, index) => (
-                  <div key={index} className="flex items-start gap-2 mb-1">
-                    <span className="text-blue-500 mt-0.5">•</span>
-                    <span>{feature.trim()}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Impact metrics - compact but visible */}
-          <div className="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg group-hover:bg-blue-50/50 transition-colors duration-200">
-            <div className="text-center">
-              <p className="text-lg font-semibold text-gray-900">{agent.roi}x</p>
-              <p className="text-xs text-gray-500">ROI</p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-semibold text-gray-900">{agent.time_savings_per_month}h</p>
-              <p className="text-xs text-gray-500">úspora/měsíc</p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-semibold text-gray-900">{Math.round(agent.money_savings_per_month / 1000)}K</p>
-              <p className="text-xs text-gray-500">Kč úspora</p>
+        <CardContent className="pt-0 space-y-4">
+          {/* Key Features - simplified like /agenti */}
+          <div className="space-y-2">
+            <h5 className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Klíčové funkce:</h5>
+            <div className="space-y-1">
+              {agentFeatures.slice(0, 3).map((feature, index) => (
+                <div key={index} className="flex items-start gap-2 text-xs text-gray-600">
+                  <CheckCircle className="h-3 w-3 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span>{feature.trim()}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Inputs and Outputs - Expandable */}
-          {(agent.inputs || agent.outputs) && (
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {agent.inputs && (
-                  <div className="p-2 bg-green-50 rounded border border-green-100">
-                    <p className="font-semibold text-green-800 mb-1">Vstupy:</p>
-                    <p className="text-green-700 line-clamp-2">
-                      {agent.inputs.split('•')[1]?.trim() || agent.inputs.split('•')[0]?.trim()}
-                    </p>
-                  </div>
-                )}
-                {agent.outputs && (
-                  <div className="p-2 bg-purple-50 rounded border border-purple-100">
-                    <p className="font-semibold text-purple-800 mb-1">Výstupy:</p>
-                    <p className="text-purple-700 line-clamp-2">
-                      {agent.outputs.split('•')[0]?.trim()}
-                    </p>
-                  </div>
-                )}
+          {/* Value metrics - compact and clean like /agenti */}
+          <div className="grid grid-cols-3 gap-3 py-3">
+            <div className="text-center p-3 bg-emerald-50 rounded-lg">
+              <Clock className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
+              <div className="text-lg font-semibold text-emerald-800">
+                {agent.time_savings_per_month}h
               </div>
+              <div className="text-xs text-emerald-600">ušetří/měsíc</div>
             </div>
-          )}
+            
+            <div className="text-center p-3 bg-blue-50 rounded-lg">
+              <span className="text-sm font-bold text-blue-600 mx-auto mb-1 block">Kč</span>
+              <div className="text-lg font-semibold text-blue-800">
+                {Math.round(agent.money_savings_per_month / 1000)}K
+              </div>
+              <div className="text-xs text-blue-600">úspora/měsíc</div>
+            </div>
+            
+            <div className="text-center p-3 bg-purple-50 rounded-lg">
+              <TrendingUp className="h-4 w-4 text-purple-600 mx-auto mb-1" />
+              <div className="text-lg font-semibold text-purple-800">
+                {agent.roi}%
+              </div>
+              <div className="text-xs text-purple-600">ROI</div>
+            </div>
+          </div>
 
+          {/* Simple CTA like /agenti */}
           <Button 
             onClick={handleUseAgent}
-            className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 transition-colors duration-200 group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:shadow-lg"
+            className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 transition-colors duration-200 group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600"
             size="lg"
           >
             <Bot className="w-4 h-4 mr-2" />
@@ -249,7 +263,7 @@ const CreateAgentPage = () => {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-3">
-          <Skeleton className="w-12 h-12 rounded-lg" />
+          <Skeleton className="w-10 h-10 rounded-lg" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-20" />
@@ -257,14 +271,13 @@ const CreateAgentPage = () => {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Skeleton className="h-10 w-full" />
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-4 w-18" />
-          <Skeleton className="h-4 w-16" />
-        </div>
         <Skeleton className="h-8 w-full" />
+        <div className="grid grid-cols-3 gap-3">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+        <Skeleton className="h-10 w-full" />
       </CardContent>
     </Card>
   );
@@ -420,7 +433,7 @@ const CreateAgentPage = () => {
         </div>
       </div>
 
-      {/* Agent Grid */}
+      {/* Agent Grid - simpler layout like /agenti */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {loading ? (
           Array.from({ length: 6 }).map((_, i) => <LoadingSkeleton key={i} />)

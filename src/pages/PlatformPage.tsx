@@ -55,6 +55,8 @@ const PlatformPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<{src: string, alt: string} | null>(null);
   
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
@@ -147,7 +149,7 @@ const PlatformPage = () => {
       detail: "Každý agent je navržený pro konkrétní typ práce - marketing, podporu, analýzy. Nemusíte se učit složité prompty, prostě popíšete co potřebujete.",
       color: "from-blue-500 to-purple-500",
       link: "/agenti",
-      screenshot: "/meta-img-agents.png"
+      screenshot: "/platforma-agenti.png"
     },
     {
       icon: Zap,
@@ -156,7 +158,7 @@ const PlatformPage = () => {
       detail: "Překlad, sumarizace, přepis textu, tvorba obsahu. Bez složitého nastavování - zadáte požadavek, dostanete výsledek.",
       color: "from-emerald-500 to-teal-500",
       link: "/obsah",
-      screenshot: "/ai-platform-meta.png"
+      screenshot: "/platforma-rychle-funkce.png"
     },
     {
       icon: Database,
@@ -165,7 +167,7 @@ const PlatformPage = () => {
       detail: "Agent se naučí z vašich materiálů a bude odpovídat ve vašem stylu. Postupně si vybudujete vlastní knowledge base.",
       color: "from-orange-500 to-red-500",
       link: "/dashboard",
-      screenshot: "/meta-img-agents.png"
+      screenshot: "/platforma-moje-data.png"
     },
     {
       icon: Users,
@@ -174,7 +176,7 @@ const PlatformPage = () => {
       detail: "Začínáme malou komunitou lidí, kteří zkoušejí AI v práci. Sdílíme tipy, co funguje a co ne.",
       color: "from-purple-500 to-pink-500",
       link: "/komunita",
-      screenshot: "/ai-platform-meta.png"
+      screenshot: "/platforma-komunita.png"
     }
   ];
 
@@ -243,6 +245,11 @@ const PlatformPage = () => {
     } catch (error) {
       console.error('Google auth error:', error);
     }
+  };
+
+  const handleImageClick = (imageSrc: string, imageAlt: string) => {
+    setSelectedImage({ src: imageSrc, alt: imageAlt });
+    setShowImageModal(true);
   };
 
   return (
@@ -563,13 +570,21 @@ const PlatformPage = () => {
 
                       {/* Screenshot */}
                       <div className="flex-1">
-                        <div className="relative group">
+                        <div className="relative group cursor-pointer" onClick={() => handleImageClick(feature.screenshot, `${feature.title} rozhraní`)}>
                           <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-3xl p-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
                             <img 
                               src={feature.screenshot} 
                               alt={`${feature.title} rozhraní`}
-                              className="w-full h-72 object-cover rounded-2xl shadow-sm"
+                              className="w-full h-72 object-cover rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
                             />
+                            {/* Overlay pro indikaci kliknutí */}
+                            <div className="absolute inset-6 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                              <div className="bg-white/90 rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
+                                <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                                </svg>
+                              </div>
+                            </div>
                           </div>
                           <div className="absolute -bottom-3 -right-3 w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-lg">
                             <Sparkles className="h-5 w-5 text-white" />
@@ -859,6 +874,32 @@ const PlatformPage = () => {
                   </>
                 )}
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Image Modal */}
+        <Dialog open={showImageModal} onOpenChange={setShowImageModal}>
+          <DialogContent className="max-w-[95vw] w-full h-[95vh] p-0 border-0 bg-transparent shadow-none">
+            <div className="relative h-full overflow-hidden">
+              <button
+                onClick={() => setShowImageModal(false)}
+                className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors duration-300"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              
+              {selectedImage && (
+                <div className="h-full flex items-center justify-center p-4">
+                  <img 
+                    src={selectedImage.src} 
+                    alt={selectedImage.alt}
+                    className="max-h-full max-w-full object-contain shadow-2xl"
+                  />
+                </div>
+              )}
             </div>
           </DialogContent>
         </Dialog>
