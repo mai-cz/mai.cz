@@ -243,13 +243,13 @@ const AgentDetail = () => {
   return (
     <>
       <Helmet>
-        <title>{agent.name} | AI Agent | MAI.cz</title>
-        <meta name="description" content={`${agent.description} Ušetří ${agent.time_savings_per_month}h měsíčně. Vyzkoušejte zdarma.`} />
-        <meta property="og:title" content={`${agent.name} | AI Agent | MAI.cz`} />
-        <meta property="og:description" content={`${agent.description} Ušetří ${agent.time_savings_per_month}h měsíčně. Vyzkoušejte zdarma.`} />
+        <title>{agent?.name || 'AI Agent'} | AI Agent | MAI.cz</title>
+        <meta name="description" content={`${agent?.description || 'AI Agent pro automatizaci práce'} Ušetří ${agent?.time_savings_per_month || 10}h měsíčně. Vyzkoušejte zdarma.`} />
+        <meta property="og:title" content={`${agent?.name || 'AI Agent'} | AI Agent | MAI.cz`} />
+        <meta property="og:description" content={`${agent?.description || 'AI Agent pro automatizaci práce'} Ušetří ${agent?.time_savings_per_month || 10}h měsíčně. Vyzkoušejte zdarma.`} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://mai.cz/agenti/${agent.slug}`} />
-        <meta property="og:image" content={agent.image_url || "/ai-platform-meta.png"} />
+        <meta property="og:url" content={`https://mai.cz/agenti/${agent?.slug || 'ai-agent'}`} />
+        <meta property="og:image" content={agent?.image_url || "/ai-platform-meta.png"} />
         <meta name="robots" content="index, follow" />
       </Helmet>
 
@@ -284,17 +284,17 @@ const AgentDetail = () => {
                   {/* Category badge */}
                   <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200">
                     <Sparkles className="h-3 w-3 mr-1" />
-                    {agent.category}
+                    {agent?.category || 'AI Agent'}
                   </Badge>
 
                   {/* Agent name */}
                   <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
-                    {agent.name}
+                    {agent?.name || 'AI Agent'}
                   </h1>
 
                   {/* Description */}
                   <p className="text-xl text-gray-600 mb-8 leading-relaxed max-w-3xl mx-auto">
-                    {agent.description}
+                    {agent?.description || 'Inteligentní AI agent pro automatizaci vašich úkolů a zvýšení produktivity.'}
                   </p>
 
                   {/* Key metrics - MOST IMPORTANT */}
@@ -307,7 +307,7 @@ const AgentDetail = () => {
                     >
                       <Clock className="h-8 w-8 text-emerald-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-emerald-800 mb-1">
-                        {agent.time_savings_per_month}h
+                        {agent?.time_savings_per_month || 10}h
                       </div>
                       <div className="text-emerald-700 font-medium">ušetří čas měsíčně</div>
                     </motion.div>
@@ -319,7 +319,7 @@ const AgentDetail = () => {
                     >
                       <TrendingUp className="h-8 w-8 text-blue-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-blue-800 mb-1">
-                        {agent.money_savings_per_month?.toLocaleString()} Kč
+                        {agent?.money_savings_per_month?.toLocaleString() || '15,000'} Kč
                       </div>
                       <div className="text-blue-700 font-medium">ušetří náklady měsíčně</div>
                     </motion.div>
@@ -331,7 +331,7 @@ const AgentDetail = () => {
                     >
                       <TrendingUp className="h-8 w-8 text-purple-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-purple-800 mb-1">
-                        {agent.roi}%
+                        {agent?.roi || 350}%
                       </div>
                       <div className="text-purple-700 font-medium">návratnost investice</div>
                     </motion.div>
@@ -367,7 +367,7 @@ const AgentDetail = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 text-yellow-400" />
-                      <span>{agent.rating}/5 hodnocení</span>
+                      <span>{agent?.rating || 4.8}/5 hodnocení</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <CheckCircle className="h-4 w-4 text-blue-500" />
@@ -383,7 +383,7 @@ const AgentDetail = () => {
 
           {/* Video Section */}
           <section className="bg-white py-20 relative">
-            <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} />
+            <AgentVideoSection videoUrl={agent?.image_url || ""} agentName={agent?.name || 'AI Agent'} />
             {/* Connecting element */}
             <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-gray-50"></div>
           </section>
@@ -481,8 +481,6 @@ const AgentDetail = () => {
                   </motion.div>
                 </div>
 
-
-
                 {/* Target Audience */}
                 {agent?.target_audience && (
                   <motion.div 
@@ -499,7 +497,7 @@ const AgentDetail = () => {
                       <CardContent className="p-10 text-center">
                         <Users className="h-16 w-16 text-blue-600 mx-auto mb-6" />
                         <p className="text-xl text-gray-700 leading-relaxed">
-                          {agent.target_audience}
+                          {agent?.target_audience}
                         </p>
                       </CardContent>
                     </Card>
@@ -508,7 +506,7 @@ const AgentDetail = () => {
               </div>
             </div>
             {/* Connecting element */}
-            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-gray-50"></div>
           </section>
 
           {/* Workflow Section */}
@@ -596,42 +594,38 @@ const AgentDetail = () => {
             <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-gray-50"></div>
           </section>
 
-          {/* Demo výstupy */}
-          {agent.color && (
-            <section className="py-20 bg-gray-50 relative">
+          {/* Agent Examples with Demo */}
+          {agent?.color && (
+            <section className="py-20 bg-white relative">
               <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="max-w-6xl mx-auto">
-                  <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                  >
-                    <h2 className="text-4xl font-bold text-gray-900 mb-4">Ukázky výstupů</h2>
+                  <div className="text-center mb-16">
+                    <h2 className="text-4xl font-bold text-gray-900 mb-4">Ukázky práce agenta</h2>
                     <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                      Podívejte se na konkrétní příklady toho, co agent vytvoří
+                      Podívejte se na konkrétní příklady toho, jak agent pracuje
                     </p>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2 }}
-                    viewport={{ once: true }}
-                  >
-                    <AgentExamples
-                      examples={demoExamples}
-                      color={agent.color}
-                      agentName={agent.name}
-                      getBorderColorClass={(color) => color === "purple" ? "border-agent-purple" : color === "blue" ? "border-agent-blue" : color === "red" ? "border-agent-red" : "border-agent-orange"}
-                      getButtonColorClass={(color) => color === "purple" ? "bg-agent-purple" : color === "blue" ? "bg-agent-blue" : color === "red" ? "bg-agent-red" : "bg-agent-orange"}
-                      getBackgroundGradient={(color) => color === "purple" ? "from-agent-purple/10 to-agent-purple/5" : color === "blue" ? "from-agent-blue/10 to-agent-blue/5" : color === "red" ? "from-agent-red/10 to-agent-red/5" : "from-agent-orange/10 to-agent-orange/5"}
-                    />
-                  </motion.div>
+                  </div>
+
+                  <Card className="border border-gray-200 bg-gradient-to-br from-gray-50/50 to-white shadow-lg">
+                    <CardHeader className="pb-4">
+                      <CardTitle className="text-lg text-blue-600 flex items-center gap-2">
+                        <Sparkles className="h-5 w-5" />
+                        Živá ukázka agenta
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <AgentExamples 
+                        examples={demoExamples}
+                        color={agent?.color || 'blue'}
+                        agentName={agent?.name || 'AI Agent'}
+                        getBorderColorClass={(color: string) => color === "purple" ? "border-agent-purple" : color === "blue" ? "border-agent-blue" : color === "red" ? "border-agent-red" : "border-agent-orange"}
+                        getButtonColorClass={(color: string) => color === "purple" ? "bg-agent-purple" : color === "blue" ? "bg-agent-blue" : color === "red" ? "bg-agent-red" : "bg-agent-orange"}
+                        getBackgroundGradient={(color: string) => color === "purple" ? "from-agent-purple/10 to-agent-purple/5" : color === "blue" ? "from-agent-blue/10 to-agent-blue/5" : color === "red" ? "from-agent-red/10 to-agent-red/5" : "from-agent-orange/10 to-agent-orange/5"}
+                      />
+                    </CardContent>
+                  </Card>
                 </div>
               </div>
-              {/* Connecting element */}
-              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
             </section>
           )}
 
@@ -736,7 +730,7 @@ const AgentDetail = () => {
                   <Sparkles className="h-8 w-8 text-white" />
                 </div>
                 <DialogTitle className="text-2xl font-bold text-gray-900">
-                  {showRegistrationForm ? "Vytvořit účet" : `Aktivovat: ${agent.name}`}
+                  {showRegistrationForm ? "Vytvořit účet" : `Aktivovat: ${agent?.name || 'AI Agent'}`}
                 </DialogTitle>
               </DialogHeader>
               
