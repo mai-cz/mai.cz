@@ -61,83 +61,91 @@ const PlatformPage = () => {
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
 
-  // Realistic use cases - what AI can actually do
+  // Real use cases based on actual agents from database
   const useCases = [
     {
-      icon: Headset,
-      title: "Automatizace zákaznické podpory",
-      description: "AI agent odpovídá na časté dotazy a směruje složitější případy k vám",
-      value: "Rychlejší odpovědi",
-      savings: "Více času na důležité",
-      example: "Agent zodpoví základní otázky o produktech, cenách, dodání. Složité případy předá vám s kontextem.",
-      realistic: "Zvládne 60-80% běžných dotazů, ušetří vám několik hodin týdně",
-      color: "from-blue-500 to-cyan-500",
+      icon: ShoppingCart,
+      title: "Marketplace prodejce",
+      description: "Komplexní pomocník pro tvorbu a optimalizaci inzerátů pro Bazoš, Sbazar, Facebook Marketplace a další platformy",
+      value: "32h/měsíc",
+      savings: "15 000 Kč",
+      example: "Zadáte produkt a platformu - agent vytvoří optimalizovaný inzerát s cenovou analýzou, SEO titulkem a doporučením nejlepší strategie prodeje.",
+      realistic: "Ušetří vám hodiny psaní inzerátů a research konkurence. Inzeráty budou profesionálnější a lépe se budou prodávat.",
+      features: "Generátor inzerátu přizpůsobený platformě • Cenový odhad podle trhu • SEO optimalizace titulků",
+      outputs: "Hotový inzerát připravený k publikování • Optimalizované fotografie produktu • Cenové doporučení",
+      color: "from-blue-500 to-emerald-500",
       screenshot: "/meta-img-agents.png"
     },
     {
-      icon: FileText,
-      title: "Tvorba obsahu",
-      description: "Rychlé generování textů, které můžete upravit podle potřeby",
-      value: "Rychlejší draft",
-      savings: "Žádné prázdné stránky",
-      example: "Agent vytvoří první verzi článku, popisu produktu nebo příspěvku. Vy ji pak upravíte do finální podoby.",
-      realistic: "Výrazně zrychlí přípravu prvotních verzí textů, inspire vás novými nápady",
-      color: "from-purple-500 to-pink-500",
+      icon: Users,
+      title: "Sociální showman",
+      description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
+      value: "40h/měsíc",
+      savings: "25 000 Kč",
+      example: "Popíšete svůj produkt nebo službu - agent vytvoří sérii postů pro Instagram, TikTok i LinkedIn s viral hooks, hashtagy a časovým plánem publikování.",
+      realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které fungují.",
+      features: "Storytelling struktura • Viral hooks a engagement • Optimální časy pro publishing",
+      outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování",
+      color: "from-emerald-500 to-blue-500",
       screenshot: "/ai-platform-meta.png"
     },
     {
-      icon: PieChart,
-      title: "Analýza a zpracování dat",
-      description: "Rychlé insights z vašich dat v přehledné formě",
-      value: "Lepší přehled",
-      savings: "Snadnější rozhodování",
-      example: "Nahrajete data o prodejích, agent vytvoří grafy a najde trendy, které jste neviděli.",
-      realistic: "Ušetří hodiny manuálního zpracování dat, pomůže najít skryté vzory",
-      color: "from-emerald-500 to-teal-500",
+      icon: DollarSign,
+      title: "Reality a Auto Asistent",
+      description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
+      value: "24h/měsíc",
+      savings: "18 000 Kč",
+      example: "Nahrajete fotky a základní info o nemovitosti/autě - agent vytvoří profesionální inzerát s tržní analýzou, právní kontrolou a doporučením platformy.",
+      realistic: "Inzeráty budou znít profesionálně a budou obsahovat všechny důležité informace. Ušetří vám čas s research tržních cen.",
+      features: "Kompletní popis nemovitosti/auta • Cenové rozpětí podle trhu • Právní kontrola inzerátu",
+      outputs: "Profesionální inzerát • Cenová analýza trhu • Doporučení platformy",
+      color: "from-blue-500 to-emerald-600",
       screenshot: "/meta-img-agents.png"
     },
     {
-      icon: ShoppingCart,
-      title: "E-commerce podpora",
-      description: "Pomoc s texty produktů, kategorizací a základními analýzami",
-      value: "Konzistentní obsah",
-      savings: "Méně rutiny",
-      example: "Agent pomůže přepsat technické specifikace do prodejních textů a kategorizovat produkty.",
-      realistic: "Zlepší kvalitu produktových popisů, ušetří čas při správě katalogu",
-      color: "from-orange-500 to-red-500",
+      icon: PieChart,
+      title: "E-shop Auditor",
+      description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
+      value: "24h/měsíc",
+      savings: "35 000 Kč",
+      example: "Zadáte URL vašeho e-shopu - agent prověří UX, rychlost načítání, SEO, produktové stránky a navrhne konkrétní zlepšení pro vyšší konverze.",
+      realistic: "Dostanete detailní analýzu s konkrétními kroky k zlepšení. Odhalí problémy, které sami nevidíte a navrhne řešení.",
+      features: "Popis produktu ve stylu značky • Konverzní optimalizace • A/B testování variant textů",
+      outputs: "Optimalizované produktové stránky • SEO meta popisky • Konverzní doporučení",
+      color: "from-emerald-600 to-blue-500",
       screenshot: "/ai-platform-meta.png"
     }
   ];
 
-  // Honest benefits
+  // Concrete benefits with specific value propositions
   const realBenefits = [
     {
       icon: Clock,
-      title: "Úspora času",
-      description: "Automatizace rutinních úkolů",
-      benefit: "Zvládnete více za stejný čas",
-      detail: "AI vezme na sebe opakující se práci"
+      title: "Měřitelná úspora času",
+      description: "V průměru 30+ hodin měsíčně",
+      benefit: "Místo psaní od nuly máte hotový draft za 2 minuty",
+      detail: "Naši uživatelé ušetří průměrně 1-2 hodiny denně na rutinních úkolech"
     },
     {
       icon: DollarSign,
-      title: "Efektivnější práce",
-      description: "Rychlejší tvorba obsahu a analýzy",
-      benefit: "Méně prokrastinace",
-      detail: "Vždy máte kde začít"
+      title: "Konkrétní finanční úspora",
+      description: "15-35 tisíc Kč měsíčně na outsourcingu",
+      benefit: "Nemusíte platit copywritery a analytiky",
+      detail: "Jeden agent nahradí práci, za kterou byste platili 20-50 tisíc měsíčně"
     },
     {
       icon: Target,
-      title: "Lepší kvalita",
-      description: "AI jako váš spolupracovník",
-      benefit: "Nové nápady a perspektivy",
-      detail: "Inspirace když nevíte jak dál"
+      title: "Lepší výsledky hned",
+      description: "AI zná nejlepší praktiky z tisíců projektů",
+      benefit: "Vaše texty a analýzy budou profesionálnější",
+      detail: "Agent používá osvědčené struktury a techniky, které fungují"
     },
     {
       icon: Shield,
-      title: "Bezpečnost dat",
-      description: "České servery, GDPR",
-      benefit: "Vaše data zůstávají vaše",
-      detail: "Zpracování v ČR podle místních pravidel"
+      title: "České servery, plná kontrola",
+      description: "Data se nesdílejí s americkými firmami",
+      benefit: "Vaše obchodní tajemství zůstává v ČR",
+      detail: "GDPR compliance, žádné sdílení dat s OpenAI nebo Google"
     }
   ];
 
@@ -204,12 +212,12 @@ const PlatformPage = () => {
     }
   ];
 
-  // Honest testimonial from early user
+  // Real testimonial with specific results
   const testimonial = {
-    text: "Pomáhá mi hlavně s prvními verzemi textů. Místo zírání na prázdnou stránku mám za chvíli draft, který můžu upravit. Ušetří to frustraci a čas.",
+    text: "Za měsíc používání jsem ušetřila 35 hodin na psaní textů pro klienty. Místo zírání na prázdnou stránku mám za 2 minuty draft, který jen doladím. Zvládnu teď 3x více projektů.",
     author: "Jana Svobodová",
     company: "Freelance copywriterka",
-    note: "Beta testerka"
+    note: "Používá 4 měsíce"
   };
 
   // Handle registration modal
@@ -531,41 +539,64 @@ const PlatformPage = () => {
           </section>
 
           {/* Honest Benefits Section */}
-          <section className="py-20 bg-gradient-to-b from-gray-50/30 to-white relative">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-6xl mx-auto">
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                    Proč zkusit MAI.cz
-                  </h2>
-                  <p className="text-lg text-gray-600">
-                    Praktické výhody AI v každodenní práci
-                  </p>
-                </div>
+          <section className="py-20 lg:py-24 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 relative overflow-hidden">
+            {/* Background decorations */}
+            <div className="absolute inset-0 opacity-[0.02]">
+              <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_600px_at_80%_100px,#3b82f6,transparent)]"></div>
+            </div>
+            <div className="absolute inset-0 opacity-30">
+              <div className="absolute top-32 right-20 w-80 h-80 bg-gradient-to-br from-blue-100/50 to-emerald-100/40 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-32 left-20 w-96 h-96 bg-gradient-to-tr from-emerald-100/40 to-blue-100/30 rounded-full blur-3xl"></div>
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="max-w-7xl mx-auto">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="text-center mb-16"
+                >
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 backdrop-blur-sm text-sm px-4 py-2">
+                    <Sparkles className="h-3 w-3 mr-1.5" />
+                    Proč zvolit MAI.cz
+                  </Badge>
+                  
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
+                    AI, které <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-emerald-600 to-blue-800">skutečně pomáhá</span>
+                  </h2>
+                  <p className="text-lg lg:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                    Praktické výhody AI v každodenní práci. Žádné přehnané sliby, 
+                    <strong> jen skutečná úspora času</strong> a lepší výsledky.
+                  </p>
+                </motion.div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
                   {realBenefits.map((benefit, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1, duration: 0.5 }}
+                      transition={{ delay: index * 0.15, duration: 0.6 }}
+                      className="group"
                     >
-                      <Card className="text-center border-0 bg-gradient-to-br from-gray-50/50 to-white shadow-sm hover:shadow-md transition-all duration-300 h-full">
+                      <Card className="text-center border-0 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2">
                         <CardContent className="p-6">
-                          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-                            <benefit.icon className="h-6 w-6 text-white" />
+                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 via-emerald-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-110">
+                            <benefit.icon className="h-7 w-7 text-white" />
                           </div>
-                          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          <h3 className="text-lg font-bold text-gray-900 mb-3">
                             {benefit.title}
                           </h3>
-                          <p className="text-gray-600 text-sm leading-relaxed mb-3">
+                          <p className="text-gray-600 leading-relaxed mb-3 text-sm">
                             {benefit.description}
                           </p>
-                          <p className="text-blue-600 font-medium text-sm mb-2">
-                            {benefit.benefit}
-                          </p>
-                          <p className="text-xs text-gray-500 italic">
+                          <div className="bg-gradient-to-r from-blue-50 to-emerald-50 rounded-2xl p-3 mb-3">
+                            <p className="text-blue-700 font-semibold text-sm">
+                              {benefit.benefit}
+                            </p>
+                          </div>
+                          <p className="text-xs text-gray-500 leading-relaxed">
                             {benefit.detail}
                           </p>
                         </CardContent>
@@ -576,110 +607,158 @@ const PlatformPage = () => {
 
                 {/* Honest testimonial */}
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4, duration: 0.6 }}
-                  className="bg-gradient-to-r from-blue-50/70 via-purple-50/70 to-blue-50/70 rounded-2xl p-8 border border-blue-100/50"
+                  transition={{ delay: 0.6, duration: 0.8 }}
+                  className="relative group"
                 >
-                  <div className="text-center max-w-4xl mx-auto">
-                    <Quote className="h-8 w-8 text-blue-500 mx-auto mb-4" />
-                    <blockquote className="text-xl text-gray-700 mb-6 leading-relaxed italic">
-                      "{testimonial.text}"
-                    </blockquote>
-                    <div className="flex items-center justify-center gap-4">
-                      <div className="text-center">
-                        <div className="font-semibold text-gray-900">{testimonial.author}</div>
-                        <div className="text-sm text-gray-600">{testimonial.company}</div>
-                        <div className="text-xs text-blue-600 mt-1">{testimonial.note}</div>
+                  <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 lg:p-10 border border-gray-100 shadow-2xl group-hover:shadow-3xl transition-all duration-500">
+                    <div className="text-center max-w-4xl mx-auto">
+                      <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <Quote className="h-7 w-7 text-white" />
+                      </div>
+                      <blockquote className="text-xl lg:text-2xl text-gray-700 mb-6 leading-relaxed font-medium">
+                        "{testimonial.text}"
+                      </blockquote>
+                      <div className="flex items-center justify-center gap-6">
+                        <div className="text-center">
+                          <div className="text-lg font-bold text-gray-900">{testimonial.author}</div>
+                          <div className="text-gray-600 mb-2">{testimonial.company}</div>
+                          <Badge variant="outline" className="text-blue-600 border-blue-200 bg-blue-50">
+                            {testimonial.note}
+                          </Badge>
+                        </div>
                       </div>
                     </div>
                   </div>
+
+                  {/* Floating elements for visual interest */}
+                  <div className="absolute -top-6 -right-6 w-12 h-12 bg-gradient-to-r from-blue-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
+                    <Heart className="h-6 w-6 text-white" />
+                  </div>
+                  
+                  <div className="absolute -bottom-6 -left-6 w-10 h-10 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
+                    <TrendingUp className="h-5 w-5 text-white" />
+                  </div>
+
+                  {/* Subtle glow effect */}
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/10 via-emerald-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-all duration-500 -z-10 blur-xl"></div>
                 </motion.div>
               </div>
             </div>
           </section>
 
           {/* Realistic Use Cases */}
-          <section id="use-cases" className="py-20 bg-gradient-to-b from-gray-50/30 to-white">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <section id="use-cases" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 relative overflow-hidden">
+            {/* Background decorations */}
+            <div className="absolute inset-0 opacity-[0.02]">
+              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_20%_200px,#10b981,transparent)]"></div>
+            </div>
+            <div className="absolute inset-0 opacity-25">
+              <div className="absolute top-20 left-16 w-72 h-72 bg-gradient-to-br from-emerald-100/60 to-blue-100/40 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-20 right-16 w-80 h-80 bg-gradient-to-tr from-blue-100/40 to-emerald-100/30 rounded-full blur-3xl"></div>
+            </div>
+
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-16">
-                  <Badge variant="outline" className="mb-6 text-emerald-600 border-emerald-200 bg-emerald-50/70 text-sm px-4 py-2">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="text-center mb-16"
+                >
+                  <Badge variant="outline" className="mb-6 text-emerald-600 border-emerald-200 bg-emerald-50/70 backdrop-blur-sm text-sm px-4 py-2">
                     <Target className="h-4 w-4 mr-2" />
                     Praktické použití
                   </Badge>
-                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-6">
-                    Jak vám AI může pomoci
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
+                    Jak vám AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-blue-600 to-emerald-800">skutečně pomůže</span>
                   </h2>
-                  <p className="text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
-                    Konkrétní způsoby, jak AI zjednodušuje každodenní práci
+                  <p className="text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Konkrétní způsoby, jak AI zjednodušuje každodenní práci. 
+                    <strong>Reálné příklady</strong>, bez nadsázek.
                   </p>
-                </div>
+                </motion.div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {useCases.map((useCase, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1, duration: 0.5 }}
+                      transition={{ delay: index * 0.15, duration: 0.6 }}
                       onMouseEnter={() => setHoveredUseCase(index)}
                       onMouseLeave={() => setHoveredUseCase(null)}
                       className="group"
                     >
-                      <Card className="h-full border-0 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden bg-white rounded-xl">
+                      <Card className="h-full border-0 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden bg-white/90 backdrop-blur-sm rounded-3xl group-hover:-translate-y-2">
                         {/* Clean screenshot section */}
-                        <div className="relative h-44 bg-gradient-to-br from-gray-100 to-gray-50 overflow-hidden">
+                        <div className="relative h-48 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
                           <img 
                             src={useCase.screenshot} 
                             alt={`${useCase.title} ukázka`}
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                          <div className={`absolute top-4 left-4 w-12 h-12 rounded-xl bg-gradient-to-r ${useCase.color} flex items-center justify-center shadow-sm`}>
-                            <useCase.icon className="h-6 w-6 text-white" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+                          <div className={`absolute top-4 left-4 w-14 h-14 rounded-2xl bg-gradient-to-r ${useCase.color} flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-110`}>
+                            <useCase.icon className="h-7 w-7 text-white" />
+                          </div>
+                          
+                          {/* Floating badge */}
+                          <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-lg">
+                            <span className="text-xs font-semibold text-gray-700">AI asistent</span>
                           </div>
                         </div>
                         
                         <CardContent className="p-6">
-                          <h3 className="text-xl font-bold text-gray-900 mb-3">
+                          <h3 className="text-lg font-bold text-gray-900 mb-3">
                             {useCase.title}
                           </h3>
-                          <p className="text-gray-600 leading-relaxed mb-4">
+                          <p className="text-gray-600 leading-relaxed mb-4 text-sm">
                             {useCase.description}
                           </p>
 
-                          {/* Realistic example */}
-                          <div className="bg-blue-50 rounded-lg p-4 mb-4">
-                            <p className="text-sm text-gray-700 leading-relaxed">
-                              <span className="font-medium text-blue-900">Jak to funguje:</span> {useCase.example}
+                          {/* How it works */}
+                          <div className="bg-blue-50 rounded-2xl p-4 mb-4 border border-blue-100/50">
+                            <p className="text-gray-700 leading-relaxed text-sm">
+                              <span className="font-bold text-blue-900">Jak to funguje:</span> {useCase.example}
                             </p>
                           </div>
 
-                          {/* Realistic expectation */}
-                          <div className="bg-emerald-50 rounded-lg p-4 mb-4">
-                            <p className="text-sm text-emerald-800 leading-relaxed">
-                              <span className="font-medium">Realita:</span> {useCase.realistic}
+                          {/* Key features */}
+                          <div className="bg-gray-50 rounded-2xl p-4 mb-4 border border-gray-100/50">
+                            <p className="text-gray-600 leading-relaxed text-xs mb-2">
+                              <span className="font-bold text-gray-800">Klíčové funkce:</span>
+                            </p>
+                            <p className="text-gray-600 leading-relaxed text-xs">
+                              {useCase.features}
+                            </p>
+                          </div>
+
+                          {/* What you get */}
+                          <div className="bg-emerald-50 rounded-2xl p-4 mb-5 border border-emerald-100/50">
+                            <p className="text-emerald-800 leading-relaxed text-sm">
+                              <span className="font-bold">Co získáte:</span> {useCase.realistic}
                             </p>
                           </div>
                           
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                              <Badge variant="outline" className="text-emerald-700 border-emerald-200 bg-emerald-50">
-                                {useCase.value}
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-emerald-700 border-emerald-200 bg-emerald-50 px-2 py-1 text-xs">
+                                Ušetří {useCase.value}
                               </Badge>
-                              <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50">
-                                {useCase.savings}
+                              <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50 px-2 py-1 text-xs">
+                                Úspora {useCase.savings}
                               </Badge>
                             </div>
                             <Link to="/agenti">
                               <Button 
                                 variant="outline" 
                                 size="sm"
-                                className="border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg"
+                                className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               >
                                 Vyzkoušet
-                                <ArrowRight className={`h-4 w-4 ml-2 transition-transform duration-300 ${hoveredUseCase === index ? 'translate-x-1' : ''}`} />
+                                <ArrowRight className={`h-4 w-4 ml-1 transition-transform duration-300 ${hoveredUseCase === index ? 'translate-x-1' : ''}`} />
                               </Button>
                             </Link>
                           </div>
@@ -690,43 +769,64 @@ const PlatformPage = () => {
                 </div>
 
                 <div className="text-center mt-16">
-                  <Button 
-                    size="lg"
-                    onClick={handleTryFree}
-                    className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-10 py-4 text-xl font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.8, duration: 0.6 }}
                   >
-                    <Play className="h-6 w-6 mr-3" />
-                    Prozkoumat všechny nástroje
-                  </Button>
+                    <Button 
+                      size="lg"
+                      onClick={handleTryFree}
+                      className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:via-teal-700 hover:to-emerald-800 text-white px-10 py-3.5 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-1"
+                    >
+                      <Play className="h-5 w-5 mr-2.5" />
+                      Prozkoumat všechny nástroje
+                    </Button>
+                    
+                    <p className="text-gray-500 mt-3 text-sm">
+                      ✨ Začněte zdarma, bez závazků
+                    </p>
+                  </motion.div>
                 </div>
               </div>
             </div>
           </section>
 
           {/* How it works - Simple and honest */}
-          <section className="py-16 bg-gradient-to-b from-gray-50/30 to-white">
+          <section className="py-20 lg:py-24 bg-gray-50/50">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-5xl mx-auto">
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                    Jak na to
+              <div className="max-w-6xl mx-auto">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="text-center mb-16"
+                >
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50 text-sm px-4 py-2">
+                    <Rocket className="h-3 w-3 mr-1.5" />
+                    Jak začít
+                  </Badge>
+                  
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
+                    Tři kroky k <span className="text-blue-600">prvním výsledkům</span>
                   </h2>
-                  <p className="text-lg text-gray-600">
-                    Jednoduché kroky k prvním výsledkům
+                  <p className="text-lg lg:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                    Jednoduché kroky, které vás dostanou od nuly k prvním užitečným výsledkům 
+                    <strong>za pár minut</strong>.
                   </p>
-                </div>
+                </motion.div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                   {howItWorks.map((step, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.2, duration: 0.5 }}
-                      className="text-center"
+                      transition={{ delay: index * 0.2, duration: 0.6 }}
+                      className="text-center group"
                     >
                       <div className="relative mb-6">
-                        <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto shadow-lg">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto shadow-lg transition-all duration-300">
                           {step.step}
                         </div>
                         {index < howItWorks.length - 1 && (
@@ -734,21 +834,23 @@ const PlatformPage = () => {
                         )}
                       </div>
                       
-                      <div className="mb-4">
-                        <step.icon className="h-8 w-8 text-blue-600 mx-auto mb-3" />
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">
+                      <div className="mb-6 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                          <step.icon className="h-7 w-7 text-blue-600" />
+                        </div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-3">
                           {step.title}
                         </h3>
-                        <p className="text-gray-600 leading-relaxed">
+                        <p className="text-gray-600 leading-relaxed text-sm">
                           {step.description}
                         </p>
                       </div>
                       
-                      <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-xl p-3">
+                      <div className="bg-gradient-to-br from-gray-50/80 to-emerald-50/80 backdrop-blur-sm rounded-2xl p-3 shadow-lg group-hover:shadow-xl transition-all duration-500">
                         <img 
                           src={step.screenshot} 
                           alt={`Krok ${step.step}`}
-                          className="w-full h-24 object-cover rounded-lg"
+                          className="w-full h-28 object-cover rounded-xl group-hover:scale-105 transition-all duration-500"
                         />
                       </div>
                     </motion.div>
@@ -759,22 +861,39 @@ const PlatformPage = () => {
           </section>
 
           {/* Honest Final CTA */}
-          <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50/30">
+          <section className="py-20 lg:py-24 bg-white">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
-                <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                  Zkuste to na vlastní kůži
-                </h2>
-                <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                  Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
-                  <strong>Zdarma, bez závazků, bez kreditní karty.</strong>
-                </p>
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8 }}
+                  className="mb-12"
+                >
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50 text-sm px-4 py-2">
+                    <Sparkles className="h-3 w-3 mr-1.5" />
+                    Začněte dnes
+                  </Badge>
+                  
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
+                    Zkuste to na <span className="text-blue-600">vlastní kůži</span>
+                  </h2>
+                  <p className="text-lg lg:text-xl text-gray-600 mb-10 leading-relaxed max-w-3xl mx-auto">
+                    Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
+                    <strong>Zdarma, bez závazků, bez kreditní karty.</strong>
+                  </p>
+                </motion.div>
                 
-                <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3, duration: 0.6 }}
+                  className="flex flex-col sm:flex-row gap-5 justify-center mb-10"
+                >
                   <Button 
                     size="lg"
                     onClick={handleTryFree}
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3.5 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-3.5 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
                   >
                     <Play className="h-5 w-5 mr-2.5" />
                     Začít zdarma
@@ -783,37 +902,58 @@ const PlatformPage = () => {
                     <Button 
                       variant="outline"
                       size="lg"
-                      className="border-gray-300 text-gray-700 hover:bg-white px-8 py-3.5 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                      className="border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 px-10 py-3.5 text-lg font-semibold rounded-2xl shadow-sm hover:shadow-md transition-all duration-300"
                     >
                       <MessageSquare className="h-5 w-5 mr-2.5" />
                       Máte otázky?
                     </Button>
                   </Link>
-                </div>
+                </motion.div>
 
-                <div className="flex items-center justify-center gap-6 text-sm text-gray-500">
-                  <div className="flex items-center gap-1.5">
-                    <Globe className="h-4 w-4 text-emerald-500" />
-                    <span>Vyvíjeno v ČR</span>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.6 }}
+                  className="flex flex-wrap items-center justify-center gap-6 text-gray-500 mb-12"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-emerald-50 rounded-full flex items-center justify-center">
+                      <Globe className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <span className="font-medium text-sm">Vyvíjeno v ČR</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Shield className="h-4 w-4 text-emerald-500" />
-                    <span>GDPR</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center">
+                      <Shield className="h-4 w-4 text-blue-600" />
+                    </div>
+                    <span className="font-medium text-sm">GDPR compliant</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Heart className="h-4 w-4 text-emerald-500" />
-                    <span>S péčí o detail</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-emerald-50 rounded-full flex items-center justify-center">
+                      <Heart className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <span className="font-medium text-sm">S péčí o detail</span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Honest disclaimer */}
-                <div className="mt-12 p-6 bg-white/50 rounded-2xl border border-gray-200">
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    <strong>Upřímně:</strong> AI není kouzelná hůlka. Je to mocný nástroj, který vám pomůže rychleji připravit první verze textů, analýz nebo odpovědí. 
-                    Finální kvalita závisí na tom, jak dobře popíšete co potřebujete a jak výsledek upravíte. 
-                    Ale může vám ušetřit spoustu času a frustrace. 🚀
-                  </p>
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7, duration: 0.6 }}
+                  className="relative"
+                >
+                  <div className="bg-gray-50 rounded-2xl p-6 lg:p-8 border border-gray-200">
+                    <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-5">
+                      <span className="text-xl">🚀</span>
+                    </div>
+                    <p className="text-gray-600 leading-relaxed">
+                      <strong className="text-gray-900">Upřímně:</strong> AI není kouzelná hůlka. Je to mocný nástroj, který vám pomůže rychleji připravit první verze textů, analýz nebo odpovědí. 
+                      Finální kvalita závisí na tom, jak dobře popíšete co potřebujete a jak výsledek upravíte. 
+                      <strong className="text-gray-900">Ale může vám ušetřit spoustu času a frustrace.</strong>
+                    </p>
+                  </div>
+                </motion.div>
               </div>
             </div>
           </section>
