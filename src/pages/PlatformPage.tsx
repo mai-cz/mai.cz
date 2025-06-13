@@ -269,18 +269,26 @@ const PlatformPage = () => {
         <Navbar />
         
         <main className="flex-grow">
-          {/* Hero Section - Operační systém */}
-          <section className="relative bg-gradient-to-br from-slate-50 via-white to-blue-50/30 py-20 lg:py-28 overflow-hidden">
+          {/* Combined Hero + Platform Showcase Section */}
+          <section className="relative bg-gradient-to-br from-slate-50 via-white to-blue-50/30 py-20 lg:py-32 overflow-hidden">
+            {/* Background decorations */}
             <div className="absolute inset-0 opacity-[0.03]">
               <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_50%_200px,#3b82f6,transparent)]"></div>
             </div>
+            <div className="absolute inset-0 opacity-40">
+              <div className="absolute top-20 right-10 w-72 h-72 bg-gradient-to-br from-blue-100/60 to-purple-100/40 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-20 left-10 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-blue-100/30 rounded-full blur-3xl"></div>
+            </div>
             
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-              <div className="max-w-6xl mx-auto text-center">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="max-w-7xl mx-auto">
+                
+                {/* Hero content */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6 }}
+                  className="text-center mb-16"
                 >
                   <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 backdrop-blur-sm text-sm">
                     <Bot className="h-3 w-3 mr-1.5" />
@@ -318,7 +326,7 @@ const PlatformPage = () => {
                     </Link>
                   </div>
 
-                  <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
+                  <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500 mb-16">
                     <div className="flex items-center gap-1.5">
                       <CheckCircle className="h-4 w-4 text-emerald-500" />
                       <span>Přizpůsobuje se vám</span>
@@ -331,6 +339,100 @@ const PlatformPage = () => {
                       <CheckCircle className="h-4 w-4 text-emerald-500" />
                       <span>Agenti na míru</span>
                     </div>
+                  </div>
+                </motion.div>
+
+                {/* Platform image showcase - integrated */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="relative group cursor-pointer"
+                  onClick={() => handleImageClick('/platforma-agenti.png', 'MAI.cz platforma - AI agenti rozhraní')}
+                >
+                  {/* Main container with sophisticated shadows */}
+                  <div className="relative bg-white rounded-3xl p-6 lg:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 border border-gray-100 group-hover:border-gray-200">
+                    
+                    {/* Top navigation bar simulation */}
+                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                      <div className="flex gap-2">
+                        <div className="w-3 h-3 bg-red-400 rounded-full"></div>
+                        <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+                      </div>
+                      <div className="flex-1 bg-gray-50 rounded-lg px-4 py-2 text-sm text-gray-500">
+                        mai.cz/platforma
+                      </div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                        <span className="text-xs font-medium text-blue-700">Live</span>
+                      </div>
+                    </div>
+
+                    {/* Main platform image */}
+                    <div className="relative rounded-2xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-500">
+                      <img 
+                        src="/platforma-agenti.png" 
+                        alt="MAI.cz platforma - AI agenti rozhraní"
+                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                      
+                      {/* Hover overlay with zoom indication */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-black/0 opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-center justify-center">
+                        <div className="bg-white/95 backdrop-blur-sm rounded-full p-4 transform scale-75 group-hover:scale-100 transition-all duration-300 shadow-lg">
+                          <div className="flex items-center gap-2 text-gray-700">
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                            </svg>
+                            <span className="text-sm font-medium">Zobrazit detail</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Floating elements for visual interest */}
+                    <div className="absolute -top-4 -right-4 w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg animate-pulse">
+                      <Sparkles className="h-6 w-6 text-white" />
+                    </div>
+                    
+                    <div className="absolute -bottom-4 -left-4 w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-lg">
+                      <Rocket className="h-5 w-5 text-white" />
+                    </div>
+                  </div>
+
+                  {/* Subtle glow effect */}
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-all duration-500 -z-10 blur-xl"></div>
+                </motion.div>
+
+                {/* Feature highlights below image */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                  className="grid md:grid-cols-3 gap-8 mt-16"
+                >
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
+                      <Bot className="h-6 w-6 text-white" />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">Inteligentní agenti</h3>
+                    <p className="text-gray-600 leading-relaxed">Specializovaní AI asistenti pro každý typ úkolu</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
+                      <Zap className="h-6 w-6 text-white" />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">Rychlé nástroje</h3>
+                    <p className="text-gray-600 leading-relaxed">Okamžité AI funkce pro každodenní použití</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
+                      <Database className="h-6 w-6 text-white" />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">Vaše data</h3>
+                    <p className="text-gray-600 leading-relaxed">Personalizace podle vašich dokumentů a stylu</p>
                   </div>
                 </motion.div>
               </div>
