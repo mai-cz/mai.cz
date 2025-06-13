@@ -29,6 +29,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import AgentVideoSection from "@/components/agent/AgentVideoSection";
+import AgentExamples from "@/components/AgentExamples";
 
 /**
  * Modern Agent Detail Page - Accessible to all users
@@ -158,6 +160,22 @@ const AgentDetail = () => {
     satisfactionRate: Math.round(agent?.rating || 4.8) * 20 // konverze 1-5 na procenta
   };
 
+  // Fallback demo data for examples
+  const demoExamples = [
+    {
+      input: "Zadejte popis produktu",
+      output: "SEO popisek produktu, který zvýší konverze a zaujme zákazníky."
+    },
+    {
+      input: "Napiš příspěvek na Facebook o nové kolekci bot",
+      output: "Objevte naši novou kolekci bot! Styl, pohodlí a kvalita v jednom. 👟✨"
+    },
+    {
+      input: "Vytvoř e-mail pro zákazníky s akcí 2+1 zdarma",
+      output: "🎁 Akce 2+1 zdarma! Vyberte si tři produkty a zaplatíte jen za dva. Platí do neděle."
+    }
+  ];
+
   useEffect(() => {
     if (!slug) return;
     const fetchAgent = async () => {
@@ -262,7 +280,7 @@ const AgentDetail = () => {
           </div>
 
           {/* Hero Section */}
-          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 py-16">
+          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 py-20 relative">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto">
                 <motion.div
@@ -289,42 +307,68 @@ const AgentDetail = () => {
 
                   {/* Key metrics - MOST IMPORTANT */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <div className="bg-emerald-50 rounded-2xl p-6 text-center">
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.1 }}
+                      className="bg-emerald-50 rounded-2xl p-6 text-center border border-emerald-100 hover:shadow-lg transition-all duration-300"
+                    >
                       <Clock className="h-8 w-8 text-emerald-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-emerald-800 mb-1">
                         {agent.time_savings_per_month}h
                       </div>
                       <div className="text-emerald-700 font-medium">ušetří čas měsíčně</div>
-                    </div>
-                    <div className="bg-blue-50 rounded-2xl p-6 text-center">
+                    </motion.div>
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.2 }}
+                      className="bg-blue-50 rounded-2xl p-6 text-center border border-blue-100 hover:shadow-lg transition-all duration-300"
+                    >
                       <DollarSign className="h-8 w-8 text-blue-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-blue-800 mb-1">
                         {agent.money_savings_per_month?.toLocaleString()} Kč
                       </div>
                       <div className="text-blue-700 font-medium">ušetří náklady měsíčně</div>
-                    </div>
-                    <div className="bg-purple-50 rounded-2xl p-6 text-center">
+                    </motion.div>
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.3 }}
+                      className="bg-purple-50 rounded-2xl p-6 text-center border border-purple-100 hover:shadow-lg transition-all duration-300"
+                    >
                       <TrendingUp className="h-8 w-8 text-purple-600 mx-auto mb-3" />
                       <div className="text-3xl font-bold text-purple-800 mb-1">
                         {agent.roi}%
                       </div>
                       <div className="text-purple-700 font-medium">návratnost investice</div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   {/* CTA Button */}
-                  <Button 
-                    onClick={handleTryAgent}
-                    size="lg"
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.4 }}
                   >
-                    <PlayCircle className="h-5 w-5 mr-2" />
-                    Vyzkoušet zdarma
-                    <ArrowRight className="h-5 w-5 ml-2" />
-                  </Button>
+                    <Button 
+                      onClick={handleTryAgent}
+                      size="lg"
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                    >
+                      <PlayCircle className="h-5 w-5 mr-2" />
+                      Vyzkoušet zdarma
+                      <ArrowRight className="h-5 w-5 ml-2" />
+                    </Button>
+                  </motion.div>
 
                   {/* Trust indicators */}
-                  <div className="flex items-center justify-center gap-6 mt-6 text-sm text-gray-600">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.5 }}
+                    className="flex items-center justify-center gap-6 mt-6 text-sm text-gray-600"
+                  >
                     <div className="flex items-center gap-1">
                       <CheckCircle className="h-4 w-4 text-green-500" />
                       <span>Bez závazků</span>
@@ -337,191 +381,381 @@ const AgentDetail = () => {
                       <Users className="h-4 w-4 text-blue-500" />
                       <span>{agentStats.totalUsers.toLocaleString()}+ uživatelů</span>
                     </div>
-                  </div>
+                  </motion.div>
                 </motion.div>
               </div>
             </div>
+            {/* Connecting wave */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
+          </section>
+
+          {/* Video Section */}
+          <section className="bg-white py-20 relative">
+            <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} />
+            {/* Connecting element */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-gray-50"></div>
           </section>
 
           {/* Features & Benefits */}
-          <section className="py-16 bg-white">
+          <section className="py-20 bg-gray-50 relative">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-6xl mx-auto">
+                {/* Section intro */}
+                <div className="text-center mb-16">
+                  <h2 className="text-4xl font-bold text-gray-900 mb-4">Proč si vybrat tohoto agenta</h2>
+                  <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Kompletní přehled funkcí, požadavků a výstupů pro maximální transparentnost
+                  </p>
+                </div>
+
                 {/* Features grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-20">
                   {/* What it does */}
-                  <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co umí</h2>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    viewport={{ once: true }}
+                    className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+                  >
+                    <div className="text-center mb-6">
+                      <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <CheckCircle className="h-8 w-8 text-blue-600" />
+                      </div>
+                      <h3 className="text-2xl font-bold text-gray-900">Co umí</h3>
+                    </div>
                     <div className="space-y-4">
                       {agentFeatures.map((feature, index) => (
                         <div key={index} className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                            <CheckCircle className="h-4 w-4 text-blue-600" />
+                          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <CheckCircle className="h-3 w-3 text-blue-600" />
                           </div>
                           <span className="text-gray-700">{feature}</span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Inputs */}
-                  <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co potřebuje</h2>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1 }}
+                    viewport={{ once: true }}
+                    className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+                  >
+                    <div className="text-center mb-6">
+                      <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <span className="text-2xl font-bold text-emerald-600">→</span>
+                      </div>
+                      <h3 className="text-2xl font-bold text-gray-900">Co potřebuje</h3>
+                    </div>
                     <div className="space-y-4">
                       {agentInputs.map((input, index) => (
                         <div key={index} className="flex items-start gap-3">
-                          <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center mt-1">
-                            <span className="text-emerald-600 font-bold text-sm">{index + 1}</span>
+                          <div className="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                            <span className="text-emerald-600 font-bold text-xs">{index + 1}</span>
                           </div>
                           <span className="text-gray-700">{input}</span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Outputs */}
-                  <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Co vytvoří</h2>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    viewport={{ once: true }}
+                    className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+                  >
+                    <div className="text-center mb-6">
+                      <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <Zap className="h-8 w-8 text-purple-600" />
+                      </div>
+                      <h3 className="text-2xl font-bold text-gray-900">Co vytvoří</h3>
+                    </div>
                     <div className="space-y-4">
                       {agentOutputs.map((output, index) => (
                         <div key={index} className="flex items-start gap-3">
-                          <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mt-1">
-                            <Zap className="h-4 w-4 text-purple-600" />
+                          <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                            <Zap className="h-3 w-3 text-purple-600" />
                           </div>
                           <span className="text-gray-700">{output}</span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 {/* Stats section */}
-                <div className="mb-16">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">Výsledky</h2>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Card className="border-gray-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true }}
+                  className="mb-20"
+                >
+                  <h3 className="text-3xl font-bold text-gray-900 mb-8 text-center">Ověřené výsledky</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
+                      <CardContent className="p-6 text-center">
+                        <div className="text-3xl font-bold text-gray-900 mb-2">
                           {agentStats.averageTimeSaved}h
                         </div>
                         <div className="text-sm text-gray-600">průměrná úspora času denně</div>
                       </CardContent>
                     </Card>
-                    <Card className="border-gray-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
+                      <CardContent className="p-6 text-center">
+                        <div className="text-3xl font-bold text-gray-900 mb-2">
                           {agentStats.averageMoneySaved.toLocaleString()}
                         </div>
                         <div className="text-sm text-gray-600">Kč ušetřeno měsíčně</div>
                       </CardContent>
                     </Card>
-                    <Card className="border-gray-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
+                      <CardContent className="p-6 text-center">
+                        <div className="text-3xl font-bold text-gray-900 mb-2">
                           {agentStats.satisfactionRate}%
                         </div>
                         <div className="text-sm text-gray-600">spokojenost uživatelů</div>
                       </CardContent>
                     </Card>
-                    <Card className="border-gray-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-gray-900 mb-1">
+                    <Card className="border-gray-200 bg-white hover:shadow-lg transition-all duration-300">
+                      <CardContent className="p-6 text-center">
+                        <div className="text-3xl font-bold text-gray-900 mb-2">
                           {agentStats.totalUsers.toLocaleString()}+
                         </div>
                         <div className="text-sm text-gray-600">aktivních uživatelů</div>
                       </CardContent>
                     </Card>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Target Audience */}
                 {agent?.target_audience && (
-                  <div className="mb-16">
-                    <h2 className="text-3xl font-bold text-gray-900 text-center mb-6">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    viewport={{ once: true }}
+                    className="mb-20"
+                  >
+                    <h3 className="text-3xl font-bold text-gray-900 text-center mb-8">
                       Pro koho je určen
-                    </h2>
-                    <Card className="border-blue-200 bg-blue-50">
-                      <CardContent className="p-8 text-center">
-                        <Users className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-                        <p className="text-lg text-gray-700 leading-relaxed">
+                    </h3>
+                    <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/50 max-w-4xl mx-auto hover:shadow-lg transition-all duration-300">
+                      <CardContent className="p-10 text-center">
+                        <Users className="h-16 w-16 text-blue-600 mx-auto mb-6" />
+                        <p className="text-xl text-gray-700 leading-relaxed">
                           {agent.target_audience}
                         </p>
                       </CardContent>
                     </Card>
-                  </div>
+                  </motion.div>
                 )}
+              </div>
+            </div>
+            {/* Connecting element */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
+          </section>
 
-                {/* Workflow */}
-                <div className="mb-16">
-                  <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
-                    Jak to funguje
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-                        1
-                      </div>
-                      <h3 className="text-xl font-semibold mb-2">Vložte data</h3>
-                      <p className="text-gray-600">
-                        {agentInputs.length > 0 ? agentInputs[0] : "Zadejte potřebné informace"}
-                      </p>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-                        2
-                      </div>
-                      <h3 className="text-xl font-semibold mb-2">AI zpracuje</h3>
-                      <p className="text-gray-600">
-                        Agent analyzuje a připraví optimalizovaný obsah podle vašich potřeb
-                      </p>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-                        3
-                      </div>
-                      <h3 className="text-xl font-semibold mb-2">Získáte výsledky</h3>
-                      <p className="text-gray-600">
-                        {agentOutputs.length > 0 ? agentOutputs[0] : "Hotový obsah připravený k použití"}
-                      </p>
-                    </div>
+          {/* Workflow Section */}
+          <section className="py-20 bg-white relative">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-6xl mx-auto">
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true }}
+                  className="text-center mb-16"
+                >
+                  <h2 className="text-4xl font-bold text-gray-900 mb-4">Jak to funguje</h2>
+                  <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Jednoduchý třístupňový proces od zadání po výsledek
+                  </p>
+                </motion.div>
+
+                <div className="relative">
+                  {/* Background connecting line */}
+                  <div className="hidden md:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-blue-200 via-purple-200 to-emerald-200 transform -translate-y-1/2 z-0"></div>
+                  
+                  <div className="flex flex-col md:flex-row items-center justify-center gap-12 relative z-10">
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.1 }}
+                      viewport={{ once: true }}
+                      className="text-center flex-1 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300"
+                    >
+                      <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg">1</div>
+                      <h3 className="text-xl font-semibold mb-3">Vložte data</h3>
+                      <p className="text-gray-600">{agentInputs.length > 0 ? agentInputs[0] : "Zadejte potřebné informace"}</p>
+                    </motion.div>
+                    
+                    <motion.div 
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.6, delay: 0.2 }}
+                      viewport={{ once: true }}
+                      className="hidden md:block"
+                    >
+                      <ArrowRight className="h-12 w-12 text-gray-300" />
+                    </motion.div>
+                    
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.3 }}
+                      viewport={{ once: true }}
+                      className="text-center flex-1 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300"
+                    >
+                      <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg">2</div>
+                      <h3 className="text-xl font-semibold mb-3">AI zpracuje</h3>
+                      <p className="text-gray-600">Agent analyzuje a připraví optimalizovaný obsah podle vašich potřeb</p>
+                    </motion.div>
+                    
+                    <motion.div 
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.6, delay: 0.4 }}
+                      viewport={{ once: true }}
+                      className="hidden md:block"
+                    >
+                      <ArrowRight className="h-12 w-12 text-gray-300" />
+                    </motion.div>
+                    
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.5 }}
+                      viewport={{ once: true }}
+                      className="text-center flex-1 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300"
+                    >
+                      <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg">3</div>
+                      <h3 className="text-xl font-semibold mb-3">Získáte výsledky</h3>
+                      <p className="text-gray-600">{agentOutputs.length > 0 ? agentOutputs[0] : "Hotový obsah připravený k použití"}</p>
+                    </motion.div>
                   </div>
                 </div>
+              </div>
+            </div>
+            {/* Connecting element */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-gray-50"></div>
+          </section>
 
-                {/* Use cases */}
-                <div className="mb-16">
-                  <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
-                    Reálné příklady použití
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {useCaseExamples.map((useCase, index) => (
-                      <Card key={index} className="border-gray-200 hover:shadow-lg transition-shadow">
-                        <CardHeader>
-                          <CardTitle className="text-lg text-blue-600">
+          {/* Demo výstupy */}
+          {agent.color && (
+            <section className="py-20 bg-gray-50 relative">
+              <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-6xl mx-auto">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    viewport={{ once: true }}
+                    className="text-center mb-16"
+                  >
+                    <h2 className="text-4xl font-bold text-gray-900 mb-4">Ukázky výstupů</h2>
+                    <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                      Podívejte se na konkrétní příklady toho, co agent vytvoří
+                    </p>
+                  </motion.div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    viewport={{ once: true }}
+                  >
+                    <AgentExamples
+                      examples={demoExamples}
+                      color={agent.color}
+                      agentName={agent.name}
+                      getBorderColorClass={(color) => color === "purple" ? "border-agent-purple" : color === "blue" ? "border-agent-blue" : color === "red" ? "border-agent-red" : "border-agent-orange"}
+                      getButtonColorClass={(color) => color === "purple" ? "bg-agent-purple" : color === "blue" ? "bg-agent-blue" : color === "red" ? "bg-agent-red" : "bg-agent-orange"}
+                      getBackgroundGradient={(color) => color === "purple" ? "from-agent-purple/10 to-agent-purple/5" : color === "blue" ? "from-agent-blue/10 to-agent-blue/5" : color === "red" ? "from-agent-red/10 to-agent-red/5" : "from-agent-orange/10 to-agent-orange/5"}
+                    />
+                  </motion.div>
+                </div>
+              </div>
+              {/* Connecting element */}
+              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
+            </section>
+          )}
+
+          {/* Use cases */}
+          <section className="py-20 bg-white relative">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-6xl mx-auto">
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true }}
+                  className="text-center mb-16"
+                >
+                  <h2 className="text-4xl font-bold text-gray-900 mb-4">Reálné příklady použití</h2>
+                  <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Inspirujte se úspěšnými implementacemi od našich klientů
+                  </p>
+                </motion.div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {useCaseExamples.map((useCase, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      viewport={{ once: true }}
+                    >
+                      <Card className="border-gray-200 hover:shadow-xl transition-all duration-300 h-full bg-white">
+                        <CardHeader className="pb-4">
+                          <CardTitle className="text-lg text-blue-600 flex items-center gap-2">
+                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                              <span className="text-blue-600 font-bold text-sm">{index + 1}</span>
+                            </div>
                             {useCase.scenario}
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          <div>
-                            <div className="text-sm font-medium text-gray-500 mb-1">Problém:</div>
-                            <div className="text-gray-700">{useCase.problem}</div>
+                          <div className="bg-red-50 p-4 rounded-lg border-l-4 border-red-200">
+                            <div className="text-sm font-medium text-red-700 mb-1">Problém:</div>
+                            <div className="text-red-800">{useCase.problem}</div>
                           </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-500 mb-1">Řešení:</div>
-                            <div className="text-gray-700">{useCase.solution}</div>
+                          <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-200">
+                            <div className="text-sm font-medium text-blue-700 mb-1">Řešení:</div>
+                            <div className="text-blue-800">{useCase.solution}</div>
                           </div>
-                          <div className="bg-emerald-50 p-3 rounded-lg">
+                          <div className="bg-emerald-50 p-4 rounded-lg border-l-4 border-emerald-200">
                             <div className="text-sm font-medium text-emerald-700 mb-1">Výsledek:</div>
                             <div className="text-emerald-800 font-semibold">{useCase.result}</div>
                           </div>
                         </CardContent>
                       </Card>
-                    ))}
-                  </div>
+                    </motion.div>
+                  ))}
                 </div>
+              </div>
+            </div>
+            {/* Connecting element */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-blue-50"></div>
+          </section>
 
-                {/* Final CTA */}
-                <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 rounded-3xl p-12">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          {/* Final CTA */}
+          <section className="py-20 bg-gradient-to-br from-blue-50 via-purple-50 to-blue-50">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto">
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true }}
+                  className="text-center bg-white rounded-3xl p-12 shadow-xl border border-gray-100"
+                >
+                  <h2 className="text-4xl font-bold text-gray-900 mb-4">
                     Připraveni začít?
                   </h2>
                   <p className="text-xl text-gray-600 mb-8">
@@ -530,15 +764,15 @@ const AgentDetail = () => {
                   <Button 
                     onClick={handleTryAgent}
                     size="lg"
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                   >
                     <Zap className="h-5 w-5 mr-2" />
                     Aktivovat agenta zdarma
                   </Button>
-                  <div className="mt-4 text-sm text-gray-600">
+                  <div className="mt-6 text-sm text-gray-600">
                     ✓ Zdarma na vyzkoušení • ✓ Bez závazků • ✓ Aktivace za 30 sekund
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -546,7 +780,7 @@ const AgentDetail = () => {
 
         {/* Auth Modal */}
         <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
-          <DialogContent className="sm:max-w-md mx-auto">
+          <DialogContent className="sm:max-w-md mx-auto border-0 bg-transparent shadow-none p-0">
             <div className="bg-white rounded-2xl shadow-2xl">
               <DialogHeader className="text-center p-6 border-b">
                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center">
@@ -590,16 +824,6 @@ const AgentDetail = () => {
                         onClick={() => setShowRegistrationForm(true)}
                       >
                         Vytvořit účet zdarma
-                      </Button>
-                      <Button 
-                        variant="outline"
-                        className="w-full py-4 rounded-2xl border-gray-300 hover:bg-gray-50"
-                        onClick={() => {
-                          setShowAuthModal(false);
-                          navigate('/prihlaseni');
-                        }}
-                      >
-                        Už mám účet
                       </Button>
                     </div>
                   </>

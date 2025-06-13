@@ -13,6 +13,7 @@ import NovinkyContent from "@/components/content/NovinkyContent";
 import AkademieContent from "@/components/content/AkademieContent";
 import TutorialyContent from "@/components/content/TutorialyContent";
 import NastrojeContent from "@/components/content/NastrojeContent";
+import DemoRychleFunkceContent from "@/components/content/DemoRychleFunkceContent";
 
 type NewsArticle = Tables<"news_articles">;
 type Course = Tables<"courses">;
@@ -117,7 +118,7 @@ const aiTools: AITool[] = [
 ];
 
 const ContentPage = () => {
-  const [activeTab, setActiveTab] = useState("novinky");
+  const [activeTab, setActiveTab] = useState("demo-agenti");
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
@@ -126,7 +127,7 @@ const ContentPage = () => {
   // Handle URL hash navigation
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['novinky', 'akademie', 'tutorialy', 'nastroje'].includes(hash)) {
+    if (hash && ['demo-agenti', 'demo-rychle-funkce', 'novinky', 'akademie', 'nastroje'].includes(hash)) {
       setActiveTab(hash);
     }
   }, []);
@@ -192,6 +193,27 @@ const ContentPage = () => {
   // Kategorie obsahu
   const contentCategories = [
     {
+      id: "demo-agenti",
+      title: "Demo Agenti",
+      description: "Výstupy agentů a ukázky",
+      icon: <BookOpen className="h-5 w-5" />,
+      color: "green",
+      gradient: "from-green-500 to-emerald-600",
+      count: `${tutorials.length}`,
+      countLabel: getCountLabel(tutorials.length, "ukázka", "ukázky", "ukázek"),
+      comingSoon: tutorials.length === 0
+    },
+    {
+      id: "demo-rychle-funkce",
+      title: "Demo Rychlé Funkce",
+      description: "Jednoduché AI nástroje pro každodenní použití",
+      icon: <Wrench className="h-5 w-5" />,
+      color: "blue",
+      gradient: "from-blue-500 to-cyan-600",
+      count: "12",
+      countLabel: "funkcí"
+    },
+    {
       id: "novinky",
       title: "Novinky",
       description: "Nejnovější zprávy ze světa AI",
@@ -211,17 +233,6 @@ const ContentPage = () => {
       count: `${courses.length}`,
       countLabel: getCountLabel(courses.length, "kurz", "kurzy", "kurzů"),
       comingSoon: true
-    },
-    {
-      id: "tutorialy",
-      title: "Demo (Ukázky)",
-      description: "Výstupy agentů a rychlé funkce",
-      icon: <BookOpen className="h-5 w-5" />,
-      color: "green",
-      gradient: "from-green-500 to-emerald-600",
-      count: `${tutorials.length}`,
-      countLabel: getCountLabel(tutorials.length, "ukázka", "ukázky", "ukázek"),
-      comingSoon: tutorials.length === 0
     },
     {
       id: "nastroje",
@@ -256,7 +267,7 @@ const ContentPage = () => {
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               {/* Tab Navigation */}
               <div className="mb-12">
-                <TabsList className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-transparent p-2 w-full">
+                <TabsList className="grid grid-cols-2 md:grid-cols-5 gap-4 bg-transparent p-2 w-full">
                   {contentCategories.map((category) => (
                     <TabsTrigger 
                       key={category.id}
@@ -317,16 +328,20 @@ const ContentPage = () => {
               </div>
 
               {/* Tab Content Components */}
+              <TabsContent value="demo-agenti">
+                <TutorialyContent />
+              </TabsContent>
+
+              <TabsContent value="demo-rychle-funkce">
+                <DemoRychleFunkceContent />
+              </TabsContent>
+
               <TabsContent value="novinky">
                 <NovinkyContent />
               </TabsContent>
 
               <TabsContent value="akademie">
                 <AkademieContent />
-              </TabsContent>
-
-              <TabsContent value="tutorialy">
-                <TutorialyContent />
               </TabsContent>
 
               <TabsContent value="nastroje" data-section="nastroje">
