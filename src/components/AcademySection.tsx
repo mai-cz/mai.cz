@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GraduationCap, Bell, CheckCircle, Loader2 } from "lucide-react";
+import { GraduationCap, Bell, CheckCircle, Loader2, BookOpen, Award, Users, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const AcademySection = () => {
@@ -43,104 +43,123 @@ const AcademySection = () => {
   };
 
   return (
-    <section className="py-16 lg:py-24 bg-gradient-to-br from-slate-50 via-white to-slate-50 relative overflow-hidden">
-      {/* Dekorativní gradient v pozadí */}
-      <div className="absolute top-0 left-0 w-full h-full opacity-30">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-100/60 to-blue-100/40 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-blue-100/40 to-purple-100/20 rounded-full blur-3xl"></div>
+    <section className="py-20 bg-gradient-to-br from-violet-50 via-purple-50/50 to-indigo-50/30 relative overflow-hidden">
+      {/* Dekorativní gradient v pozadí - odlišný od rychlých funkcí */}
+      <div className="absolute top-0 left-0 w-full h-full opacity-20">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-violet-200/60 to-purple-200/40 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-purple-200/40 to-indigo-200/30 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-violet-100/30 to-purple-100/20 rounded-full blur-2xl"></div>
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        {/* Elegant section header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white shadow-sm mb-8 border border-slate-100">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
-              <GraduationCap className="h-4 w-4 text-white" />
+        {/* Enhanced section header */}
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/90 backdrop-blur-sm shadow-lg mb-10 border border-violet-200">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-violet-500 to-purple-600 flex items-center justify-center shadow-md">
+              <GraduationCap className="h-5 w-5 text-white" />
             </div>
-            <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+            <span className="text-base font-bold text-gray-800">AI Akademie MAI.cz</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-black">
-            Připravuje se...
+          <h2 className="text-5xl md:text-6xl font-bold mb-8 leading-tight">
+            <span className="bg-gradient-to-r from-violet-900 to-purple-800 bg-clip-text text-transparent">
+              Připravuje se...
+            </span>
           </h2>
           
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
-            Pracujeme na kompletní AI akademii s kurzy, certifikacemi a praktickými návody. 
-            Buďte první, kdo se dozví o spuštění!
+          <p className="text-xl text-gray-700 max-w-3xl mx-auto mb-12 leading-relaxed">
+            Pracujeme na komplexní AI akademii s certifikovanými kurzy, praktickými projekty a odborným vedením. 
+            <br/><span className="font-semibold text-violet-800">Staňte se AI expertem s námi.</span>
           </p>
 
-          {/* Coming soon features */}
-          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto mb-12">
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-              <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
-              <span className="text-sm text-gray-700">Kurzy od expertů</span>
+          {/* Enhanced feature preview */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto mb-16">
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-md border border-violet-100">
+              <div className="w-12 h-12 bg-gradient-to-r from-violet-500 to-purple-600 rounded-xl flex items-center justify-center mb-4 mx-auto">
+                <BookOpen className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-2">Odborné kurzy</h3>
+              <p className="text-sm text-gray-600">Od základů po pokročilé techniky</p>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
-              <span className="text-sm text-gray-700">Praktické projekty</span>
+            
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-md border border-violet-100">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4 mx-auto">
+                <Target className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-2">Praktické projekty</h3>
+              <p className="text-sm text-gray-600">Reálné úkoly pro vaši praxi</p>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
-              <span className="text-sm text-gray-700">Oficiální certifikace</span>
+            
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-md border border-violet-100">
+              <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center mb-4 mx-auto">
+                <Award className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-2">Certifikace</h3>
+              <p className="text-sm text-gray-600">Oficiální potvrzení dovedností</p>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-              <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{animationDelay: '1.5s'}}></div>
-              <span className="text-sm text-gray-700">Komunitní podpora</span>
+            
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-md border border-violet-100">
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center mb-4 mx-auto">
+                <Users className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-2">Komunita</h3>
+              <p className="text-sm text-gray-600">Spojení s ostatními studenty</p>
             </div>
           </div>
         </div>
 
-        {/* Notification signup - rozšířené okno */}
+        {/* Enhanced notification signup */}
         <div className="text-center">
-          <div className="bg-white rounded-3xl p-10 md:p-16 border border-slate-100 shadow-lg max-w-4xl mx-auto relative overflow-hidden">
-            {/* Dekorativní pozadí */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-purple-100/50 to-transparent rounded-full blur-2xl"></div>
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-100/50 to-transparent rounded-full blur-2xl"></div>
+          <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-12 md:p-20 border border-violet-200 shadow-2xl max-w-5xl mx-auto relative overflow-hidden">
+            {/* Dekorativní pozadí - upravené barvy */}
+            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-violet-200/40 to-transparent rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-purple-200/40 to-transparent rounded-full blur-3xl"></div>
+            <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-gradient-to-br from-indigo-200/30 to-transparent rounded-full blur-2xl"></div>
             
             <div className="relative z-10">
               {isSubmitted ? (
                 // Success state
                 <div className="text-center">
-                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full flex items-center justify-center">
-                    <CheckCircle className="h-10 w-10 text-white" />
+                  <div className="w-24 h-24 mx-auto mb-8 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                    <CheckCircle className="h-12 w-12 text-white" />
                   </div>
-                  <h3 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">
+                  <h3 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
                     Děkujeme! 🎉
                   </h3>
-                  <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                  <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
                     Váš email byl úspěšně zaregistrován. Pošleme vám zprávu, jakmile bude AI Akademie spuštěna!
                   </p>
                 </div>
               ) : (
                 // Registration form
                 <>
-                  <div className="w-20 h-20 mx-auto mb-8 bg-gradient-to-r from-purple-100 to-blue-100 rounded-full flex items-center justify-center">
-                    <Bell className="h-10 w-10 text-purple-600" />
+                  <div className="w-24 h-24 mx-auto mb-10 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                    <Bell className="h-12 w-12 text-white" />
                   </div>
                   
-                  <h3 className="text-3xl md:text-4xl font-bold mb-6 text-gray-900">
+                  <h3 className="text-4xl md:text-5xl font-bold mb-8 text-gray-900">
                     Získejte přednostní přístup
                   </h3>
-                  <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-                    Zanechte nám svůj email a budete první, kdo získá přístup k AI akademii včetně speciálních slev a exkluzivních materiálů.
+                  <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
+                    Zanechte nám svůj email a budete první, kdo získá přístup k AI akademii včetně speciálních slev pro časné registrace a exkluzivních materiálů.
                   </p>
                   
-                  <form onSubmit={handleSubmit} className="max-w-lg mx-auto">
-                    <div className="flex flex-col sm:flex-row gap-4 mb-4">
+                  <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
+                    <div className="flex flex-col sm:flex-row gap-4 mb-6">
                       <div className="flex-1">
                         <Input
                           type="email"
                           placeholder="vas@email.cz"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full px-6 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
+                          className="w-full px-8 py-5 border-2 border-violet-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 text-lg bg-white/80 backdrop-blur-sm"
                           disabled={isSubmitting}
                         />
                       </div>
                       <Button 
                         type="submit"
                         disabled={isSubmitting}
-                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 rounded-2xl font-medium text-lg h-auto disabled:opacity-50"
+                        className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white px-10 py-5 rounded-2xl font-semibold text-lg h-auto disabled:opacity-50 shadow-lg hover:shadow-xl transition-all duration-300"
                       >
                         {isSubmitting ? (
                           <>
@@ -154,22 +173,26 @@ const AcademySection = () => {
                     </div>
                     
                     {error && (
-                      <p className="text-red-500 text-sm mb-4">{error}</p>
+                      <p className="text-red-500 text-sm mb-6 bg-red-50 px-4 py-2 rounded-lg border border-red-200">{error}</p>
                     )}
                   </form>
                   
-                  <div className="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-600">
+                  <div className="flex flex-wrap justify-center gap-8 mt-10 text-sm text-gray-600">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
-                      <span>Žádný spam</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-500" />
+                      <span className="font-medium">Žádný spam</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
-                      <span>Speciální slevy</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-500" />
+                      <span className="font-medium">Speciální slevy</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
-                      <span>Exkluzivní obsah</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-500" />
+                      <span className="font-medium">Exkluzivní obsah</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-5 w-5 text-emerald-500" />
+                      <span className="font-medium">Přednostní přístup</span>
                     </div>
                   </div>
                 </>

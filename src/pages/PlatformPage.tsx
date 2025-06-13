@@ -337,8 +337,99 @@ const PlatformPage = () => {
             </div>
           </section>
 
+          {/* Platform Features - Honest description */}
+          <section className="py-20 bg-white">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-7xl mx-auto">
+                <div className="text-center mb-16">
+                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+                    Co najdete na platformě
+                  </h2>
+                  <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Jednoduché nástroje pro práci s AI, které se postupně rozšiřují
+                  </p>
+                </div>
+
+                <div className="space-y-20">
+                  {platformFeatures.map((feature, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1, duration: 0.5 }}
+                      onMouseEnter={() => setHoveredFeature(index)}
+                      onMouseLeave={() => setHoveredFeature(null)}
+                      className={`flex flex-col ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-16 items-center`}
+                    >
+                      {/* Content */}
+                      <div className="flex-1 space-y-8">
+                        <div className="flex items-center gap-5">
+                          <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${feature.color} flex items-center justify-center shadow-lg`}>
+                            <feature.icon className="h-8 w-8 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+                              {feature.title}
+                            </h3>
+                            <p className="text-xl text-gray-600 leading-relaxed">
+                              {feature.description}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <p className="text-gray-700 leading-relaxed text-lg pl-21">
+                          {feature.detail}
+                        </p>
+
+                        <div className="pl-21 pt-2">
+                          <Link to={feature.link}>
+                            <Button 
+                              size="lg"
+                              variant="outline" 
+                              className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-semibold rounded-xl px-8 py-3.5 text-lg transition-all duration-300 shadow-sm hover:shadow-md"
+                            >
+                              Prozkoumat
+                              <ArrowRight className={`h-5 w-5 ml-3 transition-transform duration-300 ${hoveredFeature === index ? 'translate-x-1' : ''}`} />
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Screenshot */}
+                      <div className="flex-1">
+                        <div className="relative group cursor-pointer" onClick={() => handleImageClick(feature.screenshot, `${feature.title} rozhraní`)}>
+                          <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-3xl p-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                            <img 
+                              src={feature.screenshot} 
+                              alt={`${feature.title} rozhraní`}
+                              className="w-full h-72 object-cover rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
+                            />
+                            {/* Overlay pro indikaci kliknutí */}
+                            <div className="absolute inset-6 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                              <div className="bg-white/90 rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
+                                <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="absolute -bottom-3 -right-3 w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-lg">
+                            <Sparkles className="h-5 w-5 text-white" />
+                          </div>
+                          
+                          {/* Subtle floating effect */}
+                          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Honest Benefits Section */}
-          <section className="py-20 bg-white relative">
+          <section className="py-20 bg-gradient-to-b from-gray-50/30 to-white relative">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-6xl mx-auto">
                 <div className="text-center mb-12">
@@ -505,97 +596,6 @@ const PlatformPage = () => {
                     <Play className="h-6 w-6 mr-3" />
                     Prozkoumat všechny nástroje
                   </Button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Platform Features - Honest description */}
-          <section className="py-20 bg-white">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-16">
-                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                    Co najdete na platformě
-                  </h2>
-                  <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-                    Jednoduché nástroje pro práci s AI, které se postupně rozšiřují
-                  </p>
-                </div>
-
-                <div className="space-y-20">
-                  {platformFeatures.map((feature, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1, duration: 0.5 }}
-                      onMouseEnter={() => setHoveredFeature(index)}
-                      onMouseLeave={() => setHoveredFeature(null)}
-                      className={`flex flex-col ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-16 items-center`}
-                    >
-                      {/* Content */}
-                      <div className="flex-1 space-y-8">
-                        <div className="flex items-center gap-5">
-                          <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${feature.color} flex items-center justify-center shadow-lg`}>
-                            <feature.icon className="h-8 w-8 text-white" />
-                          </div>
-                          <div>
-                            <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
-                              {feature.title}
-                            </h3>
-                            <p className="text-xl text-gray-600 leading-relaxed">
-                              {feature.description}
-                            </p>
-                          </div>
-                        </div>
-                        
-                        <p className="text-gray-700 leading-relaxed text-lg pl-21">
-                          {feature.detail}
-                        </p>
-
-                        <div className="pl-21 pt-2">
-                          <Link to={feature.link}>
-                            <Button 
-                              size="lg"
-                              variant="outline" 
-                              className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-semibold rounded-xl px-8 py-3.5 text-lg transition-all duration-300 shadow-sm hover:shadow-md"
-                            >
-                              Prozkoumat
-                              <ArrowRight className={`h-5 w-5 ml-3 transition-transform duration-300 ${hoveredFeature === index ? 'translate-x-1' : ''}`} />
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-
-                      {/* Screenshot */}
-                      <div className="flex-1">
-                        <div className="relative group cursor-pointer" onClick={() => handleImageClick(feature.screenshot, `${feature.title} rozhraní`)}>
-                          <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-3xl p-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
-                            <img 
-                              src={feature.screenshot} 
-                              alt={`${feature.title} rozhraní`}
-                              className="w-full h-72 object-cover rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
-                            />
-                            {/* Overlay pro indikaci kliknutí */}
-                            <div className="absolute inset-6 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
-                              <div className="bg-white/90 rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
-                                <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="absolute -bottom-3 -right-3 w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-lg">
-                            <Sparkles className="h-5 w-5 text-white" />
-                          </div>
-                          
-                          {/* Subtle floating effect */}
-                          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
                 </div>
               </div>
             </div>
