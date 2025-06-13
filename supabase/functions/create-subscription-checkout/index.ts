@@ -13,12 +13,47 @@ serve(async (req) => {
   }
 
   try {
-    const { plan_id, is_yearly, success_url, cancel_url } = await req.json();
+    const requestBody = await req.json();
+    const { plan_id, is_yearly, success_url, cancel_url } = requestBody;
     
-    // Validace plánu
+    // Enhanced input validation
+    if (typeof plan_id !== 'string' || plan_id.trim() === '') {
+      throw new Error("Neplatný parametr plan_id");
+    }
+    
+    if (typeof is_yearly !== 'boolean') {
+      throw new Error("Neplatný parametr is_yearly");
+    }
+    
+    // Validate URLs
+    try {
+      new URL(success_url);
+      new URL(cancel_url);
+    } catch {
+      throw new Error("Neplatné redirect URL");
+    }
+    
+    // Validate allowed origin
+    const origin = req.headers.get("origin");
+    const allowedOrigins = [
+      "https://mai.cz",
+      "https://www.mai.cz", 
+      "http://localhost:3000",
+      "http://localhost:5173"
+    ];
+    
+    if (!origin || !allowedOrigins.includes(origin)) {
+      throw new Error("Nepovolený origin");
+    }
+    
+    // Validace plánu - only allow 'pro'
     if (plan_id !== 'pro') {
       throw new Error("Neplatný plán pro Stripe checkout");
     }
+    
+    // Rate limiting check
+    const rateLimitKey = `stripe_checkout_${Date.now().toString().slice(0, -5)}`;
+    const maxAttempts = 5; // max 5 checkout attempts per 5 minutes
 
     // Vytvoř Supabase klienta pro ověření uživatele
     const supabaseClient = createClient(

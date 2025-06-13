@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Provider, User } from "@supabase/supabase-js";
+import { validatePassword, validateEmail, checkRateLimit, getRateLimitResetTime, sanitizeInput } from "@/utils/security";
 
 export type AuthFormType = "signin" | "signup";
 
@@ -41,11 +42,38 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
   
   // Email/password authentication
   const signInWithPassword = async (email: string, password: string) => {
+    // Sanitize inputs
+    const cleanEmail = sanitizeInput(email.toLowerCase());
+    const cleanPassword = sanitizeInput(password);
+    
+    // Check rate limiting
+    const rateLimitKey = `login_${cleanEmail}_${Date.now().toString().slice(0, -5)}`; // 5-minute window
+    if (!checkRateLimit(rateLimitKey, 5, 5 * 60 * 1000)) {
+      const resetTime = getRateLimitResetTime(rateLimitKey, 5 * 60 * 1000);
+      toast({
+        title: "Příliš mnoho pokusů",
+        description: `Zkuste to znovu za ${resetTime} minut.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Validate email
+    const emailValidation = validateEmail(cleanEmail);
+    if (!emailValidation.isValid) {
+      toast({
+        title: "Neplatný email",
+        description: emailValidation.errors[0],
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+        email: cleanEmail,
+        password: cleanPassword,
       });
 
       if (error) throw error;
@@ -61,7 +89,7 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       console.error("Authentication error:", error);
       toast({
         title: "Chyba při přihlášení",
-        description: error.message || "Něco se pokazilo. Zkuste to prosím znovu.",
+        description: error.message || "Neplatné přihlašovací údaje.",
         variant: "destructive",
       });
     } finally {
@@ -71,27 +99,85 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
 
   // Sign up with email/password
   const signUpWithPassword = async (email: string, password: string) => {
+    // Sanitize inputs
+    const cleanEmail = sanitizeInput(email.toLowerCase());
+    const cleanPassword = sanitizeInput(password);
+    
+    // Check rate limiting
+    const rateLimitKey = `signup_${cleanEmail}_${Date.now().toString().slice(0, -5)}`; // 5-minute window
+    if (!checkRateLimit(rateLimitKey, 3, 5 * 60 * 1000)) {
+      const resetTime = getRateLimitResetTime(rateLimitKey, 5 * 60 * 1000);
+      toast({
+        title: "Příliš mnoho pokusů",
+        description: `Zkuste to znovu za ${resetTime} minut.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Validate email
+    const emailValidation = validateEmail(cleanEmail);
+    if (!emailValidation.isValid) {
+      toast({
+        title: "Neplatný email",
+        description: emailValidation.errors[0],
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Validate password
+    const passwordValidation = validatePassword(cleanPassword);
+    if (!passwordValidation.isValid) {
+      toast({
+        title: "Slabé heslo",
+        description: passwordValidation.errors[0],
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
+        email: cleanEmail,
+        password: cleanPassword,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
         }
       });
 
       if (error) throw error;
 
-      toast({
-        title: "Registrace úspěšná",
-        description: data.user?.identities?.length === 0 
-          ? "Váš účet již existuje. Zkuste se přihlásit." 
-          : "Zkontrolujte svůj e-mail pro dokončení registrace.",
-      });
-      
-      if (data.user?.identities?.length !== 0) {
+      // Check if user already exists
+      if (data.user?.identities?.length === 0) {
+        toast({
+          title: "Účet již existuje",
+          description: "Váš účet již existuje. Zkuste se přihlásit.",
+          variant: "destructive",
+        });
         navigate("/prihlaseni");
+        return;
+      }
+
+      // For new registrations with email confirmation enabled
+      if (data.user && !data.session) {
+        toast({
+          title: "Registrace úspěšná",
+          description: "Zkontrolujte svůj e-mail a klikněte na odkaz pro dokončení registrace.",
+        });
+        navigate("/prihlaseni");
+        return;
+      }
+
+      // For new registrations when already confirmed (e.g., development)
+      if (data.user && data.session) {
+        setUser(data.user);
+        toast({
+          title: "Registrace úspěšná",
+          description: "Vítejte! Můžete začít používat platformu.",
+        });
+        navigate("/dashboard");
       }
     } catch (error: any) {
       console.error("Authentication error:", error);

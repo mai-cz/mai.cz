@@ -1083,12 +1083,12 @@ const PlatformPage = () => {
                           <Input 
                             id="password"
                             type="password"
-                            placeholder="Minimálně 6 znaků"
+                            placeholder="Minimálně 8 znaků"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
                             required
-                            minLength={6}
+                            minLength={8}
                           />
                         </div>
                       </div>

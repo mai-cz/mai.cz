@@ -30,7 +30,7 @@ const AuthPage = () => {
     const checkAuth = async () => {
       const { data } = await supabase.auth.getSession();
       if (data.session) {
-        navigate("/");
+        navigate("/dashboard");
       }
     };
     
@@ -146,17 +146,17 @@ const AuthPage = () => {
                   <Input 
                     id="password"
                     type="password"
-                    placeholder="Minimálně 6 znaků"
+                    placeholder="Minimálně 8 znaků"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10 h-11 border-gray-200 focus:border-purple-300 focus:ring-purple-200"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
                 {!isSignIn && (
                   <p className="text-xs text-gray-500">
-                    Heslo musí mít alespoň 6 znaků
+                    Heslo musí mít alespoň 8 znaků
                   </p>
                 )}
               </div>

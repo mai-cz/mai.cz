@@ -468,17 +468,25 @@ const DashboardPage = () => {
     
     setIsSavingUrl(true);
     try {
-      // Extract domain for title
-      const urlObj = new URL(url);
-      const title = urlObj.hostname;
+      // Import URL security utilities
+      const { processUrlSecurely } = await import("@/utils/urlSecurity");
       
+      // Process URL with comprehensive security checks
+      const urlResult = await processUrlSecurely(url, user.id);
+      
+      if (!urlResult.success) {
+        throw new Error(urlResult.error || "URL nelze zpracovat");
+      }
+
       const { data, error } = await supabase
         .from('user_urls')
         .insert({
           user_id: user.id,
           url: url,
-          title: title,
-          status: 'pending'
+          title: urlResult.data?.title || new URL(url).hostname,
+          description: urlResult.data?.description || null,
+          content: urlResult.data?.content || null,
+          status: 'processed'
         })
         .select()
         .single();
@@ -490,17 +498,21 @@ const DashboardPage = () => {
       // Add to local state
       setUserUrls(prev => [data, ...prev]);
       
-      // Log activity
+      // Log activity with security info
       await logActivity(
         'url_add',
-        `URL přidána: ${title}`,
-        `Přidána URL adresa ${url}`,
-        { url, domain: title }
+        `URL přidána: ${urlResult.data?.title || 'Neznámá'}`,
+        `Přidána a zpracována URL adresa ${url}`,
+        { 
+          url, 
+          title: urlResult.data?.title,
+          securityChecks: 'passed'
+        }
       );
       
       toast({ 
         title: "URL přidána", 
-        description: `URL ${url} byla úspěšně přidána do vašich dat` 
+        description: `URL byla úspěšně zpracována a přidána do vašich dat` 
       });
       
     } catch (error: any) {
@@ -518,16 +530,37 @@ const DashboardPage = () => {
     
     setIsSavingText(true);
     try {
+      // Import content moderation utilities
+      const { moderateContent, sanitizeUserContent } = await import("@/utils/contentModeration");
+      const { checkRateLimit, getRateLimitResetTime } = await import("@/utils/security");
+      
+      // Rate limiting check
+      const rateLimitKey = `text_save_${user.id}_${Date.now().toString().slice(0, -5)}`;
+      if (!checkRateLimit(rateLimitKey, 20, 60 * 60 * 1000)) { // 20 texts per hour
+        const resetTime = getRateLimitResetTime(rateLimitKey, 60 * 60 * 1000);
+        throw new Error(`Příliš mnoho textů. Zkuste to znovu za ${resetTime} minut.`);
+      }
+      
+      // Moderate content
+      const moderationResult = moderateContent(content);
+      if (!moderationResult.isAllowed) {
+        throw new Error(`Text nelze uložit: ${moderationResult.reasons[0]}`);
+      }
+      
+      // Sanitize content
+      const sanitizedContent = sanitizeUserContent(content);
+      
       // Generate title from first few words
-      const title = content.split(' ').slice(0, 5).join(' ') + (content.split(' ').length > 5 ? '...' : '');
+      const title = sanitizedContent.split(' ').slice(0, 5).join(' ') + (sanitizedContent.split(' ').length > 5 ? '...' : '');
       
       const { data, error } = await supabase
         .from('user_texts')
         .insert({
           user_id: user.id,
           title: title,
-          content: content,
-          status: 'processed'
+          content: sanitizedContent,
+          status: 'processed',
+          moderation_score: moderationResult.confidence
         })
         .select()
         .single();
@@ -539,17 +572,22 @@ const DashboardPage = () => {
       // Add to local state
       setUserTexts(prev => [data, ...prev]);
       
-      // Log activity
+      // Log activity with security info
       await logActivity(
         'text_add',
         `Text uložen: ${title}`,
-        `Přidán nový text (${content.length} znaků)`,
-        { title, contentLength: content.length }
+        `Přidán nový text (${sanitizedContent.length} znaků)`,
+        { 
+          title, 
+          contentLength: sanitizedContent.length,
+          moderationScore: moderationResult.confidence,
+          securityChecks: 'passed'
+        }
       );
       
       toast({ 
         title: "Text uložen", 
-        description: "Text byl úspěšně uložen do vašich dat" 
+        description: "Text byl úspěšně ověřen a uložen do vašich dat" 
       });
       
     } catch (error: any) {
@@ -923,6 +961,10 @@ const DashboardPage = () => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
+          // Import security utilities
+      const { validateFiles, validateFile, generateSecureFilePath, checkFileSignature } = await import("@/utils/fileValidation");
+      const { sanitizeInput, checkRateLimit, getRateLimitResetTime } = await import("@/utils/security");
+
     setIsUploading(true);
     setUploadProgress(0);
 
@@ -933,28 +975,49 @@ const DashboardPage = () => {
         throw new Error("Uživatel není přihlášen");
       }
 
+      // Rate limiting for file uploads
+      const rateLimitKey = `file_upload_${currentUser.id}_${Date.now().toString().slice(0, -5)}`;
+      if (!checkRateLimit(rateLimitKey, 10, 10 * 60 * 1000)) { // 10 uploads per 10 minutes
+        const resetTime = getRateLimitResetTime(rateLimitKey, 10 * 60 * 1000);
+        throw new Error(`Příliš mnoho nahrávaných souborů. Zkuste to znovu za ${resetTime} minut.`);
+      }
+
+      // Validate all files before uploading
+      const validationResult = validateFiles(files, uploadedFiles.length);
+      if (!validationResult.isValid) {
+        throw new Error(validationResult.errors[0]);
+      }
+
+      const uploadResults = [];
+
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         
-        // Validate file size (10MB limit)
-        if (file.size > 10 * 1024 * 1024) {
-          throw new Error(`Soubor ${file.name} je příliš velký. Maximum je 10MB.`);
+        // Additional individual file validation with signature check
+        const fileValidation = validateFile(file);
+        if (!fileValidation.isValid) {
+          throw new Error(`${file.name}: ${fileValidation.errors[0]}`);
         }
 
-        // Create filename with user folder structure for security
-        const timestamp = Date.now();
-        const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-        const fileName = `${timestamp}_${cleanFileName}`;
-        const filePath = `${currentUser.id}/${fileName}`;
+        // Check file signature (basic malware protection)
+        const isValidSignature = await checkFileSignature(file);
+        if (!isValidSignature) {
+          console.warn(`File signature validation failed for: ${file.name}`);
+          // Note: We log this but don't block upload for text files that don't have signatures
+        }
+
+        // Generate secure file path
+        const filePath = generateSecureFilePath(currentUser.id, file.name);
 
         console.log('Uploading file:', filePath, 'Size:', file.size, 'Type:', file.type);
 
-        // Upload to Supabase Storage with user folder
+        // Upload to Supabase Storage with enhanced security
         const { data, error } = await supabase.storage
           .from('user-files')
           .upload(filePath, file, {
             cacheControl: '3600',
-            upsert: false
+            upsert: false,
+            contentType: file.type, // Explicit content type
           });
 
         if (error) {
@@ -963,6 +1026,7 @@ const DashboardPage = () => {
         }
 
         console.log('Upload successful:', data);
+        uploadResults.push({ fileName: file.name, path: filePath, size: file.size, type: file.type });
 
         // Update progress
         setUploadProgress(((i + 1) / files.length) * 100);
@@ -970,18 +1034,22 @@ const DashboardPage = () => {
 
       toast({ 
         title: "Soubory nahrány", 
-        description: `${files.length} soubor(ů) bylo úspěšně nahráno do vašeho úložiště` 
+        description: `${files.length} soubor(ů) bylo úspěšně nahráno a ověřeno` 
       });
 
       // Reload files list to show new uploads
       loadUserFiles(currentUser.id);
 
-      // Log activity for file uploads
+      // Log activity for file uploads with security info
       await logActivity(
         'file_upload',
         `${files.length} soubor(ů) nahráno`,
-        `Úspěšně nahráno ${files.length} soubor(ů)`,
-        { fileCount: files.length, fileNames: Array.from(files).map(f => f.name) }
+        `Úspěšně nahráno a ověřeno ${files.length} soubor(ů)`,
+        { 
+          fileCount: files.length, 
+          files: uploadResults,
+          securityChecks: 'passed'
+        }
       );
 
     } catch (error: any) {

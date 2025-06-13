@@ -667,12 +667,12 @@ const AgentGrid = () => {
                   <div>
                     <Input 
                       type="password"
-                      placeholder="Heslo (min. 6 znaků)"
+                      placeholder="Heslo (min. 8 znaků)"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-11"
                       required
-                      minLength={6}
+                      minLength={8}
                     />
                   </div>
                   
