@@ -1,0 +1,192 @@
+import { useState, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
+
+export type RoadmapItem = Tables<'roadmap_backlog'>;
+export type RoadmapInsert = TablesInsert<'roadmap_backlog'>;
+export type RoadmapUpdate = TablesUpdate<'roadmap_backlog'>;
+
+export interface RoadmapStats {
+  totalItems: number;
+  completedItems: number;
+  inProgressItems: number;
+  plannedItems: number;
+  bugCount: number;
+  featureCount: number;
+  improvementCount: number;
+  refactorCount: number;
+  criticalPriorityCount: number;
+  highPriorityCount: number;
+}
+
+export const useRoadmapBacklog = () => {
+  const { toast } = useToast();
+  const [items, setItems] = useState<RoadmapItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [stats, setStats] = useState<RoadmapStats>({
+    totalItems: 0,
+    completedItems: 0,
+    inProgressItems: 0,
+    plannedItems: 0,
+    bugCount: 0,
+    featureCount: 0,
+    improvementCount: 0,
+    refactorCount: 0,
+    criticalPriorityCount: 0,
+    highPriorityCount: 0,
+  });
+
+  const fetchItems = useCallback(async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('roadmap_backlog')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const roadmapItems = (data as RoadmapItem[]) || [];
+      setItems(roadmapItems);
+      
+      // Calculate stats
+      const newStats: RoadmapStats = {
+        totalItems: roadmapItems.length,
+        completedItems: roadmapItems.filter(item => item.status === 'completed').length,
+        inProgressItems: roadmapItems.filter(item => item.status === 'in_progress').length,
+        plannedItems: roadmapItems.filter(item => item.status === 'planned').length,
+        bugCount: roadmapItems.filter(item => item.type === 'bug').length,
+        featureCount: roadmapItems.filter(item => item.type === 'feature').length,
+        improvementCount: roadmapItems.filter(item => item.type === 'improvement').length,
+        refactorCount: roadmapItems.filter(item => item.type === 'refactor').length,
+        criticalPriorityCount: roadmapItems.filter(item => item.priority === 'critical').length,
+        highPriorityCount: roadmapItems.filter(item => item.priority === 'high').length,
+      };
+      setStats(newStats);
+
+    } catch (error) {
+      console.error('Error fetching roadmap items:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se načíst roadmap položky",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  const createItem = useCallback(async (itemData: RoadmapInsert) => {
+    try {
+      const { error } = await supabase
+        .from('roadmap_backlog')
+        .insert([{
+          ...itemData,
+          completed_at: itemData.status === 'completed' ? new Date().toISOString() : null
+        }]);
+
+      if (error) throw error;
+
+      toast({
+        title: "Úspěch",
+        description: "Položka byla vytvořena"
+      });
+
+      await fetchItems();
+      return true;
+    } catch (error) {
+      console.error('Error creating roadmap item:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se vytvořit položku",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }, [fetchItems, toast]);
+
+  const updateItem = useCallback(async (id: string, itemData: RoadmapUpdate) => {
+    try {
+      const updateData = {
+        ...itemData,
+        completed_at: itemData.status === 'completed' ? new Date().toISOString() : null
+      };
+
+      const { error } = await supabase
+        .from('roadmap_backlog')
+        .update(updateData)
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Úspěch",
+        description: "Položka byla aktualizována"
+      });
+
+      await fetchItems();
+      return true;
+    } catch (error) {
+      console.error('Error updating roadmap item:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se aktualizovat položku",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }, [fetchItems, toast]);
+
+  const deleteItem = useCallback(async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('roadmap_backlog')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Úspěch",
+        description: "Položka byla smazána"
+      });
+
+      await fetchItems();
+      return true;
+    } catch (error) {
+      console.error('Error deleting roadmap item:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se smazat položku",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }, [fetchItems, toast]);
+
+  const updateStatus = useCallback(async (id: string, status: RoadmapItem['status']) => {
+    return updateItem(id, { status });
+  }, [updateItem]);
+
+  const updatePriority = useCallback(async (id: string, priority: RoadmapItem['priority']) => {
+    return updateItem(id, { priority });
+  }, [updateItem]);
+
+  const assignToUser = useCallback(async (id: string, userId: string | null) => {
+    return updateItem(id, { assigned_to: userId });
+  }, [updateItem]);
+
+  return {
+    items,
+    stats,
+    loading,
+    fetchItems,
+    createItem,
+    updateItem,
+    deleteItem,
+    updateStatus,
+    updatePriority,
+    assignToUser,
+  };
+}; 

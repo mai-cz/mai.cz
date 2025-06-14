@@ -13,7 +13,8 @@ import {
   Zap, 
   Bell, 
   Shield, 
-  Settings 
+  Settings,
+  Calendar
 } from "lucide-react";
 
 export type AdminTab = 
@@ -30,6 +31,7 @@ export type AdminTab =
   | 'chatbot' 
   | 'notifications' 
   | 'error-logs' 
+  | 'roadmap'
   | 'dev-tools';
 
 interface AdminNavigationProps {
@@ -57,6 +59,7 @@ const navigationButtons: NavButton[] = [
   { id: 'chatbot', label: 'Chatbot', icon: Brain },
   { id: 'notifications', label: 'Notifikace', icon: Bell },
   { id: 'error-logs', label: 'Error Logy', icon: Shield },
+  { id: 'roadmap', label: 'Roadmap', icon: Calendar },
   { id: 'dev-tools', label: 'Dev Tools', icon: Settings },
 ];
 

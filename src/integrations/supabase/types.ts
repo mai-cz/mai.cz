@@ -27,6 +27,51 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_messages: {
+        Row: {
+          admin_reply: string | null
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          is_replied: boolean | null
+          message: string
+          replied_at: string | null
+          replied_by: string | null
+          sender_email: string
+          sender_name: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          admin_reply?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_replied?: boolean | null
+          message: string
+          replied_at?: string | null
+          replied_by?: string | null
+          sender_email: string
+          sender_name: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          admin_reply?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_replied?: boolean | null
+          message?: string
+          replied_at?: string | null
+          replied_by?: string | null
+          sender_email?: string
+          sender_name?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           category: string
@@ -999,6 +1044,60 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          title?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      roadmap_backlog: {
+        Row: {
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          estimated_hours: number | null
+          id: string
+          labels: string[] | null
+          priority: string
+          status: string
+          target_version: string | null
+          title: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          labels?: string[] | null
+          priority?: string
+          status?: string
+          target_version?: string | null
+          title: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          labels?: string[] | null
+          priority?: string
+          status?: string
+          target_version?: string | null
           title?: string
           type?: string
           updated_at?: string
