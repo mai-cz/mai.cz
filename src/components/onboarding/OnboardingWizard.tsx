@@ -288,108 +288,147 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                 <p className="text-gray-600 text-sm">Pomůže nám přizpůsobit nástroje</p>
               </div>
 
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Chceš spíš AI, která ti šetří čas, nebo která ti pomáhá tvořit?</Label>
-                <div className="grid gap-3">
+              <div className="space-y-4 bg-blue-50/30 p-4 rounded-lg border border-blue-100">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center">1</div>
+                  <Label className="text-sm font-medium text-blue-900">Chceš spíš AI, která ti šetří čas, nebo která ti pomáhá tvořit?</Label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setData(prev => ({ ...prev, aiPreference: 'time-saving' }))}
                     className={cn(
-                      "flex items-center gap-3 p-4 rounded-lg border-2 transition-all text-left",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm",
                       data.aiPreference === 'time-saving'
-                        ? "border-orange-500 bg-orange-50"
+                        ? "border-orange-500 bg-orange-50 text-orange-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
-                    <Clock className="h-5 w-5 text-orange-600 flex-shrink-0" />
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">AI, která šetří čas</span>
-                      <p className="text-gray-600 text-xs">Automatizace a optimalizace procesů</p>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                      data.aiPreference === 'time-saving'
+                        ? "bg-orange-100"
+                        : "bg-gray-100"
+                    )}>
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div className="text-left flex-1">
+                      <span className="font-medium block">AI, která šetří čas</span>
+                      <p className="text-gray-600 text-xs">Automatizace procesů</p>
                     </div>
                     {data.aiPreference === 'time-saving' && (
-                      <Check className="h-4 w-4 text-orange-600" />
+                      <Check className="h-4 w-4 text-orange-600 flex-shrink-0" />
                     )}
                   </button>
 
                   <button
                     onClick={() => setData(prev => ({ ...prev, aiPreference: 'creative' }))}
                     className={cn(
-                      "flex items-center gap-3 p-4 rounded-lg border-2 transition-all text-left",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm",
                       data.aiPreference === 'creative'
-                        ? "border-purple-500 bg-purple-50"
+                        ? "border-purple-500 bg-purple-50 text-purple-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
-                    <Palette className="h-5 w-5 text-purple-600 flex-shrink-0" />
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">AI, která pomáhá tvořit</span>
-                      <p className="text-gray-600 text-xs">Brainstorming a tvorba obsahu</p>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                      data.aiPreference === 'creative'
+                        ? "bg-purple-100"
+                        : "bg-gray-100"
+                    )}>
+                      <Palette className="h-4 w-4" />
+                    </div>
+                    <div className="text-left flex-1">
+                      <span className="font-medium block">AI, která pomáhá tvořit</span>
+                      <p className="text-gray-600 text-xs">Brainstorming a tvorba</p>
                     </div>
                     {data.aiPreference === 'creative' && (
-                      <Check className="h-4 w-4 text-purple-600" />
+                      <Check className="h-4 w-4 text-purple-600 flex-shrink-0" />
                     )}
                   </button>
                 </div>
               </div>
 
-
-
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Vaše zkušenosti s AI nástroji</Label>
-                <div className="grid gap-2">
+              <div className="space-y-4 bg-purple-50/30 p-4 rounded-lg border border-purple-100">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-6 h-6 bg-purple-600 text-white text-xs font-bold rounded-full flex items-center justify-center">2</div>
+                  <Label className="text-sm font-medium text-purple-900">Vaše zkušenosti s AI nástroji</Label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setData(prev => ({ ...prev, aiSavviness: 'beginner' }))}
                     className={cn(
-                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm",
                       data.aiSavviness === 'beginner'
-                        ? "border-green-500 bg-green-50"
+                        ? "border-green-500 bg-green-50 text-green-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
-                    <GraduationCap className="h-4 w-4 text-green-600" />
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">Začátečník</span>
-                      <p className="text-gray-600 text-xs">AI je pro mě nové, chci postupovat pomalu</p>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                      data.aiSavviness === 'beginner'
+                        ? "bg-green-100"
+                        : "bg-gray-100"
+                    )}>
+                      <GraduationCap className="h-4 w-4" />
+                    </div>
+                    <div className="text-left flex-1">
+                      <span className="font-medium block">Začátečník</span>
+                      <p className="text-gray-600 text-xs">AI je pro mě nové</p>
                     </div>
                     {data.aiSavviness === 'beginner' && (
-                      <Check className="h-4 w-4 text-green-600" />
+                      <Check className="h-4 w-4 text-green-600 flex-shrink-0" />
                     )}
                   </button>
 
                   <button
                     onClick={() => setData(prev => ({ ...prev, aiSavviness: 'advanced' }))}
                     className={cn(
-                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm",
                       data.aiSavviness === 'advanced'
-                        ? "border-orange-500 bg-orange-50"
+                        ? "border-orange-500 bg-orange-50 text-orange-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
-                    <TrendingUp className="h-4 w-4 text-orange-600" />
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">Pokročilý</span>
-                      <p className="text-gray-600 text-xs">Používám AI nástroje, chci pokročilé funkce</p>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                      data.aiSavviness === 'advanced'
+                        ? "bg-orange-100"
+                        : "bg-gray-100"
+                    )}>
+                      <TrendingUp className="h-4 w-4" />
+                    </div>
+                    <div className="text-left flex-1">
+                      <span className="font-medium block">Pokročilý</span>
+                      <p className="text-gray-600 text-xs">Používám AI nástroje</p>
                     </div>
                     {data.aiSavviness === 'advanced' && (
-                      <Check className="h-4 w-4 text-orange-600" />
+                      <Check className="h-4 w-4 text-orange-600 flex-shrink-0" />
                     )}
                   </button>
 
                   <button
                     onClick={() => setData(prev => ({ ...prev, aiSavviness: 'developer' }))}
                     className={cn(
-                      "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                      "flex items-center gap-2 p-3 rounded-lg border-2 transition-all text-sm col-span-2",
                       data.aiSavviness === 'developer'
-                        ? "border-purple-500 bg-purple-50"
+                        ? "border-purple-500 bg-purple-50 text-purple-700"
                         : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                     )}
                   >
-                    <Code className="h-4 w-4 text-purple-600" />
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">Developer</span>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                      data.aiSavviness === 'developer'
+                        ? "bg-purple-100"
+                        : "bg-gray-100"
+                    )}>
+                      <Code className="h-4 w-4" />
+                    </div>
+                    <div className="text-left flex-1">
+                      <span className="font-medium block">Developer</span>
                       <p className="text-gray-600 text-xs">Vyvíjím s AI, chci API a maximální kontrolu</p>
                     </div>
                     {data.aiSavviness === 'developer' && (
-                      <Check className="h-4 w-4 text-purple-600" />
+                      <Check className="h-4 w-4 text-purple-600 flex-shrink-0" />
                     )}
                   </button>
                 </div>
