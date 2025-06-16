@@ -50,7 +50,7 @@ Allow: /
 # Zakázané cesty
 Disallow: /administrace/
 Disallow: /ucet/callback
-Disallow: /moje-ai
+Disallow: /mujprofil
 Disallow: /api/
 Disallow: /*.json$
 Disallow: /nahradi-te/vysledek/

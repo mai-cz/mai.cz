@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, ArrowLeft, Crown } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function PaymentSuccess() {
   const [searchParams] = useSearchParams();
@@ -14,11 +15,14 @@ export default function PaymentSuccess() {
   useEffect(() => {
     const success = searchParams.get("success");
     const cancelled = searchParams.get("cancelled");
+    const sessionId = searchParams.get("session_id");
     
-    if (success === "true") {
+    if (success === "true" && sessionId) {
       setPaymentStatus('success');
       toast.success('Platba byla úspěšně dokončena!');
-      // TODO: Ověřit platbu a aktualizovat předplatné uživatele
+      
+      // Ověř předplatné pomocí session_id
+      verifySubscription(sessionId);
     } else if (cancelled === "true") {
       setPaymentStatus('cancelled');
       toast.info('Platba byla zrušena');
@@ -29,11 +33,37 @@ export default function PaymentSuccess() {
     
     setIsLoading(false);
     
-    // Vyčistit URL parametry po 3 sekundách
+    // Vyčistit URL parametry po 5 sekundách pro předplatné
     setTimeout(() => {
       navigate('/dashboard/predplatne', { replace: true });
-    }, 3000);
+    }, 5000);
   }, [searchParams, navigate]);
+  
+  const verifySubscription = async (sessionId: string) => {
+    try {
+      console.log("Verifying subscription with session:", sessionId);
+      const { data, error } = await supabase.functions.invoke("verify-subscription", {
+        body: { session_id: sessionId }
+      });
+
+      if (error) {
+        console.error("Subscription verification error:", error);
+        toast.error("Chyba při ověřování předplatného");
+        return;
+      }
+
+      if (data?.success) {
+        toast.success("Předplatné bylo úspěšně aktivováno!");
+        // Znovu načti předplatné data po úspěšné aktivaci
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
+      }
+    } catch (error: any) {
+      console.error("Error verifying subscription:", error);
+      toast.error("Nepodařilo se ověřit předplatné");
+    }
+  };
 
   if (isLoading) {
     return (

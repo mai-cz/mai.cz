@@ -8,7 +8,7 @@ import {
   BookOpen, 
   MessagesSquare, 
   MessageSquare,
-  Brain, 
+  Calculator, 
   TestTube, 
   Zap, 
   Bell, 
@@ -20,18 +20,18 @@ import {
 export type AdminTab = 
   | 'overview' 
   | 'users' 
-  | 'news' 
-  | 'agents' 
-  | 'academy' 
-  | 'community' 
   | 'messages'
+  | 'quick-functions' 
+  | 'agents' 
+  | 'community' 
+  | 'notifications' 
+  | 'roadmap'
+  | 'error-logs' 
+  | 'news' 
+  | 'academy' 
   | 'automation' 
   | 'tests' 
-  | 'quick-functions' 
   | 'chatbot' 
-  | 'notifications' 
-  | 'error-logs' 
-  | 'roadmap'
   | 'dev-tools';
 
 interface AdminNavigationProps {
@@ -49,17 +49,17 @@ const navigationButtons: NavButton[] = [
   { id: 'overview', label: 'Přehled', icon: BarChart3 },
   { id: 'users', label: 'Uživatelé', icon: Users },
   { id: 'messages', label: 'Zprávy', icon: MessageSquare },
-  { id: 'news', label: 'Novinky', icon: Newspaper },
-  { id: 'agents', label: 'AI Agenti', icon: Bot },
-  { id: 'academy', label: 'Akademie', icon: BookOpen },
-  { id: 'community', label: 'Komunita', icon: MessagesSquare },
-  { id: 'automation', label: 'Automatizace', icon: Brain },
-  { id: 'tests', label: 'Testy', icon: TestTube },
   { id: 'quick-functions', label: 'Rychlé funkce', icon: Zap },
-  { id: 'chatbot', label: 'Chatbot', icon: Brain },
+  { id: 'agents', label: 'AI Agenti', icon: Bot },
+  { id: 'community', label: 'Komunita', icon: MessagesSquare },
   { id: 'notifications', label: 'Notifikace', icon: Bell },
-  { id: 'error-logs', label: 'Error Logy', icon: Shield },
   { id: 'roadmap', label: 'Roadmap', icon: Calendar },
+  { id: 'error-logs', label: 'Error logy', icon: Shield },
+  { id: 'news', label: 'Novinky', icon: Newspaper },
+  { id: 'academy', label: 'Akademie', icon: BookOpen },
+  { id: 'automation', label: 'Kalkulačka', icon: Calculator },
+  { id: 'tests', label: 'Testy', icon: TestTube },
+  { id: 'chatbot', label: 'Chatbot', icon: Settings },
   { id: 'dev-tools', label: 'Dev Tools', icon: Settings },
 ];
 

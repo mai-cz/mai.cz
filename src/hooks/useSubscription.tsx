@@ -87,15 +87,40 @@ export function useSubscription() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Pro nyní simulujeme, že uživatel má free plán
   const fetchUserSubscription = async () => {
     try {
-      // TODO: Implementovat skutečné načítání z databáze až budou tabulky vytvořeny
-      // Prozatím předpokládáme free plán
-      setSubscription(null); // null = free plan
+      setIsLoading(true);
+      
+      // Získej aktuálního uživatele
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setSubscription(null);
+        return;
+      }
+
+      // Načti aktivní předplatné uživatele
+      const { data: subscription, error } = await (supabase as any)
+        .from('user_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .in('status', ['active', 'trialing'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows found
+        console.error('Error fetching subscription:', error);
+        setError('Nepodařilo se načíst předplatné');
+        return;
+      }
+
+      setSubscription(subscription as UserSubscription);
+      console.log('Loaded subscription:', subscription);
     } catch (err) {
       console.error('Error fetching subscription:', err);
       setError('Nepodařilo se načíst předplatné');
+    } finally {
+      setIsLoading(false);
     }
   };
 

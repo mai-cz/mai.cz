@@ -113,7 +113,7 @@ function App() {
               <Route path="/akademie" element={<AcademyPage />} />
               <Route path="/akademie/kurz/:id" element={<CourseDetail />} />
               <Route path="/zdroje/:id" element={<ResourceDetail />} />
-              <Route path="/moje-ai" element={<ProfilePage />} />
+              <Route path="/mujprofil" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/o-nas" element={<AboutPage />} />
               <Route path="/nahradi-te" element={<AutomationCalculator />} />

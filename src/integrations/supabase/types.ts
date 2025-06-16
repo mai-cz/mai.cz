@@ -1062,6 +1062,7 @@ export type Database = {
           id: string
           labels: string[] | null
           priority: string
+          sort_order: number | null
           status: string
           target_version: string | null
           title: string
@@ -1079,6 +1080,7 @@ export type Database = {
           id?: string
           labels?: string[] | null
           priority?: string
+          sort_order?: number | null
           status?: string
           target_version?: string | null
           title: string
@@ -1096,6 +1098,7 @@ export type Database = {
           id?: string
           labels?: string[] | null
           priority?: string
+          sort_order?: number | null
           status?: string
           target_version?: string | null
           title?: string

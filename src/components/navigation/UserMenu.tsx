@@ -137,7 +137,14 @@ const UserMenu = () => {
           onClick={() => navigate("/dashboard")}
         >
           <Bookmark className="mr-2 h-4 w-4" />
-          <span>Moje AI</span>
+          <span>Dashboard</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem 
+          className="cursor-pointer"
+          onClick={() => navigate("/mujprofil")}
+        >
+          <User className="mr-2 h-4 w-4" />
+          <span>Můj profil</span>
         </DropdownMenuItem>
         
         {!rolesLoading && isAdmin && (

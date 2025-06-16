@@ -41,17 +41,28 @@ const ProfilePage = () => {
     const payment = searchParams.get("payment");
     const sessionId = searchParams.get("session_id");
     
-    if (payment === "success" && sessionId) {
-      verifyPayment(sessionId);
-      // Vyčisti URL parametry
-      navigate("/moje-ai", { replace: true });
+    if (payment === "success") {
+      if (sessionId) {
+        console.log("Verifying payment with session_id:", sessionId);
+        verifyPayment(sessionId);
+      } else {
+        console.warn("Payment success but no session_id found");
+        toast({
+          title: "Ověřování platby",
+          description: "Ověřujeme vaši platbu...",
+        });
+      }
+      // Vyčisti URL parametry po krátké chvíli
+      setTimeout(() => {
+        navigate("/mujprofil", { replace: true });
+      }, 3000);
     } else if (payment === "cancelled") {
       toast({
         title: "Platba zrušena",
         description: "Platba byla zrušena uživatelem",
         variant: "destructive",
       });
-      navigate("/moje-ai", { replace: true });
+      navigate("/mujprofil", { replace: true });
     }
   }, [searchParams, navigate, verifyPayment, toast]);
 

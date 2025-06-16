@@ -72,8 +72,8 @@ serve(async (req) => {
         },
       ],
       mode: "payment",
-      success_url: `${req.headers.get("origin")}/moje-ai?payment=success`,
-      cancel_url: `${req.headers.get("origin")}/moje-ai?payment=cancelled`,
+      success_url: `${req.headers.get("origin")}/mujprofil?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.headers.get("origin")}/mujprofil?payment=cancelled`,
       metadata: {
         user_id: user.id,
         credit_amount: amount.toString(),

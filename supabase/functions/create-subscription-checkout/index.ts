@@ -129,8 +129,8 @@ serve(async (req) => {
           quantity: 1,
         },
       ],
-      success_url: success_url,
-      cancel_url: cancel_url,
+      success_url: `${req.headers.get("origin")}/dashboard/predplatne?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.headers.get("origin")}/dashboard/predplatne?cancelled=true`,
       metadata: {
         user_id: user.id,
         plan_id: plan_id,

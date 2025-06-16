@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
+import MarketplaceProdejceAgent from "./MarketplaceProdejceAgent";
 
 
 interface Agent {
@@ -248,6 +249,16 @@ const ConfigureAgentPage = () => {
           Zpět na agenty
         </Button>
       </div>
+    );
+  }
+
+  // Speciální handling pro Marketplace Prodejce agenta
+  if (agent && agent.slug === 'marketplace-prodejce') {
+    return (
+      <MarketplaceProdejceAgent 
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
     );
   }
 

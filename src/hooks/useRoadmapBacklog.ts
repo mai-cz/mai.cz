@@ -43,6 +43,7 @@ export const useRoadmapBacklog = () => {
       const { data, error } = await supabase
         .from('roadmap_backlog')
         .select('*')
+        .order('sort_order', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -177,6 +178,35 @@ export const useRoadmapBacklog = () => {
     return updateItem(id, { assigned_to: userId });
   }, [updateItem]);
 
+  const updateItemOrder = useCallback(async (itemUpdates: { id: string; sort_order: number }[]) => {
+    try {
+      for (const update of itemUpdates) {
+        const { error } = await supabase
+          .from('roadmap_backlog')
+          .update({ sort_order: update.sort_order })
+          .eq('id', update.id);
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Úspěch",
+        description: "Pořadí položek bylo aktualizováno"
+      });
+
+      await fetchItems();
+      return true;
+    } catch (error) {
+      console.error('Error updating item order:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se aktualizovat pořadí položek",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }, [fetchItems, toast]);
+
   return {
     items,
     stats,
@@ -188,5 +218,6 @@ export const useRoadmapBacklog = () => {
     updateStatus,
     updatePriority,
     assignToUser,
+    updateItemOrder,
   };
 }; 

@@ -96,19 +96,25 @@ export function useCredits() {
 
   const verifyPayment = async (sessionId: string) => {
     try {
+      console.log("Verifying payment for session:", sessionId);
       const { data, error } = await supabase.functions.invoke("verify-payment", {
         body: { session_id: sessionId }
       });
 
+      console.log("Verify payment response:", { data, error });
+
       if (error) throw error;
 
       if (data?.success) {
+        console.log("Payment verification successful, refreshing credits...");
         await fetchCredits();
         await fetchTransactions();
         toast({
           title: "Platba úspěšná",
-          description: "Kredity byly připsány na váš účet",
+          description: `Kredity byly připsány na váš účet. Nový zůstatek: ${data.new_balance ? (data.new_balance / 100).toFixed(0) + ' Kč' : 'aktualizuje se...'}`,
         });
+      } else {
+        throw new Error("Payment verification failed");
       }
     } catch (error: any) {
       console.error("Error verifying payment:", error);
