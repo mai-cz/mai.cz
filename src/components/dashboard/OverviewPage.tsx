@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import PersonalizedGreeting from './PersonalizedGreeting';
+import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 
 interface UploadedFile {
   name: string;
@@ -93,12 +94,13 @@ const OverviewPage = ({
   userOnboardingData
 }: OverviewPageProps) => {
   const navigate = useNavigate();
+  const { progress, isLoading: isLoadingProgress } = useOnboardingProgress();
 
   // Check if user is new (less than 3 activities)
   const totalActivities = userActivities.length + quickFunctionHistory.length;
   const isNewUser = totalActivities < 3;
 
-  // Getting started steps
+  // Getting started steps - nyní použijeme skutečný progress
   const gettingStartedSteps = [
     {
       id: 'data',
@@ -106,7 +108,7 @@ const OverviewPage = ({
       description: 'Dokumenty pro personalizaci',
       icon: Upload,
       action: () => navigate('/dashboard/moje-data'),
-      completed: uploadedFiles.length > 0 || userUrls.length > 0 || userTexts.length > 0,
+      completed: progress.hasUploadedData,
       color: 'bg-green-600'
     },
     {
@@ -115,7 +117,7 @@ const OverviewPage = ({
       description: 'Jednoduché AI nástroje',
       icon: Zap,
       action: () => navigate('/dashboard/rychle-funkce'),
-      completed: quickFunctionHistory.length > 0,
+      completed: progress.hasUsedQuickFunctions,
       color: 'bg-blue-600'
     },
     {
@@ -124,7 +126,7 @@ const OverviewPage = ({
       description: 'Specializovaný asistent',
       icon: Brain,
       action: () => navigate('/dashboard/vytvorit-agenta'),
-      completed: false, // This can be updated when we track agent creation
+      completed: progress.hasCreatedAgent,
       color: 'bg-purple-600'
     },
     {
@@ -133,12 +135,12 @@ const OverviewPage = ({
       description: 'Sdílejte zkušenosti',
       icon: Users,
       action: () => navigate('/dashboard/komunita'),
-      completed: false, // This can be updated when we track community participation
+      completed: progress.hasParticipatedInCommunity,
       color: 'bg-orange-600'
     }
   ];
 
-  const completedSteps = gettingStartedSteps.filter(step => step.completed).length;
+  const completedSteps = progress.completedSteps;
 
   // Get the most relevant quick actions for the user
   const getQuickActions = () => {
@@ -286,7 +288,7 @@ const OverviewPage = ({
           <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
             <div 
               className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${(completedSteps / 4) * 100}%` }}
+              style={{ width: `${progress.percentageComplete}%` }}
             ></div>
           </div>
           

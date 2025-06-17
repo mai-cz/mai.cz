@@ -46,8 +46,8 @@ serve(async (req) => {
       throw new Error("Nepovolený origin");
     }
     
-    // Validace plánu - only allow 'pro'
-    if (plan_id !== 'pro') {
+    // Validace plánu - allow 'free' (starter) and 'pro'
+    if (plan_id !== 'pro' && plan_id !== 'free') {
       throw new Error("Neplatný plán pro Stripe checkout");
     }
     
@@ -96,14 +96,25 @@ serve(async (req) => {
       customerId = customer.id;
     }
 
-    // Definuj ceny - Pro plán
+    // Definuj ceny - Starter a Pro plány
     const prices = {
-      pro_monthly: 99000, // 990 Kč v haléřích
-      pro_yearly: 990000, // 9900 Kč v haléřích (17% sleva)
+      starter_monthly: 49000, // 490 Kč v haléřích
+      starter_yearly: 490000, // 4900 Kč v haléřích (16% sleva)
+      pro_monthly: 149000, // 1490 Kč v haléřích
+      pro_yearly: 1490000, // 14900 Kč v haléřích (16% sleva)
     };
 
-    const amount = is_yearly ? prices.pro_yearly : prices.pro_monthly;
-    const interval = is_yearly ? 'year' : 'month';
+    let amount, interval, planName;
+    
+    if (plan_id === 'free') {
+      amount = is_yearly ? prices.starter_yearly : prices.starter_monthly;
+      interval = is_yearly ? 'year' : 'month';
+      planName = `Mai.cz Pro začátečníky - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
+    } else { // pro
+      amount = is_yearly ? prices.pro_yearly : prices.pro_monthly;
+      interval = is_yearly ? 'year' : 'month';
+      planName = `Mai.cz Pro profesionály - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
+    }
 
     // Vytvoř Stripe price objekt
     const price = await stripe.prices.create({
@@ -113,8 +124,10 @@ serve(async (req) => {
         interval: interval,
       },
       product_data: {
-        name: `Mai.cz Pro - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`,
-        description: 'Pokročilé AI agenty a funkce pro profesionály',
+        name: planName,
+        description: plan_id === 'free' 
+          ? '500 kreditů, všechny rychlé funkce, 1 agent'
+          : '2000 kreditů, všechny funkce, neomezené agenty',
       },
     });
 

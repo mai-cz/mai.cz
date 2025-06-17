@@ -181,12 +181,41 @@ const CommunityFeed = () => {
       return;
     }
     
+    // Log community participation activity for onboarding tracking
+    await logCommunityActivity();
+    
     // Reset form
     setNewPost("");
     setMediaUrl("");
     setMediaType(null);
     
     toast.success("Příspěvek byl úspěšně přidán");
+  };
+
+  const logCommunityActivity = async () => {
+    try {
+      const contentPreview = newPost.substring(0, 100) + (newPost.length > 100 ? '...' : '');
+      
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: userId!,
+          activity_type: 'community_post',
+          title: 'Příspěvek v komunitě',
+          description: `Uživatel přidal příspěvek do AI komunity. Náhled: ${contentPreview}`,
+          metadata: {
+            post_content_length: newPost.length,
+            has_media: !!(mediaUrl && mediaType),
+            media_type: mediaType
+          }
+        });
+
+      if (error) {
+        console.error('Error logging community activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging community activity:', error);
+    }
   };
 
   const handleLike = async (postId: string, currentlyLiked: boolean | undefined) => {

@@ -27,6 +27,57 @@ export type Database = {
         }
         Relationships: []
       }
+      marketplace_analysis_history: {
+        Row: {
+          agent_config: Json
+          analysis_type: string
+          created_at: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id: string
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          source_data: Json | null
+          updated_at: string | null
+          uploaded_images: string[] | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_config: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id?: string
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_config?: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results?: Json
+          generated_ads?: Json
+          generated_platforms?: string[]
+          id?: string
+          product_analysis?: Json
+          product_name?: string
+          recommendations?: Json
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       admin_messages: {
         Row: {
           admin_reply: string | null

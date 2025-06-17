@@ -50,34 +50,34 @@ export default function SubscriptionPlans() {
   const plansDisplay: PlanDisplay[] = [
     {
       id: "free",
-      name: "Free",
-      price: "0 Kč",
-      period: "navždy",
-      description: "Pro začátečníky",
+      name: "Pro začátečníky",
+      price: "490 Kč",
+      period: "měsíc",
+      description: "Ideální pro začátečníky",
       icon: Zap,
       features: [
-        { text: "3 aktivní agenti", included: true },
-        { text: "100 MB úložiště", included: true },
+        { text: "500 kreditů", included: true },
+        { text: "Přístup ke všem rychlým funkcím", included: true },
+        { text: "Přístup k 1 agentovi", included: true },
         { text: "Základní podpora", included: true },
-        { text: "Pokročilé funkce", included: false },
-        { text: "API přístup", included: false },
+        { text: "AI komunita", included: true },
         { text: "Prioritní podpora", included: false }
       ]
     },
     {
       id: "pro",
-      name: "Pro",
-      price: "990 Kč",
+      name: "Pro profesionály",
+      price: "1490 Kč",
       period: "měsíc",
-      description: "Pro profesionály",
+      description: "Pro pokročilé uživatele",
       popular: true,
       icon: Crown,
       features: [
+        { text: "2000 kreditů", included: true },
+        { text: "Všechny rychlé funkce", included: true },
         { text: "Neomezený počet agentů", included: true },
-        { text: "10 GB úložiště", included: true },
-        { text: "Pokročilé AI modely", included: true },
-        { text: "API přístup", included: true },
         { text: "Prioritní podpora", included: true },
+        { text: "AI komunita", included: true },
         { text: "Analytics a reporty", included: true }
       ]
     },
@@ -90,7 +90,7 @@ export default function SubscriptionPlans() {
       icon: Building2,
       features: [
         { text: "Všechno z Pro plánu", included: true },
-        { text: "Neomezené úložiště", included: true },
+        { text: "Neomezené kredity", included: true },
         { text: "Dedikovaný support", included: true },
         { text: "Custom AI modely", included: true },
         { text: "SLA guarantee", included: true },

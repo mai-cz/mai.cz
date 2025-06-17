@@ -32,29 +32,27 @@ export interface SubscriptionPlan {
 const mockPlans: SubscriptionPlan[] = [
   {
     id: 'free',
-    name: 'Free',
-    price_monthly: 0,
-    stripe_price_id_monthly: '',
-    features: ['3 aktivní agenti', '100 MB úložiště', 'Základní šablony', 'Komunitní podpora'],
-    max_agents: 3,
-    max_storage_gb: 0.1,
+    name: 'Pro začátečníky',
+    price_monthly: 490,
+    stripe_price_id_monthly: 'price_starter_monthly_czk_490',
+    features: ['500 kreditů', 'Přístup ke všem rychlým funkcím', 'Přístup k 1 agentovi', 'Základní podpora', 'AI komunita'],
+    max_agents: 1,
+    max_storage_gb: 1,
     created_at: new Date().toISOString()
   },
   {
     id: 'pro',
-    name: 'Pro',
-    price_monthly: 990,
-    stripe_price_id_monthly: 'price_pro_monthly_czk_990', // Placeholder - bude vytvořen v Stripe
-    stripe_price_id_yearly: 'price_pro_yearly_czk_9900',  // Placeholder - bude vytvořen v Stripe
+    name: 'Pro profesionály',
+    price_monthly: 1490,
+    stripe_price_id_monthly: 'price_pro_monthly_czk_1490',
+    stripe_price_id_yearly: 'price_pro_yearly_czk_14900',
     features: [
+      '2000 kreditů', 
+      'Všechny rychlé funkce', 
       'Neomezený počet agentů', 
-      '10 GB úložiště', 
-      'Pokročilé AI modely', 
-      'Vlastní šablony',
       'Prioritní podpora',
-      'Analytics a reporty',
-      'API přístup',
-      'Integrace s 3rd party'
+      'AI komunita',
+      'Analytics a reporty'
     ],
     max_agents: -1, // unlimited
     max_storage_gb: 10,
@@ -67,7 +65,7 @@ const mockPlans: SubscriptionPlan[] = [
     stripe_price_id_monthly: '',
     features: [
       'Všechno z Pro plánu',
-      'Neomezené úložiště',
+      'Neomezené kredity',
       'Dedikovaný account manager',
       'Custom AI modely',
       'SLA guarantee',
@@ -124,17 +122,12 @@ export function useSubscription() {
     }
   };
 
-  // Vytvořit Stripe checkout session pro Pro plán
+  // Vytvořit Stripe checkout session pro plány
   const createStripeCheckout = async (planId: string, isYearly: boolean = false) => {
     setIsLoading(true);
     setError(null);
 
     try {
-      if (planId === 'free') {
-        toast.info('Již používáte Free plán');
-        return;
-      }
-
       if (planId === 'enterprise') {
         toast.info('Pro firemní plán nás prosím kontaktujte přímo na +420 771 110 568 nebo ai@mai.cz');
         return;
@@ -146,8 +139,8 @@ export function useSubscription() {
         throw new Error('Plán nebyl nalezen');
       }
 
-      // Pro Pro plán - zavolat Supabase Edge Function
-      if (planId === 'pro') {
+      // Pro všechny placené plány - zavolat Supabase Edge Function
+      if (planId === 'free' || planId === 'pro') {
         toast.info('Připravujeme platební systém...');
         
         // Získat aktuálního uživatele pro email
@@ -168,7 +161,8 @@ export function useSubscription() {
           body: {
             priceId: priceId,
             customerEmail: user.email,
-            billingCycle: isYearly ? 'year' : 'month'
+            billingCycle: isYearly ? 'year' : 'month',
+            planId: planId
           }
         });
 
@@ -241,7 +235,7 @@ export function useSubscription() {
   // Získat informace o aktuálním plánu
   const getCurrentPlan = (): SubscriptionPlan => {
     if (!subscription) {
-      // Return free plan jako default
+      // Return starter plan jako default
       return plans.find(p => p.id === 'free') || plans[0];
     }
 
@@ -252,10 +246,10 @@ export function useSubscription() {
   const hasFeatureAccess = (feature: string): boolean => {
     const currentPlan = getCurrentPlan();
     
-    // Pro free plán omezit funkce
+    // Pro začátečníky plán má omezené funkce
     if (currentPlan.id === 'free') {
-      const freeFeatures = ['basic_templates', 'community_support'];
-      return freeFeatures.includes(feature);
+      const starterFeatures = ['basic_templates', 'quick_functions', 'single_agent', 'community_support'];
+      return starterFeatures.includes(feature);
     }
 
     // Pro Pro a vyšší plány povolovat všechny funkce

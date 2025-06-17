@@ -117,10 +117,38 @@ const CommunityProfiles = () => {
       return;
     }
     
+    // Log community participation activity for onboarding tracking
+    await logCommunityActivity();
+    
     // Add to local state
     setIntroPosts(prev => [data, ...prev]);
     setNewIntro("");
     toast.success("Představení bylo úspěšně přidáno");
+  };
+
+  const logCommunityActivity = async () => {
+    try {
+      const contentPreview = newIntro.substring(0, 100) + (newIntro.length > 100 ? '...' : '');
+      
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: currentUser.id,
+          activity_type: 'community_post',
+          title: 'Představení v komunitě',
+          description: `Uživatel se představil v AI komunitě. Náhled: ${contentPreview}`,
+          metadata: {
+            post_content_length: newIntro.length,
+            post_type: 'introduction'
+          }
+        });
+
+      if (error) {
+        console.error('Error logging community activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging community activity:', error);
+    }
   };
 
   const formatTimeAgo = (dateString: string) => {

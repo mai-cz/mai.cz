@@ -18,7 +18,7 @@ export interface ProductAnalysis {
 export interface ImageAnalysis {
   productName: string;
   category: string;
-  condition: 'new' | 'used' | 'refurbished' | 'for_parts';
+  condition: 'new' | 'used' | 'refurbished';
   features: string[];
   estimatedValue?: {
     min: number;
@@ -26,6 +26,11 @@ export interface ImageAnalysis {
   };
   description: string;
   tags: string[];
+  color?: string;
+  brand?: string;
+  material?: string;
+  size?: string;
+  specifications?: Record<string, string>;
 }
 
 export interface PlatformSettings {

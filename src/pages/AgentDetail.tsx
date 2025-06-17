@@ -25,6 +25,33 @@ import AgentStats from "@/components/agent/AgentStats";
 import AgentTargetAudience from "@/components/agent/AgentTargetAudience";
 import AgentCTA from "@/components/agent/AgentCTA";
 
+// Wrapper komponenta pro blur overlay
+const BlurOverlayWrapper = ({ children, isBlurred }: { children: React.ReactNode; isBlurred: boolean }) => {
+  if (!isBlurred) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="relative">
+      <div className="filter blur-sm pointer-events-none">
+        {children}
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+        <div className="text-center p-8">
+          <div className="bg-white rounded-lg shadow-lg p-6 max-w-md mx-auto border border-gray-200">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              Dostupné uvnitř platformy
+            </h3>
+            <p className="text-gray-600">
+              Tyto informace jsou dostupné po registraci do platformy
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /**
  * Modern Agent Detail Page - Modular and easily customizable
  * - Separated into reusable components
@@ -50,6 +77,9 @@ const AgentDetail = () => {
     averageMoneySaved: agent?.money_savings_per_month || null,
     averageRating: agent?.rating || null
   };
+
+  // Kontrola, zda má agent blurred obsah (všichni kromě Marketplace Prodejce)
+  const shouldBlurContent = agent?.slug !== 'marketplace-prodejce';
 
   useEffect(() => {
     if (!slug) return;
@@ -166,13 +196,15 @@ const AgentDetail = () => {
         totalUsers={agentStats.totalUsers}
       />
       
-      <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} />
-      
-      <AgentFeatures agent={agent} />
-      
-      <AgentStats agentStats={agentStats} />
-      
-      <AgentTargetAudience agent={agent} />
+      <BlurOverlayWrapper isBlurred={shouldBlurContent}>
+        <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} />
+        
+        <AgentFeatures agent={agent} />
+        
+        <AgentStats agentStats={agentStats} />
+        
+        <AgentTargetAudience agent={agent} />
+      </BlurOverlayWrapper>
       
       <AgentCTA agent={agent} onTryAgent={handleTryAgent} />
 
