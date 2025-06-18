@@ -1247,7 +1247,7 @@ const DashboardPage = () => {
         {/* Quick Function Detail Modal */}
         <QuickFunctionDetailModal
           isOpen={isDetailModalOpen}
-          onOpenChange={setIsDetailModalModal}
+          onOpenChange={setIsDetailModalOpen}
           item={selectedHistoryItem}
         />
 
