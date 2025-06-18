@@ -127,7 +127,6 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
           company_info: data.companyInfo,
           phone_number: data.phoneNumber,
           ai_preference: data.aiPreference,
-          work_style: '',
           ai_savviness: data.aiSavviness,
           completed_at: new Date().toISOString()
         });
