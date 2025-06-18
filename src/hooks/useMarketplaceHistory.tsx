@@ -1,87 +1,91 @@
-
-import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/use-auth';
+import { MarketplaceAnalysis, MarketplaceAgentConfig } from '@/types/marketplace-prodejce';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  MarketplaceAnalysis, 
-  MarketplaceAgentConfig, 
-  ProductAnalysis,
-  GeneratedAd
-} from '@/types/marketplace-prodejce';
 
-export interface AnalysisHistoryItem {
-  id: string;
-  productName: string;
-  timestamp: Date;
-  analysisType: 'image' | 'url';
-  generatedPlatforms: string[];
-  analysis: MarketplaceAnalysis;
-  uploadedImages?: string[];
-  sourceData?: any;
-}
-
-interface MarketplaceHistoryItem {
+export interface MarketplaceHistoryItem {
   id: string;
   user_id: string;
   product_name: string;
-  analysis_type: string;
   product_analysis: any;
   generated_ads: any[];
-  recommendations: any;
-  estimated_results: any;
-  agent_config: any;
+  agent_config: MarketplaceAgentConfig;
   generated_platforms: string[];
+  estimated_results: any;
+  recommendations: any;
   uploaded_images: string[];
+  analysis_type: 'image' | 'url';
   source_data?: any;
   created_at: string;
   updated_at: string;
 }
 
+export interface AnalysisHistoryItem {
+  id: string;
+  timestamp: Date;
+  productName: string;
+  analysis: MarketplaceAnalysis;
+  generatedPlatforms: string[];
+  analysisType: 'image' | 'url';
+  uploadedImages: string[];
+  sourceData?: any;
+}
+
 export const useMarketplaceHistory = () => {
   const [history, setHistory] = useState<AnalysisHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
   const { toast } = useToast();
 
-  const loadHistory = async () => {
-    setIsLoading(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        console.error('User not authenticated');
-        return;
-      }
+  /**
+   * Transform database record to component format
+   */
+  const transformHistoryItem = (item: MarketplaceHistoryItem): AnalysisHistoryItem => ({
+    id: item.id,
+    timestamp: new Date(item.created_at),
+    productName: item.product_name,
+    analysis: {
+      productAnalysis: item.product_analysis,
+      generatedAds: item.generated_ads,
+      recommendations: item.recommendations,
+      estimatedResults: item.estimated_results
+    },
+    generatedPlatforms: item.generated_platforms,
+    analysisType: item.analysis_type,
+    uploadedImages: item.uploaded_images || [],
+    sourceData: item.source_data
+  });
 
-      const { data, error } = await supabase
+  /**
+   * Load history from database
+   */
+  const loadHistory = useCallback(async () => {
+    if (!user) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: dbError } = await supabase
         .from('marketplace_analysis_history')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(20);
 
-      if (error) {
-        console.error('Error loading marketplace history:', error);
-        throw error;
+      if (dbError) {
+        throw new Error(dbError.message);
       }
 
-      const formattedHistory: AnalysisHistoryItem[] = (data || []).map((item: MarketplaceHistoryItem) => ({
-        id: item.id,
-        productName: item.product_name,
-        timestamp: new Date(item.created_at),
-        analysisType: item.analysis_type as 'image' | 'url',
-        generatedPlatforms: Array.isArray(item.generated_platforms) ? item.generated_platforms : [],
-        analysis: {
-          productAnalysis: item.product_analysis as ProductAnalysis,
-          generatedAds: Array.isArray(item.generated_ads) ? item.generated_ads as GeneratedAd[] : [],
-          recommendations: item.recommendations || {},
-          estimatedResults: item.estimated_results || {}
-        },
-        uploadedImages: Array.isArray(item.uploaded_images) ? item.uploaded_images : [],
-        sourceData: item.source_data
-      }));
-
-      setHistory(formattedHistory);
-    } catch (error) {
-      console.error('Error loading history:', error);
+      const transformedHistory = data?.map(transformHistoryItem) || [];
+      setHistory(transformedHistory);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Chyba při načítání historie';
+      setError(errorMessage);
+      console.error('Error loading history:', err);
+      
       toast({
         title: "Chyba",
         description: "Nepodařilo se načíst historii analýz",
@@ -90,71 +94,103 @@ export const useMarketplaceHistory = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user, toast]);
 
-  const saveToHistory = async (
+  /**
+   * Save analysis to history
+   */
+  const saveToHistory = useCallback(async (
     analysis: MarketplaceAnalysis,
-    agentConfig: MarketplaceAgentConfig,
+    config: MarketplaceAgentConfig,
     platforms: string[],
     analysisType: 'image' | 'url' = 'image',
     uploadedImages: string[] = [],
     sourceData?: any
   ): Promise<string | null> => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        throw new Error('User not authenticated');
-      }
+    if (!user) {
+      toast({
+        title: "Chyba",
+        description: "Pro ukládání historie se musíte přihlásit",
+        variant: "destructive"
+      });
+      return null;
+    }
 
-      const historyData = {
+    try {
+      const historyRecord = {
         user_id: user.id,
         product_name: analysis.productAnalysis.title,
         product_analysis: analysis.productAnalysis,
         generated_ads: analysis.generatedAds,
-        recommendations: analysis.recommendations,
-        estimated_results: analysis.estimatedResults,
-        agent_config: agentConfig,
+        agent_config: config,
         generated_platforms: platforms,
-        analysis_type: analysisType,
+        estimated_results: analysis.estimatedResults,
+        recommendations: analysis.recommendations,
         uploaded_images: uploadedImages,
+        analysis_type: analysisType,
         source_data: sourceData
       };
 
-      const { data, error } = await supabase
+      const { data, error: dbError } = await supabase
         .from('marketplace_analysis_history')
-        .insert([historyData])
-        .select()
+        .insert([historyRecord])
+        .select('id')
         .single();
 
-      if (error) {
-        console.error('Error saving to history:', error);
-        throw error;
+      if (dbError) {
+        throw new Error(dbError.message);
       }
 
-      // Reload history after save
-      await loadHistory();
+      // Add to local state for immediate UI update
+      const newItem: AnalysisHistoryItem = {
+        id: data.id,
+        timestamp: new Date(),
+        productName: analysis.productAnalysis.title,
+        analysis,
+        generatedPlatforms: platforms,
+        analysisType,
+        uploadedImages,
+        sourceData
+      };
+
+      setHistory(prev => [newItem, ...prev.slice(0, 19)]); // Keep max 20 items
+      
+      toast({
+        title: "Úspěch",
+        description: "Analýza byla uložena do historie"
+      });
 
       return data.id;
-    } catch (error) {
-      console.error('Error saving to history:', error);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Chyba při ukládání do historie';
+      setError(errorMessage);
+      console.error('Error saving to history:', err);
+      
       toast({
-        title: "Upozornění",
-        description: "Analýza byla dokončena, ale nepodařilo se ji uložit do historie",
-        variant: "default"
+        title: "Varování",
+        description: "Nepodařilo se uložit analýzu do historie",
+        variant: "destructive"
       });
+      
       return null;
     }
-  };
+  }, [user, toast]);
 
-  const deleteFromHistory = async (id: string): Promise<boolean> => {
+  /**
+   * Delete item from history
+   */
+  const deleteFromHistory = useCallback(async (id: string): Promise<boolean> => {
+    if (!user) return false;
+
     try {
-      const { error } = await supabase
+      const { error: dbError } = await supabase
         .from('marketplace_analysis_history')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', user.id); // Security: ensure user can only delete their own records
 
-      if (error) {
-        throw error;
+      if (dbError) {
+        throw new Error(dbError.message);
       }
 
       // Remove from local state
@@ -162,66 +198,108 @@ export const useMarketplaceHistory = () => {
       
       toast({
         title: "Úspěch",
-        description: "Analýza byla smazána z historie"
+        description: "Položka byla odstraněna z historie"
       });
-      
+
       return true;
-    } catch (error) {
-      console.error('Error deleting from history:', error);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Chyba při mazání z historie';
+      setError(errorMessage);
+      console.error('Error deleting from history:', err);
+      
       toast({
         title: "Chyba",
-        description: "Nepodařilo se smazat analýzu z historie",
+        description: "Nepodařilo se odstranit položku z historie",
         variant: "destructive"
       });
+      
       return false;
     }
-  };
+  }, [user, toast]);
 
-  const clearHistory = async (): Promise<boolean> => {
+  /**
+   * Clear all history
+   */
+  const clearHistory = useCallback(async (): Promise<boolean> => {
+    if (!user) return false;
+
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        throw new Error('User not authenticated');
-      }
-
-      const { error } = await supabase
+      const { error: dbError } = await supabase
         .from('marketplace_analysis_history')
         .delete()
         .eq('user_id', user.id);
 
-      if (error) {
-        throw error;
+      if (dbError) {
+        throw new Error(dbError.message);
       }
 
       setHistory([]);
       
       toast({
         title: "Úspěch",
-        description: "Historie analýz byla vymazána"
+        description: "Historie byla vymazána"
       });
-      
+
       return true;
-    } catch (error) {
-      console.error('Error clearing history:', error);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Chyba při mazání historie';
+      setError(errorMessage);
+      console.error('Error clearing history:', err);
+      
       toast({
-        title: "Chyba",
+        title: "Chyba", 
         description: "Nepodařilo se vymazat historii",
         variant: "destructive"
       });
+      
       return false;
     }
-  };
+  }, [user, toast]);
 
+  /**
+   * Get history statistics
+   */
+  const getHistoryStats = useCallback(() => {
+    const totalAnalyses = history.length;
+    const imageAnalyses = history.filter(item => item.analysisType === 'image').length;
+    const urlAnalyses = history.filter(item => item.analysisType === 'url').length;
+    
+    const platformStats: Record<string, number> = {};
+    history.forEach(item => {
+      item.generatedPlatforms.forEach(platform => {
+        platformStats[platform] = (platformStats[platform] || 0) + 1;
+      });
+    });
+
+    const mostUsedPlatform = Object.entries(platformStats)
+      .sort(([,a], [,b]) => b - a)[0]?.[0] || null;
+
+    return {
+      totalAnalyses,
+      imageAnalyses,
+      urlAnalyses,
+      platformStats,
+      mostUsedPlatform
+    };
+  }, [history]);
+
+  // Load history on mount and when user changes
   useEffect(() => {
-    loadHistory();
-  }, []);
+    if (user) {
+      loadHistory();
+    } else {
+      setHistory([]);
+    }
+  }, [user, loadHistory]);
 
   return {
     history,
     isLoading,
+    error,
+    loadHistory,
     saveToHistory,
     deleteFromHistory,
     clearHistory,
-    loadHistory
+    getHistoryStats
   };
-};
+}; 

@@ -1,10 +1,9 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Sparkles, Bookmark, Shield, Palette } from "lucide-react";
+import { User, LogOut, Sparkles, Bookmark, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { 
@@ -12,12 +11,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export interface UserData {
   email?: string | null;
@@ -151,16 +146,6 @@ const UserMenu = () => {
           <User className="mr-2 h-4 w-4" />
           <span>Můj profil</span>
         </DropdownMenuItem>
-        
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <Palette className="mr-2 h-4 w-4" />
-            <span>Téma</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <ThemeToggle />
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
         
         {!rolesLoading && isAdmin && (
           <>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react';
 import { 
   ProductAnalysis, ImageAnalysis, MarketplaceAnalysis, 
-  MarketplaceAgentConfig, PlatformSettings
+  MarketplaceAgentConfig 
 } from '@/types/marketplace-prodejce';
 import { MarketplaceOrchestrator, GenerationProgress } from '@/modules/marketplace';
 
@@ -228,9 +227,9 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
     if (!generationProgress || !isGenerating) return null;
 
     return (
-      <Card className="mb-6 dark:bg-slate-800/50 dark:border-slate-700/50">
+      <Card className="mb-6">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 dark:text-slate-100">
+          <CardTitle className="flex items-center gap-2">
             <Loader2 className="h-5 w-5 animate-spin" />
             Generuji inzeráty
           </CardTitle>
@@ -238,8 +237,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="dark:text-slate-300">Celkový pokrok</span>
-              <span className="dark:text-slate-300">{generationProgress.overallProgress}%</span>
+              <span>Celkový pokrok</span>
+              <span>{generationProgress.overallProgress}%</span>
             </div>
             <Progress value={generationProgress.overallProgress} className="h-2" />
           </div>
@@ -253,8 +252,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                 {step.status === 'pending' && <Clock className="h-4 w-4 text-gray-400" />}
                 
                 <div className="flex-1">
-                  <div className="text-sm font-medium dark:text-slate-200">{step.title}</div>
-                  <div className="text-xs text-gray-500 dark:text-slate-400">{step.description}</div>
+                  <div className="text-sm font-medium">{step.title}</div>
+                  <div className="text-xs text-gray-500">{step.description}</div>
                   {step.error && (
                     <div className="text-xs text-red-500 mt-1">{step.error}</div>
                   )}
@@ -275,8 +274,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             ← Zpět
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Marketplace Prodejce</h1>
-            <p className="text-gray-600 dark:text-gray-400">Vytvořte perfektní inzeráty pro všechny platformy</p>
+            <h1 className="text-2xl font-bold text-gray-900">Marketplace Prodejce</h1>
+            <p className="text-gray-600">Vytvořte perfektní inzeráty pro všechny platformy</p>
           </div>
         </div>
       </div>
@@ -284,7 +283,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       {renderProgressIndicator()}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 dark:bg-slate-800/50">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="input" className="flex items-center gap-2">
             <Upload className="h-4 w-4" />
             Vstup
@@ -306,23 +305,22 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         <TabsContent value="input" className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             {/* URL Analysis */}
-            <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+            <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 dark:text-slate-100">
+                <CardTitle className="flex items-center gap-2">
                   <Link2 className="h-5 w-5" />
                   Analýza URL
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="url" className="dark:text-slate-200">URL produktu</Label>
+                  <Label htmlFor="url">URL produktu</Label>
                   <Input
                     id="url"
                     type="url"
                     placeholder="https://bazos.cz/..."
                     value={productUrl}
                     onChange={(e) => setProductUrl(e.target.value)}
-                    className="dark:bg-slate-700/50 dark:border-slate-600/50 dark:text-slate-200"
                   />
                 </div>
                 <Button 
@@ -346,33 +344,32 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             </Card>
 
             {/* Image Upload */}
-            <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+            <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 dark:text-slate-100">
+                <CardTitle className="flex items-center gap-2">
                   <ImageIcon className="h-5 w-5" />
                   Nahrání obrázků
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="images" className="dark:text-slate-200">Vyberte obrázky produktu</Label>
+                  <Label htmlFor="images">Vyberte obrázky produktu</Label>
                   <Input
                     id="images"
                     type="file"
                     multiple
                     accept="image/*"
                     onChange={handleFileSelect}
-                    className="dark:bg-slate-700/50 dark:border-slate-600/50"
                   />
                 </div>
                 
                 {uploadedImages.length > 0 && (
                   <div className="space-y-2">
-                    <Label className="dark:text-slate-200">Nahrané obrázky:</Label>
+                    <Label>Nahrané obrázky:</Label>
                     <div className="space-y-2 max-h-32 overflow-y-auto">
                       {uploadedImages.map((img, index) => (
-                        <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-slate-700/50 rounded">
-                          <span className="text-sm flex-1 truncate dark:text-slate-200">{img.filename}</span>
+                        <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                          <span className="text-sm flex-1 truncate">{img.filename}</span>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -409,18 +406,18 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         </TabsContent>
 
         <TabsContent value="config" className="space-y-6">
-          <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+          <Card>
             <CardHeader>
-              <CardTitle className="dark:text-slate-100">Nastavení agenta</CardTitle>
+              <CardTitle>Nastavení agenta</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-200">Jazyk</Label>
+                  <Label>Jazyk</Label>
                   <select 
                     value={agentConfig.language} 
                     onChange={(e) => setAgentConfig(prev => ({ ...prev, language: e.target.value as any }))}
-                    className="w-full p-2 border rounded dark:bg-slate-700/50 dark:border-slate-600/50 dark:text-slate-200"
+                    className="w-full p-2 border rounded"
                   >
                     <option value="cs">Čeština</option>
                     <option value="sk">Slovenčina</option>
@@ -429,24 +426,23 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                 </div>
                 
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-200">Tón komunikace</Label>
+                  <Label>Tón komunikace</Label>
                   <select 
                     value={agentConfig.tone} 
                     onChange={(e) => setAgentConfig(prev => ({ ...prev, tone: e.target.value as any }))}
-                    className="w-full p-2 border rounded dark:bg-slate-700/50 dark:border-slate-600/50 dark:text-slate-200"
+                    className="w-full p-2 border rounded"
                   >
                     <option value="professional">Profesionální</option>
+                    <option value="friendly">Přátelský</option>
                     <option value="casual">Neformální</option>
-                    <option value="enthusiastic">Nadšený</option>
-                    <option value="persuasive">Přesvědčivý</option>
                   </select>
                 </div>
               </div>
               
               <div className="space-y-2">
-                <Label className="dark:text-slate-200">Platformy</Label>
+                <Label>Platformy</Label>
                 <div className="grid grid-cols-2 gap-2">
-                  {(['bazos', 'facebook', 'instagram', 'tiktok', 'linkedin', 'sbazar'] as (keyof PlatformSettings)[]).map(platform => (
+                  {['bazos', 'facebook', 'instagram', 'tiktok', 'linkedin', 'sbazar'].map(platform => (
                     <label key={platform} className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -459,7 +455,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                           }
                         }}
                       />
-                      <span className="capitalize dark:text-slate-200">{platform}</span>
+                      <span className="capitalize">{platform}</span>
                     </label>
                   ))}
                 </div>
@@ -472,28 +468,28 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           {analysisResults ? (
             <div className="grid gap-6">
               {/* Product Analysis */}
-              <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="dark:text-slate-100">Analýza produktu</CardTitle>
+                  <CardTitle>Analýza produktu</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <h3 className="font-semibold dark:text-slate-100">{analysisResults.productAnalysis.title}</h3>
-                      <p className="text-gray-600 dark:text-slate-300">{analysisResults.productAnalysis.description}</p>
+                      <h3 className="font-semibold">{analysisResults.productAnalysis.title}</h3>
+                      <p className="text-gray-600">{analysisResults.productAnalysis.description}</p>
                       <div className="flex items-center gap-4 mt-2">
-                        <Badge className="dark:bg-slate-700 dark:text-slate-200">{analysisResults.productAnalysis.category}</Badge>
-                        <Badge variant="outline" className="dark:border-slate-600 dark:text-slate-300">{analysisResults.productAnalysis.condition}</Badge>
-                        <span className="font-semibold dark:text-slate-200">{analysisResults.productAnalysis.price} Kč</span>
+                        <Badge>{analysisResults.productAnalysis.category}</Badge>
+                        <Badge variant="outline">{analysisResults.productAnalysis.condition}</Badge>
+                        <span className="font-semibold">{analysisResults.productAnalysis.price} Kč</span>
                       </div>
                     </div>
                     
                     {analysisResults.productAnalysis.features.length > 0 && (
                       <div>
-                        <h4 className="font-medium mb-2 dark:text-slate-200">Vlastnosti:</h4>
+                        <h4 className="font-medium mb-2">Vlastnosti:</h4>
                         <div className="flex flex-wrap gap-2">
                           {analysisResults.productAnalysis.features.map((feature, index) => (
-                            <Badge key={index} variant="secondary" className="dark:bg-slate-700 dark:text-slate-200">{feature}</Badge>
+                            <Badge key={index} variant="secondary">{feature}</Badge>
                           ))}
                         </div>
                       </div>
@@ -503,25 +499,25 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               </Card>
 
               {/* Generated Ads */}
-              <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="dark:text-slate-100">Vygenerované inzeráty</CardTitle>
+                  <CardTitle>Vygenerované inzeráty</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     {analysisResults.generatedAds.map((ad: any, index: number) => (
-                      <div key={index} className="border rounded p-4 dark:border-slate-600/50 dark:bg-slate-700/20">
+                      <div key={index} className="border rounded p-4">
                         <div className="flex justify-between items-start mb-2">
-                          <h4 className="font-medium dark:text-slate-200">{ad.platform}</h4>
+                          <h4 className="font-medium">{ad.platform}</h4>
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => copyToClipboard(ad.content || ad.description)}
+                            onClick={() => copyToClipboard(ad.content)}
                           >
                             <Copy className="h-4 w-4" />
                           </Button>
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-slate-300">{ad.content || ad.description}</p>
+                        <p className="text-sm text-gray-600">{ad.content}</p>
                       </div>
                     ))}
                   </div>
@@ -529,9 +525,9 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               </Card>
 
               {/* Recommendations */}
-              <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 dark:text-slate-100">
+                  <CardTitle className="flex items-center gap-2">
                     <Lightbulb className="h-5 w-5" />
                     Doporučení
                   </CardTitle>
@@ -542,17 +538,17 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                       <div className="grid md:grid-cols-2 gap-4">
                         {analysisResults.recommendations.pricing && (
                           <div>
-                            <h4 className="font-medium mb-2 dark:text-slate-200">Cenová strategie:</h4>
-                            <p className="text-sm text-gray-600 dark:text-slate-300">
-                              Doporučená cena: {analysisResults.recommendations.pricing.recommendedPrice} Kč
+                            <h4 className="font-medium mb-2">Cenová strategie:</h4>
+                            <p className="text-sm text-gray-600">
+                              Doporučená cena: {analysisResults.recommendations.pricing.suggested} Kč
                             </p>
                           </div>
                         )}
                         
                         {analysisResults.recommendations.timing && (
                           <div>
-                            <h4 className="font-medium mb-2 dark:text-slate-200">Načasování:</h4>
-                            <p className="text-sm text-gray-600 dark:text-slate-300">
+                            <h4 className="font-medium mb-2">Načasování:</h4>
+                            <p className="text-sm text-gray-600">
                               Nejlepší dny: {analysisResults.recommendations.timing.bestDays?.join(', ')}
                             </p>
                           </div>
@@ -564,19 +560,19 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               </Card>
             </div>
           ) : (
-            <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+            <Card>
               <CardContent className="text-center py-8">
-                <p className="text-gray-500 dark:text-slate-400">Zatím žádné výsledky. Spusťte analýzu na kartě "Vstup".</p>
+                <p className="text-gray-500">Zatím žádné výsledky. Spusťte analýzu na kartě "Vstup".</p>
               </CardContent>
             </Card>
           )}
         </TabsContent>
 
         <TabsContent value="history" className="space-y-6">
-          <Card className="dark:bg-slate-800/50 dark:border-slate-700/50">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span className="flex items-center gap-2 dark:text-slate-100">
+                <span className="flex items-center gap-2">
                   <History className="h-5 w-5" />
                   Historie analýz
                 </span>
@@ -591,16 +587,16 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               {historyLoading ? (
                 <div className="text-center py-4">
                   <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-                  <p className="text-sm text-gray-500 dark:text-slate-400 mt-2">Načítám historii...</p>
+                  <p className="text-sm text-gray-500 mt-2">Načítám historii...</p>
                 </div>
               ) : analysisHistory.length > 0 ? (
                 <div className="space-y-4">
                   {analysisHistory.map((item) => (
-                    <div key={item.id} className="border rounded p-4 dark:border-slate-600/50 dark:bg-slate-700/20">
+                    <div key={item.id} className="border rounded p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-medium dark:text-slate-200">{item.productName}</h4>
-                          <p className="text-sm text-gray-500 dark:text-slate-400">
+                          <h4 className="font-medium">{item.productName}</h4>
+                          <p className="text-sm text-gray-500">
                             {item.timestamp.toLocaleDateString()} | {item.generatedPlatforms.length} platforem
                           </p>
                         </div>
@@ -626,8 +622,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <History className="h-12 w-12 text-gray-400 dark:text-slate-500 mx-auto mb-4" />
-                  <p className="text-gray-500 dark:text-slate-400">Zatím žádná historie analýz.</p>
+                  <History className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-500">Zatím žádná historie analýz.</p>
                 </div>
               )}
             </CardContent>
@@ -638,4 +634,4 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   );
 };
 
-export default MarketplaceProdejceAgent;
+export default MarketplaceProdejceAgent; 
