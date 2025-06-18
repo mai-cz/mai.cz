@@ -58,7 +58,10 @@ const AdminPage = () => {
   const resetOnboardingForTesting = async () => {
     try {
       // Reset onboarding stavu v localStorage pro testování
-      localStorage.removeItem('onboarding_completed');
+      // Note: In production, this would use actual user ID
+      const testUserId = 'admin-test';
+      localStorage.removeItem(`onboarding_shown_${testUserId}`);
+      localStorage.removeItem(`user_session_${testUserId}`);
       
       // Spuštění onboarding wizardu
       setShowOnboardingTest(true);

@@ -148,6 +148,7 @@ const DashboardPage = () => {
   const [userOnboardingData, setUserOnboardingData] = useState<UserOnboardingData | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [hasOnboardingBeenChecked, setHasOnboardingBeenChecked] = useState(false);
 
   const [urlInput, setUrlInput] = useState("");
   const [textInput, setTextInput] = useState("");
@@ -199,8 +200,11 @@ const DashboardPage = () => {
         
         setUser(user);
         
-        // Check if user needs onboarding
-        await checkOnboardingStatus(user.id);
+        // Check if user needs onboarding only once per session
+        if (!hasOnboardingBeenChecked) {
+          await checkOnboardingStatus(user.id);
+          setHasOnboardingBeenChecked(true);
+        }
         
         // Load user onboarding data for personalization
         await loadUserOnboardingData(user.id);
@@ -214,7 +218,7 @@ const DashboardPage = () => {
     };
     
     fetchUser();
-  }, [navigate]);
+  }, [navigate, hasOnboardingBeenChecked]);
 
   const loadUserOnboardingData = async (userId: string) => {
     try {
@@ -239,6 +243,31 @@ const DashboardPage = () => {
 
   const checkOnboardingStatus = async (userId: string) => {
     try {
+      // Check localStorage first to see if onboarding was already shown in this session
+      const onboardingShownKey = `onboarding_shown_${userId}`;
+      const sessionKey = `user_session_${userId}`;
+      const currentSession = Date.now().toString();
+      const lastSession = localStorage.getItem(sessionKey);
+      
+      // If this is a continuation of the same session and onboarding was already shown, don't show again
+      if (lastSession && (Date.now() - parseInt(lastSession)) < 30 * 60 * 1000) { // 30 minutes
+        const onboardingShown = localStorage.getItem(onboardingShownKey);
+        if (onboardingShown === 'true' || onboardingShown === 'completed') {
+          setShowOnboarding(false);
+          return;
+        }
+      }
+      
+      // Also check if onboarding was completed previously (even in different sessions)
+      const onboardingShown = localStorage.getItem(onboardingShownKey);
+      if (onboardingShown === 'completed') {
+        setShowOnboarding(false);
+        return;
+      }
+      
+      // Update session timestamp
+      localStorage.setItem(sessionKey, currentSession);
+
       const { data, error } = await supabase
         .from('user_onboarding')
         .select('completed_at')
@@ -250,8 +279,16 @@ const DashboardPage = () => {
         return;
       }
 
-      // Show onboarding if no completed record found
-      setShowOnboarding(!data?.completed_at);
+      // Show onboarding if no completed record found AND hasn't been shown in this session
+      const shouldShowOnboarding = !data?.completed_at;
+      
+      if (shouldShowOnboarding) {
+        setShowOnboarding(true);
+        // Mark as shown in localStorage to prevent showing again in the same session
+        localStorage.setItem(onboardingShownKey, 'true');
+      } else {
+        setShowOnboarding(false);
+      }
     } catch (error) {
       console.error('Error checking onboarding status:', error);
       // If there's an error, don't show onboarding to avoid blocking user
@@ -261,8 +298,10 @@ const DashboardPage = () => {
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
-    // Reload onboarding data after completion
+    // Mark onboarding as permanently completed for this user
     if (user) {
+      const onboardingShownKey = `onboarding_shown_${user.id}`;
+      localStorage.setItem(onboardingShownKey, 'completed');
       loadUserOnboardingData(user.id);
     }
   };
