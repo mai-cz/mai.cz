@@ -36,13 +36,13 @@ const BlurOverlayWrapper = ({ children, isBlurred }: { children: React.ReactNode
       <div className="filter blur-sm pointer-events-none">
         {children}
       </div>
-      <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+      <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-gray-950/60 backdrop-blur-sm">
         <div className="text-center p-8">
-          <div className="bg-white rounded-lg shadow-lg p-6 max-w-md mx-auto border border-gray-200">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6 max-w-md mx-auto border border-gray-200 dark:border-gray-700">
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               Dostupné uvnitř platformy
             </h3>
-            <p className="text-gray-600">
+            <p className="text-gray-600 dark:text-gray-300">
               Tyto informace jsou dostupné po registraci do platformy
             </p>
           </div>
@@ -139,17 +139,17 @@ const AgentDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400" />
       </div>
     );
   }
 
   if (!agent) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Agent nenalezen</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Agent nenalezen</h1>
           <Button onClick={() => navigate("/agenti")}>
             <ChevronLeft className="h-4 w-4 mr-2" />
             Zpět na přehled agentů
@@ -160,7 +160,7 @@ const AgentDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
       <Helmet>
         <title>{agent.name} - AI Agent | Mai.cz</title>
         <meta name="description" content={agent.description} />
@@ -182,7 +182,7 @@ const AgentDetail = () => {
         <Button 
           variant="ghost" 
           onClick={() => navigate("/agenti")}
-          className="mb-4 text-gray-600 hover:text-gray-900"
+          className="mb-4 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
         >
           <ChevronLeft className="h-4 w-4 mr-2" />
           Zpět na přehled agentů
@@ -210,13 +210,13 @@ const AgentDetail = () => {
 
       {/* Auth Modal */}
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
-        <DialogContent className="sm:max-w-md border-0 bg-white rounded-2xl shadow-xl p-0">
+        <DialogContent className="sm:max-w-md border-0 bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-0">
           <div className="p-6">
             <DialogHeader className="text-center mb-6">
-              <DialogTitle className="text-2xl font-bold text-gray-900">
+              <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">
                 Začněte zdarma
               </DialogTitle>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-600 dark:text-gray-300 mt-2">
                 Vytvořte si účet a aktivujte svého prvního AI agenta
               </p>
             </DialogHeader>
@@ -231,15 +231,15 @@ const AgentDetail = () => {
                     "Český zákaznický support"
                   ].map((benefit, idx) => (
                     <div key={idx} className="flex items-center gap-3">
-                      <CheckCircle className="h-5 w-5 text-emerald-500" />
-                      <span className="text-sm text-gray-700">{benefit}</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
+                      <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* CTA Button */}
                 <Button 
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 rounded-xl"
+                  className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 rounded-xl"
                   onClick={() => setShowRegistrationForm(true)}
                 >
                   Vytvořit účet zdarma
@@ -251,7 +251,7 @@ const AgentDetail = () => {
                 <Button 
                   type="button" 
                   variant="outline"
-                  className="w-full h-11 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                  className="w-full h-11 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white"
                   onClick={handleGoogleAuth}
                   disabled={isRegistering}
                 >
@@ -267,10 +267,10 @@ const AgentDetail = () => {
                 {/* Divider */}
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200" />
+                    <div className="w-full border-t border-gray-200 dark:border-gray-700" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="bg-white px-3 text-gray-500">nebo pomocí emailu</span>
+                    <span className="bg-white dark:bg-gray-900 px-3 text-gray-500 dark:text-gray-400">nebo pomocí emailu</span>
                   </div>
                 </div>
 
@@ -282,7 +282,7 @@ const AgentDetail = () => {
                       placeholder="Váš email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-11"
+                      className="h-11 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400"
                       required
                     />
                   </div>
@@ -293,7 +293,7 @@ const AgentDetail = () => {
                       placeholder="Heslo (min. 8 znaků)"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-11"
+                      className="h-11 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400"
                       required
                       minLength={8}
                     />
@@ -301,7 +301,7 @@ const AgentDetail = () => {
                   
                   <Button 
                     type="submit" 
-                    className="w-full h-11 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                    className="w-full h-11 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                     disabled={isRegistering}
                   >
                     {isRegistering ? (
@@ -319,7 +319,7 @@ const AgentDetail = () => {
                 <div className="text-center">
                   <Button 
                     variant="ghost"
-                    className="text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white"
                     onClick={() => setShowRegistrationForm(false)}
                   >
                     ← Zpět

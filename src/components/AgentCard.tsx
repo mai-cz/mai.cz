@@ -63,38 +63,38 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     }
   };
   
-  // Enhanced color styles with improved contrast
+  // Enhanced color styles with improved contrast and blue theme
   const style = useMemo(() => {
     const getCardStyle = (color: string) => {
       switch (color) {
         case "primary":
           return {
-            bg: "bg-gradient-to-br from-white to-gray-50",
-            accent: "bg-gradient-to-r from-agent-purple to-agent-blue",
-            text: "text-agent-purple",
-            border: "border-agent-purple/20",
-            badge: "bg-agent-purple/15 text-agent-purple border-agent-purple/30",
-            iconBg: "bg-agent-purple",
+            bg: "bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800",
+            accent: "bg-gradient-to-r from-blue-600 to-blue-700",
+            text: "text-blue-600 dark:text-blue-400",
+            border: "border-blue-200 dark:border-blue-800",
+            badge: "bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700",
+            iconBg: "bg-blue-600 dark:bg-blue-500",
             iconText: "text-white"
           };
         case "secondary":
           return {
-            bg: "bg-gradient-to-br from-white to-gray-50",
-            accent: "bg-gradient-to-r from-agent-blue to-cyan-500",
-            text: "text-agent-blue",
-            border: "border-agent-blue/20",
-            badge: "bg-agent-blue/15 text-agent-blue border-agent-blue/30",
-            iconBg: "bg-agent-blue",
+            bg: "bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800",
+            accent: "bg-gradient-to-r from-blue-600 to-cyan-500",
+            text: "text-blue-600 dark:text-blue-400",
+            border: "border-blue-200 dark:border-blue-800",
+            badge: "bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700",
+            iconBg: "bg-blue-600 dark:bg-blue-500",
             iconText: "text-white"
           };
         default:
           return {
-            bg: "bg-gradient-to-br from-white to-gray-50",
-            accent: "bg-gradient-to-r from-agent-orange to-agent-red",
-            text: "text-gray-800",
-            border: "border-gray-200",
-            badge: "bg-gray-100 text-gray-700 border-gray-300",
-            iconBg: "bg-agent-orange",
+            bg: "bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800",
+            accent: "bg-gradient-to-r from-blue-600 to-blue-700",
+            text: "text-gray-800 dark:text-gray-200",
+            border: "border-gray-200 dark:border-gray-700",
+            badge: "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600",
+            iconBg: "bg-blue-600 dark:bg-blue-500",
             iconText: "text-white"
           };
       }
@@ -112,7 +112,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
     <Link to={`/agenti/${agent.slug}`}>
       <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }} className="h-full">
         <Card 
-          className={`relative h-full flex flex-col overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md`}
+          className={`relative h-full flex flex-col overflow-hidden border shadow-sm transition-all duration-300 ${style.bg} hover:shadow-md dark:border-gray-700`}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -134,7 +134,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 )}
                 <div>
                   <motion.h3 
-                    className="font-medium text-lg text-gray-800"
+                    className="font-medium text-lg text-gray-800 dark:text-white"
                     animate={{ 
                       scale: isHovered ? 1.02 : 1,
                       transition: { duration: 0.3 }
@@ -146,12 +146,12 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 </div>
               </div>
             </div>
-            <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">{agent.description}</p>
-            <div className="border-t border-gray-100 pt-4 space-y-2 mb-4">
+            <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">{agent.description}</p>
+            <div className="border-t border-gray-100 dark:border-gray-700 pt-4 space-y-2 mb-4">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-gray-500" aria-hidden="true" />
-                  <span className="text-gray-600">Úspora času:</span>
+                  <Clock className="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+                  <span className="text-gray-600 dark:text-gray-300">Úspora času:</span>
                 </div>
                 <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
                   {agent.time_savings_per_month} hod/měsíc
@@ -159,8 +159,8 @@ const AgentCard = ({ agent }: AgentCardProps) => {
               </div>
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-1.5">
-                  <DollarSign className="h-4 w-4 text-gray-500" aria-hidden="true" />
-                  <span className="text-gray-600">Úspora peněz:</span>
+                  <DollarSign className="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+                  <span className="text-gray-600 dark:text-gray-300">Úspora peněz:</span>
                 </div>
                 <Badge variant="outline" className={`font-medium ${style.text} border-0 bg-transparent px-0`}>
                   {formattedMoney} Kč/měsíc

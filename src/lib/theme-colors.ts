@@ -155,7 +155,7 @@ export const commonThemeClasses = {
   iconBgMuted: 'bg-muted text-muted-foreground',
   
   // Prázdný stav
-  emptyState: 'text-muted-foreground',
+  emptyState: 'text-muted-foreground bg-muted/20',
 };
 
 // Utility functions for dynamic class application

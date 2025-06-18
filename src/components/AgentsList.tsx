@@ -228,7 +228,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.1 }}
         viewport={{ once: true }}
-        className={`py-20 ${isEven ? 'bg-white' : 'bg-gray-50'}`}
+        className={`py-20 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gray-50 dark:bg-gray-900'}`}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
@@ -237,20 +237,20 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
               {/* Content */}
               <div className={!isEven ? 'lg:col-start-2' : ''}>
                 <div className="flex items-center gap-3 mb-4">
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-700">
+                  <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                     {getCategoryEmoji(agent.category)} {agent.category}
                   </Badge>
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
+                  <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     <span className="font-medium">{agent.rating}</span>
                   </div>
                 </div>
                 
-                <h2 className="text-4xl font-bold text-gray-900 mb-4 leading-tight">
+                <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
                   {agent.name}
                 </h2>
                 
-                <p className="text-xl text-gray-600 mb-6 leading-relaxed">
+                <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
                   {agent.description}
                 </p>
 
@@ -258,11 +258,11 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                 <div className="mb-8 space-y-4">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">Klíčové funkce</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
+                      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Klíčové funkce</h4>
+                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
                         {agentFeatures.slice(0, 3).map((func, idx) => (
                           <li key={idx} className="flex items-center gap-2">
-                            <CheckCircle className="h-3 w-3 text-green-500 flex-shrink-0" />
+                            <CheckCircle className="h-3 w-3 text-green-500 dark:text-green-400 flex-shrink-0" />
                             {func}
                           </li>
                         ))}
@@ -270,11 +270,11 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                     </div>
                     
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">Výstupy</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
+                      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Výstupy</h4>
+                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
                         {agentOutputs.slice(0, 3).map((output, idx) => (
                           <li key={idx} className="flex items-center gap-2">
-                            <div className="h-2 w-2 bg-blue-400 rounded-full flex-shrink-0"></div>
+                            <div className="h-2 w-2 bg-blue-400 dark:bg-blue-500 rounded-full flex-shrink-0"></div>
                             {output}
                           </li>
                         ))}
@@ -285,28 +285,28 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
 
                 {/* Value metrics */}
                 <div className="grid grid-cols-3 gap-6 mb-8">
-                  <div className="text-center p-4 bg-emerald-50 rounded-2xl">
-                    <Clock className="h-6 w-6 text-emerald-600 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-emerald-800 mb-1">
+                  <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl">
+                    <Clock className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
+                    <div className="text-2xl font-bold text-emerald-800 dark:text-emerald-300 mb-1">
                       {agent.timeSavingsPerMonth}h
                     </div>
-                    <div className="text-sm text-emerald-600">ušetří měsíčně</div>
+                    <div className="text-sm text-emerald-600 dark:text-emerald-400">ušetří měsíčně</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-blue-50 rounded-2xl">
-                    <span className="text-2xl font-bold text-blue-600 mx-auto mb-2 block">Kč</span>
-                    <div className="text-2xl font-bold text-blue-800 mb-1">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+                    <span className="text-2xl font-bold text-blue-600 dark:text-blue-400 mx-auto mb-2 block">Kč</span>
+                    <div className="text-2xl font-bold text-blue-800 dark:text-blue-300 mb-1">
                       {agent.moneySavingsPerMonth.toLocaleString()}
                     </div>
-                    <div className="text-sm text-blue-600">úspora měsíčně</div>
+                    <div className="text-sm text-blue-600 dark:text-blue-400">úspora měsíčně</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-purple-50 rounded-2xl">
-                    <TrendingUp className="h-6 w-6 text-purple-600 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-purple-800 mb-1">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+                    <TrendingUp className="h-6 w-6 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
+                    <div className="text-2xl font-bold text-blue-800 dark:text-blue-300 mb-1">
                       {agent.roi}%
                     </div>
-                    <div className="text-sm text-purple-600">ROI</div>
+                    <div className="text-sm text-blue-600 dark:text-blue-400">ROI</div>
                   </div>
                 </div>
 
@@ -314,7 +314,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button 
                     size="lg" 
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                     onClick={handleTryAgent}
                   >
                     <PlayCircle className="h-5 w-5 mr-2" />
@@ -322,7 +322,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                     <ArrowRight className="h-5 w-5 ml-2" />
                   </Button>
                   <Link to={`/agenti/${agent.slug}`} className="flex-1">
-                    <Button variant="outline" size="lg" className="w-full">
+                    <Button variant="outline" size="lg" className="w-full dark:border-gray-600 dark:text-white dark:hover:bg-gray-800">
                       Více detailů
                     </Button>
                   </Link>
@@ -331,10 +331,10 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
 
               {/* Visual placeholder */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center shadow-xl">
+                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-3xl flex items-center justify-center shadow-xl">
                   <div className="text-center">
                     <div className="text-6xl mb-4">{getCategoryEmoji(agent.category)}</div>
-                    <div className="text-gray-500 font-medium">Demo ukázka</div>
+                    <div className="text-gray-500 dark:text-gray-400 font-medium">Demo ukázka</div>
                   </div>
                 </div>
               </div>
@@ -348,11 +348,11 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
   // Loading state
   if (loading) {
     return (
-      <section className="bg-gray-50 py-20">
+      <section className="bg-gray-50 dark:bg-gray-900 py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white rounded-3xl p-8 mb-8 shadow-sm">
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-3xl p-8 mb-8 shadow-sm">
                 <div className="animate-pulse">
                   <div className="grid lg:grid-cols-2 gap-16 items-center">
                     <div>
@@ -383,17 +383,17 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
   // No agents found
   if (filteredAgents.length === 0) {
     return (
-      <section className="bg-gray-50 py-20">
+      <section className="bg-gray-50 dark:bg-gray-900 py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Search className="h-8 w-8 text-gray-400" />
+              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Search className="h-8 w-8 text-gray-400 dark:text-gray-500" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">
+              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Žádní agenti nenalezeni
               </h3>
-              <p className="text-gray-500 mb-6">
+              <p className="text-gray-500 dark:text-gray-400 mb-6">
                 Zkuste upravit vyhledávací kritéria nebo filtery.
               </p>
             </div>

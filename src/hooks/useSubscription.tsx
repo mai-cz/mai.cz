@@ -165,8 +165,12 @@ export function useSubscription() {
 
         console.log('Sending request to edge function:', requestBody);
         
-        const { data, error } = await supabase.functions.invoke('create-subscription-checkout', {
-          body: requestBody,
+        const { data, error } = await supabase.functions.invoke('create-stripe-checkout', {
+          body: {
+            type: 'subscription',
+            plan_id: planId,
+            is_yearly: isYearly
+          },
           headers: {
             'Content-Type': 'application/json'
           }
@@ -327,6 +331,34 @@ export function useSubscription() {
     return currentPlan.id === planId;
   };
 
+  // Ověřit předplatné po úspěšné platbě
+  const verifySubscription = async (sessionId: string) => {
+    try {
+      console.log("Verifying subscription for session:", sessionId);
+      const { data, error } = await supabase.functions.invoke("verify-stripe-payment", {
+        body: { session_id: sessionId }
+      });
+
+      console.log("Verify subscription response:", { data, error });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        console.log("Subscription verification successful, refreshing subscription...");
+        await fetchUserSubscription();
+        
+        if (data.type === 'subscription') {
+          toast.success(`Předplatné bylo úspěšně aktivováno!`);
+        }
+      } else {
+        throw new Error("Subscription verification failed");
+      }
+    } catch (error: any) {
+      console.error("Error verifying subscription:", error);
+      toast.error(`Chyba při ověřování předplatného: ${error.message || 'Něco se pokazilo'}`);
+    }
+  };
+
   useEffect(() => {
     fetchUserSubscription();
   }, []);
@@ -344,6 +376,7 @@ export function useSubscription() {
     isPlanActive,
     hasFeatureAccess,
     canCreateMoreAgents,
-    fetchUserSubscription
+    fetchUserSubscription,
+    verifySubscription
   };
 } 

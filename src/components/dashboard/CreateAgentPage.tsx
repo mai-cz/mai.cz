@@ -220,28 +220,28 @@ const CreateAgentPage = () => {
 
           {/* Value metrics - compact and clean like /agenti */}
           <div className="grid grid-cols-3 gap-3 py-3">
-            <div className="text-center p-3 bg-emerald-500/10 rounded-lg">
-              <Clock className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
-              <div className="text-lg font-semibold text-emerald-700">
+            <div className={`text-center p-3 ${themeColors.variants.highlights.green} rounded-lg border ${themeColors.variants.highlightBorders.green}`}>
+              <Clock className={`h-4 w-4 ${themeColors.variants.icons.green} mx-auto mb-1`} />
+              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.green}`}>
                 {agent.time_savings_per_month}h
               </div>
-              <div className="text-xs text-emerald-600">ušetří/měsíc</div>
+              <div className={`text-xs ${themeColors.variants.icons.green}`}>ušetří/měsíc</div>
             </div>
             
-            <div className="text-center p-3 bg-blue-500/10 rounded-lg">
-              <span className="text-sm font-bold text-blue-600 mx-auto mb-1 block">Kč</span>
-              <div className="text-lg font-semibold text-blue-700">
+            <div className={`text-center p-3 ${themeColors.variants.highlights.blue} rounded-lg border ${themeColors.variants.highlightBorders.blue}`}>
+              <span className={`text-sm font-bold ${themeColors.variants.icons.blue} mx-auto mb-1 block`}>Kč</span>
+              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.blue}`}>
                 {Math.round(agent.money_savings_per_month / 1000)}K
               </div>
-              <div className="text-xs text-blue-600">úspora/měsíc</div>
+              <div className={`text-xs ${themeColors.variants.icons.blue}`}>úspora/měsíc</div>
             </div>
             
-            <div className="text-center p-3 bg-purple-500/10 rounded-lg">
-              <TrendingUp className="h-4 w-4 text-purple-600 mx-auto mb-1" />
-              <div className="text-lg font-semibold text-purple-700">
+            <div className={`text-center p-3 ${themeColors.variants.highlights.blue} rounded-lg border ${themeColors.variants.highlightBorders.blue}`}>
+              <TrendingUp className={`h-4 w-4 ${themeColors.variants.icons.blue} mx-auto mb-1`} />
+              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.blue}`}>
                 {agent.roi}%
               </div>
-              <div className="text-xs text-purple-600">ROI</div>
+              <div className={`text-xs ${themeColors.variants.icons.blue}`}>ROI</div>
             </div>
           </div>
 
@@ -297,21 +297,21 @@ const CreateAgentPage = () => {
           <div className="flex items-center gap-6 text-sm">
             <div className="flex items-center gap-2">
               <div className={`w-6 h-6 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center`}>
-                <span className="text-xs font-bold text-blue-600 dark:text-blue-400">1</span>
+                <span className={`text-xs font-bold ${themeColors.variants.icons.blue}`}>1</span>
               </div>
               <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Vyberte</span>
             </div>
             <ArrowRight className={`w-3 h-3 ${commonThemeClasses.textMuted}`} />
             <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 ${themeColors.variants.highlights.purple} rounded-full flex items-center justify-center`}>
-                <span className="text-xs font-bold text-purple-600 dark:text-purple-400">2</span>
+              <div className={`w-6 h-6 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center`}>
+                <span className={`text-xs font-bold ${themeColors.variants.icons.blue}`}>2</span>
               </div>
               <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Nakonfigurujte</span>
             </div>
             <ArrowRight className={`w-3 h-3 ${commonThemeClasses.textMuted}`} />
             <div className="flex items-center gap-2">
               <div className={`w-6 h-6 ${themeColors.variants.highlights.green} rounded-full flex items-center justify-center`}>
-                <span className="text-xs font-bold text-green-600 dark:text-green-400">3</span>
+                <span className={`text-xs font-bold ${themeColors.variants.icons.green}`}>3</span>
               </div>
               <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Aktivujte</span>
             </div>
@@ -329,7 +329,7 @@ const CreateAgentPage = () => {
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+                <Sparkles className={`w-5 h-5 ${themeColors.variants.icons.blue}`} />
                 Jak začít s AI agenty?
               </DialogTitle>
             </DialogHeader>
@@ -338,15 +338,15 @@ const CreateAgentPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="text-center space-y-3">
                   <div className={`w-12 h-12 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className="text-lg font-bold text-blue-600 dark:text-blue-400">1</span>
+                    <span className={`text-lg font-bold ${themeColors.variants.icons.blue}`}>1</span>
                   </div>
                   <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Vyberte agenta</h3>
                   <p className={`text-sm ${commonThemeClasses.textMuted}`}>Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
                 </div>
                 
                 <div className="text-center space-y-3">
-                  <div className={`w-12 h-12 ${themeColors.variants.highlights.purple} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className="text-lg font-bold text-purple-600 dark:text-purple-400">2</span>
+                  <div className={`w-12 h-12 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center mx-auto`}>
+                    <span className={`text-lg font-bold ${themeColors.variants.icons.blue}`}>2</span>
                   </div>
                   <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Nakonfigurujte</h3>
                   <p className={`text-sm ${commonThemeClasses.textMuted}`}>Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
@@ -354,7 +354,7 @@ const CreateAgentPage = () => {
                 
                 <div className="text-center space-y-3">
                   <div className={`w-12 h-12 ${themeColors.variants.highlights.green} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className="text-lg font-bold text-green-600 dark:text-green-400">3</span>
+                    <span className={`text-lg font-bold ${themeColors.variants.icons.green}`}>3</span>
                   </div>
                   <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Aktivujte</h3>
                   <p className={`text-sm ${commonThemeClasses.textMuted}`}>Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
@@ -401,7 +401,7 @@ const CreateAgentPage = () => {
                 <p className={`text-sm ${commonThemeClasses.textMuted} mb-4`}>
                   Začněte s agentem, který vyřeší váš nejnaléhavější problém
                 </p>
-                <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-blue-600 hover:bg-blue-700">
+                <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                   Rozumím, vyberu si agenta
                 </Button>
               </div>

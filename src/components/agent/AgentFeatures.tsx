@@ -16,7 +16,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
       "24/7 dostupnost",
       "Instantní odpovědi", 
       "Učení z vašich dat",
-      "Integrace s vašimi nástroji",
+      "Integrace s vašími nástroji",
       "Český support",
       "GDPR compliance"
     ];
@@ -41,13 +41,13 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
   const agentOutputs = getAgentOutputs(agent);
 
   return (
-    <section className="py-20 bg-gray-50 relative">
+    <section className="py-20 bg-gray-50 dark:bg-gray-900 relative">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           {/* Section intro */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Proč si vybrat tohoto agenta</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Proč si vybrat tohoto agenta</h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               Kompletní přehled funkcí, požadavků a výstupů pro maximální transparentnost
             </p>
           </div>
@@ -60,21 +60,21 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all duration-300"
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="h-8 w-8 text-blue-600" />
+                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Co umí</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Co umí</h3>
               </div>
               <div className="space-y-4">
                 {agentFeatures.map((feature, index) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <CheckCircle className="h-3 w-3 text-blue-600" />
+                    <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <span className="text-gray-700">{feature}</span>
+                    <span className="text-gray-700 dark:text-gray-300">{feature}</span>
                   </div>
                 ))}
               </div>
@@ -86,21 +86,21 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
               viewport={{ once: true }}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all duration-300"
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-emerald-600">→</span>
+                <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">→</span>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Co potřebuje</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Co potřebuje</h3>
               </div>
               <div className="space-y-4">
                 {agentInputs.map((input, index) => (
                   <div key={index} className="flex items-start gap-3">
-                    <div className="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
-                      <span className="text-emerald-600 font-bold text-xs">{index + 1}</span>
+                    <div className="w-6 h-6 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs">{index + 1}</span>
                     </div>
-                    <span className="text-gray-700">{input}</span>
+                    <span className="text-gray-700 dark:text-gray-300">{input}</span>
                   </div>
                 ))}
               </div>
@@ -112,21 +112,21 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all duration-300"
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Zap className="h-8 w-8 text-purple-600" />
+                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Zap className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Co vytvoří</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Co vytvoří</h3>
               </div>
               <div className="space-y-4">
                 {agentOutputs.map((output, index) => (
                   <div key={index} className="flex items-start gap-3">
-                    <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
-                      <Zap className="h-3 w-3 text-purple-600" />
+                    <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                      <Zap className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <span className="text-gray-700">{output}</span>
+                    <span className="text-gray-700 dark:text-gray-300">{output}</span>
                   </div>
                 ))}
               </div>
@@ -135,7 +135,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         </div>
       </div>
       {/* Connecting element */}
-      <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white"></div>
+      <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white dark:to-gray-950"></div>
     </section>
   );
 };

@@ -110,75 +110,75 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto bg-white sm:rounded-xl p-0">
-        <DialogHeader className="p-6 pb-2 bg-gradient-to-r from-agent-blue/5 to-agent-purple/5 rounded-t-xl">
-          <DialogTitle className="text-xl font-semibold text-agent-blue">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto bg-card sm:rounded-xl p-0">
+        <DialogHeader className="p-6 pb-2 bg-primary/5 rounded-t-xl">
+          <DialogTitle className="text-xl font-semibold text-primary">
             {agent ? "Upravit agenta" : "Přidat nového agenta"}
           </DialogTitle>
-          <DialogDescription className="text-gray-500">
+          <DialogDescription className="text-muted-foreground">
             Vyplňte informace o AI agentovi níže
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5 p-6">
             <div className="space-y-5">
-              <FormField
-                control={form.control}
-                name="name"
-                rules={{ required: "Název agenta je povinný" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-700">Název agenta</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Např. Marketingový agent" 
-                        className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="description"
-                rules={{ required: "Popis je povinný" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-700">Popis</FormLabel>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="Krátký popis funkcionality agenta" 
-                        rows={3} 
-                        className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10 resize-none"
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
+                              <FormField
                   control={form.control}
-                  name="category"
-                  rules={{ required: "Kategorie je povinná" }}
+                  name="name"
+                  rules={{ required: "Název agenta je povinný" }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Kategorie</FormLabel>
-                      <Select 
-                        onValueChange={field.onChange} 
-                        defaultValue={field.value}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger className="border-gray-200 focus:ring-agent-blue/10">
-                            <SelectValue placeholder="Vyberte kategorii" />
-                          </SelectTrigger>
-                        </FormControl>
+                      <FormLabel className="text-foreground">Název agenta</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Např. Marketingový agent" 
+                          className="border-border focus:border-primary focus:ring-primary/10"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              
+                              <FormField
+                  control={form.control}
+                  name="description"
+                  rules={{ required: "Popis je povinný" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Popis</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Krátký popis funkcionality agenta" 
+                          rows={3} 
+                          className="border-border focus:border-primary focus:ring-primary/10 resize-none"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              
+              <div className="grid grid-cols-2 gap-4">
+                                  <FormField
+                    control={form.control}
+                    name="category"
+                    rules={{ required: "Kategorie je povinná" }}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground">Kategorie</FormLabel>
+                        <Select 
+                          onValueChange={field.onChange} 
+                          defaultValue={field.value}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="border-border focus:ring-primary/10">
+                              <SelectValue placeholder="Vyberte kategorii" />
+                            </SelectTrigger>
+                          </FormControl>
                         <SelectContent>
                           {categories.map((category) => (
                             <SelectItem key={category} value={category}>
@@ -192,22 +192,22 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   )}
                 />
                 
-                <FormField
-                  control={form.control}
-                  name="color"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-gray-700">Barva</FormLabel>
-                      <Select 
-                        onValueChange={field.onChange} 
-                        defaultValue={field.value}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger className="border-gray-200 focus:ring-agent-blue/10">
-                            <SelectValue placeholder="Vyberte barvu" />
-                          </SelectTrigger>
-                        </FormControl>
+                                  <FormField
+                    control={form.control}
+                    name="color"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground">Barva</FormLabel>
+                        <Select 
+                          onValueChange={field.onChange} 
+                          defaultValue={field.value}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="border-border focus:ring-primary/10">
+                              <SelectValue placeholder="Vyberte barvu" />
+                            </SelectTrigger>
+                          </FormControl>
                         <SelectContent>
                           {colors.map((color) => (
                             <SelectItem key={color} value={color}>
@@ -229,14 +229,14 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="roi"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">ROI</FormLabel>
+                      <FormLabel className="text-foreground">ROI</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           step="0.1" 
                           min={0} 
                           placeholder="např. 4.5" 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -250,11 +250,11 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="image_url"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Obrázek (URL)</FormLabel>
+                      <FormLabel className="text-foreground">Obrázek (URL)</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="https://..." 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -270,13 +270,13 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="time_savings_per_month"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Úspora času (h/měsíc)</FormLabel>
+                      <FormLabel className="text-foreground">Úspora času (h/měsíc)</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           min={0} 
                           placeholder="např. 32" 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -290,13 +290,13 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="money_savings_per_month"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Úspora peněz (Kč/měsíc)</FormLabel>
+                      <FormLabel className="text-foreground">Úspora peněz (Kč/měsíc)</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           min={0} 
                           placeholder="např. 15000" 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -312,7 +312,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="rating"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Hodnocení</FormLabel>
+                      <FormLabel className="text-foreground">Hodnocení</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
@@ -320,7 +320,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                           max={10} 
                           step={0.1} 
                           placeholder="např. 4.5" 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -334,13 +334,13 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
                   name="usage_count"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-700">Počet použití</FormLabel>
+                      <FormLabel className="text-foreground">Počet použití</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           min={0} 
                           placeholder="např. 1000" 
-                          className="border-gray-200 focus:border-agent-blue focus:ring-agent-blue/10"
+                          className="border-border focus:border-primary focus:ring-primary/10"
                           {...field} 
                         />
                       </FormControl>
@@ -351,7 +351,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
               </div>
             </div>
             
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <Button 
                 type="button" 
                 variant="outline" 
@@ -364,7 +364,7 @@ export function AgentForm({ open, onOpenChange, agent, onSubmit }: AgentFormProp
               <Button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="bg-agent-blue hover:bg-agent-blue/90 text-white flex items-center gap-1"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-1"
               >
                 <Check className="w-4 h-4" /> {isSubmitting ? "Ukládám..." : (agent ? "Uložit změny" : "Vytvořit agenta")}
               </Button>

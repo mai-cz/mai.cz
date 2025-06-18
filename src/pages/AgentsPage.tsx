@@ -76,7 +76,7 @@ const AgentsPage = () => {
                   {/* Search and filters */}
                   <div className="flex flex-col lg:flex-row gap-4 max-w-4xl mx-auto">
                     <div className="flex-1 relative">
-                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 dark:text-gray-500" />
                       <Input
                         type="text"
                         placeholder="Najděte agenta pro svou potřebu..."
@@ -87,13 +87,13 @@ const AgentsPage = () => {
                     </div>
                     
                     <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger className="w-full lg:w-48 py-4">
+                      <SelectTrigger className="w-full lg:w-48 py-4 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                         <SelectValue placeholder="Kategorie" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Všechny kategorie</SelectItem>
+                      <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+                        <SelectItem value="all" className="dark:text-white dark:hover:bg-gray-700">Všechny kategorie</SelectItem>
                         {categories.map((category) => (
-                          <SelectItem key={category} value={category.toLowerCase()}>
+                          <SelectItem key={category} value={category.toLowerCase()} className="dark:text-white dark:hover:bg-gray-700">
                             {getCategoryEmoji(category)} {category}
                           </SelectItem>
                         ))}
@@ -101,15 +101,15 @@ const AgentsPage = () => {
                     </Select>
                     
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-full lg:w-48 py-4">
+                      <SelectTrigger className="w-full lg:w-48 py-4 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                         <SelectValue placeholder="Řadit podle" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="custom">Doporučené pořadí</SelectItem>
-                        <SelectItem value="roi">Nejvyšší ROI</SelectItem>
-                        <SelectItem value="time-savings">Úspora času</SelectItem>
-                        <SelectItem value="money-savings">Úspora peněz</SelectItem>
-                        <SelectItem value="popularity">Nejpopulárnější</SelectItem>
+                      <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+                        <SelectItem value="custom" className="dark:text-white dark:hover:bg-gray-700">Doporučené pořadí</SelectItem>
+                        <SelectItem value="roi" className="dark:text-white dark:hover:bg-gray-700">Nejvyšší ROI</SelectItem>
+                        <SelectItem value="time-savings" className="dark:text-white dark:hover:bg-gray-700">Úspora času</SelectItem>
+                        <SelectItem value="money-savings" className="dark:text-white dark:hover:bg-gray-700">Úspora peněz</SelectItem>
+                        <SelectItem value="popularity" className="dark:text-white dark:hover:bg-gray-700">Nejpopulárnější</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -127,22 +127,22 @@ const AgentsPage = () => {
                 <div className="grid md:grid-cols-3 gap-8 relative">
                   {/* Connecting arrows - only visible on desktop */}
                   <div className="hidden md:block absolute top-1/2 left-1/3 w-1/6 transform -translate-y-1/2 -translate-x-1/2">
-                    <ChevronRight className="h-6 w-6 text-gray-300 mx-auto" />
+                    <ChevronRight className="h-6 w-6 text-gray-300 dark:text-gray-600 mx-auto" />
                   </div>
                   <div className="hidden md:block absolute top-1/2 right-1/3 w-1/6 transform -translate-y-1/2 translate-x-1/2">
-                    <ChevronRight className="h-6 w-6 text-gray-300 mx-auto" />
+                    <ChevronRight className="h-6 w-6 text-gray-300 dark:text-gray-600 mx-auto" />
                   </div>
                   
                   <div className="text-center relative">
-                    <div className="bg-blue-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <span className="text-lg font-bold text-blue-600">1</span>
+                    <div className="bg-blue-50 dark:bg-blue-900/30 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">1</span>
                     </div>
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Vyberte agenta</h3>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">Najděte AI agenta pro váš úkol</p>
                   </div>
 
                   <div className="text-center relative">
-                    <div className="bg-blue-50 dark:bg-blue-500/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="bg-blue-50 dark:bg-blue-900/30 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
                       <span className="text-lg font-bold text-blue-600 dark:text-blue-400">2</span>
                     </div>
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Spusťte zdarma</h3>
@@ -150,7 +150,7 @@ const AgentsPage = () => {
                   </div>
 
                   <div className="text-center relative">
-                    <div className="bg-blue-50 dark:bg-blue-500/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="bg-blue-50 dark:bg-blue-900/30 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
                       <span className="text-lg font-bold text-blue-600 dark:text-blue-400">3</span>
                     </div>
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Sledujte výsledky</h3>
