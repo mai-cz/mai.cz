@@ -114,7 +114,7 @@ const Footer = () => {
               <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Kontaktujte nás</Link></li>
               <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">O nás</Link></li>
               <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Podpora</Link></li>
-              <li><a href="mailto:ai@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">ai@mai.cz</a></li>
+              <li><a href="mailto:agent@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">agent@mai.cz</a></li>
             </ul>
           </div>
         </div>

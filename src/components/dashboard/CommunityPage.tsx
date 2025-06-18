@@ -54,35 +54,35 @@ const CommunityPage = () => {
           <TabsList className={`grid w-full grid-cols-5 ${commonThemeClasses.card}`}>
             <TabsTrigger 
               value="predstavte-se" 
-              className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800"
+              className="flex items-center gap-2"
             >
               <span className="text-lg">👋</span>
               Představte se
             </TabsTrigger>
             <TabsTrigger 
               value="diskuze" 
-              className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800"
+              className="flex items-center gap-2"
             >
               <span className="text-lg">💬</span>
               Diskuze
             </TabsTrigger>
             <TabsTrigger 
               value="use-casy" 
-              className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800"
+              className="flex items-center gap-2"
             >
               <span className="text-lg">🧠</span>
               Use-casy
             </TabsTrigger>
             <TabsTrigger 
               value="problemy" 
-              className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800"
+              className="flex items-center gap-2"
             >
               <span className="text-lg">🛠️</span>
               Problémy
             </TabsTrigger>
             <TabsTrigger 
               value="live-chat" 
-              className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800 relative"
+              className="flex items-center gap-2 relative"
             >
               <span className="text-lg">⚡</span>
               Live Chat

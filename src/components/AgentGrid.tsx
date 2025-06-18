@@ -470,7 +470,7 @@ const AgentGrid = () => {
                 <span>Český zákaznický support</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500" />
+                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <span>Bez skrytých poplatků</span>
               </div>
             </div>
@@ -479,7 +479,7 @@ const AgentGrid = () => {
       </section>
 
       {/* Quick Functions Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
         {/* Decorative gradient background */}
         <div className="absolute top-0 left-0 w-full h-full opacity-20">
           <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-cyan-100/60 to-emerald-100/40 rounded-full blur-3xl"></div>
@@ -489,15 +489,15 @@ const AgentGrid = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section header */}
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 backdrop-blur-sm shadow-lg mb-8 border border-slate-200">
+            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 dark:bg-muted/90 backdrop-blur-sm shadow-lg mb-8 border border-slate-200 dark:border-border">
               <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 flex items-center justify-center">
                 <Zap className="h-4 w-4 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">Rychlé AI funkce v platformě</span>
+              <span className="text-sm font-semibold text-gray-700 dark:text-muted-foreground">Rychlé AI funkce v platformě</span>
             </div>
             
             <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              <span className="bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-900 to-gray-700 dark:from-foreground dark:to-muted-foreground bg-clip-text text-transparent">
                 Okamžitě dostupné
               </span>
               <br />
@@ -506,25 +506,25 @@ const AgentGrid = () => {
               </span>
             </h2>
             
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
+            <p className="text-xl text-gray-600 dark:text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed">
               Kromě komplexních agentů nabízíme také rychlé AI funkce pro okamžité použití.<br/>
               <span className="font-medium">Jednoduchý vstup, okamžitý výstup.</span>
             </p>
 
             {/* Process steps */}
-            <div className="flex items-center justify-center gap-6 text-sm text-gray-500 mb-12">
+            <div className="flex items-center justify-center gap-6 text-sm text-gray-500 dark:text-muted-foreground mb-12">
               <span className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-cyan-100 rounded-full flex items-center justify-center text-xs font-bold text-cyan-700">1</span>
+                                  <span className="w-6 h-6 bg-cyan-100 dark:bg-cyan-900/50 rounded-full flex items-center justify-center text-xs font-bold text-cyan-700 dark:text-cyan-300">1</span>
                 <span className="font-medium">Klikni na nástroj</span>
               </span>
               <ArrowRight className="w-4 h-4 text-gray-300" />
+                              <span className="flex items-center gap-2">
+                  <span className="w-6 h-6 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center text-xs font-bold text-emerald-700 dark:text-emerald-300">2</span>
+                  <span className="font-medium">Vyplň formulář</span>
+                </span>
+                <ArrowRight className="w-4 h-4 text-gray-300 dark:text-muted-foreground" />
               <span className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center text-xs font-bold text-emerald-700">2</span>
-                <span className="font-medium">Vyplň formulář</span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-gray-300" />
-              <span className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold text-blue-700">3</span>
+                                  <span className="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">3</span>
                 <span className="font-medium">Stáhni výsledek</span>
               </span>
             </div>
@@ -535,7 +535,7 @@ const AgentGrid = () => {
             {quickFunctions.map((func) => (
               <Card 
                 key={func.id} 
-                className="group cursor-pointer hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-cyan-300 bg-white/80 backdrop-blur-sm"
+                className="group cursor-pointer hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-border hover:border-cyan-300 dark:hover:border-cyan-600 bg-white/80 dark:bg-card/80 backdrop-blur-sm"
                 onClick={() => handleTryQuickFunction(func.id)}
               >
                 <CardContent className="p-6">
@@ -545,14 +545,14 @@ const AgentGrid = () => {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-semibold text-gray-900 group-hover:text-cyan-700 transition-colors duration-300">
+                        <h3 className="font-semibold text-gray-900 dark:text-foreground group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors duration-300">
                           {func.title}
                         </h3>
-                        <Badge variant="secondary" className="text-xs bg-cyan-50 text-cyan-700 border-cyan-200">
+                        <Badge variant="secondary" className="text-xs bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-700">
                           {func.badge}
                         </Badge>
                       </div>
-                      <p className="text-sm text-gray-600 leading-relaxed">
+                      <p className="text-sm text-gray-600 dark:text-muted-foreground leading-relaxed">
                         {func.description}
                       </p>
                     </div>
@@ -564,12 +564,12 @@ const AgentGrid = () => {
 
           {/* Call to action */}
           <div className="text-center">
-            <Card className="max-w-2xl mx-auto bg-gradient-to-r from-cyan-50 to-emerald-50 border-cyan-200 shadow-lg">
+            <Card className="max-w-2xl mx-auto bg-gradient-to-r from-cyan-50 to-emerald-50 dark:from-cyan-950/30 dark:to-emerald-950/30 border-cyan-200 dark:border-cyan-700 shadow-lg">
               <CardContent className="p-8">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                                  <h3 className="text-2xl font-bold text-gray-900 dark:text-foreground mb-4">
                   Přístup ke všem nástrojům
                 </h3>
-                <p className="text-gray-600 mb-6 leading-relaxed">
+                <p className="text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed">
                   Zaregistrujte se a získejte okamžitý přístup ke všem rychlým funkcím včetně pokročilých možností a historie generování.
                 </p>
                 <Button 
@@ -587,13 +587,13 @@ const AgentGrid = () => {
 
       {/* Clean Auth Modal */}
       <Dialog open={isAuthModalOpen} onOpenChange={setIsAuthModalOpen}>
-        <DialogContent className="sm:max-w-md border-0 bg-white rounded-2xl shadow-xl p-0">
+        <DialogContent className="sm:max-w-md border-0 bg-white dark:bg-card rounded-2xl shadow-xl p-0">
           <div className="p-6">
             <DialogHeader className="text-center mb-6">
-              <DialogTitle className="text-2xl font-bold text-gray-900">
+              <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-foreground">
                 Začněte zdarma
               </DialogTitle>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-600 dark:text-muted-foreground mt-2">
                 Vytvořte si účet a aktivujte svého prvního AI agenta
               </p>
             </DialogHeader>
@@ -608,8 +608,8 @@ const AgentGrid = () => {
                     "Český zákaznický support"
                   ].map((benefit, idx) => (
                     <div key={idx} className="flex items-center gap-3">
-                      <CheckCircle className="h-5 w-5 text-emerald-500" />
-                      <span className="text-sm text-gray-700">{benefit}</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
+                      <span className="text-sm text-gray-700 dark:text-muted-foreground">{benefit}</span>
                     </div>
                   ))}
                 </div>
@@ -628,7 +628,7 @@ const AgentGrid = () => {
                 <Button 
                   type="button" 
                   variant="outline"
-                  className="w-full h-11 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                  className="w-full h-11 border-2 border-gray-200 dark:border-border hover:border-gray-300 dark:hover:border-muted-foreground hover:bg-gray-50 dark:hover:bg-accent"
                   onClick={handleGoogleAuth}
                   disabled={isRegistering}
                 >
@@ -644,10 +644,10 @@ const AgentGrid = () => {
                 {/* Divider */}
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200" />
+                    <div className="w-full border-t border-gray-200 dark:border-border" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="bg-white px-3 text-gray-500">nebo pomocí emailu</span>
+                                          <span className="bg-white dark:bg-card px-3 text-gray-500 dark:text-muted-foreground">nebo pomocí emailu</span>
                   </div>
                 </div>
 
@@ -696,7 +696,7 @@ const AgentGrid = () => {
                 <div className="text-center">
                   <Button 
                     variant="ghost"
-                    className="text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:hover:text-foreground"
                     onClick={() => setShowRegistrationForm(false)}
                   >
                     ← Zpět

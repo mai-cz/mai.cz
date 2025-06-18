@@ -699,7 +699,7 @@ const PlatformPage = () => {
           </section>
 
           {/* Realistic Use Cases - Simplified */}
-          <section id="use-cases" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 relative overflow-hidden">
+          <section id="use-cases" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 dark:from-blue-950/20 dark:via-background dark:to-emerald-950/20 relative overflow-hidden">
             {/* Background decorations */}
             <div className="absolute inset-0 opacity-[0.02]">
               <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_20%_200px,#10b981,transparent)]"></div>
@@ -740,9 +740,9 @@ const PlatformPage = () => {
                       onMouseLeave={() => setHoveredUseCase(null)}
                       className="group"
                     >
-                      <Card className="h-full border-0 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden bg-white/90 backdrop-blur-sm rounded-3xl group-hover:-translate-y-2">
+                      <Card className="h-full border-0 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl group-hover:-translate-y-2">
                         {/* Clean screenshot section */}
-                        <div className="relative h-40 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
+                                                  <div className="relative h-40 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-muted/30 dark:to-muted/50 overflow-hidden">
                           <img 
                             src={useCase.screenshot} 
                             alt={`${useCase.title} ukázka`}
@@ -760,29 +760,29 @@ const PlatformPage = () => {
                         </div>
                         
                         <CardContent className="p-5">
-                          <h3 className="text-lg font-bold text-gray-900 mb-2">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">
                             {useCase.title}
                           </h3>
-                          <p className="text-gray-600 leading-relaxed mb-4 text-sm">
+                          <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
                             {useCase.description}
                           </p>
 
                           {/* Single key benefit */}
-                          <div className="bg-gradient-to-r from-blue-50 to-emerald-50 rounded-xl p-3 mb-4 border border-blue-100/50">
-                            <p className="text-gray-700 leading-relaxed text-sm">
-                              <span className="font-bold text-blue-900">Výsledek:</span> {useCase.realistic}
+                                                      <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/30 dark:to-emerald-950/30 rounded-xl p-3 mb-4 border border-blue-100/50 dark:border-blue-700/30">
+                                                          <p className="text-gray-700 dark:text-muted-foreground leading-relaxed text-sm">
+                                <span className="font-bold text-blue-900 dark:text-blue-400">Výsledek:</span> {useCase.realistic}
                             </p>
                           </div>
                           
                           <div className="flex items-center justify-between">
-                            <Badge variant="outline" className="text-emerald-700 border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium">
+                            <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 text-xs font-medium">
                               {useCase.value} ušetřeno
                             </Badge>
                             <Link to="/agenti">
                               <Button 
                                 variant="outline" 
                                 size="sm"
-                                className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                                className="border-gray-300 dark:border-border hover:bg-gray-50 dark:hover:bg-accent hover:border-gray-400 dark:hover:border-muted-foreground text-gray-700 dark:text-foreground font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               >
                                 Vyzkoušet
                                 <ArrowRight className={`h-4 w-4 ml-1 transition-transform duration-300 ${hoveredUseCase === index ? 'translate-x-1' : ''}`} />
@@ -810,7 +810,7 @@ const PlatformPage = () => {
                       Prozkoumat všechny nástroje
                     </Button>
                     
-                    <p className="text-gray-500 mt-3 text-sm">
+                    <p className="text-gray-500 dark:text-muted-foreground mt-3 text-sm">
                       ✨ Začněte zdarma, bez závazků
                     </p>
                   </motion.div>
@@ -820,7 +820,7 @@ const PlatformPage = () => {
           </section>
 
           {/* Combined: How it works + Final CTA - Single Screen */}
-          <section className="py-16 lg:py-20 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 relative overflow-hidden">
+          <section className="py-16 lg:py-20 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
             {/* Background decorations */}
             <div className="absolute inset-0 opacity-[0.02]">
               <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_50%_100px,#3b82f6,transparent)]"></div>
@@ -845,10 +845,10 @@ const PlatformPage = () => {
                     Jak začít
                   </Badge>
                   
-                  <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 leading-tight">
+                  <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-foreground mb-3 leading-tight">
                     Tři kroky k <span className="text-blue-600">prvním výsledkům</span>
                   </h2>
-                  <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto mb-8">
+                  <p className="text-lg text-gray-600 dark:text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8">
                     Jednoduché kroky za <strong>pár minut</strong> k užitečným výsledkům
                   </p>
                 </motion.div>
@@ -864,22 +864,22 @@ const PlatformPage = () => {
                       className="text-center group"
                     >
                       <div className="relative mb-4">
-                        <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg mx-auto shadow-lg">
+                        <div className="w-12 h-12 bg-blue-600 dark:bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold text-lg mx-auto shadow-lg">
                           {step.step}
                         </div>
                         {index < howItWorks.length - 1 && (
-                          <div className="hidden md:block absolute top-6 left-full w-full h-0.5 bg-gray-200 -z-10"></div>
+                          <div className="hidden md:block absolute top-6 left-full w-full h-0.5 bg-gray-200 dark:bg-border -z-10"></div>
                         )}
                       </div>
                       
-                      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-3">
-                        <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+                                              <div className="bg-white dark:bg-card rounded-xl p-4 shadow-sm border border-gray-100 dark:border-border mb-3">
+                                                  <div className="w-10 h-10 bg-blue-50 dark:bg-blue-950/30 rounded-xl flex items-center justify-center mx-auto mb-3">
                           <step.icon className="h-5 w-5 text-blue-600" />
                         </div>
-                        <h3 className="text-base font-bold text-gray-900 mb-2">
+                                                  <h3 className="text-base font-bold text-gray-900 dark:text-foreground mb-2">
                           {step.title}
                         </h3>
-                        <p className="text-gray-600 leading-relaxed text-sm">
+                                                  <p className="text-gray-600 dark:text-muted-foreground leading-relaxed text-sm">
                           {step.description}
                         </p>
                       </div>
@@ -894,16 +894,16 @@ const PlatformPage = () => {
                   transition={{ delay: 0.3, duration: 0.6 }}
                   className="text-center"
                 >
-                  <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 border border-gray-100 shadow-2xl max-w-4xl mx-auto">
-                    <Badge variant="outline" className="mb-4 text-blue-600 border-blue-200 bg-blue-50 text-sm px-4 py-2">
+                  <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl p-8 border border-gray-100 dark:border-border shadow-2xl max-w-4xl mx-auto">
+                    <Badge variant="outline" className="mb-4 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-sm px-4 py-2">
                       <Sparkles className="h-3 w-3 mr-1.5" />
                       Začněte dnes
                     </Badge>
                     
-                    <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-foreground mb-3">
                       Zkuste to na <span className="text-blue-600">vlastní kůži</span>
                     </h3>
-                    <p className="text-lg text-gray-600 mb-6 leading-relaxed max-w-2xl mx-auto">
+                    <p className="text-lg text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed max-w-2xl mx-auto">
                       Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
                       <strong>Zdarma, bez závazků.</strong>
                     </p>
@@ -912,7 +912,7 @@ const PlatformPage = () => {
                       <Button 
                         size="lg"
                         onClick={handleTryFree}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                        className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-8 py-3 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
                       >
                         <Play className="h-5 w-5 mr-2" />
                         Začít zdarma
@@ -921,7 +921,7 @@ const PlatformPage = () => {
                         <Button 
                           variant="outline"
                           size="lg"
-                          className="border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 px-8 py-3 text-lg font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                          className="border-gray-300 dark:border-border text-gray-700 dark:text-foreground hover:bg-gray-50 dark:hover:bg-accent hover:border-gray-400 dark:hover:border-muted-foreground px-8 py-3 text-lg font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                         >
                           <MessageSquare className="h-5 w-5 mr-2" />
                           Máte otázky?
@@ -929,22 +929,22 @@ const PlatformPage = () => {
                       </Link>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-6 text-gray-500 mb-4">
+                    <div className="flex flex-wrap items-center justify-center gap-6 text-gray-500 dark:text-muted-foreground mb-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-emerald-50 rounded-full flex items-center justify-center">
-                          <Globe className="h-3 w-3 text-emerald-600" />
+                        <div className="w-6 h-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-full flex items-center justify-center">
+                          <Globe className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <span className="font-medium text-sm">Vyvíjeno v ČR</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-blue-50 rounded-full flex items-center justify-center">
-                          <Shield className="h-3 w-3 text-blue-600" />
+                        <div className="w-6 h-6 bg-blue-50 dark:bg-blue-950/30 rounded-full flex items-center justify-center">
+                          <Shield className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                         </div>
                         <span className="font-medium text-sm">GDPR compliant</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-emerald-50 rounded-full flex items-center justify-center">
-                          <Heart className="h-3 w-3 text-emerald-600" />
+                        <div className="w-6 h-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-full flex items-center justify-center">
+                          <Heart className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <span className="font-medium text-sm">S péčí o detail</span>
                       </div>
@@ -968,12 +968,12 @@ const PlatformPage = () => {
         {/* Registration Modal */}
         <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
           <DialogContent className="sm:max-w-md mx-auto border-0 bg-transparent shadow-none p-0">
-            <div className="bg-white rounded-2xl shadow-2xl">
-              <DialogHeader className="text-center p-6 border-b">
+            <div className="bg-white dark:bg-card rounded-2xl shadow-2xl">
+              <DialogHeader className="text-center p-6 border-b dark:border-border">
                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center">
                   <Sparkles className="h-8 w-8 text-white" />
                 </div>
-                <DialogTitle className="text-2xl font-bold text-gray-900">
+                <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-foreground">
                   {showRegistrationForm ? "Vytvořit účet" : "Začněte za 30 sekund"}
                 </DialogTitle>
               </DialogHeader>
@@ -982,10 +982,10 @@ const PlatformPage = () => {
                 {!showRegistrationForm ? (
                   <>
                     <div className="text-center mb-8">
-                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">
                         Aktivujte svého AI asistenta
                       </h3>
-                      <p className="text-gray-600">
+                      <p className="text-gray-600 dark:text-muted-foreground">
                         Vytvořte si účet zdarma a začněte využívat AI
                       </p>
                     </div>
@@ -993,15 +993,15 @@ const PlatformPage = () => {
                     <div className="space-y-3 mb-8">
                       <div className="flex items-center gap-3">
                         <CheckCircle className="h-4 w-4 text-emerald-500" />
-                        <span className="text-sm text-gray-700">Vyzkoušet zdarma, bez závazků</span>
+                        <span className="text-sm text-gray-700 dark:text-muted-foreground">Vyzkoušet zdarma, bez závazků</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <CheckCircle className="h-4 w-4 text-emerald-500" />
-                        <span className="text-sm text-gray-700">Aktivace za 30 sekund</span>
+                        <span className="text-sm text-gray-700 dark:text-muted-foreground">Aktivace za 30 sekund</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <CheckCircle className="h-4 w-4 text-emerald-500" />
-                        <span className="text-sm text-gray-700">České servery, GDPR</span>
+                        <span className="text-sm text-gray-700 dark:text-muted-foreground">České servery, GDPR</span>
                       </div>
                     </div>
 
@@ -1017,10 +1017,10 @@ const PlatformPage = () => {
                 ) : (
                   <>
                     <div className="text-center mb-6">
-                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">
                         Začněte zdarma
                       </h3>
-                      <p className="text-gray-600">
+                      <p className="text-gray-600 dark:text-muted-foreground">
                         Vytvořte si účet a objevte svět AI agentů
                       </p>
                     </div>
@@ -1030,7 +1030,7 @@ const PlatformPage = () => {
                         type="button" 
                         variant="outline"
                         size="lg"
-                        className="w-full h-12 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-medium"
+                        className="w-full h-12 border-2 border-gray-200 dark:border-border hover:border-gray-300 dark:hover:border-muted-foreground hover:bg-gray-50 dark:hover:bg-accent text-gray-700 dark:text-foreground font-medium"
                         onClick={handleGoogleAuth}
                         disabled={isRegistering}
                       >
@@ -1046,10 +1046,10 @@ const PlatformPage = () => {
 
                     <div className="relative my-6">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-200" />
+                        <div className="w-full border-t border-gray-200 dark:border-border" />
                       </div>
                       <div className="relative flex justify-center text-sm">
-                        <span className="bg-white px-3 text-gray-500 font-medium">
+                                                  <span className="bg-white dark:bg-card px-3 text-gray-500 dark:text-muted-foreground font-medium">
                           nebo pomocí emailu
                         </span>
                       </div>
@@ -1057,7 +1057,7 @@ const PlatformPage = () => {
 
                     <form onSubmit={handleRegistration} className="space-y-4">
                       <div className="space-y-2">
-                        <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                        <label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-foreground">
                           Emailová adresa
                         </label>
                         <div className="relative">
@@ -1068,14 +1068,14 @@ const PlatformPage = () => {
                             placeholder="vas@email.cz"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+                            className="pl-10 h-11 border-gray-200 dark:border-border focus:border-blue-300 dark:focus:border-blue-500 focus:ring-blue-200 dark:focus:ring-blue-800"
                             required
                           />
                         </div>
                       </div>
                       
                       <div className="space-y-2">
-                        <label htmlFor="password" className="text-sm font-medium text-gray-700">
+                        <label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-foreground">
                           Heslo
                         </label>
                         <div className="relative">
@@ -1086,7 +1086,7 @@ const PlatformPage = () => {
                             placeholder="Minimálně 8 znaků"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+                            className="pl-10 h-11 border-gray-200 dark:border-border focus:border-blue-300 dark:focus:border-blue-500 focus:ring-blue-200 dark:focus:ring-blue-800"
                             required
                             minLength={8}
                           />
@@ -1113,7 +1113,7 @@ const PlatformPage = () => {
                     <div className="text-center mt-6">
                       <Button 
                         variant="ghost"
-                        className="text-gray-500 hover:text-gray-700"
+                        className="text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:hover:text-foreground"
                         onClick={() => setShowRegistrationForm(false)}
                       >
                         ← Zpět

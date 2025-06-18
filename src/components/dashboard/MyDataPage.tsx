@@ -226,15 +226,15 @@ const MyDataPage = ({
 
       <Tabs defaultValue="upload" className="w-full">
         <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
-          <TabsTrigger value="upload" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+          <TabsTrigger value="upload" className="flex items-center gap-2">
             <Upload className="h-4 w-4" />
             Nahrát soubory
           </TabsTrigger>
-          <TabsTrigger value="url" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+          <TabsTrigger value="url" className="flex items-center gap-2">
             <LinkIcon className="h-4 w-4" />
             URL adresa
           </TabsTrigger>
-          <TabsTrigger value="text" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+          <TabsTrigger value="text" className="flex items-center gap-2">
             <Type className="h-4 w-4" />
             Vložit text
           </TabsTrigger>
@@ -394,15 +394,15 @@ const MyDataPage = ({
         <CardContent>
           <Tabs defaultValue="files" className="w-full">
             <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
-              <TabsTrigger value="files" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+              <TabsTrigger value="files" className="flex items-center gap-2">
                 <File className="h-4 w-4" />
                 Soubory ({uploadedFiles.length})
               </TabsTrigger>
-              <TabsTrigger value="urls" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+              <TabsTrigger value="urls" className="flex items-center gap-2">
                 <LinkIcon className="h-4 w-4" />
                 URL ({userUrls.length})
               </TabsTrigger>
-              <TabsTrigger value="texts" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
+              <TabsTrigger value="texts" className="flex items-center gap-2">
                 <Type className="h-4 w-4" />
                 Texty ({userTexts.length})
               </TabsTrigger>

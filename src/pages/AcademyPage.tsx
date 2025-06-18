@@ -235,20 +235,20 @@ const AcademyPage = () => {
           </div>
           
           <Tabs defaultValue="courses" className="mb-16">
-            <TabsList className="grid w-full grid-cols-4 mb-8 bg-slate-50 border border-slate-100 rounded-lg overflow-hidden">
-              <TabsTrigger value="courses" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+            <TabsList className="grid w-full grid-cols-4 mb-8">
+              <TabsTrigger value="courses" className="py-3">
                 <GraduationCap className="h-4 w-4 mr-2" />
                 Kurzy
               </TabsTrigger>
-              <TabsTrigger value="tutorials" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+              <TabsTrigger value="tutorials" className="py-3">
                 <BookOpen className="h-4 w-4 mr-2" />
                 Návody
               </TabsTrigger>
-              <TabsTrigger value="guides" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+              <TabsTrigger value="guides" className="py-3">
                 <Book className="h-4 w-4 mr-2" />
                 Průvodce
               </TabsTrigger>
-              <TabsTrigger value="resources" className="data-[state=active]:bg-white data-[state=active]:text-gray-800 data-[state=active]:shadow-none py-3">
+              <TabsTrigger value="resources" className="py-3">
                 <Award className="h-4 w-4 mr-2" />
                 Zdroje
               </TabsTrigger>
