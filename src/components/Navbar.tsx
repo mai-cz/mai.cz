@@ -52,7 +52,7 @@ const Navbar = () => {
             <div className="hidden md:block">
               <Button 
                 onClick={() => navigate("/dashboard")}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white font-medium px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white font-medium px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200 scale-110"
                 size="sm"
               >
                 <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -79,7 +79,7 @@ const Navbar = () => {
               <>
                 <Button 
                   onClick={() => navigate("/dashboard")}
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white"
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white scale-110"
                   size="sm"
                 >
                   <LayoutDashboard className="h-4 w-4" />

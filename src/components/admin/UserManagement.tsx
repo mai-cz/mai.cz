@@ -47,9 +47,12 @@ interface UserData {
   experience_level?: string;
   ai_preference?: string;
   work_style?: string;
+  ai_savviness?: string;
   problems_expectations?: string;
-  onboarding_completed?: string;
+  onboarding_completed?: boolean;
   onboarding_phone?: string;
+  onboarding_use_cases?: string[];
+  onboarding_company_info?: any;
   is_active?: boolean;
 }
 
@@ -99,11 +102,314 @@ const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string
   );
 };
 
+// Komponenta pro detail uživatele
+function UserDetailModal({ user, isOpen, onClose }: { 
+  user: UserData | null; 
+  isOpen: boolean; 
+  onClose: () => void; 
+}) {
+  const { toast } = useToast();
+  
+  if (!user) return null;
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('cs-CZ');
+  };
+
+  const formatUseCases = (useCases: string[] | string | null) => {
+    if (!useCases) return [];
+    if (Array.isArray(useCases)) return useCases;
+    try {
+      return JSON.parse(useCases);
+    } catch {
+      return [useCases];
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex items-center gap-3">
+              {user.avatar_url ? (
+                <Avatar className="h-12 w-12">
+                  <AvatarImage src={user.avatar_url} alt={user.name} />
+                  <AvatarFallback>
+                    {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <div className="h-12 w-12 rounded-full bg-gray-300 flex items-center justify-center text-lg font-medium text-gray-700">
+                  {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                </div>
+              )}
+              <div>
+                <h3 className="text-xl font-semibold">{user.name}</h3>
+                <p className="text-sm text-gray-500">{user.email}</p>
+              </div>
+            </div>
+            <div className="ml-auto flex gap-2">
+              <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                {getRoleIcon(user.role as UserRole)}
+                {user.role === 'admin' ? 'Admin' : 'Uživatel'}
+              </Badge>
+              {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          {/* Základní informace */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Základní informace
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Jméno</label>
+                  <p className="text-sm">{user.first_name || 'N/A'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Příjmení</label>
+                  <p className="text-sm">{user.last_name || 'N/A'}</p>
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-500">Email</label>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm">{user.email}</p>
+                  {user.email_verified && <Shield className="h-4 w-4 text-green-500" />}
+                </div>
+              </div>
+              {user.phone && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Telefon</label>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm">{user.phone}</p>
+                    {user.phone_verified && <Shield className="h-4 w-4 text-green-500" />}
+                  </div>
+                </div>
+              )}
+              {user.website && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Webová stránka</label>
+                  <a href={user.website.startsWith('http') ? user.website : `https://${user.website}`} 
+                     target="_blank" rel="noopener noreferrer"
+                     className="text-sm text-blue-600 hover:underline">
+                    {user.website}
+                  </a>
+                </div>
+              )}
+              <div>
+                <label className="text-sm font-medium text-gray-500">Registrován</label>
+                <p className="text-sm">{formatDate(user.created_at)}</p>
+              </div>
+              {user.last_sign_in_at && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Poslední přihlášení</label>
+                  <p className="text-sm">{formatDate(user.last_sign_in_at)}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Informace o společnosti */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="h-5 w-5" />
+                Společnost
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {user.company_name && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Název společnosti</label>
+                  <p className="text-sm">{user.company_name}</p>
+                </div>
+              )}
+              {user.company && user.company !== user.company_name && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Společnost (alt.)</label>
+                  <p className="text-sm">{user.company}</p>
+                </div>
+              )}
+              {user.industry && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Odvětví</label>
+                  <p className="text-sm">{user.industry}</p>
+                </div>
+              )}
+              {user.company_size && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Velikost společnosti</label>
+                  <p className="text-sm">{user.company_size}</p>
+                </div>
+              )}
+              <div>
+                <label className="text-sm font-medium text-gray-500">Status</label>
+                <div className="flex items-center gap-2">
+                  <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
+                  <span className="text-sm">{user.is_active ? 'Aktivní' : 'Neaktivní'}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Onboarding a AI Preference */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="h-5 w-5" />
+                AI & Onboarding
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-gray-500">Onboarding status</label>
+                <div className="flex items-center gap-2">
+                  {user.onboarding_completed ? (
+                    <>
+                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <span className="text-sm text-green-600">Dokončen</span>
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="h-4 w-4 text-yellow-500" />
+                      <span className="text-sm text-yellow-600">Nedokončen</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              {user.experience_level && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Úroveň zkušeností</label>
+                  <p className="text-sm">{user.experience_level}</p>
+                </div>
+              )}
+              {user.ai_preference && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">AI Preference</label>
+                  <p className="text-sm">{user.ai_preference}</p>
+                </div>
+              )}
+              {user.ai_savviness && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">AI Znalosti</label>
+                  <p className="text-sm">{user.ai_savviness}</p>
+                </div>
+              )}
+              {user.work_style && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Pracovní styl</label>
+                  <p className="text-sm">{user.work_style}</p>
+                </div>
+              )}
+              {user.problems_expectations && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Problémy a očekávání</label>
+                  <p className="text-sm">{user.problems_expectations}</p>
+                </div>
+              )}
+              {user.onboarding_phone && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Telefon z onboardingu</label>
+                  <p className="text-sm">{user.onboarding_phone}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Cíle a Předplatné */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Target className="h-5 w-5" />
+                Cíle & Předplatné
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {user.goals && user.goals.length > 0 && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Cíle</label>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {formatUseCases(user.goals).map((goal: string, index: number) => (
+                      <Badge key={index} variant="outline" className="text-xs">
+                        {goal}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {user.onboarding_use_cases && user.onboarding_use_cases.length > 0 && 
+               JSON.stringify(user.onboarding_use_cases) !== JSON.stringify(user.goals) && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Use Cases (Onboarding)</label>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {formatUseCases(user.onboarding_use_cases).map((useCase: string, index: number) => (
+                      <Badge key={index} variant="secondary" className="text-xs">
+                        {useCase}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div>
+                <label className="text-sm font-medium text-gray-500">Typ předplatného</label>
+                <div className="mt-1">
+                  {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+                </div>
+              </div>
+              {user.subscription_status && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Status předplatného</label>
+                  <p className="text-sm">{user.subscription_status}</p>
+                </div>
+              )}
+              {user.subscription_expires_at && (
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Platnost do</label>
+                  <p className="text-sm">{formatDate(user.subscription_expires_at)}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex justify-end gap-2 mt-6 pt-4 border-t">
+          <Button variant="outline" onClick={onClose}>
+            Zavřít
+          </Button>
+          <Button 
+            variant="default"
+            onClick={() => {
+              toast({
+                title: "Zpráva",
+                description: `Funkce pro zprávu uživateli ${user.name} bude implementována.`
+              });
+            }}
+          >
+            <MessageSquare className="h-4 w-4 mr-2" />
+            Napsat zprávu
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function UserManagement() {
   const [users, setUsers] = useState<UserData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
+  const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const { toast } = useToast();
 
   const fetchUsers = async () => {
@@ -172,6 +478,19 @@ export function UserManagement() {
 
       if (!userRoles) return;
 
+      // Načteme auth data uživatelů přímo z auth.users
+      const { data: authUsers } = await supabase
+        .from('auth.users')
+        .select(`
+          id, 
+          email, 
+          created_at, 
+          last_sign_in_at, 
+          email_confirmed_at,
+          raw_user_meta_data
+        `)
+        .in('id', userRoles.map(ur => ur.user_id));
+
       const { data: onboardingData } = await supabase
         .from('user_onboarding')
         .select('*');
@@ -180,10 +499,20 @@ export function UserManagement() {
         .from('user_subscriptions')
         .select('*');
 
+      const { data: communityProfiles } = await supabase
+        .from('community_profiles')
+        .select('user_id, name, avatar_url, company, bio, specialization');
+
       // Vytvoříme mapy
+      const authMap = new Map();
       const onboardingMap = new Map();
       const subscriptionsMap = new Map();
+      const profilesMap = new Map();
       
+      authUsers?.forEach(user => {
+        authMap.set(user.id, user);
+      });
+
       onboardingData?.forEach(data => {
         onboardingMap.set(data.user_id, data);
       });
@@ -192,59 +521,67 @@ export function UserManagement() {
         subscriptionsMap.set(subscription.user_id, subscription);
       });
 
+      communityProfiles?.forEach(profile => {
+        profilesMap.set(profile.user_id, profile);
+      });
+
       // Zpracujeme každého uživatele
       const userData = userRoles.map((userRole) => {
+        const authUser = authMap.get(userRole.user_id);
         const onboarding = onboardingMap.get(userRole.user_id);
         const subscription = subscriptionsMap.get(userRole.user_id);
+        const profile = profilesMap.get(userRole.user_id);
 
-        // Defaultní hodnoty
-        let email = `user-${userRole.user_id.slice(0, 8)}@unknown.com`;
-        let name = `User ${userRole.user_id.slice(0, 8)}`;
-        let company_name = undefined;
-        let industry = undefined;
-        let company_size = undefined;
+        // Extrakce company_info z JSON a user meta
+        const companyInfo = onboarding?.company_info || {};
+        const userMeta = authUser?.raw_user_meta_data || {};
+        
+        // Priorita pro jméno: userMeta.name > profile.name > companyInfo.type > fallback
+        const displayName = userMeta.name || 
+                           userMeta.full_name ||
+                           profile?.name || 
+                           companyInfo?.type || 
+                           `User ${userRole.user_id.slice(0, 8)}`;
 
-        // Pokud máme onboarding data, použijeme je
-        if (onboarding?.company_info) {
-          try {
-            const companyInfo = typeof onboarding.company_info === 'string' 
-              ? JSON.parse(onboarding.company_info) 
-              : onboarding.company_info;
-            
-            // Struktura: {type: "Malá firma...", industry: "e-commerce", size: "", website?: "..."}
-            company_name = companyInfo.type;
-            industry = companyInfo.industry;
-            company_size = companyInfo.size || companyInfo.type;
-            
-            if (companyInfo.type) {
-              name = companyInfo.type;
-              if (companyInfo.website) {
-                email = `info@${companyInfo.website.replace(/^https?:\/\//, '').replace(/^www\./, '')}`;
-              } else {
-                email = `contact@${companyInfo.type.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '')}.com`;
-              }
-            }
-          } catch (e) {
-            console.error('Error parsing company_info:', e);
-          }
-        }
+        // Avatar URL z různých zdrojů
+        const avatarUrl = userMeta.avatar_url || 
+                         userMeta.picture ||
+                         profile?.avatar_url || 
+                         null;
 
         return {
           id: userRole.user_id,
-          email,
-          name,
-          created_at: onboarding?.created_at || new Date().toISOString(),
-          last_sign_in_at: onboarding?.updated_at,
+          email: authUser?.email || `user-${userRole.user_id.slice(0, 8)}@unknown.com`,
+          name: displayName,
+          first_name: userMeta.given_name || userMeta.first_name,
+          last_name: userMeta.family_name || userMeta.last_name,
+          avatar_url: avatarUrl,
+          phone: userMeta.phone || onboarding?.phone_number,
+          website: companyInfo?.website,
+          created_at: authUser?.created_at || onboarding?.created_at || new Date().toISOString(),
+          last_sign_in_at: authUser?.last_sign_in_at,
+          email_confirmed_at: authUser?.email_confirmed_at,
+          email_verified: !!authUser?.email_confirmed_at,
+          phone_verified: userMeta.phone_verified || false,
           role: userRole.role,
           subscription_type: subscription?.subscription_type || 'free',
           subscription_status: subscription?.status || 'active',
           subscription_expires_at: subscription?.expires_at,
-          company_name,
-          industry,
-          company_size,
+          // Onboarding company data
+          company_name: companyInfo?.type || profile?.company,
+          industry: companyInfo?.industry,
+          company_size: companyInfo?.size,
+          // Onboarding personal data
           goals: onboarding?.use_cases || [],
-          experience_level: onboarding?.ai_savviness,
-          onboarding_completed: onboarding?.completed_at
+          onboarding_use_cases: onboarding?.use_cases || [],
+          problems_expectations: onboarding?.problems_expectations || '',
+          onboarding_phone: onboarding?.phone_number || '',
+          ai_preference: onboarding?.ai_preference || '',
+          ai_savviness: onboarding?.ai_savviness || '',
+          work_style: onboarding?.work_style || '',
+          onboarding_company_info: companyInfo,
+          onboarding_completed: !!onboarding?.completed_at,
+          is_active: true
         } as UserData;
       });
 
@@ -314,7 +651,7 @@ export function UserManagement() {
         </Select>
       </div>
 
-      {/* Tabulka uživatelů */}
+      {/* Kompaktní tabulka uživatelů */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
@@ -324,62 +661,67 @@ export function UserManagement() {
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {users.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              {isLoading ? 'Načítání uživatelů...' : 'Žádní uživatelé nenalezeni'}
+            <div className="text-center py-12 text-gray-500 px-6">
+              <Users className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+              <p className="text-lg font-medium">
+                {isLoading ? 'Načítání uživatelů...' : 'Žádní uživatelé nenalezeni'}
+              </p>
+              <p className="text-sm mt-1">
+                {!isLoading && 'Zkuste změnit filtry nebo vyhledávací kritéria'}
+              </p>
             </div>
           ) : (
-            <div className="rounded-md border">
+            <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[250px]">Uživatel</TableHead>
-                    <TableHead className="w-[200px]">Kontakt</TableHead>
-                    <TableHead className="w-[150px]">Role & Status</TableHead>
-                    <TableHead className="w-[200px]">Společnost</TableHead>
-                    <TableHead className="w-[180px]">AI & Cíle</TableHead>
-                    <TableHead className="w-[150px]">Předplatné</TableHead>
-                    <TableHead className="w-[100px]">Akce</TableHead>
+                  <TableRow className="border-b">
+                    <TableHead className="w-[280px] px-6 py-3">Uživatel</TableHead>
+                    <TableHead className="w-[200px] px-4 py-3">Kontakt</TableHead>
+                    <TableHead className="w-[140px] px-4 py-3">Role & Status</TableHead>
+                    <TableHead className="w-[180px] px-4 py-3">Společnost</TableHead>
+                    <TableHead className="w-[160px] px-4 py-3">AI & Cíle</TableHead>
+                    <TableHead className="w-[130px] px-4 py-3">Předplatné</TableHead>
+                    <TableHead className="w-[120px] px-4 py-3">Akce</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map((user) => (
-                    <TableRow key={user.id} className="hover:bg-gray-50">
+                    <TableRow key={user.id} className="hover:bg-gray-50/80 border-b border-gray-100">
                       {/* Uživatel - Avatar, jméno, základní info */}
-                      <TableCell>
-                        <div className="flex items-start space-x-3">
+                      <TableCell className="px-6 py-3">
+                        <div className="flex items-center space-x-3">
                           <div className="flex-shrink-0">
                             {user.avatar_url ? (
-                              <img 
-                                src={user.avatar_url} 
-                                alt={user.name} 
-                                className="h-10 w-10 rounded-full object-cover border-2 border-gray-200"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                }}
-                              />
-                            ) : null}
-                            <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-medium text-gray-700">
-                              {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
-                            </div>
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium text-gray-900 truncate">{user.name}</div>
-                            {user.first_name && user.last_name && (
-                              <div className="text-sm text-gray-500">
-                                {user.first_name} {user.last_name}
+                              <Avatar className="h-10 w-10 border border-gray-200">
+                                <AvatarImage 
+                                  src={user.avatar_url} 
+                                  alt={user.name}
+                                  className="object-cover"
+                                />
+                                <AvatarFallback className="bg-gray-100 text-gray-600 text-sm font-medium">
+                                  {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                            ) : (
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center border border-gray-200">
+                                <span className="text-blue-700 text-sm font-medium">
+                                  {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                </span>
                               </div>
                             )}
-                            <div className="flex items-center text-xs text-gray-400 mt-1">
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-gray-900 truncate text-sm">{user.name}</div>
+                            <div className="flex items-center text-xs text-gray-400 mt-0.5">
                               <Calendar className="h-3 w-3 mr-1" />
                               {formatDate(user.created_at)}
                             </div>
                             {user.last_sign_in_at && (
                               <div className="flex items-center text-xs text-gray-400">
                                 <Clock className="h-3 w-3 mr-1" />
-                                Naposledy: {formatDate(user.last_sign_in_at)}
+                                {formatDate(user.last_sign_in_at)}
                               </div>
                             )}
                           </div>
@@ -387,42 +729,36 @@ export function UserManagement() {
                       </TableCell>
 
                       {/* Kontakt */}
-                      <TableCell>
+                      <TableCell className="px-4 py-3">
                         <div className="space-y-1">
                           <div className="flex items-center text-sm">
                             <Mail className="h-3 w-3 mr-1 text-gray-400" />
-                            <span className="truncate">{user.email}</span>
-                                                         {user.email_verified && (
-                               <Shield className="h-3 w-3 ml-1 text-green-500" />
-                             )}
+                            <span className="truncate text-xs">{user.email}</span>
+                            {user.email_verified && (
+                              <Shield className="h-3 w-3 ml-1 text-green-500" />
+                            )}
                           </div>
                           {user.phone && (
-                            <div className="flex items-center text-sm text-gray-600">
+                            <div className="flex items-center text-xs text-gray-600">
                               <Phone className="h-3 w-3 mr-1 text-gray-400" />
-                              <span>{user.phone}</span>
-                                                             {user.phone_verified && (
-                                 <Shield className="h-3 w-3 ml-1 text-green-500" />
-                               )}
-                            </div>
-                          )}
-                          {user.website && (
-                            <div className="flex items-center text-sm text-blue-600">
-                              <Globe className="h-3 w-3 mr-1 text-gray-400" />
-                              <a href={user.website.startsWith('http') ? user.website : `https://${user.website}`} 
-                                 target="_blank" rel="noopener noreferrer"
-                                 className="hover:underline truncate">
-                                {user.website}
-                              </a>
+                              <span className="truncate">{user.phone}</span>
+                              {user.phone_verified && (
+                                <Shield className="h-3 w-3 ml-1 text-green-500" />
+                              )}
                             </div>
                           )}
                         </div>
                       </TableCell>
 
                       {/* Role & Status */}
-                      <TableCell>
-                        <div className="space-y-2">
-                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                            {user.role === 'admin' ? 'Admin' : 'Uživatel'}
+                      <TableCell className="px-4 py-3">
+                        <div className="space-y-1">
+                          <Badge 
+                            variant={user.role === 'admin' ? 'default' : 'secondary'} 
+                            className="text-xs h-5"
+                          >
+                            {getRoleIcon(user.role as UserRole)}
+                            <span className="ml-1">{user.role === 'admin' ? 'Admin' : 'User'}</span>
                           </Badge>
                           <div className="flex items-center space-x-1">
                             <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
@@ -431,69 +767,64 @@ export function UserManagement() {
                             </span>
                           </div>
                           {user.onboarding_completed && (
-                            <Badge variant="outline" className="text-xs">
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Onboarding ✓
-                            </Badge>
+                            <div className="flex items-center space-x-1">
+                              <CheckCircle className="h-3 w-3 text-green-500" />
+                              <span className="text-xs text-green-600">Onboarding ✓</span>
+                            </div>
                           )}
                         </div>
                       </TableCell>
 
                       {/* Společnost */}
-                      <TableCell>
+                      <TableCell className="px-4 py-3">
                         <div className="space-y-1">
                           {user.company_name && (
-                            <div className="font-medium text-sm">{user.company_name}</div>
-                          )}
-                          {user.company && user.company !== user.company_name && (
-                            <div className="text-sm text-gray-600">{user.company}</div>
+                            <div className="font-medium text-sm truncate">{user.company_name}</div>
                           )}
                           {user.industry && (
-                            <div className="flex items-center text-xs text-blue-600">
+                            <div className="flex items-center text-xs text-gray-600">
                               <Building2 className="h-3 w-3 mr-1" />
-                              {user.industry}
+                              <span className="truncate">{user.industry}</span>
                             </div>
                           )}
                           {user.company_size && (
-                            <div className="flex items-center text-xs text-gray-500">
-                              <Users className="h-3 w-3 mr-1" />
-                              {user.company_size}
-                            </div>
+                            <div className="text-xs text-gray-500 truncate">{user.company_size}</div>
                           )}
                         </div>
                       </TableCell>
 
                       {/* AI & Cíle */}
-                      <TableCell>
-                        <div className="space-y-2">
-                          {user.experience_level && (
-                            <Badge variant="outline" className="text-xs">
-                              <Brain className="h-3 w-3 mr-1" />
-                              {user.experience_level}
-                            </Badge>
-                          )}
+                      <TableCell className="px-4 py-3">
+                        <div className="space-y-1">
                           {user.ai_preference && (
-                            <div className="text-xs text-gray-600">
-                              Preference: {user.ai_preference}
+                            <div className="text-xs text-gray-600 truncate">
+                              {user.ai_preference}
+                            </div>
+                          )}
+                          {user.ai_savviness && (
+                            <div className="text-xs text-purple-600 truncate">
+                              {user.ai_savviness}
                             </div>
                           )}
                           {user.goals && user.goals.length > 0 && (
-                            <div className="text-xs text-gray-500">
-                              <Target className="h-3 w-3 inline mr-1" />
-                              {user.goals.slice(0, 2).join(', ')}
-                              {user.goals.length > 2 && ` +${user.goals.length - 2}`}
-                            </div>
-                          )}
-                          {user.work_style && (
-                            <div className="text-xs text-purple-600">
-                              Styl: {user.work_style}
+                            <div className="flex flex-wrap gap-1">
+                              {user.goals.slice(0, 2).map((goal: string, index: number) => (
+                                <Badge key={index} variant="outline" className="text-xs px-1 py-0 h-4">
+                                  {goal.length > 10 ? goal.substring(0, 10) + '...' : goal}
+                                </Badge>
+                              ))}
+                              {user.goals.length > 2 && (
+                                <Badge variant="outline" className="text-xs px-1 py-0 h-4">
+                                  +{user.goals.length - 2}
+                                </Badge>
+                              )}
                             </div>
                           )}
                         </div>
                       </TableCell>
 
                       {/* Předplatné */}
-                      <TableCell>
+                      <TableCell className="px-4 py-3">
                         <div className="space-y-1">
                           {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
                           {user.subscription_expires_at && (
@@ -505,24 +836,23 @@ export function UserManagement() {
                       </TableCell>
 
                       {/* Akce */}
-                      <TableCell>
+                      <TableCell className="px-4 py-3">
                         <div className="flex space-x-1">
                           <Button 
                             variant="ghost" 
                             size="sm"
                             onClick={() => {
-                              toast({
-                                title: "Detail uživatele",
-                                description: `${user.name} (${user.email})`
-                              });
+                              setSelectedUser(user);
+                              setIsDetailModalOpen(true);
                             }}
+                            className="h-7 w-7 p-0"
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3 w-3" />
                           </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreVertical className="h-4 w-4" />
+                              <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                                <MoreVertical className="h-3 w-3" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
@@ -551,6 +881,16 @@ export function UserManagement() {
           )}
         </CardContent>
       </Card>
+
+      {/* Modální okno detailu uživatele */}
+      <UserDetailModal 
+        user={selectedUser}
+        isOpen={isDetailModalOpen}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedUser(null);
+        }}
+      />
     </div>
   );
 }

@@ -939,7 +939,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                   <select 
                     value={agentConfig.language} 
                     onChange={(e) => setAgentConfig(prev => ({ ...prev, language: e.target.value as any }))}
-                    className="w-full p-3 border rounded-lg"
+                    className="w-full p-3 border border-border bg-background dark:bg-card text-foreground rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="cs">Čeština</option>
                     <option value="sk">Slovenčina</option>
@@ -952,7 +952,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                   <select 
                     value={agentConfig.tone} 
                     onChange={(e) => setAgentConfig(prev => ({ ...prev, tone: e.target.value as any }))}
-                    className="w-full p-3 border rounded-lg"
+                    className="w-full p-3 border border-border bg-background dark:bg-card text-foreground rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="professional">Profesionální</option>
                     <option value="casual">Neformální</option>
