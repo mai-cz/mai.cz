@@ -27,57 +27,6 @@ export type Database = {
         }
         Relationships: []
       }
-      marketplace_analysis_history: {
-        Row: {
-          agent_config: Json
-          analysis_type: string
-          created_at: string | null
-          estimated_results: Json
-          generated_ads: Json
-          generated_platforms: string[]
-          id: string
-          product_analysis: Json
-          product_name: string
-          recommendations: Json
-          source_data: Json | null
-          updated_at: string | null
-          uploaded_images: string[] | null
-          user_id: string | null
-        }
-        Insert: {
-          agent_config: Json
-          analysis_type?: string
-          created_at?: string | null
-          estimated_results: Json
-          generated_ads: Json
-          generated_platforms: string[]
-          id?: string
-          product_analysis: Json
-          product_name: string
-          recommendations: Json
-          source_data?: Json | null
-          updated_at?: string | null
-          uploaded_images?: string[] | null
-          user_id?: string | null
-        }
-        Update: {
-          agent_config?: Json
-          analysis_type?: string
-          created_at?: string | null
-          estimated_results?: Json
-          generated_ads?: Json
-          generated_platforms?: string[]
-          id?: string
-          product_analysis?: Json
-          product_name?: string
-          recommendations?: Json
-          source_data?: Json | null
-          updated_at?: string | null
-          uploaded_images?: string[] | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       admin_messages: {
         Row: {
           admin_reply: string | null
@@ -820,6 +769,87 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          status: string
+          stripe_session_id: string | null
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          stripe_session_id?: string | null
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          stripe_session_id?: string | null
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      error_logs: {
+        Row: {
+          category: string
+          context: string | null
+          created_at: string | null
+          error_details: Json | null
+          id: string
+          level: string
+          message: string
+          stack_trace: string | null
+          url: string | null
+          user_agent: string | null
+          user_id: string | null
+          user_role: string | null
+        }
+        Insert: {
+          category: string
+          context?: string | null
+          created_at?: string | null
+          error_details?: Json | null
+          id?: string
+          level: string
+          message: string
+          stack_trace?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_role?: string | null
+        }
+        Update: {
+          category?: string
+          context?: string | null
+          created_at?: string | null
+          error_details?: Json | null
+          id?: string
+          level?: string
+          message?: string
+          stack_trace?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_role?: string | null
+        }
+        Relationships: []
+      }
       guides: {
         Row: {
           category: string
@@ -871,6 +901,147 @@ export type Database = {
           ip_address?: string | null
           session_id?: string | null
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_analyses: {
+        Row: {
+          agent_config: Json | null
+          created_at: string | null
+          error_message: string | null
+          generated_ads: Json | null
+          id: string
+          input_data: Json
+          input_type: string
+          product_analysis: Json | null
+          status: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_config?: Json | null
+          created_at?: string | null
+          error_message?: string | null
+          generated_ads?: Json | null
+          id?: string
+          input_data: Json
+          input_type: string
+          product_analysis?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_config?: Json | null
+          created_at?: string | null
+          error_message?: string | null
+          generated_ads?: Json | null
+          id?: string
+          input_data?: Json
+          input_type?: string
+          product_analysis?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_analysis_history: {
+        Row: {
+          agent_config: Json
+          analysis_type: string
+          created_at: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id: string
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          source_data: Json | null
+          updated_at: string | null
+          uploaded_images: string[] | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_config: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id?: string
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_config?: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results?: Json
+          generated_ads?: Json
+          generated_platforms?: string[]
+          id?: string
+          product_analysis?: Json
+          product_name?: string
+          recommendations?: Json
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_configs: {
+        Row: {
+          auto_seo_optimization: boolean | null
+          created_at: string | null
+          custom_tone: string | null
+          id: string
+          is_default: boolean | null
+          language: string | null
+          market_research_enabled: boolean | null
+          name: string
+          platforms: string[]
+          price_analysis_enabled: boolean | null
+          tone: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auto_seo_optimization?: boolean | null
+          created_at?: string | null
+          custom_tone?: string | null
+          id?: string
+          is_default?: boolean | null
+          language?: string | null
+          market_research_enabled?: boolean | null
+          name: string
+          platforms?: string[]
+          price_analysis_enabled?: boolean | null
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auto_seo_optimization?: boolean | null
+          created_at?: string | null
+          custom_tone?: string | null
+          id?: string
+          is_default?: boolean | null
+          language?: string | null
+          market_research_enabled?: boolean | null
+          name?: string
+          platforms?: string[]
+          price_analysis_enabled?: boolean | null
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1203,6 +1374,101 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          max_agents: number | null
+          max_storage_gb: number | null
+          name: string
+          price_monthly: number
+          price_yearly: number | null
+          stripe_price_id_monthly: string | null
+          stripe_price_id_yearly: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id: string
+          is_active?: boolean | null
+          max_agents?: number | null
+          max_storage_gb?: number | null
+          name: string
+          price_monthly?: number
+          price_yearly?: number | null
+          stripe_price_id_monthly?: string | null
+          stripe_price_id_yearly?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          max_agents?: number | null
+          max_storage_gb?: number | null
+          name?: string
+          price_monthly?: number
+          price_yearly?: number | null
+          stripe_price_id_monthly?: string | null
+          stripe_price_id_yearly?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      subscription_transactions: {
+        Row: {
+          amount: number | null
+          created_at: string
+          currency: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+          status: string
+          stripe_event_id: string | null
+          subscription_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          status?: string
+          stripe_event_id?: string | null
+          subscription_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          status?: string
+          stripe_event_id?: string | null
+          subscription_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_transactions_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "user_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tutorials: {
         Row: {
           category: string
@@ -1265,6 +1531,30 @@ export type Database = {
           id?: string
           metadata?: Json | null
           title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_credits: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -1409,6 +1699,63 @@ export type Database = {
         }
         Relationships: []
       }
+      user_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          cancelled_at: string | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          expires_at: string | null
+          id: string
+          metadata: Json | null
+          plan_id: string | null
+          started_at: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_type: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          plan_id?: string | null
+          started_at?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_type?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          plan_id?: string | null
+          started_at?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_type?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_texts: {
         Row: {
           content: string
@@ -1545,6 +1892,71 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      cleanup_old_error_logs: {
+        Args: { cutoff_date: string }
+        Returns: number
+      }
+      get_admin_users_data: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          email: string
+          name: string
+          first_name: string
+          last_name: string
+          avatar_url: string
+          phone: string
+          website: string
+          company: string
+          created_at: string
+          last_sign_in_at: string
+          email_confirmed_at: string
+          email_verified: boolean
+          phone_verified: boolean
+          role: string
+          subscription_type: string
+          subscription_status: string
+          subscription_expires_at: string
+          company_name: string
+          industry: string
+          company_size: string
+          goals: string[]
+          experience_level: string
+          ai_preference: string
+          work_style: string
+          problems_expectations: string
+          onboarding_completed: string
+          onboarding_phone: string
+          is_active: boolean
+        }[]
+      }
+      get_error_logs: {
+        Args: {
+          limit_count?: number
+          category_filter?: string
+          level_filter?: string
+          start_date?: string
+          end_date?: string
+        }
+        Returns: {
+          id: string
+          level: string
+          category: string
+          message: string
+          context: string
+          user_id: string
+          user_role: string
+          error_details: Json
+          stack_trace: string
+          url: string
+          user_agent: string
+          created_at: string
+        }[]
+      }
+      get_error_statistics: {
+        Args: { start_date: string; days_count?: number }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _user_id: string
@@ -1554,6 +1966,22 @@ export type Database = {
       }
       increment_agent_views: {
         Args: { agent_slug: string }
+        Returns: undefined
+      }
+      log_error: {
+        Args: {
+          level: string
+          category: string
+          message: string
+          context?: string
+          user_id?: string
+          user_role?: string
+          error_details?: string
+          stack_trace?: string
+          url?: string
+          user_agent?: string
+          created_at?: string
+        }
         Returns: undefined
       }
     }
