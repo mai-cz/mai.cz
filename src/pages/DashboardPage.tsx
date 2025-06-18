@@ -1143,7 +1143,7 @@ const DashboardPage = () => {
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="dashboard-theme">
-      <div className="flex flex-col h-screen bg-background">
+      <div className="flex flex-col h-screen bg-background dark:bg-slate-900">
         {/* Onboarding Wizard */}
         {showOnboarding && user && (
           <OnboardingWizard 
@@ -1153,7 +1153,7 @@ const DashboardPage = () => {
         )}
         
         {/* Custom navbar for dashboard */}
-        <nav className="py-4 border-b border-border bg-background sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
+        <nav className="py-4 border-b border-border bg-background dark:bg-slate-800/95 dark:border-slate-700/50 sticky top-0 z-40 backdrop-blur-sm" role="navigation" aria-label="Dashboard navigace">
           <div className="flex items-center justify-between px-6">
             {/* Logo vlevo - zarovnané s levým menu */}
             <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
@@ -1185,10 +1185,10 @@ const DashboardPage = () => {
         {/* Main dashboard container - full width, full height */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left sidebar - fixed width, full height */}
-          <div className="w-64 bg-background border-r border-border flex flex-col">
+          <div className="w-64 bg-background dark:bg-slate-800/95 border-r border-border dark:border-slate-700/50 flex flex-col">
             <div className="flex-shrink-0 p-6">
-              <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
-              <p className="text-sm text-muted-foreground">AI Agenti a nástroje</p>
+              <h1 className="text-xl font-bold text-foreground dark:text-slate-100">Dashboard</h1>
+              <p className="text-sm text-muted-foreground dark:text-slate-400">AI Agenti a nástroje</p>
             </div>
             
             {/* Mobile Search - pouze na malých obrazovkách */}
@@ -1200,7 +1200,7 @@ const DashboardPage = () => {
               <div className="space-y-6">
                 {menuSections.map((section) => (
                   <div key={section.title}>
-                    <h2 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">
+                    <h2 className="text-sm font-semibold text-foreground dark:text-slate-200 mb-3 uppercase tracking-wide">
                       {section.title}
                     </h2>
                     <div className="space-y-1">
@@ -1213,15 +1213,15 @@ const DashboardPage = () => {
                             className={cn(
                               "flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors group",
                               isActive
-                                ? "bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700"
-                                : "text-foreground hover:bg-accent"
+                                ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700/50 shadow-sm"
+                                : "text-foreground dark:text-slate-300 hover:bg-accent dark:hover:bg-slate-700/50 hover:text-accent-foreground dark:hover:text-slate-100"
                             )}
                             onMouseEnter={() => handleMenuHover(item.id)}
                           >
                             <item.icon className="h-5 w-5" />
                             <div className="flex-1">
                               <div className="font-medium text-sm">{item.label}</div>
-                              <div className="text-xs text-muted-foreground">{item.description}</div>
+                              <div className="text-xs text-muted-foreground dark:text-slate-500">{item.description}</div>
                             </div>
                           </Link>
                         );
