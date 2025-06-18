@@ -212,36 +212,36 @@ const HistoryPage = ({
         <TabsContent value="quick-functions" className="mt-6">
           {isLoadingHistory ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-gray-500">Načítám historii...</p>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className={commonThemeClasses.textMuted}>Načítám historii...</p>
             </div>
           ) : quickFunctionHistory.length === 0 ? (
             <div className="text-center py-8">
-              <Zap className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 mb-2">Zatím nemáte historii rychlých funkcí</p>
-              <p className="text-sm text-gray-400">
+              <Zap className={`h-12 w-12 ${commonThemeClasses.textMuted}/60 mx-auto mb-4`} />
+              <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte historii rychlých funkcí</p>
+              <p className={`text-sm ${commonThemeClasses.textMuted}/80`}>
                 Vygenerované obsahy se zde zobrazí po použití rychlých funkcí
               </p>
             </div>
           ) : (
             <div className="space-y-4">
               {quickFunctionHistory.map((item) => (
-                <Card key={item.id} className="hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
+                <Card key={item.id} className={`${commonThemeClasses.cardHover} transition-shadow border-l-4 ${themeColors.variants.highlightBorders.blue} border-l-blue-600 dark:border-l-blue-400`}>
                   <CardContent className="p-6">
                     <div className="space-y-4">
                       {/* Header */}
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0 p-2 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
+                          <div className={`flex-shrink-0 p-2 ${themeColors.variants.iconBackgrounds.blue} rounded-lg`}>
                             {getFunctionIcon(item.function_type)}
                           </div>
                           <div>
-                            <h3 className="font-semibold text-gray-900 text-lg">{item.function_title}</h3>
+                            <h3 className={`font-semibold ${commonThemeClasses.headingPrimary} text-lg`}>{item.function_title}</h3>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-emerald-600 bg-emerald-100">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${themeColors.variants.badges.green}`}>
                                 ✓ Dokončeno
                               </span>
-                              <div className="flex items-center gap-1 text-xs text-gray-500">
+                              <div className={`flex items-center gap-1 text-xs ${commonThemeClasses.textMuted}`}>
                                 <Clock className="h-3 w-3" />
                                 <span>
                                   {new Date(item.created_at).toLocaleDateString('cs-CZ', {
@@ -303,21 +303,21 @@ const HistoryPage = ({
                       </div>
 
                       {/* Content Preview */}
-                      <div className="bg-gray-50 rounded-lg p-4 border">
+                      <div className={`${themeColors.variants.highlights.blue} rounded-lg p-4 ${themeColors.variants.highlightBorders.blue}`}>
                         <div className="mb-2">
-                          <span className="text-sm font-medium text-gray-700">Náhled výstupu:</span>
+                          <span className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Náhled výstupu:</span>
                         </div>
-                        <div className="text-sm text-gray-800 leading-relaxed max-h-24 overflow-hidden">
+                        <div className={`text-sm ${commonThemeClasses.headingPrimary} leading-relaxed max-h-24 overflow-hidden`}>
                           {item.generated_content?.substring(0, 200)}
                           {item.generated_content?.length > 200 && (
-                            <span className="text-gray-500">...</span>
+                            <span className={commonThemeClasses.textMuted}>...</span>
                           )}
                         </div>
                         {item.generated_content?.length > 200 && (
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto mt-2"
+                            className={`text-xs ${themeColors.variants.highlightTexts.blue} hover:text-blue-700 dark:hover:text-blue-300 p-0 h-auto mt-2`}
                             onClick={() => viewQuickFunctionResult(item)}
                           >
                             Zobrazit celý obsah →
@@ -327,7 +327,7 @@ const HistoryPage = ({
 
                       {/* Input Summary */}
                       {item.input_data && Object.keys(item.input_data).length > 0 && (
-                        <div className="text-xs text-gray-600 bg-blue-50 rounded p-3">
+                        <div className={`text-xs ${commonThemeClasses.textMuted} ${themeColors.variants.highlights.blue} rounded p-3`}>
                           <span className="font-medium">Parametry: </span>
                           {Object.entries(item.input_data)
                             .filter(([key, value]) => value && key !== 'include_hashtags' && key !== 'include_seo')

@@ -57,7 +57,7 @@ import UserMenu from "@/components/navigation/UserMenu";
 import NotificationDropdown from "@/components/navigation/NotificationDropdown";
 import PlatformSearch from "@/components/navigation/PlatformSearch";
 import { ChatWidget } from "@/components/chat/ChatWidget";
-import { QuickFunctionModal } from '../components/QuickFunctionModal';
+
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
 import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";

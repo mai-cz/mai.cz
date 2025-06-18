@@ -35,6 +35,7 @@ interface PlanDisplay {
 
 export default function SubscriptionPlans() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const [isYearly, setIsYearly] = useState<boolean>(false);
   const [searchParams] = useSearchParams();
   const { createStripeCheckout, getCurrentPlan, isPlanActive, isLoading: subscriptionLoading } = useSubscription();
 
@@ -52,8 +53,8 @@ export default function SubscriptionPlans() {
     {
       id: "free",
       name: "Pro začátečníky",
-      price: "490 Kč",
-      period: "měsíc",
+      price: isYearly ? "4900 Kč" : "490 Kč",
+      period: isYearly ? "rok" : "měsíc",
       description: "Ideální pro začátečníky",
       icon: Zap,
       features: [
@@ -68,8 +69,8 @@ export default function SubscriptionPlans() {
     {
       id: "pro",
       name: "Pro profesionály",
-      price: "1490 Kč",
-      period: "měsíc",
+      price: isYearly ? "14900 Kč" : "1490 Kč",
+      period: isYearly ? "rok" : "měsíc",
       description: "Pro pokročilé uživatele",
       popular: true,
       icon: Crown,
@@ -111,7 +112,7 @@ export default function SubscriptionPlans() {
         return;
       }
       
-      await createStripeCheckout(planId);
+      await createStripeCheckout(planId, isYearly);
       
     } catch (error) {
       toast.error("Došlo k chybě. Zkuste to prosím znovu.");
@@ -139,6 +140,31 @@ export default function SubscriptionPlans() {
         <Badge variant="outline" className="text-sm px-3 py-1">
           Aktuální plán: {currentPlan.name}
         </Badge>
+        
+        {/* Billing Toggle */}
+        <div className="flex items-center justify-center gap-4 mt-6">
+          <span className={isYearly ? commonThemeClasses.textMuted : commonThemeClasses.headingPrimary}>
+            Měsíčně
+          </span>
+          <button
+            onClick={() => setIsYearly(!isYearly)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+              isYearly ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                isYearly ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+          <span className={isYearly ? commonThemeClasses.headingPrimary : commonThemeClasses.textMuted}>
+            Ročně
+            <Badge variant="secondary" className="ml-2 text-xs">
+              16% sleva
+            </Badge>
+          </span>
+        </div>
       </div>
 
       {/* Plans */}
@@ -254,25 +280,48 @@ export default function SubscriptionPlans() {
         })}
       </div>
 
-      {/* Enterprise Contact Section */}
-      <div id="enterprise-contact" className={`${themeColors.variants.highlights.blue} rounded-lg p-8 border`}>
-        <div className="max-w-2xl mx-auto text-center space-y-6">
+      {/* Contact & Special Offers Section */}
+      <div className="space-y-6">
+        {/* Student & Non-profit Discount */}
+        <div className={`${themeColors.variants.highlights.green} rounded-lg p-6 border text-center`}>
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Firemní řešení</h3>
-            <p className="text-blue-700 dark:text-blue-300">
-              Potřebujete custom řešení pro vaši firmu? Kontaktujte nás pro individuální nabídku.
+            <h3 className="text-xl font-bold text-green-900 dark:text-green-100">🎓 Speciální sleva 20%</h3>
+            <p className="text-green-700 dark:text-green-300">
+              Pro studenty a neziskové organizace nabízíme 20% slevu na všechny placené plány
             </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-4">
+              <Button variant="outline" className="border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20">
+                <Mail className="mr-2 h-4 w-4" />
+                agent@mai.cz
+              </Button>
+              <Button variant="outline" className="border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20">
+                <Phone className="mr-2 h-4 w-4" />
+                +420 771 110 568
+              </Button>
+            </div>
           </div>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-              <Mail className="mr-2 h-4 w-4" />
-              Email: enterprise@mai.cz
-            </Button>
-            <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-              <Phone className="mr-2 h-4 w-4" />
-              Telefon: +420 123 456 789
-            </Button>
+        </div>
+
+        {/* Enterprise Contact Section */}
+        <div id="enterprise-contact" className={`${themeColors.variants.highlights.blue} rounded-lg p-8 border`}>
+          <div className="max-w-2xl mx-auto text-center space-y-6">
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Firemní řešení</h3>
+              <p className="text-blue-700 dark:text-blue-300">
+                Potřebujete custom řešení pro vaši firmu? Kontaktujte nás pro individuální nabídku.
+              </p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                <Mail className="mr-2 h-4 w-4" />
+                agent@mai.cz
+              </Button>
+              <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                <Phone className="mr-2 h-4 w-4" />
+                +420 771 110 568
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -308,7 +357,7 @@ export default function SubscriptionPlans() {
           <div className="space-y-3">
             <h3 className="font-semibold text-gray-900">Nabízíte slevy?</h3>
             <p className="text-gray-600">
-              Ano, nabízíme 50% slevu pro studenty a neziskové organizace.
+              Ano, nabízíme 20% slevu pro studenty a neziskové organizace.
             </p>
           </div>
         </div>

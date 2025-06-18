@@ -17,12 +17,19 @@ export default function PaymentSuccess() {
     const cancelled = searchParams.get("cancelled");
     const sessionId = searchParams.get("session_id");
     
-    if (success === "true" && sessionId) {
+    console.log('PaymentSuccess params:', { success, cancelled, sessionId });
+    
+    if (sessionId) {
+      // If we have a session_id, this means payment was successful
       setPaymentStatus('success');
       toast.success('Platba byla úspěšně dokončena!');
       
       // Ověř předplatné pomocí session_id
       verifySubscription(sessionId);
+    } else if (success === "true") {
+      // Fallback for success without session_id
+      setPaymentStatus('success');
+      toast.success('Platba byla úspěšně dokončena!');
     } else if (cancelled === "true") {
       setPaymentStatus('cancelled');
       toast.info('Platba byla zrušena');
@@ -41,27 +48,81 @@ export default function PaymentSuccess() {
   
   const verifySubscription = async (sessionId: string) => {
     try {
-      console.log("Verifying subscription with session:", sessionId);
+      console.log("Starting subscription verification with session:", sessionId);
+      
       const { data, error } = await supabase.functions.invoke("verify-subscription", {
-        body: { session_id: sessionId }
+        body: { session_id: sessionId },
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
 
+      console.log("Verification response:", { data, error });
+
       if (error) {
-        console.error("Subscription verification error:", error);
-        toast.error("Chyba při ověřování předplatného");
+        console.error("Subscription verification error details:", {
+          error,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        
+        let errorMessage = "Chyba při ověřování předplatného";
+        if (error.message) {
+          if (error.message.includes('Session ID')) {
+            errorMessage = "Neplatné ID platební session";
+          } else if (error.message.includes('not found')) {
+            errorMessage = "Platební session nebyla nalezena";
+          } else if (error.message.includes('not paid')) {
+            errorMessage = "Platba nebyla dokončena";
+          } else {
+            errorMessage = error.message;
+          }
+        }
+        
+        toast.error(errorMessage);
         return;
       }
 
-      if (data?.success) {
+      if (!data) {
+        console.error("No data returned from verify-subscription");
+        toast.error("Serverová funkce nevrátila žádná data");
+        return;
+      }
+
+      if (data.error) {
+        console.error("Verification function returned error:", data.error);
+        toast.error(data.error);
+        return;
+      }
+
+      if (data.success) {
+        console.log("Subscription verified successfully:", data);
         toast.success("Předplatné bylo úspěšně aktivováno!");
+        
         // Znovu načti předplatné data po úspěšné aktivaci
         setTimeout(() => {
           window.location.reload();
         }, 2000);
+      } else {
+        console.warn("Verification completed but success is false:", data);
+        toast.warning("Ověření předplatného se nezdařilo - kontaktujte podporu");
       }
     } catch (error: any) {
-      console.error("Error verifying subscription:", error);
-      toast.error("Nepodařilo se ověřit předplatné");
+      console.error("Error during subscription verification:", error);
+      
+      let errorMessage = "Nepodařilo se ověřit předplatné";
+      if (error instanceof Error) {
+        console.error('Full verification error details:', {
+          name: error.name,
+          message: error.message,
+          stack: error.stack
+        });
+        errorMessage = error.message;
+      }
+      
+      toast.error(errorMessage);
     }
   };
 

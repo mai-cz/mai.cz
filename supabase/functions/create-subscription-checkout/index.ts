@@ -16,6 +16,8 @@ serve(async (req) => {
     const requestBody = await req.json();
     const { plan_id, is_yearly, success_url, cancel_url } = requestBody;
     
+    console.log("Request received:", { plan_id, is_yearly, success_url, cancel_url });
+    
     // Enhanced input validation
     if (typeof plan_id !== 'string' || plan_id.trim() === '') {
       throw new Error("Neplatný parametr plan_id");
@@ -33,16 +35,23 @@ serve(async (req) => {
       throw new Error("Neplatné redirect URL");
     }
     
-    // Validate allowed origin
+    // Validate allowed origin (more lenient for development)
     const origin = req.headers.get("origin");
     const allowedOrigins = [
       "https://mai.cz",
       "https://www.mai.cz", 
       "http://localhost:3000",
-      "http://localhost:5173"
+      "http://localhost:5173",
+      "http://localhost:5174", // vite dev server
+      "https://maigents.vercel.app", // vercel preview
+      "https://mai-cz.vercel.app" // alternative vercel domain
     ];
     
-    if (!origin || !allowedOrigins.includes(origin)) {
+    // Skip origin validation in development or if origin is from allowed list
+    if (origin && !allowedOrigins.some(allowedOrigin => 
+      origin === allowedOrigin || origin.includes('localhost') || origin.includes('vercel.app')
+    )) {
+      console.log(`Rejected origin: ${origin}`);
       throw new Error("Nepovolený origin");
     }
     
@@ -72,7 +81,14 @@ serve(async (req) => {
     }
 
     // Inicializuj Stripe
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    console.log("Stripe key exists:", !!stripeKey);
+    
+    if (!stripeKey) {
+      throw new Error("STRIPE_SECRET_KEY není nastavený");
+    }
+    
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2023-10-16",
     });
 

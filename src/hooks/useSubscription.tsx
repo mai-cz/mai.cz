@@ -144,41 +144,86 @@ export function useSubscription() {
         toast.info('Připravujeme platební systém...');
         
         // Získat aktuálního uživatele pro email
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user?.email) {
-          throw new Error('Uživatel není přihlášen');
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user?.email) {
+          console.error('User authentication error:', userError);
+          throw new Error('Uživatel není přihlášen nebo nemá email');
         }
 
-        // Použít správný Stripe Price ID podle billing cycle
-        const priceId = isYearly ? plan.stripe_price_id_yearly : plan.stripe_price_id_monthly;
-        if (!priceId) {
-          throw new Error('Price ID pro plán není dostupný');
-        }
-        
-        console.log('Calling edge function with:', { priceId, customerEmail: user.email, billingCycle: isYearly ? 'year' : 'month' });
+        console.log('Creating checkout session for:', { 
+          planId, 
+          isYearly, 
+          userEmail: user.email 
+        });
+
+        const requestBody = {
+          plan_id: planId,
+          is_yearly: isYearly,
+          success_url: `${window.location.origin}/dashboard/predplatne?success=true&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${window.location.origin}/dashboard/predplatne?cancelled=true`
+        };
+
+        console.log('Sending request to edge function:', requestBody);
         
         const { data, error } = await supabase.functions.invoke('create-subscription-checkout', {
-          body: {
-            priceId: priceId,
-            customerEmail: user.email,
-            billingCycle: isYearly ? 'year' : 'month',
-            planId: planId
+          body: requestBody,
+          headers: {
+            'Content-Type': 'application/json'
           }
         });
 
         console.log('Edge function response:', { data, error });
 
         if (error) {
-          console.error('Stripe checkout error:', error);
-          toast.error(`Chyba při vytváření platby: ${error.message}`);
-          throw new Error(error.message || 'Nepodařilo se vytvořit platební session');
+          console.error('Stripe checkout error details:', {
+            error,
+            message: error.message,
+            details: error.details,
+            hint: error.hint,
+            code: error.code
+          });
+          
+          // Pokusit se získat více detailů o chybě
+          let errorMessage = 'Nepodařilo se vytvořit platební session';
+          
+          if (error.message) {
+            if (error.message.includes('STRIPE_SECRET_KEY')) {
+              errorMessage = 'Platební systém není nakonfigurován. Kontaktujte podporu.';
+            } else if (error.message.includes('Unauthorized')) {
+              errorMessage = 'Nemáte oprávnění k vytvoření platby. Přihlaste se prosím.';
+            } else if (error.message.includes('Invalid')) {
+              errorMessage = 'Neplatné parametry platby. Zkuste to prosím znovu.';
+            } else {
+              errorMessage = error.message;
+            }
+          }
+          
+          toast.error(`Chyba při vytváření platby: ${errorMessage}`);
+          throw new Error(errorMessage);
+        }
+
+        // Zkontrolovat odpověď
+        if (!data) {
+          console.error('No data returned from edge function');
+          throw new Error('Serverová funkce nevrátila žádná data');
+        }
+
+        if (data.error) {
+          console.error('Edge function returned error:', data.error);
+          throw new Error(data.error);
         }
 
         // Přesměrovat na Stripe Checkout
-        if (data?.url) {
-          console.log('Redirecting to Stripe Checkout:', data.url);
-          window.location.href = data.url;
+        if (data.url) {
+          console.log('Redirecting to Stripe Checkout URL:', data.url);
+          toast.success('Přesměrování na platební bránu...');
+          
+          // Malá pauza pro zobrazení toast zprávy
+          setTimeout(() => {
+            window.location.href = data.url;
+          }, 500);
         } else {
+          console.error('No checkout URL in response:', data);
           throw new Error('Nepodařilo se vytvořit platební session - chybí checkout URL');
         }
       }
@@ -187,6 +232,15 @@ export function useSubscription() {
       const errorMessage = err instanceof Error ? err.message : 'Došlo k chybě při vytváření platby';
       setError(errorMessage);
       toast.error(errorMessage);
+      
+      // Přidat další informace pro debugging
+      if (err instanceof Error) {
+        console.error('Full error details:', {
+          name: err.name,
+          message: err.message,
+          stack: err.stack
+        });
+      }
     } finally {
       setIsLoading(false);
     }
