@@ -276,7 +276,7 @@ const AgentGrid = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.1 }}
         viewport={{ once: true }}
-        className={`py-16 ${isEven ? 'bg-white' : 'bg-gray-50'}`}>
+        className={`py-16 ${isEven ? 'bg-white dark:bg-background' : 'bg-gray-50 dark:bg-muted/20'}`}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className={`grid lg:grid-cols-2 gap-12 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
@@ -284,20 +284,20 @@ const AgentGrid = () => {
               {/* Content */}
               <div className={!isEven ? 'lg:col-start-2' : ''}>
                 <div className="flex items-center gap-3 mb-4">
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-700 px-3 py-1">
+                  <Badge variant="secondary" className="bg-gray-100 dark:bg-muted text-gray-700 dark:text-muted-foreground px-3 py-1">
                     {getCategoryEmoji(agent.category)} {agent.category}
                   </Badge>
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
+                  <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-muted-foreground">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     <span className="font-medium">{agent.rating}</span>
                   </div>
                 </div>
                 
-                <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+                <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-foreground mb-4 leading-tight">
                   {agent.name}
                 </h2>
                 
-                <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+                <p className="text-lg text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed">
                   {agent.description}
                 </p>
 
@@ -305,11 +305,11 @@ const AgentGrid = () => {
                 <div className="mb-8 space-y-4">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3">Klíčové funkce</h4>
-                      <ul className="text-sm text-gray-600 space-y-2">
+                      <h4 className="text-sm font-semibold text-gray-700 dark:text-foreground mb-3">Klíčové funkce</h4>
+                      <ul className="text-sm text-gray-600 dark:text-muted-foreground space-y-2">
                         {agent.features.map((feature: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                            <CheckCircle className="h-4 w-4 text-green-500 dark:text-green-400 flex-shrink-0 mt-0.5" />
                             {feature}
                           </li>
                         ))}
@@ -317,11 +317,11 @@ const AgentGrid = () => {
                     </div>
                     
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3">Co získáte</h4>
-                      <ul className="text-sm text-gray-600 space-y-2">
+                      <h4 className="text-sm font-semibold text-gray-700 dark:text-foreground mb-3">Co získáte</h4>
+                      <ul className="text-sm text-gray-600 dark:text-muted-foreground space-y-2">
                         {agent.outputs.map((output: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <div className="h-2 w-2 bg-blue-400 rounded-full flex-shrink-0 mt-2"></div>
+                            <div className="h-2 w-2 bg-blue-400 dark:bg-blue-400 rounded-full flex-shrink-0 mt-2"></div>
                             {output}
                           </li>
                         ))}
@@ -332,28 +332,28 @@ const AgentGrid = () => {
 
                 {/* Value metrics */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="text-center p-4 bg-emerald-50 rounded-2xl">
-                    <Clock className="h-6 w-6 text-emerald-600 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-emerald-800 mb-1">
+                  <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200/50 dark:border-emerald-700/50">
+                    <Clock className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
+                    <div className="text-xl font-bold text-emerald-800 dark:text-emerald-300 mb-1">
                       {agent.timeSavingsPerMonth}h
                     </div>
-                    <div className="text-xs text-emerald-600">ušetří měsíčně</div>
+                    <div className="text-xs text-emerald-600 dark:text-emerald-400">ušetří měsíčně</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-blue-50 rounded-2xl">
-                    <span className="text-xl font-bold text-blue-600 mx-auto mb-2 block">Kč</span>
-                    <div className="text-xl font-bold text-blue-800 mb-1">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-200/50 dark:border-blue-700/50">
+                    <span className="text-xl font-bold text-blue-600 dark:text-blue-400 mx-auto mb-2 block">Kč</span>
+                    <div className="text-xl font-bold text-blue-800 dark:text-blue-300 mb-1">
                       {agent.moneySavingsPerMonth.toLocaleString()}
                     </div>
-                    <div className="text-xs text-blue-600">úspora měsíčně</div>
+                    <div className="text-xs text-blue-600 dark:text-blue-400">úspora měsíčně</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-purple-50 rounded-2xl">
-                    <TrendingUp className="h-6 w-6 text-purple-600 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-purple-800 mb-1">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-200/50 dark:border-blue-700/50">
+                    <TrendingUp className="h-6 w-6 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
+                    <div className="text-xl font-bold text-blue-800 dark:text-blue-300 mb-1">
                       {agent.roi}%
                     </div>
-                    <div className="text-xs text-purple-600">ROI</div>
+                    <div className="text-xs text-blue-600 dark:text-blue-400">ROI</div>
                   </div>
                 </div>
 
@@ -361,7 +361,7 @@ const AgentGrid = () => {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button 
                     size="lg" 
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white"
                     onClick={handleTryAgent}
                   >
                     <PlayCircle className="h-5 w-5 mr-2" />
@@ -372,7 +372,7 @@ const AgentGrid = () => {
                     <Button 
                       variant="outline" 
                       size="lg" 
-                      className="w-full"
+                      className="w-full border-gray-300 hover:border-gray-400 text-gray-700 hover:bg-gray-50 dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
                     >
                       Detail agenta
                     </Button>
@@ -382,10 +382,10 @@ const AgentGrid = () => {
 
               {/* Visual placeholder */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center shadow-lg">
+                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-muted/30 dark:to-muted/50 rounded-3xl flex items-center justify-center shadow-lg border border-gray-200 dark:border-border/50">
                   <div className="text-center">
                     <div className="text-6xl mb-4">🤖</div>
-                    <div className="text-gray-500 font-medium">Demo ukázka</div>
+                    <div className="text-gray-500 dark:text-muted-foreground font-medium">Demo ukázka</div>
                   </div>
                 </div>
               </div>
@@ -401,22 +401,22 @@ const AgentGrid = () => {
       {/* Header section */}
       <section className="container px-4 sm:px-6 py-12 sm:py-16">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 mb-6">
-            <Sparkles className="h-4 w-4 text-emerald-600" />
-            <span className="text-sm font-semibold text-emerald-800">Vaši noví digitální zaměstnanci</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-emerald-950/30 dark:to-blue-950/30 border border-emerald-200/50 dark:border-emerald-700/50 mb-6 backdrop-blur-sm">
+            <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Vaši noví digitální zaměstnanci</span>
           </div>
           
           <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-gray-900 via-gray-700 to-gray-900 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-gray-900 via-gray-700 to-gray-900 dark:from-foreground dark:via-muted-foreground dark:to-foreground bg-clip-text text-transparent">
               Práci za vás udělají
             </span>
             <br />
-            <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-blue-500 bg-clip-text text-transparent">
               AI agenti
             </span>
           </h2>
           
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-gray-600 dark:text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Každý agent zvládne úkoly, na které byste jinak potřebovali celý tým.<br/>
             <span className="font-medium">Vyzkoušejte zdarma, bez závazků.</span>
           </p>
@@ -429,13 +429,13 @@ const AgentGrid = () => {
       ))}
 
       {/* Clean CTA Section */}
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50/30">
+      <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50/30 dark:from-blue-950/20 dark:to-blue-900/10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-foreground mb-4">
               Zkuste na vlastní kůži
             </h2>
-            <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+            <p className="text-lg text-gray-600 dark:text-muted-foreground mb-8 leading-relaxed">
               Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to.<br/>
               <span className="font-semibold">Zdarma, bez závazků, bez kreditní karty.</span>
             </p>
@@ -444,7 +444,7 @@ const AgentGrid = () => {
               <Button 
                 size="lg"
                 onClick={handleTryAgent}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white px-8 py-4 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
               >
                 <PlayCircle className="h-5 w-5 mr-2" />
                 Začít zdarma
@@ -453,20 +453,20 @@ const AgentGrid = () => {
                 variant="outline"
                 size="lg"
                 onClick={() => navigate('/agenti')}
-                className="border-gray-300 text-gray-700 hover:bg-white px-8 py-4 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                className="border-gray-300 text-gray-700 hover:bg-white dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground px-8 py-4 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
               >
                 Prozkoumat všechny agenty
                 <ArrowRight className="h-5 w-5 ml-2" />
               </Button>
             </div>
             
-            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
+            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500 dark:text-muted-foreground">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500" />
+                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <span>30 sekund na aktivaci</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500" />
+                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <span>Český zákaznický support</span>
               </div>
               <div className="flex items-center gap-2">

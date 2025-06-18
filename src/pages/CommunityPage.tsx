@@ -49,18 +49,18 @@ const CommunityPage = () => {
       </div>;
   }
 
-  return <div className="min-h-screen flex flex-col">
+  return <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950">
       <Navbar />
       <div className="flex-grow container py-16">
         {/* Karta pro nepřihlášené uživatele */}
-        <Card className="relative border border-gray-200 shadow-none bg-white p-0 text-center max-w-xl mx-auto overflow-hidden">
+        <Card className="relative border border-gray-200 dark:border-gray-700 shadow-none bg-white dark:bg-gray-900 p-0 text-center max-w-xl mx-auto overflow-hidden">
           <div className="pointer-events-none absolute inset-0 rounded-xl" style={{boxShadow: '0 0 0 6px rgba(30,41,59,0.08), 0 4px 32px 0 rgba(30,41,59,0.10)'}} />
           <CardContent className="relative flex flex-col items-center py-14 px-8">
-            <div className="w-16 h-16 bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 rounded-full flex items-center justify-center mb-6 text-3xl">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-blue-600/20 rounded-full flex items-center justify-center mb-6 text-3xl">
               <span>🤖</span>
             </div>
-            <h2 className="text-2xl font-extrabold mb-3 text-gray-900">Připojte se k AI komunitě</h2>
-            <ul className="text-left mb-10 space-y-3 max-w-xs mx-auto text-gray-700 text-base">
+            <h2 className="text-2xl font-extrabold mb-3 text-gray-900 dark:text-white">Připojte se k AI komunitě</h2>
+            <ul className="text-left mb-10 space-y-3 max-w-xs mx-auto text-gray-700 dark:text-gray-300 text-base">
               <li className="flex items-center gap-2"><span className="text-xl">💬</span> Diskutujte o AI agentech s experty</li>
               <li className="flex items-center gap-2"><span className="text-xl">🎯</span> Sdílejte reálné use-casy a projekty</li>
               <li className="flex items-center gap-2"><span className="text-xl">⚡</span> Objevte pokročilé automatizace</li>
@@ -70,11 +70,11 @@ const CommunityPage = () => {
             <div className="flex flex-col sm:flex-row gap-3 w-full justify-center mt-2">
               <Button onClick={() => navigate("/registrace")}
                 variant="gradient"
-                className="px-8 py-4 text-lg font-bold rounded-xl shadow bg-gradient-to-r from-agent-blue to-agent-purple hover:opacity-90 transition-all">
+                className="px-8 py-4 text-lg font-bold rounded-xl shadow bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600 hover:opacity-90 transition-all">
                 Připojit se zdarma
               </Button>
               <Button variant="outline" onClick={() => navigate("/prihlaseni")}
-                className="border-agent-blue text-agent-blue hover:bg-agent-blue/10 px-8 py-4 text-lg font-bold rounded-xl">
+                className="border-blue-600 text-blue-600 hover:bg-blue-600/10 dark:border-blue-500 dark:text-blue-400 dark:hover:bg-blue-500/10 px-8 py-4 text-lg font-bold rounded-xl">
                 Přihlásit se
               </Button>
             </div>

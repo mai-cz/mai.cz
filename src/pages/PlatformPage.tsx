@@ -323,19 +323,19 @@ const PlatformPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
 
-      <div className="min-h-screen flex flex-col bg-white">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950">
         <Navbar />
         
         <main className="flex-grow">
           {/* Combined Hero + Platform Showcase Section */}
-          <section className="relative bg-gradient-to-br from-slate-50 via-white to-blue-50/30 py-20 lg:py-32 overflow-hidden">
+          <section className="relative bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30 py-20 lg:py-32 overflow-hidden">
             {/* Background decorations */}
-            <div className="absolute inset-0 opacity-[0.03]">
+            <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.08]">
               <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_50%_200px,#3b82f6,transparent)]"></div>
             </div>
-            <div className="absolute inset-0 opacity-40">
-              <div className="absolute top-20 right-10 w-72 h-72 bg-gradient-to-br from-blue-100/60 to-purple-100/40 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-20 left-10 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-blue-100/30 rounded-full blur-3xl"></div>
+            <div className="absolute inset-0 opacity-40 dark:opacity-20">
+              <div className="absolute top-20 right-10 w-72 h-72 bg-gradient-to-br from-blue-100/60 to-purple-100/40 dark:from-blue-500/40 dark:to-blue-600/30 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-20 left-10 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-blue-100/30 dark:from-blue-600/30 dark:to-blue-500/20 rounded-full blur-3xl"></div>
             </div>
             
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -348,16 +348,16 @@ const PlatformPage = () => {
                   transition={{ duration: 0.6 }}
                   className="text-center mb-16"
                 >
-                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 backdrop-blur-sm text-sm">
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm">
                     <Bot className="h-3 w-3 mr-1.5" />
                     Adaptivní AI pro každého uživatele
                   </Badge>
                   
-                  <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 mb-6 leading-[1.1]">
-                    Operační systém, který <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800">myslí, tvoří a pracuje</span> jako vy
+                  <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 leading-[1.1]">
+                    Operační systém, který <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">myslí, tvoří a pracuje</span> jako vy
                   </h1>
                   
-                  <p className="text-xl lg:text-2xl text-gray-600 mb-10 leading-relaxed max-w-4xl mx-auto">
+                  <p className="text-xl lg:text-2xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed max-w-4xl mx-auto">
                     Platforma se <strong>přizpůsobuje vašemu stylu</strong>, učí se z vašich dat a vytváří 
                     <strong> AI agenty na míru</strong> podle toho, kdo jste a co potřebujete. 
                     <strong>Vaše digitální já, které nikdy nespí.</strong>
@@ -367,7 +367,7 @@ const PlatformPage = () => {
                     <Button 
                       size="lg"
                       onClick={handleTryFree}
-                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3.5 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
+                      className="bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600 hover:from-blue-700 hover:to-blue-800 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white px-8 py-3.5 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
                     >
                       <Play className="h-5 w-5 mr-2.5" />
                       Vyzkoušet zdarma
@@ -376,7 +376,7 @@ const PlatformPage = () => {
                       <Button 
                         variant="outline"
                         size="lg"
-                        className="border-gray-300 text-gray-700 hover:bg-gray-50/80 px-8 py-3.5 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                        className="border-gray-300 text-gray-700 hover:bg-gray-50/80 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800/80 px-8 py-3.5 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                       >
                         Jak to funguje
                         <ArrowRight className="h-5 w-5 ml-2.5" />
@@ -384,17 +384,17 @@ const PlatformPage = () => {
                     </Link>
                   </div>
 
-                  <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500 mb-16">
+                  <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500 dark:text-gray-400 mb-16">
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                       <span>Přizpůsobuje se vám</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                       <span>Učí se z vašich dat</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle className="h-4 w-4 text-emerald-500" />
+                      <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                       <span>Agenti na míru</span>
                     </div>
                   </div>
@@ -409,21 +409,21 @@ const PlatformPage = () => {
                   onClick={() => handleImageClick('/platforma-agenti.png', 'MAI.cz platforma - AI agenti rozhraní')}
                 >
                   {/* Main container with sophisticated shadows */}
-                  <div className="relative bg-white rounded-3xl p-6 lg:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 border border-gray-100 group-hover:border-gray-200">
+                  <div className="relative bg-white dark:bg-gray-900 rounded-3xl p-6 lg:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 border border-gray-100 dark:border-gray-700 group-hover:border-gray-200 dark:group-hover:border-gray-600">
                     
                     {/* Top navigation bar simulation */}
-                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex gap-2">
                         <div className="w-3 h-3 bg-red-400 rounded-full"></div>
                         <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
                         <div className="w-3 h-3 bg-green-400 rounded-full"></div>
                       </div>
-                      <div className="flex-1 bg-gray-50 rounded-lg px-4 py-2 text-sm text-gray-500">
+                      <div className="flex-1 bg-gray-50 dark:bg-gray-800 rounded-lg px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
                         mai.cz/platforma
                       </div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                        <span className="text-xs font-medium text-blue-700">Live</span>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30">
+                        <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full animate-pulse"></div>
+                        <span className="text-xs font-medium text-blue-700 dark:text-blue-400">Live</span>
                       </div>
                     </div>
 
@@ -437,8 +437,8 @@ const PlatformPage = () => {
                       
                       {/* Hover overlay with zoom indication */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-black/0 opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-center justify-center">
-                        <div className="bg-white/95 backdrop-blur-sm rounded-full p-4 transform scale-75 group-hover:scale-100 transition-all duration-300 shadow-lg">
-                          <div className="flex items-center gap-2 text-gray-700">
+                        <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-full p-4 transform scale-75 group-hover:scale-100 transition-all duration-300 shadow-lg">
+                          <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
                             </svg>
@@ -473,24 +473,24 @@ const PlatformPage = () => {
                     <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
                       <Bot className="h-6 w-6 text-white" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Inteligentní agenti</h3>
-                    <p className="text-gray-600 leading-relaxed">Specializovaní AI asistenti pro každý typ úkolu</p>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Inteligentní agenti</h3>
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">Specializovaní AI asistenti pro každý typ úkolu</p>
                   </div>
                   
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
                       <Zap className="h-6 w-6 text-white" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Rychlé nástroje</h3>
-                    <p className="text-gray-600 leading-relaxed">Okamžité AI funkce pro každodenní použití</p>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Rychlé nástroje</h3>
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">Okamžité AI funkce pro každodenní použití</p>
                   </div>
                   
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-md">
                       <Database className="h-6 w-6 text-white" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Vaše data</h3>
-                    <p className="text-gray-600 leading-relaxed">Personalizace podle vašich dokumentů a stylu</p>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Vaše data</h3>
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">Personalizace podle vašich dokumentů a stylu</p>
                   </div>
                 </motion.div>
               </div>
@@ -498,14 +498,14 @@ const PlatformPage = () => {
           </section>
 
           {/* Platform Features - Honest description */}
-          <section className="py-20 bg-white">
+          <section className="py-20 bg-white dark:bg-gray-950">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
-                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
                     Co najdete na platformě
                   </h2>
-                  <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                  <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
                     Jednoduché nástroje pro práci s AI, které se postupně rozšiřují
                   </p>
                 </div>
@@ -528,16 +528,16 @@ const PlatformPage = () => {
                             <feature.icon className="h-8 w-8 text-white" />
                           </div>
                           <div>
-                            <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+                            <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                               {feature.title}
                             </h3>
-                            <p className="text-xl text-gray-600 leading-relaxed">
+                            <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
                               {feature.description}
                             </p>
                           </div>
                         </div>
                         
-                        <p className="text-gray-700 leading-relaxed text-lg pl-21">
+                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-lg pl-21">
                           {feature.detail}
                         </p>
 
@@ -546,7 +546,7 @@ const PlatformPage = () => {
                             <Button 
                               size="lg"
                               variant="outline" 
-                              className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-semibold rounded-xl px-8 py-3.5 text-lg transition-all duration-300 shadow-sm hover:shadow-md"
+                              className="border-gray-300 hover:bg-gray-50 hover:border-gray-400 text-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-500 font-semibold rounded-xl px-8 py-3.5 text-lg transition-all duration-300 shadow-sm hover:shadow-md"
                             >
                               Prozkoumat
                               <ArrowRight className={`h-5 w-5 ml-3 transition-transform duration-300 ${hoveredFeature === index ? 'translate-x-1' : ''}`} />
@@ -558,7 +558,7 @@ const PlatformPage = () => {
                       {/* Screenshot */}
                       <div className="flex-1">
                         <div className="relative group cursor-pointer" onClick={() => handleImageClick(feature.screenshot, `${feature.title} rozhraní`)}>
-                          <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-3xl p-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                          <div className="bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
                             <img 
                               src={feature.screenshot} 
                               alt={`${feature.title} rozhraní`}
@@ -566,8 +566,8 @@ const PlatformPage = () => {
                             />
                             {/* Overlay pro indikaci kliknutí */}
                             <div className="absolute inset-6 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
-                              <div className="bg-white/90 rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
-                                <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <div className="bg-white/90 dark:bg-gray-800/90 rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
+                                <svg className="h-6 w-6 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
                                 </svg>
                               </div>
@@ -589,14 +589,14 @@ const PlatformPage = () => {
           </section>
 
           {/* Honest Benefits Section */}
-          <section className="py-20 lg:py-24 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 relative overflow-hidden">
+          <section className="py-20 lg:py-24 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30 relative overflow-hidden">
             {/* Background decorations */}
-            <div className="absolute inset-0 opacity-[0.02]">
+            <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.08]">
               <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_600px_at_80%_100px,#3b82f6,transparent)]"></div>
             </div>
-            <div className="absolute inset-0 opacity-30">
-              <div className="absolute top-32 right-20 w-80 h-80 bg-gradient-to-br from-blue-100/50 to-emerald-100/40 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-32 left-20 w-96 h-96 bg-gradient-to-tr from-emerald-100/40 to-blue-100/30 rounded-full blur-3xl"></div>
+            <div className="absolute inset-0 opacity-30 dark:opacity-20">
+              <div className="absolute top-32 right-20 w-80 h-80 bg-gradient-to-br from-blue-100/50 to-emerald-100/40 dark:from-blue-500/40 dark:to-blue-600/30 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-32 left-20 w-96 h-96 bg-gradient-to-tr from-emerald-100/40 to-blue-100/30 dark:from-blue-600/30 dark:to-blue-500/20 rounded-full blur-3xl"></div>
             </div>
 
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -607,15 +607,15 @@ const PlatformPage = () => {
                   transition={{ duration: 0.6 }}
                   className="text-center mb-16"
                 >
-                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 backdrop-blur-sm text-sm px-4 py-2">
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
                     <Sparkles className="h-3 w-3 mr-1.5" />
                     Proč zvolit MAI.cz
                   </Badge>
                   
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
-                    AI, které <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-emerald-600 to-blue-800">skutečně pomáhá</span>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
+                    AI, které <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">skutečně pomáhá</span>
                   </h2>
-                  <p className="text-lg lg:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                  <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl mx-auto">
                     Praktické výhody AI v každodenní práci. Žádné přehnané sliby, 
                     <strong> jen skutečná úspora času</strong> a lepší výsledky.
                   </p>
@@ -630,23 +630,23 @@ const PlatformPage = () => {
                       transition={{ delay: index * 0.15, duration: 0.6 }}
                       className="group"
                     >
-                      <Card className="text-center border-0 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2">
+                      <Card className="text-center border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2">
                         <CardContent className="p-6">
-                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 via-emerald-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-110">
+                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-110">
                             <benefit.icon className="h-7 w-7 text-white" />
                           </div>
-                          <h3 className="text-lg font-bold text-gray-900 mb-3">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">
                             {benefit.title}
                           </h3>
-                          <p className="text-gray-600 leading-relaxed mb-3 text-sm">
+                          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-3 text-sm">
                             {benefit.description}
                           </p>
-                          <div className="bg-gradient-to-r from-blue-50 to-emerald-50 rounded-2xl p-3 mb-3">
-                            <p className="text-blue-700 font-semibold text-sm">
+                          <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-500/10 dark:to-blue-600/10 rounded-2xl p-3 mb-3">
+                            <p className="text-blue-700 dark:text-blue-400 font-semibold text-sm">
                               {benefit.benefit}
                             </p>
                           </div>
-                          <p className="text-xs text-gray-500 leading-relaxed">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
                             {benefit.detail}
                           </p>
                         </CardContent>
@@ -662,19 +662,19 @@ const PlatformPage = () => {
                   transition={{ delay: 0.6, duration: 0.8 }}
                   className="relative group"
                 >
-                  <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 lg:p-10 border border-gray-100 shadow-2xl group-hover:shadow-3xl transition-all duration-500">
+                  <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-3xl p-8 lg:p-10 border border-gray-100 dark:border-gray-700 shadow-2xl group-hover:shadow-3xl transition-all duration-500">
                     <div className="text-center max-w-4xl mx-auto">
-                      <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                      <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                         <Quote className="h-7 w-7 text-white" />
                       </div>
-                      <blockquote className="text-xl lg:text-2xl text-gray-700 mb-6 leading-relaxed font-medium">
+                      <blockquote className="text-xl lg:text-2xl text-gray-700 dark:text-gray-300 mb-6 leading-relaxed font-medium">
                         "{testimonial.text}"
                       </blockquote>
                       <div className="flex items-center justify-center gap-6">
                         <div className="text-center">
-                          <div className="text-lg font-bold text-gray-900">{testimonial.author}</div>
-                          <div className="text-gray-600 mb-2">{testimonial.company}</div>
-                          <Badge variant="outline" className="text-blue-600 border-blue-200 bg-blue-50">
+                          <div className="text-lg font-bold text-gray-900 dark:text-white">{testimonial.author}</div>
+                          <div className="text-gray-600 dark:text-gray-400 mb-2">{testimonial.company}</div>
+                          <Badge variant="outline" className="text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10">
                             {testimonial.note}
                           </Badge>
                         </div>
@@ -717,14 +717,14 @@ const PlatformPage = () => {
                   transition={{ duration: 0.6 }}
                   className="text-center mb-16"
                 >
-                  <Badge variant="outline" className="mb-6 text-emerald-600 border-emerald-200 bg-emerald-50/70 backdrop-blur-sm text-sm px-4 py-2">
+                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
                     <Target className="h-4 w-4 mr-2" />
                     Praktické použití
                   </Badge>
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]">
-                    Jak vám AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-blue-600 to-emerald-800">skutečně pomůže</span>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
+                    Jak vám AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">skutečně pomůže</span>
                   </h2>
-                  <p className="text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                  <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
                     Konkrétní způsoby, jak AI zjednodušuje každodenní práci. <strong>Reálné příklady</strong>, bez nadsázek.
                   </p>
                 </motion.div>

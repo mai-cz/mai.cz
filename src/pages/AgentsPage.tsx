@@ -53,12 +53,12 @@ const AgentsPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
-      <div className="min-h-screen flex flex-col bg-white">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950">
         <Navbar />
         
         <main className="flex-grow">
           {/* Minimal Hero Section */}
-          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 py-16 lg:py-20">
+          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 py-16 lg:py-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
                 <motion.div
@@ -66,10 +66,10 @@ const AgentsPage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6 }}
                 >
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                    Agenti, co šetří čas a <span className="text-blue-600">vydělávají peníze</span>
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
+                    Agenti, co šetří čas a <span className="text-blue-600 dark:text-blue-400">vydělávají peníze</span>
                   </h1>
-                  <p className="text-xl text-gray-600 mb-8 leading-relaxed max-w-3xl mx-auto">
+                  <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 leading-relaxed max-w-3xl mx-auto">
                     Automatizujte opakující se úkoly a zaměřte se na růst byznysu
                   </p>
                   
@@ -80,7 +80,7 @@ const AgentsPage = () => {
                       <Input
                         type="text"
                         placeholder="Najděte agenta pro svou potřebu..."
-                        className="pl-12 py-4 text-lg border-gray-200 focus:border-blue-400 focus:ring-blue-200"
+                        className="pl-12 py-4 text-lg border-gray-200 focus:border-blue-400 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                       />
@@ -119,10 +119,10 @@ const AgentsPage = () => {
           </section>
 
           {/* How it works with arrows */}
-          <section className="bg-white py-16 border-b border-gray-100">
+          <section className="bg-white dark:bg-gray-950 py-16 border-b border-gray-100 dark:border-gray-800">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
-                <h2 className="text-2xl font-bold text-gray-900 mb-12">Jak to funguje</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-12">Jak to funguje</h2>
                 
                 <div className="grid md:grid-cols-3 gap-8 relative">
                   {/* Connecting arrows - only visible on desktop */}
@@ -137,24 +137,24 @@ const AgentsPage = () => {
                     <div className="bg-blue-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
                       <span className="text-lg font-bold text-blue-600">1</span>
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Vyberte agenta</h3>
-                    <p className="text-gray-600 text-sm">Najděte AI agenta pro váš úkol</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Vyberte agenta</h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">Najděte AI agenta pro váš úkol</p>
                   </div>
 
                   <div className="text-center relative">
-                    <div className="bg-emerald-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <span className="text-lg font-bold text-emerald-600">2</span>
+                    <div className="bg-blue-50 dark:bg-blue-500/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">2</span>
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Spusťte zdarma</h3>
-                    <p className="text-gray-600 text-sm">Vyzkoušejte bez závazků</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Spusťte zdarma</h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">Vyzkoušejte bez závazků</p>
                   </div>
 
                   <div className="text-center relative">
-                    <div className="bg-purple-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <span className="text-lg font-bold text-purple-600">3</span>
+                    <div className="bg-blue-50 dark:bg-blue-500/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">3</span>
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Sledujte výsledky</h3>
-                    <p className="text-gray-600 text-sm">Automatizujte a šetřete</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Sledujte výsledky</h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">Automatizujte a šetřete</p>
                   </div>
                 </div>
               </div>

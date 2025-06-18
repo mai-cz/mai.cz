@@ -35,59 +35,58 @@
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
-    --background: 240 6% 10%;
-    --foreground: 40 15% 97%;
+    /* Premium dark background - deep charcoal with warm undertones */
+    --background: 240 8% 7%;
+    --foreground: 40 20% 96%;
 
-    --card: 240 4% 16%;
-    --card-foreground: 40 12% 95%;
+    /* Card backgrounds - slightly lighter than main bg for subtle layering */
+    --card: 240 6% 11%;
+    --card-foreground: 40 18% 94%;
 
-    --popover: 240 4% 16%;
-    --popover-foreground: 40 12% 95%;
+    --popover: 240 6% 11%;
+    --popover-foreground: 40 18% 94%;
 
-    --primary: 263 70% 50%;
-    --primary-foreground: 40 15% 97%;
+    /* Blue primary for professional feel (from memory about blue scheme preference) */
+    --primary: 217 91% 60%;
+    --primary-foreground: 40 20% 96%;
 
-    --secondary: 240 4% 20%;
-    --secondary-foreground: 40 8% 88%;
+    /* Muted areas with warm undertones for premium feel */
+    --secondary: 240 5% 16%;
+    --secondary-foreground: 40 12% 88%;
 
-    --muted: 240 3% 24%;
-    --muted-foreground: 40 6% 75%;
+    --muted: 240 4% 18%;
+    --muted-foreground: 40 8% 68%;
 
-    --accent: 240 4% 22%;
-    --accent-foreground: 40 10% 92%;
+    --accent: 240 5% 20%;
+    --accent-foreground: 40 15% 92%;
 
     --destructive: 0 75% 55%;
-    --destructive-foreground: 40 15% 97%;
+    --destructive-foreground: 40 20% 96%;
 
-    --border: 240 3% 25%;
-    --input: 240 4% 20%;
-    --ring: 263 70% 50%;
+    /* Subtle borders that don't hurt the eyes */
+    --border: 240 4% 22%;
+    --input: 240 5% 16%;
+    --ring: 217 91% 60%;
     
-    --sidebar-background: 240 5% 12%;
-    --sidebar-foreground: 40 10% 92%;
-    --sidebar-primary: 263 70% 50%;
-    --sidebar-primary-foreground: 40 15% 97%;
-    --sidebar-accent: 240 4% 18%;
-    --sidebar-accent-foreground: 40 10% 90%;
-    --sidebar-border: 240 3% 22%;
-    --sidebar-ring: 263 70% 50%;
+    /* Sidebar with consistent dark theme */
+    --sidebar-background: 240 7% 9%;
+    --sidebar-foreground: 40 15% 90%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 40 20% 96%;
+    --sidebar-accent: 240 5% 15%;
+    --sidebar-accent-foreground: 40 12% 88%;
+    --sidebar-border: 240 4% 20%;
+    --sidebar-ring: 217 91% 60%;
   }
 }
 
@@ -159,7 +158,7 @@
   }
   
   .glass-effect {
-    @apply backdrop-blur-sm bg-white/40 border border-white/20;
+    @apply backdrop-blur-sm bg-white/40 dark:bg-black/20 border border-white/20 dark:border-white/10;
   }
   
   /* Safe area utilities for iOS devices */

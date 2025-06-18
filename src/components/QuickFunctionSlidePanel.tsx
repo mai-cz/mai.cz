@@ -71,7 +71,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
                     ? step.color 
                     : isCompleted 
                       ? 'text-green-600' 
-                      : '${commonThemeClasses.textMuted}'
+                      : commonThemeClasses.textMuted
                 } ${isActive ? 'animate-pulse' : ''}`} />
               </div>
               <span className={`text-xs font-medium ${
@@ -79,7 +79,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
                   ? 'text-blue-900' 
                   : isCompleted 
                     ? 'text-green-700' 
-                    : '${commonThemeClasses.textMuted}'
+                    : commonThemeClasses.textMuted
               }`}>
                 {step.text}
               </span>
@@ -93,14 +93,14 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
 
       {/* Type-specific message */}
       <div className="text-center space-y-2">
-        <p className="text-sm font-semibold ${commonThemeClasses.headingPrimary}">
+        <p className={`text-sm font-semibold ${commonThemeClasses.headingPrimary}`}>
           {type === 'email' && 'Připravuji profesionální emailovou odpověď'}
           {type === 'linkedin-post' && 'Vytvářím poutavý LinkedIn příspěvek'}
           {type === 'sms-message' && 'Sestavuji stručnou SMS zprávu'}
           {type === 'newsletter' && 'Designuji kreatativní newsletter'}
           {!['email', 'linkedin-post', 'sms-message', 'newsletter'].includes(type) && 'Generuji váš obsah pomocí AI'}
         </p>
-        <p className="text-xs ${commonThemeClasses.textMuted}">
+        <p className={`text-xs ${commonThemeClasses.textMuted}`}>
           Využíváme nejmodernější AI modely pro optimální výsledky
         </p>
       </div>
@@ -113,7 +113,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
             style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
           ></div>
         </div>
-        <p className="text-xs ${commonThemeClasses.textMuted} mt-1 text-center">
+        <p className={`text-xs ${commonThemeClasses.textMuted} mt-1 text-center`}>
           {Math.round(((currentStep + 1) / steps.length) * 100)}% dokončeno
         </p>
       </div>
@@ -1638,7 +1638,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
       />
       
       {/* Slide Panel */}
-      <div className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-[85vh] w-[90%] max-w-6xl bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 transition-all duration-500 ease-in-out ${
+      <div className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-[85vh] w-[90%] max-w-6xl ${commonThemeClasses.pageContainer} rounded-2xl shadow-2xl ${commonThemeClasses.border} border z-50 transition-all duration-500 ease-in-out ${
         isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
       }`}>
         {isGenerating ? (
@@ -1648,7 +1648,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         ) : (
           <div className="h-full flex">
             {/* Left side - Form */}
-            <div className="flex-1 flex flex-col border-r border-gray-200">
+            <div className="flex-1 flex flex-col border-r ${commonThemeClasses.border}">
               {/* Header */}
               <div className={`flex-shrink-0 ${themeColors.variants.highlights.blue} border-b ${commonThemeClasses.border} p-6 rounded-t-2xl`}>
                 <div className="flex items-center justify-between">
@@ -1733,11 +1733,11 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             </div>
 
             {/* Right side - Data Integration */}
-            <div className="w-80 flex flex-col bg-gradient-to-b from-gray-50 to-gray-100 rounded-tr-2xl">
+            <div className="w-80 flex flex-col bg-gradient-to-b ${themeColors.variants.highlights.blue} rounded-tr-2xl">
               {/* Data Integration Section */}
-              <div className="p-6 border-b border-gray-200 bg-white/50 rounded-tr-2xl">
+              <div className="p-6 border-b ${commonThemeClasses.border} ${commonThemeClasses.card} rounded-tr-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                  <h3 className="text-lg font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2">
                     <Database className="h-5 w-5 text-blue-500" />
                     Vaše data
                   </h3>
@@ -1745,7 +1745,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                     variant="outline"
                     size="sm"
                     onClick={() => setShowDataSelector(!showDataSelector)}
-                    className="flex items-center gap-2 h-9 px-3 bg-white/80 hover:bg-white border-blue-200 hover:border-blue-300"
+                    className="flex items-center gap-2 h-9 px-3 ${commonThemeClasses.card} ${commonThemeClasses.cardHover} border-blue-200 hover:border-blue-300"
                   >
                     <Plus className="h-4 w-4" />
                     {selectedData.length > 0 ? `Vybráno ${selectedData.length}` : 'Přidat'}
@@ -1800,7 +1800,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                       {/* Files */}
                       {userFiles.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                          <h4 className="text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 flex items-center gap-2">
                             <File className="h-4 w-4" />
                             Soubory ({userFiles.length})
                           </h4>
@@ -1812,7 +1812,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                 <div
                                   key={file.id}
                                   className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
-                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : '${commonThemeClasses.card} ${commonThemeClasses.cardHover} ${commonThemeClasses.border} border'
                                   }`}
                                   onClick={() => toggleDataSelection('file', file.id, file.name)}
                                 >
@@ -1832,7 +1832,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                       {/* URLs */}
                       {userUrls.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                          <h4 className="text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 flex items-center gap-2">
                             <LinkIcon className="h-4 w-4" />
                             URL adresy ({userUrls.length})
                           </h4>
@@ -1844,7 +1844,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                 <div
                                   key={url.id}
                                   className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
-                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : '${commonThemeClasses.card} ${commonThemeClasses.cardHover} ${commonThemeClasses.border} border'
                                   }`}
                                   onClick={() => toggleDataSelection('url', url.id, url.url)}
                                 >
@@ -1864,7 +1864,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                       {/* Texts */}
                       {userTexts.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                          <h4 className="text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 flex items-center gap-2">
                             <Type className="h-4 w-4" />
                             Texty ({userTexts.length})
                           </h4>
@@ -1876,7 +1876,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                 <div
                                   key={text.id}
                                   className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
-                                    isSelected ? 'bg-blue-100 border border-blue-300' : 'bg-white hover:bg-gray-50 border border-gray-200'
+                                    isSelected ? 'bg-blue-100 border border-blue-300' : '${commonThemeClasses.card} ${commonThemeClasses.cardHover} ${commonThemeClasses.border} border'
                                   }`}
                                   onClick={() => toggleDataSelection('text', text.id, text.content)}
                                 >

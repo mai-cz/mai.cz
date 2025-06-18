@@ -57,29 +57,29 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-white border-t border-gray-200 py-8 md:py-12 pb-24 md:pb-12">
+    <footer className="bg-white dark:bg-background border-t border-gray-200 dark:border-border py-8 md:py-12 pb-24 md:pb-12">
       <div className="container">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo and social links */}
           <div className="col-span-1">
             <Logo size="md" showBeta={false} />
-            <p className="text-gray-600 mt-4 text-sm">
+            <p className="text-gray-600 dark:text-muted-foreground mt-4 text-sm">
               Platforma pro umělou inteligenci, která vám pomůže s každodenními úkoly.
             </p>
             <div className="flex space-x-4 mt-6">
-              <a href="#" className="text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Facebook className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Instagram className="h-5 w-5" />
               </a>
-              <a href="#" className="text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-gray-700">
+              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Youtube className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-gray-700">
+              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Linkedin className="h-5 w-5" />
               </a>
             </div>
@@ -87,40 +87,40 @@ const Footer = () => {
           
           {/* Navigation links */}
           <div className="col-span-1">
-            <h3 className="font-semibold mb-4">Navigace</h3>
+            <h3 className="font-semibold mb-4 text-gray-900 dark:text-foreground">Navigace</h3>
             <ul className="space-y-2">
-              <li><Link to="/" className="text-gray-600 hover:text-gray-900">Domů</Link></li>
-              <li><Link to="/platforma" className="text-gray-600 hover:text-gray-900">Platforma</Link></li>
-              <li><Link to="/novinky" className="text-gray-600 hover:text-gray-900">Novinky</Link></li>
-              <li><Link to="/akademie" className="text-gray-600 hover:text-gray-900">Akademie</Link></li>
-              <li><Link to="/komunita" className="text-gray-600 hover:text-gray-900">Komunita</Link></li>
+              <li><Link to="/" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Domů</Link></li>
+              <li><Link to="/platforma" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Platforma</Link></li>
+              <li><Link to="/novinky" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Novinky</Link></li>
+              <li><Link to="/akademie" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Akademie</Link></li>
+              <li><Link to="/komunita" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Komunita</Link></li>
             </ul>
           </div>
           
           {/* Legal links */}
           <div className="col-span-1">
-            <h3 className="font-semibold mb-4">Právní informace</h3>
+            <h3 className="font-semibold mb-4 text-gray-900 dark:text-foreground">Právní informace</h3>
             <ul className="space-y-2">
-              <li><Link to="/podminky" className="text-gray-600 hover:text-gray-900">Podmínky použití</Link></li>
-              <li><Link to="/soukromi" className="text-gray-600 hover:text-gray-900">Ochrana soukromí</Link></li>
-              <li><Link to="/cookies" className="text-gray-600 hover:text-gray-900">Cookies</Link></li>
+              <li><Link to="/podminky" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Podmínky použití</Link></li>
+              <li><Link to="/soukromi" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Ochrana soukromí</Link></li>
+              <li><Link to="/cookies" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Cookies</Link></li>
             </ul>
           </div>
           
           {/* Contact */}
           <div className="col-span-1">
-            <h3 className="font-semibold mb-4">Kontakt</h3>
+            <h3 className="font-semibold mb-4 text-gray-900 dark:text-foreground">Kontakt</h3>
             <ul className="space-y-2">
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Kontaktujte nás</Link></li>
-              <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900">O nás</Link></li>
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900">Podpora</Link></li>
-              <li><a href="mailto:ai@mai.cz" className="text-gray-600 hover:text-gray-900">ai@mai.cz</a></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Kontaktujte nás</Link></li>
+              <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">O nás</Link></li>
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Podpora</Link></li>
+              <li><a href="mailto:ai@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">ai@mai.cz</a></li>
             </ul>
           </div>
         </div>
         
-        <div className="mt-12 pt-8 border-t border-gray-200 text-center">
-          <p className="text-gray-600 text-sm">
+        <div className="mt-12 pt-8 border-t border-gray-200 dark:border-border text-center">
+          <p className="text-gray-600 dark:text-muted-foreground text-sm">
             &copy; {new Date().getFullYear()} Mai.cz. Všechna práva vyhrazena.
           </p>
         </div>

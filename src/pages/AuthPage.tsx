@@ -52,23 +52,23 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
       <Navbar />
       <main className="flex-grow flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
           {/* Header Section */}
           <div className="text-center mb-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
               {authType === "signin" ? (
                 <Heart className="h-8 w-8 text-white" />
               ) : (
                 <Sparkles className="h-8 w-8 text-white" />
               )}
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
               {authType === "signin" ? "Vítejte zpět!" : "Začněte zdarma"}
             </h1>
-            <p className="text-gray-600 text-lg">
+            <p className="text-gray-600 dark:text-gray-300 text-lg">
               {authType === "signin" 
                 ? "Přihlaste se a pokračujte tam, kde jste skončili"
                 : "Vytvořte si účet a objevte svět AI agentů"
@@ -77,18 +77,18 @@ const AuthPage = () => {
           </div>
           
           {/* Main Card */}
-          <div className="bg-white border border-gray-200 shadow-xl rounded-2xl p-8 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl rounded-2xl p-8 backdrop-blur-sm">
             {/* Google Sign-in Button - Highlighted */}
             <div className="mb-6">
               <Button 
                 type="button" 
                 variant="outline"
                 size="lg"
-                className="w-full h-12 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-medium shadow-sm relative overflow-hidden group"
+                className="w-full h-12 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium shadow-sm relative overflow-hidden group"
                 onClick={() => signInWithOAuth("google")}
                 disabled={isLoading}
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-purple-50 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-500/10 dark:to-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative flex items-center justify-center">
                   <svg className="mr-3 h-5 w-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -102,7 +102,7 @@ const AuthPage = () => {
                 </div>
               </Button>
               {!isSignIn && (
-                <p className="text-xs text-gray-500 text-center mt-2 flex items-center justify-center gap-1">
+                <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-2 flex items-center justify-center gap-1">
                   <Zap className="h-3 w-3" />
                   Nejrychlejší způsob registrace
                 </p>
@@ -111,8 +111,8 @@ const AuthPage = () => {
             
             {/* Divider */}
             <div className="relative my-6">
-              <Separator className="bg-gray-200" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-sm text-gray-500 font-medium">
+              <Separator className="bg-gray-200 dark:bg-gray-700" />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-gray-900 px-3 text-sm text-gray-500 dark:text-gray-400 font-medium">
                 nebo pomocí emailu
               </span>
             </div>
@@ -120,42 +120,42 @@ const AuthPage = () => {
             {/* Email/Password Form */}
             <form onSubmit={handleAuth} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Emailová adresa
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
                   <Input 
                     id="email"
                     type="email"
                     placeholder="vas@email.cz"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-11 border-gray-200 focus:border-purple-300 focus:ring-purple-200"
+                    className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
                     required
                   />
                 </div>
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                <Label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Heslo
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
                   <Input 
                     id="password"
                     type="password"
                     placeholder="Minimálně 8 znaků"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 h-11 border-gray-200 focus:border-purple-300 focus:ring-purple-200"
+                    className="pl-10 h-11 border-gray-200 focus:border-blue-300 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
                     required
                     minLength={8}
                   />
                 </div>
                 {!isSignIn && (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Heslo musí mít alespoň 8 znaků
                   </p>
                 )}
@@ -164,7 +164,7 @@ const AuthPage = () => {
               <Button 
                 type="submit" 
                 size="lg"
-                className="w-full h-11 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg font-medium mt-6"
+                className="w-full h-11 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white shadow-lg font-medium mt-6"
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -179,12 +179,12 @@ const AuthPage = () => {
             </form>
             
             {/* Footer Links */}
-            <div className="text-center text-sm text-gray-600 mt-8 space-y-2">
+            <div className="text-center text-sm text-gray-600 dark:text-gray-400 mt-8 space-y-2">
               {authType === "signin" ? (
                 <p>
                   Nemáte ještě účet?{" "}
                   <button 
-                    className="text-purple-600 hover:text-purple-700 font-medium hover:underline transition-colors"
+                    className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium hover:underline transition-colors"
                     onClick={(e) => {
                       e.preventDefault();
                       navigate("/registrace");
@@ -199,7 +199,7 @@ const AuthPage = () => {
                   <p>
                     Už máte účet?{" "}
                     <button 
-                      className="text-purple-600 hover:text-purple-700 font-medium hover:underline transition-colors"
+                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium hover:underline transition-colors"
                       onClick={(e) => {
                         e.preventDefault();
                         navigate("/prihlaseni");
@@ -209,7 +209,7 @@ const AuthPage = () => {
                       Přihlaste se zde
                     </button>
                   </p>
-                  <p className="text-xs text-gray-500 pt-2">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 pt-2">
                     Registrací souhlasíte s našimi podmínkami používání
                   </p>
                 </>
