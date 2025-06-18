@@ -321,10 +321,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
 
   const getTierColor = (tier: string) => {
     switch (tier) {
-      case 'top': return 'text-green-600 bg-green-50 border-green-200';
-      case 'high': return 'text-blue-600 bg-blue-50 border-blue-200';
-      case 'medium': return 'text-orange-600 bg-orange-50 border-orange-200';
-      default: return 'text-gray-600 bg-gray-50 border-gray-200';
+      case 'top': return 'text-green-600 bg-green-500/10 border-green-500/20';
+      case 'high': return 'text-blue-600 bg-blue-500/10 border-blue-500/20';
+      case 'medium': return 'text-orange-600 bg-orange-500/10 border-orange-500/20';
+      default: return 'text-muted-foreground bg-muted border-border';
     }
   };
 
@@ -345,25 +345,25 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
     <div className="space-y-6">
       {/* Simplified Header with Workflow */}
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">AI Funkce</h2>
-        <p className="text-gray-600 mb-3">
+        <h2 className="text-2xl font-bold text-foreground mb-2">AI Funkce</h2>
+        <p className="text-muted-foreground mb-3">
           Vyberte nástroj a vytvořte obsah za 30 sekund
         </p>
         
         {/* Compact workflow process */}
-        <div className="flex items-center justify-center gap-4 text-sm text-gray-500">
+        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold text-blue-600">1</span>
+            <span className="w-5 h-5 bg-blue-500/10 rounded-full flex items-center justify-center text-xs font-bold text-blue-600">1</span>
             Klikni
           </span>
           <ArrowRight className="w-3 h-3" />
           <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center text-xs font-bold text-purple-600">2</span>
+            <span className="w-5 h-5 bg-purple-500/10 rounded-full flex items-center justify-center text-xs font-bold text-purple-600">2</span>
             Vyplň
           </span>
           <ArrowRight className="w-3 h-3" />
           <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-xs font-bold text-green-600">3</span>
+            <span className="w-5 h-5 bg-green-500/10 rounded-full flex items-center justify-center text-xs font-bold text-green-600">3</span>
             Stáhni
           </span>
         </div>
@@ -371,7 +371,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
 
       {/* Categories Filter */}
       <div className="flex items-center justify-center">
-        <div className="flex gap-2 p-1 bg-gray-100 rounded-lg">
+        <div className="flex gap-2 p-1 bg-muted rounded-lg">
           {categories.map((category) => (
             <button
               key={category.id}
@@ -381,8 +381,8 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
               }}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
                 selectedCategory === category.id
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {category.name}
@@ -396,10 +396,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
         {userOnboardingData?.use_cases?.length > 0 && selectedCategory === 'all' && (
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="h-5 w-5 text-purple-600" />
-            <h3 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold text-foreground">
               Doporučeno pro vás
             </h3>
-            <Badge className="bg-purple-100 text-purple-700 text-xs">
+            <Badge className="bg-purple-500/10 text-purple-700 text-xs">
               {userOnboardingData.use_cases.join(', ')}
             </Badge>
           </div>
@@ -410,7 +410,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
             <Card 
               key={func.id}
               onClick={() => handleFunctionClick(func)}
-              className="group cursor-pointer hover:shadow-md transition-shadow duration-200 border-2 hover:border-blue-200"
+              className="group cursor-pointer hover:shadow-md transition-shadow duration-200 border hover:border-primary/30 bg-card"
             >
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
@@ -419,14 +419,14 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-gray-900 text-sm">{func.title}</h3>
+                      <h3 className="font-semibold text-card-foreground text-sm">{func.title}</h3>
                       {index < 3 && userOnboardingData?.use_cases?.length > 0 && selectedCategory === 'all' && (
-                        <Badge className="bg-purple-100 text-purple-700 text-xs px-1.5 py-0.5">
+                        <Badge className="bg-purple-500/10 text-purple-700 text-xs px-1.5 py-0.5">
                           Top {index + 1}
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-gray-600 mb-2">{func.description}</p>
+                    <p className="text-xs text-muted-foreground mb-2">{func.description}</p>
                     <Badge className="text-xs" variant="secondary">
                       {func.badge}
                     </Badge>
@@ -442,8 +442,8 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
       {remainingFunctions.length > 0 && (
         <div className="border-t pt-6">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="h-5 w-5 text-gray-600" />
-            <h3 className="text-lg font-semibold text-gray-900">
+            <TrendingUp className="h-5 w-5 text-muted-foreground" />
+            <h3 className="text-lg font-semibold text-foreground">
               {selectedCategory === 'all' ? 'Další funkce' : `Více ${categories.find(c => c.id === selectedCategory)?.name} funkcí`}
             </h3>
           </div>
@@ -453,7 +453,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
               <Card 
                 key={func.id}
                 onClick={() => handleFunctionClick(func)}
-                className="group cursor-pointer hover:shadow-sm transition-shadow duration-200 hover:border-gray-300"
+                className="group cursor-pointer hover:shadow-sm transition-shadow duration-200 hover:border-border/80 bg-card border"
               >
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2 mb-2">
@@ -461,10 +461,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       {func.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-medium text-gray-900 text-sm truncate">{func.title}</h4>
+                      <h4 className="font-medium text-card-foreground text-sm truncate">{func.title}</h4>
                     </div>
                   </div>
-                  <p className="text-xs text-gray-600 mb-2">{func.description}</p>
+                  <p className="text-xs text-muted-foreground mb-2">{func.description}</p>
                   <Badge className="text-xs" variant="secondary">
                     {func.badge}
                   </Badge>
@@ -503,9 +503,9 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
       {/* No functions found */}
       {filteredFunctions.length === 0 && (
         <div className="text-center py-12">
-          <Search className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Žádné funkce nenalezeny</h3>
-          <p className="text-gray-500">Zkuste vybrat jinou kategorii.</p>
+          <Search className="h-12 w-12 text-muted-foreground/60 mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-foreground mb-2">Žádné funkce nenalezeny</h3>
+          <p className="text-muted-foreground">Zkuste vybrat jinou kategorii.</p>
         </div>
       )}
     </div>

@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface UploadedFile {
   name: string;
@@ -129,7 +130,7 @@ const MyDataPage = ({
     if (file.type.startsWith('image/')) {
       // Pro obrázky zobrazíme skutečný náhled
       return (
-        <div className="w-12 h-12 rounded-md overflow-hidden bg-gray-100 border">
+        <div className={`w-12 h-12 rounded-md overflow-hidden ${commonThemeClasses.emptyState} border`}>
           <img 
             src={`/api/file-thumbnail/${file.path}`} 
             alt={file.name}
@@ -141,15 +142,15 @@ const MyDataPage = ({
             }}
           />
           <div className="hidden w-full h-full flex items-center justify-center">
-            <Image className="h-6 w-6 text-gray-400" />
+            <Image className={`h-6 w-6 ${commonThemeClasses.textMuted}`} />
           </div>
         </div>
       );
     } else {
       // Pro ostatní soubory zobrazíme ikonu v barevném pozadí
       return (
-        <div className="w-12 h-12 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
-          <div className="text-blue-600">
+        <div className={`w-12 h-12 rounded-md flex items-center justify-center ${themeColors.variants.highlights.blue} border ${themeColors.variants.highlightBorders.blue}`}>
+          <div className="text-blue-600 dark:text-blue-400">
             {getFileIcon(file.type)}
           </div>
         </div>
@@ -158,33 +159,33 @@ const MyDataPage = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Moje Data</h2>
-        <p className="text-gray-600">Spravujte vaše soubory a data pro AI agenty</p>
+        <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Moje Data</h2>
+        <p className={commonThemeClasses.textMuted}>Spravujte vaše soubory a data pro AI agenty</p>
       </div>
 
       {/* Kompaktnější karty s bezpečností a právními garancemi */}
       <div className="grid md:grid-cols-2 gap-4 mb-6">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+        <Card className={`${commonThemeClasses.highlightBlue} border`}>
           <CardContent className="pt-4 pb-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <Shield className="h-6 w-6 text-blue-600" />
+                <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <h3 className="font-bold text-blue-900 mb-2 text-base">Enterprise-grade bezpečnost</h3>
-                <ul className="text-xs text-blue-800 space-y-1">
+                <h3 className="font-bold text-blue-900 dark:text-blue-100 mb-2 text-base">Enterprise-grade bezpečnost</h3>
+                <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-1">
                   <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
                     <span><strong>AES-256 šifrování</strong> všech dat</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
                     <span><strong>Zero-knowledge architektura</strong></span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 rounded-full"></div>
+                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
                     <span><strong>ISO 27001 certifikované</strong> servery</span>
                   </li>
                 </ul>
@@ -193,11 +194,11 @@ const MyDataPage = ({
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+        <Card className={`${themeColors.variants.highlights.green} border ${themeColors.variants.highlightBorders.green}`}>
           <CardContent className="pt-4 pb-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <div className="w-6 h-6 bg-green-600 rounded-lg flex items-center justify-center">
+                <div className="w-6 h-6 bg-green-600 dark:bg-green-400 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-xs">✓</span>
                 </div>
               </div>
@@ -224,16 +225,16 @@ const MyDataPage = ({
       </div>
 
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="upload" className="flex items-center gap-2">
+        <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
+          <TabsTrigger value="upload" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
             <Upload className="h-4 w-4" />
             Nahrát soubory
           </TabsTrigger>
-          <TabsTrigger value="url" className="flex items-center gap-2">
+          <TabsTrigger value="url" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
             <LinkIcon className="h-4 w-4" />
             URL adresa
           </TabsTrigger>
-          <TabsTrigger value="text" className="flex items-center gap-2">
+          <TabsTrigger value="text" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
             <Type className="h-4 w-4" />
             Vložit text
           </TabsTrigger>
@@ -248,19 +249,19 @@ const MyDataPage = ({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
+                              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-border/80 transition-colors">
                 <div className="flex flex-col items-center gap-4">
                   <div className="flex gap-2">
-                    <File className="h-8 w-8 text-gray-400" />
-                    <Image className="h-8 w-8 text-gray-400" />
-                    <FileSpreadsheet className="h-8 w-8 text-gray-400" />
+                                          <File className="h-8 w-8 text-muted-foreground/60" />
+                      <Image className="h-8 w-8 text-muted-foreground/60" />
+                      <FileSpreadsheet className="h-8 w-8 text-muted-foreground/60" />
                   </div>
                   <div>
-                    <p className="text-lg font-medium text-gray-700">Přetáhněte soubory nebo klikněte pro výběr</p>
-                    <p className="text-sm text-gray-500 mt-2">
+                      <p className="text-lg font-medium text-foreground">Přetáhněte soubory nebo klikněte pro výběr</p>
+                      <p className="text-sm text-muted-foreground mt-2">
                       Podporované formáty: PDF, DOC, DOCX, TXT, CSV, XLS, XLSX, JPG, PNG, GIF
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-muted-foreground/80 mt-1">
                       Maximální velikost: 10 MB na soubor
                     </p>
                   </div>
@@ -282,7 +283,7 @@ const MyDataPage = ({
                   {isUploading && (
                     <div className="w-full max-w-xs">
                       <Progress value={uploadProgress} className="w-full" />
-                      <p className="text-xs text-gray-500 mt-1 text-center">
+                      <p className="text-xs text-muted-foreground mt-1 text-center">
                         {Math.round(uploadProgress)}% dokončeno
                       </p>
                     </div>
@@ -303,7 +304,7 @@ const MyDataPage = ({
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
+                <label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 block`}>
                   URL adresa webové stránky
                 </label>
                 <div className="flex gap-2">
@@ -318,7 +319,7 @@ const MyDataPage = ({
                     {isSavingUrl ? "Ukládám..." : "Načíst"}
                   </Button>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className={`text-xs ${commonThemeClasses.textMuted} mt-2`}>
                   AI agent automaticky načte a zpracuje obsah z této stránky
                 </p>
               </div>
@@ -336,7 +337,7 @@ const MyDataPage = ({
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
+                <label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 block`}>
                   Váš text
                 </label>
                 <Textarea
@@ -347,7 +348,7 @@ const MyDataPage = ({
                   className="resize-y min-h-[120px] max-h-[400px]"
                 />
                 <div className="flex justify-between items-center mt-2">
-                  <p className="text-xs text-gray-500">
+                  <p className={`text-xs ${commonThemeClasses.textMuted}`}>
                     Počet znaků: {textInput.length}
                   </p>
                   <div className="flex gap-2">
@@ -385,23 +386,23 @@ const MyDataPage = ({
               <Shield className="h-5 w-5 text-blue-600" />
               <span>Uložená data</span>
             </div>
-            <span className="text-sm font-normal text-gray-500">
+            <span className={`text-sm font-normal ${commonThemeClasses.textMuted}`}>
               {uploadedFiles.length + userUrls.length + userTexts.length} celkem
             </span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="files" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="files" className="flex items-center gap-2">
+            <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
+              <TabsTrigger value="files" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
                 <File className="h-4 w-4" />
                 Soubory ({uploadedFiles.length})
               </TabsTrigger>
-              <TabsTrigger value="urls" className="flex items-center gap-2">
+              <TabsTrigger value="urls" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
                 <LinkIcon className="h-4 w-4" />
                 URL ({userUrls.length})
               </TabsTrigger>
-              <TabsTrigger value="texts" className="flex items-center gap-2">
+              <TabsTrigger value="texts" className="flex items-center gap-2 data-[state=active]:bg-blue-600/10 data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300 data-[state=active]:border data-[state=active]:border-blue-200 dark:data-[state=active]:border-blue-800">
                 <Type className="h-4 w-4" />
                 Texty ({userTexts.length})
               </TabsTrigger>
@@ -411,13 +412,13 @@ const MyDataPage = ({
               {isLoadingFiles ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500">Načítám soubory...</p>
+                  <p className={commonThemeClasses.textMuted}>Načítám soubory...</p>
                 </div>
               ) : uploadedFiles.length === 0 ? (
                 <div className="text-center py-8">
-                  <File className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 mb-2">Zatím nemáte nahrané žádné soubory</p>
-                  <p className="text-sm text-gray-400">
+                  <File className={`h-12 w-12 ${commonThemeClasses.textMuted} mx-auto mb-4`} />
+                  <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte nahrané žádné soubory</p>
+                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>
                     Soubory nahrané výše se zde zobrazí
                   </p>
                 </div>
@@ -426,15 +427,15 @@ const MyDataPage = ({
                   {uploadedFiles.map((file) => (
                     <div
                       key={file.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      className={`flex items-center justify-between p-3 ${commonThemeClasses.card} rounded-lg ${commonThemeClasses.cardHover} transition-colors`}
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         {getFileThumbnail(file)}
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-gray-900 truncate">
+                          <div className={`font-medium ${commonThemeClasses.headingPrimary} truncate`}>
                             {file.name.split('_').slice(1).join('_') || file.name}
                           </div>
-                          <div className="text-sm text-gray-500 flex items-center gap-4">
+                          <div className={`text-sm ${commonThemeClasses.textMuted} flex items-center gap-4`}>
                             <span>{formatFileSize(file.size)}</span>
                             <span>
                               {new Date(file.created_at).toLocaleDateString('cs-CZ', {
@@ -478,13 +479,13 @@ const MyDataPage = ({
               {isLoadingUrls ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500">Načítám URL...</p>
+                  <p className={commonThemeClasses.textMuted}>Načítám URL...</p>
                 </div>
               ) : userUrls.length === 0 ? (
                 <div className="text-center py-8">
-                  <LinkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 mb-2">Zatím nemáte uložené žádné URL</p>
-                  <p className="text-sm text-gray-400">
+                  <LinkIcon className={`h-12 w-12 ${commonThemeClasses.textMuted} mx-auto mb-4`} />
+                  <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte uložené žádné URL</p>
+                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>
                     URL adresy přidané výše se zde zobrazí
                   </p>
                 </div>
@@ -493,20 +494,20 @@ const MyDataPage = ({
                   {userUrls.map((url) => (
                     <div
                       key={url.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      className={`flex items-center justify-between p-3 ${commonThemeClasses.card} rounded-lg ${commonThemeClasses.cardHover} transition-colors`}
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="text-gray-500">
+                        <div className={commonThemeClasses.textMuted}>
                           <LinkIcon className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-gray-900 truncate">
+                          <div className={`font-medium ${commonThemeClasses.headingPrimary} truncate`}>
                             {url.title || url.url}
                           </div>
-                          <div className="text-sm text-gray-500 truncate">
+                          <div className={`text-sm ${commonThemeClasses.textMuted} truncate`}>
                             {url.url}
                           </div>
-                          <div className="text-xs text-gray-400">
+                          <div className={`text-xs ${commonThemeClasses.textMuted}`}>
                             {new Date(url.created_at).toLocaleDateString('cs-CZ', {
                               day: '2-digit',
                               month: '2-digit',
@@ -548,13 +549,13 @@ const MyDataPage = ({
               {isLoadingTexts ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-500">Načítám texty...</p>
+                  <p className={commonThemeClasses.textMuted}>Načítám texty...</p>
                 </div>
               ) : userTexts.length === 0 ? (
                 <div className="text-center py-8">
-                  <Type className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 mb-2">Zatím nemáte uložené žádné texty</p>
-                  <p className="text-sm text-gray-400">
+                  <Type className={`h-12 w-12 ${commonThemeClasses.textMuted} mx-auto mb-4`} />
+                  <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte uložené žádné texty</p>
+                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>
                     Texty přidané výše se zde zobrazí
                   </p>
                 </div>
@@ -563,24 +564,24 @@ const MyDataPage = ({
                   {userTexts.map((text) => (
                     <div
                       key={text.id}
-                      className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                      className={`flex items-start justify-between p-3 ${commonThemeClasses.card} rounded-lg ${commonThemeClasses.cardHover} transition-colors cursor-pointer`}
                       onClick={() => !editingTextId && startEditing(text.id, text.content)}
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <div className="text-gray-500 mt-1">
+                        <div className={`${commonThemeClasses.textMuted} mt-1`}>
                           <Type className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-gray-900 mb-1 flex items-center gap-2">
+                          <div className={`font-medium ${commonThemeClasses.headingPrimary} mb-1 flex items-center gap-2`}>
                             {text.title || 'Bez názvu'}
                             {!editingTextId && (
-                              <Edit2 className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                              <Edit2 className={`h-3 w-3 ${commonThemeClasses.textMuted} opacity-0 group-hover:opacity-100 transition-opacity`} />
                             )}
                           </div>
-                          <div className="text-sm text-gray-600 line-clamp-2 mb-2">
+                          <div className={`text-sm ${commonThemeClasses.textMuted} line-clamp-2 mb-2`}>
                             {text.content}
                           </div>
-                          <div className="text-xs text-gray-400">
+                          <div className={`text-xs ${commonThemeClasses.textMuted}`}>
                             {new Date(text.created_at).toLocaleDateString('cs-CZ', {
                               day: '2-digit',
                               month: '2-digit',

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Sparkles, Bookmark, Shield } from "lucide-react";
+import { User, LogOut, Sparkles, Bookmark, Shield, Palette, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { 
@@ -11,8 +11,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuPortal
 } from "@/components/ui/dropdown-menu";
+import { ThemeToggleMenuItem } from "@/components/ui/theme-toggle";
+import { SettingsModal } from "@/components/settings/SettingsModal";
 
 export interface UserData {
   email?: string | null;
@@ -31,6 +37,7 @@ const UserMenu = () => {
   const { isAdmin, isLoading: rolesLoading } = useUserRoles();
   const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -141,11 +148,23 @@ const UserMenu = () => {
         </DropdownMenuItem>
         <DropdownMenuItem 
           className="cursor-pointer"
-          onClick={() => navigate("/mujprofil")}
+          onClick={() => setIsSettingsOpen(true)}
         >
-          <User className="mr-2 h-4 w-4" />
-          <span>Můj profil</span>
+          <Settings className="mr-2 h-4 w-4" />
+          <span>Nastavení</span>
         </DropdownMenuItem>
+        
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="cursor-pointer">
+            <Palette className="mr-2 h-4 w-4" />
+            <span>Téma</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <ThemeToggleMenuItem />
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
         
         {!rolesLoading && isAdmin && (
           <>
@@ -169,6 +188,12 @@ const UserMenu = () => {
           <span>Odhlásit se</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
+      
+      {/* Settings Modal */}
+      <SettingsModal 
+        isOpen={isSettingsOpen} 
+        onOpenChange={setIsSettingsOpen} 
+      />
     </DropdownMenu>
   );
 };

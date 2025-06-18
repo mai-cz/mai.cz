@@ -11,11 +11,14 @@ import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
 import { 
   Loader2, Copy, Check, Brain, Sparkles, MessageSquare, Eye, Zap, Edit3, 
-  X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet
+  X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet,
+  Upload, ArrowLeft, ArrowRight, Lightbulb, Calendar, Target, Trash2,
+  Play
 } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { supabase } from '../lib/supabase';
 import { useErrorHandler } from '@/hooks/useErrorHandler';
+import { commonThemeClasses, themeColors } from '@/lib/theme-colors';
 
 // Professional loading animation component
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -68,7 +71,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
                     ? step.color 
                     : isCompleted 
                       ? 'text-green-600' 
-                      : 'text-gray-400'
+                      : '${commonThemeClasses.textMuted}'
                 } ${isActive ? 'animate-pulse' : ''}`} />
               </div>
               <span className={`text-xs font-medium ${
@@ -76,7 +79,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
                   ? 'text-blue-900' 
                   : isCompleted 
                     ? 'text-green-700' 
-                    : 'text-gray-500'
+                    : '${commonThemeClasses.textMuted}'
               }`}>
                 {step.text}
               </span>
@@ -90,14 +93,14 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
 
       {/* Type-specific message */}
       <div className="text-center space-y-2">
-        <p className="text-sm font-semibold text-gray-800">
+        <p className="text-sm font-semibold ${commonThemeClasses.headingPrimary}">
           {type === 'email' && 'Připravuji profesionální emailovou odpověď'}
           {type === 'linkedin-post' && 'Vytvářím poutavý LinkedIn příspěvek'}
           {type === 'sms-message' && 'Sestavuji stručnou SMS zprávu'}
           {type === 'newsletter' && 'Designuji kreatativní newsletter'}
           {!['email', 'linkedin-post', 'sms-message', 'newsletter'].includes(type) && 'Generuji váš obsah pomocí AI'}
         </p>
-        <p className="text-xs text-gray-600">
+        <p className="text-xs ${commonThemeClasses.textMuted}">
           Využíváme nejmodernější AI modely pro optimální výsledky
         </p>
       </div>
@@ -110,7 +113,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
             style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
           ></div>
         </div>
-        <p className="text-xs text-gray-500 mt-1 text-center">
+        <p className="text-xs ${commonThemeClasses.textMuted} mt-1 text-center">
           {Math.round(((currentStep + 1) / steps.length) * 100)}% dokončeno
         </p>
       </div>
@@ -420,7 +423,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="original_email" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="original_email" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Původní email <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -433,7 +436,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="response_tone" className="text-sm font-medium text-gray-900">Ton odpovědi</Label>
+              <Label htmlFor="response_tone" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Ton odpovědi</Label>
               <Select value={formData.response_tone as string || ''} onValueChange={(value) => handleInputChange('response_tone', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte ton" />
@@ -448,7 +451,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Klíčové body k zmínění</Label>
+              <Label htmlFor="key_points" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčové body k zmínění</Label>
               <Textarea
                 id="key_points"
                 placeholder="Např. termín dodávky, cena, další kroky..."
@@ -465,7 +468,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma příspěvku <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -477,7 +480,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="post_type" className="text-sm font-medium text-gray-900">Typ příspěvku</Label>
+              <Label htmlFor="post_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ příspěvku</Label>
               <Select value={formData.post_type as string || ''} onValueChange={(value) => handleInputChange('post_type', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte typ" />
@@ -492,7 +495,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Např. podnikatelé, HR manažeři, developeři..."
@@ -501,13 +504,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_hashtags"
                 checked={formData.include_hashtags as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
               />
-              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Přidat relevantní hashtags
               </Label>
             </div>
@@ -518,7 +521,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma příspěvku <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -530,7 +533,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="tone" className="text-sm font-medium text-gray-900">Ton komunikace</Label>
+              <Label htmlFor="tone" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Ton komunikace</Label>
               <Select value={formData.tone as string || ''} onValueChange={(value) => handleInputChange('tone', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte ton" />
@@ -545,7 +548,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Např. mladí lidé, rodiče, profesionálové..."
@@ -554,13 +557,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_hashtags"
                 checked={formData.include_hashtags as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
               />
-              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Zahrnout hashtags
               </Label>
             </div>
@@ -571,7 +574,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma postu <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -583,7 +586,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="style" className="text-sm font-medium text-gray-900">Styl</Label>
+              <Label htmlFor="style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl</Label>
               <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte styl" />
@@ -598,7 +601,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Např. mladá generace 18-35, ženy 25-40..."
@@ -607,13 +610,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_hashtags"
                 checked={formData.include_hashtags as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
               />
-              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Zahrnout populární hashtags
               </Label>
             </div>
@@ -624,7 +627,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="message_purpose" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="message_purpose" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Účel zprávy <span className="text-red-500">*</span>
               </Label>
               <Select value={formData.message_purpose as string || ''} onValueChange={(value) => handleInputChange('message_purpose', value)}>
@@ -642,7 +645,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="context" className="text-sm font-medium text-gray-900">Kontext/detaily</Label>
+              <Label htmlFor="context" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Kontext/detaily</Label>
               <Textarea
                 id="context"
                 placeholder="Např. termín, místo, důležité informace..."
@@ -653,7 +656,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="tone" className="text-sm font-medium text-gray-900">Ton zprávy</Label>
+              <Label htmlFor="tone" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Ton zprávy</Label>
               <Select value={formData.tone as string || ''} onValueChange={(value) => handleInputChange('tone', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte ton" />
@@ -673,7 +676,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Hlavní téma newsletteru <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -685,7 +688,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="key_content" className="text-sm font-medium text-gray-900">Klíčový obsah</Label>
+              <Label htmlFor="key_content" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčový obsah</Label>
               <Textarea
                 id="key_content"
                 placeholder="Hlavní body, které chcete zahrnout..."
@@ -696,7 +699,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="audience_type" className="text-sm font-medium text-gray-900">Typ publika</Label>
+              <Label htmlFor="audience_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ publika</Label>
               <Select value={formData.audience_type as string || ''} onValueChange={(value) => handleInputChange('audience_type', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte typ" />
@@ -710,7 +713,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="call_to_action" className="text-sm font-medium text-gray-900">Call-to-action</Label>
+              <Label htmlFor="call_to_action" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Call-to-action</Label>
               <Input
                 id="call_to_action"
                 placeholder="Např. navštivte web, koupit produkt, registrovat se..."
@@ -719,13 +722,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_personalization"
                 checked={formData.include_personalization as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_personalization', checked)}
               />
-              <Label htmlFor="include_personalization" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_personalization" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Personalizované oslovení
               </Label>
             </div>
@@ -736,7 +739,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="product_name" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="product_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Název produktu <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -748,7 +751,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="product_features" className="text-sm font-medium text-gray-900">Klíčové vlastnosti</Label>
+              <Label htmlFor="product_features" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčové vlastnosti</Label>
               <Textarea
                 id="product_features"
                 placeholder="Hlavní vlastnosti a benefity produktu..."
@@ -759,7 +762,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Např. mladí profesionálové, rodiče, sportovci..."
@@ -768,13 +771,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_seo"
                 checked={formData.include_seo as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
               />
-              <Label htmlFor="include_seo" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_seo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 SEO optimalizace
               </Label>
             </div>
@@ -785,7 +788,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="campaign_goal" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="campaign_goal" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Cíl kampaně <span className="text-red-500">*</span>
               </Label>
               <Select value={formData.campaign_goal as string || ''} onValueChange={(value) => handleInputChange('campaign_goal', value)}>
@@ -802,7 +805,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="product_service" className="text-sm font-medium text-gray-900">Produkt/služba</Label>
+              <Label htmlFor="product_service" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Produkt/služba</Label>
               <Input
                 id="product_service"
                 placeholder="Co inzerujete..."
@@ -812,7 +815,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Demografie, zájmy, chování..."
@@ -822,7 +825,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="ad_platform" className="text-sm font-medium text-gray-900">Platforma</Label>
+              <Label htmlFor="ad_platform" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Platforma</Label>
               <Select value={formData.ad_platform as string || ''} onValueChange={(value) => handleInputChange('ad_platform', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte platformu" />
@@ -843,7 +846,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma článku <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -855,7 +858,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="keywords" className="text-sm font-medium text-gray-900">Klíčová slova</Label>
+              <Label htmlFor="keywords" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčová slova</Label>
               <Input
                 id="keywords"
                 placeholder="Klíčová slova oddělená čárkami..."
@@ -865,7 +868,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="article_length" className="text-sm font-medium text-gray-900">Délka článku</Label>
+              <Label htmlFor="article_length" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Délka článku</Label>
               <Select value={formData.article_length as string || ''} onValueChange={(value) => handleInputChange('article_length', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte délku" />
@@ -878,7 +881,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Pro koho článek píšete..."
@@ -887,13 +890,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_seo"
                 checked={formData.include_seo as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
               />
-              <Label htmlFor="include_seo" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_seo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 SEO optimalizace
               </Label>
             </div>
@@ -904,7 +907,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="video_topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="video_topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma videa <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -916,7 +919,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="video_length" className="text-sm font-medium text-gray-900">Délka videa</Label>
+              <Label htmlFor="video_length" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Délka videa</Label>
               <Select value={formData.video_length as string || ''} onValueChange={(value) => handleInputChange('video_length', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte délku" />
@@ -929,7 +932,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Věková skupina, zájmy..."
@@ -939,7 +942,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Hlavní body</Label>
+              <Label htmlFor="key_points" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní body</Label>
               <Textarea
                 id="key_points"
                 placeholder="Klíčové body, které chcete ve videu pokrýt..."
@@ -949,13 +952,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 className="mt-2 resize-none"
               />
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_hooks"
                 checked={formData.include_hooks as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_hooks', checked)}
               />
-              <Label htmlFor="include_hooks" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_hooks" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Poutavé hooky a CTA
               </Label>
             </div>
@@ -966,7 +969,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="video_concept" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="video_concept" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Koncept videa <span className="text-red-500">*</span>
               </Label>
               <Select value={formData.video_concept as string || ''} onValueChange={(value) => handleInputChange('video_concept', value)}>
@@ -984,7 +987,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="niche" className="text-sm font-medium text-gray-900">Niche/téma</Label>
+              <Label htmlFor="niche" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Niche/téma</Label>
               <Input
                 id="niche"
                 placeholder="Např. fitness, móda, tech, vaření..."
@@ -994,7 +997,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Gen Z, mileniálové, teenageři..."
@@ -1004,7 +1007,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="mood" className="text-sm font-medium text-gray-900">Nálada videa</Label>
+              <Label htmlFor="mood" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Nálada videa</Label>
               <Select value={formData.mood as string || ''} onValueChange={(value) => handleInputChange('mood', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte náladu" />
@@ -1018,13 +1021,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
               <Switch
                 id="include_hashtags"
                 checked={formData.include_hashtags as boolean || false}
                 onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
               />
-              <Label htmlFor="include_hashtags" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Trendy hashtags
               </Label>
             </div>
@@ -1035,7 +1038,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="industry" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="industry" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Odvětví/obor <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1047,7 +1050,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="content_type" className="text-sm font-medium text-gray-900">Typ obsahu</Label>
+              <Label htmlFor="content_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ obsahu</Label>
               <Select value={formData.content_type as string || ''} onValueChange={(value) => handleInputChange('content_type', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte typ" />
@@ -1062,7 +1065,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Demografické údaje, zájmy..."
@@ -1072,7 +1075,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="goals" className="text-sm font-medium text-gray-900">Cíle obsahu</Label>
+              <Label htmlFor="goals" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cíle obsahu</Label>
               <Textarea
                 id="goals"
                 placeholder="Co chcete dosáhnout? Engagement, prodeje, povědomí..."
@@ -1083,7 +1086,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="ideas_count" className="text-sm font-medium text-gray-900">Počet nápadů</Label>
+              <Label htmlFor="ideas_count" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Počet nápadů</Label>
               <Select value={formData.ideas_count as string || ''} onValueChange={(value) => handleInputChange('ideas_count', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Kolik nápadů?" />
@@ -1102,7 +1105,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="product_name" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="product_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Produkt/Služba <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1114,7 +1117,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="style" className="text-sm font-medium text-gray-900">Styl obrázku</Label>
+              <Label htmlFor="style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl obrázku</Label>
               <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte styl" />
@@ -1129,7 +1132,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_audience" className="text-sm font-medium text-gray-900">Cílová skupina</Label>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
               <Input
                 id="target_audience"
                 placeholder="Věk, zájmy, demografika..."
@@ -1139,7 +1142,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="image_format" className="text-sm font-medium text-gray-900">Formát obrázku</Label>
+              <Label htmlFor="image_format" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Formát obrázku</Label>
               <Select value={formData.image_format as string || ''} onValueChange={(value) => handleInputChange('image_format', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vyberte formát" />
@@ -1152,7 +1155,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="primary_color" className="text-sm font-medium text-gray-900">Hlavní barva</Label>
+              <Label htmlFor="primary_color" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní barva</Label>
               <Input
                 id="primary_color"
                 placeholder="Např. modrá, červená, #FF5733..."
@@ -1162,7 +1165,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="call_to_action" className="text-sm font-medium text-gray-900">Call-to-action text</Label>
+              <Label htmlFor="call_to_action" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Call-to-action text</Label>
               <Input
                 id="call_to_action"
                 placeholder="Např. Koupit nyní, Zjistit více..."
@@ -1172,7 +1175,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="primary_message" className="text-sm font-medium text-gray-900">Hlavní zpráva</Label>
+              <Label htmlFor="primary_message" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní zpráva</Label>
               <Textarea
                 id="primary_message"
                 placeholder="Hlavní text, který má být na obrázku..."
@@ -1183,7 +1186,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="color_scheme" className="text-sm font-medium text-gray-900">Barevné schéma</Label>
+              <Label htmlFor="color_scheme" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Barevné schéma</Label>
               <Select value={formData.color_scheme as string || ''} onValueChange={(value) => handleInputChange('color_scheme', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Preferované barvy" />
@@ -1204,7 +1207,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="video_url" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="video_url" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 URL videa <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1216,7 +1219,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="language" className="text-sm font-medium text-gray-900">Jazyk videa</Label>
+              <Label htmlFor="language" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Jazyk videa</Label>
               <Select value={formData.language as string || ''} onValueChange={(value) => handleInputChange('language', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Jazyk mluvené řeči" />
@@ -1269,7 +1272,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="audio_url" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="audio_url" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Zvukový soubor/URL <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1281,7 +1284,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="content_type" className="text-sm font-medium text-gray-900">Typ obsahu</Label>
+              <Label htmlFor="content_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ obsahu</Label>
               <Select value={formData.content_type as string || ''} onValueChange={(value) => handleInputChange('content_type', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Typ nahrávky" />
@@ -1296,7 +1299,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="language" className="text-sm font-medium text-gray-900">Jazyk nahrávky</Label>
+              <Label htmlFor="language" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Jazyk nahrávky</Label>
               <Select value={formData.language as string || ''} onValueChange={(value) => handleInputChange('language', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Jazyk mluvené řeči" />
@@ -1349,7 +1352,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="source_text" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="source_text" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Text k překladu <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -1362,7 +1365,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="source_language" className="text-sm font-medium text-gray-900">Zdrojový jazyk</Label>
+              <Label htmlFor="source_language" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Zdrojový jazyk</Label>
               <Select value={formData.source_language as string || ''} onValueChange={(value) => handleInputChange('source_language', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Jazyk originálu" />
@@ -1380,7 +1383,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="target_language" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="target_language" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Cílový jazyk <span className="text-red-500">*</span>
               </Label>
               <Select value={formData.target_language as string || ''} onValueChange={(value) => handleInputChange('target_language', value)}>
@@ -1401,7 +1404,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="translation_style" className="text-sm font-medium text-gray-900">Styl překladu</Label>
+              <Label htmlFor="translation_style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl překladu</Label>
               <Select value={formData.translation_style as string || ''} onValueChange={(value) => handleInputChange('translation_style', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Jak překládat" />
@@ -1422,7 +1425,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="presentation_topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="presentation_topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma prezentace <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1434,7 +1437,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="audience" className="text-sm font-medium text-gray-900">Publikum</Label>
+              <Label htmlFor="audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Publikum</Label>
               <Select value={formData.audience as string || ''} onValueChange={(value) => handleInputChange('audience', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Pro koho je prezentace" />
@@ -1450,7 +1453,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="slide_count" className="text-sm font-medium text-gray-900">Počet slidů</Label>
+              <Label htmlFor="slide_count" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Počet slidů</Label>
               <Select value={formData.slide_count as string || ''} onValueChange={(value) => handleInputChange('slide_count', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Délka prezentace" />
@@ -1464,7 +1467,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="presentation_style" className="text-sm font-medium text-gray-900">Styl prezentace</Label>
+              <Label htmlFor="presentation_style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl prezentace</Label>
               <Select value={formData.presentation_style as string || ''} onValueChange={(value) => handleInputChange('presentation_style', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Vizuální styl" />
@@ -1479,7 +1482,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="key_points" className="text-sm font-medium text-gray-900">Klíčové body</Label>
+              <Label htmlFor="key_points" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčové body</Label>
               <Textarea
                 id="key_points"
                 placeholder="Hlavní body, které chcete pokrýt..."
@@ -1496,7 +1499,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="company_name" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="company_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Název společnosti <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1508,7 +1511,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="industry" className="text-sm font-medium text-gray-900">Odvětví</Label>
+              <Label htmlFor="industry" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Odvětví</Label>
               <Select value={formData.industry as string || ''} onValueChange={(value) => handleInputChange('industry', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Oblast podnikání" />
@@ -1526,7 +1529,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="logo_style" className="text-sm font-medium text-gray-900">Styl loga</Label>
+              <Label htmlFor="logo_style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl loga</Label>
               <Select value={formData.logo_style as string || ''} onValueChange={(value) => handleInputChange('logo_style', value)}>
                 <SelectTrigger className="mt-2">
                   <SelectValue placeholder="Preferovaný styl" />
@@ -1542,7 +1545,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </Select>
             </div>
             <div>
-              <Label htmlFor="colors" className="text-sm font-medium text-gray-900">Preferované barvy</Label>
+              <Label htmlFor="colors" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Preferované barvy</Label>
               <Input
                 id="colors"
                 placeholder="Např. modrá, červená, zelená..."
@@ -1552,7 +1555,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               />
             </div>
             <div>
-              <Label htmlFor="logo_elements" className="text-sm font-medium text-gray-900">Prvky loga</Label>
+              <Label htmlFor="logo_elements" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Prvky loga</Label>
               <Textarea
                 id="logo_elements"
                 placeholder="Co by mělo logo obsahovat? Symboly, ikony, specifické prvky..."
@@ -1569,7 +1572,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return (
           <div className="space-y-6">
             <div>
-              <Label htmlFor="topic" className="text-sm font-medium text-gray-900">
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
                 Téma <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -1647,24 +1650,24 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             {/* Left side - Form */}
             <div className="flex-1 flex flex-col border-r border-gray-200">
               {/* Header */}
-              <div className="flex-shrink-0 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border-b border-gray-200 p-6 rounded-t-2xl">
+              <div className={`flex-shrink-0 ${themeColors.variants.highlights.blue} border-b ${commonThemeClasses.border} p-6 rounded-t-2xl`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div className={`p-3 ${commonThemeClasses.card} rounded-xl shadow-sm border ${commonThemeClasses.border}`}>
                       {icon}
                     </div>
                     <div>
                       <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">{title}</h2>
-                      <p className="text-sm text-gray-600 mt-1">{description}</p>
+                      <p className={`text-sm ${commonThemeClasses.textMuted} mt-1`}>{description}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex items-center gap-1">
                           <Sparkles className="h-3 w-3 text-blue-500" />
-                          <span className="text-xs text-blue-600 font-medium">AI Powered</span>
+                          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">AI Powered</span>
                         </div>
-                        <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+                        <div className={`w-1 h-1 ${commonThemeClasses.textMuted} rounded-full`}></div>
                         <div className="flex items-center gap-1">
                           <Zap className="h-3 w-3 text-green-500" />
-                          <span className="text-xs text-green-600 font-medium">Rychlé</span>
+                          <span className="text-xs text-green-600 dark:text-green-400 font-medium">Rychlé</span>
                         </div>
                       </div>
                     </div>
@@ -1673,7 +1676,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                     variant="ghost"
                     size="sm"
                     onClick={onClose}
-                    className="h-9 w-9 p-0 hover:bg-white/80 rounded-xl"
+                    className={`h-9 w-9 p-0 hover:${commonThemeClasses.card} rounded-xl`}
                   >
                     <X className="h-5 w-5" />
                   </Button>
@@ -1686,10 +1689,10 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                   {/* Form Fields */}
                   <div>
                     <div className="flex items-center gap-2 mb-6">
-                      <div className="p-2 bg-blue-100 rounded-lg">
-                        <Edit3 className="h-4 w-4 text-blue-600" />
+                      <div className="p-2 bg-blue-100 dark:bg-blue-900/50 rounded-lg">
+                        <Edit3 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       </div>
-                      <h3 className="text-lg font-semibold text-gray-900">Základní nastavení</h3>
+                      <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>Základní nastavení</h3>
                     </div>
                     <div className="space-y-6">
                       {renderFormFields()}
@@ -1699,7 +1702,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </div>
 
               {/* Footer */}
-              <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 p-6 rounded-bl-2xl">
+              <div className={`flex-shrink-0 ${commonThemeClasses.card} border-t ${commonThemeClasses.border} p-6 rounded-bl-2xl`}>
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
@@ -1726,11 +1729,6 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                     )}
                   </Button>
                 </div>
-                {!hasRequiredFields() && (
-                  <p className="text-xs text-gray-500 mt-2 text-center">
-                    Vyplňte požadovaná pole pro pokračování
-                  </p>
-                )}
               </div>
             </div>
 
@@ -1756,7 +1754,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 
                 {selectedData.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-xs text-gray-600 mb-2 font-medium">Vybraná data:</p>
+                    <p className="text-xs ${commonThemeClasses.textMuted} mb-2 font-medium">Vybraná data:</p>
                     <div className="flex flex-wrap gap-2">
                       {selectedData.map((item, index) => {
                         const [dataType, id] = item.split(':');
@@ -1821,7 +1819,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                   {getFileIcon(file.type)}
                                   <div className="flex-1 min-w-0">
                                     <div className="text-xs font-medium truncate">{file.name}</div>
-                                    <div className="text-xs text-gray-500">{formatFileSize(file.size)}</div>
+                                    <div className="text-xs ${commonThemeClasses.textMuted}">{formatFileSize(file.size)}</div>
                                   </div>
                                   {isSelected && <Check className="h-4 w-4 text-blue-600" />}
                                 </div>
@@ -1853,7 +1851,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                   <LinkIcon className="h-4 w-4" />
                                   <div className="flex-1 min-w-0">
                                     <div className="text-xs font-medium truncate">{url.title || url.url}</div>
-                                    <div className="text-xs text-gray-500 truncate">{url.url}</div>
+                                    <div className="text-xs ${commonThemeClasses.textMuted} truncate">{url.url}</div>
                                   </div>
                                   {isSelected && <Check className="h-4 w-4 text-blue-600" />}
                                 </div>
@@ -1885,7 +1883,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                                   <Type className="h-4 w-4" />
                                   <div className="flex-1 min-w-0">
                                     <div className="text-xs font-medium truncate">{text.title || 'Bez názvu'}</div>
-                                    <div className="text-xs text-gray-500 truncate">{text.content}</div>
+                                    <div className="text-xs ${commonThemeClasses.textMuted} truncate">{text.content}</div>
                                   </div>
                                   {isSelected && <Check className="h-4 w-4 text-blue-600" />}
                                 </div>
@@ -1897,9 +1895,9 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
                       {userFiles.length === 0 && userUrls.length === 0 && userTexts.length === 0 && (
                         <div className="text-center py-4">
-                          <Database className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                          <p className="text-sm text-gray-500">Zatím nemáte žádná data</p>
-                          <p className="text-xs text-gray-400">Nahrajte soubory, URL nebo texty pro lepší výsledky</p>
+                          <Database className="h-8 w-8 ${commonThemeClasses.textMuted} mx-auto mb-2" />
+                          <p className="text-sm ${commonThemeClasses.textMuted}">Zatím nemáte žádná data</p>
+                          <p className="text-xs ${commonThemeClasses.textMuted}">Nahrajte soubory, URL nebo texty pro lepší výsledky</p>
                         </div>
                       )}
                     </CardContent>
@@ -1908,9 +1906,9 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
                 {!showDataSelector && (
                   <div className="text-center py-8">
-                    <Database className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-sm text-gray-500 mb-2">Vylepšte výsledky pomocí vašich dat</p>
-                    <p className="text-xs text-gray-400">
+                    <Database className="h-12 w-12 ${commonThemeClasses.textMuted} mx-auto mb-4" />
+                    <p className="text-sm ${commonThemeClasses.textMuted} mb-2">Vylepšte výsledky pomocí vašich dat</p>
+                    <p className="text-xs ${commonThemeClasses.textMuted}">
                       Klikněte na "Vybrat data" pro použití nahraných souborů, URL nebo textů
                     </p>
                   </div>

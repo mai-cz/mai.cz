@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useUserRoles } from "@/hooks/useUserRoles";
+import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 type IntroPost = {
   id: string;
@@ -166,7 +167,7 @@ const CommunityProfiles = () => {
     <div className="space-y-4">
       {/* Formulář pro nové představení */}
       {currentUser && (
-        <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+        <div className={`${commonThemeClasses.card} rounded-lg p-4 space-y-3`}>
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
               <AvatarFallback className="text-sm">{userName.charAt(0)}</AvatarFallback>
@@ -177,14 +178,14 @@ const CommunityProfiles = () => {
                 } 
               />
             </Avatar>
-            <span className="text-sm font-medium text-gray-700">{userName}</span>
+            <span className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>{userName}</span>
           </div>
           
           <Textarea
             placeholder="Ahoj! Jsem... (napište krátce kdo jste, čím se zabýváte, co vás zajímá na AI)"
             value={newIntro}
             onChange={(e) => setNewIntro(e.target.value)}
-            className="min-h-[80px] resize-none border-gray-300 focus:border-blue-500"
+            className="min-h-[80px] resize-none"
           />
           
           <div className="flex justify-end">
@@ -206,7 +207,7 @@ const CommunityProfiles = () => {
         {introPosts.map((post) => (
           <div key={post.id} className="flex gap-3 py-2">
             <Avatar className="h-8 w-8 flex-shrink-0">
-              <AvatarFallback className="text-sm bg-blue-100 text-blue-700">
+              <AvatarFallback className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
                 {post.author_avatar || post.author_name.charAt(0)}
               </AvatarFallback>
               <AvatarImage 
@@ -220,12 +221,12 @@ const CommunityProfiles = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-2 mb-1">
-                  <span className="text-sm font-medium text-gray-900">{post.author_name}</span>
-                  <span className="text-xs text-gray-500">{formatTimeAgo(post.created_at)}</span>
+                  <span className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>{post.author_name}</span>
+                  <span className={`text-xs ${commonThemeClasses.textMuted}`}>{formatTimeAgo(post.created_at)}</span>
                 </div>
                 {(isAdmin || (currentUser && post.user_id === currentUser.id)) && (
                   <button
-                    className="p-1 text-gray-400 hover:text-red-500"
+                    className={`p-1 ${commonThemeClasses.textMuted} hover:text-red-500 dark:hover:text-red-400`}
                     title="Smazat příspěvek"
                     onClick={async () => {
                       if (window.confirm('Opravdu chcete smazat tento příspěvek?')) {
@@ -257,7 +258,7 @@ const CommunityProfiles = () => {
                 )}
               </div>
               
-              <div className="text-sm text-gray-700 leading-relaxed">
+              <div className={`text-sm ${commonThemeClasses.textMuted} leading-relaxed`}>
                 {post.content.replace('#představení', '').trim()}
               </div>
             </div>
@@ -266,7 +267,7 @@ const CommunityProfiles = () => {
       </div>
 
       {introPosts.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
+        <div className={`text-center py-8 ${commonThemeClasses.textMuted}`}>
           <p className="text-sm">Zatím se nikdo nepředstavil. Buďte první!</p>
         </div>
       )}

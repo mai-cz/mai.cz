@@ -14,13 +14,13 @@ export const DashboardLoading = ({
   return (
     <div className={cn(
       "fixed inset-0 z-50 flex items-center justify-center",
-      "bg-white",
+      "bg-background",
       className
     )}>
       {/* Subtle background decoration */}
       <div className="absolute inset-0 overflow-hidden">
         {/* Very subtle gradient overlay */}
-        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-gradient-to-r from-gray-50 to-gray-100 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 opacity-50"></div>
+        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-gradient-to-r from-muted/30 to-muted/50 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 opacity-50"></div>
       </div>
       
       {/* Main loading content */}

@@ -14,6 +14,7 @@ import {
   getFunctionById
 } from "./registry";
 import { QuickFunctionProps, QuickFunction } from "./types";
+import { commonThemeClasses, themeColors } from "../../lib/theme-colors";
 
 const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({ 
   openSlidePanel, 
@@ -88,10 +89,10 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
 
   const getTierColor = (tier: string): string => {
     switch (tier) {
-      case 'top': return 'bg-green-100 text-green-800 border-green-200';
-      case 'high': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'top': return themeColors.variants.badges.top;
+      case 'high': return themeColors.variants.badges.high;
+      case 'medium': return themeColors.variants.badges.medium;
+      default: return themeColors.variants.badges.default;
     }
   };
 
@@ -107,11 +108,11 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
   const filteredFunctions = getFilteredFunctions();
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
       {/* Header */}
       <div className="text-center space-y-4">
-        <h1 className="text-3xl font-bold text-gray-900">Rychlé funkce</h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+        <h1 className={`text-3xl ${commonThemeClasses.headingPrimary}`}>Rychlé funkce</h1>
+        <p className={`text-lg ${commonThemeClasses.textMuted} max-w-2xl mx-auto`}>
           Ušetřete čas s AI nástroji. Vyberte funkci a nechte nás pracovat za vás.
         </p>
       </div>
@@ -120,7 +121,7 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="flex-1 max-w-md">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 ${commonThemeClasses.textMuted} h-4 w-4`} />
             <Input
               placeholder="Hledat funkce..."
               value={searchTerm}
@@ -131,7 +132,7 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-500" />
+          <Filter className={`h-4 w-4 ${commonThemeClasses.textMuted}`} />
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-48">
               <SelectValue />
@@ -158,14 +159,14 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
 
       {/* Personalized recommendations */}
       {selectedCategory === 'personalized' && userOnboardingData && (
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border border-blue-200">
+        <div className={`${commonThemeClasses.highlightBlue} p-6 rounded-lg border`}>
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="h-5 w-5 text-blue-600" />
-            <h3 className="text-lg font-semibold text-blue-900">
+            <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100">
               Doporučeno pro vás
             </h3>
           </div>
-          <p className="text-blue-700 text-sm">
+          <p className="text-blue-700 dark:text-blue-300 text-sm">
             Na základě vašich use-casů: {userOnboardingData.use_cases?.join(', ')}
           </p>
         </div>
@@ -176,17 +177,17 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
         {filteredFunctions.map((func) => (
           <Card 
             key={func.id}
-            className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:border-blue-300 group"
+            className={`${commonThemeClasses.cardHover} cursor-pointer transition-all duration-200 group`}
             onClick={() => handleFunctionClick(func)}
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-2">
-                  <div className="p-2 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
+                  <div className={`p-2 ${themeColors.variants.iconBackgrounds.blue} rounded-lg group-hover:bg-blue-500/20 transition-colors`}>
                     {func.icon}
                   </div>
                   <div>
-                    <CardTitle className="text-base font-semibold text-gray-900">
+                    <CardTitle className={`text-base font-semibold ${commonThemeClasses.headingPrimary}`}>
                       {func.title}
                     </CardTitle>
                     <Badge 
@@ -197,11 +198,11 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
                     </Badge>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                <ArrowRight className={`h-4 w-4 ${commonThemeClasses.textMuted} group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors`} />
               </div>
             </CardHeader>
             <CardContent className="pt-0">
-              <p className="text-sm text-gray-600 mb-3">
+              <p className={`text-sm ${commonThemeClasses.textMuted} mb-3`}>
                 {func.description}
               </p>
               <div className="flex items-center justify-between">
@@ -212,7 +213,7 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
                     </Badge>
                   ))}
                 </div>
-                <div className="text-xs text-gray-500 font-medium">
+                <div className={`text-xs ${commonThemeClasses.textMuted} font-medium`}>
                   {func.tier === 'top' && <TrendingUp className="h-3 w-3 inline mr-1" />}
                   {func.category}
                 </div>
@@ -238,13 +239,13 @@ const QuickFunctionsPageRefactored: React.FC<QuickFunctionProps> = ({
       {/* Empty State */}
       {filteredFunctions.length === 0 && (
         <div className="text-center py-12">
-          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-            <Search className="h-8 w-8 text-gray-400" />
+          <div className={`w-16 h-16 mx-auto mb-4 ${commonThemeClasses.emptyState} rounded-full flex items-center justify-center`}>
+            <Search className={`h-8 w-8 ${commonThemeClasses.textMuted}`} />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
+          <h3 className={`text-lg font-medium ${commonThemeClasses.headingPrimary} mb-2`}>
             Žádné funkce nenalezeny
           </h3>
-          <p className="text-gray-600 mb-4">
+          <p className={`${commonThemeClasses.textMuted} mb-4`}>
             Zkuste upravit vyhledávací kritéria nebo vybrat jinou kategorii.
           </p>
           <Button 

@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface UserActivity {
   id: string;
@@ -73,43 +74,43 @@ const HistoryPage = ({
 
   const getActivityIcon = (activityType: string) => {
     switch (activityType) {
-      case 'file_upload': return <Upload className="h-5 w-5 text-blue-600" />;
-      case 'file_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
-      case 'url_add': return <LinkIcon className="h-5 w-5 text-green-600" />;
-      case 'text_add': return <Type className="h-5 w-5 text-purple-600" />;
-      case 'quick_function': return <Zap className="h-5 w-5 text-yellow-600" />;
-      case 'data_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
-      case 'subscription_change': return <CreditCard className="h-5 w-5 text-emerald-600" />;
-      case 'agent_create': return <Brain className="h-5 w-5 text-indigo-600" />;
-      case 'agent_edit': return <Settings className="h-5 w-5 text-orange-600" />;
-      case 'agent_delete': return <Trash2 className="h-5 w-5 text-red-600" />;
-      case 'agent_activate': return <Settings className="h-5 w-5 text-green-600" />;
-      case 'community_post': return <MessageSquare className="h-5 w-5 text-blue-500" />;
-      case 'community_comment': return <Users className="h-5 w-5 text-teal-600" />;
-      case 'community_like': return <Heart className="h-5 w-5 text-pink-600" />;
-      case 'profile_update': return <Users className="h-5 w-5 text-gray-600" />;
-      case 'data_export': return <Download className="h-5 w-5 text-cyan-600" />;
-      default: return <FileText className="h-5 w-5 text-gray-500" />;
+      case 'file_upload': return <Upload className="h-5 w-5 text-blue-600 dark:text-blue-400" />;
+      case 'file_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
+      case 'url_add': return <LinkIcon className="h-5 w-5 text-green-600 dark:text-green-400" />;
+      case 'text_add': return <Type className="h-5 w-5 text-purple-600 dark:text-purple-400" />;
+      case 'quick_function': return <Zap className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />;
+      case 'data_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
+      case 'subscription_change': return <CreditCard className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />;
+      case 'agent_create': return <Brain className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />;
+      case 'agent_edit': return <Settings className="h-5 w-5 text-orange-600 dark:text-orange-400" />;
+      case 'agent_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
+      case 'agent_activate': return <Settings className="h-5 w-5 text-green-600 dark:text-green-400" />;
+      case 'community_post': return <MessageSquare className="h-5 w-5 text-blue-500 dark:text-blue-400" />;
+      case 'community_comment': return <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />;
+      case 'community_like': return <Heart className="h-5 w-5 text-pink-600 dark:text-pink-400" />;
+      case 'profile_update': return <Users className={`h-5 w-5 ${commonThemeClasses.textMuted}`} />;
+      case 'data_export': return <Download className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />;
+      default: return <FileText className={`h-5 w-5 ${commonThemeClasses.textMuted}`} />;
     }
   };
 
   const getFunctionIcon = (functionType: string) => {
     switch (functionType) {
-      case 'facebook': return <Facebook className="h-4 w-4 text-blue-600" />;
-      case 'instagram': return <Instagram className="h-4 w-4 text-pink-500" />;
+      case 'facebook': return <Facebook className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
+      case 'instagram': return <Instagram className="h-4 w-4 text-pink-500 dark:text-pink-400" />;
       case 'twitter': return <Twitter className="h-4 w-4 text-blue-400" />;
-      case 'youtube': return <Youtube className="h-4 w-4 text-red-500" />;
-      case 'tiktok': return <div className="w-4 h-4 bg-black rounded flex items-center justify-center text-white text-xs font-bold">T</div>;
-      case 'blog': return <FileText className="h-4 w-4 text-gray-600" />;
-      case 'product': return <ShoppingBag className="h-4 w-4 text-green-600" />;
-      case 'ads': return <Megaphone className="h-4 w-4 text-orange-500" />;
-      case 'content-ideas': return <Brain className="h-4 w-4 text-purple-500" />;
-      case 'ad-image-generator': return <Image className="h-4 w-4 text-blue-500" />;
-      case 'video-transcription': return <Video className="h-4 w-4 text-purple-600" />;
-      case 'audio-transcription': return <Mic className="h-4 w-4 text-red-500" />;
-      case 'language-translation': return <Languages className="h-4 w-4 text-green-600" />;
-      case 'presentation-maker': return <Presentation className="h-4 w-4 text-indigo-600" />;
-      case 'logo-generator': return <Palette className="h-4 w-4 text-pink-600" />;
+      case 'youtube': return <Youtube className="h-4 w-4 text-red-500 dark:text-red-400" />;
+      case 'tiktok': return <div className="w-4 h-4 bg-black dark:bg-white rounded flex items-center justify-center text-white dark:text-black text-xs font-bold">T</div>;
+      case 'blog': return <FileText className={`h-4 w-4 ${commonThemeClasses.textMuted}`} />;
+      case 'product': return <ShoppingBag className="h-4 w-4 text-green-600 dark:text-green-400" />;
+      case 'ads': return <Megaphone className="h-4 w-4 text-orange-500 dark:text-orange-400" />;
+      case 'content-ideas': return <Brain className="h-4 w-4 text-purple-500 dark:text-purple-400" />;
+      case 'ad-image-generator': return <Image className="h-4 w-4 text-blue-500 dark:text-blue-400" />;
+      case 'video-transcription': return <Video className="h-4 w-4 text-purple-600 dark:text-purple-400" />;
+      case 'audio-transcription': return <Mic className="h-4 w-4 text-red-500 dark:text-red-400" />;
+      case 'language-translation': return <Languages className="h-4 w-4 text-green-600 dark:text-green-400" />;
+      case 'presentation-maker': return <Presentation className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />;
+      case 'logo-generator': return <Palette className="h-4 w-4 text-pink-600 dark:text-pink-400" />;
       default: return <Zap className="h-4 w-4" />;
     }
   };
@@ -120,14 +121,14 @@ const HistoryPage = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Historie aktivit</h2>
-        <p className="text-gray-600">Přehled vašich rozpracovaných a dokončených aktivit</p>
+        <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Historie aktivit</h2>
+        <p className={commonThemeClasses.textMuted}>Přehled vašich rozpracovaných a dokončených aktivit</p>
       </div>
 
       <Tabs value={activeHistoryTab} onValueChange={setActiveHistoryTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2 bg-muted border border-border rounded-lg mb-4">
           <TabsTrigger value="activities" className="flex items-center gap-2">
             <Brain className="h-4 w-4" />
             Aktivity uživatele ({userActivities.length})
@@ -141,41 +142,41 @@ const HistoryPage = ({
         <TabsContent value="activities" className="mt-6">
           {isLoadingActivities ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-gray-500">Načítám aktivity...</p>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className={commonThemeClasses.textMuted}>Načítám aktivity...</p>
             </div>
           ) : userActivities.length === 0 ? (
             <div className="text-center py-8">
-              <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 mb-2">Zatím nemáte žádné aktivity</p>
-              <p className="text-sm text-gray-400">
+              <Brain className={`h-12 w-12 ${commonThemeClasses.textMuted}/60 mx-auto mb-4`} />
+              <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte žádné aktivity</p>
+              <p className={`text-sm ${commonThemeClasses.textMuted}/80`}>
                 Aktivity se zde zobrazí po nahrání souborů, vytvoření agentů a dalších akcích
               </p>
             </div>
           ) : (
             <div className="space-y-4">
               {userActivities.map((activity) => (
-                <Card key={activity.id} className="hover:shadow-md transition-shadow">
+                <Card key={activity.id} className={`${commonThemeClasses.cardHover} transition-shadow`}>
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4 flex-1">
-                        <div className="flex-shrink-0 p-2 bg-gray-100 rounded-lg">
+                        <div className={`flex-shrink-0 p-2 bg-muted rounded-lg`}>
                           {getActivityIcon(activity.activity_type)}
                         </div>
                         
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="font-semibold text-gray-900">{activity.title}</h3>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-green-600 bg-green-100">
+                            <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>{activity.title}</h3>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${themeColors.variants.badges.top}`}>
                               Dokončeno
                             </span>
                           </div>
                           
                           {activity.description && (
-                            <p className="text-sm text-gray-600 mb-3">{activity.description}</p>
+                            <p className={`text-sm ${commonThemeClasses.textMuted} mb-3`}>{activity.description}</p>
                           )}
                           
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
+                          <div className={`flex items-center gap-4 text-xs ${commonThemeClasses.textMuted}`}>
                             <div className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               <span>
@@ -187,7 +188,7 @@ const HistoryPage = ({
                                 })}
                               </span>
                             </div>
-                            <span className="text-gray-400">•</span>
+                            <span className={`${commonThemeClasses.textMuted}/60`}>•</span>
                             <span className="capitalize">{activity.activity_type.replace('_', ' ')}</span>
                           </div>
                         </div>

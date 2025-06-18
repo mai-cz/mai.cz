@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import PersonalizedGreeting from './PersonalizedGreeting';
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
+import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface UploadedFile {
   name: string;
@@ -242,8 +243,8 @@ const OverviewPage = ({
       {/* Quick Actions - Primary CTAs */}
       <div className="space-y-4">
         <div className="text-center">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Kam chcete pokračovat?</h3>
-          <p className="text-gray-600 text-sm">Vyberte si, co vás zajímá nejvíce</p>
+          <h3 className="text-lg font-semibold text-foreground mb-2">Kam chcete pokračovat?</h3>
+          <p className="text-muted-foreground text-sm">Vyberte si, co vás zajímá nejvíce</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
@@ -251,11 +252,11 @@ const OverviewPage = ({
             <Card 
               key={index}
               onClick={action.action}
-              className={`group cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                action.highlight 
-                  ? 'ring-2 ring-blue-200 bg-blue-50/30 hover:ring-blue-300' 
-                  : 'hover:shadow-md border-gray-200 hover:border-gray-300'
-              }`}
+                              className={`group cursor-pointer transition-all duration-200 hover:shadow-lg border ${
+                  action.highlight 
+                    ? 'ring-2 ring-primary/20 bg-primary/5 hover:ring-primary/30 border-primary/20' 
+                    : 'hover:shadow-md border-border hover:border-border/80 bg-card'
+                }`}
             >
               <CardContent className="p-6">
                 <div className="flex items-center gap-4">
@@ -263,10 +264,10 @@ const OverviewPage = ({
                     {action.icon}
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900 mb-1">{action.title}</h4>
-                    <p className="text-sm text-gray-600">{action.description}</p>
+                    <h4 className="font-semibold text-card-foreground mb-1">{action.title}</h4>
+                    <p className="text-sm text-muted-foreground">{action.description}</p>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                 </div>
               </CardContent>
             </Card>
@@ -277,17 +278,17 @@ const OverviewPage = ({
       {/* Getting Started Steps - Minimalistic */}
       <div className="space-y-4">
         <div className="text-center">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Začínáme</h3>
-          <p className="text-gray-600 text-sm">
+          <h3 className="text-lg font-semibold text-foreground mb-2">Začínáme</h3>
+          <p className="text-muted-foreground text-sm">
             {completedSteps === 4 ? 'Skvěle! Máte hotovo 🎉' : `${completedSteps}/4 kroků dokončeno`}
           </p>
         </div>
         
         <div className="max-w-3xl mx-auto">
           {/* Progress bar */}
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+          <div className="w-full bg-muted rounded-full h-2 mb-6">
             <div 
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              className="bg-primary h-2 rounded-full transition-all duration-300"
               style={{ width: `${progress.percentageComplete}%` }}
             ></div>
           </div>
@@ -302,8 +303,8 @@ const OverviewPage = ({
                   onClick={step.action}
                   className={`group p-4 rounded-xl border-2 transition-all duration-200 text-left ${
                     step.completed 
-                      ? 'bg-green-50 border-green-200 hover:bg-green-100' 
-                      : 'bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
+                      ? 'bg-green-500/10 border-green-500/30 hover:bg-green-500/15' 
+                      : 'bg-muted/50 border-border hover:bg-muted/70 hover:border-border/80'
                   }`}
                 >
                   <div className="flex items-center gap-3 mb-2">
@@ -318,8 +319,8 @@ const OverviewPage = ({
                       <CheckCircle className="w-4 h-4 text-green-600" />
                     )}
                   </div>
-                  <h4 className="font-semibold text-gray-900 text-sm mb-1">{step.title}</h4>
-                  <p className="text-xs text-gray-600">{step.description}</p>
+                  <h4 className="font-semibold text-foreground text-sm mb-1">{step.title}</h4>
+                  <p className="text-xs text-muted-foreground">{step.description}</p>
                 </button>
               );
             })}
@@ -329,19 +330,19 @@ const OverviewPage = ({
 
       {/* Simple Progress for New Users */}
       {isNewUser && (
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 border border-blue-100">
+        <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-2xl p-6 border border-primary/20">
           <div className="text-center max-w-md mx-auto">
-            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="h-6 w-6 text-white" />
-            </div>
-            <h3 className="font-semibold text-gray-900 mb-2">Vítejte v Mai.cz!</h3>
-            <p className="text-gray-600 text-sm mb-4">
-              Začněte s rychlými funkcemi a objevte sílu AI pro vaši práci
-            </p>
-            <Button 
-              onClick={() => navigate('/dashboard/rychle-funkce')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6"
-            >
+                          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Vítejte v Mai.cz!</h3>
+              <p className="text-muted-foreground text-sm mb-4">
+                Začněte s rychlými funkcemi a objevte sílu AI pro vaši práci
+              </p>
+              <Button 
+                onClick={() => navigate('/dashboard/rychle-funkce')}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
+              >
               Začít používat AI
             </Button>
           </div>
@@ -353,36 +354,36 @@ const OverviewPage = ({
         <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
           <button 
             onClick={() => navigate('/dashboard/moje-data')}
-            className="group p-4 text-center bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors"
+            className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
           >
-            <div className="text-2xl font-bold text-gray-900 mb-1">
+            <div className="text-2xl font-bold text-foreground mb-1">
               {uploadedFiles.length + userUrls.length + userTexts.length}
             </div>
-            <div className="text-xs text-gray-600 group-hover:text-gray-700">
+            <div className="text-xs text-muted-foreground group-hover:text-foreground">
               Uložená data
             </div>
           </button>
           
           <button 
             onClick={() => navigate('/dashboard/rychle-funkce')}
-            className="group p-4 text-center bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+            className="group p-4 text-center bg-primary/10 hover:bg-primary/20 rounded-xl border border-primary/20 transition-colors"
           >
-            <div className="text-2xl font-bold text-blue-900 mb-1">
+            <div className="text-2xl font-bold text-primary mb-1">
               {quickFunctionHistory.length}
             </div>
-            <div className="text-xs text-blue-700 group-hover:text-blue-800">
+            <div className="text-xs text-primary group-hover:text-primary-foreground">
               AI funkce
             </div>
           </button>
           
           <button 
             onClick={() => navigate('/dashboard/historie')}
-            className="group p-4 text-center bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors"
+            className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
           >
-            <div className="text-2xl font-bold text-gray-900 mb-1">
+            <div className="text-2xl font-bold text-foreground mb-1">
               {totalActivities}
             </div>
-            <div className="text-xs text-gray-600 group-hover:text-gray-700">
+            <div className="text-xs text-muted-foreground group-hover:text-foreground">
               Aktivity
             </div>
           </button>
@@ -390,18 +391,18 @@ const OverviewPage = ({
       )}
 
       {/* Secondary Navigation */}
-      <div className="pt-4 border-t border-gray-100">
+      <div className="pt-4 border-t border-border">
         <div className="flex justify-center gap-6 text-sm">
           <button 
             onClick={() => navigate('/dashboard/komunita')}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
           >
             <Hand className="h-4 w-4" />
             Představte se 👋
           </button>
           <button 
             onClick={() => navigate('/dashboard/moje-data')}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
           >
             <Upload className="h-4 w-4" />
             Nahrajte svá data 🔒

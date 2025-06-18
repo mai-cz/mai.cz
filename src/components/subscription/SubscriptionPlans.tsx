@@ -15,6 +15,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { useSubscription } from "@/hooks/useSubscription";
 import PaymentSuccess from "./PaymentSuccess";
+import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface PlanFeature {
   text: string;
@@ -122,17 +123,17 @@ export default function SubscriptionPlans() {
   if (subscriptionLoading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12">
+    <div className={`max-w-5xl mx-auto space-y-12 ${commonThemeClasses.pageContainer}`}>
       {/* Header */}
       <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold text-gray-900">Jednoduché ceny</h1>
-        <p className="text-xl text-gray-600">
+        <h1 className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>Jednoduché ceny</h1>
+        <p className={`text-xl ${commonThemeClasses.textMuted}`}>
           Začněte zdarma, upgradujte když potřebujete více
         </p>
         <Badge variant="outline" className="text-sm px-3 py-1">
@@ -151,13 +152,13 @@ export default function SubscriptionPlans() {
               key={plan.id}
               className={`relative transition-all duration-200 ${
                 plan.popular 
-                  ? "border-2 border-gray-900 shadow-lg" 
-                  : "border border-gray-200 hover:border-gray-300"
-              } ${isCurrentPlan ? "bg-gray-50" : "hover:shadow-md"}`}
+                  ? `border-2 ${themeColors.variants.highlightBorders.blue} shadow-lg` 
+                  : `${commonThemeClasses.card} hover:border-accent-foreground/20`
+              } ${isCurrentPlan ? `${themeColors.variants.highlights.blue}` : `${commonThemeClasses.cardHover}`}`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-gray-900 text-white px-3 py-1">
+                  <Badge className="bg-blue-600 dark:bg-blue-500 text-white px-3 py-1">
                     Nejpopulárnější
                   </Badge>
                 </div>
@@ -168,20 +169,20 @@ export default function SubscriptionPlans() {
                   {/* Plan Header */}
                   <div className="space-y-2">
                     <IconComponent className={`h-8 w-8 mx-auto ${
-                      plan.id === 'free' ? 'text-gray-600' :
-                      plan.id === 'pro' ? 'text-gray-900' : 'text-blue-600'
+                      plan.id === 'free' ? commonThemeClasses.textMuted :
+                      plan.id === 'pro' ? commonThemeClasses.headingPrimary : 'text-blue-600 dark:text-blue-400'
                     }`} />
-                    <h3 className="text-2xl font-bold text-gray-900">{plan.name}</h3>
-                    <p className="text-gray-500">{plan.description}</p>
+                    <h3 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary}`}>{plan.name}</h3>
+                    <p className={commonThemeClasses.textMuted}>{plan.description}</p>
                   </div>
 
                   {/* Pricing */}
                   <div className="space-y-1">
-                    <div className="text-4xl font-bold text-gray-900">
+                    <div className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>
                       {plan.price}
                     </div>
                     {plan.period && (
-                      <div className="text-gray-500">/ {plan.period}</div>
+                      <div className={commonThemeClasses.textMuted}>/ {plan.period}</div>
                     )}
                   </div>
 
@@ -190,14 +191,14 @@ export default function SubscriptionPlans() {
                     {plan.features.map((feature, index) => (
                       <div key={index} className="flex items-center gap-3">
                         <div className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${
-                          feature.included ? "bg-green-100" : "bg-gray-100"
+                          feature.included ? themeColors.variants.highlights.green : "bg-muted"
                         }`}>
                           <Check className={`w-2.5 h-2.5 ${
-                            feature.included ? "text-green-600" : "text-gray-400"
+                            feature.included ? "text-green-600 dark:text-green-400" : commonThemeClasses.textMuted
                           }`} />
                         </div>
                         <span className={`text-sm ${
-                          feature.included ? "text-gray-900" : "text-gray-400"
+                          feature.included ? commonThemeClasses.headingPrimary : commonThemeClasses.textMuted
                         }`}>
                           {feature.text}
                         </span>
@@ -205,35 +206,47 @@ export default function SubscriptionPlans() {
                     ))}
                   </div>
 
-                  {/* CTA Button */}
-                  <Button
-                    className={`w-full h-12 font-medium ${
-                      plan.popular && !isCurrentPlan
-                        ? "bg-gray-900 hover:bg-gray-800 text-white"
-                        : plan.id === "enterprise" && !isCurrentPlan
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : ""
-                    }`}
-                    variant={isCurrentPlan ? "outline" : plan.popular ? "default" : "outline"}
-                    onClick={() => handlePlanSelect(plan.id)}
-                    disabled={isLoading === plan.id || isCurrentPlan}
-                  >
-                    {isLoading === plan.id ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                        Načítání...
-                      </>
-                    ) : isCurrentPlan ? (
-                      "Aktuální plán"
+                  {/* Action Button */}
+                  <div className="pt-4">
+                    {isCurrentPlan ? (
+                      <Button variant="outline" className="w-full" disabled>
+                        Aktuální plán
+                      </Button>
                     ) : plan.id === "enterprise" ? (
-                      "Kontaktovat"
+                      <Button 
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                        onClick={() => handlePlanSelect(plan.id)}
+                        disabled={isLoading === plan.id}
+                      >
+                        {isLoading === plan.id ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        ) : (
+                          <>
+                            Kontaktovat
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </>
+                        )}
+                      </Button>
                     ) : (
-                      <>
-                        Vybrat {plan.name}
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </>
+                      <Button 
+                        className={`w-full ${
+                          plan.popular 
+                            ? "bg-blue-600 hover:bg-blue-700 text-white"
+                            : "bg-blue-600 hover:bg-blue-700 text-white"
+                        }`}
+                        onClick={() => handlePlanSelect(plan.id)}
+                        disabled={isLoading === plan.id}
+                      >
+                        {isLoading === plan.id ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        ) : plan.popular ? (
+                          `Vybrat Pro profesionály`
+                        ) : (
+                          `Vybrat ${plan.name}`
+                        )}
+                      </Button>
                     )}
-                  </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -241,32 +254,26 @@ export default function SubscriptionPlans() {
         })}
       </div>
 
-      {/* Enterprise Contact */}
-      <div id="enterprise-contact" className="text-center space-y-6">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-gray-900">Potřebujete firemní řešení?</h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Vytvoříme pro vás customizované AI agenty přesně na míru vašim potřebám.
-          </p>
-        </div>
-        
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-          <Button 
-            variant="outline"
-            className="border-gray-300 hover:bg-gray-50"
-            onClick={() => window.open('tel:+420771110568')}
-          >
-            <Phone className="w-4 h-4 mr-2" />
-            +420 771 110 568
-          </Button>
-          <Button 
-            variant="outline"
-            className="border-gray-300 hover:bg-gray-50"
-            onClick={() => window.open('mailto:ai@mai.cz')}
-          >
-            <Mail className="w-4 h-4 mr-2" />
-            ai@mai.cz
-          </Button>
+      {/* Enterprise Contact Section */}
+      <div id="enterprise-contact" className={`${themeColors.variants.highlights.blue} rounded-lg p-8 border`}>
+        <div className="max-w-2xl mx-auto text-center space-y-6">
+          <div className="space-y-2">
+            <h3 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Firemní řešení</h3>
+            <p className="text-blue-700 dark:text-blue-300">
+              Potřebujete custom řešení pro vaši firmu? Kontaktujte nás pro individuální nabídku.
+            </p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
+              <Mail className="mr-2 h-4 w-4" />
+              Email: enterprise@mai.cz
+            </Button>
+            <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
+              <Phone className="mr-2 h-4 w-4" />
+              Telefon: +420 123 456 789
+            </Button>
+          </div>
         </div>
       </div>
 

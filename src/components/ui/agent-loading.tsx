@@ -42,7 +42,7 @@ export const AgentLoading = ({
       <div className="relative">
         {/* Main container with subtle gradient */}
         <div className={cn(
-          "relative rounded-full bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 flex items-center justify-center shadow-sm",
+          "relative rounded-full bg-gradient-to-br from-muted/50 to-muted border border-border flex items-center justify-center shadow-sm",
           "transition-all duration-1000 ease-in-out",
           currentSize.container
         )}>
@@ -53,14 +53,14 @@ export const AgentLoading = ({
             "animate-spin opacity-60",
             currentSize.container
           )} style={{ animationDuration: '3s' }}>
-            <div className="absolute inset-1 rounded-full bg-white"></div>
+            <div className="absolute inset-1 rounded-full bg-background"></div>
           </div>
 
           {/* Central brain icon */}
           <div className="relative z-10">
             <Brain 
               className={cn(
-                "text-gray-600 transition-colors duration-1000",
+                "text-muted-foreground transition-colors duration-1000",
                 currentSize.brain
               )} 
               strokeWidth={1.5}
@@ -93,7 +93,7 @@ export const AgentLoading = ({
       {/* Loading message */}
       <div className="text-center space-y-3">
         <p className={cn(
-          "font-medium text-gray-700",
+          "font-medium text-foreground",
           currentSize.text
         )}>
           {message}
@@ -102,15 +102,15 @@ export const AgentLoading = ({
         {/* Minimalist loading dots */}
         <div className="flex justify-center space-x-1.5">
           <div className={cn(
-            "bg-gray-400 rounded-full animate-pulse",
+            "bg-muted-foreground rounded-full animate-pulse",
             currentSize.dots
           )} style={{ animationDelay: '0s', animationDuration: '1.4s' }}></div>
           <div className={cn(
-            "bg-gray-400 rounded-full animate-pulse",
+            "bg-muted-foreground rounded-full animate-pulse",
             currentSize.dots
           )} style={{ animationDelay: '0.2s', animationDuration: '1.4s' }}></div>
           <div className={cn(
-            "bg-gray-400 rounded-full animate-pulse",
+            "bg-muted-foreground rounded-full animate-pulse",
             currentSize.dots
           )} style={{ animationDelay: '0.4s', animationDuration: '1.4s' }}></div>
         </div>

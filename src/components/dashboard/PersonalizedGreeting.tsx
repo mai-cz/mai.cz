@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { commonThemeClasses } from '@/lib/theme-colors';
 
 interface PersonalizedGreetingProps {
   user: any;
@@ -76,10 +77,10 @@ const PersonalizedGreeting = ({ user, lastActivity, quickFunctionCount }: Person
 
   return (
     <div className="text-center">
-      <h2 className="text-2xl font-bold text-gray-900 mb-3">
+      <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-3`}>
         {greeting}
       </h2>
-      <p className="text-gray-600 text-base leading-relaxed max-w-2xl mx-auto">
+      <p className={`${commonThemeClasses.textMuted} text-base leading-relaxed max-w-2xl mx-auto`}>
         {contextMessage}
       </p>
     </div>
