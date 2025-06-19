@@ -93,12 +93,13 @@ describe('useAuth Hook', () => {
       email: 'test@example.com',
       password: 'password123',
       options: {
-        emailRedirectTo: window.location.origin
+        emailRedirectTo: `${window.location.origin}/ucet/callback`
       }
     });
-    expect(mockToast).toHaveBeenCalledWith({
-      title: 'Registrace úspěšná',
-      description: 'Zkontrolujte svůj e-mail pro dokončení registrace.'
+    expect(result.current.authMessage).toEqual({
+      type: 'success',
+      title: 'Registrace úspěšná!',
+      description: 'Zkontrolujte svůj e-mail a klikněte na odkaz pro dokončení registrace.'
     });
   });
 
@@ -119,7 +120,7 @@ describe('useAuth Hook', () => {
     expect(mockSupabaseAuth.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`
+        redirectTo: `${window.location.origin}/ucet/callback`
       }
     });
   });

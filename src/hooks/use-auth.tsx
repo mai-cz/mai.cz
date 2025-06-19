@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,11 +11,18 @@ interface UseAuthProps {
   redirectTo?: string;
 }
 
+export type AuthMessage = {
+  type: 'success' | 'error' | 'info';
+  title: string;
+  description: string;
+} | null;
+
 export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [authMessage, setAuthMessage] = useState<AuthMessage>(null);
   
   // Check for user on mount
   useEffect(() => {
@@ -40,8 +47,16 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
     };
   }, []);
   
+  // Clear auth message
+  const clearAuthMessage = useCallback(() => {
+    setAuthMessage(null);
+  }, []);
+  
   // Email/password authentication
   const signInWithPassword = async (email: string, password: string) => {
+    // Clear any previous messages
+    setAuthMessage(null);
+    
     // Sanitize inputs
     const cleanEmail = sanitizeInput(email.toLowerCase());
     const cleanPassword = sanitizeInput(password);
@@ -99,6 +114,9 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
 
   // Sign up with email/password
   const signUpWithPassword = async (email: string, password: string) => {
+    // Clear any previous messages
+    setAuthMessage(null);
+    
     // Sanitize inputs
     const cleanEmail = sanitizeInput(email.toLowerCase());
     const cleanPassword = sanitizeInput(password);
@@ -143,7 +161,7 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
         email: cleanEmail,
         password: cleanPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/ucet/callback`,
         }
       });
 
@@ -151,22 +169,21 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
 
       // Check if user already exists
       if (data.user?.identities?.length === 0) {
-        toast({
+        setAuthMessage({
+          type: 'error',
           title: "Účet již existuje",
-          description: "Váš účet již existuje. Zkuste se přihlásit.",
-          variant: "destructive",
+          description: "Váš účet již existuje. Zkuste se přihlásit."
         });
-        navigate("/prihlaseni");
         return;
       }
 
       // For new registrations with email confirmation enabled
       if (data.user && !data.session) {
-        toast({
-          title: "Registrace úspěšná",
-          description: "Zkontrolujte svůj e-mail a klikněte na odkaz pro dokončení registrace.",
+        setAuthMessage({
+          type: 'success',
+          title: "Registrace úspěšná!",
+          description: "Zkontrolujte svůj e-mail a klikněte na odkaz pro dokončení registrace."
         });
-        navigate("/prihlaseni");
         return;
       }
 
@@ -181,10 +198,10 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       }
     } catch (error: any) {
       console.error("Authentication error:", error);
-      toast({
+      setAuthMessage({
+        type: 'error',
         title: "Chyba při registraci",
-        description: error.message || "Něco se pokazilo. Zkuste to prosím znovu.",
-        variant: "destructive",
+        description: error.message || "Něco se pokazilo. Zkuste to prosím znovu."
       });
     } finally {
       setIsLoading(false);
@@ -198,7 +215,7 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/ucet/callback`,
         },
       });
 
@@ -244,6 +261,8 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
   return {
     user,
     isLoading,
+    authMessage,
+    clearAuthMessage,
     signInWithPassword,
     signUpWithPassword,
     signInWithOAuth,

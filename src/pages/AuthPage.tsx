@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth, AuthFormType } from "@/hooks/use-auth";
-import { Loader2, Mail, Lock, Sparkles, Heart, Zap } from "lucide-react";
+import { Loader2, Mail, Lock, Sparkles, Heart, Zap, CheckCircle, AlertCircle, Info } from "lucide-react";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -18,7 +19,7 @@ const AuthPage = () => {
   const [password, setPassword] = useState("");
   const [authType, setAuthType] = useState<AuthFormType>(isSignIn ? "signin" : "signup");
   
-  const { isLoading, signInWithPassword, signUpWithPassword, signInWithOAuth } = useAuth();
+  const { isLoading, authMessage, clearAuthMessage, signInWithPassword, signUpWithPassword, signInWithOAuth } = useAuth();
 
   // Scroll to top when component mounts
   useEffect(() => {
@@ -39,6 +40,8 @@ const AuthPage = () => {
 
   useEffect(() => {
     setAuthType(isSignIn ? "signin" : "signup");
+    // Clear messages when switching between signin/signup
+    clearAuthMessage();
   }, [isSignIn]);
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -49,6 +52,23 @@ const AuthPage = () => {
     } else {
       await signUpWithPassword(email, password);
     }
+  };
+
+  const getAlertIcon = (type: string) => {
+    switch (type) {
+      case 'success':
+        return <CheckCircle className="h-4 w-4" />;
+      case 'error':
+        return <AlertCircle className="h-4 w-4" />;
+      case 'info':
+        return <Info className="h-4 w-4" />;
+      default:
+        return <Info className="h-4 w-4" />;
+    }
+  };
+
+  const getAlertVariant = (type: string) => {
+    return type === 'error' ? 'destructive' : 'default';
   };
 
   return (
@@ -177,6 +197,77 @@ const AuthPage = () => {
                 )}
               </Button>
             </form>
+
+            {/* Auth Message - Inline Alert */}
+            {authMessage && (
+              <div className="mt-6">
+                <Alert 
+                  variant={getAlertVariant(authMessage.type)}
+                  className={`border-2 ${
+                    authMessage.type === 'success' 
+                      ? 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/20' 
+                      : authMessage.type === 'error'
+                      ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/20'
+                      : 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/20'
+                  }`}
+                >
+                  {getAlertIcon(authMessage.type)}
+                  <AlertTitle className={`${
+                    authMessage.type === 'success' 
+                      ? 'text-green-800 dark:text-green-300'
+                      : authMessage.type === 'error'
+                      ? 'text-red-800 dark:text-red-300'
+                      : 'text-blue-800 dark:text-blue-300'
+                  }`}>
+                    {authMessage.title}
+                  </AlertTitle>
+                  <AlertDescription className={`${
+                    authMessage.type === 'success' 
+                      ? 'text-green-700 dark:text-green-400'
+                      : authMessage.type === 'error'
+                      ? 'text-red-700 dark:text-red-400'
+                      : 'text-blue-700 dark:text-blue-400'
+                  }`}>
+                    {authMessage.description}
+                    {authMessage.type === 'success' && authType === 'signup' && (
+                      <div className="mt-3 p-3 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-green-200 dark:border-green-700">
+                        <p className="text-sm font-medium text-green-800 dark:text-green-300 mb-2">
+                          Co dělat dále:
+                        </p>
+                        <ol className="text-sm text-green-700 dark:text-green-400 space-y-1 list-decimal list-inside">
+                          <li>Otevřete svou emailovou schránku</li>
+                          <li>Najděte email od MAI platformy</li>
+                          <li>Klikněte na odkaz pro aktivaci</li>
+                          <li>Vraťte se zpět a přihlaste se</li>
+                        </ol>
+                        <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate("/prihlaseni")}
+                            className="w-full text-green-700 border-green-300 hover:bg-green-100 dark:text-green-300 dark:border-green-600 dark:hover:bg-green-900/20"
+                          >
+                            Přejít na přihlášení
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                    {authMessage.type === 'error' && authMessage.title === 'Účet již existuje' && (
+                      <div className="mt-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate("/prihlaseni")}
+                          className="w-full text-red-700 border-red-300 hover:bg-red-100 dark:text-red-300 dark:border-red-600 dark:hover:bg-red-900/20"
+                        >
+                          Přejít na přihlášení
+                        </Button>
+                      </div>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              </div>
+            )}
             
             {/* Footer Links */}
             <div className="text-center text-sm text-gray-600 dark:text-gray-400 mt-8 space-y-2">

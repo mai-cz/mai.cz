@@ -87,6 +87,23 @@ vi.mock('@/hooks/use-toast', () => ({
   }),
 }));
 
+// Mock useAuth hook
+vi.mock('@/hooks/use-auth', () => ({
+  useAuth: vi.fn(() => ({
+    user: null,
+    isLoading: false,
+    authMessage: null,
+    clearAuthMessage: vi.fn(),
+    signInWithPassword: vi.fn().mockResolvedValue({}),
+    signUpWithPassword: vi.fn().mockResolvedValue({}),
+    signInWithOAuth: vi.fn().mockResolvedValue({
+      data: {},
+      error: null
+    }),
+    signOut: vi.fn().mockResolvedValue({}),
+  })),
+}));
+
 // Mock framer-motion
 vi.mock('framer-motion', () => ({
   motion: {
