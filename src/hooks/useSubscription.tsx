@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +29,6 @@ export interface SubscriptionPlan {
   created_at: string;
 }
 
-// Mock plány pro nyní - později můžeme připojit k databázi
 const mockPlans: SubscriptionPlan[] = [
   {
     id: 'free',
@@ -54,14 +54,14 @@ const mockPlans: SubscriptionPlan[] = [
       'AI komunita',
       'Analytics a reporty'
     ],
-    max_agents: -1, // unlimited
+    max_agents: -1,
     max_storage_gb: 10,
     created_at: new Date().toISOString()
   },
   {
     id: 'enterprise',
     name: 'Firemní',
-    price_monthly: 0, // Custom pricing
+    price_monthly: 0,
     stripe_price_id_monthly: '',
     features: [
       'Všechno z Pro plánu',
@@ -74,7 +74,7 @@ const mockPlans: SubscriptionPlan[] = [
       'Školení týmu'
     ],
     max_agents: -1,
-    max_storage_gb: -1, // unlimited
+    max_storage_gb: -1,
     created_at: new Date().toISOString()
   }
 ];
@@ -89,24 +89,22 @@ export function useSubscription() {
     try {
       setIsLoading(true);
       
-      // Získej aktuálního uživatele
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         setSubscription(null);
         return;
       }
 
-      // Načti aktivní předplatné uživatele
-      const { data: subscription, error } = await (supabase as any)
+      const { data: subscription, error } = await supabase
         .from('user_subscriptions')
         .select('*')
         .eq('user_id', user.id)
         .in('status', ['active', 'trialing'])
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows found
+      if (error && error.code !== 'PGRST116') {
         console.error('Error fetching subscription:', error);
         setError('Nepodařilo se načíst předplatné');
         return;
@@ -122,7 +120,6 @@ export function useSubscription() {
     }
   };
 
-  // Vytvořit Stripe checkout session pro plány
   const createStripeCheckout = async (planId: string, isYearly: boolean = false) => {
     setIsLoading(true);
     setError(null);
@@ -133,17 +130,14 @@ export function useSubscription() {
         return;
       }
 
-      // Najít plán
       const plan = plans.find(p => p.id === planId);
       if (!plan) {
         throw new Error('Plán nebyl nalezen');
       }
 
-      // Pro všechny placené plány - zavolat Supabase Edge Function
       if (planId === 'free' || planId === 'pro') {
         toast.info('Připravujeme platební systém...');
         
-        // Získat aktuálního uživatele pro email
         const { data: { user }, error: userError } = await supabase.auth.getUser();
         if (userError || !user?.email) {
           console.error('User authentication error:', userError);
@@ -156,15 +150,6 @@ export function useSubscription() {
           userEmail: user.email 
         });
 
-        const requestBody = {
-          plan_id: planId,
-          is_yearly: isYearly,
-          success_url: `${window.location.origin}/dashboard/predplatne?success=true&session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${window.location.origin}/dashboard/predplatne?cancelled=true`
-        };
-
-        console.log('Sending request to edge function:', requestBody);
-        
         const { data, error } = await supabase.functions.invoke('create-stripe-checkout', {
           body: {
             type: 'subscription',
@@ -179,15 +164,8 @@ export function useSubscription() {
         console.log('Edge function response:', { data, error });
 
         if (error) {
-          console.error('Stripe checkout error details:', {
-            error,
-            message: error.message,
-            details: error.details,
-            hint: error.hint,
-            code: error.code
-          });
+          console.error('Stripe checkout error details:', error);
           
-          // Pokusit se získat více detailů o chybě
           let errorMessage = 'Nepodařilo se vytvořit platební session';
           
           if (error.message) {
@@ -206,7 +184,6 @@ export function useSubscription() {
           throw new Error(errorMessage);
         }
 
-        // Zkontrolovat odpověď
         if (!data) {
           console.error('No data returned from edge function');
           throw new Error('Serverová funkce nevrátila žádná data');
@@ -217,12 +194,10 @@ export function useSubscription() {
           throw new Error(data.error);
         }
 
-        // Přesměrovat na Stripe Checkout
         if (data.url) {
           console.log('Redirecting to Stripe Checkout URL:', data.url);
           toast.success('Přesměrování na platební bránu...');
           
-          // Malá pauza pro zobrazení toast zprávy
           setTimeout(() => {
             window.location.href = data.url;
           }, 500);
@@ -236,102 +211,24 @@ export function useSubscription() {
       const errorMessage = err instanceof Error ? err.message : 'Došlo k chybě při vytváření platby';
       setError(errorMessage);
       toast.error(errorMessage);
-      
-      // Přidat další informace pro debugging
-      if (err instanceof Error) {
-        console.error('Full error details:', {
-          name: err.name,
-          message: err.message,
-          stack: err.stack
-        });
-      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Zrušit předplatné
-  const cancelSubscription = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      if (!subscription) {
-        throw new Error('Žádné aktivní předplatné');
-      }
-
-      // TODO: Implementovat skutečné zrušení přes Stripe API
-      toast.success('Předplatné bylo úspěšně zrušeno');
-      setSubscription(null);
-    } catch (err) {
-      console.error('Error cancelling subscription:', err);
-      setError(err instanceof Error ? err.message : 'Došlo k chybě při rušení předplatného');
-      toast.error('Došlo k chybě při rušení předplatného');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Obnovit zrušené předplatné
-  const reactivateSubscription = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // TODO: Implementovat skutečné obnovení
-      toast.success('Předplatné bylo úspěšně obnoveno');
-      await fetchUserSubscription();
-    } catch (err) {
-      console.error('Error reactivating subscription:', err);
-      setError(err instanceof Error ? err.message : 'Došlo k chybě při obnovování předplatného');
-      toast.error('Došlo k chybě při obnovování předplatného');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Získat informace o aktuálním plánu
   const getCurrentPlan = (): SubscriptionPlan => {
     if (!subscription) {
-      // Return starter plan jako default
       return plans.find(p => p.id === 'free') || plans[0];
     }
 
     return plans.find(p => p.id === subscription.plan_id) || plans[0];
   };
 
-  // Zkontrolovat, zda má uživatel přístup k funkci
-  const hasFeatureAccess = (feature: string): boolean => {
-    const currentPlan = getCurrentPlan();
-    
-    // Pro začátečníky plán má omezené funkce
-    if (currentPlan.id === 'free') {
-      const starterFeatures = ['basic_templates', 'quick_functions', 'single_agent', 'community_support'];
-      return starterFeatures.includes(feature);
-    }
-
-    // Pro Pro a vyšší plány povolovat všechny funkce
-    return true;
-  };
-
-  // Zkontrolovat limit agentů
-  const canCreateMoreAgents = (currentAgentCount: number): boolean => {
-    const currentPlan = getCurrentPlan();
-    return currentAgentCount < currentPlan.max_agents || currentPlan.max_agents === -1; // -1 = unlimited
-  };
-
-  // Získat název aktuálního plánu
-  const getCurrentPlanName = (): string => {
-    return getCurrentPlan().name;
-  };
-
-  // Zkontrolovat, zda je plán aktivní
   const isPlanActive = (planId: string): boolean => {
     const currentPlan = getCurrentPlan();
     return currentPlan.id === planId;
   };
 
-  // Ověřit předplatné po úspěšné platbě
   const verifySubscription = async (sessionId: string) => {
     try {
       console.log("Verifying subscription for session:", sessionId);
@@ -369,14 +266,9 @@ export function useSubscription() {
     isLoading,
     error,
     createStripeCheckout,
-    cancelSubscription,
-    reactivateSubscription,
     getCurrentPlan,
-    getCurrentPlanName,
     isPlanActive,
-    hasFeatureAccess,
-    canCreateMoreAgents,
     fetchUserSubscription,
     verifySubscription
   };
-} 
+}
