@@ -141,32 +141,39 @@ export function useSubscription() {
           isYearly
         });
 
-        const { data, error } = await supabase.functions.invoke('create-subscription-checkout', {
-          body: {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          toast.error('Musíte být přihlášeni pro nákup předplatného');
+          return;
+        }
+
+        const response = await supabase.functions.invoke('create-subscription-checkout', {
+          body: JSON.stringify({
             plan_id: planId,
             is_yearly: isYearly
-          },
+          }),
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
           }
         });
 
-        console.log('Subscription checkout response:', { data, error });
+        console.log('Subscription checkout response:', response);
 
-        if (error) {
-          console.error('Subscription checkout error:', error);
+        if (response.error) {
+          console.error('Subscription checkout error:', response.error);
           
           let errorMessage = 'Nepodařilo se vytvořit platební session';
           
-          if (error.message) {
-            if (error.message.includes('STRIPE_SECRET_KEY')) {
+          if (response.error.message) {
+            if (response.error.message.includes('STRIPE_SECRET_KEY')) {
               errorMessage = 'Platební systém není nakonfigurován. Kontaktujte podporu.';
-            } else if (error.message.includes('Unauthorized')) {
+            } else if (response.error.message.includes('Unauthorized')) {
               errorMessage = 'Nemáte oprávnění k vytvoření platby. Přihlaste se prosím.';
-            } else if (error.message.includes('Invalid')) {
+            } else if (response.error.message.includes('Invalid')) {
               errorMessage = 'Neplatné parametry platby. Zkuste to prosím znovu.';
             } else {
-              errorMessage = error.message;
+              errorMessage = response.error.message;
             }
           }
           
@@ -174,25 +181,25 @@ export function useSubscription() {
           throw new Error(errorMessage);
         }
 
-        if (!data) {
+        if (!response.data) {
           console.error('No data returned from subscription function');
           throw new Error('Serverová funkce nevrátila žádná data');
         }
 
-        if (data.error) {
-          console.error('Subscription function returned error:', data.error);
-          throw new Error(data.error);
+        if (response.data.error) {
+          console.error('Subscription function returned error:', response.data.error);
+          throw new Error(response.data.error);
         }
 
-        if (data.url) {
-          console.log('Redirecting to Stripe Checkout URL:', data.url);
+        if (response.data.url) {
+          console.log('Redirecting to Stripe Checkout URL:', response.data.url);
           toast.success('Přesměrování na platební bránu...');
           
           setTimeout(() => {
-            window.location.href = data.url;
+            window.location.href = response.data.url;
           }, 500);
         } else {
-          console.error('No checkout URL in response:', data);
+          console.error('No checkout URL in response:', response.data);
           throw new Error('Nepodařilo se vytvořit platební session - chybí checkout URL');
         }
       }
@@ -222,21 +229,33 @@ export function useSubscription() {
   const verifySubscription = async (sessionId: string) => {
     try {
       console.log("Verifying subscription for session:", sessionId);
-      const { data, error } = await supabase.functions.invoke("verify-subscription", {
-        body: { session_id: sessionId }
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Nejste přihlášeni');
+      }
+
+      const response = await supabase.functions.invoke("verify-subscription", {
+        body: JSON.stringify({ session_id: sessionId }),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        }
       });
 
-      console.log("Verify subscription response:", { data, error });
+      console.log("Verify subscription response:", response);
 
-      if (error) throw error;
+      if (response.error) {
+        throw new Error(response.error.message || 'Chyba při ověřování předplatného');
+      }
 
-      if (data?.success) {
+      if (response.data?.success) {
         console.log("Subscription verification successful, refreshing subscription...");
         await fetchUserSubscription();
         
         toast.success(`Předplatné bylo úspěšně aktivováno!`);
       } else {
-        throw new Error("Subscription verification failed");
+        throw new Error(response.data?.error || "Subscription verification failed");
       }
     } catch (error: any) {
       console.error("Error verifying subscription:", error);

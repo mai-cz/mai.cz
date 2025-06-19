@@ -14,13 +14,34 @@ serve(async (req) => {
   }
 
   try {
-    const requestBody = await req.json();
+    let requestBody;
+    try {
+      const text = await req.text();
+      console.log("Request text:", text);
+      
+      if (!text || text.trim() === '') {
+        throw new Error("Request body is empty");
+      }
+      
+      requestBody = JSON.parse(text);
+      console.log("Parsed request body:", requestBody);
+    } catch (parseError) {
+      console.error("JSON parse error:", parseError);
+      return new Response(JSON.stringify({ 
+        error: "Invalid JSON in request body",
+        details: parseError.message 
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
     const { plan_id, is_yearly } = requestBody;
     
     console.log("Request received:", { plan_id, is_yearly });
     
     // Validace vstupů
-    if (!plan_id || (plan_id !== 'free' && plan_id !== 'pro')) {
+    if (!plan_id || !['free', 'pro'].includes(plan_id)) {
       throw new Error("Neplatný plán pro předplatné");
     }
     
