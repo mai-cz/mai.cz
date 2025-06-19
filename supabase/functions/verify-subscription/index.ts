@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -14,29 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    let requestBody;
-    try {
-      const text = await req.text();
-      console.log("Request text:", text);
-      
-      if (!text || text.trim() === '') {
-        throw new Error("Request body is empty");
-      }
-      
-      requestBody = JSON.parse(text);
-      console.log("Parsed request body:", requestBody);
-    } catch (parseError) {
-      console.error("JSON parse error:", parseError);
-      return new Response(JSON.stringify({ 
-        error: "Invalid JSON in request body",
-        details: parseError.message 
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 400,
-      });
-    }
-
-    const { session_id } = requestBody;
+    const { session_id } = await req.json();
     
     console.log("Verifying subscription with session:", session_id);
     
@@ -200,4 +177,4 @@ serve(async (req) => {
       status: 500,
     });
   }
-});
+}); 

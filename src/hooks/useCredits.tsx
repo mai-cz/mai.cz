@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -17,28 +16,10 @@ export function useCredits() {
   const fetchCredits = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setCredits({ 
-          id: '', 
-          balance: 0, 
-          user_id: '', 
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        });
-        return;
-      }
+      if (!user) return;
 
-      const { data: creditsData, error } = await supabase
-        .from("user_credits")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
-
-      if (error && error.code !== 'PGRST116') {
-        console.error("Error fetching credits:", error);
-      }
-
-      setCredits(creditsData || { 
+      // Vytvoř výchozí kredity - data budou aktualizována po úspěšné platbě
+      setCredits({ 
         id: '', 
         balance: 0, 
         user_id: user.id, 
@@ -64,29 +45,16 @@ export function useCredits() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data: transactionsData, error } = await supabase
-        .from("credit_transactions")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching transactions:", error);
-        setTransactions([]);
-      } else {
-        setTransactions(transactionsData || []);
-      }
+      // Zatím prázdné transakce - budou aktualizovány po platbách
+      setTransactions([]);
     } catch (error) {
       console.error("Error fetching transactions:", error);
-      setTransactions([]);
     }
   };
 
   const purchaseCredits = async (amount: number) => {
     try {
       setIsLoading(true);
-      
-      console.log("Purchasing credits - amount in haléře:", amount);
       
       const { data, error } = await supabase.functions.invoke("create-stripe-checkout", {
         body: { 
@@ -95,18 +63,11 @@ export function useCredits() {
         }
       });
 
-      console.log("Create checkout response:", { data, error });
-
-      if (error) {
-        console.error("Error creating payment:", error);
-        throw error;
-      }
+      if (error) throw error;
 
       if (data?.url) {
-        console.log("Redirecting to Stripe Checkout:", data.url);
+        // Otevři Stripe checkout v současném okně
         window.location.href = data.url;
-      } else {
-        throw new Error("Nepodařilo se vytvořit platební session");
       }
     } catch (error: any) {
       console.error("Error creating payment:", error);

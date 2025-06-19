@@ -1,4 +1,3 @@
-
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 
 const SubscriptionPage = () => {
@@ -9,4 +8,4 @@ const SubscriptionPage = () => {
   );
 };
 
-export default SubscriptionPage;
+export default SubscriptionPage; 
