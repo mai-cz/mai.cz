@@ -136,23 +136,13 @@ export function useSubscription() {
       }
 
       if (planId === 'free' || planId === 'pro') {
-        toast.info('Připravujeme platební systém...');
-        
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError || !user?.email) {
-          console.error('User authentication error:', userError);
-          throw new Error('Uživatel není přihlášen nebo nemá email');
-        }
-
-        console.log('Creating checkout session for:', { 
+        console.log('Creating subscription checkout for:', { 
           planId, 
-          isYearly, 
-          userEmail: user.email 
+          isYearly
         });
 
-        const { data, error } = await supabase.functions.invoke('create-stripe-checkout', {
+        const { data, error } = await supabase.functions.invoke('create-subscription-checkout', {
           body: {
-            type: 'subscription',
             plan_id: planId,
             is_yearly: isYearly
           },
@@ -161,10 +151,10 @@ export function useSubscription() {
           }
         });
 
-        console.log('Edge function response:', { data, error });
+        console.log('Subscription checkout response:', { data, error });
 
         if (error) {
-          console.error('Stripe checkout error details:', error);
+          console.error('Subscription checkout error:', error);
           
           let errorMessage = 'Nepodařilo se vytvořit platební session';
           
@@ -185,12 +175,12 @@ export function useSubscription() {
         }
 
         if (!data) {
-          console.error('No data returned from edge function');
+          console.error('No data returned from subscription function');
           throw new Error('Serverová funkce nevrátila žádná data');
         }
 
         if (data.error) {
-          console.error('Edge function returned error:', data.error);
+          console.error('Subscription function returned error:', data.error);
           throw new Error(data.error);
         }
 
@@ -207,7 +197,7 @@ export function useSubscription() {
         }
       }
     } catch (err) {
-      console.error('Error creating checkout:', err);
+      console.error('Error creating subscription checkout:', err);
       const errorMessage = err instanceof Error ? err.message : 'Došlo k chybě při vytváření platby';
       setError(errorMessage);
       toast.error(errorMessage);
@@ -232,7 +222,7 @@ export function useSubscription() {
   const verifySubscription = async (sessionId: string) => {
     try {
       console.log("Verifying subscription for session:", sessionId);
-      const { data, error } = await supabase.functions.invoke("verify-stripe-payment", {
+      const { data, error } = await supabase.functions.invoke("verify-subscription", {
         body: { session_id: sessionId }
       });
 
@@ -244,9 +234,7 @@ export function useSubscription() {
         console.log("Subscription verification successful, refreshing subscription...");
         await fetchUserSubscription();
         
-        if (data.type === 'subscription') {
-          toast.success(`Předplatné bylo úspěšně aktivováno!`);
-        }
+        toast.success(`Předplatné bylo úspěšně aktivováno!`);
       } else {
         throw new Error("Subscription verification failed");
       }
