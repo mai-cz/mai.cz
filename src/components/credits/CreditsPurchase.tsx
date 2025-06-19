@@ -26,6 +26,7 @@ export default function CreditsPurchase() {
   const { purchaseCredits, isLoading } = useCredits();
 
   const handlePurchase = (amount: number) => {
+    console.log("Purchasing credits with amount:", amount);
     purchaseCredits(amount);
   };
 

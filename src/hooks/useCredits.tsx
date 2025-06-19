@@ -86,12 +86,16 @@ export function useCredits() {
     try {
       setIsLoading(true);
       
+      console.log("Purchasing credits - amount in haléře:", amount);
+      
       const { data, error } = await supabase.functions.invoke("create-stripe-checkout", {
         body: { 
           type: 'credit',
           amount: amount
         }
       });
+
+      console.log("Create checkout response:", { data, error });
 
       if (error) {
         console.error("Error creating payment:", error);

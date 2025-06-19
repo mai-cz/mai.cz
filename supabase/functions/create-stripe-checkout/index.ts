@@ -77,10 +77,13 @@ serve(async (req) => {
     let session;
     
     if (type === 'credit') {
-      // Validace částky pro kredity
+      // Aktualizovaná validace částky pro kredity
       const allowedAmounts = [20000, 50000, 100000]; // 200, 500, 1000 Kč v haléřích
+      console.log("Validating credit amount:", { amount, allowedAmounts });
+      
       if (!amount || !allowedAmounts.includes(amount)) {
-        throw new Error("Neplatná částka pro kredity");
+        console.error("Invalid amount for credits:", amount);
+        throw new Error(`Neplatná částka pro kredity. Povolené částky: ${allowedAmounts.join(', ')} haléřů`);
       }
 
       // Vytvoř session pro jednorázovou platbu (kredity)
@@ -125,18 +128,19 @@ serve(async (req) => {
         status: "pending"
       });
 
+      console.log(`Created credit checkout for user ${user.id}: ${session.id}, amount: ${amount}`);
+
     } else if (type === 'subscription') {
       // Validace plánu
       if (!plan_id || (plan_id !== 'free' && plan_id !== 'pro')) {
         throw new Error("Neplatný plán pro předplatné");
       }
 
-      // Definuj ceny pro předplatné
       const prices = {
-        free_monthly: 49000, // 490 Kč
-        free_yearly: 490000, // 4900 Kč (16% sleva)
-        pro_monthly: 149000, // 1490 Kč
-        pro_yearly: 1490000, // 14900 Kč (16% sleva)
+        free_monthly: 49000,
+        free_yearly: 490000,
+        pro_monthly: 149000,
+        pro_yearly: 1490000,
       };
 
       let unitAmount, interval, planName;
@@ -145,13 +149,12 @@ serve(async (req) => {
         unitAmount = is_yearly ? prices.free_yearly : prices.free_monthly;
         interval = is_yearly ? 'year' : 'month';
         planName = `Pro začátečníky - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
-      } else { // pro
+      } else {
         unitAmount = is_yearly ? prices.pro_yearly : prices.pro_monthly;
         interval = is_yearly ? 'year' : 'month';
         planName = `Pro profesionály - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
       }
 
-      // Vytvoř session pro předplatné
       session = await stripe.checkout.sessions.create({
         customer: customerId,
         mode: 'subscription',
@@ -191,9 +194,9 @@ serve(async (req) => {
         allow_promotion_codes: true,
         billing_address_collection: 'required',
       });
-    }
 
-    console.log(`Created ${type} checkout for user ${user.id}: ${session.id}`);
+      console.log(`Created subscription checkout for user ${user.id}: ${session.id}`);
+    }
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
