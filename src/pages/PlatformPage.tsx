@@ -354,13 +354,14 @@ const PlatformPage = () => {
                   </Badge>
                   
                   <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 leading-[1.1]">
-                    Operační systém, který <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">myslí, tvoří a pracuje</span> jako vy
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">Živý systém</span>, co se učí z tebe.<br />
+                    A tvoří pro tebe.
                   </h1>
                   
                   <p className="text-xl lg:text-2xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed max-w-4xl mx-auto">
-                    Platforma se <strong>přizpůsobuje vašemu stylu</strong>, učí se z vašich dat a vytváří 
-                    <strong> AI agenty na míru</strong> podle toho, kdo jste a co potřebujete. 
-                    <strong>Vaše digitální já, které nikdy nespí.</strong>
+                    Nejsi tu, abys klikal pořád dokola.<br />
+                    Tahle platforma tě pozná, přizpůsobí se – a tvoří pomocníky, co dělají věci za tebe.<br />
+                    <strong>Klidně. Chytře. Ve tvém stylu.</strong>
                   </p>
 
                   <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">

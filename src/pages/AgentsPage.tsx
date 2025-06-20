@@ -43,10 +43,10 @@ const AgentsPage = () => {
   return (
     <>
       <Helmet>
-        <title>AI Agenti – Automatizace pro váš byznys | MAI.cz</title>
-        <meta name="description" content="Objevte AI agenty, kteří vám ušetří čas a peníze. Automatizace marketingu, e-commerce, podpory a dalších procesů. Začněte zdarma." />
-        <meta property="og:title" content="AI Agenti – Automatizace pro váš byznys | MAI.cz" />
-        <meta property="og:description" content="Objevte AI agenty, kteří vám ušetří čas a peníze. Automatizace marketingu, e-commerce, podpory a dalších procesů. Začněte zdarma." />
+        <title>AI Agenti – Najdi klid v každodenní rutině | MAI.cz</title>
+        <meta name="description" content="Najdi agenta, který ti vrátí klid. Každý agent je navržený, aby ti ulevil od rutiny. Vyber si podle toho, co dnes nechceš řešit." />
+        <meta property="og:title" content="AI Agenti – Najdi klid v každodenní rutině | MAI.cz" />
+        <meta property="og:description" content="Najdi agenta, který ti vrátí klid. Každý agent je navržený, aby ti ulevil od rutiny. Vyber si podle toho, co dnes nechceš řešit." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/agenti" />
         <meta property="og:image" content="/meta-img-agents.png" />
@@ -67,10 +67,14 @@ const AgentsPage = () => {
                   transition={{ duration: 0.6 }}
                 >
                   <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-                    Agenti, co šetří čas a <span className="text-blue-600 dark:text-blue-400">vydělávají peníze</span>
+                    Najdi agenta, který ti <span className="text-blue-600 dark:text-blue-400">vrátí klid</span>.
                   </h1>
-                  <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 leading-relaxed max-w-3xl mx-auto">
-                    Automatizujte opakující se úkoly a zaměřte se na růst byznysu
+                  <p className="text-2xl text-gray-700 dark:text-gray-200 mb-4 leading-relaxed max-w-3xl mx-auto font-medium">
+                    Neřešíš. Nepíšeš. Netlačíš. Tvoříš.
+                  </p>
+                  <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 leading-relaxed max-w-3xl mx-auto">
+                    Každý agent je tu, aby ti ulevil od rutiny.<br />
+                    Vyber si podle toho, co dnes můžeš pustit.
                   </p>
                   
                   {/* Search and filters */}
@@ -79,7 +83,7 @@ const AgentsPage = () => {
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 dark:text-gray-500" />
                       <Input
                         type="text"
-                        placeholder="Najděte agenta pro svou potřebu..."
+                        placeholder="Co dnes chceš pustit z hlavy?"
                         className="pl-12 py-4 text-lg border-gray-200 focus:border-blue-400 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
