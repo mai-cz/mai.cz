@@ -73,9 +73,9 @@ const Index = () => {
         <meta property="twitter:image" content={seoConfig.ogImage} />
       </Helmet>
       
-      <div className="min-h-screen bg-white dark:bg-background text-gray-900 dark:text-foreground">
+      <div className="min-h-screen dark:bg-background text-gray-900 dark:text-foreground">
         <Navbar />
-        <main>
+        <main className="bg-transparent">
           <HeroSection />
           
           <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>

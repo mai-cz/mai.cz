@@ -62,13 +62,21 @@ const HeroSection = () => {
 
   return (
     <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
-      {/* Minimalistic gradient background with subtle grid */}
+      {/* Premium minimalistic gradient background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        {/* Original light theme gradient, enhanced dark theme */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-blue-50/40 dark:from-zinc-950 dark:via-zinc-900/90 dark:to-zinc-900/95"></div>
+        {/* Ultra minimalistic premium gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 dark:from-zinc-950 dark:via-zinc-900/95 dark:to-slate-900/98"></div>
         
-        {/* Subtle grid pattern with dark mode support */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3Y2ZmIiBvcGFjaXR5PSIwLjA4IiBzdHJva2Utd2lkdGg9IjAuNSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIgLz48L3N2Zz4=')] dark:bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGY0ZjQ2IiBvcGFjaXR5PSIwLjA4IiBzdHJva2Utd2lkdGg9IjAuNSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIgLz48L3N2Zz4=')]"></div>
+        {/* Subtle depth layers */}
+        <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-gradient-to-br from-blue-50/15 via-transparent to-transparent dark:from-blue-950/20 dark:via-transparent dark:to-transparent"></div>
+        <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-gradient-to-tl from-purple-50/10 via-transparent to-transparent dark:from-purple-950/15 dark:via-transparent dark:to-transparent"></div>
+        
+        {/* Barely visible highlights */}
+        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-gradient-to-r from-blue-50/20 to-transparent dark:from-blue-400/3 dark:to-transparent rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-gradient-to-l from-purple-50/15 to-transparent dark:from-purple-400/3 dark:to-transparent rounded-full blur-3xl"></div>
+        
+        {/* Minimalistic grid overlay */}
+        <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwN2NmZiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]"></div>
       </div>
       
       <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
