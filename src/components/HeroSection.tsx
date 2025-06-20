@@ -87,16 +87,16 @@ const HeroSection = () => {
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-purple dark:from-blue-400 dark:via-blue-500 dark:to-blue-600 bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">Pracovní OS nové éry.</span>
+            <span className="bg-gradient-to-r from-agent-purple via-agent-blue to-agent-purple dark:from-blue-400 dark:via-blue-500 dark:to-blue-600 bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">Agent, co myslí jako ty.</span>
             <br /> 
             <span className="relative text-gray-900 dark:text-foreground">
-              Agenti, kteří tvoří za tebe.
+              A tvoří v pozadí.
               <span className="absolute -right-8 top-0 text-xl md:text-2xl lg:text-3xl -rotate-12 text-agent-orange dark:text-amber-400"></span>
             </span>
           </h1>
           
           <p className="text-xl sm:text-2xl text-gray-600 dark:text-muted-foreground mb-12 leading-relaxed max-w-3xl mx-auto md:text-2xl">
-            Nepotřebuješ víc nástrojů. Potřebuješ systém, který myslí jako ty.
+            Nepotřebuješ víc nástrojů. Potřebuješ systém, který ti uleví – a přitom ví, co dělá.
           </p>
           
           {/* Improved search and CTA layout */}
@@ -108,7 +108,7 @@ const HeroSection = () => {
               </div>
               <Input 
                 type="text" 
-                placeholder="Co potřebuješ dělat míň?" 
+                placeholder="Co chceš dnes pustit z hlavy?" 
                 className="pl-14 pr-4 py-6 text-lg border-2 border-gray-200 dark:border-border/60 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500 shadow-lg rounded-2xl bg-white/90 dark:bg-background/90 backdrop-blur-sm transition-all duration-300 hover:border-gray-300 dark:hover:border-border"
                 value={searchQuery} 
                 onChange={e => setSearchQuery(e.target.value)} 
@@ -132,7 +132,7 @@ const HeroSection = () => {
                 onClick={() => navigate('/platforma')}
                 className="border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:bg-gray-50 dark:border-border dark:hover:border-muted-foreground dark:text-foreground dark:hover:bg-accent font-semibold px-8 py-6 text-lg rounded-2xl transition-all duration-300"
               >
-                Jak to funguje
+                Proč to funguje
               </Button>
             </div>
           </div>

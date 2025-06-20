@@ -12,7 +12,15 @@ import {
   Shield,
   Edit2,
   Save,
-  X
+  X,
+  Brain,
+  Target,
+  Sparkles,
+  Users,
+  ArrowRight,
+  Heart,
+  Info,
+  CheckCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -20,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface UploadedFile {
@@ -104,6 +113,7 @@ const MyDataPage = ({
 }: MyDataPageProps) => {
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState<string>("");
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
   const startEditing = (textId: string, content: string) => {
     setEditingTextId(textId);
@@ -160,109 +170,212 @@ const MyDataPage = ({
 
   return (
     <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
-      <div>
-        <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Moje Data</h2>
-        <p className={commonThemeClasses.textMuted}>Spravujte vaše soubory a data pro AI agenty</p>
-      </div>
+      {/* Minimalistická hero sekce */}
+      <div className="text-center space-y-4">
+        <div className="flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+            <Brain className="h-6 w-6 text-white" />
+          </div>
+        </div>
+        
+        <div>
+          <h1 className={`text-2xl md:text-3xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>
+            Personalizujte AI agenty pro sebe
+          </h1>
+          <p className={`${commonThemeClasses.textMuted} max-w-xl mx-auto mb-3`}>
+            Nahrajte svá data a AI agenti se naučí váš styl komunikace a budou vytvářet autentické výstupy.
+          </p>
+          
+          {/* Tlačítko více informací */}
+          <Dialog open={isInfoModalOpen} onOpenChange={setIsInfoModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
+                <Info className="h-4 w-4 mr-2" />
+                Více informací
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Brain className="h-5 w-5 text-blue-600" />
+                  Jak funguje personalizace AI agentů
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-6">
+                {/* Detailní vysvětlení hodnot */}
+                <div>
+                  <h3 className="font-semibold mb-3">Co získáte nahrávním dat:</h3>
+                  <div className="grid gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                        <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium mb-1">Personalizované výstupy</h4>
+                        <p className="text-sm text-muted-foreground">AI agenti budou vytvářet obsah v vašem stylu, s vaší terminologií a podle vašich preferencí. Každý výstup bude znít jako by ho napsal právě vy.</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                        <Heart className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium mb-1">Autentická komunikace</h4>
+                        <p className="text-sm text-muted-foreground">Výstupy budou znít přirozeně a odrážet vaši jedinečnou identitu a způsob vyjadřování. Už žádné robotické texty.</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
+                        <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium mb-1">Lepší spolupráce</h4>
+                        <p className="text-sm text-muted-foreground">Agenti budou rozumět vašemu kontextu a budou schopni lépe spolupracovat na vašich projektech s porozuměním pro vaše potřeby.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-      {/* Kompaktnější karty s bezpečností a právními garancemi */}
-      <div className="grid md:grid-cols-2 gap-4 mb-6">
-        <Card className={`${commonThemeClasses.highlightBlue} border`}>
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-bold text-blue-900 dark:text-blue-100 mb-2 text-base">Enterprise-grade bezpečnost</h3>
-                <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-1">
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
-                    <span><strong>AES-256 šifrování</strong> všech dat</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
-                    <span><strong>Zero-knowledge architektura</strong></span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
-                    <span><strong>ISO 27001 certifikované</strong> servery</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                                 {/* Jak to funguje */}
+                 <div>
+                   <h3 className="font-semibold mb-3">Jak vaše data pomáhají AI agentům:</h3>
+                   <div className="grid md:grid-cols-2 gap-3">
+                     <div className="flex items-start gap-2">
+                       <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                       <div>
+                         <p className="text-sm font-medium">Analýza stylu komunikace</p>
+                         <p className="text-xs text-muted-foreground">Agenti se naučí váš způsob vyjadřování</p>
+                       </div>
+                     </div>
+                     <div className="flex items-start gap-2">
+                       <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                       <div>
+                         <p className="text-sm font-medium">Rozpoznání preferencí</p>
+                         <p className="text-xs text-muted-foreground">Pochopí, co preferujete a co se vám líbí</p>
+                       </div>
+                     </div>
+                     <div className="flex items-start gap-2">
+                       <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                       <div>
+                         <p className="text-sm font-medium">Kontextové porozumění</p>
+                         <p className="text-xs text-muted-foreground">Získají kontext o vaší práci a zájmech</p>
+                       </div>
+                     </div>
+                     <div className="flex items-start gap-2">
+                       <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                       <div>
+                         <p className="text-sm font-medium">Adaptivní učení</p>
+                         <p className="text-xs text-muted-foreground">Průběžně se přizpůsobují na základě zpětné vazby</p>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
 
-        <Card className={`${themeColors.variants.highlights.green} border ${themeColors.variants.highlightBorders.green}`}>
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <div className="w-6 h-6 bg-green-600 dark:bg-green-400 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">✓</span>
+                {/* Doporučení */}
+                <div className="bg-gradient-to-r from-blue-50 via-purple-50 to-indigo-50 dark:from-blue-950/20 dark:via-purple-950/20 dark:to-indigo-950/20 rounded-lg p-4">
+                  <h3 className="font-semibold mb-2 flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-blue-600" />
+                    Doporučení pro začátek
+                  </h3>
+                  <div className="text-sm space-y-2">
+                    <p><strong>Soubory:</strong> CV, pracovní dokumenty, prezentace, blog posty, výzkumné práce</p>
+                    <p><strong>URL:</strong> LinkedIn profil, osobní web, blog, portfolio</p>
+                    <p><strong>Text:</strong> Popis vašeho stylu, zkušeností, oblíbených frází a komunikačních preferencí</p>
+                  </div>
+                </div>
+
+                {/* Bezpečnost */}
+                <div>
+                  <h3 className="font-semibold mb-3">Bezpečnost a ochrana dat:</h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium flex items-center gap-2">
+                        <Shield className="h-4 w-4 text-blue-600" />
+                        Technická bezpečnost
+                      </h4>
+                      <ul className="text-xs space-y-1 text-muted-foreground">
+                        <li>• AES-256 šifrování všech dat</li>
+                        <li>• Zero-knowledge architektura</li>
+                        <li>• ISO 27001 certifikované servery</li>
+                        <li>• End-to-end šifrování</li>
+                      </ul>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium flex items-center gap-2">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                        Právní garance
+                      </h4>
+                      <ul className="text-xs space-y-1 text-muted-foreground">
+                        <li>• 100% GDPR compliance</li>
+                        <li>• Žádné sdílení s třetími stranami</li>
+                        <li>• Vaše vlastnictví dat</li>
+                        <li>• Právo na smazání kdykoliv</li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div>
-                <h3 className="font-bold text-green-900 mb-2 text-base">Právní garance</h3>
-                <ul className="text-xs text-green-800 space-y-1">
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
-                    <span><strong>100% GDPR compliance</strong></span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
-                    <span><strong>Žádné sdílení</strong> s třetími stranami</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-1 h-1 bg-green-600 rounded-full"></div>
-                    <span><strong>Vaše vlastnictví dat</strong></span>
-                  </li>
-                </ul>
-              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Kompaktní hodnoty */}
+        <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mt-6">
+          <div className="text-center">
+            <div className="w-10 h-10 mx-auto rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-2">
+              <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
-          </CardContent>
-        </Card>
+            <p className="text-xs font-medium">Váš styl</p>
+          </div>
+          <div className="text-center">
+            <div className="w-10 h-10 mx-auto rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-2">
+              <Heart className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+            </div>
+            <p className="text-xs font-medium">Autentické</p>
+          </div>
+          <div className="text-center">
+            <div className="w-10 h-10 mx-auto rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-2">
+              <Sparkles className="h-5 w-5 text-green-600 dark:text-green-400" />
+            </div>
+            <p className="text-xs font-medium">Přizpůsobené</p>
+          </div>
+        </div>
       </div>
 
+      {/* Hlavní nahrávání - posunuto nahoru */}
       <Tabs defaultValue="upload" className="w-full">
         <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
           <TabsTrigger value="upload" className="flex items-center gap-2">
             <Upload className="h-4 w-4" />
-            Nahrát soubory
+            Soubory
           </TabsTrigger>
           <TabsTrigger value="url" className="flex items-center gap-2">
             <LinkIcon className="h-4 w-4" />
-            URL adresa
+            URL
           </TabsTrigger>
           <TabsTrigger value="text" className="flex items-center gap-2">
             <Type className="h-4 w-4" />
-            Vložit text
+            Text
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Upload className="h-5 w-5" />
-                Nahrání souborů
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-border/80 transition-colors">
+            <CardContent className="p-6">
+              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
                 <div className="flex flex-col items-center gap-4">
                   <div className="flex gap-2">
-                                          <File className="h-8 w-8 text-muted-foreground/60" />
-                      <Image className="h-8 w-8 text-muted-foreground/60" />
-                      <FileSpreadsheet className="h-8 w-8 text-muted-foreground/60" />
+                    <File className="h-8 w-8 text-muted-foreground/60" />
+                    <Image className="h-8 w-8 text-muted-foreground/60" />
+                    <FileSpreadsheet className="h-8 w-8 text-muted-foreground/60" />
                   </div>
                   <div>
-                      <p className="text-lg font-medium text-foreground">Přetáhněte soubory nebo klikněte pro výběr</p>
-                      <p className="text-sm text-muted-foreground mt-2">
-                      Podporované formáty: PDF, DOC, DOCX, TXT, CSV, XLS, XLSX, JPG, PNG, GIF
-                    </p>
-                      <p className="text-xs text-muted-foreground/80 mt-1">
-                      Maximální velikost: 10 MB na soubor
+                    <p className="text-lg font-medium text-foreground">Přetáhněte soubory</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      CV, dokumenty, prezentace (PDF, DOC, XLS, obrázky)
                     </p>
                   </div>
                   <input
@@ -283,9 +396,6 @@ const MyDataPage = ({
                   {isUploading && (
                     <div className="w-full max-w-xs">
                       <Progress value={uploadProgress} className="w-full" />
-                      <p className="text-xs text-muted-foreground mt-1 text-center">
-                        {Math.round(uploadProgress)}% dokončeno
-                      </p>
                     </div>
                   )}
                 </div>
@@ -296,31 +406,22 @@ const MyDataPage = ({
 
         <TabsContent value="url" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <LinkIcon className="h-5 w-5" />
-                Načíst data z URL
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-6 space-y-4">
               <div>
-                <label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 block`}>
-                  URL adresa webové stránky
-                </label>
                 <div className="flex gap-2">
                   <Input
-                    placeholder="https://example.com"
+                    placeholder="https://linkedin.com/in/vase-jmeno"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     className="flex-1"
                   />
                   <Button onClick={handleUrlSubmit} disabled={isSavingUrl}>
                     <LinkIcon className="h-4 w-4 mr-2" />
-                    {isSavingUrl ? "Ukládám..." : "Načíst"}
+                    {isSavingUrl ? "Načítám..." : "Přidat"}
                   </Button>
                 </div>
                 <p className={`text-xs ${commonThemeClasses.textMuted} mt-2`}>
-                  AI agent automaticky načte a zpracuje obsah z této stránky
+                  Portfolio, blog, LinkedIn profil
                 </p>
               </div>
             </CardContent>
@@ -329,27 +430,18 @@ const MyDataPage = ({
 
         <TabsContent value="text" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Type className="h-5 w-5" />
-                Vložit text přímo
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-6 space-y-4">
               <div>
-                <label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} mb-2 block`}>
-                  Váš text
-                </label>
                 <Textarea
-                  placeholder="Vložte zde váš text, který chcete zpracovat AI agentem..."
+                  placeholder="Napište o sobě, svém stylu komunikace, zkušenostech..."
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  rows={8}
-                  className="resize-y min-h-[120px] max-h-[400px]"
+                  rows={6}
+                  className="resize-y min-h-[120px]"
                 />
                 <div className="flex justify-between items-center mt-2">
                   <p className={`text-xs ${commonThemeClasses.textMuted}`}>
-                    Počet znaků: {textInput.length}
+                    {textInput.length} znaků
                   </p>
                   <div className="flex gap-2">
                     {editingTextId && (
@@ -360,14 +452,14 @@ const MyDataPage = ({
                         </Button>
                         <Button size="sm" onClick={saveEdit} disabled={isSavingText}>
                           <Save className="h-4 w-4 mr-2" />
-                          {isSavingText ? "Ukládám..." : "Uložit změny"}
+                          {isSavingText ? "Ukládám..." : "Uložit"}
                         </Button>
                       </>
                     )}
                     {!editingTextId && (
                       <Button onClick={handleTextSubmit} disabled={isSavingText}>
                         <Type className="h-4 w-4 mr-2" />
-                        {isSavingText ? "Ukládám..." : "Uložit text"}
+                        {isSavingText ? "Ukládám..." : "Přidat"}
                       </Button>
                     )}
                   </div>
@@ -377,6 +469,20 @@ const MyDataPage = ({
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Kompaktní bezpečnost */}
+      <div className="flex items-center justify-center gap-8 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <span>AES-256 šifrování</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 bg-green-600 dark:bg-green-400 rounded flex items-center justify-center">
+            <span className="text-white text-xs">✓</span>
+          </div>
+          <span>GDPR compliance</span>
+        </div>
+      </div>
 
       {/* Uložená data s ikonou štítu */}
       <Card>
