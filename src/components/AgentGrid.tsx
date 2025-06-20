@@ -420,6 +420,48 @@ const AgentGrid = () => {
             Každý agent zvládne úkoly, na které byste jinak potřebovali celý tým.<br/>
             <span className="font-medium">Vyzkoušejte zdarma, bez závazků.</span>
           </p>
+          
+          {/* Target audience section elegantly integrated */}
+          <div className="mt-12">
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <Lightbulb className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-sm font-medium text-gray-500 dark:text-muted-foreground">
+                Ideální pro
+              </span>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+              <Button 
+                variant="outline" 
+                className="rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-emerald-50 hover:border-emerald-300 dark:hover:bg-emerald-950/30 dark:hover:border-emerald-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+              >
+                E-shop majitele
+              </Button>
+              <Button 
+                variant="outline" 
+                className="rounded-full border border-blue-200 dark:border-blue-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-950/30 dark:hover:border-blue-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+              >
+                Bazaristy
+              </Button>
+              <Button 
+                variant="outline" 
+                className="rounded-full border border-purple-200 dark:border-purple-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-purple-50 hover:border-purple-300 dark:hover:bg-purple-950/30 dark:hover:border-purple-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+              >
+                Marketéry
+              </Button>
+              <Button 
+                variant="outline" 
+                className="rounded-full border border-orange-200 dark:border-orange-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-950/30 dark:hover:border-orange-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+              >
+                Realitní makléře
+              </Button>
+              <Button 
+                variant="outline" 
+                className="rounded-full border border-cyan-200 dark:border-cyan-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-cyan-50 hover:border-cyan-300 dark:hover:bg-cyan-950/30 dark:hover:border-cyan-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+              >
+                Podnikatele
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
 
