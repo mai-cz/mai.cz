@@ -21,8 +21,8 @@ enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
 
-[functions.create-payment]
+[functions.create-subscription-checkout]
 verify_jwt = true
 
-[functions.verify-payment]
-verify_jwt = false
+[functions.verify-subscription]
+verify_jwt = true

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,13 +8,14 @@ import {
   Crown, 
   Zap, 
   Building2, 
-  ArrowRight,
   Phone,
-  Mail
+  Mail,
+  Loader2,
+  Rocket,
+  Star
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { useSubscription } from "@/hooks/useSubscription";
-import PaymentSuccess from "./PaymentSuccess";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 
 interface PlanFeature {
@@ -25,254 +26,329 @@ interface PlanFeature {
 interface PlanDisplay {
   id: string;
   name: string;
-  price: string;
+  price: number;
+  yearlyPrice?: number;
   period: string;
-  description: string;
+  description?: string;
   popular?: boolean;
-  features: PlanFeature[];
+  features: string[];
   icon: any;
+  isEnterprise?: boolean;
 }
 
 export default function SubscriptionPlans() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [isYearly, setIsYearly] = useState<boolean>(false);
   const [searchParams] = useSearchParams();
-  const { createStripeCheckout, getCurrentPlan, isPlanActive, isLoading: subscriptionLoading } = useSubscription();
+  const { 
+    subscription, 
+    subscriptionPlans, 
+    loading: subscriptionLoading,
+    createSubscriptionCheckout,
+    verifySubscription,
+    getCurrentPlan,
+    hasActiveSubscription
+  } = useSubscription();
 
-  const currentPlan = getCurrentPlan();
-  
-  // Zkontroluj, zda je potřeba zobrazit PaymentSuccess
   const success = searchParams.get("success");
-  const cancelled = searchParams.get("cancelled");
-  
-  if (success === "true" || cancelled === "true") {
-    return <PaymentSuccess />;
-  }
+  const sessionId = searchParams.get("session_id");
 
-  const plansDisplay: PlanDisplay[] = [
-    {
-      id: "free",
-      name: "Pro začátečníky",
-      price: isYearly ? "4900 Kč" : "490 Kč",
-      period: isYearly ? "rok" : "měsíc",
-      description: "Ideální pro začátečníky",
-      icon: Zap,
-      features: [
-        { text: "500 kreditů", included: true },
-        { text: "Přístup ke všem rychlým funkcím", included: true },
-        { text: "Přístup k 1 agentovi", included: true },
-        { text: "Základní podpora", included: true },
-        { text: "AI komunita", included: true },
-        { text: "Prioritní podpora", included: false }
-      ]
-    },
-    {
-      id: "pro",
-      name: "Pro profesionály",
-      price: isYearly ? "14900 Kč" : "1490 Kč",
-      period: isYearly ? "rok" : "měsíc",
-      description: "Pro pokročilé uživatele",
-      popular: true,
-      icon: Crown,
-      features: [
-        { text: "2000 kreditů", included: true },
-        { text: "Všechny rychlé funkce", included: true },
-        { text: "Neomezený počet agentů", included: true },
-        { text: "Prioritní podpora", included: true },
-        { text: "AI komunita", included: true },
-        { text: "Analytics a reporty", included: true }
-      ]
-    },
-    {
-      id: "enterprise",
-      name: "Firemní",
-      price: "Na míru",
-      period: "",
-      description: "Řešení pro firmy",
-      icon: Building2,
-      features: [
-        { text: "Všechno z Pro plánu", included: true },
-        { text: "Neomezené kredity", included: true },
-        { text: "Dedikovaný support", included: true },
-        { text: "Custom AI modely", included: true },
-        { text: "SLA guarantee", included: true },
-        { text: "On-premise nasazení", included: true }
-      ]
+  // Zpracuj návrat z úspěšné platby
+  useEffect(() => {
+    if (success === "true" && sessionId) {
+      verifySubscription(sessionId);
+    } else if (searchParams.get("cancelled") === "true") {
+      toast.error("Platba byla zrušena");
     }
-  ];
+  }, [success, sessionId, verifySubscription, searchParams]);
 
-  const handlePlanSelect = async (planId: string) => {
+  const handleUpgrade = async (planId: string) => {
+    if (!planId || planId === 'free') return;
+    
+    // Speciální zpracování pro enterprise
+    if (planId === 'enterprise') {
+      window.location.href = 'mailto:obchod@mai.cz?subject=Dotaz na Enterprise řešení&body=Dobrý den,%0D%0A%0D%0AZájem mám o Enterprise řešení Mai.cz. Můžeme si domluvit schůzku?%0D%0A%0D%0ADěkuji';
+      return;
+    }
+    
     setIsLoading(planId);
     
     try {
-      if (planId === "enterprise") {
-        toast.success("Přesměrování na kontakt...");
-        const contactSection = document.getElementById("enterprise-contact");
-        contactSection?.scrollIntoView({ behavior: 'smooth' });
-        return;
+      const checkoutUrl = await createSubscriptionCheckout(planId, isYearly);
+      
+      if (checkoutUrl) {
+        // Přesměruj na Stripe Checkout
+        window.location.href = checkoutUrl;
       }
-      
-      await createStripeCheckout(planId, isYearly);
-      
     } catch (error) {
-      toast.error("Došlo k chybě. Zkuste to prosím znovu.");
+      console.error('Error during upgrade:', error);
     } finally {
       setIsLoading(null);
     }
   };
 
+  const formatPrice = (price: number) => {
+    return `${price.toLocaleString()} Kč`;
+  };
+
+  const getYearlySavings = (monthlyPrice: number, yearlyPrice?: number) => {
+    if (!yearlyPrice) return 0;
+    const yearlyMonthly = monthlyPrice * 12;
+    return Math.round(((yearlyMonthly - yearlyPrice) / yearlyMonthly) * 100);
+  };
+
+  // Převeď plány z databáze na display formát
+  const displayPlans: PlanDisplay[] = subscriptionPlans.map(plan => {
+    let icon;
+    let popular = false;
+    let isEnterprise = false;
+
+    switch (plan.id) {
+      case 'free':
+        icon = Zap;
+        break;
+      case 'starter':
+        icon = Crown;
+        break;
+      case 'pro':
+        icon = Rocket;
+        popular = true; // Pro je nejoblíbenější
+        break;
+      case 'business':
+        icon = Building2;
+        break;
+      case 'enterprise':
+        icon = Star;
+        isEnterprise = true;
+        break;
+      default:
+        icon = Zap;
+    }
+
+    return {
+      id: plan.id,
+      name: plan.name,
+      price: plan.price_monthly,
+      yearlyPrice: plan.price_yearly,
+      period: isYearly ? "ročně" : "měsíčně",
+      description: plan.description,
+      popular,
+      features: plan.features,
+      icon,
+      isEnterprise
+    };
+  });
+
+  const currentPlan = getCurrentPlan();
+  const isCurrentlySubscribed = hasActiveSubscription();
+
   if (subscriptionLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[300px]">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center p-8">
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className={`max-w-5xl mx-auto space-y-12 ${commonThemeClasses.pageContainer}`}>
+    <div className="space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
-        <h1 className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>Jednoduché ceny</h1>
-        <p className={`text-xl ${commonThemeClasses.textMuted}`}>
-          Začněte zdarma, upgradujte když potřebujete více
+        <h1 className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>
+          Předplatné
+        </h1>
+        <p className={`text-lg max-w-2xl mx-auto ${commonThemeClasses.textMuted}`}>
+          Vyberte si plán, který nejlépe vyhovuje vašim potřebám
         </p>
-        <Badge variant="outline" className="text-sm px-3 py-1">
-          Aktuální plán: {currentPlan.name}
-        </Badge>
         
-        {/* Billing Toggle */}
-        <div className="flex items-center justify-center gap-4 mt-6">
-          <span className={isYearly ? commonThemeClasses.textMuted : commonThemeClasses.headingPrimary}>
-            Měsíčně
-          </span>
+        {/* Billing toggle */}
+        <div className="flex items-center justify-center space-x-4 p-1 bg-stone-100 dark:bg-stone-800 rounded-lg w-fit mx-auto">
           <button
-            onClick={() => setIsYearly(!isYearly)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-              isYearly ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
+            onClick={() => setIsYearly(false)}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              !isYearly 
+                ? "bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-stone-100" 
+                : "text-stone-600 dark:text-stone-400"
             }`}
           >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                isYearly ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
+            Měsíčně
           </button>
-          <span className={isYearly ? commonThemeClasses.headingPrimary : commonThemeClasses.textMuted}>
+          <button
+            onClick={() => setIsYearly(true)}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              isYearly 
+                ? "bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-stone-100" 
+                : "text-stone-600 dark:text-stone-400"
+            }`}
+          >
             Ročně
-            <Badge variant="secondary" className="ml-2 text-xs">
-              16% sleva
-            </Badge>
-          </span>
+            <span className="ml-1 text-xs bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded">
+              ušetříte
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* Plans */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {plansDisplay.map((plan) => {
-          const IconComponent = plan.icon;
-          const isCurrentPlan = isPlanActive(plan.id);
+      {/* Current plan info */}
+      {isCurrentlySubscribed && (
+        <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <span className="font-medium text-blue-900 dark:text-blue-100">
+              Aktuální plán: {currentPlan.name}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Pricing cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+        {displayPlans.map((plan) => {
+          const Icon = plan.icon;
+          const displayPrice = isYearly && plan.yearlyPrice ? plan.yearlyPrice : plan.price;
+          const savings = isYearly ? getYearlySavings(plan.price, plan.yearlyPrice) : 0;
+          const isCurrentPlan = currentPlan.id === plan.id;
+          const canUpgrade = !isCurrentPlan || !isCurrentlySubscribed;
           
           return (
-            <Card
+            <Card 
               key={plan.id}
-              className={`relative transition-all duration-200 ${
+              className={`relative transition-all duration-300 hover:shadow-lg ${
                 plan.popular 
-                  ? `border-2 ${themeColors.variants.highlightBorders.blue} shadow-lg` 
-                  : `${commonThemeClasses.card} hover:border-accent-foreground/20`
-              } ${isCurrentPlan ? `${themeColors.variants.highlights.blue}` : `${commonThemeClasses.cardHover}`}`}
+                  ? "border-2 border-blue-500 dark:border-blue-400 shadow-lg transform scale-105" 
+                  : "border border-stone-200 dark:border-stone-700"
+              } ${
+                isCurrentPlan
+                  ? "ring-2 ring-green-500 dark:ring-green-400"
+                  : ""
+              }`}
             >
               {plan.popular && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-blue-600 dark:bg-blue-500 text-white px-3 py-1">
-                    Nejpopulárnější
-                  </Badge>
-                </div>
+                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600 hover:bg-blue-700 text-white">
+                  Nejoblíbenější
+                </Badge>
+              )}
+              
+              {isCurrentPlan && (
+                <Badge className="absolute -top-3 right-4 bg-green-600 hover:bg-green-700 text-white">
+                  Aktivní
+                </Badge>
               )}
 
-              <CardContent className="p-8">
-                <div className="text-center space-y-6">
-                  {/* Plan Header */}
-                  <div className="space-y-2">
-                    <IconComponent className={`h-8 w-8 mx-auto ${
-                      plan.id === 'free' ? commonThemeClasses.textMuted :
-                      plan.id === 'pro' ? commonThemeClasses.headingPrimary : 'text-blue-600 dark:text-blue-400'
-                    }`} />
-                    <h3 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary}`}>{plan.name}</h3>
-                    <p className={commonThemeClasses.textMuted}>{plan.description}</p>
+              <CardContent className="p-6 space-y-6">
+                {/* Header */}
+                <div className="text-center space-y-2">
+                  <div className="flex items-center justify-center space-x-2">
+                    <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                    <h3 className={`text-xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                      {plan.name}
+                    </h3>
                   </div>
+                  
+                  {plan.description && (
+                    <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                      {plan.description}
+                    </p>
+                  )}
+                </div>
 
-                  {/* Pricing */}
-                  <div className="space-y-1">
-                    <div className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>
-                      {plan.price}
+                {/* Pricing */}
+                <div className="text-center space-y-1">
+                  {plan.isEnterprise ? (
+                    <div className="space-y-2">
+                      <p className={`text-3xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                        Na míru
+                      </p>
+                      <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                        Kontaktujte nás pro cenovou nabídku
+                      </p>
                     </div>
-                    {plan.period && (
-                      <div className={commonThemeClasses.textMuted}>/ {plan.period}</div>
-                    )}
-                  </div>
-
-                  {/* Features */}
-                  <div className="space-y-3 text-left">
-                    {plan.features.map((feature, index) => (
-                      <div key={index} className="flex items-center gap-3">
-                        <div className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${
-                          feature.included ? themeColors.variants.highlights.green : "bg-muted"
-                        }`}>
-                          <Check className={`w-2.5 h-2.5 ${
-                            feature.included ? "text-green-600 dark:text-green-400" : commonThemeClasses.textMuted
-                          }`} />
-                        </div>
-                        <span className={`text-sm ${
-                          feature.included ? commonThemeClasses.headingPrimary : commonThemeClasses.textMuted
-                        }`}>
-                          {feature.text}
+                  ) : (
+                    <>
+                      <div className="flex items-baseline justify-center space-x-1">
+                        <span className={`text-3xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                          {formatPrice(displayPrice)}
                         </span>
+                        {plan.id !== 'free' && (
+                          <span className={`text-sm ${commonThemeClasses.textMuted}`}>
+                            / {plan.period}
+                          </span>
+                        )}
                       </div>
-                    ))}
-                  </div>
+                      
+                      {isYearly && savings > 0 && (
+                        <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                          Ušetříte {savings}%
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
 
-                  {/* Action Button */}
-                  <div className="pt-4">
-                    {isCurrentPlan ? (
-                      <Button variant="outline" className="w-full" disabled>
-                        Aktuální plán
-                      </Button>
-                    ) : plan.id === "enterprise" ? (
-                      <Button 
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                        onClick={() => handlePlanSelect(plan.id)}
-                        disabled={isLoading === plan.id}
-                      >
-                        {isLoading === plan.id ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                        ) : (
-                          <>
-                            Kontaktovat
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                          </>
-                        )}
-                      </Button>
-                    ) : (
-                      <Button 
-                        className={`w-full ${
-                          plan.popular 
-                            ? "bg-blue-600 hover:bg-blue-700 text-white"
-                            : "bg-blue-600 hover:bg-blue-700 text-white"
-                        }`}
-                        onClick={() => handlePlanSelect(plan.id)}
-                        disabled={isLoading === plan.id}
-                      >
-                        {isLoading === plan.id ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                        ) : plan.popular ? (
-                          `Vybrat Pro profesionály`
-                        ) : (
-                          `Vybrat ${plan.name}`
-                        )}
-                      </Button>
-                    )}
-                  </div>
+                {/* Features */}
+                <div className="space-y-3">
+                  {plan.features.map((feature, index) => (
+                    <div key={index} className="flex items-start space-x-3">
+                      <Check className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                      <span className={`text-sm ${commonThemeClasses.headingPrimary}`}>
+                        {feature}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Action button */}
+                <div className="pt-4">
+                  {plan.id === 'free' ? (
+                    <Button 
+                      className="w-full" 
+                      variant="outline"
+                      disabled
+                    >
+                      Současný plán
+                    </Button>
+                  ) : isCurrentPlan && isCurrentlySubscribed ? (
+                    <Button 
+                      className="w-full" 
+                      variant="outline"
+                      disabled
+                    >
+                      Aktivní plán
+                    </Button>
+                  ) : (
+                    <Button
+                      className={`w-full ${
+                        plan.popular 
+                          ? "bg-blue-600 hover:bg-blue-700 text-white" 
+                          : plan.isEnterprise
+                          ? "bg-purple-600 hover:bg-purple-700 text-white"
+                          : "bg-stone-600 hover:bg-stone-700 text-white"
+                      }`}
+                      onClick={() => handleUpgrade(plan.id)}
+                      disabled={!canUpgrade || isLoading === plan.id}
+                    >
+                      {isLoading === plan.id ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Zpracovává se...
+                        </>
+                      ) : (
+                        <>
+                          {plan.isEnterprise ? (
+                            <>
+                              <Mail className="mr-2 h-4 w-4" />
+                              Kontaktovat
+                            </>
+                          ) : (
+                            <>
+                              <Crown className="mr-2 h-4 w-4" />
+                              {isCurrentlySubscribed ? "Upgradovat" : "Vybrat plán"}
+                            </>
+                          )}
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -280,86 +356,74 @@ export default function SubscriptionPlans() {
         })}
       </div>
 
-      {/* Contact & Special Offers Section */}
-      <div className="space-y-6">
-        {/* Student & Non-profit Discount */}
-        <div className={`${themeColors.variants.highlights.green} rounded-lg p-6 border text-center`}>
+      {/* FAQ Section */}
+      <div className="bg-stone-50 dark:bg-stone-900/50 rounded-lg p-6 space-y-6">
+        <h3 className={`text-lg font-semibold text-center ${commonThemeClasses.headingPrimary}`}>
+          Často kladené otázky
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           <div className="space-y-2">
-            <h3 className="text-xl font-bold text-green-900 dark:text-green-100">🎓 Speciální sleva 20%</h3>
-            <p className="text-green-700 dark:text-green-300">
-              Pro studenty a neziskové organizace nabízíme 20% slevu na všechny placené plány
+            <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
+              🎓 Slevy pro školy a vzdělávací instituce
+            </h4>
+            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+              Školy, univerzity a vzdělávací instituce získají <strong>20% slevu</strong> na všechny placené plány. 
+              Kontaktujte nás s potvrzením o statutu školy.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-4">
-              <Button variant="outline" className="border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20">
-                <Mail className="mr-2 h-4 w-4" />
-                agent@mai.cz
-              </Button>
-              <Button variant="outline" className="border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20">
-                <Phone className="mr-2 h-4 w-4" />
-                +420 771 110 568
-              </Button>
-            </div>
           </div>
-        </div>
-
-        {/* Enterprise Contact Section */}
-        <div id="enterprise-contact" className={`${themeColors.variants.highlights.blue} rounded-lg p-8 border`}>
-          <div className="max-w-2xl mx-auto text-center space-y-6">
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Firemní řešení</h3>
-              <p className="text-blue-700 dark:text-blue-300">
-                Potřebujete custom řešení pro vaši firmu? Kontaktujte nás pro individuální nabídku.
-              </p>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                <Mail className="mr-2 h-4 w-4" />
-                agent@mai.cz
-              </Button>
-              <Button variant="outline" className="border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                <Phone className="mr-2 h-4 w-4" />
-                +420 771 110 568
-              </Button>
-            </div>
+          <div className="space-y-2">
+            <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
+              🤝 Slevy pro neziskovky
+            </h4>
+            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+              Neziskové organizace mohou využít <strong>20% slevu</strong> na všechny placené plány. 
+              Stačí nám poslat doklad o neziskovém statusu.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
+              💳 Způsoby platby
+            </h4>
+            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+              Přijímáme platební karty, bankovní převody a pro firmy nabízíme fakturaci. 
+              Všechny platby jsou zabezpečené přes Stripe.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
+              🔄 Změna plánu
+            </h4>
+            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+              Plán můžete kdykoliv upgradovat nebo downgraduovat. Rozdíl v ceně se přepočítá automaticky.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* FAQ */}
-      <div className="border-t pt-12">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">Často kladené otázky</h2>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900">Mohu kdykoliv změnit plán?</h3>
-            <p className="text-gray-600">
-              Ano, můžete upgradovat nebo downgrade kdykoliv. Změny se projeví okamžitě.
-            </p>
-          </div>
-          
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900">Jsou data v bezpečí?</h3>
-            <p className="text-gray-600">
-              Všechna data jsou šifrována a uložena v souladu s GDPR.
-            </p>
-          </div>
-          
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900">Mohu zrušit předplatné?</h3>
-            <p className="text-gray-600">
-              Samozřejmě. Můžete zrušit kdykoliv bez výpovědní lhůty.
-            </p>
-          </div>
-          
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900">Nabízíte slevy?</h3>
-            <p className="text-gray-600">
-              Ano, nabízíme 20% slevu pro studenty a neziskové organizace.
-            </p>
-          </div>
+      {/* Support info */}
+      <div className="bg-stone-50 dark:bg-stone-900/50 rounded-lg p-6 text-center space-y-4">
+        <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>
+          Potřebujete pomoc s výběrem?
+        </h3>
+        <p className={`${commonThemeClasses.textMuted} max-w-2xl mx-auto`}>
+          Naše týmová řešení a enterprise plány nabízejí pokročilé funkce pro větší organizace.
+          Kontaktujte nás pro individuální nabídku nebo využijte slevy pro školy a neziskovky.
+        </p>
+        <div className="flex items-center justify-center space-x-6 text-sm">
+          <a 
+            href="mailto:agent@mai.cz" 
+            className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            <Mail className="h-4 w-4" />
+            <span>agent@mai.cz</span>
+          </a>
+          <a 
+            href="tel:+420771110568" 
+            className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            <Phone className="h-4 w-4" />
+            <span>+420 771 110 568</span>
+          </a>
         </div>
       </div>
     </div>

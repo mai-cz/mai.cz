@@ -23,7 +23,6 @@ import {
   Settings
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useCredits } from "@/hooks/useCredits";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,9 +34,29 @@ interface SettingsModalProps {
 
 export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
   const { user } = useAuth();
-  const { credits, transactions, isLoading: creditsLoading, purchaseCredits } = useCredits();
-  const { subscription, isLoading: subscriptionLoading } = useSubscription();
+  const { subscription, getCurrentPlan, createStripeCheckout, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
+
+  // Mock data for credits (zatím není implementováno)
+  const mockCredits = {
+    balance: 250000, // 2500 Kč
+    user_id: "mock-user",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+
+  const mockTransactions = [
+    {
+      id: "1",
+      amount: 50000,
+      type: "purchase" as const,
+      description: "Nabití kreditů - 500 Kč",
+      status: "completed" as const,
+      created_at: new Date(Date.now() - 86400000).toISOString()
+    }
+  ];
+
+  const currentPlan = getCurrentPlan();
 
   // User profile state
   const [firstName, setFirstName] = useState("");
@@ -175,6 +194,29 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
     } finally {
       setIsSendingInvite(false);
     }
+  };
+
+  const handleMockPurchase = () => {
+    toast({
+      title: "Platební funkcionalita nedostupná",
+      description: "Pracujeme na nové implementaci plateb.",
+      variant: "default"
+    });
+  };
+
+  const handleUpgrade = async () => {
+    if (subscription?.plan_id === 'pro') {
+      toast({
+        title: "Již máte nejvyšší plán",
+        description: "Pro firemní řešení nás kontaktujte.",
+        variant: "default"
+      });
+      return;
+    }
+
+    // Přesměruj na předplatné stránku
+    onOpenChange(false);
+    window.location.href = '/dashboard/predplatne';
   };
 
   const getUserInitials = () => {
@@ -408,13 +450,13 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
                       <div>
                         <p className="text-sm text-stone-600 font-medium dark:text-stone-300">Dostupné kredity</p>
                         <p className="text-3xl font-bold text-stone-800 dark:text-stone-200">
-                          {creditsLoading ? "..." : credits?.balance ? (credits.balance / 100).toFixed(0) + " Kč" : "0 Kč"}
+                          {mockCredits ? (mockCredits.balance / 100).toFixed(0) + " Kč" : "0 Kč"}
                         </p>
                       </div>
                       <Button 
                         variant="outline" 
                         className="border-stone-300 text-stone-600 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-700/20"
-                        onClick={() => purchaseCredits(1000)}
+                        onClick={handleMockPurchase}
                       >
                         <CreditCard className="mr-2 h-4 w-4" />
                         Koupit kredity
@@ -425,14 +467,9 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
 
                     <div>
                       <h3 className="font-medium mb-4 text-gray-900 dark:text-stone-200">Historie kreditů</h3>
-                      {creditsLoading ? (
-                        <div className="text-center py-8">
-                          <div className="animate-spin mx-auto h-8 w-8 border-4 border-gray-200 border-t-gray-800 rounded-full mb-2"></div>
-                          <p className="text-gray-500 dark:text-gray-400">Načítám transakce...</p>
-                        </div>
-                      ) : transactions.length > 0 ? (
+                      {mockTransactions.length > 0 ? (
                         <div className="space-y-3">
-                          {transactions.map((transaction) => (
+                          {mockTransactions.map((transaction) => (
                             <div key={transaction.id} className="flex justify-between items-center py-3 px-4 bg-stone-50 dark:bg-stone-800/50 rounded-lg border border-stone-200 dark:border-stone-700">
                               <div>
                                 <p className="font-medium text-sm text-stone-900 dark:text-stone-200">{transaction.type || 'Transakce'}</p>
@@ -480,15 +517,22 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
                       <div>
                         <p className="text-sm text-stone-600 font-medium dark:text-stone-300">Aktuální plán</p>
                         <p className="text-2xl font-bold text-stone-800 dark:text-stone-200">
-                          {subscriptionLoading ? "..." : "Zdarma"}
+                          {subscriptionLoading ? "..." : currentPlan.name}
                         </p>
                         <p className="text-sm text-stone-600 dark:text-stone-300">
-                          Bez omezení času
+                          {subscription ? 
+                            `${subscription.subscription_type === 'yearly' ? 'Roční' : 'Měsíční'} platba` : 
+                            "Bez omezení času"
+                          }
                         </p>
                       </div>
-                      <Button className="bg-stone-600 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600">
+                      <Button 
+                        className="bg-stone-600 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
+                        onClick={handleUpgrade}
+                        disabled={subscriptionLoading}
+                      >
                         <Crown className="mr-2 h-4 w-4" />
-                        Upgrade
+                        {subscription?.plan_id === 'pro' ? 'Kontakt' : 'Upgrade'}
                       </Button>
                     </div>
 

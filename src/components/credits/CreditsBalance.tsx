@@ -1,110 +1,88 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
-import { useCredits } from "@/hooks/useCredits";
+import { Coins } from "lucide-react";
 
-export default function CreditsBalance() {
-  const { credits, transactions, isLoading, formatCredits } = useCredits();
-
-  if (isLoading) {
-    return (
-      <Card className="w-full">
-        <CardContent className="p-6">
-          <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-            <div className="h-6 bg-gray-200 rounded w-1/2"></div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const getTransactionIcon = (type: string) => {
-    switch (type) {
-      case "purchase":
-        return <TrendingUp className="h-4 w-4 text-green-600" />;
-      case "usage":
-        return <TrendingDown className="h-4 w-4 text-red-600" />;
-      default:
-        return <Wallet className="h-4 w-4 text-gray-600" />;
-    }
+const CreditsBalance = () => {
+  // Mock data for UI presentation
+  const mockCredits = {
+    balance: 250000, // 2500 Kč
+    user_id: "mock-user",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   };
 
-  const getTransactionColor = (type: string) => {
-    switch (type) {
-      case "purchase":
-        return "text-green-600";
-      case "usage":
-        return "text-red-600";
-      default:
-        return "text-gray-600";
+  const mockTransactions = [
+    {
+      id: "1",
+      amount: 50000,
+      type: "purchase" as const,
+      description: "Nabití kreditů - 500 Kč",
+      status: "completed" as const,
+      created_at: new Date(Date.now() - 86400000).toISOString()
+    },
+    {
+      id: "2", 
+      amount: -2500,
+      type: "usage" as const,
+      description: "Použití AI agenta",
+      status: "completed" as const,
+      created_at: new Date(Date.now() - 3600000).toISOString()
     }
-  };
+  ];
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "completed":
-        return <Badge variant="default" className="bg-green-100 text-green-800">Dokončeno</Badge>;
-      case "pending":
-        return <Badge variant="secondary">Čekající</Badge>;
-      case "failed":
-        return <Badge variant="destructive">Neúspěšné</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
+  const formatCredits = (amount: number) => {
+    return `${(amount / 100).toFixed(0)} Kč`;
   };
 
   return (
-    <div className="space-y-6">
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wallet className="h-5 w-5" />
-            Aktuální zůstatek
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-3xl font-bold text-gray-900">
-            {formatCredits(credits?.balance || 0)}
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Coins className="h-5 w-5" />
+          Zůstatek kreditů
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="text-center">
+          <div className="text-3xl font-bold text-primary">
+            {formatCredits(mockCredits.balance)}
           </div>
-          <p className="text-sm text-gray-600 mt-2">
-            Dostupné kredity pro používání AI agentů
+          <p className="text-sm text-muted-foreground">
+            Dostupné kredity
           </p>
-        </CardContent>
-      </Card>
+        </div>
 
-      {transactions.length > 0 && (
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>Historie transakcí</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {transactions.map((transaction) => (
-                <div key={transaction.id} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="flex items-center gap-3">
-                    {getTransactionIcon(transaction.type)}
-                    <div>
-                      <div className="font-medium">{transaction.description}</div>
-                      <div className="text-xs text-gray-500">
-                        {new Date(transaction.created_at).toLocaleDateString("cs-CZ")}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className={`font-medium ${getTransactionColor(transaction.type)}`}>
-                      {transaction.type === "purchase" ? "+" : "-"}
-                      {formatCredits(Math.abs(transaction.amount))}
-                    </div>
-                    {getStatusBadge(transaction.status)}
-                  </div>
+        <div className="space-y-2">
+          <h4 className="font-medium">Poslední transakce</h4>
+          <div className="space-y-2">
+            {mockTransactions.map((transaction) => (
+              <div
+                key={transaction.id}
+                className="flex items-center justify-between p-2 border rounded-lg"
+              >
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{transaction.description}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(transaction.created_at).toLocaleDateString('cs-CZ')}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-medium ${
+                    transaction.amount > 0 ? 'text-green-600' : 'text-red-600'
+                  }`}>
+                    {transaction.amount > 0 ? '+' : ''}{formatCredits(Math.abs(transaction.amount))}
+                  </span>
+                  <Badge variant={transaction.status === 'completed' ? 'default' : 'secondary'} className="text-xs">
+                    {transaction.status === 'completed' ? 'Dokončeno' : 'Čekající'}
+                  </Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
-}
+};
+
+export default CreditsBalance;

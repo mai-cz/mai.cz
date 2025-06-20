@@ -7,62 +7,94 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Fallback price creation for testing
+async function createFallbackPrices(stripe: Stripe, planId: string) {
+  try {
+    const planConfig = {
+      starter: {
+        name: "Mai.cz - Starter",
+        description: "Ideální pro začátečníky a jednotlivce",
+        monthlyAmount: 490 * 100, // 490 Kč převedeno na haléře pro Stripe
+        yearlyAmount: 4900 * 100   // 4900 Kč převedeno na haléře pro Stripe
+      },
+      pro: {
+        name: "Mai.cz - Pro", 
+        description: "Pro pokročilé uživatele a malé týmy",
+        monthlyAmount: 1490 * 100, // 1490 Kč převedeno na haléře pro Stripe
+        yearlyAmount: 14900 * 100  // 14900 Kč převedeno na haléře pro Stripe
+      },
+      business: {
+        name: "Mai.cz - Business",
+        description: "Pro větší týmy a pokročilé projekty", 
+        monthlyAmount: 4990 * 100, // 4990 Kč převedeno na haléře pro Stripe
+        yearlyAmount: 49900 * 100  // 49900 Kč převedeno na haléře pro Stripe
+      }
+    };
+
+    const config = planConfig[planId as keyof typeof planConfig];
+    if (!config) throw new Error(`Unknown plan: ${planId}`);
+
+    // Create product first
+    const product = await stripe.products.create({
+      name: config.name,
+      description: config.description,
+      metadata: {
+        plan_id: planId,
+        created_by: "mai_cz_fallback"
+      }
+    });
+
+    // Create monthly price
+    const monthlyPrice = await stripe.prices.create({
+      product: product.id,
+      unit_amount: config.monthlyAmount,
+      currency: "czk",
+      recurring: {
+        interval: "month"
+      },
+      metadata: {
+        plan_id: planId,
+        billing_period: "monthly"
+      }
+    });
+
+    // Create yearly price
+    const yearlyPrice = await stripe.prices.create({
+      product: product.id,
+      unit_amount: config.yearlyAmount,
+      currency: "czk", 
+      recurring: {
+        interval: "year"
+      },
+      metadata: {
+        plan_id: planId,
+        billing_period: "yearly"
+      }
+    });
+
+    return {
+      monthly: monthlyPrice.id,
+      yearly: yearlyPrice.id
+    };
+  } catch (error) {
+    console.error("Error creating fallback prices:", error);
+    throw new Error(`Nepodařilo se vytvořit fallback ceny pro plán ${planId}`);
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const requestBody = await req.json();
-    const { plan_id, is_yearly, success_url, cancel_url } = requestBody;
+    const { plan_id, is_yearly = false } = await req.json();
     
-    console.log("Request received:", { plan_id, is_yearly, success_url, cancel_url });
-    
-    // Enhanced input validation
-    if (typeof plan_id !== 'string' || plan_id.trim() === '') {
-      throw new Error("Neplatný parametr plan_id");
+    // Validace plánů
+    const allowedPlans = ["starter", "pro", "business"];
+    if (!allowedPlans.includes(plan_id)) {
+      throw new Error("Neplatný plán");
     }
-    
-    if (typeof is_yearly !== 'boolean') {
-      throw new Error("Neplatný parametr is_yearly");
-    }
-    
-    // Validate URLs
-    try {
-      new URL(success_url);
-      new URL(cancel_url);
-    } catch {
-      throw new Error("Neplatné redirect URL");
-    }
-    
-    // Validate allowed origin (more lenient for development)
-    const origin = req.headers.get("origin");
-    const allowedOrigins = [
-      "https://mai.cz",
-      "https://www.mai.cz", 
-      "http://localhost:3000",
-      "http://localhost:5173",
-      "http://localhost:5174", // vite dev server
-      "https://maigents.vercel.app", // vercel preview
-      "https://mai-cz.vercel.app" // alternative vercel domain
-    ];
-    
-    // Skip origin validation in development or if origin is from allowed list
-    if (origin && !allowedOrigins.some(allowedOrigin => 
-      origin === allowedOrigin || origin.includes('localhost') || origin.includes('vercel.app')
-    )) {
-      console.log(`Rejected origin: ${origin}`);
-      throw new Error("Nepovolený origin");
-    }
-    
-    // Validace plánu - allow 'free' (starter) and 'pro'
-    if (plan_id !== 'pro' && plan_id !== 'free') {
-      throw new Error("Neplatný plán pro Stripe checkout");
-    }
-    
-    // Rate limiting check
-    const rateLimitKey = `stripe_checkout_${Date.now().toString().slice(0, -5)}`;
-    const maxAttempts = 5; // max 5 checkout attempts per 5 minutes
 
     // Vytvoř Supabase klienta pro ověření uživatele
     const supabaseClient = createClient(
@@ -80,17 +112,54 @@ serve(async (req) => {
       throw new Error("Uživatel není přihlášen");
     }
 
+    // Vytvoř service klienta pro databázové operace
+    const supabaseService = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } }
+    );
+
     // Inicializuj Stripe
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    console.log("Stripe key exists:", !!stripeKey);
-    
-    if (!stripeKey) {
-      throw new Error("STRIPE_SECRET_KEY není nastavený");
-    }
-    
-    const stripe = new Stripe(stripeKey, {
+    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2023-10-16",
     });
+
+    // Načti plán z databáze
+    const { data: plan, error: planError } = await supabaseService
+      .from('subscription_plans')
+      .select('stripe_price_id_monthly, stripe_price_id_yearly, price_monthly, price_yearly')
+      .eq('id', plan_id)
+      .single();
+
+    if (planError || !plan) {
+      throw new Error(`Plán '${plan_id}' nebyl nalezen`);
+    }
+
+    let priceId = is_yearly 
+      ? plan.stripe_price_id_yearly
+      : plan.stripe_price_id_monthly;
+
+    // Fallback: Pokud price ID neexistuje nebo je neplatné, vytvoř nové ceny
+    if (!priceId || priceId.includes('placeholder') || priceId.startsWith('price_xxx') || priceId.startsWith('price_yyy')) {
+      console.log(`Creating fallback prices for plan ${plan_id}`);
+      const fallbackPrices = await createFallbackPrices(stripe, plan_id);
+      
+      // Aktualizuj databázi s novými price IDs
+      await supabaseService
+        .from('subscription_plans')
+        .update({
+          stripe_price_id_monthly: fallbackPrices.monthly,
+          stripe_price_id_yearly: fallbackPrices.yearly
+        })
+        .eq('id', plan_id);
+
+      priceId = is_yearly ? fallbackPrices.yearly : fallbackPrices.monthly;
+      console.log(`Created and updated price IDs for ${plan_id}: monthly=${fallbackPrices.monthly}, yearly=${fallbackPrices.yearly}`);
+    }
+
+    if (!priceId) {
+      throw new Error(`Stripe Price ID pro plán '${plan_id}' není nakonfigurované`);
+    }
 
     // Zkontroluj, zda již existuje Stripe zákazník
     const customers = await stripe.customers.list({ 
@@ -101,63 +170,19 @@ serve(async (req) => {
     let customerId;
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
-    } else {
-      // Vytvoř nového zákazníka
-      const customer = await stripe.customers.create({
-        email: user.email,
-        metadata: {
-          user_id: user.id,
-        },
-      });
-      customerId = customer.id;
     }
 
-    // Definuj ceny - Starter a Pro plány
-    const prices = {
-      starter_monthly: 49000, // 490 Kč v haléřích
-      starter_yearly: 490000, // 4900 Kč v haléřích (16% sleva)
-      pro_monthly: 149000, // 1490 Kč v haléřích
-      pro_yearly: 1490000, // 14900 Kč v haléřích (16% sleva)
-    };
-
-    let amount, interval, planName;
-    
-    if (plan_id === 'free') {
-      amount = is_yearly ? prices.starter_yearly : prices.starter_monthly;
-      interval = is_yearly ? 'year' : 'month';
-      planName = `Mai.cz Pro začátečníky - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
-    } else { // pro
-      amount = is_yearly ? prices.pro_yearly : prices.pro_monthly;
-      interval = is_yearly ? 'year' : 'month';
-      planName = `Mai.cz Pro profesionály - ${is_yearly ? 'Roční' : 'Měsíční'} předplatné`;
-    }
-
-    // Vytvoř Stripe price objekt
-    const price = await stripe.prices.create({
-      currency: 'czk',
-      unit_amount: amount,
-      recurring: {
-        interval: interval,
-      },
-      product_data: {
-        name: planName,
-        description: plan_id === 'free' 
-          ? '500 kreditů, všechny rychlé funkce, 1 agent'
-          : '2000 kreditů, všechny funkce, neomezené agenty',
-      },
-    });
-
-    // Vytvoř platební session
+    // Vytvoř subscription checkout session
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      mode: 'subscription',
-      payment_method_types: ['card'],
+      customer_email: customerId ? undefined : user.email,
       line_items: [
         {
-          price: price.id,
+          price: priceId,
           quantity: 1,
         },
       ],
+      mode: "subscription",
       success_url: `${req.headers.get("origin")}/dashboard/predplatne?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/dashboard/predplatne?cancelled=true`,
       metadata: {
@@ -171,18 +196,29 @@ serve(async (req) => {
           plan_id: plan_id,
         },
       },
-      allow_promotion_codes: true,
-      billing_address_collection: 'required',
     });
 
-    console.log(`Created subscription checkout for user ${user.id}: ${session.id}`);
+    // Zaznamenej pending subscription
+    await supabaseService.from("user_subscriptions").upsert({
+      user_id: user.id,
+      plan_id: plan_id,
+      status: "pending",
+      subscription_type: is_yearly ? "yearly" : "monthly",
+      stripe_customer_id: customerId,
+      metadata: {
+        stripe_session_id: session.id,
+        is_yearly: is_yearly
+      }
+    });
+
+    console.log(`Created subscription session for user ${user.id}: ${session.id}`);
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
   } catch (error) {
-    console.error("Subscription checkout creation error:", error);
+    console.error("Subscription creation error:", error);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,

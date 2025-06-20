@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bookmark, Brain } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useForm } from "react-hook-form";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useCredits } from "@/hooks/useCredits";
 import CreditsPurchase from "@/components/credits/CreditsPurchase";
 import CreditsBalance from "@/components/credits/CreditsBalance";
 
@@ -28,43 +27,11 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
   const { toast } = useToast();
-  const [searchParams] = useSearchParams();
-  const { verifyPayment } = useCredits();
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  // Zpracuj návrat z platby
-  useEffect(() => {
-    const payment = searchParams.get("payment");
-    const sessionId = searchParams.get("session_id");
-    
-    if (payment === "success") {
-      if (sessionId) {
-        console.log("Verifying payment with session_id:", sessionId);
-        verifyPayment(sessionId);
-      } else {
-        console.warn("Payment success but no session_id found");
-        toast({
-          title: "Ověřování platby",
-          description: "Ověřujeme vaši platbu...",
-        });
-      }
-      // Vyčisti URL parametry po krátké chvíli
-      setTimeout(() => {
-        navigate("/mujprofil", { replace: true });
-      }, 3000);
-    } else if (payment === "cancelled") {
-      toast({
-        title: "Platba zrušena",
-        description: "Platba byla zrušena uživatelem",
-        variant: "destructive",
-      });
-      navigate("/mujprofil", { replace: true });
-    }
-  }, [searchParams, navigate, verifyPayment, toast]);
 
   useEffect(() => {
     const fetchSavedResources = () => {

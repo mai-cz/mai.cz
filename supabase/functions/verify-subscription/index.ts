@@ -15,47 +15,34 @@ serve(async (req) => {
   try {
     const { session_id } = await req.json();
     
-    console.log("Verifying subscription with session:", session_id);
-    
     if (!session_id) {
       throw new Error("Session ID je povinný");
     }
 
     // Inicializuj Stripe
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) {
-      throw new Error("STRIPE_SECRET_KEY není nastavený");
-    }
-    
-    const stripe = new Stripe(stripeKey, {
+    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2023-10-16",
     });
 
-    // Získej informace o session
-    const session = await stripe.checkout.sessions.retrieve(session_id, {
-      expand: ['subscription']
-    });
+    // Získej checkout session z Stripe
+    const session = await stripe.checkout.sessions.retrieve(session_id);
     
-    console.log("Retrieved session:", {
-      id: session.id,
-      payment_status: session.payment_status,
-      mode: session.mode,
-      subscription: session.subscription ? "exists" : "none"
-    });
-    
+    if (!session) {
+      throw new Error("Session nebyla nalezena");
+    }
+
     if (session.payment_status !== "paid") {
       throw new Error("Platba nebyla dokončena");
     }
 
-    if (session.mode !== "subscription") {
-      throw new Error("Session není pro předplatné");
+    // Získej subscription z Stripe
+    const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
+    
+    if (!subscription) {
+      throw new Error("Předplatné nebylo nalezeno");
     }
 
-    if (!session.subscription) {
-      throw new Error("Stripe subscription nebyla vytvořena");
-    }
-
-    // Vytvoř Supabase service client
+    // Vytvoř service client pro zápis do DB
     const supabaseService = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
@@ -63,107 +50,58 @@ serve(async (req) => {
     );
 
     const userId = session.metadata?.user_id;
-    const planId = session.metadata?.plan_id;
-
-    if (!userId || !planId) {
-      throw new Error("Chybí metadata o předplatném");
+    if (!userId) {
+      throw new Error("User ID nebylo nalezeno v metadatech");
     }
 
-    console.log("Processing subscription for:", { userId, planId });
-
-    // Získej detaily předplatného ze Stripe
-    const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
-    
-    console.log("Stripe subscription details:", {
-      id: subscription.id,
-      status: subscription.status,
-      current_period_start: subscription.current_period_start,
-      current_period_end: subscription.current_period_end
-    });
-
-    // Zkontroluj, zda předplatné již neexistuje
-    const { data: existingSubscription } = await supabaseService
+    // Aktualizuj user_subscriptions tabulku
+    const { data, error } = await supabaseService
       .from("user_subscriptions")
-      .select("*")
-      .eq("stripe_subscription_id", subscription.id)
-      .single();
-
-    if (existingSubscription) {
-      console.log("Subscription already exists:", existingSubscription.id);
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: "Předplatné již bylo zpracováno",
-        subscription_id: existingSubscription.id
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      });
-    }
-
-    // Zruš všechna existující aktivní předplatná pro uživatele
-    const { error: cancelError } = await supabaseService
-      .from("user_subscriptions")
-      .update({ 
-        status: "cancelled",
-        updated_at: new Date().toISOString()
-      })
-      .eq("user_id", userId)
-      .in("status", ["active", "trialing"]);
-
-    if (cancelError) {
-      console.error("Error cancelling existing subscriptions:", cancelError);
-    }
-
-    // Vytvoř nové předplatné v databázi
-    const { data: newSubscription, error: insertError } = await supabaseService
-      .from("user_subscriptions")
-      .insert({
+      .upsert({
         user_id: userId,
-        plan_id: planId,
-        status: subscription.status,
+        plan_id: session.metadata?.plan_id || "starter",
+        status: "active",
+        subscription_type: session.metadata?.is_yearly === "true" ? "yearly" : "monthly",
+        stripe_customer_id: session.customer as string,
+        stripe_subscription_id: subscription.id,
         current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
         current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-        stripe_subscription_id: subscription.id,
-        stripe_customer_id: subscription.customer as string,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      })
-      .select()
-      .single();
-
-    if (insertError) {
-      console.error("Error creating subscription:", insertError);
-      throw new Error("Nepodařilo se vytvořit předplatné v databázi");
-    }
-
-    console.log("Created subscription:", newSubscription);
-
-    // Záznam transakce pro účetnictví
-    const { error: transactionError } = await supabaseService
-      .from("subscription_transactions")
-      .insert({
-        user_id: userId,
-        subscription_id: newSubscription.id,
-        stripe_session_id: session_id,
-        stripe_subscription_id: subscription.id,
-        amount: session.amount_total || 0,
-        currency: session.currency || "czk",
-        status: "completed",
-        created_at: new Date().toISOString()
+        started_at: new Date().toISOString(),
+        metadata: {
+          stripe_session_id: session_id,
+          is_yearly: session.metadata?.is_yearly === "true"
+        }
+      }, {
+        onConflict: "user_id"
       });
 
-    if (transactionError) {
-      console.error("Error creating transaction record:", transactionError);
-      // Don't fail the whole process for transaction logging
+    if (error) {
+      console.error("Database error:", error);
+      throw new Error("Nepodařilo se aktualizovat předplatné v databázi");
     }
 
-    console.log(`Successfully activated subscription for user ${userId} with plan ${planId}`);
+    // Zaznamenej transakci
+    await supabaseService.from("subscription_transactions").insert({
+      user_id: userId,
+      subscription_id: data?.[0]?.id,
+      event_type: "subscription_created",
+      status: "completed",
+      amount: session.amount_total,
+      currency: session.currency,
+      stripe_event_id: session.id,
+      metadata: {
+        plan_id: session.metadata?.plan_id,
+        is_yearly: session.metadata?.is_yearly === "true"
+      }
+    });
 
-    return new Response(JSON.stringify({ 
-      success: true, 
-      message: "Předplatné bylo úspěšně aktivováno",
-      subscription: newSubscription,
-      plan_id: planId
+    console.log(`Subscription verified for user ${userId}: ${subscription.id}`);
+
+    return new Response(JSON.stringify({
+      success: true,
+      subscription_id: subscription.id,
+      plan_id: session.metadata?.plan_id,
+      status: "active"
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
@@ -171,7 +109,8 @@ serve(async (req) => {
   } catch (error) {
     console.error("Subscription verification error:", error);
     return new Response(JSON.stringify({ 
-      error: error.message || "Nepodařilo se ověřit předplatné"
+      success: false, 
+      error: error.message 
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
