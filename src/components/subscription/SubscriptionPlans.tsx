@@ -12,7 +12,9 @@ import {
   Mail,
   Loader2,
   Rocket,
-  Star
+  Star,
+  Shield,
+  RefreshCw
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -58,7 +60,7 @@ export default function SubscriptionPlans() {
     if (success === "true" && sessionId) {
       verifySubscription(sessionId);
     } else if (searchParams.get("cancelled") === "true") {
-      toast.error("Platba byla zrušena");
+      toast.error("Platba byla zrušena - žádné starosti, nic se neděje");
     }
   }, [success, sessionId, verifySubscription, searchParams]);
 
@@ -151,14 +153,14 @@ export default function SubscriptionPlans() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>
-          Předplatné
+          Vyberte si svůj plán
         </h1>
         <p className={`text-lg max-w-2xl mx-auto ${commonThemeClasses.textMuted}`}>
-          Vyberte si plán, který nejlépe vyhovuje vašim potřebám
+          Začněte s plánem, který vám sedí. Můžete kdykoliv změnit nebo zrušit.
         </p>
         
         {/* Billing toggle */}
@@ -183,7 +185,7 @@ export default function SubscriptionPlans() {
           >
             Ročně
             <span className="ml-1 text-xs bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded">
-              ušetříte
+              ušetříte až 20%
             </span>
           </button>
         </div>
@@ -191,11 +193,11 @@ export default function SubscriptionPlans() {
 
       {/* Current plan info */}
       {isCurrentlySubscribed && (
-        <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <div className="flex items-center space-x-2">
+        <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-center">
+          <div className="flex items-center justify-center space-x-2">
             <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <span className="font-medium text-blue-900 dark:text-blue-100">
-              Aktuální plán: {currentPlan.name}
+              Váš současný plán: {currentPlan.name}
             </span>
           </div>
         </div>
@@ -213,7 +215,7 @@ export default function SubscriptionPlans() {
           return (
             <Card 
               key={plan.id}
-              className={`relative transition-all duration-300 hover:shadow-lg ${
+              className={`relative transition-all duration-300 hover:shadow-lg flex flex-col ${
                 plan.popular 
                   ? "border-2 border-blue-500 dark:border-blue-400 shadow-lg transform scale-105" 
                   : "border border-stone-200 dark:border-stone-700"
@@ -235,9 +237,9 @@ export default function SubscriptionPlans() {
                 </Badge>
               )}
 
-              <CardContent className="p-6 space-y-6">
+              <CardContent className="p-6 flex flex-col h-full">
                 {/* Header */}
-                <div className="text-center space-y-2">
+                <div className="text-center space-y-2 mb-6">
                   <div className="flex items-center justify-center space-x-2">
                     <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                     <h3 className={`text-xl font-bold ${commonThemeClasses.headingPrimary}`}>
@@ -253,14 +255,14 @@ export default function SubscriptionPlans() {
                 </div>
 
                 {/* Pricing */}
-                <div className="text-center space-y-1">
+                <div className="text-center space-y-1 mb-6">
                   {plan.isEnterprise ? (
                     <div className="space-y-2">
                       <p className={`text-3xl font-bold ${commonThemeClasses.headingPrimary}`}>
                         Na míru
                       </p>
                       <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-                        Kontaktujte nás pro cenovou nabídku
+                        Individuální cenová nabídka
                       </p>
                     </div>
                   ) : (
@@ -286,7 +288,7 @@ export default function SubscriptionPlans() {
                 </div>
 
                 {/* Features */}
-                <div className="space-y-3">
+                <div className="space-y-3 flex-grow mb-6">
                   {plan.features.map((feature, index) => (
                     <div key={index} className="flex items-start space-x-3">
                       <Check className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
@@ -298,7 +300,7 @@ export default function SubscriptionPlans() {
                 </div>
 
                 {/* Action button */}
-                <div className="pt-4">
+                <div className="mt-auto">
                   {plan.id === 'free' ? (
                     <Button 
                       className="w-full" 
@@ -313,7 +315,7 @@ export default function SubscriptionPlans() {
                       variant="outline"
                       disabled
                     >
-                      Aktivní plán
+                      Váš aktivní plán
                     </Button>
                   ) : (
                     <Button
@@ -337,12 +339,12 @@ export default function SubscriptionPlans() {
                           {plan.isEnterprise ? (
                             <>
                               <Mail className="mr-2 h-4 w-4" />
-                              Kontaktovat
+                              Kontaktovat nás
                             </>
                           ) : (
                             <>
                               <Crown className="mr-2 h-4 w-4" />
-                              {isCurrentlySubscribed ? "Upgradovat" : "Vybrat plán"}
+                              {isCurrentlySubscribed ? "Přejít na tento plán" : "Vyzkoušet plán"}
                             </>
                           )}
                         </>
@@ -356,70 +358,74 @@ export default function SubscriptionPlans() {
         })}
       </div>
 
-      {/* FAQ Section */}
-      <div className="bg-stone-50 dark:bg-stone-900/50 rounded-lg p-6 space-y-6">
-        <h3 className={`text-lg font-semibold text-center ${commonThemeClasses.headingPrimary}`}>
-          Často kladené otázky
+      {/* Simple guarantee */}
+      <div className="text-center space-y-3">
+        <div className="flex items-center justify-center gap-2 text-green-600 dark:text-green-400">
+          <Shield className="h-5 w-5" />
+          <span className="font-medium">30denní garance vrácení peněz</span>
+        </div>
+        <p className={`text-sm max-w-md mx-auto ${commonThemeClasses.textMuted}`}>
+          Můžete kdykoliv změnit plán nebo zrušit předplatné
+        </p>
+      </div>
+
+      {/* Clean FAQ */}
+      <div className="max-w-4xl mx-auto">
+        <h3 className={`text-lg font-semibold text-center mb-8 ${commonThemeClasses.headingPrimary}`}>
+          Nejčastější otázky
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          <div className="space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-3">
             <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
-              🎓 Slevy pro školy a vzdělávací instituce
+              Můžu kdykoliv zrušit?
             </h4>
             <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Školy, univerzity a vzdělávací instituce získají <strong>20% slevu</strong> na všechny placené plány. 
-              Kontaktujte nás s potvrzením o statutu školy.
+              Ano, zrušit můžete kdykoliv jedním kliknutím. Žádné výpovědní lhůty ani poplatky.
             </p>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
-              🤝 Slevy pro neziskovky
+              Jak funguje garance?
             </h4>
             <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Neziskové organizace mohou využít <strong>20% slevu</strong> na všechny placené plány. 
-              Stačí nám poslat doklad o neziskovém statusu.
+              Pokud nebudete spokojeni do 30 dnů, vrátíme vám peníze beze slov.
             </p>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
-              💳 Způsoby platby
+              Jsou platby bezpečné?
             </h4>
             <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Přijímáme platební karty, bankovní převody a pro firmy nabízíme fakturaci. 
-              Všechny platby jsou zabezpečené přes Stripe.
+              Používáme Stripe - stejnou technologii jako Netflix. Vaše údaje jsou v bezpečí.
             </p>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h4 className={`font-medium ${commonThemeClasses.headingPrimary}`}>
-              🔄 Změna plánu
+              Dostanu fakturu?
             </h4>
             <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Plán můžete kdykoliv upgradovat nebo downgraduovat. Rozdíl v ceně se přepočítá automaticky.
+              Každý měsíc dostanete fakturu e-mailem. Pro firmy nabízíme DPH faktury.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Support info */}
-      <div className="bg-stone-50 dark:bg-stone-900/50 rounded-lg p-6 text-center space-y-4">
+      {/* Simple contact */}
+      <div className="text-center space-y-4">
         <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>
-          Potřebujete pomoc s výběrem?
+          Potřebujete poradit?
         </h3>
-        <p className={`${commonThemeClasses.textMuted} max-w-2xl mx-auto`}>
-          Naše týmová řešení a enterprise plány nabízejí pokročilé funkce pro větší organizace.
-          Kontaktujte nás pro individuální nabídku nebo využijte slevy pro školy a neziskovky.
-        </p>
-        <div className="flex items-center justify-center space-x-6 text-sm">
+        <div className="flex items-center justify-center gap-6">
           <a 
             href="mailto:agent@mai.cz" 
-            className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:underline"
+            className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline"
           >
             <Mail className="h-4 w-4" />
             <span>agent@mai.cz</span>
           </a>
           <a 
             href="tel:+420771110568" 
-            className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:underline"
+            className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline"
           >
             <Phone className="h-4 w-4" />
             <span>+420 771 110 568</span>

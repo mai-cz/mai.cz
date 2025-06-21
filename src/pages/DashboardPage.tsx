@@ -1221,10 +1221,10 @@ const DashboardPage = () => {
       {/* Main dashboard container - full width, full height */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left sidebar - fixed width, full height */}
-        <div className="w-64 bg-card border-r border-border flex flex-col">
-          <div className="flex-shrink-0 p-5">
-              <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
-              <p className="text-sm text-muted-foreground">AI Agenti a nástroje</p>
+        <div className="w-64 bg-white dark:bg-stone-950 border-r border-stone-200 dark:border-stone-800 flex flex-col">
+          <div className="flex-shrink-0 p-6">
+              <h1 className="text-xl font-bold text-stone-900 dark:text-white">Dashboard</h1>
+              <p className="text-sm text-stone-600 dark:text-stone-400">AI Agenti a nástroje</p>
           </div>
           
           {/* Mobile Search - pouze na malých obrazovkách */}
@@ -1232,14 +1232,14 @@ const DashboardPage = () => {
             <PlatformSearch />
           </div>
 
-          <nav className="flex-1 px-5 pb-5 overflow-y-auto">
-            <div className="space-y-5">
+          <nav className="flex-1 px-5 pb-4 overflow-y-auto">
+            <div className="space-y-4">
               {menuSections.map((section) => (
                 <div key={section.title}>
-                  <h2 className="text-sm font-semibold text-foreground mb-2 uppercase tracking-wide">
+                  <h2 className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2 uppercase tracking-wide">
                     {section.title}
                   </h2>
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {section.items.map((item) => {
                       const isActive = getCurrentPath() === item.id;
                       return (
@@ -1247,17 +1247,36 @@ const DashboardPage = () => {
                           key={item.id}
                           to={item.path}
                           className={cn(
-                            "flex items-center gap-3 px-3 py-1.5 rounded-lg text-left transition-colors group",
+                            "flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all duration-150 group",
                             isActive
-                              ? "bg-blue-600/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm"
-                              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground hover:shadow-sm"
+                              ? "bg-black dark:bg-stone-900 text-white"
+                              : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800/50 hover:text-stone-900 dark:hover:text-stone-100"
                           )}
                           onMouseEnter={() => handleMenuHover(item.id)}
                         >
-                          <item.icon className="h-5 w-5" />
+                          <item.icon className={cn(
+                            "h-4 w-4",
+                            isActive 
+                              ? "text-white" 
+                              : "text-stone-500 dark:text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-300"
+                          )} />
                           <div className="flex-1">
-                            <div className="font-medium text-sm">{item.label}</div>
-                            <div className="text-xs text-muted-foreground/80">{item.description}</div>
+                            <div className={cn(
+                              "font-semibold text-sm",
+                              isActive 
+                                ? "text-white" 
+                                : "text-stone-900 dark:text-stone-100"
+                            )}>
+                              {item.label}
+                            </div>
+                            <div className={cn(
+                              "text-xs leading-tight",
+                              isActive 
+                                ? "text-stone-300" 
+                                : "text-stone-500 dark:text-stone-400"
+                            )}>
+                              {item.description}
+                            </div>
                           </div>
                         </Link>
                       );

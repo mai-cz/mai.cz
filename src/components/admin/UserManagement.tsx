@@ -133,14 +133,22 @@ function UserDetailModal({ user, isOpen, onClose }: {
           <DialogTitle className="flex items-center gap-3">
             <div className="flex items-center gap-3">
               {user.avatar_url ? (
-                <Avatar className="h-12 w-12">
-                  <AvatarImage src={user.avatar_url} alt={user.name} />
-                  <AvatarFallback>
+                <Avatar className="h-12 w-12 border border-gray-200">
+                  <AvatarImage 
+                    src={user.avatar_url} 
+                    alt={`${user.name} avatar`}
+                    className="object-cover"
+                    onError={(e) => {
+                      console.log('❌ Modal avatar failed to load for user:', user.name, 'URL:', user.avatar_url);
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 text-lg font-medium">
                     {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="h-12 w-12 rounded-full bg-gray-300 flex items-center justify-center text-lg font-medium text-gray-700">
+                <div className="h-12 w-12 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-lg font-medium text-gray-700 border border-gray-200">
                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                 </div>
               )}
@@ -186,12 +194,15 @@ function UserDetailModal({ user, isOpen, onClose }: {
                   {user.email_verified && <Shield className="h-4 w-4 text-green-500" />}
                 </div>
               </div>
-              {user.phone && (
+              {(user.phone || user.onboarding_phone) && (
                 <div>
                   <label className="text-sm font-medium text-gray-500">Telefon</label>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm">{user.phone}</p>
+                    <p className="text-sm">{user.phone || user.onboarding_phone}</p>
                     {user.phone_verified && <Shield className="h-4 w-4 text-green-500" />}
+                    {!user.phone && user.onboarding_phone && (
+                      <span className="text-xs text-gray-400">(onboarding)</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -419,25 +430,48 @@ export function UserManagement() {
       const { data: usersData, error: usersError } = await supabase.rpc('get_admin_users_data');
       
       if (usersError) {
-        console.error('Error fetching users data:', usersError);
-        // Fallback na starý způsob
+        console.error('❌ RPC Error fetching users data:', usersError);
+        toast({
+          title: "Upozornění",
+          description: "RPC selhal, používám záložní metodu načítání dat",
+          variant: "destructive"
+        });
         await fetchUsersLegacy();
         return;
       }
 
       // Pokud RPC funkce neexistuje, použijeme legacy způsob
       if (!usersData) {
+        console.log('⚠️ No data from RPC, falling back to legacy method');
         await fetchUsersLegacy();
         return;
       }
 
-      // Zpracujeme data z RPC funkce
+      console.log('✅ Successfully fetched', usersData.length, 'users from RPC');
+      // Debug: Zkontrolujeme první uživatele
+      if (usersData.length > 0) {
+        const sampleUser = usersData[0];
+        console.log('📸 Sample user avatar_url:', sampleUser.avatar_url);
+        console.log('📞 Sample user phone:', sampleUser.phone || sampleUser.onboarding_phone);
+        console.log('👤 Sample user name:', sampleUser.name);
+      }
+
+      // Zpracujeme data z RPC funkce - KOMPLETNÍ MAPOVÁNÍ VŠECH POLÍ
       const userData = usersData.map((user: any) => ({
         id: user.user_id,
         email: user.email || `user-${user.user_id.slice(0, 8)}@unknown.com`,
         name: user.name || `User ${user.user_id.slice(0, 8)}`,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        avatar_url: user.avatar_url, // ✅ NYNÍ SE MAPUJE AVATAR URL
+        phone: user.phone || user.onboarding_phone, // ✅ NYNÍ SE MAPUJE TELEFON
+        website: user.website,
+        company: user.company,
         created_at: user.created_at || new Date().toISOString(),
         last_sign_in_at: user.last_sign_in_at,
+        email_confirmed_at: user.email_confirmed_at,
+        email_verified: user.email_verified || false,
+        phone_verified: user.phone_verified || false,
         role: user.role || 'user',
         subscription_type: user.subscription_type || 'free',
         subscription_status: user.subscription_status || 'active',
@@ -447,7 +481,19 @@ export function UserManagement() {
         company_size: user.company_size,
         goals: user.goals || [],
         experience_level: user.experience_level,
-        onboarding_completed: !!user.onboarding_completed
+        ai_preference: user.ai_preference,
+        work_style: user.work_style,
+        ai_savviness: user.experience_level,
+        problems_expectations: user.problems_expectations,
+        onboarding_completed: !!user.onboarding_completed,
+        onboarding_phone: user.onboarding_phone,
+        onboarding_use_cases: user.goals || [],
+        onboarding_company_info: { 
+          type: user.company_name, 
+          industry: user.industry, 
+          size: user.company_size 
+        },
+        is_active: user.is_active
       }));
 
       // Aplikujeme filtry
@@ -610,10 +656,11 @@ export function UserManagement() {
   };
 
   const handleRefresh = () => {
+    console.log('🔄 Manually refreshing user data...');
     fetchUsers();
     toast({
       title: "Obnoveno",
-      description: "Seznam uživatelů byl aktualizován"
+      description: "Seznam uživatelů byl aktualizován - včetně avatarů a telefonních čísel"
     });
   };
 
@@ -697,16 +744,20 @@ export function UserManagement() {
                               <Avatar className="h-10 w-10 border border-gray-200">
                                 <AvatarImage 
                                   src={user.avatar_url} 
-                                  alt={user.name}
+                                  alt={`${user.name} avatar`}
                                   className="object-cover"
+                                  onError={(e) => {
+                                    console.log('❌ Avatar failed to load for user:', user.name, 'URL:', user.avatar_url);
+                                    e.currentTarget.style.display = 'none';
+                                  }}
                                 />
-                                <AvatarFallback className="bg-gray-100 text-gray-600 text-sm font-medium">
+                                <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 text-sm font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center border border-gray-200">
-                                <span className="text-blue-700 text-sm font-medium">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center border border-gray-200">
+                                <span className="text-gray-700 text-sm font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </span>
                               </div>
@@ -738,10 +789,10 @@ export function UserManagement() {
                               <Shield className="h-3 w-3 ml-1 text-green-500" />
                             )}
                           </div>
-                          {user.phone && (
+                          {(user.phone || user.onboarding_phone) && (
                             <div className="flex items-center text-xs text-gray-600">
                               <Phone className="h-3 w-3 mr-1 text-gray-400" />
-                              <span className="truncate">{user.phone}</span>
+                              <span className="truncate">{user.phone || user.onboarding_phone}</span>
                               {user.phone_verified && (
                                 <Shield className="h-3 w-3 ml-1 text-green-500" />
                               )}
