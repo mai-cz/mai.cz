@@ -709,7 +709,7 @@ export function UserManagement() {
       // Načteme data ze současných tabulek
       const { data: userRoles } = await supabase
         .from('user_roles')
-        .select('user_id, role');
+        .select('user_id, role, is_blocked');
 
       if (!userRoles) return;
 
@@ -817,7 +817,7 @@ export function UserManagement() {
           onboarding_company_info: companyInfo,
           onboarding_completed: !!onboarding?.completed_at,
           is_active: true,
-          is_blocked: false
+          is_blocked: userRole.is_blocked || false
         } as UserData;
       });
 
