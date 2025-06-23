@@ -108,22 +108,24 @@ export const useAuthOnboarding = () => {
       
       setUser(user);
       
-      // Check if user needs onboarding only once per session
-      if (!hasOnboardingBeenChecked) {
-        await checkOnboardingStatus(user.id);
-        setHasOnboardingBeenChecked(true);
-      }
-      
-      // Load user onboarding data for personalization
-      await loadUserOnboardingData(user.id);
-      
-      // Call external load function if provided (for activities)
-      if (onUserActivitiesLoad) {
-        await onUserActivitiesLoad(user.id);
-      }
-      
-    } finally {
       setIsInitialLoading(false);
+      
+      Promise.all([
+        !hasOnboardingBeenChecked ? (async () => {
+          await checkOnboardingStatus(user.id);
+          setHasOnboardingBeenChecked(true);
+        })() : Promise.resolve(),
+        
+        loadUserOnboardingData(user.id),
+        
+        onUserActivitiesLoad ? onUserActivitiesLoad(user.id) : Promise.resolve()
+      ]).catch(error => {
+        console.error('Background loading error:', error);
+      });
+      
+    } catch (error) {
+      console.error('Auth error:', error);
+      navigate("/prihlaseni");
     }
   };
 

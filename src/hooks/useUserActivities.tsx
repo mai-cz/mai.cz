@@ -24,6 +24,9 @@ export const useUserActivities = () => {
 
   // **OPTIMALIZACE**: Optimalizované načítání aktivit s menším limitem
   const loadUserActivities = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
+    // **RYCHLOST**: Neblokuj když už načítáme
+    if (isLoadingActivities && !append) return;
+    
     setIsLoadingActivities(true);
     try {
       const limit = page === 0 ? PERFORMANCE_LIMITS.ACTIVITIES_INITIAL : PERFORMANCE_LIMITS.ACTIVITIES_PAGE;
@@ -54,6 +57,7 @@ export const useUserActivities = () => {
       }
     } catch (error) {
       console.error('Error loading user activities:', error);
+      // **RYCHLOST**: Chyby nesmí blokovat UI
     } finally {
       setIsLoadingActivities(false);
     }
@@ -77,9 +81,10 @@ export const useUserActivities = () => {
       if (error) {
         console.error('Error logging activity:', error);
       } else {
-        // **OPTIMALIZACE**: Pouze refresh pokud je potřeba
+        // **OPTIMALIZACE**: Pouze refresh pokud je potřeba a neblokující
         if (userActivities.length > 0) {
-          loadUserActivities(session.user.id);
+          // **RYCHLOST**: Neblokuj, načti na pozadí
+          loadUserActivities(session.user.id).catch(console.error);
         }
       }
     } catch (error) {
@@ -89,6 +94,9 @@ export const useUserActivities = () => {
 
   // **OPTIMALIZACE**: Optimalizované načítání historie s menším limitem
   const loadQuickFunctionHistory = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
+    // **RYCHLOST**: Neblokuj když už načítáme
+    if (isLoadingHistory && !append) return;
+    
     setIsLoadingHistory(true);
     try {
       const limit = page === 0 ? PERFORMANCE_LIMITS.HISTORY_INITIAL : PERFORMANCE_LIMITS.HISTORY_PAGE;
@@ -119,6 +127,7 @@ export const useUserActivities = () => {
       }
     } catch (error) {
       console.error('Error loading quick function history:', error);
+      // **RYCHLOST**: Chyby nesmí blokovat UI
     } finally {
       setIsLoadingHistory(false);
     }

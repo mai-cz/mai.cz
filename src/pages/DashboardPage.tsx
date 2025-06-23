@@ -197,8 +197,17 @@ const DashboardPage = () => {
   });
 
   useEffect(() => {
-    fetchUser(loadUserActivities);
+    // **RYCHLOST**: Fetch user ASAP, ale bez čekání na activities
+    fetchUser(); // Odstraníme loadUserActivities callback
   }, []);
+
+  // **RYCHLOST**: Načítej aktivity nezávisle na user fetch
+  useEffect(() => {
+    if (user && userActivities.length === 0) {
+      // Načti aktivity na pozadí, neblokuj UI
+      loadUserActivities(user.id);
+    }
+  }, [user]);
 
   // **OPTIMALIZACE**: Selektivní načítání dat jen pro aktuální stránku
   useEffect(() => {
@@ -206,28 +215,42 @@ const DashboardPage = () => {
     
     const currentPath = getCurrentPath(location.pathname);
     
-    // Pouze načteme data specifická pro aktuální stránku
-    switch (currentPath) {
-      case "overview":
-        // Pro přehled stačí základní údaje
-        if (quickFunctionHistory.length === 0) {
-          loadQuickFunctionHistory(user.id);
-        }
-        break;
-      case "moje-data":
-        // Pouze zde načítáme všechna data
-        if (uploadedFiles.length === 0) loadUserFiles(user.id);
-        if (userUrls.length === 0) loadUserUrls(user.id);
-        if (userTexts.length === 0) loadUserTexts(user.id);
-        break;
-      case "history":
-        // Pro historii načteme jen history data
-        if (quickFunctionHistory.length === 0) {
-          loadQuickFunctionHistory(user.id);
-        }
-        break;
-      // Ostatní stránky se načtou pouze když jsou navštíveny
-    }
+    // **RYCHLOST**: Vše paralelně, neblokuj UI
+    const loadPageData = async () => {
+      const loadPromises = [];
+      
+      switch (currentPath) {
+        case "overview":
+          // Pro přehled stačí základní údaje
+          if (quickFunctionHistory.length === 0) {
+            loadPromises.push(loadQuickFunctionHistory(user.id));
+          }
+          break;
+        case "moje-data":
+          // Pouze zde načítáme všechna data - PARALELNĚ
+          if (uploadedFiles.length === 0) loadPromises.push(loadUserFiles(user.id));
+          if (userUrls.length === 0) loadPromises.push(loadUserUrls(user.id));
+          if (userTexts.length === 0) loadPromises.push(loadUserTexts(user.id));
+          break;
+        case "history":
+          // Pro historii načteme jen history data
+          if (quickFunctionHistory.length === 0) {
+            loadPromises.push(loadQuickFunctionHistory(user.id));
+          }
+          break;
+        // Ostatní stránky se načtou pouze když jsou navštíveny
+      }
+      
+      // **RYCHLOST**: Všechno paralelně, chyby nesmí blokovat UI
+      if (loadPromises.length > 0) {
+        Promise.all(loadPromises).catch(error => {
+          console.error('Background data loading error:', error);
+          // Chyby na pozadí nesmí ovlivnit UI rychlost
+        });
+      }
+    };
+    
+    loadPageData();
   }, [user, location.pathname]);
 
   // Menu hover handler - simplified for now

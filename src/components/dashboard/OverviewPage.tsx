@@ -83,6 +83,32 @@ interface OverviewPageProps {
   userOnboardingData?: UserOnboardingData | null;
 }
 
+// **RYCHLOST**: Skeleton komponenta pro instant UI
+const QuickStatsSkeleton = () => (
+  <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
+    {[...Array(3)].map((_, i) => (
+      <div key={i} className="p-4 text-center bg-card rounded-xl border border-border">
+        <div className="h-6 bg-muted animate-pulse rounded mb-1"></div>
+        <div className="h-3 bg-muted animate-pulse rounded w-16 mx-auto"></div>
+      </div>
+    ))}
+  </div>
+);
+
+const RecentActivitiesSkeleton = () => (
+  <div className="space-y-3">
+    {[...Array(3)].map((_, i) => (
+      <div key={i} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+        <div className="w-8 h-8 bg-muted animate-pulse rounded-full"></div>
+        <div className="flex-1">
+          <div className="h-4 bg-muted animate-pulse rounded mb-1"></div>
+          <div className="h-3 bg-muted animate-pulse rounded w-24"></div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const OverviewPage = ({
   user,
   uploadedFiles,
@@ -351,43 +377,50 @@ const OverviewPage = ({
 
       {/* Minimal Stats - Only for Active Users */}
       {!isNewUser && (
-        <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
-          <button 
-            onClick={() => navigate('/dashboard/moje-data')}
-            className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
-          >
-            <div className="text-2xl font-bold text-foreground mb-1">
-              {uploadedFiles.length + userUrls.length + userTexts.length}
+        <>
+          {/* **RYCHLOST**: Skeleton loading when data not ready */}
+          {(isLoadingActivities || isLoadingHistory || (uploadedFiles.length === 0 && userUrls.length === 0 && userTexts.length === 0)) ? (
+            <QuickStatsSkeleton />
+          ) : (
+            <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
+              <button 
+                onClick={() => navigate('/dashboard/moje-data')}
+                className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
+              >
+                <div className="text-2xl font-bold text-foreground mb-1">
+                  {uploadedFiles.length + userUrls.length + userTexts.length}
+                </div>
+                <div className="text-xs text-muted-foreground group-hover:text-foreground">
+                  Uložená data
+                </div>
+              </button>
+              
+              <button 
+                onClick={() => navigate('/dashboard/rychle-funkce')}
+                className="group p-4 text-center bg-primary/10 hover:bg-primary/20 rounded-xl border border-primary/20 transition-colors"
+              >
+                <div className="text-2xl font-bold text-primary mb-1">
+                  {quickFunctionHistory.length}
+                </div>
+                <div className="text-xs text-primary group-hover:text-primary-foreground">
+                  AI funkce
+                </div>
+              </button>
+              
+              <button 
+                onClick={() => navigate('/dashboard/historie')}
+                className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
+              >
+                <div className="text-2xl font-bold text-foreground mb-1">
+                  {totalActivities}
+                </div>
+                <div className="text-xs text-muted-foreground group-hover:text-foreground">
+                  Aktivity
+                </div>
+              </button>
             </div>
-            <div className="text-xs text-muted-foreground group-hover:text-foreground">
-              Uložená data
-            </div>
-          </button>
-          
-          <button 
-            onClick={() => navigate('/dashboard/rychle-funkce')}
-            className="group p-4 text-center bg-primary/10 hover:bg-primary/20 rounded-xl border border-primary/20 transition-colors"
-          >
-            <div className="text-2xl font-bold text-primary mb-1">
-              {quickFunctionHistory.length}
-            </div>
-            <div className="text-xs text-primary group-hover:text-primary-foreground">
-              AI funkce
-            </div>
-          </button>
-          
-          <button 
-            onClick={() => navigate('/dashboard/historie')}
-            className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
-          >
-            <div className="text-2xl font-bold text-foreground mb-1">
-              {totalActivities}
-            </div>
-            <div className="text-xs text-muted-foreground group-hover:text-foreground">
-              Aktivity
-            </div>
-          </button>
-        </div>
+          )}
+        </>
       )}
 
       {/* Secondary Navigation */}

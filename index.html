@@ -37,15 +37,18 @@
     <!-- Humans.txt -->
     <link rel="author" href="/humans.txt" />
     
-    <!-- Resource hints pro rychlejší loading -->
+    <!-- **RYCHLOST**: Resource hints pro rychlejší loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://cdn.gpteng.co" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+    <!-- Prefetch pro Supabase API -->
+    <link rel="dns-prefetch" href="//wnqnbxvtnfcbjhpzztxw.supabase.co" />
     
     <!-- Preload nejdůležitější font -->
     <link rel="preload" href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2" as="font" type="font/woff2" crossorigin />
     
-    <!-- Základní CSS pro rychlé načítání -->
+    <!-- **RYCHLOST**: Critical CSS pro okamžité zobrazení -->
     <style>
       /* Reset a základní styly */
       *, *::before, *::after { box-sizing: border-box; }
@@ -55,10 +58,33 @@
         -webkit-font-smoothing: antialiased; 
         font-family: 'Inter', system-ui, sans-serif;
         background: #ffffff;
+        color: #1f2937;
       }
       
-      /* Základní layout */
-      #root { min-height: 100vh; }
+      /* Základní layout pro rychlé zobrazení */
+      #root { 
+        min-height: 100vh; 
+        display: flex;
+        flex-direction: column;
+      }
+      
+      /* Skeleton loading styly */
+      .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .5; }
+      }
+      
+      /* Dark mode kritické styly */
+      @media (prefers-color-scheme: dark) {
+        body { 
+          background: #0c0a09;
+          color: #f5f5f4;
+        }
+      }
     </style>
     
     <!-- Google Fonts -->

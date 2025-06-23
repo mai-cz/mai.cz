@@ -8,10 +8,12 @@ interface PersonalizedGreetingProps {
 }
 
 const PersonalizedGreeting = ({ user, lastActivity, quickFunctionCount }: PersonalizedGreetingProps) => {
-  const [greeting, setGreeting] = useState('');
-  const [contextMessage, setContextMessage] = useState('');
+  // **RYCHLOST**: Okamžité zobrazení základního pozdravu
+  const [greeting, setGreeting] = useState('Dobrý den!');
+  const [contextMessage, setContextMessage] = useState('Vítejte v AI platformě Mai.cz');
 
   useEffect(() => {
+    // **RYCHLOST**: Generuj personalizovaný pozdrav na pozadí
     generatePersonalizedGreeting();
   }, [user, lastActivity]);
 
