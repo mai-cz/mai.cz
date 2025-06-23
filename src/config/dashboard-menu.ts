@@ -54,7 +54,7 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         id: "my-data",
-        label: "Moje Data",
+        label: "Moje Paměť",
         icon: Database,
         description: "Správa souborů a dat",
         path: "/dashboard/moje-data"
