@@ -51,7 +51,7 @@ const NastrojeContent = () => {
 
   // Get unique categories and use cases for filtering with enhanced styling
   const categories = [
-    { name: "Vše", icon: Globe, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Vše", icon: Globe, color: "bg-muted hover:bg-accent text-foreground border-border" },
     { name: "E-commerce & E-shop", icon: ShoppingCart, color: "bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200" },
     { name: "Marketing & Reklama", icon: Megaphone, color: "bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200" },
     { name: "Freelanceři & Kreativci", icon: Palette, color: "bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200" },
@@ -66,7 +66,7 @@ const NastrojeContent = () => {
   ];
 
   const useCases = [
-    { name: "Vše", icon: Globe, color: "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200" },
+    { name: "Vše", icon: Globe, color: "bg-muted hover:bg-accent text-foreground border-border" },
     { name: "Text & Copywriting", icon: FileText, color: "bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200" },
     { name: "Obrázky & Design", icon: Image, color: "bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200" },
     { name: "Video & Animace", icon: Video, color: "bg-green-50 hover:bg-green-100 text-green-700 border-green-200" },
@@ -121,24 +121,24 @@ const NastrojeContent = () => {
       `}</style>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">AI Nástroje</h2>
-          <p className="text-gray-600">Kompletní přehled nejlepších AI nástrojů pro všechny účely</p>
+          <h2 className="text-3xl font-bold text-foreground mb-2">AI Nástroje</h2>
+          <p className="text-muted-foreground">Kompletní přehled nejlepších AI nástrojů pro všechny účely</p>
         </div>
       </div>
 
       {/* Kompaktní filtrace a hledání */}
-      <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+      <div className="bg-card p-6 rounded-2xl border-border shadow-sm">
         {/* Top Search and Popular Row */}
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Hledat nástroje podle názvu nebo popisu..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 pr-4 py-3 text-base border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-all shadow-sm"
+                className="pl-12 pr-4 py-3 text-base border-border rounded-xl focus:border-blue-500 focus:ring-blue-500 bg-muted focus:bg-background transition-all shadow-sm"
               />
             </div>
           </div>
@@ -152,7 +152,7 @@ const NastrojeContent = () => {
               className={`flex items-center gap-2 rounded-xl px-6 py-3 transition-all whitespace-nowrap ${
                 showOnlyPopular 
                   ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white hover:from-orange-600 hover:to-red-700 shadow-lg' 
-                  : 'border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50'
+                  : 'border-2 border-border hover:border-orange-300 hover:bg-orange-50/80 dark:hover:bg-orange-950/20'
               }`}
             >
               <span className="text-lg">🚀</span>
@@ -166,8 +166,8 @@ const NastrojeContent = () => {
           {/* Category Filter Row */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <Filter className="h-4 w-4 text-gray-500" />
-              <span className="text-sm text-gray-600 font-semibold">Kategorie:</span>
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground font-semibold">Kategorie:</span>
             </div>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 flex-1">
               {categories.slice(0, 8).map(category => {
@@ -197,7 +197,7 @@ const NastrojeContent = () => {
           {/* Use Case Filter Row */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-sm text-gray-600 font-semibold">Účel:</span>
+              <span className="text-sm text-muted-foreground font-semibold">Účel:</span>
             </div>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 flex-1">
               {useCases.slice(0, 10).map(useCase => {
@@ -230,9 +230,9 @@ const NastrojeContent = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Category Dropdown */}
             <div>
-              <label className="block text-sm text-gray-600 font-semibold mb-2">Kategorie</label>
+              <label className="block text-sm text-muted-foreground font-semibold mb-2">Kategorie</label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full border-gray-300 rounded-lg">
+                <SelectTrigger className="w-full border-border rounded-lg">
                   <SelectValue placeholder="Vyberte kategorii" />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,9 +250,9 @@ const NastrojeContent = () => {
 
             {/* Use Case Dropdown */}
             <div>
-              <label className="block text-sm text-gray-600 font-semibold mb-2">Účel</label>
+              <label className="block text-sm text-muted-foreground font-semibold mb-2">Účel</label>
               <Select value={selectedUseCase} onValueChange={setSelectedUseCase}>
-                <SelectTrigger className="w-full border-gray-300 rounded-lg">
+                <SelectTrigger className="w-full border-border rounded-lg">
                   <SelectValue placeholder="Vyberte účel" />
                 </SelectTrigger>
                 <SelectContent>
@@ -275,7 +275,7 @@ const NastrojeContent = () => {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="mt-4 text-gray-600 hover:text-gray-900 transition-colors"
+                className="mt-4 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Filter className="h-4 w-4 mr-2" />
                 {isFiltersOpen ? 'Skrýt pokročilé filtry' : 'Zobrazit všechny filtry'}
@@ -285,7 +285,7 @@ const NastrojeContent = () => {
             <CollapsibleContent className="mt-4">
               <div className="space-y-4">
                 <div>
-                  <span className="text-sm text-gray-600 font-semibold mb-3 block">Všechny kategorie:</span>
+                  <span className="text-sm text-muted-foreground font-semibold mb-3 block">Všechny kategorie:</span>
                   <div className="flex flex-wrap gap-2">
                     {categories.map(category => {
                       const IconComponent = category.icon;
@@ -312,7 +312,7 @@ const NastrojeContent = () => {
                 </div>
 
                 <div>
-                  <span className="text-sm text-gray-600 font-semibold mb-3 block">Všechny účely:</span>
+                  <span className="text-sm text-muted-foreground font-semibold mb-3 block">Všechny účely:</span>
                   <div className="flex flex-wrap gap-2">
                     {useCases.map(useCase => {
                       const IconComponent = useCase.icon;
@@ -344,8 +344,8 @@ const NastrojeContent = () => {
 
         {/* Active Filters Display */}
         {(selectedCategory !== "Vše" || selectedUseCase !== "Vše" || showOnlyPopular) && (
-          <div className="flex items-center gap-2 flex-wrap mt-4 pt-4 border-t border-gray-100">
-            <span className="text-sm text-gray-600 font-medium">Aktivní filtry:</span>
+          <div className="flex items-center gap-2 flex-wrap mt-4 pt-4 border-t border-border">
+            <span className="text-sm text-muted-foreground font-medium">Aktivní filtry:</span>
             {selectedCategory !== "Vše" && (
               <Badge 
                 variant="secondary" 
@@ -390,7 +390,7 @@ const NastrojeContent = () => {
                 setSelectedUseCase("Vše");
                 setShowOnlyPopular(false);
               }}
-              className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 h-6"
+              className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 h-6"
             >
               Vymazat vše
             </Button>
@@ -401,17 +401,17 @@ const NastrojeContent = () => {
       {/* Enhanced AI Tools Grid */}
       {filteredTools.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <Wrench className="h-8 w-8 text-gray-400" />
+          <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center mx-auto mb-4">
+            <Wrench className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Žádné nástroje nenalezeny</h3>
-          <p className="text-gray-600">Zkuste upravit filtry nebo vyhledávací výraz</p>
+          <h3 className="text-xl font-semibold text-foreground mb-2">Žádné nástroje nenalezeny</h3>
+          <p className="text-muted-foreground">Zkuste upravit filtry nebo vyhledávací výraz</p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredTools.map((tool) => (
             <Link key={tool.id} to={`/nastroje/${tool.slug}`} className="group block h-full">
-              <Card className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer h-full group-hover:scale-105 group-hover:border-gray-300 bg-white flex flex-col">
+              <Card className="overflow-hidden rounded-2xl border-border shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer h-full group-hover:scale-105 hover:border-blue-300 bg-card flex flex-col">
                 <CardHeader className="p-8 flex-1 flex flex-col">
                   {/* Tool Header with Favicon */}
                   <div className="flex items-start justify-between mb-6">
@@ -430,7 +430,7 @@ const NastrojeContent = () => {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <CardTitle className="text-xl group-hover:text-gray-700 transition-colors duration-300 leading-tight">
+                          <CardTitle className="text-xl group-hover:text-blue-600 transition-colors duration-300 leading-tight">
                             {tool.name}
                           </CardTitle>
                           {tool.isPopular && (
@@ -443,7 +443,7 @@ const NastrojeContent = () => {
                         <div className="flex items-center gap-3">
                           <div className="flex items-center gap-1">
                             <Users className="h-4 w-4 text-blue-500" />
-                            <span className="text-sm text-gray-600 font-medium">{tool.userCount} uživatelů</span>
+                            <span className="text-sm text-muted-foreground font-medium">{tool.userCount} uživatelů</span>
                           </div>
                           <Badge 
                             variant="outline" 
@@ -457,7 +457,7 @@ const NastrojeContent = () => {
                   </div>
                   
                   {/* Tool Description */}
-                  <CardDescription className="text-gray-600 leading-relaxed mb-6 text-base flex-1">
+                  <CardDescription className="text-muted-foreground leading-relaxed mb-6 text-base flex-1">
                     {tool.description}
                   </CardDescription>
                   
@@ -479,12 +479,12 @@ const NastrojeContent = () => {
       )}
       
       {/* Results Summary */}
-      <div className="text-center pt-8 border-t border-gray-100">
-        <p className="text-gray-600">
+      <div className="text-center pt-8 border-t border-border">
+        <p className="text-muted-foreground">
           Zobrazeno <span className="font-semibold">{filteredTools.length}</span> z <span className="font-semibold">{aiTools.length}</span> nástrojů
         </p>
         {filteredTools.length !== aiTools.length && (
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground/80 mt-1">
             Použijte filtry výše pro zúžení výsledků
           </p>
         )}

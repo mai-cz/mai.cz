@@ -45,7 +45,7 @@ const AkademieContent = () => {
   };
 
   return (
-    <div className="py-16 bg-gradient-to-br from-slate-50 via-white to-slate-50 relative overflow-hidden rounded-2xl">
+    <div className="py-16 bg-gradient-to-br from-background via-card to-background relative overflow-hidden rounded-2xl">
       {/* Dekorativní gradient v pozadí */}
       <div className="absolute top-0 left-0 w-full h-full opacity-30">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-100/60 to-blue-100/40 rounded-full blur-3xl"></div>
@@ -55,39 +55,39 @@ const AkademieContent = () => {
       <div className="container mx-auto px-4 relative z-10">
         {/* Elegant section header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white shadow-sm mb-8 border border-slate-100">
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-card shadow-sm mb-8 border-border">
             <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
               <GraduationCap className="h-4 w-4 text-white" />
             </div>
-            <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+            <span className="text-sm font-medium text-foreground">AI Akademie</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-black">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-foreground">
             V přípravě
           </h2>
           
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
             Pracujeme na kompletní AI akademii s kurzy, certifikacemi a praktickými návody. 
             Buďte první, kdo se dozví o spuštění!
           </p>
 
           {/* Coming soon features */}
           <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto mb-12">
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+            <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-full shadow-sm border-border">
               <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
-              <span className="text-sm text-gray-700">Kurzy od expertů</span>
+              <span className="text-sm text-foreground">Kurzy od expertů</span>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+            <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-full shadow-sm border-border">
               <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
-              <span className="text-sm text-gray-700">Praktické projekty</span>
+              <span className="text-sm text-foreground">Praktické projekty</span>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+            <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-full shadow-sm border-border">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
-              <span className="text-sm text-gray-700">Oficiální certifikace</span>
+              <span className="text-sm text-foreground">Oficiální certifikace</span>
             </div>
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+            <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-full shadow-sm border-border">
               <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{animationDelay: '1.5s'}}></div>
-              <span className="text-sm text-gray-700">Komunitní podpora</span>
+              <span className="text-sm text-foreground">Komunitní podpora</span>
             </div>
           </div>
         </div>
@@ -125,8 +125,8 @@ const AkademieContent = () => {
                   image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&w=600"
                 }
               ].map((course, index) => (
-                <Card key={index} className="overflow-hidden bg-white border border-gray-200">
-                  <div className="aspect-[16/9] bg-gray-100 relative overflow-hidden">
+                <Card key={index} className="overflow-hidden bg-card border-border">
+                  <div className="aspect-[16/9] bg-muted relative overflow-hidden">
                     <img 
                       src={course.image}
                       alt={course.title}
@@ -150,11 +150,11 @@ const AkademieContent = () => {
                     </div>
                     
                     <CardTitle className="text-lg">{course.title}</CardTitle>
-                    <p className="text-gray-600 text-sm mt-2">{course.description}</p>
+                    <p className="text-muted-foreground text-sm mt-2">{course.description}</p>
                   </CardHeader>
 
                   <CardContent className="pt-2">
-                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                       <div className="flex items-center gap-1">
                         <User className="h-3 w-3" />
                         <span>{course.instructor}</span>
@@ -175,15 +175,15 @@ const AkademieContent = () => {
           </div>
           
           {/* Overlay s zámkem */}
-          <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] flex items-center justify-center">
-            <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-200 text-center max-w-md mx-4">
+          <div className="absolute inset-0 bg-background/20 backdrop-blur-[2px] flex items-center justify-center">
+            <div className="bg-card rounded-2xl p-8 shadow-xl border-border text-center max-w-md mx-4">
               <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
                 <Lock className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
+              <h3 className="text-xl font-bold text-foreground mb-3">
                 Kurzy v přípravě
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Naše AI akademie se připravuje. Kurzy budou brzy k dispozici!
               </p>
               <Badge className="bg-purple-50 text-purple-700 border-purple-200 px-4 py-2">
@@ -195,7 +195,7 @@ const AkademieContent = () => {
 
         {/* Notification signup */}
         <div className="text-center">
-          <div className="bg-white rounded-3xl p-10 md:p-16 border border-slate-100 shadow-lg max-w-4xl mx-auto relative overflow-hidden">
+          <div className="bg-card rounded-3xl p-10 md:p-16 border-border shadow-lg max-w-4xl mx-auto relative overflow-hidden">
             {/* Dekorativní pozadí */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-purple-100/50 to-transparent rounded-full blur-2xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-100/50 to-transparent rounded-full blur-2xl"></div>
@@ -207,10 +207,10 @@ const AkademieContent = () => {
                   <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full flex items-center justify-center">
                     <CheckCircle className="h-10 w-10 text-white" />
                   </div>
-                  <h3 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">
+                  <h3 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
                     Děkujeme! 🎉
                   </h3>
-                  <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                  <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
                     Váš email byl úspěšně zaregistrován. Pošleme vám zprávu, jakmile bude AI Akademie spuštěna!
                   </p>
                 </div>
@@ -221,10 +221,10 @@ const AkademieContent = () => {
                     <Bell className="h-10 w-10 text-purple-600" />
                   </div>
                   
-                  <h3 className="text-3xl md:text-4xl font-bold mb-6 text-gray-900">
+                  <h3 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">
                     Získejte přednostní přístup
                   </h3>
-                  <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                  <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
                     Zanechte nám svůj email a budete první, kdo získá přístup k AI akademii včetně speciálních slev a exkluzivních materiálů.
                   </p>
                   
@@ -236,7 +236,7 @@ const AkademieContent = () => {
                           placeholder="vas@email.cz"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full px-6 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
+                          className="w-full px-6 py-4 border-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
                           disabled={isSubmitting}
                         />
                       </div>
@@ -261,7 +261,7 @@ const AkademieContent = () => {
                     )}
                   </form>
                   
-                  <div className="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-600">
+                  <div className="flex flex-wrap justify-center gap-6 mt-8 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-emerald-500" />
                       <span>Žádný spam</span>

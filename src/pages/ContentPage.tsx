@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
+import { commonThemeClasses } from "@/lib/theme-colors";
 
 // Import separated content components
 import NovinkyContent from "@/components/content/NovinkyContent";
@@ -258,7 +259,7 @@ const ContentPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
-      <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
+      <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         
         <main className="flex-grow">
@@ -279,7 +280,7 @@ const ContentPage = () => {
                         disabled:opacity-50 disabled:cursor-not-allowed
                         ${activeTab === category.id 
                           ? `bg-gradient-to-br ${category.gradient} text-white transform scale-105 shadow-xl` 
-                          : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:shadow-xl hover:transform hover:scale-102'
+                          : 'bg-card text-card-foreground hover:shadow-xl hover:transform hover:scale-102'
                         }
                       `}
                     >
@@ -301,13 +302,13 @@ const ContentPage = () => {
                       
                       <div className="relative z-10 text-center">
                         <h3 className={`font-semibold text-sm mb-1 ${
-                          activeTab === category.id ? 'text-white' : 'text-gray-900 dark:text-white'
+                          activeTab === category.id ? 'text-white' : 'text-foreground'
                         }`}>
                           {category.title}
                         </h3>
                         {/* Hide description on mobile to clean up the layout */}
                         <p className={`text-xs mb-2 hidden md:block ${
-                          activeTab === category.id ? 'text-white/80' : 'text-gray-500 dark:text-gray-400'
+                          activeTab === category.id ? 'text-white/80' : 'text-muted-foreground'
                         }`}>
                           {category.description}
                         </p>
@@ -316,7 +317,7 @@ const ContentPage = () => {
                           className={`text-xs ${
                             activeTab === category.id 
                               ? 'bg-white/20 text-white border-white/30' 
-                              : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {category.count} {category.countLabel}

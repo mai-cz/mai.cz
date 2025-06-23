@@ -726,7 +726,7 @@ const DemoRychleFunkceContent = () => {
   };
 
   return (
-    <div className="py-16 bg-gradient-to-br from-slate-50 via-white to-slate-50 relative overflow-hidden rounded-2xl">
+    <div className="py-16 bg-gradient-to-br from-background via-card to-background relative overflow-hidden rounded-2xl">
       {/* Dekorativní gradient v pozadí */}
       <div className="absolute top-0 left-0 w-full h-full opacity-30">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-blue-100/60 to-cyan-100/40 rounded-full blur-3xl"></div>
@@ -740,14 +740,14 @@ const DemoRychleFunkceContent = () => {
             <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center">
               <Zap className="h-4 w-4 text-white" />
             </div>
-            <span className="text-sm font-medium text-gray-700">Demo Rychlé Funkce</span>
+            <span className="text-sm font-medium text-foreground">Demo Rychlé Funkce</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-black">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-foreground">
             Vyzkoušejte AI nástroje
           </h2>
           
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
             Jednoduché AI funkce pro každodenní použití. Klikněte na libovolnou funkci a vyzkoušejte si ji zdarma.
           </p>
 
@@ -761,7 +761,7 @@ const DemoRychleFunkceContent = () => {
         {/* Demo Quick Functions Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
           {demoFunctions.map((func) => (
-            <Card key={func.id} className="group cursor-pointer hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-blue-300">
+            <Card key={func.id} className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-border hover:border-blue-300">
               <CardContent className="p-6" onClick={() => handleFunctionClick(func)}>
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
@@ -769,14 +769,14 @@ const DemoRychleFunkceContent = () => {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">
+                      <h3 className="font-semibold text-foreground group-hover:text-blue-600 transition-colors duration-300">
                         {func.title}
                       </h3>
                       <Badge variant="secondary" className="text-xs">
                         {func.badge}
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-600 leading-relaxed">
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       {func.description}
                     </p>
                   </div>

@@ -177,18 +177,40 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
       return;
     }
 
+    // Validace emailu
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(inviteEmail)) {
+      toast({
+        title: "Chyba",
+        description: "Zadejte platnou e-mailovou adresu.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsSendingInvite(true);
     try {
-      // TODO: Implement team invitation logic
+      const { data, error } = await supabase.functions.invoke('send-team-invitation', {
+        body: {
+          email: inviteEmail,
+          message: "Přidejte se k našemu týmu na platformě MAI.cz!"
+        }
+      });
+
+      if (error) {
+        throw error;
+      }
+
       toast({
         title: "Pozvánka odeslána",
-        description: `Pozvánka byla odeslána na ${inviteEmail}.`
+        description: `Pozvánka byla úspěšně odeslána na ${inviteEmail}.`
       });
       setInviteEmail("");
     } catch (error: any) {
+      console.error('Team invitation error:', error);
       toast({
         title: "Chyba",
-        description: "Nepodařilo se odeslat pozvánku.",
+        description: error.message || "Nepodařilo se odeslat pozvánku.",
         variant: "destructive"
       });
     } finally {
