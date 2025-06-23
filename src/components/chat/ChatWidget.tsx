@@ -167,7 +167,7 @@ export const ChatWidget = () => {
         <Button
           onClick={() => setIsOpen(!isOpen)}
           className="h-14 w-14 rounded-full bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-200"
-          title="Kontaktovat administrátora"
+          title="Dotaz, zpětná vazba"
         >
           {isOpen ? (
             <X className="h-6 w-6" />
@@ -180,11 +180,11 @@ export const ChatWidget = () => {
       {/* Chat Widget Window */}
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-40 w-96 max-w-[calc(100vw-3rem)]">
-          <Card className="h-[500px] max-h-[70vh] shadow-2xl border-0 bg-white">
+          <Card className="h-[500px] max-h-[70vh] shadow-2xl border border-border bg-background dark:bg-gray-900">
             <CardHeader className="pb-4 bg-gradient-to-r from-primary to-primary/80 text-white rounded-t-lg">
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
                 <Headphones className="h-5 w-5" />
-                Kontakt s administrátorem
+                Dotaz, zpětná vazba
               </CardTitle>
             </CardHeader>
             
@@ -193,7 +193,7 @@ export const ChatWidget = () => {
                 <div className="flex-1 flex items-center justify-center p-6">
                   <div className="text-center">
                     <Headphones className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="font-semibold mb-2">Přihlášení vyžadováno</h3>
+                    <h3 className="font-semibold mb-2 text-foreground">Přihlášení vyžadováno</h3>
                     <p className="text-sm text-muted-foreground">
                       Pro kontaktování administrátora se prosím přihlaste.
                     </p>
@@ -226,7 +226,7 @@ export const ChatWidget = () => {
                             </div>
                             {msg.admin_reply && (
                               <div className="flex justify-start">
-                                <div className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3 text-sm max-w-[80%]">
+                                <div className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3 text-sm max-w-[80%] dark:bg-gray-800 dark:text-gray-100">
                                   <div className="whitespace-pre-wrap">{msg.admin_reply}</div>
                                   <div className="text-xs opacity-75 mt-1">
                                     Administrátor • {new Date(msg.replied_at!).toLocaleString('cs-CZ')}
@@ -241,14 +241,14 @@ export const ChatWidget = () => {
                     <div ref={adminMessagesEndRef} />
                   </ScrollArea>
                   
-                  <div className="p-4 border-t bg-background/50">
+                  <div className="p-4 border-t border-border bg-background/50 dark:bg-gray-900/50 dark:border-gray-700">
                     <div className="flex space-x-2">
                       <Input
                         value={adminMessage}
                         onChange={(e) => setAdminMessage(e.target.value)}
                         onKeyPress={handleKeyPress}
                         placeholder="Napište zprávu administrátorovi..."
-                        className="flex-1"
+                        className="flex-1 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"
                         disabled={isSubmittingAdminMessage}
                       />
                       <Button
