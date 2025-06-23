@@ -2,28 +2,56 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { UserActivity, QuickFunctionHistory } from "@/types/dashboard";
 
+// **OPTIMALIZACE**: Konstanty pro performance
+const PERFORMANCE_LIMITS = {
+  ACTIVITIES_INITIAL: 10,   // Sníženo z 20
+  HISTORY_INITIAL: 10,      // Sníženo z 20
+  ACTIVITIES_PAGE: 5,       // Pro lazy loading
+  HISTORY_PAGE: 5           // Pro lazy loading
+};
+
 export const useUserActivities = () => {
   const [userActivities, setUserActivities] = useState<UserActivity[]>([]);
   const [quickFunctionHistory, setQuickFunctionHistory] = useState<QuickFunctionHistory[]>([]);
   const [isLoadingActivities, setIsLoadingActivities] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
-  const loadUserActivities = async (userId: string): Promise<void> => {
+  // **OPTIMALIZACE**: Pagination states
+  const [activitiesPage, setActivitiesPage] = useState(0);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [hasMoreActivities, setHasMoreActivities] = useState(true);
+  const [hasMoreHistory, setHasMoreHistory] = useState(true);
+
+  // **OPTIMALIZACE**: Optimalizované načítání aktivit s menším limitem
+  const loadUserActivities = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
     setIsLoadingActivities(true);
     try {
+      const limit = page === 0 ? PERFORMANCE_LIMITS.ACTIVITIES_INITIAL : PERFORMANCE_LIMITS.ACTIVITIES_PAGE;
+      const offset = page === 0 ? 0 : PERFORMANCE_LIMITS.ACTIVITIES_INITIAL + (page - 1) * PERFORMANCE_LIMITS.ACTIVITIES_PAGE;
+
       const { data, error } = await supabase
         .from('user_activities')
         .select('id, activity_type, title, description, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .range(offset, offset + limit - 1);
 
       if (error) {
         console.error('Error loading user activities:', error);
         return;
       }
 
-      setUserActivities(data || []);
+      if (append) {
+        setUserActivities(prev => [...prev, ...(data || [])]);
+      } else {
+        setUserActivities(data || []);
+      }
+
+      // **OPTIMALIZACE**: Track pagination
+      setHasMoreActivities((data || []).length === limit);
+      if (append) {
+        setActivitiesPage(page);
+      }
     } catch (error) {
       console.error('Error loading user activities:', error);
     } finally {
@@ -49,35 +77,62 @@ export const useUserActivities = () => {
       if (error) {
         console.error('Error logging activity:', error);
       } else {
-        // Refresh activities list
-        loadUserActivities(session.user.id);
+        // **OPTIMALIZACE**: Pouze refresh pokud je potřeba
+        if (userActivities.length > 0) {
+          loadUserActivities(session.user.id);
+        }
       }
     } catch (error) {
       console.error('Error logging activity:', error);
     }
   };
 
-  const loadQuickFunctionHistory = async (userId: string): Promise<void> => {
+  // **OPTIMALIZACE**: Optimalizované načítání historie s menším limitem
+  const loadQuickFunctionHistory = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
     setIsLoadingHistory(true);
     try {
+      const limit = page === 0 ? PERFORMANCE_LIMITS.HISTORY_INITIAL : PERFORMANCE_LIMITS.HISTORY_PAGE;
+      const offset = page === 0 ? 0 : PERFORMANCE_LIMITS.HISTORY_INITIAL + (page - 1) * PERFORMANCE_LIMITS.HISTORY_PAGE;
+
       const { data, error } = await supabase
         .from('quick_function_history')
         .select('id, function_type, function_title, input_data, generated_content, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .range(offset, offset + limit - 1);
 
       if (error) {
         console.error('Error loading quick function history:', error);
         return;
       }
 
-      setQuickFunctionHistory(data || []);
+      if (append) {
+        setQuickFunctionHistory(prev => [...prev, ...(data || [])]);
+      } else {
+        setQuickFunctionHistory(data || []);
+      }
+
+      // **OPTIMALIZACE**: Track pagination
+      setHasMoreHistory((data || []).length === limit);
+      if (append) {
+        setHistoryPage(page);
+      }
     } catch (error) {
       console.error('Error loading quick function history:', error);
     } finally {
       setIsLoadingHistory(false);
     }
+  };
+
+  // **OPTIMALIZACE**: Lazy loading functions
+  const loadMoreActivities = async (userId: string) => {
+    if (!hasMoreActivities || isLoadingActivities) return;
+    await loadUserActivities(userId, activitiesPage + 1, true);
+  };
+
+  const loadMoreHistory = async (userId: string) => {
+    if (!hasMoreHistory || isLoadingHistory) return;
+    await loadQuickFunctionHistory(userId, historyPage + 1, true);
   };
 
   return {
@@ -87,9 +142,17 @@ export const useUserActivities = () => {
     isLoadingActivities,
     isLoadingHistory,
     
+    // **OPTIMALIZACE**: Pagination state
+    hasMoreActivities,
+    hasMoreHistory,
+    
     // Actions
     loadUserActivities,
     logActivity,
     loadQuickFunctionHistory,
+    
+    // **OPTIMALIZACE**: Lazy loading actions
+    loadMoreActivities,
+    loadMoreHistory,
   };
 }; 

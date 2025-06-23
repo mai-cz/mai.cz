@@ -9,11 +9,29 @@ interface UseUserDataParams {
   logActivity: (activityType: string, title: string, description?: string, metadata?: any) => Promise<void>;
 }
 
+// **OPTIMALIZACE**: Konstanty pro performance
+const PERFORMANCE_LIMITS = {
+  FILES_INITIAL: 20,      // Sníženo z 50
+  URLS_INITIAL: 15,       // Sníženo z 30  
+  TEXTS_INITIAL: 15,      // Sníženo z 30
+  FILES_PAGE: 10,         // Pro lazy loading
+  URLS_PAGE: 10,          // Pro lazy loading
+  TEXTS_PAGE: 10          // Pro lazy loading
+};
+
 export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserDataParams) => {
   // State for data collections
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [userUrls, setUserUrls] = useState<UserUrl[]>([]);
   const [userTexts, setUserTexts] = useState<UserText[]>([]);
+  
+  // **OPTIMALIZACE**: Pagination states
+  const [filesPage, setFilesPage] = useState(0);
+  const [urlsPage, setUrlsPage] = useState(0);
+  const [textsPage, setTextsPage] = useState(0);
+  const [hasMoreFiles, setHasMoreFiles] = useState(true);
+  const [hasMoreUrls, setHasMoreUrls] = useState(true);
+  const [hasMoreTexts, setHasMoreTexts] = useState(true);
   
   // State for inputs
   const [urlInput, setUrlInput] = useState("");
@@ -30,15 +48,19 @@ export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserD
   const [isSavingUrl, setIsSavingUrl] = useState(false);
   const [isSavingText, setIsSavingText] = useState(false);
 
-  const loadUserFiles = async (userId: string): Promise<void> => {
+  // **OPTIMALIZACE**: Optimalizované načítání souborů s menším limitem
+  const loadUserFiles = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
     setIsLoadingFiles(true);
     try {
-      // List files from user's folder in storage with smaller limit
+      const limit = page === 0 ? PERFORMANCE_LIMITS.FILES_INITIAL : PERFORMANCE_LIMITS.FILES_PAGE;
+      const offset = page === 0 ? 0 : PERFORMANCE_LIMITS.FILES_INITIAL + (page - 1) * PERFORMANCE_LIMITS.FILES_PAGE;
+
+      // **OPTIMALIZACE**: Menší limit pro rychlejší načítání
       const { data: files, error } = await supabase.storage
         .from('user-files')
         .list(userId, {
-          limit: 50,
-          offset: 0,
+          limit: limit,
+          offset: offset,
           sortBy: { column: 'created_at', order: 'desc' }
         });
 
@@ -57,7 +79,17 @@ export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserD
         created_at: file.created_at || '',
       })) || [];
 
-      setUploadedFiles(formattedFiles);
+      if (append) {
+        setUploadedFiles(prev => [...prev, ...formattedFiles]);
+      } else {
+        setUploadedFiles(formattedFiles);
+      }
+
+      // **OPTIMALIZACE**: Track pagination
+      setHasMoreFiles(formattedFiles.length === limit);
+      if (append) {
+        setFilesPage(page);
+      }
     } catch (error) {
       console.error('Error loading user files:', error);
     } finally {
@@ -65,22 +97,36 @@ export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserD
     }
   };
 
-  const loadUserUrls = async (userId: string): Promise<void> => {
+  // **OPTIMALIZACE**: Optimalizované načítání URLs s menším limitem
+  const loadUserUrls = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
     setIsLoadingUrls(true);
     try {
+      const limit = page === 0 ? PERFORMANCE_LIMITS.URLS_INITIAL : PERFORMANCE_LIMITS.URLS_PAGE;
+      const offset = page === 0 ? 0 : PERFORMANCE_LIMITS.URLS_INITIAL + (page - 1) * PERFORMANCE_LIMITS.URLS_PAGE;
+
       const { data, error } = await supabase
         .from('user_urls')
         .select('id, url, title, description, status, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(30);
+        .range(offset, offset + limit - 1);
 
       if (error) {
         console.error('Error loading user URLs:', error);
         return;
       }
 
-      setUserUrls(data || []);
+      if (append) {
+        setUserUrls(prev => [...prev, ...(data || [])]);
+      } else {
+        setUserUrls(data || []);
+      }
+
+      // **OPTIMALIZACE**: Track pagination
+      setHasMoreUrls((data || []).length === limit);
+      if (append) {
+        setUrlsPage(page);
+      }
     } catch (error) {
       console.error('Error loading user URLs:', error);
     } finally {
@@ -88,27 +134,57 @@ export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserD
     }
   };
 
-  const loadUserTexts = async (userId: string): Promise<void> => {
+  // **OPTIMALIZACE**: Optimalizované načítání textů s menším limitem
+  const loadUserTexts = async (userId: string, page: number = 0, append: boolean = false): Promise<void> => {
     setIsLoadingTexts(true);
     try {
+      const limit = page === 0 ? PERFORMANCE_LIMITS.TEXTS_INITIAL : PERFORMANCE_LIMITS.TEXTS_PAGE;
+      const offset = page === 0 ? 0 : PERFORMANCE_LIMITS.TEXTS_INITIAL + (page - 1) * PERFORMANCE_LIMITS.TEXTS_PAGE;
+
       const { data, error } = await supabase
         .from('user_texts')
         .select('id, title, content, status, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(30);
+        .range(offset, offset + limit - 1);
 
       if (error) {
         console.error('Error loading user texts:', error);
         return;
       }
 
-      setUserTexts(data || []);
+      if (append) {
+        setUserTexts(prev => [...prev, ...(data || [])]);
+      } else {
+        setUserTexts(data || []);
+      }
+
+      // **OPTIMALIZACE**: Track pagination
+      setHasMoreTexts((data || []).length === limit);
+      if (append) {
+        setTextsPage(page);
+      }
     } catch (error) {
       console.error('Error loading user texts:', error);
     } finally {
       setIsLoadingTexts(false);
     }
+  };
+
+  // **OPTIMALIZACE**: Lazy loading functions
+  const loadMoreFiles = async () => {
+    if (!user || !hasMoreFiles || isLoadingFiles) return;
+    await loadUserFiles(user.id, filesPage + 1, true);
+  };
+
+  const loadMoreUrls = async () => {
+    if (!user || !hasMoreUrls || isLoadingUrls) return;
+    await loadUserUrls(user.id, urlsPage + 1, true);
+  };
+
+  const loadMoreTexts = async () => {
+    if (!user || !hasMoreTexts || isLoadingTexts) return;
+    await loadUserTexts(user.id, textsPage + 1, true);
   };
 
   const saveUrl = async (url: string) => {
@@ -684,10 +760,20 @@ export const useUserData = ({ user, toast, errorHandler, logActivity }: UseUserD
     isSavingUrl,
     isSavingText,
     
+    // **OPTIMALIZACE**: Pagination state
+    hasMoreFiles,
+    hasMoreUrls,
+    hasMoreTexts,
+    
     // Actions - loading data
     loadUserFiles,
     loadUserUrls,
     loadUserTexts,
+    
+    // **OPTIMALIZACE**: Lazy loading actions
+    loadMoreFiles,
+    loadMoreUrls,
+    loadMoreTexts,
     
     // Actions - saving data
     saveUrl,

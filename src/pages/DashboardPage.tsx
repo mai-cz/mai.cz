@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate, Routes, Route, Navigate } from "react-router-dom";
 import { 
   Brain, 
@@ -77,23 +77,36 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
 import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
-import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
-import CommunityFeed from "@/components/community/CommunityFeed";
-import CommunityChat from "@/components/community/CommunityChat";
-import CommunitySidebar from "@/components/community/CommunitySidebar";
-import SubscriptionPage from "@/components/dashboard/SubscriptionPage";
-import GuidesPage from "@/components/dashboard/GuidesPage";
-import CommunityPage from "@/components/dashboard/CommunityPage";
-import CreateAgentPage from "@/components/dashboard/CreateAgentPage";
-import ConfigureAgentPage from "@/components/dashboard/ConfigureAgentPage";
-import QuickFunctionsPage from "@/components/dashboard/QuickFunctionsPage";
-import OverviewPage from "@/components/dashboard/OverviewPage";
-import HistoryPage from "@/components/dashboard/HistoryPage";
-import MyDataPage from "@/components/dashboard/MyDataPage";
 import { DashboardLoading } from "@/components/ui/dashboard-loading";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
+// **OPTIMALIZACE**: Lazy load velkých komponent
+const OverviewPage = lazy(() => import("@/components/dashboard/OverviewPage"));
+const HistoryPage = lazy(() => import("@/components/dashboard/HistoryPage"));
+const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPage"));
+const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
+const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
+const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
+const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
+const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
+const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
 
+// **OPTIMALIZACE**: Lazy load těžkých komponent s delayem
+const MarketplaceProdejceAgent = lazy(() => 
+  import("@/components/dashboard/MarketplaceProdejceAgent").then(module => ({
+    default: module.default
+  }))
+);
+
+// **OPTIMALIZACE**: Loading fallback komponenta
+const PageSuspenseLoading = ({ message = "Načítám stránku..." }: { message?: string }) => (
+  <div className="flex items-center justify-center h-64">
+    <div className="flex items-center gap-3">
+      <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      <span className="text-gray-600">{message}</span>
+    </div>
+  </div>
+);
 
 const DashboardPage = () => {
   // Extract authentication and onboarding functionality to custom hook
@@ -187,114 +200,40 @@ const DashboardPage = () => {
     fetchUser(loadUserActivities);
   }, []);
 
-  // Load data based on current page
+  // **OPTIMALIZACE**: Selektivní načítání dat jen pro aktuální stránku
   useEffect(() => {
     if (!user) return;
     
     const currentPath = getCurrentPath(location.pathname);
     
+    // Pouze načteme data specifická pro aktuální stránku
     switch (currentPath) {
       case "overview":
-        // Load basic data for overview
+        // Pro přehled stačí základní údaje
         if (quickFunctionHistory.length === 0) {
           loadQuickFunctionHistory(user.id);
         }
         break;
       case "moje-data":
-        // Load data management related info
+        // Pouze zde načítáme všechna data
         if (uploadedFiles.length === 0) loadUserFiles(user.id);
         if (userUrls.length === 0) loadUserUrls(user.id);
         if (userTexts.length === 0) loadUserTexts(user.id);
         break;
       case "history":
-        // Load history data
+        // Pro historii načteme jen history data
         if (quickFunctionHistory.length === 0) {
           loadQuickFunctionHistory(user.id);
         }
         break;
+      // Ostatní stránky se načtou pouze když jsou navštíveny
     }
   }, [user, location.pathname]);
 
-  // Loading component for individual pages
-  const PageLoading = () => (
-    <div className="flex items-center justify-center h-64">
-      <div className="flex items-center gap-3">
-        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <span className="text-gray-600">Načítám stránku...</span>
-      </div>
-    </div>
-  );
-
   // Menu hover handler - simplified for now
   const handleMenuHover = (pageId: string) => {
-    // Hover functionality can be added back later
-  };
-
-  const renderContent = () => {
-    switch (getCurrentPath(location.pathname)) {
-      case "overview":
-        return <OverviewPage 
-          user={user}
-          uploadedFiles={uploadedFiles}
-          userUrls={userUrls}
-          userTexts={userTexts}
-          userActivities={userActivities}
-          quickFunctionHistory={quickFunctionHistory}
-          isLoadingActivities={isLoadingActivities}
-          isLoadingHistory={isLoadingHistory}
-          userOnboardingData={userOnboardingData}
-        />;
-      case "history":
-        return <HistoryPage 
-          userActivities={userActivities}
-          quickFunctionHistory={quickFunctionHistory}
-          isLoadingActivities={isLoadingActivities}
-          isLoadingHistory={isLoadingHistory}
-          setSelectedHistoryItem={setSelectedHistoryItem}
-          setIsDetailModalOpen={setIsDetailModalOpen}
-        />;
-      case "create-agent":
-        return <CreateAgentPage />;
-      case "configure-agent":
-        return <ConfigureAgentPage />;
-      case "quick-functions":
-        return <QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />;
-      case "moje-data":
-        return <MyDataPage 
-          uploadedFiles={uploadedFiles}
-          userUrls={userUrls}
-          userTexts={userTexts}
-          urlInput={urlInput}
-          textInput={textInput}
-          uploadProgress={uploadProgress}
-          isUploading={isUploading}
-          isLoadingFiles={isLoadingFiles}
-          isLoadingUrls={isLoadingUrls}
-          isLoadingTexts={isLoadingTexts}
-          isSavingUrl={isSavingUrl}
-          isSavingText={isSavingText}
-          setUrlInput={setUrlInput}
-          setTextInput={setTextInput}
-          handleUrlSubmit={handleUrlSubmit}
-          handleTextSubmit={handleTextSubmit}
-          handleFileUpload={handleFileUpload}
-          downloadFile={downloadFile}
-          deleteFile={deleteFile}
-          deleteUrl={deleteUrl}
-          deleteText={deleteText}
-          formatFileSize={formatFileSize}
-          getFileIcon={getFileIcon}
-          updateText={updateText}
-        />;
-      case "guides":
-        return <GuidesPage />;
-      case "subscription":
-        return <SubscriptionPage />;
-      case "community":
-        return <CommunityPage />;
-      default:
-        return null;
-    }
+    // **OPTIMALIZACE**: Možné prefetch při hover, zatím vypnuto pro performance
+    // TODO: Implementovat prefetch strategii
   };
 
   if (isInitialLoading) {
@@ -382,24 +321,7 @@ const DashboardPage = () => {
                               ? "text-white" 
                               : "text-stone-500 dark:text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-300"
                           )} />
-                          <div className="flex-1">
-                            <div className={cn(
-                              "font-semibold text-sm",
-                              isActive 
-                                ? "text-white" 
-                                : "text-stone-900 dark:text-stone-100"
-                            )}>
-                              {item.label}
-                            </div>
-                            <div className={cn(
-                              "text-xs leading-tight",
-                              isActive 
-                                ? "text-stone-200" 
-                                : "text-stone-500 dark:text-stone-400"
-                            )}>
-                              {item.description}
-                            </div>
-                          </div>
+                          <span className="text-sm font-medium">{item.label}</span>
                         </Link>
                       );
                     })}
@@ -409,62 +331,105 @@ const DashboardPage = () => {
             </div>
           </nav>
         </div>
-
-        {/* Main content area - full height, scrollable */}
+        
+        {/* Main content area - flex-1, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 px-16 py-10 bg-background overflow-y-auto">
             <Routes>
-                <Route index element={<OverviewPage 
-                  user={user}
-                  uploadedFiles={uploadedFiles}
-                  userUrls={userUrls}
-                  userTexts={userTexts}
-                  userActivities={userActivities}
-                  quickFunctionHistory={quickFunctionHistory}
-                  isLoadingActivities={isLoadingActivities}
-                  isLoadingHistory={isLoadingHistory}
-                  userOnboardingData={userOnboardingData}
-                />} />
-                <Route path="historie" element={<HistoryPage 
-                  userActivities={userActivities}
-                  quickFunctionHistory={quickFunctionHistory}
-                  isLoadingActivities={isLoadingActivities}
-                  isLoadingHistory={isLoadingHistory}
-                  setSelectedHistoryItem={setSelectedHistoryItem}
-                  setIsDetailModalOpen={setIsDetailModalOpen}
-                />} />
-                <Route path="vytvorit-agenta" element={<CreateAgentPage />} />
-                <Route path="agent/:slug" element={<ConfigureAgentPage />} />
-                <Route path="rychle-funkce" element={<QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />} />
-                <Route path="moje-data" element={<MyDataPage 
-                  uploadedFiles={uploadedFiles}
-                  userUrls={userUrls}
-                  userTexts={userTexts}
-                  urlInput={urlInput}
-                  textInput={textInput}
-                  uploadProgress={uploadProgress}
-                  isUploading={isUploading}
-                  isLoadingFiles={isLoadingFiles}
-                  isLoadingUrls={isLoadingUrls}
-                  isLoadingTexts={isLoadingTexts}
-                  isSavingUrl={isSavingUrl}
-                  isSavingText={isSavingText}
-                  setUrlInput={setUrlInput}
-                  setTextInput={setTextInput}
-                  handleUrlSubmit={handleUrlSubmit}
-                  handleTextSubmit={handleTextSubmit}
-                  handleFileUpload={handleFileUpload}
-                  downloadFile={downloadFile}
-                  deleteFile={deleteFile}
-                  deleteUrl={deleteUrl}
-                  deleteText={deleteText}
-                  formatFileSize={formatFileSize}
-                  getFileIcon={getFileIcon}
-                  updateText={updateText}
-                />} />
-                <Route path="navody" element={<GuidesPage />} />
-                <Route path="predplatne" element={<SubscriptionPage />} />
-                <Route path="komunita" element={<CommunityPage />} />
+                {/* **OPTIMALIZACE**: Wrap každou route v Suspense */}
+                <Route index element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám přehled..." />}>
+                    <OverviewPage 
+                      user={user}
+                      uploadedFiles={uploadedFiles}
+                      userUrls={userUrls}
+                      userTexts={userTexts}
+                      userActivities={userActivities}
+                      quickFunctionHistory={quickFunctionHistory}
+                      isLoadingActivities={isLoadingActivities}
+                      isLoadingHistory={isLoadingHistory}
+                      userOnboardingData={userOnboardingData}
+                    />
+                  </Suspense>
+                } />
+                <Route path="historie" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám historii..." />}>
+                    <HistoryPage 
+                      userActivities={userActivities}
+                      quickFunctionHistory={quickFunctionHistory}
+                      isLoadingActivities={isLoadingActivities}
+                      isLoadingHistory={isLoadingHistory}
+                      setSelectedHistoryItem={setSelectedHistoryItem}
+                      setIsDetailModalOpen={setIsDetailModalOpen}
+                    />
+                  </Suspense>
+                } />
+                <Route path="vytvorit-agenta" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám agenty..." />}>
+                    <CreateAgentPage />
+                  </Suspense>
+                } />
+                <Route path="agent/:slug" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Konfiguruji agenta..." />}>
+                    <ConfigureAgentPage />
+                  </Suspense>
+                } />
+                <Route path="rychle-funkce" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám rychlé funkce..." />}>
+                    <QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />
+                  </Suspense>
+                } />
+                <Route path="moje-data" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám vaše data..." />}>
+                    <MyDataPage 
+                      uploadedFiles={uploadedFiles}
+                      userUrls={userUrls}
+                      userTexts={userTexts}
+                      urlInput={urlInput}
+                      textInput={textInput}
+                      uploadProgress={uploadProgress}
+                      isUploading={isUploading}
+                      isLoadingFiles={isLoadingFiles}
+                      isLoadingUrls={isLoadingUrls}
+                      isLoadingTexts={isLoadingTexts}
+                      isSavingUrl={isSavingUrl}
+                      isSavingText={isSavingText}
+                      setUrlInput={setUrlInput}
+                      setTextInput={setTextInput}
+                      handleUrlSubmit={handleUrlSubmit}
+                      handleTextSubmit={handleTextSubmit}
+                      handleFileUpload={handleFileUpload}
+                      downloadFile={downloadFile}
+                      deleteFile={deleteFile}
+                      deleteUrl={deleteUrl}
+                      deleteText={deleteText}
+                      formatFileSize={formatFileSize}
+                      getFileIcon={getFileIcon}
+                      updateText={updateText}
+                    />
+                  </Suspense>
+                } />
+                <Route path="navody" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám návody..." />}>
+                    <GuidesPage />
+                  </Suspense>
+                } />
+                <Route path="predplatne" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám předplatné..." />}>
+                    <SubscriptionPage />
+                  </Suspense>
+                } />
+                <Route path="komunita" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám komunitu..." />}>
+                    <CommunityPage />
+                  </Suspense>
+                } />
+                {/* **OPTIMALIZACE**: Marketplace agent pouze při potřebě */}
+                <Route path="marketplace-prodejce" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám marketplace..." />}>
+                    <MarketplaceProdejceAgent agentSlug="marketplace-prodejce" onBack={() => navigate("/dashboard")} />
+                  </Suspense>
+                } />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
           </div>
