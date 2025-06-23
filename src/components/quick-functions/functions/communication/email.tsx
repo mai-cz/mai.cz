@@ -53,10 +53,25 @@ const formFields: FormField[] = [
   }
 ];
 
-const generatePrompt = (data: any): string => {
+const generatePrompt = (data: any, personalizationContext?: any): string => {
   const { original_email, response_type, key_points, urgency, include_next_steps } = data;
   
   let prompt = `Napište profesionální emailovou odpověď na následující email:\n\n${original_email}\n\n`;
+  
+  // Přidání personalizace pokud je dostupná
+  if (personalizationContext) {
+    if (personalizationContext.business_type) {
+      prompt += `Kontext: Píšete jako zástupce "${personalizationContext.business_type}".\n`;
+    }
+    
+    if (personalizationContext.communication_style) {
+      prompt += `Preferovaný komunikační styl: ${personalizationContext.communication_style}.\n`;
+    }
+    
+    if (personalizationContext.target_customers) {
+      prompt += `Cílová skupina: ${personalizationContext.target_customers}.\n`;
+    }
+  }
   
   prompt += `Styl odpovědi: ${response_type}\n`;
   
@@ -77,6 +92,24 @@ const generatePrompt = (data: any): string => {
 - Jasná a srozumitelná
 - Odpovídající na všechny klíčové body z původního emailu
 - Vhodná pro ${response_type} komunikaci`;
+
+  // Přizpůsobení tónu podle personalizace
+  if (personalizationContext?.communication_style) {
+    switch (personalizationContext.communication_style) {
+      case 'Neformální':
+        prompt += `\n- Používejte neformální oslovení a zakončení (např. "Ahoj", "Čau")`;
+        break;
+      case 'Přátelský':
+        prompt += `\n- Používejte přátelský ale profesionální tón`;
+        break;
+      case 'Profesionální':
+        prompt += `\n- Používejte formální oslovení a struktura`;
+        break;
+      case 'Direktní':
+        prompt += `\n- Buďte přímí a konkrétní, bez zbytečných zdvořilostních frází`;
+        break;
+    }
+  }
   
   return prompt;
 };

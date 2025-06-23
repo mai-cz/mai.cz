@@ -1347,43 +1347,64 @@ export type Database = {
         Row: {
           ai_preference: string | null
           ai_savviness: string | null
+          brand_colors: string[] | null
+          business_type: string | null
+          communication_style: string | null
           company_info: Json | null
           completed_at: string | null
           created_at: string | null
+          detected_style: Json | null
           id: string
+          key_phrases: string[] | null
           phone_number: string | null
           problems_expectations: string | null
+          target_customers: string | null
           updated_at: string | null
           use_cases: string[] | null
           user_id: string
+          visual_analysis: Json | null
           work_style: string | null
         }
         Insert: {
           ai_preference?: string | null
           ai_savviness?: string | null
+          brand_colors?: string[] | null
+          business_type?: string | null
+          communication_style?: string | null
           company_info?: Json | null
           completed_at?: string | null
           created_at?: string | null
+          detected_style?: Json | null
           id?: string
+          key_phrases?: string[] | null
           phone_number?: string | null
           problems_expectations?: string | null
+          target_customers?: string | null
           updated_at?: string | null
           use_cases?: string[] | null
           user_id: string
+          visual_analysis?: Json | null
           work_style?: string | null
         }
         Update: {
           ai_preference?: string | null
           ai_savviness?: string | null
+          brand_colors?: string[] | null
+          business_type?: string | null
+          communication_style?: string | null
           company_info?: Json | null
           completed_at?: string | null
           created_at?: string | null
+          detected_style?: Json | null
           id?: string
+          key_phrases?: string[] | null
           phone_number?: string | null
           problems_expectations?: string | null
+          target_customers?: string | null
           updated_at?: string | null
           use_cases?: string[] | null
           user_id?: string
+          visual_analysis?: Json | null
           work_style?: string | null
         }
         Relationships: []

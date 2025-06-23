@@ -93,6 +93,28 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
 
       if (error) throw error;
       
+      // Kontrola zda není uživatel zablokovaný
+      if (data.user) {
+        const { data: userRole, error: roleError } = await supabase
+          .from('user_roles')
+          .select('is_blocked')
+          .eq('user_id', data.user.id)
+          .single();
+          
+        if (roleError && roleError.code !== 'PGRST116') {
+          console.error('Error checking user block status:', roleError);
+        } else if (userRole && (userRole as any).is_blocked) {
+          // Uživatel je zablokovaný - odhlásíme ho
+          await supabase.auth.signOut();
+          toast({
+            title: "Přístup zablokován",
+            description: "Váš účet byl zablokován administrátorem. Kontaktujte podporu pro další informace.",
+            variant: "destructive",
+          });
+          return;
+        }
+      }
+      
       setUser(data.user);
       
       toast({

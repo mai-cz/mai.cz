@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
-import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2 } from "lucide-react";
+import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,9 +17,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MessageSquare, Activity, FileText, Code, Users as UsersIcon } from "lucide-react";
+import { MessageSquare as MessageSquareIcon, Activity, FileText, Code, Users as UsersIcon } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 interface UserData {
   id: string;
@@ -54,6 +57,7 @@ interface UserData {
   onboarding_use_cases?: string[];
   onboarding_company_info?: any;
   is_active?: boolean;
+  is_blocked?: boolean;
 }
 
 interface UserActivity {
@@ -157,7 +161,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
             title: 'Příspěvek v komunitě',
             description: post.title || post.content?.substring(0, 50) + '...',
             timestamp: post.created_at,
-            icon: <MessageSquare className="w-4 h-4" />,
+            icon: <MessageSquareIcon className="w-4 h-4" />,
             color: 'text-green-600 dark:text-green-400'
           });
         });
@@ -236,7 +240,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Activity className="h-5 w-5" />
+          <MessageSquareIcon className="h-5 w-5" />
           Poslední aktivity
         </CardTitle>
       </CardHeader>
@@ -264,7 +268,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
           </div>
         ) : (
           <div className="text-center py-8 text-muted-foreground">
-            <Activity className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <MessageSquareIcon className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>Žádné aktivity nenalezeny</p>
           </div>
         )}
@@ -597,6 +601,14 @@ export function UserManagement() {
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  
+  // Nové stavy pro blokování a zprávy
+  const [isBlockDialogOpen, setIsBlockDialogOpen] = useState(false);
+  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
+  const [blockingUserId, setBlockingUserId] = useState<string | null>(null);
+  const [messageText, setMessageText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const { toast } = useToast();
 
   const fetchUsers = async () => {
@@ -669,7 +681,8 @@ export function UserManagement() {
           industry: user.industry, 
           size: user.company_size 
         },
-        is_active: user.is_active
+        is_active: user.is_active,
+        is_blocked: user.is_blocked
       }));
 
       // Aplikujeme filtry
@@ -803,7 +816,8 @@ export function UserManagement() {
           work_style: onboarding?.work_style || '',
           onboarding_company_info: companyInfo,
           onboarding_completed: !!onboarding?.completed_at,
-          is_active: true
+          is_active: true,
+          is_blocked: false
         } as UserData;
       });
 
@@ -838,6 +852,85 @@ export function UserManagement() {
       title: "Obnoveno",
       description: "Seznam uživatelů byl aktualizován - včetně avatarů a telefonních čísel"
     });
+  };
+
+  // Funkce pro blokování/odblokování uživatele
+  const handleToggleBlockUser = async (userId: string, shouldBlock: boolean) => {
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase
+        .from('user_roles')
+        .update({ is_blocked: shouldBlock })
+        .eq('user_id', userId);
+
+      if (error) throw error;
+
+      // Aktualizace lokálního stavu
+      setUsers(prev => prev.map(user => 
+        user.id === userId ? { ...user, is_blocked: shouldBlock } : user
+      ));
+
+      toast({
+        title: shouldBlock ? "Uživatel zablokován" : "Uživatel odblokován",
+        description: shouldBlock 
+          ? "Uživatel nemá nadále přístup do aplikace." 
+          : "Uživatel má opět přístup do aplikace.",
+      });
+
+      setIsBlockDialogOpen(false);
+      setBlockingUserId(null);
+    } catch (error) {
+      console.error('Error toggling user block:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se změnit stav blokování uživatele.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Funkce pro odeslání zprávy uživateli
+  const handleSendMessage = async () => {
+    if (!selectedUser || !messageText.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      
+      if (!currentUser) {
+        throw new Error('Uživatel není přihlášen');
+      }
+
+      const { error } = await supabase
+        .from('admin_user_messages')
+        .insert({
+          sender_admin_id: currentUser.id,
+          recipient_user_id: selectedUser.id,
+          message: messageText,
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Zpráva odeslána",
+        description: "Vaše zpráva byla odeslána uživateli.",
+      });
+
+      setIsMessageDialogOpen(false);
+      setMessageText('');
+      setSelectedUser(null);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Chyba odeslání",
+        description: "Nepodařilo se odeslat zprávu uživateli.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -988,11 +1081,17 @@ export function UserManagement() {
                             <span className="ml-1">{user.role === 'admin' ? 'Admin' : 'User'}</span>
                           </Badge>
                           <div className="flex items-center space-x-1">
-                            <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
+                            <div className={`h-2 w-2 rounded-full ${user.is_blocked ? 'bg-red-400' : user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
                             <span className="text-xs text-gray-500">
-                              {user.is_active ? 'Aktivní' : 'Neaktivní'}
+                              {user.is_blocked ? 'Zablokován' : user.is_active ? 'Aktivní' : 'Neaktivní'}
                             </span>
                           </div>
+                          {user.is_blocked && (
+                            <div className="flex items-center space-x-1">
+                              <Ban className="h-3 w-3 text-red-500" />
+                              <span className="text-xs text-red-600">Blokován</span>
+                            </div>
+                          )}
                           {user.onboarding_completed && (
                             <div className="flex items-center space-x-1">
                               <CheckCircle className="h-3 w-3 text-green-500" />
@@ -1083,14 +1182,43 @@ export function UserManagement() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedUser(user);
+                                  setIsMessageDialogOpen(true);
+                                }}
+                              >
+                                <Send className="h-4 w-4 mr-2" />
+                                Poslat zprávu
+                              </DropdownMenuItem>
                               <DropdownMenuItem>
                                 <Mail className="h-4 w-4 mr-2" />
                                 Napsat email
                               </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <MessageSquare className="h-4 w-4 mr-2" />
-                                Poslat zprávu
-                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              {user.is_blocked ? (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setBlockingUserId(user.id);
+                                    setIsBlockDialogOpen(true);
+                                  }}
+                                  className="text-green-600"
+                                >
+                                  <UserCheck className="h-4 w-4 mr-2" />
+                                  Odblokovat uživatele
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setBlockingUserId(user.id);
+                                    setIsBlockDialogOpen(true);
+                                  }}
+                                  className="text-orange-600"
+                                >
+                                  <Ban className="h-4 w-4 mr-2" />
+                                  Zablokovat uživatele
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuSeparator />
                               <DropdownMenuItem className="text-red-600">
                                 <Trash2 className="h-4 w-4 mr-2" />
@@ -1118,6 +1246,97 @@ export function UserManagement() {
           setSelectedUser(null);
         }}
       />
+
+      {/* Dialog pro blokování/odblokování uživatele */}
+      <Dialog open={isBlockDialogOpen} onOpenChange={setIsBlockDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {users.find(u => u.id === blockingUserId)?.is_blocked 
+                ? "Odblokovat uživatele" 
+                : "Zablokovat uživatele"
+              }
+            </DialogTitle>
+            <DialogDescription>
+              {users.find(u => u.id === blockingUserId)?.is_blocked 
+                ? "Opravdu chcete odblokovat tohoto uživatele? Získá opět přístup do aplikace."
+                : "Opravdu chcete zablokovat tohoto uživatele? Ztratí přístup do aplikace."
+              }
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setIsBlockDialogOpen(false);
+                setBlockingUserId(null);
+              }}
+            >
+              Zrušit
+            </Button>
+            <Button 
+              variant={users.find(u => u.id === blockingUserId)?.is_blocked ? "default" : "destructive"}
+              onClick={() => {
+                if (blockingUserId) {
+                  const currentUser = users.find(u => u.id === blockingUserId);
+                  if (currentUser) {
+                    handleToggleBlockUser(blockingUserId, !currentUser.is_blocked);
+                  }
+                }
+              }}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Zpracovává..." : users.find(u => u.id === blockingUserId)?.is_blocked 
+                ? "Odblokovat" 
+                : "Zablokovat"
+              }
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog pro zasílání zpráv */}
+      <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Poslat zprávu uživateli</DialogTitle>
+            <DialogDescription>
+              Zpráva bude odeslána uživateli: {selectedUser?.name} ({selectedUser?.email})
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="message">Zpráva</Label>
+              <Textarea
+                id="message"
+                placeholder="Napište zprávu uživateli..."
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                rows={4}
+                className="mt-1"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setIsMessageDialogOpen(false);
+                setMessageText('');
+                setSelectedUser(null);
+              }}
+            >
+              Zrušit
+            </Button>
+            <Button 
+              onClick={handleSendMessage}
+              disabled={isSubmitting || !messageText.trim()}
+            >
+              {isSubmitting ? "Odesílá..." : "Odeslat zprávu"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
