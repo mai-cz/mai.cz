@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatsCards } from "./StatsCards";
 import { AdminCharts } from "./AdminCharts";
@@ -44,7 +44,7 @@ const calculateTrend = (data: ChartData[]): TrendData => {
   return { current: currentSum, previous: previousSum, trend, percentage: Math.abs(percentage) };
 };
 
-const TrendIndicator: React.FC<{ trend: TrendData }> = ({ trend }) => {
+const TrendIndicator: React.FC<{ trend: TrendData }> = React.memo(({ trend }) => {
   const Icon = trend.trend === 'up' ? TrendingUp : trend.trend === 'down' ? TrendingDown : Minus;
   const color = trend.trend === 'up' ? 'text-green-600 dark:text-green-400' : trend.trend === 'down' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground';
   
@@ -54,7 +54,7 @@ const TrendIndicator: React.FC<{ trend: TrendData }> = ({ trend }) => {
       <span>{trend.percentage.toFixed(1)}%</span>
     </div>
   );
-};
+});
 
 export const AdminOverview: React.FC<AdminOverviewProps> = ({
   stats,
@@ -68,22 +68,28 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   adminTopUsers,
   isLoadingAdminStats
 }) => {
-  // Calculate trends
-  const userTrend = calculateTrend(userRegistrations);
-  const communityTrend = calculateTrend(communityPosts);
-  const newsTrend = calculateTrend(newsPerDay);
-  const viewsTrend = calculateTrend(landingPageViewsPerDay);
+  // 🚀 PERFORMANCE: Memoize expensive calculations
+  const trends = useMemo(() => ({
+    user: calculateTrend(userRegistrations),
+    community: calculateTrend(communityPosts),
+    news: calculateTrend(newsPerDay),
+    views: calculateTrend(landingPageViewsPerDay)
+  }), [userRegistrations, communityPosts, newsPerDay, landingPageViewsPerDay]);
 
-  // System health indicators
-  const systemHealth = {
-    users: stats.totalUsers > 0 ? 'healthy' : 'warning',
-    activity: stats.communityPostsWeek > 0 ? 'healthy' : 'warning',
-    content: stats.newsToday > 0 ? 'healthy' : 'warning',
-    traffic: stats.landingPageViewsToday > 0 ? 'healthy' : 'warning'
-  };
+  // 🚀 PERFORMANCE: Memoize system health calculation
+  const systemHealth = useMemo(() => {
+    const health = {
+      users: stats.totalUsers > 0 ? 'healthy' : 'warning',
+      activity: stats.communityPostsWeek > 0 ? 'healthy' : 'warning',
+      content: stats.newsToday > 0 ? 'healthy' : 'warning',
+      traffic: stats.landingPageViewsToday > 0 ? 'healthy' : 'warning'
+    };
 
-  const healthyCount = Object.values(systemHealth).filter(status => status === 'healthy').length;
-  const overallHealth = healthyCount >= 3 ? 'healthy' : healthyCount >= 2 ? 'warning' : 'critical';
+    const healthyCount = Object.values(health).filter(status => status === 'healthy').length;
+    const overallHealth = healthyCount >= 3 ? 'healthy' : healthyCount >= 2 ? 'warning' : 'critical';
+
+    return { health, overallHealth };
+  }, [stats.totalUsers, stats.communityPostsWeek, stats.newsToday, stats.landingPageViewsToday]);
 
   return (
     <>
@@ -91,7 +97,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       <Card className="rounded-2xl shadow-lg bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-2 mb-8">
         <CardHeader>
           <CardTitle className="text-xl font-bold text-agent-blue flex items-center gap-2">
-            {overallHealth === 'healthy' ? (
+            {systemHealth.overallHealth === 'healthy' ? (
               <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
             ) : (
               <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
@@ -105,7 +111,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               <div className="text-2xl font-bold text-foreground">{stats.totalUsers}</div>
               <div className="text-sm text-muted-foreground">Celkem uživatelů</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
-                systemHealth.users === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
+                systemHealth.health.users === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
             </div>
             <div className="text-center">
@@ -119,14 +125,14 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               <div className="text-2xl font-bold text-foreground">{stats.communityPostsWeek}</div>
               <div className="text-sm text-muted-foreground">Aktivita (týden)</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
-                systemHealth.activity === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
+                systemHealth.health.activity === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-foreground">{stats.landingPageViewsToday}</div>
               <div className="text-sm text-muted-foreground">Návštěvy dnes</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
-                systemHealth.traffic === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
+                systemHealth.health.traffic === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
             </div>
           </div>
@@ -142,7 +148,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.newUsersToday}</div>
                 <div className="text-sm text-muted-foreground">Nové registrace dnes</div>
               </div>
-              <TrendIndicator trend={userTrend} />
+              <TrendIndicator trend={trends.user} />
             </div>
           </CardContent>
         </Card>
@@ -151,10 +157,10 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{communityTrend.current}</div>
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{trends.community.current}</div>
                 <div className="text-sm text-muted-foreground">Příspěvky (7 dní)</div>
               </div>
-              <TrendIndicator trend={communityTrend} />
+              <TrendIndicator trend={trends.community} />
             </div>
           </CardContent>
         </Card>
@@ -166,7 +172,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.newsToday}</div>
                 <div className="text-sm text-muted-foreground">Novinky dnes</div>
               </div>
-              <TrendIndicator trend={newsTrend} />
+              <TrendIndicator trend={trends.news} />
             </div>
           </CardContent>
         </Card>
@@ -175,10 +181,10 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{viewsTrend.current}</div>
+                <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{trends.views.current}</div>
                 <div className="text-sm text-muted-foreground">Návštěvy (7 dní)</div>
               </div>
-              <TrendIndicator trend={viewsTrend} />
+              <TrendIndicator trend={trends.views} />
             </div>
           </CardContent>
         </Card>
@@ -215,18 +221,18 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{stats.courseViewsToday}</div>
-                <div className="text-sm text-muted-foreground mt-1">Zhlédnutí kurzů dnes</div>
-              </div>
-              <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
-                <div className="text-3xl font-bold text-green-600 dark:text-green-400">{stats.newsViewsToday}</div>
-                <div className="text-sm text-muted-foreground mt-1">Zhlédnutí novinek dnes</div>
-              </div>
-              <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg">
-                <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">{stats.totalAdmins}</div>
-                <div className="text-sm text-muted-foreground mt-1">Aktivní administrátoři</div>
-              </div>
+            <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{stats.courseViewsToday}</div>
+              <div className="text-sm text-muted-foreground mt-1">Zhlédnutí kurzů dnes</div>
+            </div>
+            <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
+              <div className="text-3xl font-bold text-green-600 dark:text-green-400">{stats.newsViewsToday}</div>
+              <div className="text-sm text-muted-foreground mt-1">Zhlédnutí novinek dnes</div>
+            </div>
+            <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg">
+              <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">{stats.totalAdmins}</div>
+              <div className="text-sm text-muted-foreground mt-1">Aktivní administrátoři</div>
+            </div>
           </div>
         </CardContent>
       </Card>

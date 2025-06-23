@@ -18,6 +18,7 @@ import AutomationAnalysisListAdmin from "@/components/admin/AutomationAnalysisLi
 import TestManagement from "@/components/admin/TestManagement";
 import QuickFunctionManagement from "@/components/admin/QuickFunctionManagement";
 import NotificationManagement from "@/components/admin/NotificationManagement";
+import { AdminLoadingSimple } from "@/components/ui/admin-loading";
 
 // Import new modular components
 import { AdminNavigation, type AdminTab } from "@/components/admin/AdminNavigation";
@@ -85,10 +86,32 @@ const AdminPage = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-grow flex items-center justify-center">
-          <div className="text-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple mx-auto mb-4" />
-            <p className="text-gray-600">Ověřuji oprávnění...</p>
+        <AdminLoadingSimple />
+        <Footer />
+      </div>
+    );
+  }
+
+  // Zobrazení načítání admin dat
+  if (isLoadingStats && isLoadingAdminStats) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow bg-background">
+          <div className="container py-10 px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 text-center">
+              <h1 className="text-4xl md:text-5xl font-extrabold mb-2 bg-gradient-to-r from-agent-blue to-agent-purple bg-clip-text text-transparent">Admin Dashboard</h1>
+              <p className="text-lg text-muted-foreground">Rychlý přehled o dění v systému a správě obsahu</p>
+            </div>
+            <AdminNavigation 
+              activeTab={activeTab} 
+              onTabChange={setActiveTab} 
+            />
+            <div className="text-center py-20">
+              <div className="h-16 w-16 border-4 border-gray-200 rounded-full animate-spin border-t-blue-600 mx-auto mb-4"></div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Načítám data...</h3>
+              <p className="text-muted-foreground">Připravuji statistiky a grafy</p>
+            </div>
           </div>
         </main>
         <Footer />
