@@ -113,7 +113,12 @@ const ProfilePage = () => {
   };
   
   const handleOpen = (path: string) => {
-    navigate(path);
+    // If it's a URL, open it in a new tab, otherwise navigate to dashboard
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      window.open(path, '_blank');
+    } else {
+      navigate(path);
+    }
   };
   
   const getResourceTypeLabel = (type: string) => {

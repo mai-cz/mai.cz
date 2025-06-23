@@ -46,7 +46,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
       {/* User Registrations Chart */}
-      <Card className="rounded-2xl shadow bg-white">
+      <Card className="rounded-2xl shadow bg-card border">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">
             Registrace uživatelů (30 dní)
@@ -83,7 +83,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({
       </Card>
 
       {/* Community Posts Chart */}
-      <Card className="rounded-2xl shadow bg-white">
+      <Card className="rounded-2xl shadow bg-card border">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">
             Příspěvky v komunitě (30 dní)
@@ -120,7 +120,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({
       </Card>
 
       {/* News Articles Chart */}
-      <Card className="rounded-2xl shadow bg-white">
+      <Card className="rounded-2xl shadow bg-card border">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">
             Novinky (30 dní)
@@ -157,7 +157,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({
       </Card>
 
       {/* Landing Page Views Chart */}
-      <Card className="rounded-2xl shadow bg-white">
+      <Card className="rounded-2xl shadow bg-card border">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">
             Návštěvy webu (30 dní)
@@ -195,7 +195,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({
 
       {/* Top Active Users Chart - Full Width */}
       {topActiveUsers.length > 0 && (
-        <Card className="rounded-2xl shadow bg-white lg:col-span-2">
+        <Card className="rounded-2xl shadow bg-card border lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-lg font-bold text-agent-blue">
               Top 5 nejaktivnějších uživatelů (30 dní)

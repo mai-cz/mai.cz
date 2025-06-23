@@ -73,7 +73,7 @@ const Index = () => {
         <meta property="twitter:image" content={seoConfig.ogImage} />
       </Helmet>
       
-      <div className="min-h-screen dark:bg-background text-gray-900 dark:text-foreground">
+      <div className="min-h-screen text-gray-900 dark:text-foreground bg-white dark:bg-[hsl(240,8%,7%)]">
         <Navbar />
         <main className="bg-transparent">
           <HeroSection />

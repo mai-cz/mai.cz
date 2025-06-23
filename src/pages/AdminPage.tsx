@@ -134,12 +134,12 @@ const AdminPage = () => {
       
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-grow bg-gray-50/60">
+        <main className="flex-grow bg-background">
           <div className="container py-10 px-4 sm:px-6 lg:px-8">
             {/* Headline */}
             <div className="mb-10 text-center">
               <h1 className="text-4xl md:text-5xl font-extrabold mb-2 bg-gradient-to-r from-agent-blue to-agent-purple bg-clip-text text-transparent">Admin Dashboard</h1>
-              <p className="text-lg text-gray-600">Rychlý přehled o dění v systému a správě obsahu</p>
+              <p className="text-lg text-muted-foreground">Rychlý přehled o dění v systému a správě obsahu</p>
             </div>
 
             {/* Navigation Tabs */}
@@ -170,7 +170,7 @@ const AdminPage = () => {
 
             {activeTab === 'users' && (
               <div className="mb-16">
-                <Card className="rounded-2xl shadow bg-white">
+                <Card className="rounded-2xl shadow border">
                   <CardHeader>
                     <CardTitle className="text-lg font-bold text-agent-blue">Správa uživatelů</CardTitle>
                   </CardHeader>

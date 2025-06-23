@@ -120,11 +120,11 @@ const TestManagement = () => {
   const getStatusBadge = (status: 'passed' | 'failed' | 'skipped') => {
     switch (status) {
       case 'passed':
-        return <Badge className="bg-green-100 text-green-800 border-green-200">✅ Prošel</Badge>;
+        return <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300 border-green-200 dark:border-green-800">✅ Prošel</Badge>;
       case 'failed':
-        return <Badge className="bg-red-100 text-red-800 border-red-200">❌ Selhal</Badge>;
+        return <Badge className="bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800">❌ Selhal</Badge>;
       case 'skipped':
-        return <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">⏭️ Přeskočen</Badge>;
+        return <Badge className="bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800">⏭️ Přeskočen</Badge>;
     }
   };
 

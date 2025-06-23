@@ -103,43 +103,56 @@ export function validateFiles(files: FileList, currentFileCount: number = 0, con
 }
 
 /**
- * Sanitizes filename for safe storage
+ * Sanitizes filename for safe storage with Supabase Storage compatibility
  */
 export function sanitizeFileName(fileName: string): string {
   // Remove directory traversal attempts
   const baseName = fileName.replace(/.*[\/\\]/, '');
   
-  // Replace dangerous characters with underscores
-  const sanitized = baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+  // Replace ALL special characters that could cause issues with Supabase Storage
+  // Keep only alphanumeric, dots, dashes, and underscores
+  const sanitized = baseName
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/_{2,}/g, '_') // Replace multiple underscores with single
+    .replace(/^_+|_+$/g, ''); // Remove leading/trailing underscores
   
   // Ensure filename isn't empty
   if (!sanitized || sanitized.trim() === '') {
-    return 'unnamed_file';
+    return 'file';
   }
   
-  // Limit length
-  if (sanitized.length > 255) {
+  // Limit length to be safe for storage keys (max 50 chars for filename part)
+  if (sanitized.length > 50) {
     const ext = getFileExtension(sanitized);
-    const nameWithoutExt = sanitized.substring(0, sanitized.lastIndexOf('.'));
-    return nameWithoutExt.substring(0, 255 - ext.length) + ext;
+    const nameWithoutExt = sanitized.substring(0, sanitized.lastIndexOf('.') > 0 ? sanitized.lastIndexOf('.') : sanitized.length);
+    return nameWithoutExt.substring(0, 50 - ext.length) + ext;
   }
   
   return sanitized;
 }
 
 /**
- * Generates secure file path with user isolation
+ * Generates secure file path with user isolation - Supabase Storage compatible
  */
 export function generateSecureFilePath(userId: string, originalFileName: string): string {
   const timestamp = Date.now();
-  const randomSuffix = Math.random().toString(36).substring(2);
+  const randomSuffix = Math.random().toString(36).substring(2, 8); // Shorter random suffix
   const sanitizedName = sanitizeFileName(originalFileName);
-  const fileNameWithoutExt = sanitizedName.substring(0, sanitizedName.lastIndexOf('.'));
+  
+  // Get extension safely
   const extension = getFileExtension(sanitizedName);
+  const nameWithoutExt = sanitizedName.includes('.') 
+    ? sanitizedName.substring(0, sanitizedName.lastIndexOf('.'))
+    : sanitizedName;
   
-  const secureFileName = `${timestamp}_${randomSuffix}_${fileNameWithoutExt}${extension}`;
+  // Create shorter, cleaner filename - max total length around 80 chars
+  const baseName = nameWithoutExt.substring(0, 20); // Limit base name to 20 chars
+  const secureFileName = `${timestamp}_${randomSuffix}_${baseName}${extension}`;
   
-  return `${userId}/${secureFileName}`;
+  // Final validation - ensure no invalid characters for Supabase
+  const cleanFileName = secureFileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+  
+  return `${userId}/${cleanFileName}`;
 }
 
 /**

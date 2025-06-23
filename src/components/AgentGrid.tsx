@@ -276,7 +276,7 @@ const AgentGrid = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.1 }}
         viewport={{ once: true }}
-        className={`py-16 ${isEven ? 'bg-white dark:bg-background' : 'bg-gradient-to-b from-slate-50/70 via-blue-50/30 to-slate-50/50 dark:bg-muted/20'}`}>
+        className={`py-16 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gray-50 dark:bg-gray-900'}`}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className={`grid lg:grid-cols-2 gap-12 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>

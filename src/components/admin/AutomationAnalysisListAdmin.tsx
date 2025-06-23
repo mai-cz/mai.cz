@@ -470,7 +470,7 @@ const AutomationAnalysisListAdmin = () => {
               {/* Shrnutí */}
               <div>
                 <h4 className="font-semibold mb-2">Shrnutí analýzy:</h4>
-                <p className="text-sm bg-gray-50 p-3 rounded-lg">
+                <p className="text-sm bg-muted/50 p-3 rounded-lg">
                   {selectedAnalysis.summary}
                 </p>
               </div>

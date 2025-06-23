@@ -36,12 +36,41 @@ const DEFAULT_CONFIG: UrlSecurityConfig = {
 };
 
 /**
+ * Normalizes URL by adding protocol if missing
+ */
+export function normalizeUrl(url: string): string {
+  // Trim whitespace
+  url = url.trim();
+  
+  // If URL already has protocol, return as is
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+  
+  // If URL starts with //, add https:
+  if (url.startsWith('//')) {
+    return 'https:' + url;
+  }
+  
+  // If URL looks like a domain (contains .), add https://
+  if (url.includes('.') && !url.includes(' ')) {
+    return 'https://' + url;
+  }
+  
+  // Otherwise, assume it's a domain and add https://
+  return 'https://' + url;
+}
+
+/**
  * Validates URL for security before processing
  */
 export function validateUrlSecurity(url: string, config: UrlSecurityConfig = DEFAULT_CONFIG): UrlValidationResult {
   try {
+    // Normalize URL first (add protocol if missing)
+    const normalizedUrl = normalizeUrl(url);
+    
     // Basic URL parsing
-    const parsedUrl = new URL(url);
+    const parsedUrl = new URL(normalizedUrl);
     
     // Check protocol
     if (!config.allowedProtocols.includes(parsedUrl.protocol)) {
@@ -51,9 +80,14 @@ export function validateUrlSecurity(url: string, config: UrlSecurityConfig = DEF
       };
     }
 
-    // Check for blocked domains
+    // Check for blocked domains (exact match or subdomain)
     const hostname = parsedUrl.hostname.toLowerCase();
-    if (config.blockedDomains.some(domain => hostname.includes(domain))) {
+    const isBlocked = config.blockedDomains.some(domain => {
+      const lowerDomain = domain.toLowerCase();
+      return hostname === lowerDomain || hostname.endsWith('.' + lowerDomain);
+    });
+    
+    if (isBlocked) {
       return {
         isValid: false,
         error: `Blokovaná doména: ${hostname}`
@@ -170,21 +204,18 @@ export async function fetchUrlSafely(url: string, config: UrlSecurityConfig = DE
     // Use the sanitized URL
     const urlToFetch = validation.sanitizedUrl!;
     
-    // Create AbortController for timeout
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), config.timeout);
-
-    const response = await fetch(urlToFetch, {
-      method: 'GET',
+    // Use edge function to bypass CORS
+    const supabaseUrl = "https://rfqtmyzhzfibmtxuzgpl.supabase.co";
+    const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmcXRteXpoemZpYm10eHV6Z3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY4NDc5ODIsImV4cCI6MjA2MjQyMzk4Mn0.4Tb0vI1TxEI6QakmaXVozgEpni8f9cMGOn5J9FNOQP8";
+    
+    const response = await fetch(`${supabaseUrl}/functions/v1/url-fetcher`, {
+      method: 'POST',
       headers: {
-        'User-Agent': 'Mai.cz Content Parser/1.0',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${supabaseAnonKey}`
       },
-      signal: controller.signal,
-      redirect: 'follow' // Allow redirects but limit them
+      body: JSON.stringify({ url: urlToFetch })
     });
-
-    clearTimeout(timeoutId);
 
     if (!response.ok) {
       return {
@@ -193,44 +224,23 @@ export async function fetchUrlSafely(url: string, config: UrlSecurityConfig = DE
       };
     }
 
-    // Check content type
-    const contentType = response.headers.get('content-type');
-    if (!contentType || !contentType.includes('text/html')) {
-      return {
-        success: false,
-        error: 'Nepodporovaný typ obsahu'
-      };
-    }
-
-    // Check content length (prevent huge downloads)
-    const contentLength = response.headers.get('content-length');
-    if (contentLength && parseInt(contentLength, 10) > 5 * 1024 * 1024) { // 5MB limit
-      return {
-        success: false,
-        error: 'Obsah je příliš velký'
-      };
-    }
-
-    const html = await response.text();
+    const result = await response.json();
     
-    // Parse metadata safely
-    const metadata = parseHtmlMetadata(html);
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error || 'Chyba při načítání URL'
+      };
+    }
 
     return {
       success: true,
-      content: html.substring(0, 10000), // Limit content size
-      title: metadata.title,
-      description: metadata.description
+      content: result.htmlContent || result.textContent,
+      title: result.title,
+      description: result.description
     };
 
   } catch (error: any) {
-    if (error.name === 'AbortError') {
-      return {
-        success: false,
-        error: 'Časový limit vypršel'
-      };
-    }
-    
     return {
       success: false,
       error: `Chyba při načítání: ${error.message}`
@@ -275,11 +285,11 @@ function parseHtmlMetadata(html: string): { title?: string; description?: string
 /**
  * Rate limiting for URL processing
  */
-export function checkUrlProcessingRateLimit(userId: string): {
+export async function checkUrlProcessingRateLimit(userId: string): Promise<{
   isAllowed: boolean;
   remainingTime: number;
-} {
-  const { checkRateLimit, getRateLimitResetTime } = require("@/utils/security");
+}> {
+  const { checkRateLimit, getRateLimitResetTime } = await import("@/utils/security");
   
   const rateLimitKey = `url_processing_${userId}_${Date.now().toString().slice(0, -5)}`;
   const isAllowed = checkRateLimit(rateLimitKey, 20, 60 * 60 * 1000); // 20 URLs per hour
@@ -306,7 +316,7 @@ export async function processUrlSecurely(url: string, userId: string): Promise<{
   error?: string;
 }> {
   // Check rate limiting
-  const rateLimitCheck = checkUrlProcessingRateLimit(userId);
+  const rateLimitCheck = await checkUrlProcessingRateLimit(userId);
   if (!rateLimitCheck.isAllowed) {
     return {
       success: false,
@@ -314,20 +324,44 @@ export async function processUrlSecurely(url: string, userId: string): Promise<{
     };
   }
 
-  // Validate and fetch URL safely
-  const result = await fetchUrlSafely(url);
+  // First normalize and validate URL
+  const normalizedUrl = normalizeUrl(url);
+  console.log('=== URL PROCESSING DEBUG ===');
+  console.log('Original URL:', url);
+  console.log('Normalized URL:', normalizedUrl);
+  
+  const validation = validateUrlSecurity(normalizedUrl);
+  console.log('Validation result:', validation);
+  
+  if (!validation.isValid) {
+    console.log('❌ URL validation failed:', validation.error);
+    return {
+      success: false,
+      error: validation.error
+    };
+  }
+  
+  console.log('✅ URL validation passed');
+
+  // Fetch URL safely using the normalized URL
+  console.log('Fetching URL:', normalizedUrl);
+  const result = await fetchUrlSafely(normalizedUrl);
+  console.log('Fetch result:', result);
   
   if (!result.success) {
+    console.log('❌ URL fetch failed:', result.error);
     return {
       success: false,
       error: result.error
     };
   }
+  
+  console.log('✅ URL fetch successful');
 
   return {
     success: true,
     data: {
-      url: url,
+      url: validation.sanitizedUrl || normalizedUrl, // Use sanitized URL from validation
       title: result.title,
       description: result.description,
       content: result.content

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useUserRoles } from '@/hooks/useUserRoles';
 
 interface TopActiveUser {
   user_id: string;
@@ -33,6 +34,7 @@ interface AdminStats {
 }
 
 export function useAdminStats(): AdminStats {
+  const { isAdmin, isLoading: isRoleLoading } = useUserRoles();
   const [topActiveUsers, setTopActiveUsers] = useState<TopActiveUser[]>([]);
   const [quickFunctionsToday, setQuickFunctionsToday] = useState<QuickFunctionStats>({
     total_today: 0,
@@ -43,6 +45,12 @@ export function useAdminStats(): AdminStats {
   const [error, setError] = useState<string | null>(null);
 
   const fetchTopActiveUsers = async () => {
+    // 🔒 SECURITY: Only allow admins to fetch user activity data
+    if (!isAdmin) {
+      console.warn('Non-admin user attempting to access admin user activity data');
+      return;
+    }
+
     try {
       const monthAgo = new Date();
       monthAgo.setMonth(monthAgo.getMonth() - 1);
@@ -166,6 +174,12 @@ export function useAdminStats(): AdminStats {
   };
 
   const fetchQuickFunctionsToday = async () => {
+    // 🔒 SECURITY: Only allow admins to fetch quick functions statistics
+    if (!isAdmin) {
+      console.warn('Non-admin user attempting to access admin quick functions data');
+      return;
+    }
+
     try {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -250,24 +264,30 @@ export function useAdminStats(): AdminStats {
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsLoading(true);
-      setError(null);
-      
-      try {
-        await Promise.all([
-          fetchTopActiveUsers(),
-          fetchQuickFunctionsToday()
-        ]);
-      } catch (err) {
-        console.error('Error fetching admin stats:', err);
-        setError('Chyba při načítání admin statistik');
-      } finally {
+      // Only fetch data once role is loaded and user is admin
+      if (!isRoleLoading && isAdmin) {
+        setIsLoading(true);
+        setError(null);
+        
+        try {
+          await Promise.all([
+            fetchTopActiveUsers(),
+            fetchQuickFunctionsToday()
+          ]);
+        } catch (err) {
+          console.error('Error fetching admin stats:', err);
+          setError('Chyba při načítání admin statistik');
+        } finally {
+          setIsLoading(false);
+        }
+      } else if (!isRoleLoading && !isAdmin) {
         setIsLoading(false);
+        setError('Unauthorized: Admin access required');
       }
     };
 
     fetchData();
-  }, []);
+  }, [isAdmin, isRoleLoading]);
 
   return {
     topActiveUsers,

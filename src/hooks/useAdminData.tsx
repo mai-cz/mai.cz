@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 export interface AdminStats {
   totalUsers: number;
@@ -25,6 +26,7 @@ export interface UserActivity {
 }
 
 export const useAdminData = () => {
+  const { isAdmin, isLoading: isRoleLoading } = useUserRoles();
   const [stats, setStats] = useState<AdminStats>({
     totalUsers: 0,
     totalAdmins: 0,
@@ -46,6 +48,13 @@ export const useAdminData = () => {
   const [landingPageViewsPerDay, setLandingPageViewsPerDay] = useState<ChartData[]>([]);
 
   const fetchStats = async () => {
+    // 🔒 SECURITY: Only allow admins to fetch admin statistics
+    if (!isAdmin) {
+      console.warn('Non-admin user attempting to access admin data');
+      setIsLoadingStats(false);
+      return;
+    }
+
     try {
       setIsLoadingStats(true);
 
@@ -155,6 +164,12 @@ export const useAdminData = () => {
   };
 
   const fetchChartData = async () => {
+    // 🔒 SECURITY: Only allow admins to fetch admin chart data
+    if (!isAdmin) {
+      console.warn('Non-admin user attempting to access admin chart data');
+      return;
+    }
+
     // 1. User registrations for the last 30 days
     const registrationsRes = await supabase
       .from('user_roles')
@@ -260,9 +275,14 @@ export const useAdminData = () => {
   };
 
   useEffect(() => {
-    fetchStats();
-    fetchChartData();
-  }, []);
+    // Only fetch data once role is loaded and user is admin
+    if (!isRoleLoading && isAdmin) {
+      fetchStats();
+      fetchChartData();
+    } else if (!isRoleLoading && !isAdmin) {
+      setIsLoadingStats(false);
+    }
+  }, [isAdmin, isRoleLoading]);
 
   return {
     stats,

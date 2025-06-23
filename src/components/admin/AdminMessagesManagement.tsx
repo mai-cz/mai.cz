@@ -360,7 +360,7 @@ const AdminMessagesManagement = () => {
                                 </Badge>
                               )}
                               {message.is_replied && (
-                                <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-300">
+                                <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-800">
                                   Odpovězeno
                                 </Badge>
                               )}
@@ -370,7 +370,7 @@ const AdminMessagesManagement = () => {
                           <div className="space-y-3">
                             <div>
                               <p className="text-sm font-medium text-muted-foreground mb-1">Zpráva od uživatele:</p>
-                              <p className="text-sm whitespace-pre-wrap bg-gray-50 p-3 rounded-lg">
+                              <p className="text-sm whitespace-pre-wrap bg-muted/50 p-3 rounded-lg">
                                 {message.message}
                               </p>
                             </div>
@@ -378,7 +378,7 @@ const AdminMessagesManagement = () => {
                             {message.admin_reply && (
                               <div>
                                 <p className="text-sm font-medium text-muted-foreground mb-1">Vaše odpověď:</p>
-                                <p className="text-sm whitespace-pre-wrap bg-green-50 p-3 rounded-lg">
+                                <p className="text-sm whitespace-pre-wrap bg-green-50 dark:bg-green-950/30 p-3 rounded-lg">
                                   {message.admin_reply}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">

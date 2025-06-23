@@ -19,7 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Activity, FileText, Code, Users as UsersIcon } from "lucide-react";
 
 interface UserData {
   id: string;
@@ -54,6 +54,15 @@ interface UserData {
   onboarding_use_cases?: string[];
   onboarding_company_info?: any;
   is_active?: boolean;
+}
+
+interface UserActivity {
+  type: 'login' | 'quick_function' | 'community_post' | 'data_upload' | 'news_view';
+  title: string;
+  description?: string;
+  timestamp: string;
+  icon: React.ReactNode;
+  color: string;
 }
 
 const getRoleBadgeColor = (role: UserRole) => {
@@ -101,6 +110,168 @@ const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string
     </Badge>
   );
 };
+
+// Komponenta pro aktivity uživatele
+function UserActivitiesCard({ userId }: { userId: string }) {
+  const [activities, setActivities] = useState<UserActivity[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUserActivities = async () => {
+    try {
+      setLoading(true);
+      const activitiesData: UserActivity[] = [];
+
+      // Načíst rychlé funkce
+      const { data: quickFunctions } = await supabase
+        .from('quick_function_history')
+        .select('created_at, function_title, function_type')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (quickFunctions) {
+        quickFunctions.forEach(qf => {
+          activitiesData.push({
+            type: 'quick_function',
+            title: 'Rychlá funkce',
+            description: `${qf.function_title || qf.function_type}`,
+            timestamp: qf.created_at,
+            icon: <Zap className="w-4 h-4" />,
+            color: 'text-blue-600 dark:text-blue-400'
+          });
+        });
+      }
+
+      // Načíst příspěvky v komunitě
+      const { data: communityPosts } = await supabase
+        .from('community_posts')
+        .select('created_at, title, content')
+        .eq('author_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (communityPosts) {
+        communityPosts.forEach(post => {
+          activitiesData.push({
+            type: 'community_post',
+            title: 'Příspěvek v komunitě',
+            description: post.title || post.content?.substring(0, 50) + '...',
+            timestamp: post.created_at,
+            icon: <MessageSquare className="w-4 h-4" />,
+            color: 'text-green-600 dark:text-green-400'
+          });
+        });
+      }
+
+      // Načíst nahrání dat (pokud existuje tabulka)
+      try {
+        const { data: uploads } = await supabase
+          .from('user_data_uploads')
+          .select('created_at, filename, file_type')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(3);
+
+        if (uploads) {
+          uploads.forEach(upload => {
+            activitiesData.push({
+              type: 'data_upload',
+              title: 'Nahrání dat',
+              description: upload.filename || `${upload.file_type} soubor`,
+              timestamp: upload.created_at,
+              icon: <FileText className="w-4 h-4" />,
+              color: 'text-purple-600 dark:text-purple-400'
+            });
+          });
+        }
+      } catch (error) {
+        // Tabulka neexistuje - ignorujeme
+      }
+
+      // Přidat informaci o posledním přihlášení jako aktivitu
+      const { data: userAuth } = await supabase.auth.admin.getUserById(userId);
+      if (userAuth?.user?.last_sign_in_at) {
+        activitiesData.push({
+          type: 'login',
+          title: 'Přihlášení',
+          description: 'Uživatel se přihlásil do systému',
+          timestamp: userAuth.user.last_sign_in_at,
+          icon: <User className="w-4 h-4" />,
+          color: 'text-gray-600 dark:text-gray-400'
+        });
+      }
+
+      // Seřadit podle času a vzít jen posledních 10
+      activitiesData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      setActivities(activitiesData.slice(0, 10));
+
+    } catch (error) {
+      console.error('Error fetching user activities:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (userId) {
+      fetchUserActivities();
+    }
+  }, [userId]);
+
+  const formatActivityDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
+    
+    if (diffInHours < 24) {
+      return `před ${Math.floor(diffInHours)} hodinami`;
+    } else if (diffInHours < 48) {
+      return 'včera';
+    } else {
+      return date.toLocaleDateString('cs-CZ');
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Activity className="h-5 w-5" />
+          Poslední aktivity
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        ) : activities.length > 0 ? (
+          <div className="space-y-4">
+            {activities.map((activity, index) => (
+              <div key={index} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
+                <div className={`${activity.color} mt-0.5`}>
+                  {activity.icon}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">{activity.title}</p>
+                  {activity.description && (
+                    <p className="text-xs text-muted-foreground truncate">{activity.description}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-1">{formatActivityDate(activity.timestamp)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-muted-foreground">
+            <Activity className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <p>Žádné aktivity nenalezeny</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 // Komponenta pro detail uživatele
 function UserDetailModal({ user, isOpen, onClose }: { 
@@ -167,15 +338,19 @@ function UserDetailModal({ user, isOpen, onClose }: {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-          {/* Základní informace */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                Základní informace
-              </CardTitle>
-            </CardHeader>
+        <div className="space-y-6 mt-6">
+          {/* Aktivity uživatele - Full width na začátku */}
+          <UserActivitiesCard userId={user.id} />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Základní informace */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Základní informace
+                </CardTitle>
+              </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -390,6 +565,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
               )}
             </CardContent>
           </Card>
+          </div>
         </div>
 
         <div className="flex justify-end gap-2 mt-6 pt-4 border-t">
@@ -735,7 +911,7 @@ export function UserManagement() {
                 </TableHeader>
                 <TableBody>
                   {users.map((user) => (
-                    <TableRow key={user.id} className="hover:bg-gray-50/80 border-b border-gray-100">
+                    <TableRow key={user.id} className="hover:bg-accent/50 border-b">
                       {/* Uživatel - Avatar, jméno, základní info */}
                       <TableCell className="px-6 py-3">
                         <div className="flex items-center space-x-3">
@@ -751,12 +927,12 @@ export function UserManagement() {
                                     e.currentTarget.style.display = 'none';
                                   }}
                                 />
-                                <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 text-sm font-medium">
+                                <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/50 dark:to-blue-800/50 text-blue-700 dark:text-blue-300 text-sm font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center border border-gray-200">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center border">
                                 <span className="text-gray-700 text-sm font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </span>

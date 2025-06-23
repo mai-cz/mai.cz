@@ -256,12 +256,12 @@ export default function AgentManagement() {
                 </TableRow>
               )}
               {filteredAgents.map((agent) => (
-                <TableRow key={agent.id} className="hover:bg-gray-50 transition-colors">
+                <TableRow key={agent.id} className="hover:bg-accent/50 transition-colors">
                   <TableCell>
                     {agent.image_url ? (
                       <img src={agent.image_url} alt={agent.name} className="w-12 h-12 object-cover rounded-md border" />
                     ) : (
-                      <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-300 text-xl font-bold border">
+                      <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xl font-bold border">
                         <ImageOff className="w-6 h-6" />
                       </div>
                     )}

@@ -149,12 +149,12 @@ export const NewsManagement = () => {
                   </TableRow>
                 )}
                 {filteredArticles.map((article, idx) => (
-                  <TableRow key={article.id} className="hover:bg-gray-50 transition-colors">
+                  <TableRow key={article.id} className="hover:bg-accent/50 transition-colors">
                     <TableCell className="align-middle">
                       {article.image_url ? (
                         <img src={article.image_url} alt={article.title} className="w-12 h-12 object-cover rounded-md border" />
                       ) : (
-                        <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-300 text-xl font-bold border">
+                        <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xl font-bold border">
                           <Newspaper className="w-6 h-6" />
                         </div>
                       )}

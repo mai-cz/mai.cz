@@ -38,24 +38,24 @@ export function TopActiveUsersCard({ users, isLoading }: Props) {
   const getSubscriptionBadge = (subscriptionType: string) => {
     const badges = {
       enterprise: (
-        <Badge className="bg-purple-100 text-purple-800 text-xs">
+                          <Badge className="bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 text-xs">
           <Crown className="h-3 w-3 mr-1" />
           Enterprise
         </Badge>
       ),
       pro: (
-        <Badge className="bg-blue-100 text-blue-800 text-xs">
+                          <Badge className="bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 text-xs">
           <Crown className="h-3 w-3 mr-1" />
           Pro
         </Badge>
       ),
       basic: (
-        <Badge className="bg-green-100 text-green-800 text-xs">
+                          <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300 text-xs">
           Basic
         </Badge>
       ),
       free: (
-        <Badge className="bg-gray-100 text-gray-700 text-xs">
+                        <Badge className="bg-muted text-muted-foreground text-xs">
           Free
         </Badge>
       )
@@ -86,7 +86,7 @@ export function TopActiveUsersCard({ users, isLoading }: Props) {
                          {users.map((user, index) => (
               <div key={user.user_id} className="flex items-center justify-between p-3 rounded-lg border">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-muted">
                     {index < 3 ? (
                       <span className="text-lg">{getMedalIcon(index)}</span>
                     ) : (

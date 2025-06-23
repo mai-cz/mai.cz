@@ -7,6 +7,7 @@ import { Search, Sparkles, Globe, Zap, Users, ArrowRight, Loader2, Mail, Lock } 
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
+import { heroColorSchemes, combineThemeClasses } from "@/lib/hero-themes";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,25 +62,23 @@ const HeroSection = () => {
   };
 
   return (
-    <div className="relative overflow-hidden py-16 md:py-24 lg:py-32">
-      {/* Premium minimalistic gradient background */}
+    <div className="relative overflow-hidden pt-0 pb-16 md:pb-24 lg:pb-32 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:bg-gradient-to-br dark:from-[hsl(240,8%,7%)] dark:via-gray-900 dark:to-blue-950/30">
+      {/* Background decorative effects */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        {/* Ultra minimalistic premium gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 dark:from-zinc-950 dark:via-zinc-900/95 dark:to-slate-900/98"></div>
+        {/* Background radial gradient overlay */}
+        <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.08]">
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_50%_200px,#3b82f6,transparent)]"></div>
+        </div>
         
-        {/* Subtle depth layers */}
-        <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-gradient-to-br from-blue-50/15 via-transparent to-transparent dark:from-blue-950/20 dark:via-transparent dark:to-transparent"></div>
-        <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-gradient-to-tl from-purple-50/10 via-transparent to-transparent dark:from-purple-950/15 dark:via-transparent dark:to-transparent"></div>
-        
-        {/* Barely visible highlights */}
-        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-gradient-to-r from-blue-50/20 to-transparent dark:from-blue-400/3 dark:to-transparent rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-gradient-to-l from-purple-50/15 to-transparent dark:from-purple-400/3 dark:to-transparent rounded-full blur-3xl"></div>
-        
-        {/* Minimalistic grid overlay */}
-        <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwN2NmZiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')]"></div>
+        {/* Floating orbs like /platforma */}
+        <div className="absolute inset-0 opacity-40 dark:opacity-20">
+          <div className="absolute top-20 right-10 w-72 h-72 bg-gradient-to-br from-blue-100/60 to-purple-100/40 dark:from-blue-500/40 dark:to-blue-600/30 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-10 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-blue-100/30 dark:from-blue-600/30 dark:to-blue-500/20 rounded-full blur-3xl"></div>
+        </div>
+
       </div>
       
-      <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="container px-4 sm:px-6 lg:px-8 relative z-10 pt-16 md:pt-24 lg:pt-32">
         <div className="max-w-4xl mx-auto text-center animate-fade-in">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-800/80 backdrop-blur-sm border border-gray-200 dark:border-zinc-700/50 mb-6">
             <Sparkles className="h-4 w-4 text-black dark:text-zinc-300" />

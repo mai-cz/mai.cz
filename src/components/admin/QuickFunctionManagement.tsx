@@ -304,7 +304,7 @@ const QuickFunctionManagement = () => {
         <CardContent>
           <div className="space-y-2">
             {stats.popularFunctions.map((func, index) => (
-              <div key={func.type} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+              <div key={func.type} className="flex items-center justify-between p-2 bg-muted/50 rounded">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-gray-700">{index + 1}.</span>
                   <span>{getFunctionTypeDisplay(func.type)}</span>
@@ -491,7 +491,7 @@ const QuickFunctionManagement = () => {
               {/* Vstupní data */}
               <div>
                 <Label className="text-sm font-medium text-gray-600">Vstupní data</Label>
-                <div className="mt-2 p-3 bg-gray-50 rounded-lg text-sm">
+                <div className="mt-2 p-3 bg-muted/50 rounded-lg text-sm">
                   <pre className="whitespace-pre-wrap">
                     {JSON.stringify(selectedFunction.input_data, null, 2)}
                   </pre>
@@ -501,7 +501,7 @@ const QuickFunctionManagement = () => {
               {/* Vygenerovaný obsah */}
               <div>
                 <Label className="text-sm font-medium text-gray-600">Vygenerovaný obsah</Label>
-                <div className="mt-2 p-4 bg-white border rounded-lg text-sm max-h-60 overflow-y-auto">
+                <div className="mt-2 p-4 bg-card border rounded-lg text-sm max-h-60 overflow-y-auto">
                   <div className="whitespace-pre-wrap">
                     {selectedFunction.generated_content}
                   </div>

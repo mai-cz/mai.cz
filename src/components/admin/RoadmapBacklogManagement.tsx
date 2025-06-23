@@ -406,21 +406,16 @@ const RoadmapBacklogManagement = () => {
 
   return (
     <>
-      <Card className="rounded-2xl shadow bg-white">
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <CardTitle className="text-lg font-bold text-agent-blue flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Roadmap / Backlog
-            </CardTitle>
-            <Button 
-              onClick={handleCreateNew}
-              className="bg-gradient-to-r from-agent-blue to-agent-purple text-white"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Nová položka
-            </Button>
-          </div>
+      <Card className="rounded-2xl shadow border">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg font-bold text-agent-blue">Roadmap & Backlog Management</CardTitle>
+          <Button 
+            onClick={() => setShowModal(true)}
+            className="bg-gradient-to-r from-agent-blue to-agent-purple text-white"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Přidat položku
+          </Button>
         </CardHeader>
         
         <CardContent>
@@ -464,7 +459,7 @@ const RoadmapBacklogManagement = () => {
           {loading ? (
             <div className="text-center py-8">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-agent-purple mx-auto mb-4" />
-              <p className="text-gray-600">Načítám...</p>
+              <p className="text-muted-foreground">Načítám...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -476,13 +471,13 @@ const RoadmapBacklogManagement = () => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b">
-                      <th className="text-left p-4 font-medium text-gray-700">Název</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Typ</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Priorita</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Status</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Přiřazeno</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Vytvořeno</th>
-                      <th className="text-left p-4 font-medium text-gray-700">Akce</th>
+                      <th className="text-left p-4 font-medium text-foreground">Název</th>
+                      <th className="text-left p-4 font-medium text-foreground">Typ</th>
+                      <th className="text-left p-4 font-medium text-foreground">Priorita</th>
+                      <th className="text-left p-4 font-medium text-foreground">Status</th>
+                      <th className="text-left p-4 font-medium text-foreground">Přiřazeno</th>
+                      <th className="text-left p-4 font-medium text-foreground">Vytvořeno</th>
+                      <th className="text-left p-4 font-medium text-foreground">Akce</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -517,10 +512,10 @@ const RoadmapBacklogManagement = () => {
       {/* Simple Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-card border rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold">
+                <h2 className="text-xl font-bold text-foreground">
                   {editingItem ? 'Upravit položku' : 'Nová položka'}
                 </h2>
                 <Button 

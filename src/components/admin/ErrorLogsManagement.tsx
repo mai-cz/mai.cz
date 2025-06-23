@@ -245,7 +245,7 @@ export function ErrorLogsManagement() {
           ) : (
             <div className="space-y-4">
               {errorLogs.map((log) => (
-                <div key={log.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+                <div key={log.id} className="border rounded-lg p-4 hover:bg-accent/50">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3 flex-1">
                       {/* Level Icon */}
@@ -301,7 +301,7 @@ export function ErrorLogsManagement() {
 
                         {/* Error Details */}
                         {log.error_details && (
-                          <div className="bg-gray-100 rounded p-2 mb-2">
+                          <div className="bg-muted rounded p-2 mb-2">
                             <p className="text-xs font-mono text-gray-700">
                               {JSON.stringify(log.error_details, null, 2)}
                             </p>
@@ -314,7 +314,7 @@ export function ErrorLogsManagement() {
                             <summary className="text-sm text-gray-600 cursor-pointer hover:text-gray-800">
                               📋 Stack trace
                             </summary>
-                            <pre className="text-xs bg-gray-100 p-2 rounded mt-1 overflow-x-auto">
+                            <pre className="text-xs bg-muted p-2 rounded mt-1 overflow-x-auto">
                               {log.stack_trace}
                             </pre>
                           </details>

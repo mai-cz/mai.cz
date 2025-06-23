@@ -95,7 +95,7 @@ const CommunityPostListAdmin = () => {
                 </TableRow>
               )}
               {filteredPosts.map((post) => (
-                <TableRow key={post.id} className="hover:bg-gray-50 transition-colors">
+                <TableRow key={post.id} className="hover:bg-accent/50 transition-colors">
                   <TableCell className="font-medium text-gray-900 max-w-xs truncate">{post.author_name}</TableCell>
                   <TableCell className="text-gray-700 max-w-xs truncate">{truncateContent(post.content)}</TableCell>
                   <TableCell className="text-gray-500">{formatTimeAgo(post.created_at)}</TableCell>

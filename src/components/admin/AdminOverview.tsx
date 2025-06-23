@@ -46,7 +46,7 @@ const calculateTrend = (data: ChartData[]): TrendData => {
 
 const TrendIndicator: React.FC<{ trend: TrendData }> = ({ trend }) => {
   const Icon = trend.trend === 'up' ? TrendingUp : trend.trend === 'down' ? TrendingDown : Minus;
-  const color = trend.trend === 'up' ? 'text-green-600' : trend.trend === 'down' ? 'text-red-600' : 'text-gray-600';
+  const color = trend.trend === 'up' ? 'text-green-600 dark:text-green-400' : trend.trend === 'down' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground';
   
   return (
     <div className={`flex items-center gap-1 text-sm ${color}`}>
@@ -88,13 +88,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   return (
     <>
       {/* System Health Overview - Most Important */}
-      <Card className="rounded-2xl shadow-lg bg-gradient-to-r from-blue-50 to-purple-50 border-2 mb-8">
+      <Card className="rounded-2xl shadow-lg bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-2 mb-8">
         <CardHeader>
           <CardTitle className="text-xl font-bold text-agent-blue flex items-center gap-2">
             {overallHealth === 'healthy' ? (
-              <CheckCircle className="w-6 h-6 text-green-600" />
+              <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
             ) : (
-              <AlertTriangle className="w-6 h-6 text-yellow-600" />
+              <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
             )}
             Stav systému
           </CardTitle>
@@ -102,29 +102,29 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-800">{stats.totalUsers}</div>
-              <div className="text-sm text-gray-600">Celkem uživatelů</div>
+              <div className="text-2xl font-bold text-foreground">{stats.totalUsers}</div>
+              <div className="text-sm text-muted-foreground">Celkem uživatelů</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
                 systemHealth.users === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-800">{stats.onlineUsers}</div>
-              <div className="text-sm text-gray-600">Online nyní</div>
+              <div className="text-2xl font-bold text-foreground">{stats.onlineUsers}</div>
+              <div className="text-sm text-muted-foreground">Online nyní</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
                 stats.onlineUsers > 0 ? 'bg-green-500' : 'bg-gray-400'
               }`} />
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-800">{stats.communityPostsWeek}</div>
-              <div className="text-sm text-gray-600">Aktivita (týden)</div>
+              <div className="text-2xl font-bold text-foreground">{stats.communityPostsWeek}</div>
+              <div className="text-sm text-muted-foreground">Aktivita (týden)</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
                 systemHealth.activity === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-800">{stats.landingPageViewsToday}</div>
-              <div className="text-sm text-gray-600">Návštěvy dnes</div>
+              <div className="text-2xl font-bold text-foreground">{stats.landingPageViewsToday}</div>
+              <div className="text-sm text-muted-foreground">Návštěvy dnes</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-2 ${
                 systemHealth.traffic === 'healthy' ? 'bg-green-500' : 'bg-yellow-500'
               }`} />
@@ -135,48 +135,48 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
 
       {/* Key Metrics with Trends - Second Priority */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="rounded-2xl shadow bg-white border-l-4 border-l-blue-500">
+        <Card className="rounded-2xl shadow bg-card border border-l-4 border-l-blue-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-blue-600">{stats.newUsersToday}</div>
-                <div className="text-sm text-gray-600">Nové registrace dnes</div>
+                <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.newUsersToday}</div>
+                <div className="text-sm text-muted-foreground">Nové registrace dnes</div>
               </div>
               <TrendIndicator trend={userTrend} />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl shadow bg-white border-l-4 border-l-green-500">
+        <Card className="rounded-2xl shadow bg-card border border-l-4 border-l-green-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-green-600">{communityTrend.current}</div>
-                <div className="text-sm text-gray-600">Příspěvky (7 dní)</div>
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{communityTrend.current}</div>
+                <div className="text-sm text-muted-foreground">Příspěvky (7 dní)</div>
               </div>
               <TrendIndicator trend={communityTrend} />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl shadow bg-white border-l-4 border-l-purple-500">
+        <Card className="rounded-2xl shadow bg-card border border-l-4 border-l-purple-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-purple-600">{stats.newsToday}</div>
-                <div className="text-sm text-gray-600">Novinky dnes</div>
+                <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.newsToday}</div>
+                <div className="text-sm text-muted-foreground">Novinky dnes</div>
               </div>
               <TrendIndicator trend={newsTrend} />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl shadow bg-white border-l-4 border-l-orange-500">
+        <Card className="rounded-2xl shadow bg-card border border-l-4 border-l-orange-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-orange-600">{viewsTrend.current}</div>
-                <div className="text-sm text-gray-600">Návštěvy (7 dní)</div>
+                <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{viewsTrend.current}</div>
+                <div className="text-sm text-muted-foreground">Návštěvy (7 dní)</div>
               </div>
               <TrendIndicator trend={viewsTrend} />
             </div>
@@ -209,24 +209,24 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       />
 
       {/* Recent Activity Summary */}
-      <Card className="rounded-2xl shadow bg-white mb-8">
+      <Card className="rounded-2xl shadow bg-card border mb-8">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">Souhrn aktivity</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <div className="text-3xl font-bold text-blue-600">{stats.courseViewsToday}</div>
-              <div className="text-sm text-gray-600 mt-1">Zhlédnutí kurzů dnes</div>
-            </div>
-            <div className="text-center p-4 bg-green-50 rounded-lg">
-              <div className="text-3xl font-bold text-green-600">{stats.newsViewsToday}</div>
-              <div className="text-sm text-gray-600 mt-1">Zhlédnutí novinek dnes</div>
-            </div>
-            <div className="text-center p-4 bg-purple-50 rounded-lg">
-              <div className="text-3xl font-bold text-purple-600">{stats.totalAdmins}</div>
-              <div className="text-sm text-gray-600 mt-1">Aktivní administrátoři</div>
-            </div>
+                          <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
+                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{stats.courseViewsToday}</div>
+                <div className="text-sm text-muted-foreground mt-1">Zhlédnutí kurzů dnes</div>
+              </div>
+              <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
+                <div className="text-3xl font-bold text-green-600 dark:text-green-400">{stats.newsViewsToday}</div>
+                <div className="text-sm text-muted-foreground mt-1">Zhlédnutí novinek dnes</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg">
+                <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">{stats.totalAdmins}</div>
+                <div className="text-sm text-muted-foreground mt-1">Aktivní administrátoři</div>
+              </div>
           </div>
         </CardContent>
       </Card>
