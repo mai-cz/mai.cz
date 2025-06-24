@@ -1,3 +1,19 @@
+# Správa uživatelů (Admin)
+
+---
+
+## 📊 Statistiky projektu
+
+- **Počet řádků kódu (bez knihoven):** 68 656
+- **Celkový počet souborů:** 308
+- **Počet TypeScript souborů (.ts):** 57
+- **Počet React komponent (.tsx):** 218
+- **Počet Markdown dokumentů (.md):** 6
+- **Počet JSON souborů:** 2
+- **Počet CSS souborů:** 1
+
+---
+
 # Správa uživatelů - Příručka pro administrátory
 
 ## Přehled
