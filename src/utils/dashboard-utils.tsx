@@ -31,7 +31,8 @@ export const getCurrentPath = (pathname: string): string => {
   if (pathname.includes("/vytvorit-agenta")) return "create-agent";
   if (pathname.includes("/agent/")) return "configure-agent";
   if (pathname.includes("/rychle-funkce")) return "quick-functions";
-  if (pathname.includes("/moje-data")) return "moje-data";
+  if (pathname.includes("/moje-data")) return "my-data";
+  if (pathname.includes("/brand-memory")) return "brand-memory";
   if (pathname.includes("/predplatne")) return "subscription";
   if (pathname.includes("/navody")) return "guides";
   if (pathname.includes("/komunita")) return "community";

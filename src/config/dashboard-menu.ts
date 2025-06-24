@@ -6,7 +6,8 @@ import {
   Database,
   CreditCard,
   BookOpen,
-  Users
+  Users,
+  Sparkles
 } from "lucide-react";
 import { MenuSection } from "@/types/dashboard";
 
@@ -58,6 +59,13 @@ export const menuSections: MenuSection[] = [
         icon: Database,
         description: "Správa souborů a dat",
         path: "/dashboard/moje-data"
+      },
+      {
+        id: "brand-memory",
+        label: "Moje Značka",
+        icon: Sparkles,
+        description: "Personalizace značky pro AI",
+        path: "/dashboard/brand-memory"
       }
     ]
   },

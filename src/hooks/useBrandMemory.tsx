@@ -1,0 +1,188 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from './use-auth';
+import { supabase } from '@/lib/supabase';
+import type { 
+  UserBrandContext, 
+  BrandContextFormData, 
+  BrandProfileGenerationResponse,
+  FileUploadRequest,
+  FileUploadResponse 
+} from '@/types/brand-memory';
+
+export function useBrandMemory() {
+  const { user } = useAuth();
+  const [brandContext, setBrandContext] = useState<UserBrandContext | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Načti brand context pro aktuálního uživatele
+  const loadBrandContext = async () => {
+    if (!user?.id) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('user_brand_contexts')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (fetchError && fetchError.code !== 'PGRST116') {
+        throw fetchError;
+      }
+
+      setBrandContext(data || null);
+    } catch (err: any) {
+      console.error('Chyba při načítání brand contextu:', err);
+      setError(err.message || 'Nepodařilo se načíst brand context');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Ulož nebo aktualizuj brand context
+  const saveBrandContext = async (data: Partial<UserBrandContext>) => {
+    if (!user?.id) throw new Error('Uživatel není přihlášen');
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const contextData = {
+        user_id: user.id,
+        ...data,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data: savedData, error: saveError } = await supabase
+        .from('user_brand_contexts')
+        .upsert(contextData, { onConflict: 'user_id' })
+        .select()
+        .single();
+
+      if (saveError) throw saveError;
+
+      setBrandContext(savedData);
+      return savedData;
+    } catch (err: any) {
+      console.error('Chyba při ukládání brand contextu:', err);
+      setError(err.message || 'Nepodařilo se uložit brand context');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Nahraj soubor do Supabase Storage
+  const uploadFile = async (request: FileUploadRequest): Promise<FileUploadResponse> => {
+    if (!user?.id) throw new Error('Uživatel není přihlášen');
+
+    try {
+      const fileName = `${user.id}/${Date.now()}_${request.file.name}`;
+      const bucketName = request.type === 'document' ? 'brand-documents' : 'brand-images';
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from(bucketName)
+        .upload(fileName, request.file);
+
+      if (uploadError) throw uploadError;
+
+      return {
+        success: true,
+        file_path: uploadData.path,
+        file_id: `${bucketName}/${uploadData.path}`
+      };
+    } catch (err: any) {
+      console.error('Chyba při nahrávání souboru:', err);
+      return {
+        success: false,
+        error: err.message || 'Nepodařilo se nahrát soubor'
+      };
+    }
+  };
+
+  // Vygeneruj brand profil pomocí Edge Function
+  const generateBrandProfile = async (forceReanalysis = false): Promise<BrandProfileGenerationResponse> => {
+    if (!user?.id) throw new Error('Uživatel není přihlášen');
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: functionError } = await supabase.functions.invoke('generate-brand-profile', {
+        body: {
+          user_id: user.id,
+          force_reanalysis: forceReanalysis
+        }
+      });
+
+      if (functionError) throw functionError;
+      
+      if (!data.success) {
+        throw new Error(data.error || 'Generování brand profilu selhalo');
+      }
+
+      // Znovu načti aktualizovaný brand context
+      await loadBrandContext();
+
+      return data;
+    } catch (err: any) {
+      console.error('Chyba při generování brand profilu:', err);
+      setError(err.message || 'Nepodařilo se vygenerovat brand profil');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Smaž brand context
+  const deleteBrandContext = async () => {
+    if (!user?.id || !brandContext?.id) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { error: deleteError } = await supabase
+        .from('user_brand_contexts')
+        .delete()
+        .eq('user_id', user.id);
+
+      if (deleteError) throw deleteError;
+
+      setBrandContext(null);
+    } catch (err: any) {
+      console.error('Chyba při mazání brand contextu:', err);
+      setError(err.message || 'Nepodařilo se smazat brand context');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Načti brand context při změně uživatele
+  useEffect(() => {
+    if (user?.id) {
+      loadBrandContext();
+    } else {
+      setBrandContext(null);
+      setError(null);
+    }
+  }, [user?.id]);
+
+  return {
+    brandContext,
+    loading,
+    error,
+    loadBrandContext,
+    saveBrandContext,
+    uploadFile,
+    generateBrandProfile,
+    deleteBrandContext,
+    // Helper hodnoty
+    hasBrandContext: !!brandContext,
+    hasAnalyzedProfile: !!(brandContext?.tone_summary && brandContext?.keywords?.length),
+  };
+} 

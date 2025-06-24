@@ -87,6 +87,7 @@ const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPag
 const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
 const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
 const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
+const BrandMemoryPage = lazy(() => import("@/components/dashboard/BrandMemoryPage"));
 const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
 const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
 const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
@@ -273,7 +274,7 @@ const DashboardPage = () => {
         />
       )}
       {/* Custom navbar for dashboard */}
-      <nav className="py-4 border-b border-border bg-background sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
+      <nav className="py-4 border-b border-border bg-white dark:bg-background sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
         <div className="flex items-center justify-between px-6">
           {/* Logo vlevo - zarovnané s levým menu */}
           <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
@@ -357,7 +358,7 @@ const DashboardPage = () => {
         
         {/* Main content area - flex-1, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 px-16 py-10 bg-background overflow-y-auto">
+          <div className="flex-1 px-16 py-10 bg-gradient-to-br from-gray-50 via-slate-50 to-gray-100 dark:from-background dark:via-background dark:to-background overflow-y-auto">
             <Routes>
                 {/* **OPTIMALIZACE**: Wrap každou route v Suspense */}
                 <Route index element={
@@ -430,6 +431,11 @@ const DashboardPage = () => {
                       getFileIcon={getFileIcon}
                       updateText={updateText}
                     />
+                  </Suspense>
+                } />
+                <Route path="brand-memory" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám Moji Značku..." />}>
+                    <BrandMemoryPage />
                   </Suspense>
                 } />
                 <Route path="navody" element={
