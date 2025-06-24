@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useBrandMemory } from '@/hooks/useBrandMemory';
 import { supabase } from '@/lib/supabase';
 import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap } from 'lucide-react';
+import { BrandProfileDisplay } from './BrandProfileDisplay';
 import type { BrandContextUploaderProps, BrandContextFormData } from '@/types/brand-memory';
 import { TONE_OPTIONS, CTA_STYLES } from '@/types/brand-memory';
 
@@ -345,7 +346,14 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
   return (
     <div className="space-y-6">
       {/* Aktuální brand profil - Clean Professional */}
-      {hasAnalyzedProfile && (
+      {hasAnalyzedProfile && brandContext && (
+        <BrandProfileDisplay 
+          profileData={brandContext}
+          onRegenerate={handleRegenerate}
+        />
+      )}
+
+      {hasAnalyzedProfile && false && (
         <Card className="shadow-sm border border-gray-200/60 dark:border-gray-700/60 bg-white dark:bg-gray-900">
           <CardHeader className="pb-6">
             <div className="flex items-center justify-between">
