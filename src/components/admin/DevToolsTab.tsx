@@ -33,10 +33,20 @@ export const DevToolsTab: React.FC<DevToolsTabProps> = ({ onResetOnboarding }) =
               </div>
               
               <div className="p-4 border rounded-lg bg-muted/50">
-                <h4 className="font-medium mb-2 text-foreground">Další vývojové nástroje</h4>
-                <p className="text-sm text-muted-foreground">
-                  Další vývojové nástroje budou přidány podle potřeby.
+                <h4 className="font-medium mb-2 text-foreground">Quick Functions Onboarding Test</h4>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Otestujte onboarding modál pro rychlé funkce. Toto resetuje stav a spustí ho znovu.
                 </p>
+                <Button 
+                  onClick={() => {
+                    // Redirect to quick functions page with reset parameter
+                    window.location.href = '/dashboard/rychle-funkce?resetQuickFunctionsOnboarding=true';
+                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <TestTube className="w-4 h-4 mr-2" />
+                  Spustit test Quick Functions onboardingu
+                </Button>
               </div>
             </div>
           </div>

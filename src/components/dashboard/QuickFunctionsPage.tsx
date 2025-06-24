@@ -23,11 +23,19 @@ import {
   Search,
   ArrowRight,
   Sparkles,
-  TrendingUp
+  TrendingUp,
+  HelpCircle,
+  Play,
+  Pause
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { QuickFunctionsOnboardingModal } from "@/components/onboarding/QuickFunctionsOnboardingModal";
+import { useQuickFunctionsOnboarding } from "@/hooks/useQuickFunctionsOnboarding";
+import { useAuth } from "@/hooks/use-auth";
+import { themeColors, commonThemeClasses } from "@/lib/theme-colors";
 
 
 interface QuickFunctionsPageProps {
@@ -55,6 +63,14 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showAllFunctions, setShowAllFunctions] = useState<boolean>(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  
+  // Get user from auth hook
+  const { user } = useAuth();
+  
+  // Quick Functions Onboarding
+  const { showQuickFunctionsOnboarding, handleQuickFunctionsOnboardingComplete } = useQuickFunctionsOnboarding(user, true);
 
   // Check for edit mode and pre-fill data from URL parameters
   useEffect(() => {
@@ -341,32 +357,158 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
     openSlidePanel(func.id, func.title, func.description, func.icon);
   };
 
+  const toggleVideoPlayback = () => {
+    setIsVideoPlaying(!isVideoPlaying);
+  };
+
   return (
     <div className="space-y-6">
-      {/* Simplified Header with Workflow */}
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-foreground mb-2">AI Funkce</h2>
-        <p className="text-muted-foreground mb-3">
-          Vyberte nástroj a vytvořte obsah za 30 sekund
-        </p>
-        
-        {/* Compact workflow process */}
-        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-blue-500/10 rounded-full flex items-center justify-center text-xs font-bold text-blue-600">1</span>
-            Klikni
-          </span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-purple-500/10 rounded-full flex items-center justify-center text-xs font-bold text-purple-600">2</span>
-            Vyplň
-          </span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="flex items-center gap-1">
-            <span className="w-5 h-5 bg-green-500/10 rounded-full flex items-center justify-center text-xs font-bold text-green-600">3</span>
-            Stáhni
-          </span>
+      {/* Quick Functions Onboarding Modal */}
+      {showQuickFunctionsOnboarding && user && (
+        <QuickFunctionsOnboardingModal 
+          user={user} 
+          onComplete={handleQuickFunctionsOnboardingComplete}
+        />
+      )}
+
+      {/* Header with Workflow and Help Button */}
+      <div className="flex items-center justify-between border-b border-border pb-4">
+        <div className="flex-1">
+          <h2 className="text-2xl font-bold text-foreground mb-2">AI Funkce</h2>
+          <p className="text-muted-foreground mb-3">
+            Vyberte nástroj a vytvořte obsah za 30 sekund
+          </p>
+          
+          {/* Compact workflow process */}
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <span className="w-5 h-5 bg-blue-500/10 rounded-full flex items-center justify-center text-xs font-bold text-blue-600">1</span>
+              Klikni
+            </span>
+            <ArrowRight className="w-3 h-3" />
+            <span className="flex items-center gap-1">
+              <span className="w-5 h-5 bg-purple-500/10 rounded-full flex items-center justify-center text-xs font-bold text-purple-600">2</span>
+              Vyplň
+            </span>
+            <ArrowRight className="w-3 h-3" />
+            <span className="flex items-center gap-1">
+              <span className="w-5 h-5 bg-green-500/10 rounded-full flex items-center justify-center text-xs font-bold text-green-600">3</span>
+              Stáhni
+            </span>
+          </div>
         </div>
+        
+        <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline">
+              <HelpCircle className="w-4 h-4 mr-2" />
+              Jak to funguje?
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-blue-500" />
+                Jak fungují rychlé funkce?
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="text-center space-y-3">
+                  <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
+                    <span className="text-lg font-bold text-blue-600 dark:text-blue-400">1</span>
+                  </div>
+                  <h3 className="font-semibold text-foreground">Vyberte funkci</h3>
+                  <p className="text-sm text-muted-foreground">Najděte AI nástroj pro váš konkrétní úkol</p>
+                </div>
+                
+                <div className="text-center space-y-3">
+                  <div className="w-12 h-12 bg-purple-50 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto">
+                    <span className="text-lg font-bold text-purple-600 dark:text-purple-400">2</span>
+                  </div>
+                  <h3 className="font-semibold text-foreground">Vyplňte vstup</h3>
+                  <p className="text-sm text-muted-foreground">Zadejte potřebné informace nebo data</p>
+                </div>
+                
+                <div className="text-center space-y-3">
+                  <div className="w-12 h-12 bg-green-50 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto">
+                    <span className="text-lg font-bold text-green-600 dark:text-green-400">3</span>
+                  </div>
+                  <h3 className="font-semibold text-foreground">Získejte výsledek</h3>
+                  <p className="text-sm text-muted-foreground">Hotový obsah za 30 sekund</p>
+                </div>
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                <h4 className="font-semibold text-foreground mb-4">🎥 Podívejte se na ukázku:</h4>
+                
+                {/* Video player */}
+                <div className="relative bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden aspect-video mb-4">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/80 to-purple-600/80 flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 cursor-pointer hover:bg-white/30 transition-colors duration-200" onClick={toggleVideoPlayback}>
+                        {isVideoPlaying ? (
+                          <Pause className="w-8 h-8 text-white" />
+                        ) : (
+                          <Play className="w-8 h-8 text-white ml-1" />
+                        )}
+                      </div>
+                      <p className="text-sm font-medium">
+                        {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
+                      </p>
+                      <p className="text-xs opacity-80 mt-1">Rychlé funkce v akci (2:30)</p>
+                    </div>
+                  </div>
+                  
+                  {/* Mock video progress bar */}
+                  {isVideoPlaying && (
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                      <div className="h-full bg-white/80 w-1/3"></div>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Video ukáže reálné použití rychlých funkcí v praxi
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                  <h5 className="font-medium text-foreground mb-2">💡 Nejoblíbenější funkce</h5>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Email odpověď (šetří 2h/den)</li>
+                    <li>• Video transkripce (10x rychlejší)</li>
+                    <li>• Popis produktu (hotový text)</li>
+                    <li>• LinkedIn příspěvek (viral obsah)</li>
+                  </ul>
+                </div>
+                
+                <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4">
+                  <h5 className="font-medium text-foreground mb-2">⚡ Výhody rychlých funkcí</h5>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Bez složitého nastavování</li>
+                    <li>• Okamžité výsledky</li>
+                    <li>• Profesionální kvalita</li>
+                    <li>• Ušetří hodiny práce</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground mb-4">
+                  Začněte s funkcí, která vyřeší váš nejčastější problém
+                </p>
+                <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                  Rozumím, vyberu si funkci
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Categories Filter */}
