@@ -43,10 +43,11 @@ const parseSimpleMarkdown = (text: string) => {
   });
 };
 
-// Komponenta pro preview obrázků s signed URLs
-function ImagePreview({ image }: { image: any }) {
+// Komponenta pro preview obrázků s signed URLs a analýzou
+function ImagePreview({ image, onAnalyze }: { image: any; onAnalyze?: (imageId: string) => void }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
     const getSignedUrl = async () => {
@@ -66,6 +67,16 @@ function ImagePreview({ image }: { image: any }) {
     getSignedUrl();
   }, [image.file_path]);
 
+  const handleAnalyze = async () => {
+    if (!onAnalyze) return;
+    setAnalyzing(true);
+    try {
+      await onAnalyze(image.file_path);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   return (
     <div className="group relative">
       <div className="aspect-square rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden bg-gray-50 dark:bg-gray-800">
@@ -81,9 +92,40 @@ function ImagePreview({ image }: { image: any }) {
             <Image className="h-8 w-8 text-gray-400" />
           </div>
         )}
+        
+        {/* Overlay s tlačítkem pro analýzu */}
+        {onAnalyze && (
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={handleAnalyze}
+              disabled={analyzing}
+              className="text-xs"
+            >
+              {analyzing ? (
+                <>
+                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current mr-1" />
+                  Analyzuji...
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3 w-3 mr-1" />
+                  {image.analysis_text ? 'Znovu' : 'Analyzovat'}
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </div>
       <div className="mt-2">
         <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{image.name}</p>
+        {image.analysis_text && (
+          <div className="flex items-center gap-1 mt-1">
+            <div className="w-2 h-2 rounded-full bg-green-500"></div>
+            <span className="text-xs text-green-600 dark:text-green-400">Analyzováno</span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -98,6 +140,7 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
     saveBrandContext, 
     uploadFile, 
     generateBrandProfile,
+    analyzeImage,
     hasAnalyzedProfile 
   } = useBrandMemory();
 
@@ -142,6 +185,27 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
       [type]: prev[type].filter((_, i) => i !== index)
     }));
   }, []);
+
+  // Handler pro analýzu jednotlivých obrázků
+  const handleImageAnalysis = useCallback(async (imageId: string) => {
+    try {
+      const analysisText = await analyzeImage(imageId, true);
+      toast({
+        title: "Analýza dokončena",
+        description: "Obrázek byl úspěšně analyzován",
+        duration: 3000
+      });
+      return analysisText;
+    } catch (err: any) {
+      toast({
+        title: "Chyba při analýze",
+        description: err.message,
+        variant: "destructive",
+        duration: 5000
+      });
+      throw err;
+    }
+  }, [analyzeImage, toast]);
 
   // Uložení základních informací
   const handleSaveBasicInfo = async () => {
@@ -407,8 +471,37 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {brandContext.uploaded_images.map((image, index) => (
-                    <ImagePreview key={index} image={image} />
+                    <ImagePreview 
+                      key={index} 
+                      image={image} 
+                      onAnalyze={handleImageAnalysis}
+                    />
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Analýzy obrázků - textové výsledky */}
+            {brandContext?.images_analysis_results && (
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center">
+                    <Eye className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-lg font-semibold text-foreground">
+                      Analýza vizuální identity
+                    </Label>
+                    <p className="text-sm text-muted-foreground">AI analýza nahraných obrázků</p>
+                  </div>
+                </div>
+                
+                <div className="bg-orange-50/80 dark:bg-orange-950/40 rounded-lg p-5 border border-orange-200/50 dark:border-orange-800/50">
+                  <div className="prose prose-sm max-w-none dark:prose-invert">
+                    <div className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+                      {parseSimpleMarkdown(brandContext.images_analysis_results)}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

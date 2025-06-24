@@ -61,11 +61,11 @@ export const menuSections: MenuSection[] = [
         path: "/dashboard/moje-data"
       },
       {
-        id: "brand-memory",
+        id: "moje-znacka",
         label: "Moje Značka",
         icon: Sparkles,
         description: "Personalizace značky pro AI",
-        path: "/dashboard/brand-memory"
+        path: "/dashboard/moje-znacka"
       }
     ]
   },

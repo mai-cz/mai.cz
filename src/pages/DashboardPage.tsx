@@ -433,7 +433,7 @@ const DashboardPage = () => {
                     />
                   </Suspense>
                 } />
-                <Route path="brand-memory" element={
+                <Route path="moje-znacka" element={
                   <Suspense fallback={<PageSuspenseLoading message="Načítám Moji Značku..." />}>
                     <BrandMemoryPage />
                   </Suspense>

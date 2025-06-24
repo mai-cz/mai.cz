@@ -9,6 +9,7 @@ export interface UserBrandContext {
   cta_style?: string;
   uploaded_documents?: UploadedDocument[];
   uploaded_images?: UploadedImage[];
+  images_analysis_results?: string;
   created_at: string;
   updated_at: string;
 }
@@ -34,6 +35,7 @@ export interface UploadedImage {
   uploaded_at: string;
   analyzed: boolean;
   analysis_summary?: string;
+  analysis_text?: string;
   detected_style?: string;
   dominant_colors?: string[];
   brand_elements?: string[];

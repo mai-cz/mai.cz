@@ -170,42 +170,67 @@ async function gatherAnalysisData(supabase: any, userId: string, existingContext
     // TODO: Implementovat čtení dokumentů ze Storage
   }
 
-  // Analýza obrázků
+  // Analýza obrázků s optimalizovanou kompresí
   if (existingContext?.uploaded_images?.length > 0) {
     try {
-      console.log(`Analyzing ${existingContext.uploaded_images.length} images`);
-      const imageAnalysisPromises = existingContext.uploaded_images.map(async (imageInfo: any) => {
-        try {
-          // Získej obrázek ze Storage
-          // imageInfo může mít storage_path nebo file_path
-          const storagePath = imageInfo.storage_path || imageInfo.file_path;
-          const { data: imageData, error: downloadError } = await supabase.storage
-            .from('brand-images')
-            .download(storagePath);
+      console.log(`Analyzing ${existingContext.uploaded_images.length} images with optimized compression`);
+      
+      // Získej aktualizovaný kontext s výsledky analýzy obrázků z images_analysis_results
+      if (existingContext.images_analysis_results) {
+        data.images_analysis = [existingContext.images_analysis_results];
+        data.hasData = true;
+        console.log("Using existing image analysis results from images_analysis_results column");
+      } else {
+        // Analýza jednotlivých obrázků s optimalizovanou kompresí
+        const imageAnalysisPromises = existingContext.uploaded_images.map(async (imageInfo: any) => {
+          try {
+            // Získej obrázek ze Storage
+            const storagePath = imageInfo.storage_path || imageInfo.file_path;
+            const { data: imageData, error: downloadError } = await supabase.storage
+              .from('brand-images')
+              .download(storagePath);
 
-          if (downloadError) {
-            console.warn(`Failed to download image ${imageInfo.name}: ${downloadError.message}`);
+            if (downloadError) {
+              console.warn(`Failed to download image ${imageInfo.name}: ${downloadError.message}`);
+              return null;
+            }
+
+            console.log(`Downloaded image ${imageInfo.name}, size: ${imageData.size} bytes`);
+
+            // Optimalizuj obrázek před AI analýzou
+            const optimizedBase64 = await optimizeImageForAI(imageData, imageInfo.name);
+            
+            console.log(`Optimized image ${imageInfo.name} for AI analysis`);
+
+            // Analýza obrázku pomocí Claude Vision
+            const analysis = await analyzeImageWithAI(optimizedBase64, imageInfo.name);
+            return analysis;
+          } catch (error) {
+            console.warn(`Error analyzing image ${imageInfo.name}: ${error.message}`);
             return null;
           }
+        });
 
-          // Převeď na base64 pro AI analýzu
-          const arrayBuffer = await imageData.arrayBuffer();
-          const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
-          const mimeType = imageInfo.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-
-          // Analýza obrázku pomocí Claude Vision
-          const analysis = await analyzeImageWithAI(base64, mimeType, imageInfo.name);
-          return analysis;
-        } catch (error) {
-          console.warn(`Error analyzing image ${imageInfo.name}: ${error.message}`);
-          return null;
+        const imageAnalyses = await Promise.all(imageAnalysisPromises);
+        data.images_analysis = imageAnalyses.filter(Boolean);
+        data.hasData = true;
+        console.log(`Successfully analyzed ${data.images_analysis.length} images`);
+        
+        // Ulož analýzy do databáze pro příští použití
+        if (data.images_analysis.length > 0) {
+          const allImageAnalyses = data.images_analysis
+            .map((analysis, index) => `**${existingContext.uploaded_images[index]?.name || 'Obrázek'}:**\n${analysis}`)
+            .join('\n\n---\n\n');
+          
+          await supabase
+            .from("user_brand_contexts")
+            .update({ images_analysis_results: allImageAnalyses })
+            .eq("user_id", userId);
+            
+          console.log("Saved image analysis results to database");
         }
-      });
-
-      const imageAnalyses = await Promise.all(imageAnalysisPromises);
-      data.images_analysis = imageAnalyses.filter(Boolean);
-      data.hasData = true;
-      console.log(`Successfully analyzed ${data.images_analysis.length} images`);
+      }
+      
     } catch (error) {
       console.warn(`Image analysis failed: ${error.message}`);
     }
@@ -328,7 +353,241 @@ function performFallbackAnalysis(analysisData: any): BrandAnalysisResult {
   };
 }
 
-async function analyzeImageWithAI(base64Image: string, mimeType: string, fileName: string): Promise<string> {
+/**
+ * Volá dedikovanou funkci analyze-brand-image pro analýzu obrázku
+ */
+async function callAnalyzeBrandImageFunction(userId: string, imageId: string): Promise<{success: boolean; analysis_text?: string; error?: string}> {
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    
+    const response = await fetch(`${supabaseUrl}/functions/v1/analyze-brand-image`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${serviceRoleKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        user_id: userId,
+        image_id: imageId,
+        force_reanalysis: false
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`analyze-brand-image function error: ${response.status} - ${errorText}`);
+      return {
+        success: false,
+        error: `analyze-brand-image function error: ${response.status}`
+      };
+    }
+
+    const result = await response.json();
+    return result;
+    
+  } catch (error) {
+    console.error(`Error calling analyze-brand-image function: ${error.message}`);
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
+ * Optimalizuje obrázek pro AI analýzu - použije algoritmy z analyze-brand-image funkce
+ */
+async function optimizeImageForAI(imageBlob: Blob, fileName: string): Promise<string> {
+  const maxSizeBytes = 500 * 1024; // 500KB target
+  
+  console.log(`Optimizing image ${fileName}, original size: ${imageBlob.size} bytes`);
+  
+  try {
+    // Převeď Blob na ArrayBuffer
+    const arrayBuffer = await imageBlob.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+    
+    // Detekuj MIME type
+    const mimeType = detectMimeType(uint8Array, fileName);
+    console.log(`Detected MIME type: ${mimeType}`);
+    
+    // Pokud je soubor už dostatečně malý, pouze převeď na base64
+    if (imageBlob.size <= maxSizeBytes) {
+      const base64 = btoa(String.fromCharCode(...uint8Array));
+      console.log(`Image already optimal size: ${imageBlob.size} bytes`);
+      return `data:${mimeType};base64,${base64}`;
+    }
+    
+    // Pro větší soubory - algoritmická komprese
+    const compressed = await compressImageData(uint8Array, mimeType, maxSizeBytes);
+    
+    console.log(`Image compressed from ${imageBlob.size} to ${compressed.byteLength} bytes`);
+    
+    const base64 = btoa(String.fromCharCode(...compressed));
+    return `data:${mimeType};base64,${base64}`;
+    
+  } catch (error) {
+    console.warn(`Failed to optimize image ${fileName}, using fallback:`, error);
+    
+    // Fallback - převeď originál na base64 s omezením velikosti
+    const arrayBuffer = await imageBlob.arrayBuffer();
+    let uint8Array = new Uint8Array(arrayBuffer);
+    const mimeType = detectMimeType(uint8Array, fileName);
+    
+    // Pokud je příliš velký, zmenši ho proporcionálně
+    if (uint8Array.length > maxSizeBytes) {
+      const ratio = maxSizeBytes / uint8Array.length;
+      const newLength = Math.floor(uint8Array.length * ratio);
+      uint8Array = uint8Array.slice(0, newLength);
+      console.log(`Fallback: reduced image from ${arrayBuffer.byteLength} to ${newLength} bytes`);
+    }
+    
+    const base64 = btoa(String.fromCharCode(...uint8Array));
+    return `data:${mimeType};base64,${base64}`;
+  }
+}
+
+/**
+ * Komprese obrazových dat algoritmicky
+ */
+async function compressImageData(uint8Array: Uint8Array, mimeType: string, targetSize: number): Promise<Uint8Array> {
+  if (mimeType === 'image/png') {
+    return compressPNG(uint8Array, targetSize);
+  } else if (mimeType === 'image/jpeg') {
+    return compressJPEG(uint8Array, targetSize);
+  }
+  
+  // Fallback - zkrácení dat
+  const ratio = targetSize / uint8Array.length;
+  if (ratio < 1) {
+    const newLength = Math.floor(uint8Array.length * ratio);
+    return uint8Array.slice(0, newLength);
+  }
+  
+  return uint8Array;
+}
+
+/**
+ * PNG komprese - odstranění auxiliárních chunků
+ */
+function compressPNG(data: Uint8Array, targetSize: number): Uint8Array {
+  // PNG signatura: 89 50 4E 47 0D 0A 1A 0A
+  if (data.length < 8 || data[0] !== 0x89 || data[1] !== 0x50) {
+    return data; // Není platný PNG
+  }
+  
+  const result: number[] = [];
+  
+  // Zkopíruj PNG signaturu
+  for (let i = 0; i < 8; i++) {
+    result.push(data[i]);
+  }
+  
+  let pos = 8;
+  
+  // Procházej chunky a ponechávej pouze důležité
+  while (pos < data.length - 4) {
+    const length = (data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3];
+    pos += 4;
+    
+    const type = String.fromCharCode(data[pos], data[pos + 1], data[pos + 2], data[pos + 3]);
+    
+    // Ponechávej pouze podstatné chunky
+    if (type === 'IHDR' || type === 'IDAT' || type === 'IEND' || type === 'PLTE') {
+      for (let i = pos - 4; i < pos + 4 + length + 4 && i < data.length; i++) {
+        result.push(data[i]);
+      }
+    }
+    
+    pos += 4 + length + 4;
+    
+    if (result.length >= targetSize) break;
+  }
+  
+  return new Uint8Array(result);
+}
+
+/**
+ * JPEG komprese - odstranění EXIF dat
+ */
+function compressJPEG(data: Uint8Array, targetSize: number): Uint8Array {
+  if (data.length < 2 || data[0] !== 0xFF || data[1] !== 0xD8) {
+    return data; // Není platný JPEG
+  }
+  
+  const result: number[] = [];
+  result.push(0xFF, 0xD8);
+  
+  let pos = 2;
+  
+  while (pos < data.length - 1) {
+    if (data[pos] !== 0xFF) {
+      pos++;
+      continue;
+    }
+    
+    const marker = data[pos + 1];
+    
+    // Přeskoč EXIF markery
+    if (marker >= 0xE0 && marker <= 0xEF && marker !== 0xE0) {
+      if (pos + 3 < data.length) {
+        const length = (data[pos + 2] << 8) | data[pos + 3];
+        pos += 2 + length;
+        continue;
+      }
+    }
+    
+    result.push(data[pos]);
+    if (pos + 1 < data.length) {
+      result.push(data[pos + 1]);
+    }
+    
+    pos += 2;
+    
+    if (marker !== 0xD8 && marker !== 0xD9 && pos + 1 < data.length) {
+      const length = (data[pos] << 8) | data[pos + 1];
+      for (let i = 0; i < length && pos + i < data.length; i++) {
+        result.push(data[pos + i]);
+      }
+      pos += length;
+    }
+    
+    if (result.length >= targetSize) break;
+  }
+  
+  return new Uint8Array(result);
+}
+
+/**
+ * Detekce MIME typu
+ */
+function detectMimeType(uint8Array: Uint8Array, fileName: string): string {
+  if (uint8Array.length >= 3) {
+    if (uint8Array[0] === 0xFF && uint8Array[1] === 0xD8 && uint8Array[2] === 0xFF) {
+      return 'image/jpeg';
+    }
+    if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50 && uint8Array[2] === 0x4E) {
+      return 'image/png';
+    }
+    if (uint8Array[0] === 0x52 && uint8Array[1] === 0x49 && uint8Array[2] === 0x46) {
+      return 'image/webp';
+    }
+  }
+  
+  const extension = fileName.toLowerCase().split('.').pop();
+  switch (extension) {
+    case 'png': return 'image/png';
+    case 'jpg':
+    case 'jpeg': return 'image/jpeg';
+    case 'webp': return 'image/webp';
+    case 'gif': return 'image/gif';
+    default: return 'image/jpeg';
+  }
+}
+
+// Upravená funkce pro kompatibilitu s novým volání
+async function analyzeImageWithAI(dataUrl: string, fileName: string): Promise<string> {
   try {
     console.log(`Analyzing image: ${fileName}`);
     

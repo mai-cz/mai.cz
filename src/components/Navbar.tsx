@@ -8,6 +8,7 @@ import Logo from "./Logo";
 
 import { Home, Settings, FileText, MessagesSquare, LayoutDashboard, Bot } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useUserRoles } from "@/hooks/useUserRoles";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -20,8 +21,8 @@ import { useNavigate } from "react-router-dom";
  */
 const Navbar = () => {
   const isMobile = useIsMobile();
-  // Note: isAdmin logic can be moved to user roles when needed
   const { user } = useAuth();
+  const { isAdmin } = useUserRoles();
   const navigate = useNavigate();
   
   // Hlavní menu položky s ikonami - komunita se přesměruje na dashboard pro přihlášené
@@ -42,7 +43,7 @@ const Navbar = () => {
         
         {/* Desktop menu uprostřed (bez vyhledávání) */}
         <div className="hidden md:flex items-center gap-6">
-          <DesktopNavMenu menuItems={menuItems} isAdmin={false} />
+          <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
         </div>
         
         {/* Pravá část: Dashboard + Notifikace + UserMenu */}
@@ -100,7 +101,7 @@ const Navbar = () => {
           </div>
           
           {/* Mobile Menu - Bottom Navigation (bez hamburger menu) */}
-          <MobileMenu menuItems={menuItems} isAdmin={false} showHamburger={false} />
+          <MobileMenu menuItems={menuItems} isAdmin={isAdmin} showHamburger={false} />
         </div>
       </div>
     </nav>

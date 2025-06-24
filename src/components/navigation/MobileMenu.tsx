@@ -112,16 +112,28 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
                 
                 {/* Admin link pouze pro administrátory - bez AI kalkulačky */}
                 {isAdmin && (
-                  <Link 
-                    to="/administrace"
-                    onClick={closeMenu}
-                    className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
-                  >
-                    <div className="w-5 h-5 text-gray-600">
-                      <Shield className="h-5 w-5" />
-                    </div>
-                    <span>Administrace</span>
-                  </Link>
+                  <>
+                    <Link 
+                      to="/administrace"
+                      onClick={closeMenu}
+                      className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
+                    >
+                      <div className="w-5 h-5 text-gray-600">
+                        <Shield className="h-5 w-5" />
+                      </div>
+                      <span>Administrace</span>
+                    </Link>
+                    <Link 
+                      to="/dokumentace"
+                      onClick={closeMenu}
+                      className="flex items-center gap-3 py-3 px-3 font-medium hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 border border-transparent hover:border-gray-200"
+                    >
+                      <div className="w-5 h-5 text-gray-600">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <span>Dokumentace</span>
+                    </Link>
+                  </>
                 )}
                 
                 <div className="pt-4 mt-4 border-t border-gray-200">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './use-auth';
 import { supabase } from '@/lib/supabase';
 import type { 
@@ -162,6 +162,36 @@ export function useBrandMemory() {
     }
   };
 
+  // Nová funkce pro analýzu konkrétního obrázku
+  const analyzeImage = useCallback(async (imageId: string, forceReanalysis: boolean = false) => {
+    if (!user?.id) throw new Error('Uživatel není přihlášen');
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-brand-image', {
+        body: {
+          user_id: user.id,
+          image_id: imageId,
+          force_reanalysis: forceReanalysis
+        }
+      });
+
+      if (error) throw error;
+      if (!data.success) throw new Error(data.error || 'Neznámá chyba při analýze obrázku');
+
+      // Aktualizuj lokální stav
+      await loadBrandContext();
+      
+      return data.analysis_text;
+    } catch (err: any) {
+      const errorMessage = err.message || 'Nepodařilo se analyzovat obrázek';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, loadBrandContext]);
+
   // Načti brand context při změně uživatele
   useEffect(() => {
     if (user?.id) {
@@ -181,8 +211,9 @@ export function useBrandMemory() {
     uploadFile,
     generateBrandProfile,
     deleteBrandContext,
+    analyzeImage,
     // Helper hodnoty
     hasBrandContext: !!brandContext,
-    hasAnalyzedProfile: !!(brandContext?.tone_summary && brandContext?.keywords?.length),
+    hasAnalyzedProfile: !!(brandContext?.tone_summary && brandContext?.keywords?.length > 0),
   };
 } 
