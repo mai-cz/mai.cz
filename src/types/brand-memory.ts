@@ -10,6 +10,15 @@ export interface UserBrandContext {
   uploaded_documents?: UploadedDocument[];
   uploaded_images?: UploadedImage[];
   images_analysis_results?: string;
+  // Nová pole pro hloubkovou analýzu
+  brand_essence?: string;
+  brand_psychology?: string;
+  brand_personality?: string;
+  brand_archetype?: string;
+  visual_identity_analysis?: string;
+  emotional_triggers?: string[];
+  communication_patterns?: string;
+  competitive_positioning?: string;
   created_at: string;
   updated_at: string;
 }

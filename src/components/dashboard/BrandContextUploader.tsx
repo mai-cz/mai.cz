@@ -14,34 +14,17 @@ import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, Messa
 import type { BrandContextUploaderProps, BrandContextFormData } from '@/types/brand-memory';
 import { TONE_OPTIONS, CTA_STYLES } from '@/types/brand-memory';
 
-// Utility pro převod jednoduchého markdownu na React elementy
-const parseSimpleMarkdown = (text: string) => {
-  if (!text) return text;
+// Helper funkce pro parsování jednoduchého markdownu
+function parseSimpleMarkdown(text?: string): string {
+  if (!text) return '';
   
-  // Robustnější regex pro markdown značky
-  const markdownRegex = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g;
-  const parts = text.split(markdownRegex);
-  
-  return parts.map((part, index) => {
-    // Tučný text **text**
-    if (part.startsWith('**') && part.endsWith('**')) {
-      const boldText = part.slice(2, -2).trim();
-      return <strong key={index} className="font-semibold text-foreground">{boldText}</strong>;
-    }
-    // Kurzíva *text* (ale ne **text**)
-    else if (part.startsWith('*') && part.endsWith('*') && !part.includes('**') && part.length > 2) {
-      const italicText = part.slice(1, -1).trim();
-      return <em key={index} className="italic">{italicText}</em>;
-    }
-    // Inline kód `text`
-    else if (part.startsWith('`') && part.endsWith('`')) {
-      const codeText = part.slice(1, -1).trim();
-      return <code key={index} className="px-1 py-0.5 bg-muted text-muted-foreground rounded text-xs font-mono">{codeText}</code>;
-    }
-    // Obyčejný text
-    return part;
-  });
-};
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br />');
+}
+
+
 
 // Komponenta pro preview obrázků s signed URLs a analýzou
 function ImagePreview({ image, onAnalyze }: { image: any; onAnalyze?: (imageId: string) => void }) {
@@ -388,9 +371,89 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
             </div>
           </CardHeader>
           <CardContent className="space-y-8 p-6">
-            {/* Clean professional grid layout */}
+            {/* ESENCE ZNAČKY - Hlavní highlight */}
+            {brandContext?.brand_essence && (
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
+                    <Sparkles className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-xl font-bold text-foreground">
+                      Esence Značky
+                    </Label>
+                    <p className="text-sm text-muted-foreground">Jádro duše a posláni vaší značky</p>
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50/80 to-pink-50/80 dark:from-purple-950/40 dark:to-pink-950/40 rounded-xl p-6 border border-purple-200/50 dark:border-purple-800/50 shadow-sm">
+                  <p className="text-base leading-relaxed text-foreground font-medium" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_essence) }} />
+                </div>
+              </div>
+            )}
+
+            {/* PSYCHOLOGIE ZNAČKY */}
+            {brandContext?.brand_psychology && (
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center">
+                    <MessageSquare className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-lg font-semibold text-foreground">
+                      Psychologie Značky
+                    </Label>
+                    <p className="text-sm text-muted-foreground">Neuromarketingové insighty a mentální působení</p>
+                  </div>
+                </div>
+                <div className="bg-indigo-50/80 dark:bg-indigo-950/40 rounded-lg p-5 border border-indigo-200/50 dark:border-indigo-800/50">
+                  <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_psychology) }} />
+                </div>
+              </div>
+            )}
+
+            {/* Grid pro ostatní hloubkové analýzy */}
             <div className="grid lg:grid-cols-2 gap-8">
-              {/* Tón komunikace - Clean */}
+              {/* OSOBNOST ZNAČKY */}
+              {brandContext?.brand_personality && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-cyan-600 flex items-center justify-center">
+                      <Target className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-lg font-semibold text-foreground">
+                        Osobnost Značky
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Charakterové rysy jako reálná osoba</p>
+                    </div>
+                  </div>
+                  <div className="bg-cyan-50/80 dark:bg-cyan-950/40 rounded-lg p-5 border border-cyan-200/50 dark:border-cyan-800/50">
+                    <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_personality) }} />
+                  </div>
+                </div>
+              )}
+
+              {/* ARCHETYP ZNAČKY */}
+              {brandContext?.brand_archetype && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-amber-600 flex items-center justify-center">
+                      <Zap className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-lg font-semibold text-foreground">
+                        Brand Archetyp
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Primordální síla a shadow analýza</p>
+                    </div>
+                  </div>
+                  <div className="bg-amber-50/80 dark:bg-amber-950/40 rounded-lg p-5 border border-amber-200/50 dark:border-amber-800/50">
+                    <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_archetype) }} />
+                  </div>
+                </div>
+              )}
+
+              {/* Tón komunikace */}
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
@@ -404,13 +467,11 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                   </div>
                 </div>
                 <div className="bg-blue-50/80 dark:bg-blue-950/40 rounded-lg p-5 border border-blue-200/50 dark:border-blue-800/50">
-                  <p className="text-sm leading-relaxed text-foreground">
-                    {parseSimpleMarkdown(brandContext?.tone_summary)}
-                  </p>
+                  <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext?.tone_summary) }} />
                 </div>
               </div>
               
-              {/* Styl výzev k akci - Clean */}
+              {/* Styl výzev k akci */}
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center">
@@ -424,11 +485,102 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                   </div>
                 </div>
                 <div className="bg-emerald-50/80 dark:bg-emerald-950/40 rounded-lg p-5 border border-emerald-200/50 dark:border-emerald-800/50">
-                  <p className="text-sm leading-relaxed text-foreground">
-                    {parseSimpleMarkdown(brandContext?.cta_style)}
-                  </p>
+                  <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext?.cta_style) }} />
                 </div>
               </div>
+            </div>
+
+            {/* EMOCIONÁLNÍ SPOUŠTĚČE */}
+            {brandContext?.emotional_triggers && brandContext.emotional_triggers.length > 0 && (
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center">
+                    <Zap className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-lg font-semibold text-foreground">
+                      Emocionální Spouštěče ({brandContext.emotional_triggers.length})
+                    </Label>
+                    <p className="text-sm text-muted-foreground">Klíčové emoce a pocity značky</p>
+                  </div>
+                </div>
+                
+                <div className="bg-red-50/80 dark:bg-red-950/40 rounded-lg p-6 border border-red-200/50 dark:border-red-800/50">
+                  <div className="flex flex-wrap gap-2">
+                    {brandContext.emotional_triggers.map((trigger, index) => (
+                      <span 
+                        key={index} 
+                        className="inline-flex items-center px-3 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-red-100 to-pink-100 dark:from-red-900/50 dark:to-pink-900/50 text-red-800 dark:text-red-200 border border-red-300/50 dark:border-red-700/50"
+                      >
+                        💥 {trigger}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Grid pro další hloubkové analýzy */}
+            <div className="grid lg:grid-cols-2 gap-8 mb-8">
+              {/* KOMUNIKAČNÍ VZORCE */}
+              {brandContext?.communication_patterns && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-teal-600 flex items-center justify-center">
+                      <MessageSquare className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-lg font-semibold text-foreground">
+                        Komunikační DNA
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Unikátní jazykové vzorce</p>
+                    </div>
+                  </div>
+                  <div className="bg-teal-50/80 dark:bg-teal-950/40 rounded-lg p-5 border border-teal-200/50 dark:border-teal-800/50">
+                    <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.communication_patterns) }} />
+                  </div>
+                </div>
+              )}
+
+              {/* KONKURENČNÍ POZICE */}
+              {brandContext?.competitive_positioning && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center">
+                      <Target className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-lg font-semibold text-foreground">
+                        Strategické Pozicionování
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Mental positioning vůči konkurenci</p>
+                    </div>
+                  </div>
+                  <div className="bg-orange-50/80 dark:bg-orange-950/40 rounded-lg p-5 border border-orange-200/50 dark:border-orange-800/50">
+                    <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.competitive_positioning) }} />
+                  </div>
+                </div>
+              )}
+
+              {/* VIZUÁLNÍ IDENTITA */}
+              {brandContext?.visual_identity_analysis && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-pink-600 flex items-center justify-center">
+                      <Eye className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-lg font-semibold text-foreground">
+                        Vizuální DNA
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Psychologie designu a barev</p>
+                    </div>
+                  </div>
+                  <div className="bg-pink-50/80 dark:bg-pink-950/40 rounded-lg p-5 border border-pink-200/50 dark:border-pink-800/50">
+                    <p className="text-sm leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.visual_identity_analysis) }} />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Klíčová slova - Clean Professional */}
@@ -441,7 +593,7 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                   <Label className="text-lg font-semibold text-foreground">
                     Klíčová slova ({brandContext?.keywords?.length || 0})
                   </Label>
-                  <p className="text-sm text-muted-foreground">Charakteristické pojmy vaší značky</p>
+                  <p className="text-sm text-muted-foreground">Brand DNA terminologie</p>
                 </div>
               </div>
               
@@ -498,9 +650,7 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                 
                 <div className="bg-orange-50/80 dark:bg-orange-950/40 rounded-lg p-5 border border-orange-200/50 dark:border-orange-800/50">
                   <div className="prose prose-sm max-w-none dark:prose-invert">
-                    <div className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
-                      {parseSimpleMarkdown(brandContext.images_analysis_results)}
-                    </div>
+                    <div className="text-sm leading-relaxed text-foreground whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.images_analysis_results) }} />
                   </div>
                 </div>
               </div>

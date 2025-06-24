@@ -12,6 +12,14 @@ interface BrandAnalysisResult {
   cta_style: string;
   confidence_score: number;
   analysis_source: string;
+  brand_essence: string;
+  brand_psychology: string;
+  brand_personality: string;
+  brand_archetype: string;
+  visual_identity_analysis: string;
+  emotional_triggers: string[];
+  communication_patterns: string;
+  competitive_positioning: string;
 }
 
 serve(async (req) => {
@@ -84,6 +92,14 @@ serve(async (req) => {
         tone_summary: analysisResult.tone_summary,
         keywords: analysisResult.keywords,
         cta_style: analysisResult.cta_style,
+        brand_essence: analysisResult.brand_essence,
+        brand_psychology: analysisResult.brand_psychology,
+        brand_personality: analysisResult.brand_personality,
+        brand_archetype: analysisResult.brand_archetype,
+        visual_identity_analysis: analysisResult.visual_identity_analysis,
+        emotional_triggers: analysisResult.emotional_triggers,
+        communication_patterns: analysisResult.communication_patterns,
+        competitive_positioning: analysisResult.competitive_positioning,
         uploaded_documents: existingContext?.uploaded_documents || [],
         uploaded_images: existingContext?.uploaded_images || [],
         updated_at: new Date().toISOString()
@@ -249,24 +265,88 @@ async function performBrandAnalysis(analysisData: any): Promise<BrandAnalysisRes
   ].filter(Boolean).join('\n\n');
 
   const prompt = `
-Proveď analýzu následujícího obsahu (textový obsah + analýza obrázků) a extrahuj klíčové charakteristiky značky:
+JOB BRIEFING: Jsi top světový expert na brand psychology, neuromarketing a brand strategii. Tvá analýza má změnit život klienta - musí mít WOW efekt. Klient má cítit, že AI rozumí jeho značce lépe než on sám.
 
-OBSAH K ANALÝZE:
-${contentToAnalyze.substring(0, 5000)}
+OBSAH K NEJHLUBŠÍ ANALÝZE:
+${contentToAnalyze.substring(0, 10000)}
 
-POKYNY:
-1. Určete tón komunikace na základě textu i vizuálních prvků (Profesionální a formální, Přátelský a osobní, Energický a motivující, atd.)
-2. Najděte klíčová slova z textů i z popisu vizuálních prvků (max 10 nejdůležitějších)
-3. Identifikujte styl výzev k akci (Urgentní a akční, Pozvání k akci, Informativní odkaz, atd.)
-4. Vezměte v úvahu i vizuální charakteristiky z analýzy obrázků (barvy, styl, nálada)
+🎯 MISSION: Odkryj pravou duši značky - její nejskrytější kódy, psychologické DNA a mentální otisky v mysli zákazníků.
 
-FORMÁT ODPOVĚDI (JSON):
+🧬 ULTRA-HLOUBKOVÁ ANALÝZA POŽADAVKŮ:
+
+💎 BRAND ESSENCE (jádro duše):
+- Najdi spirituální DNA značky - její nejhlubší WHY
+- Co je její posláním na této planetě? Proč vůbec existuje?
+- Jaká je její nejvnitřnější pravda, kterou možná ani majitel nechápe?
+- Magický moment - co dělá tuto značku nezaměnitelnou v celém vesmíru?
+
+🧠 BRAND PSYCHOLOGY (mentální moc):
+- Jaké neurální dráhy v mozku zákazníků aktivuje?
+- Které podvědomé touhy a strachy oslovuje?
+- Jak manipuluje emocionální centra limbického systému?
+- Jaké kognitivní biasy a heuristiky používá?
+- V jakém mentálním stavu jsou lidé, když se setkají se značkou?
+
+👤 BRAND PERSONALITY (duše osoby):
+- Pokud by vstoupila do místnosti, jak by vypadala a chovala?
+- Jaký má hlas, gesta, energii, charisma?
+- Co říká jejím způsobem mluvení o jejím vzdělání, původu, hodnotách?
+- Jak se chová pod stresem? V konfliktu? Při slavení?
+- Jaké jsou její tajné vášně, strachy, sny?
+
+⚡ BRAND ARCHETYPE (primal kód):
+- Který ze 12 archetypů je její dominantní silou? (Nevinný, Mudrc, Hrdina, Obyčejný člověk, Milenec, Bavič, Pečovatel, Vládce, Kouzelník, Rebelka, Průzkumník, Tvůrce)
+- Proč právě tento? Jaké konkrétní důkazy to potvrzují?
+- Jak archetyp ovlivňuje každé rozhodnutí značky?
+- Jaká je její shadow stránka tohoto archetypu?
+
+🎨 VISUAL DNA (kód barev a tvarů):
+- Psychologie každé barvy, tvaru, fontu v kontextu značky
+- Co její vizuál dělá s emocemi na podvědomé úrovni?
+- Jaké kulturní a biologické kódy aktivuje?
+- Jak vizuál podporuje nebo sabotuje brand message?
+
+💥 EMOTIONAL TRIGGERS (tlačítka duše):
+- Které konkrétní emoce spouští a v jakém pořadí?
+- Jaké jsou její "emotional hooks" pro různé typy zákazníků?
+- Která čakra či emocionální centra nejsilněji aktivuje?
+- Jaké pocity vyvolává před, během a po nákupu?
+
+🗣️ COMMUNICATION DNA (řečový kód):
+- Jaký je její unikátní "voice print"?
+- Jaké jazykové vzorce, rytmus, tempo používá?
+- Jak strukturuje myšlenky a argumenty?
+- Jaké jsou její komunikační rituály a návyky?
+- Co říká a hlavně co NIKDY neřekne?
+
+🥇 COMPETITIVE ADVANTAGE (mentální pozice):
+- Jakou UNIKÁTNÍ pozici obsazuje v "mental real estate" zákazníků?
+- Jak se liší od všech ostatních na neurální úrovni?
+- Jaké máme obranné mechanismy proti kopírování?
+- V čem je nenahraditelná a proč?
+
+PRAVIDLA ANALÝZY:
+- Žádné obecnosti! Každá věta musí být laser-focused a konkrétní
+- Používej psychologické, neuromarketingové a behaviorální koncepty
+- Analýza musí být tak přesná, že by značku poznal i slepý
+- WOW faktor - klient musí říct "Tohle jsem o sobě nevěděl!"
+
+VÝSTUP - strict JSON format:
 {
-  "tone_summary": "popis tónu komunikace včetně vizuálních aspektů",
-  "keywords": ["klíčové", "slovo", "seznam"],
-  "cta_style": "styl výzev k akci"
+  "brand_essence": "Ultra-specifické jádro duše a posláni značky (50-80 slov)",
+  "brand_psychology": "Hluboký psychologický profil s neuromarketingovými insighty (80-120 slov)",
+  "brand_personality": "Detailní osobnostní profil jako reálná osoba (80-120 slov)",
+  "brand_archetype": "Dominantní archetyp + konkrétní důkazy a shadow analýza (60-100 slov)",
+  "visual_identity_analysis": "Psychologický rozbor vizuální identity a barevné psychologie (70-100 slov)",
+  "emotional_triggers": ["specifická emoce 1", "emoce 2", "emoce 3", "emoce 4", "emoce 5", "emoce 6"],
+  "communication_patterns": "Unikátní komunikační DNA a jazykové vzorce (70-100 slov)",
+  "competitive_positioning": "Unique mental positioning vůči konkurenci (60-90 slov)",
+  "tone_summary": "Precizní tón včetně subtilních nuancí (40-60 slov)",
+  "keywords": ["ultra-relevantní", "klíčové", "termíny", "brand", "DNA", "max", "10", "slov"],
+  "cta_style": "Specifický styl výzev k akci založený na archetypu a psychologii"
 }
-`;
+
+POZOR: Buď brutálně upřímný a insightful. Klient platí za pravdu, ne za pochlebování!`;
 
   try {
     // OpenRouter API call
@@ -279,13 +359,13 @@ FORMÁT ODPOVĚDI (JSON):
         "X-Title": "Mai.cz BrandMemory"
       },
       body: JSON.stringify({
-        model: "anthropic/claude-3-haiku",
+        model: "anthropic/claude-3.5-sonnet",
         messages: [{
           role: "user",
           content: prompt
         }],
-        temperature: 0.3,
-        max_tokens: 500
+        temperature: 0.2,
+        max_tokens: 2000
       })
     });
 
@@ -304,6 +384,14 @@ FORMÁT ODPOVĚDI (JSON):
         tone_summary: parsed.tone_summary || "Neutrální profesionální tón",
         keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
         cta_style: parsed.cta_style || "Informativní odkaz",
+        brand_essence: parsed.brand_essence || "Univerzální značka s nejasnou identitou",
+        brand_psychology: parsed.brand_psychology || "Značka nevyvolává specifické psychologické reakce",
+        brand_personality: parsed.brand_personality || "Neutrální, bez výrazných charakteristik",
+        brand_archetype: parsed.brand_archetype || "Neidentifikovaný archetyp",
+        visual_identity_analysis: parsed.visual_identity_analysis || "Nedostatečné vizuální prvky pro analýzu",
+        emotional_triggers: Array.isArray(parsed.emotional_triggers) ? parsed.emotional_triggers : ["důvěra"],
+        communication_patterns: parsed.communication_patterns || "Standardní korporátní komunikace",
+        competitive_positioning: parsed.competitive_positioning || "Neurčené pozicionování na trhu",
         confidence_score: 0.85,
         analysis_source: "ai_analysis"
       };
@@ -348,7 +436,15 @@ function performFallbackAnalysis(analysisData: any): BrandAnalysisResult {
     tone_summary,
     keywords,
     cta_style: "Informativní odkaz",
-    confidence_score: 0.6,
+    brand_essence: "Značka s omezenými daty pro analýzu - vyžaduje více obsahu",
+    brand_psychology: "Nedostatečné informace pro psychologickou analýzu",
+    brand_personality: "Neurčitelná bez více kontextu",
+    brand_archetype: "Neidentifikovatelný z dostupných dat",
+    visual_identity_analysis: "Chybí vizuální prvky pro analýzu",
+    emotional_triggers: ["neutrální"],
+    communication_patterns: "Standardní komunikační vzorce",
+    competitive_positioning: "Nepřesné pozicionování kvůli nedostatku dat",
+    confidence_score: 0.3,
     analysis_source: "fallback_analysis"
   };
 }
