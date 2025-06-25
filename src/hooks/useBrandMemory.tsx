@@ -83,11 +83,19 @@ export function useBrandMemory() {
       const fileName = `${user.id}/${Date.now()}_${request.file.name}`;
       const bucketName = request.type === 'document' ? 'brand-documents' : 'brand-images';
 
+      console.log(`[uploadFile] Nahrávám do bucket: ${bucketName}, cesta: ${fileName}`);
+      console.log(`[uploadFile] User ID: ${user.id}, soubor: ${request.file.name}, velikost: ${request.file.size}`);
+
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from(bucketName)
         .upload(fileName, request.file);
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('[uploadFile] Chyba uploadu:', uploadError);
+        throw uploadError;
+      }
+
+      console.log('[uploadFile] Upload úspěšný:', uploadData);
 
       return {
         success: true,

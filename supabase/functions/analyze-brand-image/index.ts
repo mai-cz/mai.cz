@@ -108,6 +108,21 @@ serve(async (req) => {
       );
     }
 
+    // Security check: Verify the image belongs to the user
+    if (!targetImage.file_path.startsWith(`${user_id}/`)) {
+      console.error('Security violation: Image does not belong to user');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'Unauthorized access to image' 
+        }),
+        { 
+          status: 403, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
     // Download image from Storage
     console.log(`Downloading image from Storage: ${targetImage.file_path}`);
     const { data: imageData, error: downloadError } = await supabase.storage

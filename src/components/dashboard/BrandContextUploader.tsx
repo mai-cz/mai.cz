@@ -12,7 +12,7 @@ import { useBrandMemory } from '@/hooks/useBrandMemory';
 import { supabase } from '@/lib/supabase';
 import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap } from 'lucide-react';
 import { BrandProfileDisplay } from './BrandProfileDisplay';
-import type { BrandContextUploaderProps, BrandContextFormData } from '@/types/brand-memory';
+import type { BrandContextUploaderProps, BrandContextFormData, UploadedImage } from '@/types/brand-memory';
 import { TONE_OPTIONS, CTA_STYLES } from '@/types/brand-memory';
 
 // Helper funkce pro parsování jednoduchého markdownu
@@ -262,11 +262,14 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
         setUploadProgress((uploadedFiles / totalFiles) * 50);
       }
 
-      // Nahrávání obrázků
+      // Nahrávání obrázků a jejich automatická analýza
       for (const file of formData.images) {
+        console.log('Nahrávám obrázek:', file.name, 'velikost:', file.size, 'typ:', file.type);
         const result = await uploadFile({ file, user_id: '', type: 'image' });
+        console.log('Výsledek uploadu:', result);
+        
         if (result.success) {
-          uploadedImages.push({
+          const uploadedImage: UploadedImage = {
             id: result.file_id!,
             name: file.name,
             file_path: result.file_path!,
@@ -274,19 +277,71 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
             file_type: file.type,
             uploaded_at: new Date().toISOString(),
             analyzed: false
+          };
+          uploadedImages.push(uploadedImage);
+          console.log('Přidán uploadedImage:', uploadedImage);
+          
+          // Automaticky analyzuj obrázek po nahrání (s malým zpožděním)
+          try {
+            console.log(`Automaticky analyzuji obrázek: ${file.name}`);
+            
+            // Krátké zpoždění pro stabilitu po uploadu
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const analysisText = await analyzeImage(result.file_path!, false);
+            
+            // Aktualizuj status na analyzováno
+            uploadedImage.analyzed = true;
+            uploadedImage.analysis_text = analysisText;
+            console.log(`Obrázek ${file.name} úspěšně analyzován:`, analysisText?.slice(0, 100) + '...');
+          } catch (analyzeError: any) {
+            console.error(`Nepodařilo se analyzovat obrázek ${file.name}:`, analyzeError);
+            uploadedImage.analyzed = false;
+            
+            // Zobraz toast s chybou jen pro první obrázek, aby nebylo moc notifikací
+            if (uploadedImages.length === 0) {
+              toast({
+                title: "Chyba při analýze obrázku",
+                description: `${file.name}: ${analyzeError.message || 'Neznámá chyba'}`,
+                variant: "destructive",
+                duration: 5000
+              });
+            }
+          }
+        } else {
+          console.error('Upload se nezdařil:', result.error);
+          toast({
+            title: "Chyba při nahrávání",
+            description: `${file.name}: ${result.error}`,
+            variant: "destructive",
+            duration: 5000
           });
         }
         uploadedFiles++;
         setUploadProgress((uploadedFiles / totalFiles) * 50);
       }
 
+      console.log('Celkem nahráno obrázků:', uploadedImages.length);
+
       // Ulož nahrané soubory do contextu
-      await saveBrandContext({
+      const contextUpdate = {
         uploaded_documents: uploadedDocuments,
         uploaded_images: uploadedImages
-      });
+      };
+      console.log('Ukládám context update:', contextUpdate);
+      await saveBrandContext(contextUpdate);
 
-      setUploadProgress(60);
+      setUploadProgress(70);
+
+      // Info o dokončení analýzy obrázků
+      const analyzedCount = uploadedImages.filter(img => img.analyzed).length;
+      if (analyzedCount > 0) {
+        toast({
+          title: "Analýza obrázků dokončena",
+          description: `${analyzedCount} z ${uploadedImages.length} obrázků bylo úspěšně analyzováno`,
+          duration: 3000
+        });
+      }
 
       // Vygeneruj brand profil
       await generateBrandProfile(true);
