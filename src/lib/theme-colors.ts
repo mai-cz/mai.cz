@@ -132,7 +132,7 @@ export const getThemeClasses = themeColors.getColorClasses;
 // Předpřipravené kombinace tříd pro rychlé použití
 export const commonThemeClasses = {
   // Hlavní kontejner stránky
-  pageContainer: 'bg-gradient-to-br from-gray-50 via-slate-50 to-gray-100 dark:from-background dark:via-background dark:to-background text-foreground',
+  pageContainer: 'text-foreground',
   
   // Card komponenty
   card: 'bg-card border-border',
