@@ -62,7 +62,7 @@ const HeroSection = () => {
   };
 
   return (
-    <div className="relative overflow-hidden pt-0 pb-16 md:pb-24 lg:pb-32 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:bg-gradient-to-br dark:from-[hsl(240,8%,7%)] dark:via-gray-900 dark:to-blue-950/30">
+    <div className="relative overflow-hidden pt-0 pb-16 md:pb-24 lg:pb-32 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-[hsl(240,8%,7%)] dark:via-gray-900 dark:to-blue-950/30">
       {/* Background decorative effects */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {/* Background radial gradient overlay */}

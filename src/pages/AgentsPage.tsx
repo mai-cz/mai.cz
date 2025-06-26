@@ -58,7 +58,7 @@ const AgentsPage = () => {
         
         <main className="flex-grow">
           {/* Minimal Hero Section */}
-          <section className="bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 py-16 lg:py-20">
+          <section className="bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 py-16 lg:py-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
                 <motion.div

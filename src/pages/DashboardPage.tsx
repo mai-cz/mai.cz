@@ -358,7 +358,7 @@ const DashboardPage = () => {
         
         {/* Main content area - flex-1, scrollable */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 px-16 py-10 bg-gradient-to-br from-gray-50 via-slate-50 to-gray-100 dark:from-background dark:via-background dark:to-background overflow-y-auto">
+          <div className="flex-1 px-16 py-10 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-background dark:via-background dark:to-background overflow-y-auto">
             <Routes>
                 {/* **OPTIMALIZACE**: Wrap každou route v Suspense */}
                 <Route index element={

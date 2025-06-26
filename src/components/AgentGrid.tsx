@@ -521,7 +521,7 @@ const AgentGrid = () => {
       </section>
 
       {/* Quick Functions Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
         {/* Decorative gradient background */}
         <div className="absolute top-0 left-0 w-full h-full opacity-20">
           <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-cyan-100/60 to-emerald-100/40 rounded-full blur-3xl"></div>
@@ -670,7 +670,7 @@ const AgentGrid = () => {
                 <Button 
                   type="button" 
                   variant="outline"
-                  className="w-full h-11 border-2 border-gray-200 dark:border-border hover:border-gray-300 dark:hover:border-muted-foreground hover:bg-gray-50 dark:hover:bg-accent"
+                  className="w-full h-11 border-2 border-blue-200 dark:border-border hover:border-blue-300 dark:hover:border-muted-foreground hover:bg-blue-50 dark:hover:bg-accent shadow-md hover:shadow-lg transition-all duration-200"
                   onClick={handleGoogleAuth}
                   disabled={isRegistering}
                 >
@@ -680,7 +680,7 @@ const AgentGrid = () => {
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
-                  Registrovat se přes Google
+                  Pokračovat s Google
                 </Button>
 
                 {/* Divider */}

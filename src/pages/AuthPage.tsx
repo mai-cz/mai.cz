@@ -72,7 +72,7 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
       <Navbar />
       <main className="flex-grow flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
@@ -104,7 +104,7 @@ const AuthPage = () => {
                 type="button" 
                 variant="outline"
                 size="lg"
-                className="w-full h-12 border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium shadow-sm relative overflow-hidden group"
+                className="w-full h-12 border-2 border-blue-200 hover:border-blue-300 hover:bg-blue-50 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium shadow-md hover:shadow-lg relative overflow-hidden group transition-all duration-200"
                 onClick={() => signInWithOAuth("google")}
                 disabled={isLoading}
               >
@@ -117,7 +117,7 @@ const AuthPage = () => {
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
                   <span className="text-base">
-                    {authType === "signin" ? "Přihlásit se" : "Registrovat se"} přes Google
+                    Pokračovat s Google
                   </span>
                 </div>
               </Button>
