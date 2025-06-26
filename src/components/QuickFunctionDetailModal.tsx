@@ -126,12 +126,12 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[800px] p-0 overflow-hidden flex flex-col">
+        <DialogHeader className="p-6 pb-4 border-b shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-lg">
             {item.function_title}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm">
             Vygenerováno: {new Date(item.created_at).toLocaleDateString('cs-CZ', {
               day: 'numeric',
               month: 'long',
@@ -142,139 +142,144 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
           {/* Input Data Column */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Vstupní data</h3>
-            <Card>
-              <CardContent className="p-4">
-                <div className="space-y-3">
-                  {Object.entries(item.input_data || {}).map(([key, value]) => {
-                    if (!value || (typeof value === 'boolean' && !value)) return null;
-                    
-                    let displayValue = value;
-                    if (typeof value === 'boolean') {
-                      displayValue = value ? 'Ano' : 'Ne';
-                    }
-                    
-                    let displayKey = key;
-                    switch (key) {
-                      case 'topic': displayKey = 'Téma'; break;
-                      case 'tone': displayKey = 'Ton'; break;
-                      case 'target_audience': displayKey = 'Cílová skupina'; break;
-                      case 'include_hashtags': displayKey = 'Hashtags'; break;
-                      case 'style': displayKey = 'Styl'; break;
-                      case 'thread_length': displayKey = 'Formát'; break;
-                      case 'video_length': displayKey = 'Délka videa'; break;
-                      case 'include_seo': displayKey = 'SEO'; break;
-                      case 'trend_type': displayKey = 'Typ trendu'; break;
-                      case 'video_style': displayKey = 'Styl videa'; break;
-                      case 'keywords': displayKey = 'Klíčová slova'; break;
-                      case 'article_length': displayKey = 'Délka článku'; break;
-                      case 'seo_focus': displayKey = 'SEO fokus'; break;
-                      case 'product_name': displayKey = 'Název produktu'; break;
-                      case 'product_features': displayKey = 'Vlastnosti'; break;
-                      case 'price_range': displayKey = 'Cenová kategorie'; break;
-                      case 'unique_selling_points': displayKey = 'USP'; break;
-                      case 'product_service': displayKey = 'Produkt/Služba'; break;
-                      case 'ad_platform': displayKey = 'Platforma'; break;
-                      case 'budget_range': displayKey = 'Rozpočet'; break;
-                      case 'campaign_goal': displayKey = 'Cíl kampaně'; break;
-                      case 'brand_niche': displayKey = 'Oblast'; break;
-                      case 'content_type': displayKey = 'Typ obsahu'; break;
-                      case 'time_period': displayKey = 'Období'; break;
-                      case 'brand_voice': displayKey = 'Brand voice'; break;
-                      default: displayKey = key;
-                    }
-                    
-                    return (
-                      <div key={key} className="border-b border-gray-100 pb-2">
-                        <Label className="text-sm font-medium text-gray-600">{displayKey}</Label>
-                        <p className="text-sm text-gray-900 mt-1">{String(displayValue)}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+          <div className="lg:w-1/3 border-r border-border overflow-y-auto">
+            <div className="p-4 space-y-3">
+              <h3 className="font-semibold text-base">Vstupní data</h3>
+              <Card className="border-0 shadow-none">
+                <CardContent className="p-3">
+                  <div className="space-y-2">
+                    {Object.entries(item.input_data || {}).map(([key, value]) => {
+                      if (!value || (typeof value === 'boolean' && !value)) return null;
+                      
+                      let displayValue = value;
+                      if (typeof value === 'boolean') {
+                        displayValue = value ? 'Ano' : 'Ne';
+                      }
+                      
+                      let displayKey = key;
+                      switch (key) {
+                        case 'topic': displayKey = 'Téma'; break;
+                        case 'tone': displayKey = 'Ton'; break;
+                        case 'target_audience': displayKey = 'Cílová skupina'; break;
+                        case 'include_hashtags': displayKey = 'Hashtags'; break;
+                        case 'style': displayKey = 'Styl'; break;
+                        case 'thread_length': displayKey = 'Formát'; break;
+                        case 'video_length': displayKey = 'Délka videa'; break;
+                        case 'include_seo': displayKey = 'SEO'; break;
+                        case 'trend_type': displayKey = 'Typ trendu'; break;
+                        case 'video_style': displayKey = 'Styl videa'; break;
+                        case 'keywords': displayKey = 'Klíčová slova'; break;
+                        case 'article_length': displayKey = 'Délka článku'; break;
+                        case 'seo_focus': displayKey = 'SEO fokus'; break;
+                        case 'product_name': displayKey = 'Název produktu'; break;
+                        case 'product_features': displayKey = 'Vlastnosti'; break;
+                        case 'price_range': displayKey = 'Cenová kategorie'; break;
+                        case 'unique_selling_points': displayKey = 'USP'; break;
+                        case 'product_service': displayKey = 'Produkt/Služba'; break;
+                        case 'ad_platform': displayKey = 'Platforma'; break;
+                        case 'budget_range': displayKey = 'Rozpočet'; break;
+                        case 'campaign_goal': displayKey = 'Cíl kampaně'; break;
+                        case 'brand_niche': displayKey = 'Oblast'; break;
+                        case 'content_type': displayKey = 'Typ obsahu'; break;
+                        case 'time_period': displayKey = 'Období'; break;
+                        case 'brand_voice': displayKey = 'Brand voice'; break;
+                        default: displayKey = key;
+                      }
+                      
+                      return (
+                        <div key={key} className="border-b border-gray-100 pb-1.5 last:border-b-0">
+                          <Label className="text-xs font-medium text-muted-foreground">{displayKey}</Label>
+                          <p className="text-sm text-foreground mt-0.5">{String(displayValue)}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Generated Content Column */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Vygenerovaný obsah</h3>
-              <div className="flex gap-2">
+          <div className="lg:w-2/3 flex flex-col min-h-0">
+            <div className="flex items-center justify-between p-4 pb-3 border-b shrink-0">
+              <h3 className="font-semibold text-base">Vygenerovaný obsah</h3>
+              <div className="flex gap-1">
                 {!isEditing && (
                   <>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={startEditing}
-                      className="flex items-center gap-2"
+                      className="h-8 px-3"
                     >
-                      <Edit className="h-4 w-4" />
-                      Upravit
+                      <Edit className="h-3.5 w-3.5" />
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={downloadAsFile}
-                      className="flex items-center gap-2"
+                      className="h-8 px-3"
                     >
-                      <Download className="h-4 w-4" />
-                      Stáhnout
+                      <Download className="h-3.5 w-3.5" />
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={() => copyToClipboard(item.generated_content)}
-                      className="flex items-center gap-2"
+                      className="h-8 px-3"
                     >
                       {isCopied ? (
-                        <Check className="h-4 w-4" />
+                        <Check className="h-3.5 w-3.5" />
                       ) : (
-                        <Copy className="h-4 w-4" />
+                        <Copy className="h-3.5 w-3.5" />
                       )}
-                      {isCopied ? 'Zkopírováno' : 'Kopírovat'}
                     </Button>
                   </>
                 )}
                 {isEditing && (
                   <>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={cancelEditing}
+                      className="h-8 px-3 text-xs"
                     >
                       Zrušit
                     </Button>
                     <Button
                       size="sm"
                       onClick={saveEdits}
+                      className="h-8 px-3 text-xs"
                     >
-                      Kopírovat upravené
+                      Kopírovat
                     </Button>
                   </>
                 )}
               </div>
             </div>
             
-            <Card className="min-h-[500px]">
-              <CardContent className="p-4">
-                {isEditing ? (
-                  <Textarea
-                    value={editedContent}
-                    onChange={(e) => setEditedContent(e.target.value)}
-                    className="min-h-[450px] resize-none"
-                    placeholder="Upravte obsah podle potřeby..."
-                  />
-                ) : (
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    {item.generated_content}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <div className="flex-1 overflow-hidden p-4">
+              <Card className="h-full border-0 shadow-none">
+                <CardContent className="p-3 h-full">
+                  {isEditing ? (
+                    <Textarea
+                      value={editedContent}
+                      onChange={(e) => setEditedContent(e.target.value)}
+                      className="h-full resize-none border-0 shadow-none p-0 text-sm"
+                      placeholder="Upravte obsah podle potřeby..."
+                    />
+                  ) : (
+                    <div className="h-full overflow-y-auto">
+                      <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                        {item.generated_content}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </DialogContent>

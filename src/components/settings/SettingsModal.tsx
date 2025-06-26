@@ -253,7 +253,7 @@ export const SettingsModal = ({ isOpen, onOpenChange }: SettingsModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[85vh] flex flex-col">
+      <DialogContent className="w-[95vw] max-w-4xl h-auto max-h-[85vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Settings className="h-6 w-6 text-stone-600 dark:text-stone-300" />

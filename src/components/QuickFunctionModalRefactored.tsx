@@ -17,29 +17,29 @@ import { getFunctionById } from './quick-functions/registry';
 import { FormFieldRenderer } from './quick-functions/components/FormFieldRenderer';
 import { QuickFunction, FormData } from './quick-functions/types';
 
-// Professional loading animation component
+// Professional loading animation component - kompaktní verze
 const AILoadingAnimation: React.FC<{ functionData: QuickFunction; currentStep: number }> = ({ functionData, currentStep }) => {
   const steps = [
-    { icon: Brain, text: "Analyzuji váš požadavek...", color: "text-blue-500" },
+    { icon: Brain, text: "Analyzuji požadavek...", color: "text-blue-500" },
     { icon: Sparkles, text: "Aplikuji AI algoritmy...", color: "text-purple-500" },
     { icon: MessageSquare, text: "Generuji obsah...", color: "text-green-500" },
     { icon: Edit3, text: "Optimalizuji výsledek...", color: "text-orange-500" },
-    { icon: Eye, text: "Finalizuji a kontroluji...", color: "text-cyan-500" }
+    { icon: Eye, text: "Finalizuji...", color: "text-cyan-500" }
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center h-full space-y-8 p-8">
-      {/* Main loading animation */}
+    <div className="flex flex-col items-center justify-center space-y-6">
+      {/* Main loading animation - menší */}
       <div className="relative">
-        <div className="w-24 h-24 border-4 border-gray-200 rounded-full"></div>
-        <div className="absolute top-0 left-0 w-24 h-24 border-4 border-blue-500 rounded-full animate-spin border-t-transparent"></div>
+        <div className="w-16 h-16 border-3 border-gray-200 rounded-full"></div>
+        <div className="absolute top-0 left-0 w-16 h-16 border-3 border-blue-500 rounded-full animate-spin border-t-transparent"></div>
         <div className="absolute inset-0 flex items-center justify-center">
-          <Zap className="w-8 h-8 text-blue-500 animate-pulse" />
+          <Zap className="w-6 h-6 text-blue-500 animate-pulse" />
         </div>
       </div>
 
-      {/* Progress steps */}
-      <div className="space-y-4 w-full max-w-sm">
+      {/* Progress steps - kompaktnější */}
+      <div className="space-y-2 w-full max-w-xs">
         {steps.map((step, index) => {
           const IconComponent = step.icon;
           const isActive = index === currentStep;
@@ -48,22 +48,22 @@ const AILoadingAnimation: React.FC<{ functionData: QuickFunction; currentStep: n
           return (
             <div 
               key={index}
-              className={`flex items-center space-x-3 p-3 rounded-lg transition-all duration-500 ${
+              className={`flex items-center space-x-2 p-2 rounded-lg transition-all duration-300 ${
                 isActive 
-                  ? 'bg-blue-50 border border-blue-200 scale-105' 
+                  ? 'bg-blue-50 border border-blue-200' 
                   : isCompleted 
                     ? 'bg-green-50 border border-green-200 opacity-60'
                     : 'bg-gray-50 border border-gray-200 opacity-40'
               }`}
             >
-              <div className={`p-2 rounded-full ${
+              <div className={`p-1 rounded-full ${
                 isActive 
                   ? 'bg-blue-100' 
                   : isCompleted 
                     ? 'bg-green-100' 
                     : 'bg-gray-100'
               }`}>
-                <IconComponent className={`w-4 h-4 ${
+                <IconComponent className={`w-3 h-3 ${
                   isActive 
                     ? step.color 
                     : isCompleted 
@@ -71,7 +71,7 @@ const AILoadingAnimation: React.FC<{ functionData: QuickFunction; currentStep: n
                       : 'text-gray-400'
                 } ${isActive ? 'animate-pulse' : ''}`} />
               </div>
-              <span className={`text-sm font-medium ${
+              <span className={`text-xs font-medium ${
                 isActive 
                   ? 'text-blue-900' 
                   : isCompleted 
@@ -81,35 +81,32 @@ const AILoadingAnimation: React.FC<{ functionData: QuickFunction; currentStep: n
                 {step.text}
               </span>
               {isCompleted && (
-                <Check className="w-4 h-4 text-green-600 ml-auto" />
+                <Check className="w-3 h-3 text-green-600 ml-auto" />
               )}
             </div>
           );
         })}
       </div>
 
-      {/* Function-specific message */}
-      <div className="text-center space-y-2">
-        <p className="text-lg font-semibold text-gray-800">
-          Generuji: {functionData.title}
+      {/* Function-specific message - kompaktnější */}
+      <div className="text-center space-y-1">
+        <p className="text-sm font-semibold text-gray-800">
+          {functionData.title}
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-xs text-gray-600 leading-tight">
           {functionData.description}
-        </p>
-        <p className="text-xs text-gray-500 mt-2">
-          Využíváme nejmodernější AI modely pro optimální výsledky
         </p>
       </div>
 
-      {/* Progress bar */}
-      <div className="w-full max-w-sm">
-        <div className="bg-gray-200 rounded-full h-2">
+      {/* Progress bar - menší */}
+      <div className="w-full max-w-xs">
+        <div className="bg-gray-200 rounded-full h-1.5">
           <div 
-            className="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-out"
+            className="bg-blue-500 h-1.5 rounded-full transition-all duration-500 ease-out"
             style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
           ></div>
         </div>
-        <p className="text-xs text-gray-500 mt-2 text-center">
+        <p className="text-xs text-gray-500 mt-1 text-center">
           {Math.round(((currentStep + 1) / steps.length) * 100)}% dokončeno
         </p>
       </div>
@@ -349,111 +346,111 @@ export const QuickFunctionModalRefactored: React.FC<QuickFunctionModalRefactored
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-200 dark:bg-gray-300 backdrop-blur-md border-4 border-gray-400 dark:border-gray-900 shadow-2xl dark:shadow-[0_30px_60px_-12px_rgba(0,0,0,0.9)] ring-2 ring-gray-400 dark:ring-gray-600">
+      <DialogContent className="w-[90vw] max-w-2xl h-[80vh] max-h-[700px] p-0 overflow-hidden flex flex-col bg-gray-200 dark:bg-gray-300 backdrop-blur-md border-4 border-gray-400 dark:border-gray-900 shadow-2xl dark:shadow-[0_30px_60px_-12px_rgba(0,0,0,0.9)] ring-2 ring-gray-400 dark:ring-gray-600">
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300 dark:from-gray-200 dark:via-gray-300 dark:to-gray-400 rounded-lg"></div>
         <div className="absolute inset-0 -z-20 bg-gray-200 dark:bg-gray-300 rounded-lg"></div>
-        <DialogHeader className="relative z-10">
-          <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-gray-900">
+        <DialogHeader className="relative z-10 p-6 pb-4 border-b border-gray-400 dark:border-gray-600 shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-gray-900 text-lg">
             {functionData.icon}
             {functionData.title}
           </DialogTitle>
-          <DialogDescription className="text-gray-600 dark:text-gray-700">
+          <DialogDescription className="text-gray-600 dark:text-gray-700 text-sm">
             {functionData.description}
           </DialogDescription>
         </DialogHeader>
 
-        {isGenerating ? (
-          <div className="relative z-10">
-            <AILoadingAnimation functionData={functionData} currentStep={loadingStep} />
-          </div>
-        ) : showResult ? (
-          // Results view
-          <div className="space-y-6 relative z-10">
-            <div className="flex items-center justify-between">
-              <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>
-                Vygenerovaný obsah
-              </h3>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowResult(false)}
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Zpět na úpravu
-              </Button>
+        <div className="flex-1 overflow-hidden relative z-10">
+          {isGenerating ? (
+            <div className="h-full flex items-center justify-center p-6">
+              <AILoadingAnimation functionData={functionData} currentStep={loadingStep} />
             </div>
+          ) : showResult ? (
+            // Results view - kompaktní zobrazení výsledků
+            <div className="h-full flex flex-col p-6 space-y-4">
+              <div className="flex items-center justify-between shrink-0">
+                <h3 className={`text-base font-semibold ${commonThemeClasses.headingPrimary}`}>
+                  Vygenerovaný obsah
+                </h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowResult(false)}
+                  className="flex items-center gap-2 h-8"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Zpět
+                </Button>
+              </div>
 
-            <Card className="bg-gray-100 dark:bg-gray-200 border-gray-400 dark:border-gray-600 shadow-lg dark:shadow-xl backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <div className="text-gray-700 dark:text-gray-800 text-sm">
+              <Card className="flex-1 overflow-hidden bg-gray-100 dark:bg-gray-200 border-gray-400 dark:border-gray-600 shadow-lg dark:shadow-xl backdrop-blur-sm">
+                <CardContent className="p-4 h-full flex flex-col">
+                  <div className="text-gray-700 dark:text-gray-800 text-xs mb-3 shrink-0">
                     Výsledek pro: {functionData.title}
                   </div>
-                  <div className="whitespace-pre-wrap text-gray-900 dark:text-gray-900 leading-relaxed bg-white dark:bg-white p-4 rounded-lg border border-gray-400 dark:border-gray-500 shadow-inner">
-                    {generatedContent}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button onClick={copyToClipboard} className="flex-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-lg">
-                {isCopied ? (
-                  <>
-                    <Check className="h-4 w-4 mr-2" />
-                    Zkopírováno!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4 mr-2" />
-                    Kopírovat
-                  </>
-                )}
-              </Button>
-              
-              <Button variant="outline" onClick={goToResults} className="flex-1 border-gray-500 dark:border-gray-600 text-gray-700 dark:text-gray-800 hover:bg-gray-50 dark:hover:bg-gray-100 bg-gray-50 dark:bg-gray-100 shadow-lg">
-                <ArrowRight className="h-4 w-4 mr-2" />
-                Zobrazit detaily
-              </Button>
-            </div>
-          </div>
-        ) : (
-          // Form view
-          <div className="space-y-6 relative z-10">
-            {/* Function Info */}
-            <Card className="bg-blue-100 dark:bg-blue-200 border-blue-400 dark:border-blue-500 shadow-md dark:shadow-lg backdrop-blur-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-300 dark:bg-blue-300 text-blue-800 dark:text-blue-900 rounded-lg">
-                    {functionData.icon}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-blue-900 dark:text-blue-900">
-                        {functionData.title}
-                      </h3>
-                      <span className="text-xs px-2 py-1 rounded-full bg-blue-300 dark:bg-blue-300 text-blue-900 dark:text-blue-900 font-medium border border-blue-400 dark:border-blue-500">
-                        {functionData.badge}
-                      </span>
+                  <div className="flex-1 overflow-y-auto bg-white dark:bg-white p-3 rounded-lg border border-gray-400 dark:border-gray-500 shadow-inner">
+                    <div className="whitespace-pre-wrap text-gray-900 dark:text-gray-900 leading-relaxed text-sm">
+                      {generatedContent}
                     </div>
-                    <p className="text-sm text-blue-800 dark:text-blue-900 mt-1">
-                      {functionData.description}
-                    </p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* Dynamic Form Fields */}
-            <Card className="bg-gray-100 dark:bg-gray-200 border-gray-400 dark:border-gray-600 shadow-md dark:shadow-lg backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-900">
+              <div className="flex gap-2 shrink-0">
+                <Button onClick={copyToClipboard} className="flex-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-lg h-9 text-sm">
+                  {isCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 mr-2" />
+                      Zkopírováno!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 mr-2" />
+                      Kopírovat
+                    </>
+                  )}
+                </Button>
+                
+                <Button variant="outline" onClick={goToResults} className="flex-1 border-gray-500 dark:border-gray-600 text-gray-700 dark:text-gray-800 hover:bg-gray-50 dark:hover:bg-gray-100 bg-gray-50 dark:bg-gray-100 shadow-lg h-9 text-sm">
+                  <ArrowRight className="h-3.5 w-3.5 mr-2" />
+                  Detaily
+                </Button>
+              </div>
+            </div>
+          ) : (
+            // Form view - kompaktní formulář
+            <div className="h-full overflow-y-auto p-6 space-y-4">
+              {/* Function Info - kompaktnější */}
+              <Card className="bg-blue-100 dark:bg-blue-200 border-blue-400 dark:border-blue-500 shadow-md dark:shadow-lg backdrop-blur-sm">
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 bg-blue-300 dark:bg-blue-300 text-blue-800 dark:text-blue-900 rounded-lg shrink-0">
+                      {functionData.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold text-blue-900 dark:text-blue-900 text-sm truncate">
+                          {functionData.title}
+                        </h3>
+                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-300 dark:bg-blue-300 text-blue-900 dark:text-blue-900 font-medium border border-blue-400 dark:border-blue-500 shrink-0">
+                          {functionData.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs text-blue-800 dark:text-blue-900 leading-tight">
+                        {functionData.description}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Dynamic Form Fields - kompaktnější */}
+              <Card className="bg-gray-100 dark:bg-gray-200 border-gray-400 dark:border-gray-600 shadow-md dark:shadow-lg backdrop-blur-sm">
+                <CardContent className="p-4">
+                  <h3 className="text-base font-semibold text-gray-900 dark:text-gray-900 mb-3">
                     Vyplňte údaje
                   </h3>
                   
-                  <div className="grid grid-cols-1 gap-4">
+                  <div className="space-y-3">
                     {functionData.formFields.map((field) => (
                       <FormFieldRenderer
                         key={field.id}
@@ -463,32 +460,32 @@ export const QuickFunctionModalRefactored: React.FC<QuickFunctionModalRefactored
                       />
                     ))}
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* Generate Button */}
-            <div className="flex justify-end pt-4 border-t border-gray-400 dark:border-gray-600">
-              <Button 
-                onClick={generateContent}
-                disabled={!hasRequiredFields()}
-                className="min-w-[150px] shadow-lg dark:shadow-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white border border-blue-500 dark:border-blue-500"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Generuji...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4 mr-2" />
-                    Vygenerovat
-                  </>
-                )}
-              </Button>
+              {/* Generate Button - fixní pozice */}
+              <div className="pt-3 border-t border-gray-400 dark:border-gray-600">
+                <Button 
+                  onClick={generateContent}
+                  disabled={!hasRequiredFields()}
+                  className="w-full shadow-lg dark:shadow-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white border border-blue-500 dark:border-blue-500 h-10"
+                >
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Generuji...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4 mr-2" />
+                      Vygenerovat
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

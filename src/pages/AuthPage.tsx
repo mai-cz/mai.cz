@@ -72,7 +72,7 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
       <Navbar />
       <main className="flex-grow flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
@@ -97,7 +97,7 @@ const AuthPage = () => {
           </div>
           
           {/* Main Card */}
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl rounded-2xl p-8 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-900 border border-gray-100/50 dark:border-gray-700 shadow-[0_20px_50px_rgba(0,0,0,0.08),0_6px_20px_rgba(0,0,0,0.04)] dark:shadow-xl rounded-2xl p-8 backdrop-blur-sm transform hover:shadow-[0_25px_60px_rgba(0,0,0,0.12),0_8px_25px_rgba(0,0,0,0.06)] transition-all duration-300">
             {/* Google Sign-in Button - Highlighted */}
             <div className="mb-6">
               <Button 

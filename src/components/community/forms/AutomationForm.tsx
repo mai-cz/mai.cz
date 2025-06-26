@@ -118,7 +118,7 @@ export function AutomationForm({ open, onOpenChange, automation, onSubmit }: Aut
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[90vw] max-w-2xl h-auto max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{automation ? "Upravit automatizaci" : "Přidat automatizaci"}</DialogTitle>
         </DialogHeader>

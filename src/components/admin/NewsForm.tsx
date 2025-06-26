@@ -106,7 +106,7 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-3xl h-auto max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {article ? 'Upravit článek' : 'Nový článek'}

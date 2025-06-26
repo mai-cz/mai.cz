@@ -16,7 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import PersonalizedGreeting from './PersonalizedGreeting';
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
-import { UserMessagesWidget } from './UserMessagesWidget';
+
 
 interface UploadedFile {
   name: string;
@@ -424,10 +424,7 @@ const OverviewPage = ({
         </>
       )}
 
-      {/* User Messages from Admin */}
-      <div className="max-w-2xl mx-auto">
-        <UserMessagesWidget />
-      </div>
+
 
       {/* Secondary Navigation */}
       <div className="pt-4 border-t border-border">
