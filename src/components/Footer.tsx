@@ -79,7 +79,7 @@ const Footer = () => {
               <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Youtube className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/in/mai-b05975108/" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
+              <a href="https://www.linkedin.com/in/agentmai/" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Linkedin className="h-5 w-5" />
               </a>
             </div>
@@ -91,8 +91,8 @@ const Footer = () => {
             <ul className="space-y-2">
               <li><Link to="/" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Domů</Link></li>
               <li><Link to="/platforma" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Platforma</Link></li>
-              <li><Link to="/novinky" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Novinky</Link></li>
-              <li><Link to="/akademie" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Akademie</Link></li>
+              <li><Link to="/agenti" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Agenti</Link></li>
+              <li><Link to="/obsah" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Demo</Link></li>
               <li><Link to="/komunita" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Komunita</Link></li>
             </ul>
           </div>
