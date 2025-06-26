@@ -228,7 +228,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.1 }}
         viewport={{ once: true }}
-        className={`py-20 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gray-50 dark:bg-gray-900'}`}
+        className={`py-20 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-blue-950/20 dark:via-gray-900 dark:to-blue-950/30'}`}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
@@ -348,7 +348,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
   // Loading state
   if (loading) {
     return (
-      <section className="bg-gray-50 dark:bg-gray-900 py-20">
+      <section className="bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30 py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             {[...Array(3)].map((_, i) => (
@@ -383,7 +383,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
   // No agents found
   if (filteredAgents.length === 0) {
     return (
-      <section className="bg-gray-50 dark:bg-gray-900 py-20">
+      <section className="bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30 py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
