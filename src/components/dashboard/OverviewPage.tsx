@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import PersonalizedGreeting from './PersonalizedGreeting';
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
+import { cn } from "@/lib/utils";
 
 
 interface UploadedFile {
@@ -104,6 +105,23 @@ const RecentActivitiesSkeleton = () => (
         <div className="flex-1">
           <div className="h-4 bg-muted animate-pulse rounded mb-1"></div>
           <div className="h-3 bg-muted animate-pulse rounded w-24"></div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+// **OPTIMALIZACE**: Rychlé loading states
+const QuickActionsPlaceholder = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {[...Array(2)].map((_, i) => (
+      <div key={i} className="bg-card rounded-xl border border-border p-6">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-10 h-10 bg-muted animate-pulse rounded-lg"></div>
+          <div className="flex-1">
+            <div className="h-5 bg-muted animate-pulse rounded mb-1"></div>
+            <div className="h-3 bg-muted animate-pulse rounded w-3/4"></div>
+          </div>
         </div>
       </div>
     ))}
@@ -256,50 +274,108 @@ const OverviewPage = ({
 
   const quickActions = getQuickActions();
 
-  return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Personalized Greeting */}
-      <div className="pt-8 pb-4">
-        <PersonalizedGreeting 
-          user={user}
-          lastActivity={userActivities[0]?.created_at}
-          quickFunctionCount={quickFunctionHistory.length}
-        />
+  // **OPTIMALIZACE**: Conditional rendering pro immediate UI
+  const OverviewContent = () => (
+    <div className="space-y-8">
+      {/* **OPTIMALIZACE**: Personalized greeting se zobrazí okamžitě */}
+      <PersonalizedGreeting user={user} userOnboardingData={userOnboardingData} />
+
+      {/* **RYCHLOST**: Quick stats s fallback loading */}
+      <div className="text-center">
+        <h2 className="text-2xl font-semibold mb-6">Rychlý přehled</h2>
+        {isLoadingActivities && isLoadingHistory ? (
+          <QuickStatsSkeleton />
+        ) : (
+          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
+            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
+              <div className="text-2xl font-bold">{uploadedFiles.length + userUrls.length + userTexts.length}</div>
+              <div className="text-sm text-muted-foreground">Dokumenty</div>
+            </div>
+            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
+              <div className="text-2xl font-bold">{quickFunctionHistory.length}</div>
+              <div className="text-sm text-muted-foreground">Rychlé funkce</div>
+            </div>
+            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
+              <div className="text-2xl font-bold">{userActivities.length}</div>
+              <div className="text-sm text-muted-foreground">Aktivity</div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Quick Actions - Primary CTAs */}
-      <div className="space-y-4">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-foreground mb-2">Kam chcete pokračovat?</h3>
-          <p className="text-muted-foreground text-sm">Vyberte si, co vás zajímá nejvíce</p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-          {quickActions.map((action, index) => (
-            <Card 
-              key={index}
-              onClick={action.action}
-                              className={`group cursor-pointer transition-all duration-200 hover:shadow-lg border ${
+      {/* **OPTIMALIZACE**: Quick actions s immediate fallback */}
+      <div>
+        <h3 className="text-xl font-semibold mb-4">Rychlé akce</h3>
+        {isLoadingActivities ? (
+          <QuickActionsPlaceholder />
+        ) : (
+          // Render quick actions based on user state
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {quickActions.map((action, index) => (
+              <Card 
+                key={index}
+                onClick={action.action}
+                className={`group cursor-pointer transition-all duration-200 hover:shadow-lg border ${
                   action.highlight 
                     ? 'ring-2 ring-primary/20 bg-primary/5 hover:ring-primary/30 border-primary/20' 
                     : 'hover:shadow-md border-border hover:border-border/80 bg-card'
                 }`}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-xl ${action.color} text-white flex items-center justify-center shadow-sm`}>
-                    {action.icon}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-xl ${action.color} text-white flex items-center justify-center shadow-sm`}>
+                      {action.icon}
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-card-foreground mb-1">{action.title}</h4>
+                      <p className="text-sm text-muted-foreground">{action.description}</p>
+                    </div>
+                    <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-card-foreground mb-1">{action.title}</h4>
-                    <p className="text-sm text-muted-foreground">{action.description}</p>
-                  </div>
-                                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* **OPTIMALIZACE**: Recent activities s progressive loading */}
+      <div>
+        <h3 className="text-xl font-semibold mb-4">Nedávné aktivity</h3>
+        {isLoadingActivities ? (
+          <RecentActivitiesSkeleton />
+        ) : userActivities.length > 0 ? (
+          <div className="space-y-3">
+            {userActivities.slice(0, 5).map((activity) => (
+              <div key={activity.id} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <Sparkles className="h-4 w-4 text-blue-600" />
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <div className="flex-1">
+                  <div className="font-medium">{activity.title}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {new Date(activity.created_at).toLocaleDateString('cs-CZ')}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center p-8 text-muted-foreground">
+            <Hand className="h-12 w-12 mx-auto mb-3 opacity-50" />
+            <p>Zatím žádné aktivity</p>
+            <p className="text-sm">Začněte používáním rychlých funkcí</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      {/* **OPTIMALIZACE**: Personalized greeting se zobrazí okamžitě */}
+      <div className="pt-8 pb-4">
+        <OverviewContent />
       </div>
 
       {/* Getting Started Steps - Minimalistic */}
@@ -359,17 +435,17 @@ const OverviewPage = ({
       {isNewUser && (
         <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-2xl p-6 border border-primary/20">
           <div className="text-center max-w-md mx-auto">
-                          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">Vítejte v Mai.cz!</h3>
-              <p className="text-muted-foreground text-sm mb-4">
-                Začněte s rychlými funkcemi a objevte sílu AI pro vaši práci
-              </p>
-              <Button 
-                onClick={() => navigate('/dashboard/rychle-funkce')}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
-              >
+            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="h-6 w-6 text-primary-foreground" />
+            </div>
+            <h3 className="font-semibold text-foreground mb-2">Vítejte v Mai.cz!</h3>
+            <p className="text-muted-foreground text-sm mb-4">
+              Začněte s rychlými funkcemi a objevte sílu AI pro vaši práci
+            </p>
+            <Button 
+              onClick={() => navigate('/dashboard/rychle-funkce')}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
+            >
               Začít používat AI
             </Button>
           </div>
@@ -423,8 +499,6 @@ const OverviewPage = ({
           )}
         </>
       )}
-
-
 
       {/* Secondary Navigation */}
       <div className="pt-4 border-t border-border">

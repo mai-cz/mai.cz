@@ -92,14 +92,28 @@ const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
 const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
 const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
 
-// **OPTIMALIZACE**: Lazy load těžkých komponent s delayem
+// **OPTIMALIZACE**: Lazy load těžkých komponent s delayem pro méně používané stránky
 const MarketplaceProdejceAgent = lazy(() => 
-  import("@/components/dashboard/MarketplaceProdejceAgent").then(module => ({
-    default: module.default
-  }))
+  new Promise(resolve => {
+    setTimeout(() => {
+      resolve(import("@/components/dashboard/MarketplaceProdejceAgent"));
+    }, 100); // 100ms delay pro méně kritické komponenty
+  }).then((module: any) => ({ default: module.default }))
 );
 
-// **OPTIMALIZACE**: Loading fallback komponenta
+// **OPTIMALIZACE**: Rychlé skeleton loading komponenty
+const QuickSkeleton = () => (
+  <div className="animate-pulse">
+    <div className="h-8 bg-muted rounded w-48 mb-4"></div>
+    <div className="space-y-3">
+      <div className="h-4 bg-muted rounded"></div>
+      <div className="h-4 bg-muted rounded w-3/4"></div>
+      <div className="h-4 bg-muted rounded w-1/2"></div>
+    </div>
+  </div>
+);
+
+// **OPTIMALIZACE**: Specific loading states pro různé stránky
 const PageSuspenseLoading = ({ message = "Načítám stránku..." }: { message?: string }) => (
   <div className="flex items-center justify-center h-64">
     <div className="flex items-center gap-3">
@@ -197,57 +211,75 @@ const DashboardPage = () => {
     logActivity 
   });
 
+  // **OPTIMALIZACE**: Prioritní načítání - nejdřív user, pak postupně data
   useEffect(() => {
-    // **RYCHLOST**: Fetch user ASAP, ale bez čekání na activities
-    fetchUser(); // Odstraníme loadUserActivities callback
+    // **RYCHLOST**: Fetch user okamžitě
+    fetchUser();
   }, []);
 
-  // **RYCHLOST**: Načítej aktivity nezávisle na user fetch
-  useEffect(() => {
-    if (user && userActivities.length === 0) {
-      // Načti aktivity na pozadí, neblokuj UI
-      loadUserActivities(user.id);
-    }
-  }, [user]);
-
-  // **OPTIMALIZACE**: Selektivní načítání dat jen pro aktuální stránku
+  // **OPTIMALIZACE**: Progressive data loading - načítej jen to co potřebuješ
   useEffect(() => {
     if (!user) return;
     
     const currentPath = getCurrentPath(location.pathname);
     
-    // **RYCHLOST**: Vše paralelně, neblokuj UI
-    const loadPageData = async () => {
-      const loadPromises = [];
-      
-      switch (currentPath) {
-        case "overview":
-          // Pro přehled stačí základní údaje
-          if (quickFunctionHistory.length === 0) {
-            loadPromises.push(loadQuickFunctionHistory(user.id));
-          }
-          break;
-        case "moje-data":
-          // Pouze zde načítáme všechna data - PARALELNĚ
-          if (uploadedFiles.length === 0) loadPromises.push(loadUserFiles(user.id));
-          if (userUrls.length === 0) loadPromises.push(loadUserUrls(user.id));
-          if (userTexts.length === 0) loadPromises.push(loadUserTexts(user.id));
-          break;
-        case "history":
-          // Pro historii načteme jen history data
-          if (quickFunctionHistory.length === 0) {
-            loadPromises.push(loadQuickFunctionHistory(user.id));
-          }
-          break;
-        // Ostatní stránky se načtou pouze když jsou navštíveny
+    // **RYCHLOST**: Okamžité načtení minimálních dat pro overview
+    if (currentPath === "overview" || currentPath === "" || currentPath === "/") {
+      // Pro overview stačí jen základní aktivity (na pozadí)
+      if (userActivities.length === 0 && !isLoadingActivities) {
+        // Načti jen 5 nejnovějších aktivit pro rychlý start
+        loadUserActivities(user.id).catch(console.error);
       }
-      
-      // **RYCHLOST**: Všechno paralelně, chyby nesmí blokovat UI
-      if (loadPromises.length > 0) {
-        Promise.all(loadPromises).catch(error => {
-          console.error('Background data loading error:', error);
-          // Chyby na pozadí nesmí ovlivnit UI rychlost
-        });
+      // History načti až po chvilce
+      setTimeout(() => {
+        if (quickFunctionHistory.length === 0 && !isLoadingHistory) {
+          loadQuickFunctionHistory(user.id).catch(console.error);
+        }
+      }, 500);
+      return;
+    }
+    
+    // **OPTIMALIZACE**: Selektivní načítání jen pro aktuální stránku
+    const loadPageData = async () => {
+      switch (currentPath) {
+        case "moje-data":
+          // Data načti postupně, ne všechno najednou
+          if (uploadedFiles.length === 0 && !isLoadingFiles) {
+            loadUserFiles(user.id).catch(console.error);
+          }
+          // URL a texty s mírným zpožděním
+          setTimeout(() => {
+            if (userUrls.length === 0 && !isLoadingUrls) {
+              loadUserUrls(user.id).catch(console.error);
+            }
+          }, 200);
+          setTimeout(() => {
+            if (userTexts.length === 0 && !isLoadingTexts) {
+              loadUserTexts(user.id).catch(console.error);
+            }
+          }, 400);
+          break;
+          
+        case "history":
+          // Pro historii načti všechny typy dat postupně
+          if (quickFunctionHistory.length === 0) {
+            loadQuickFunctionHistory(user.id).catch(console.error);
+          }
+          if (userActivities.length === 0) {
+            setTimeout(() => {
+              loadUserActivities(user.id).catch(console.error);
+            }, 300);
+          }
+          break;
+          
+        case "rychle-funkce":
+          // Pro rychlé funkce stačí jen history
+          if (quickFunctionHistory.length === 0) {
+            loadQuickFunctionHistory(user.id).catch(console.error);
+          }
+          break;
+          
+        // Ostatní stránky načtou data podle potřeby
       }
     };
     
