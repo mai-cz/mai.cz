@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="16" fill="url(#chatgpt-gradient)"/>
+  <path d="M32 16C40.837 16 48 23.163 48 32C48 40.837 40.837 48 32 48C23.163 48 16 40.837 16 32C16 23.163 23.163 16 32 16Z" fill="white" fill-opacity="0.15"/>
+  <path d="M28 26C28 24.895 28.895 24 30 24H34C35.105 24 36 24.895 36 26V30C36 31.105 35.105 32 34 32H30C28.895 32 28 31.105 28 30V26Z" fill="white"/>
+  <path d="M28 34C28 32.895 28.895 32 30 32H34C35.105 32 36 32.895 36 34V38C36 39.105 35.105 40 34 40H30C28.895 40 28 39.105 28 38V34Z" fill="white"/>
+  <circle cx="32" cy="32" r="2" fill="url(#chatgpt-gradient)"/>
+  <defs>
+    <linearGradient id="chatgpt-gradient" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10B981"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+</svg> 

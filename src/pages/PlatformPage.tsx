@@ -699,6 +699,118 @@ const PlatformPage = () => {
             </div>
           </section>
 
+          {/* AI Models Section - Subtle Minimalism */}
+          <section className="py-20 lg:py-28 bg-white dark:bg-gray-950 relative">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-4xl mx-auto">
+                
+                {/* Clean Header */}
+                <div className="text-center mb-16 lg:mb-20">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 mb-6">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                    <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">Inteligentní výběr AI modelu</span>
+                  </div>
+                  
+                  <h2 className="text-3xl lg:text-4xl xl:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
+                    Platforma vždy vybírá<br />
+                    <span className="text-blue-600 dark:text-blue-400">nejvhodnější AI model</span><br />
+                    pro váš úkol
+                  </h2>
+                  
+                  <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                    Žádné kompromisy. Každá funkce využívá přesně ten model, který přinese nejlepší výsledek.
+                  </p>
+                </div>
+
+                {/* Clean AI Models Grid */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16 lg:mb-20">
+                  <div className="group text-center">
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 lg:p-8 border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-200">
+                      <div className="flex flex-col items-center space-y-4">
+                        <img src="/chatgpt-logo.svg" alt="ChatGPT" className="w-12 h-12 opacity-90" />
+                        <div className="space-y-1">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Model</span>
+                          <h3 className="font-semibold text-gray-900 dark:text-white">ChatGPT</h3>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="group text-center">
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 lg:p-8 border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-200">
+                      <div className="flex flex-col items-center space-y-4">
+                        <img src="/gemini-logo.svg" alt="Gemini" className="w-12 h-12 opacity-90" />
+                        <div className="space-y-1">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Model</span>
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Gemini</h3>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="group text-center">
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 lg:p-8 border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-200">
+                      <div className="flex flex-col items-center space-y-4">
+                        <img src="/claude-logo.svg" alt="Claude" className="w-12 h-12 opacity-90" />
+                        <div className="space-y-1">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Model</span>
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Claude</h3>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="group text-center">
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 lg:p-8 border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-200">
+                      <div className="flex flex-col items-center space-y-4">
+                        <img src="/llama-logo.svg" alt="Llama" className="w-12 h-12 opacity-90" />
+                        <div className="space-y-1">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Model</span>
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Llama</h3>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clean Features Section */}
+                <div className="bg-gray-50 dark:bg-gray-900 rounded-3xl p-8 lg:p-12 border border-gray-200 dark:border-gray-800">
+                  <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
+                    <div className="text-center space-y-4">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto">
+                        <Sparkles className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-gray-900 dark:text-white">Automatická optimalizace</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Každý úkol se zpracovává nejlepším dostupným modelem pro daný typ práce</p>
+                      </div>
+                    </div>
+                    
+                    <div className="text-center space-y-4">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto">
+                        <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-gray-900 dark:text-white">Bezpečnost dat</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Vaše data zůstávají v ČR a nejsou sdílena s třetími stranami</p>
+                      </div>
+                    </div>
+                    
+                    <div className="text-center space-y-4">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto">
+                        <Zap className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-gray-900 dark:text-white">Nejnovější verze</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Vždy máte přístup k nejnovějším AI schopnostem a modelům</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Realistic Use Cases - Simplified */}
           <section id="use-cases" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 dark:from-blue-950/20 dark:via-background dark:to-emerald-950/20 relative overflow-hidden">
             {/* Background decorations */}

@@ -12,10 +12,15 @@ export interface RoadmapStats {
   completedItems: number;
   inProgressItems: number;
   plannedItems: number;
-  bugCount: number;
   featureCount: number;
-  improvementCount: number;
-  refactorCount: number;
+  backendCount: number;
+  uiuxCount: number;
+  bugfixCount: number;
+  marketingCount: number;
+  salesCount: number;
+  supportCount: number;
+  internalCount: number;
+  otherCount: number;
   criticalPriorityCount: number;
   highPriorityCount: number;
 }
@@ -29,10 +34,15 @@ export const useRoadmapBacklog = () => {
     completedItems: 0,
     inProgressItems: 0,
     plannedItems: 0,
-    bugCount: 0,
     featureCount: 0,
-    improvementCount: 0,
-    refactorCount: 0,
+    backendCount: 0,
+    uiuxCount: 0,
+    bugfixCount: 0,
+    marketingCount: 0,
+    salesCount: 0,
+    supportCount: 0,
+    internalCount: 0,
+    otherCount: 0,
     criticalPriorityCount: 0,
     highPriorityCount: 0,
   });
@@ -57,10 +67,15 @@ export const useRoadmapBacklog = () => {
         completedItems: roadmapItems.filter(item => item.status === 'completed').length,
         inProgressItems: roadmapItems.filter(item => item.status === 'in_progress').length,
         plannedItems: roadmapItems.filter(item => item.status === 'planned').length,
-        bugCount: roadmapItems.filter(item => item.type === 'bug').length,
         featureCount: roadmapItems.filter(item => item.type === 'feature').length,
-        improvementCount: roadmapItems.filter(item => item.type === 'improvement').length,
-        refactorCount: roadmapItems.filter(item => item.type === 'refactor').length,
+        backendCount: roadmapItems.filter(item => item.type === 'backend').length,
+        uiuxCount: roadmapItems.filter(item => item.type === 'uiux').length,
+        bugfixCount: roadmapItems.filter(item => item.type === 'bugfix').length,
+        marketingCount: roadmapItems.filter(item => item.type === 'marketing').length,
+        salesCount: roadmapItems.filter(item => item.type === 'sales').length,
+        supportCount: roadmapItems.filter(item => item.type === 'support').length,
+        internalCount: roadmapItems.filter(item => item.type === 'internal').length,
+        otherCount: roadmapItems.filter(item => item.type === 'other').length,
         criticalPriorityCount: roadmapItems.filter(item => item.priority === 'critical').length,
         highPriorityCount: roadmapItems.filter(item => item.priority === 'high').length,
       };
