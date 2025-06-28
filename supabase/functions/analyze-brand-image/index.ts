@@ -1,324 +1,367 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
-interface AnalysisRequest {
-  user_id: string;
-  image_id: string;
-  force_reanalysis?: boolean;
-}
-
-serve(async (req) => {
-  // Handle CORS preflight
+Deno.serve(async (req: Request) => {
+  // Handle CORS
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
-  if (req.method !== 'POST') {
-    return new Response(
-      JSON.stringify({ success: false, error: 'Method not allowed' }),
-      { 
-        status: 405, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
-    );
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+      },
+    });
   }
 
   try {
-    const { user_id, image_id, force_reanalysis = false }: AnalysisRequest = await req.json();
+    const { 
+      image_url,
+      image_base64,
+      analysis_type = 'comprehensive', // 'basic', 'design', 'marketing', 'comprehensive'
+      brand_context = '',
+      specific_questions = []
+    } = await req.json();
 
-    if (!user_id || !image_id) {
+    if (!image_url && !image_base64) {
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Missing required parameters: user_id, image_id' 
-        }),
+        JSON.stringify({ error: 'image_url nebo image_base64 je povinné' }),
         { 
-          status: 400, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          status: 400,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+          }
         }
       );
     }
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    console.log(`Analyzing image for user: ${user_id}, image: ${image_id}`);
-
-    // Get current brand context
-    const { data: brandContext, error: contextError } = await supabase
-      .from('user_brand_contexts')
-      .select('uploaded_images')
-      .eq('user_id', user_id)
-      .single();
-
-    if (contextError || !brandContext) {
-      console.error('Error fetching brand context:', contextError);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Brand context not found' 
-        }),
-        { 
-          status: 404, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
+    const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
+    if (!OPENROUTER_API_KEY) {
+      throw new Error('OpenRouter API klíč není nakonfigurován');
     }
 
-    // Find the specific image
-    const uploadedImages = brandContext.uploaded_images || [];
-    const targetImage = uploadedImages.find((img: any) => 
-      img.file_path === image_id || img.id === image_id
-    );
+    console.log(`Analyzing brand image: ${analysis_type} analysis`);
 
-    if (!targetImage) {
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Image not found in user context' 
-        }),
-        { 
-          status: 404, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
-    }
-
-    // Check if already analyzed (unless force reanalysis)
-    if (targetImage.analyzed && targetImage.analysis_text && !force_reanalysis) {
-      console.log('Image already analyzed, returning existing result');
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          analysis_text: targetImage.analysis_text,
-          cached: true
-        }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
-    }
-
-    // Security check: Verify the image belongs to the user
-    if (!targetImage.file_path.startsWith(`${user_id}/`)) {
-      console.error('Security violation: Image does not belong to user');
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Unauthorized access to image' 
-        }),
-        { 
-          status: 403, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
-    }
-
-    // Download image from Storage
-    console.log(`Downloading image from Storage: ${targetImage.file_path}`);
-    const { data: imageData, error: downloadError } = await supabase.storage
-      .from('brand-images')
-      .download(targetImage.file_path);
-
-    if (downloadError || !imageData) {
-      console.error('Error downloading image:', downloadError);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: `Failed to download image: ${downloadError?.message}` 
-        }),
-        { 
-          status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
-    }
-
-    console.log(`Image downloaded successfully, size: ${imageData.size} bytes`);
-
-    // Convert image to base64
-    const arrayBuffer = await imageData.arrayBuffer();
-    const uint8Array = new Uint8Array(arrayBuffer);
-    const base64 = btoa(String.fromCharCode(...uint8Array));
-    
-    // Detect MIME type
-    const mimeType = detectMimeType(uint8Array, targetImage.name);
-    const dataUrl = `data:${mimeType};base64,${base64}`;
-
-    console.log(`Converted to base64, MIME type: ${mimeType}`);
-
-    // Analyze with AI
-    const analysis = await analyzeImageWithAI(dataUrl, targetImage.name);
-
-    // Update the image record in brand context
-    const updatedImages = uploadedImages.map((img: any) => {
-      if (img.file_path === image_id || img.id === image_id) {
-        return {
-          ...img,
-          analyzed: true,
-          analysis_text: analysis,
-          analyzed_at: new Date().toISOString()
-        };
+    // Konfigurace typů analýzy
+    const analysisConfigs = {
+      'basic': {
+        focus: 'základní vizuální prvky',
+        sections: ['colors', 'typography', 'layout', 'overall_impression'],
+        detail_level: 'basic'
+      },
+      'design': {
+        focus: 'designové a estetické aspekty',
+        sections: ['colors', 'typography', 'layout', 'composition', 'visual_hierarchy', 'design_principles'],
+        detail_level: 'detailed'
+      },
+      'marketing': {
+        focus: 'marketingový dopad a brand messaging',
+        sections: ['brand_perception', 'target_audience', 'emotional_impact', 'call_to_action', 'competitive_analysis'],
+        detail_level: 'strategic'
+      },
+      'comprehensive': {
+        focus: 'komplexní brand a design analýza',
+        sections: ['colors', 'typography', 'layout', 'composition', 'brand_perception', 'emotional_impact', 'target_audience', 'recommendations'],
+        detail_level: 'comprehensive'
       }
-      return img;
+    };
+
+    const config = analysisConfigs[analysis_type as keyof typeof analysisConfigs] || analysisConfigs['comprehensive'];
+
+    // Sestavení promptu podle typu analýzy
+    let analysisPrompt = `Proveď ${config.detail_level} analýzu této brand image s fokusem na ${config.focus}.
+
+${brand_context ? `KONTEXT ZNAČKY:\n${brand_context}\n\n` : ''}
+
+POŽADOVANÉ OBLASTI ANALÝZY:
+${config.sections.map(section => `- ${section}`).join('\n')}
+
+${specific_questions.length > 0 ? `\nSPECIFICKÉ OTÁZKY:\n${specific_questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}\n` : ''}
+
+STRUKTURA ANALÝZY:
+
+${config.sections.includes('colors') ? `
+🎨 BAREVNÁ ANALÝZA:
+- Dominantní barvy a jejich psychologický význam
+- Barevná harmonie a kontrast
+- Brandové barvy a jejich účinnost
+- Emocionální dopad barevné palety
+` : ''}
+
+${config.sections.includes('typography') ? `
+📝 TYPOGRAFIE:
+- Analýza fontů a jejich charakteristik
+- Čitelnost a hierarchie textu
+- Osobnost a styl písma
+- Soulad s brand identitou
+` : ''}
+
+${config.sections.includes('layout') ? `
+📐 LAYOUT A KOMPOZICE:
+- Uspořádání prvků a struktura
+- Použití bílého prostoru
+- Vizuální rovnováha
+- Flow a vedení pohledu
+` : ''}
+
+${config.sections.includes('composition') ? `
+🖼️ VIZUÁLNÍ KOMPOZICE:
+- Pravidlo třetin a kompoziční techniky
+- Focal points a vizuální hierachie
+- Rytmus a harmonie prvků
+- Profesionalita provedení
+` : ''}
+
+${config.sections.includes('brand_perception') ? `
+🏷️ BRAND PERCEPTION:
+- Jak image reprezentuje značku
+- Brandová konzistence
+- Credibilita a trust factors
+- Brand archetype a personality
+` : ''}
+
+${config.sections.includes('emotional_impact') ? `
+❤️ EMOCIONÁLNÍ DOPAD:
+- Jaké emoce image vyvolává
+- Psychologické triggers
+- Atmosféra a mood
+- Emocionální spojení s publikem
+` : ''}
+
+${config.sections.includes('target_audience') ? `
+👥 CÍLOVÁ SKUPINA:
+- Pro koho je image určena
+- Demografické a psychografické aspekty
+- Cultural fit a relevance
+- Generational appeal
+` : ''}
+
+${config.sections.includes('call_to_action') ? `
+📢 CALL TO ACTION:
+- Přítomnost a účinnost CTA
+- Jasnost sdělení
+- Motivační faktory
+- Conversion potential
+` : ''}
+
+${config.sections.includes('competitive_analysis') ? `
+🏆 KONKURENČNÍ ANALÝZA:
+- Jak se liší od běžných řešení
+- Unique selling points
+- Market positioning
+- Competitive advantages
+` : ''}
+
+${config.sections.includes('design_principles') ? `
+⚖️ DESIGNOVÉ PRINCIPY:
+- Dodržování designových pravidel
+- Modernita vs. tradice
+- Accessibility considerations
+- Technical execution quality
+` : ''}
+
+${config.sections.includes('visual_hierarchy') ? `
+📊 VIZUÁLNÍ HIERARCHIE:
+- Pořadí důležitosti prvků
+- Attention flow
+- Information architecture
+- User experience aspekty
+` : ''}
+
+${config.sections.includes('recommendations') ? `
+💡 DOPORUČENÍ:
+- Konkrétní návrhy na zlepšení
+- Quick wins
+- Long-term improvements
+- A/B testing možnosti
+` : ''}
+
+${config.sections.includes('overall_impression') ? `
+⭐ CELKOVÝ DOJEM:
+- První dojem a impact
+- Profesionalita
+- Memorability
+- Brand fit a consistency
+` : ''}
+
+POKYNY:
+- Buď konkrétní a actionable
+- Používej marketingové a designové termíny
+- Poskytni konstruktivní feedback
+- Zaměř se na business impact
+- Odpovídej v češtině
+- Buď objektívní ale inspirující
+
+Proveď analýzu nyní:`;
+
+    // Příprava image dat pro API
+    let imageData: any;
+    if (image_base64) {
+      imageData = {
+        type: "base64",
+        media_type: "image/jpeg",
+        data: image_base64
+      };
+    } else {
+      imageData = {
+        type: "image_url",
+        image_url: {
+          url: image_url,
+          detail: "high"
+        }
+      };
+    }
+
+    // API volání na Claude s vision
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://mai.cz',
+        'X-Title': 'Mai.cz AI Assistant'
+      },
+      body: JSON.stringify({
+        model: 'anthropic/claude-3.5-sonnet',
+        messages: [
+          {
+            role: 'system',
+            content: 'Jste expert na brand design, vizuální marketing a uživatelské rozhraní. Máte rozsáhlé zkušenosti s analýzou visual identity, designových trendů a psychologie barev. Specializujete se na poskytování actionable insights pro zlepšení brand komunikace.'
+          },
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'text',
+                text: analysisPrompt
+              },
+              image_base64 ? {
+                type: 'image',
+                source: imageData
+              } : {
+                type: 'image_url',
+                image_url: imageData.image_url
+              }
+            ]
+          }
+        ],
+        max_tokens: 3000,
+        temperature: 0.3,
+      }),
     });
 
-    // Create consolidated analysis results for images_analysis_results column
-    const allImageAnalyses = updatedImages
-      .filter((img: any) => img.analyzed && img.analysis_text)
-      .map((img: any) => `**${img.name}:**\n${img.analysis_text}`)
-      .join('\n\n---\n\n');
-
-    // Save updated context with both individual and consolidated results
-    const { error: updateError } = await supabase
-      .from('user_brand_contexts')
-      .update({ 
-        uploaded_images: updatedImages,
-        images_analysis_results: allImageAnalyses
-      })
-      .eq('user_id', user_id);
-
-    if (updateError) {
-      console.error('Error updating brand context:', updateError);
-      // Still return success since analysis worked
+    if (!response.ok) {
+      const errorData = await response.text();
+      console.error('OpenRouter API error:', errorData);
+      throw new Error(`OpenRouter API error: ${response.status}`);
     }
 
-    console.log('Image analysis completed successfully');
+    const data = await response.json();
+    const analysis = data.choices[0]?.message?.content;
+
+    if (!analysis) {
+      throw new Error('Nepodařilo se provést analýzu obrázku');
+    }
+
+    // Dodatečná analýza pro extractování klíčových insights
+    const insightsPrompt = `Na základě této brand image analýzy, poskytni 3 nejvýznamnější insights a 3 konkrétní akční doporučení:
+
+${analysis}
+
+Odpověz stručně a konkrétně.`;
+
+    let keyInsights = '';
+    try {
+      const insightsResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://mai.cz',
+          'X-Title': 'Mai.cz AI Assistant'
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.0-flash-001',
+          messages: [
+            {
+              role: 'user',
+              content: insightsPrompt
+            }
+          ],
+          max_tokens: 600,
+          temperature: 0.4,
+        }),
+      });
+
+      if (insightsResponse.ok) {
+        const insightsData = await insightsResponse.json();
+        keyInsights = insightsData.choices[0]?.message?.content || '';
+      }
+    } catch (error) {
+      console.warn('Failed to generate insights:', error);
+    }
+
+    // Formátování výsledku
+    let result = `🖼️ BRAND IMAGE ANALÝZA\n\n`;
+    result += `📊 Typ analýzy: ${config.focus}\n`;
+    result += `🎯 Detailnost: ${config.detail_level}\n`;
+    result += `📅 Datum: ${new Date().toLocaleDateString('cs-CZ')}\n`;
+    if (brand_context) {
+      result += `🏷️ Brand kontext: ${brand_context.substring(0, 100)}${brand_context.length > 100 ? '...' : ''}\n`;
+    }
+    result += `\n📋 DETAILNÍ ANALÝZA:\n\n`;
+    
+    result += analysis;
+    
+    if (keyInsights) {
+      result += `\n\n💎 KLÍČOVÉ INSIGHTS:\n\n`;
+      result += keyInsights;
+    }
+    
+    result += `\n\n📈 NEXT STEPS:\n`;
+    result += `1. Zhodnoťte doporučení s týmem\n`;
+    result += `2. Prioritizujte nejdůležitější změny\n`;
+    result += `3. Vytvořte action plan s timeline\n`;
+    result += `4. Implementujte a testujte změny\n`;
+    result += `5. Měřte impact na brand metriky\n\n`;
+    
+    result += `💡 Tip: Používejte tuto analýzu pro optimalizaci všech brand touchpoints.`;
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        analysis_text: analysis,
-        cached: false
+        content: result,
+        analysis: analysis,
+        key_insights: keyInsights,
+        analysis_type: analysis_type,
+        config: config,
+        image_source: image_url ? 'url' : 'base64',
+        analyzed_at: new Date().toISOString(),
+        type: 'brand_image_analysis'
       }),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        }
       }
     );
 
   } catch (error) {
-    console.error('Error in analyze-brand-image:', error);
+    console.error('Error:', error);
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: error.message || 'Internal server error' 
+        error: error.message || 'Nastala neočekávaná chyba'
       }),
       { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        status: 500,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        }
       }
     );
   }
-});
-
-/**
- * Detect MIME type from image data
- */
-function detectMimeType(uint8Array: Uint8Array, fileName: string): string {
-  // Check PNG signature
-  if (uint8Array.length >= 8 && 
-      uint8Array[0] === 0x89 && uint8Array[1] === 0x50 && 
-      uint8Array[2] === 0x4E && uint8Array[3] === 0x47) {
-    return 'image/png';
-  }
-  
-  // Check JPEG signature
-  if (uint8Array.length >= 2 && 
-      uint8Array[0] === 0xFF && uint8Array[1] === 0xD8) {
-    return 'image/jpeg';
-  }
-  
-  // Check WebP signature
-  if (uint8Array.length >= 12 && 
-      uint8Array[0] === 0x52 && uint8Array[1] === 0x49 && 
-      uint8Array[2] === 0x46 && uint8Array[3] === 0x46 &&
-      uint8Array[8] === 0x57 && uint8Array[9] === 0x45 && 
-      uint8Array[10] === 0x42 && uint8Array[11] === 0x50) {
-    return 'image/webp';
-  }
-  
-  // Fallback to extension
-  const ext = fileName.toLowerCase().split('.').pop();
-  switch (ext) {
-    case 'png': return 'image/png';
-    case 'jpg': case 'jpeg': return 'image/jpeg';
-    case 'webp': return 'image/webp';
-    case 'gif': return 'image/gif';
-    default: return 'image/jpeg'; // Safe fallback
-  }
-}
-
-/**
- * Analyze image with AI
- */
-async function analyzeImageWithAI(dataUrl: string, fileName: string): Promise<string> {
-  try {
-    console.log(`Starting AI analysis for: ${fileName}`);
-    
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${Deno.env.get("OPENROUTER_API_KEY")}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": Deno.env.get("SUPABASE_URL") || "",
-        "X-Title": "Mai.cz BrandMemory Image Analysis"
-      },
-      body: JSON.stringify({
-        model: "anthropic/claude-3-haiku",
-        messages: [{
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: `Analyzuj tento obrázek z pohledu brand identity. Popisuj:
-
-1. **Barvy**: Dominantní barvy, barevná paleta, psychologie barev
-2. **Styl**: Vizuální styl, designový přístup, modernost/klasičnost
-3. **Nálada**: Emocionální dojem, atmosféra, energie
-4. **Typografie**: Fonty, styly písma (pokud jsou viditelné)
-5. **Logo a elementy**: Vizuální prvky, symboly, ikony
-6. **Celkový dojem**: Profesionalita, cílová skupina, pozice na trhu
-
-Odpovídej v češtině, strukturovaně a výstižně. Zaměř se na charakteristiky důležité pro brand analýzu.`
-            },
-            {
-              type: "image",
-              image: dataUrl
-            }
-          ]
-        }],
-        temperature: 0.3,
-        max_tokens: 500
-      })
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`OpenRouter API error: ${response.status} - ${errorText}`);
-      throw new Error(`OpenRouter API error: ${response.status}`);
-    }
-
-    const result = await response.json();
-    const analysis = result.choices[0]?.message?.content;
-    
-    if (!analysis) {
-      throw new Error('No analysis content received from AI');
-    }
-    
-    console.log(`AI analysis completed for: ${fileName}`);
-    return analysis;
-    
-  } catch (error) {
-    console.error(`AI analysis failed for ${fileName}:`, error);
-    return `Automatická analýza obrázku ${fileName} selhala: ${error.message}. Obrázek byl úspěšně nahrán, ale AI analýza není k dispozici.`;
-  }
-} 
+}); 

@@ -195,7 +195,9 @@ export class MarketplaceImageAnalyzer {
       color: this.extractString(analysisData, ['color', 'barva']),
       brand: this.extractString(analysisData, ['brand', 'značka', 'vyrobce']),
       material: this.extractString(analysisData, ['material', 'materiál']),
-      size: this.extractString(analysisData, ['size', 'velikost', 'rozměry'])
+      size: this.extractString(analysisData, ['size', 'velikost', 'rozměry']),
+      recommendedPlatforms: analysisData.recommendedPlatforms,
+      platformReasoning: analysisData.platformReasoning
     };
   }
 

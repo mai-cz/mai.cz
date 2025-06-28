@@ -31,6 +31,8 @@ export interface ImageAnalysis {
   material?: string;
   size?: string;
   specifications?: Record<string, string>;
+  recommendedPlatforms?: string[];
+  platformReasoning?: string;
 }
 
 export interface PlatformSettings {
@@ -92,6 +94,7 @@ export interface MarketplaceAnalysis {
   generatedAds: GeneratedAd[];
   recommendations: {
     bestPlatforms: string[];
+    platformReasoning?: string;
     pricing: {
       strategy: string;
       recommendedPrice: number;

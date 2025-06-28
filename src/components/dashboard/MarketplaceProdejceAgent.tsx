@@ -144,7 +144,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         productAnalysis,
         generatedAds: [],
         recommendations: {
-          bestPlatforms: agentConfig.platforms,
+          bestPlatforms: agentConfig.platforms, // TODO: Use platform recommendations from URL analysis when implemented
           pricing: {
             strategy: 'market-competitive',
             recommendedPrice: productAnalysis.price || 1000,
@@ -260,18 +260,19 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         } : undefined
       };
 
-      // Create mock analysis
+      // Create analysis with actual platform recommendations from edge function
       const mockAnalysis: MarketplaceAnalysis = {
         productAnalysis,
         generatedAds: [],
         recommendations: {
-          bestPlatforms: MarketplaceAgentConfigManager.getRecommendedPlatforms(productAnalysis.category),
+          bestPlatforms: imageAnalysis.recommendedPlatforms || MarketplaceAgentConfigManager.getRecommendedPlatforms(productAnalysis.category),
+          platformReasoning: imageAnalysis.platformReasoning,
           pricing: {
             strategy: 'market-competitive',
-            recommendedPrice: productAnalysis.marketValue?.recommended || 1000,
+            recommendedPrice: imageAnalysis.estimatedValue ? Math.round((imageAnalysis.estimatedValue.min + imageAnalysis.estimatedValue.max) / 2) : 1000,
             competitorRange: {
-              min: productAnalysis.marketValue?.min || 500,
-              max: productAnalysis.marketValue?.max || 2000
+              min: imageAnalysis.estimatedValue?.min || 500,
+              max: imageAnalysis.estimatedValue?.max || 2000
             }
           },
           timing: {
@@ -289,11 +290,11 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
       setAnalysisResults(mockAnalysis);
       
-      // Save to history
+      // Save to history with actual Czech platform recommendations
       await saveToHistory(
         mockAnalysis,
         agentConfig,
-        agentConfig.platforms,
+        imageAnalysis.recommendedPlatforms || agentConfig.platforms,
         'image',
         imageUrls
       );
@@ -389,6 +390,125 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       title: "Zkopírováno",
       description: "Text byl zkopírován do schránky"
     });
+  };
+
+  /**
+   * Get display name for Czech platforms
+   */
+  const getPlatformDisplayName = (platform: string): string => {
+    const platformNames: Record<string, string> = {
+      // Czech-specific platforms
+      'sauto.cz': 'Sauto.cz',
+      'tipcars.cz': 'Tipcars.cz',
+      'auto.cz': 'Auto.cz',
+      'AAA Auto': 'AAA Auto',
+      'motobazar.cz': 'Motobazar.cz',
+      'auto-dily.cz': 'Auto-díly.cz',
+      'motodily.cz': 'Motodíly.cz',
+      'sreality.cz': 'Sreality.cz',
+      'reality.cz': 'Reality.cz',
+      'ulovdomov.cz': 'Ulovdomov.cz',
+      'realitymix.cz': 'Realitymix.cz',
+      'flatzone.cz': 'Flatzone.cz',
+      'vinted.cz': 'Vinted.cz',
+      'aukro.cz': 'Aukro.cz',
+      'bazos.cz': 'Bazos.cz',
+      'hyperinzerce.cz': 'Hyperinzerce.cz',
+      'luxusni-bazar.cz': 'Luxusní-bazar.cz',
+      'sportbazar.cz': 'Sportbazar.cz',
+      'cyklobazar.cz': 'Cyklobazar.cz',
+      'antikvariaty.cz': 'Antikvariaty.cz',
+      'GameExpres.cz': 'GameExpres.cz',
+      // Generic platforms
+      'Facebook Marketplace': 'Facebook Marketplace',
+      'Instagram': 'Instagram',
+      'bazos': 'Bazos.cz',
+      'facebook': 'Facebook Marketplace',
+      'instagram': 'Instagram',
+      'sbazar': 'Sbazar.cz',
+      'pinterest': 'Pinterest',
+      'linkedin': 'LinkedIn',
+      'google': 'Google',
+      'tiktok': 'TikTok'
+    };
+    
+    return platformNames[platform] || platform;
+  };
+
+  /**
+   * Get icon for platform type
+   */
+  const getPlatformIcon = (platform: string) => {
+    const platformLower = platform.toLowerCase();
+    
+    // Automotive platforms
+    if (platformLower.includes('auto') || platformLower.includes('sauto') || platformLower.includes('tipcars') || platformLower.includes('motobazar')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>;
+    }
+    
+    // Real estate platforms
+    if (platformLower.includes('reality') || platformLower.includes('sreality') || platformLower.includes('ulovdomov') || platformLower.includes('flatzone')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>;
+    }
+    
+    // Fashion platforms
+    if (platformLower.includes('vinted') || platformLower.includes('oblečení')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>;
+    }
+    
+    // Sports platforms
+    if (platformLower.includes('sport') || platformLower.includes('cyklo') || platformLower.includes('bike')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M17.5 5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zM9.5 7.5c.28 0 .5.22.5.5s-.22.5-.5.5-.5-.22-.5-.5.22-.5.5-.5z"/></svg>;
+    }
+    
+    // Social media platforms
+    if (platformLower.includes('facebook') || platformLower.includes('instagram')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>;
+    }
+    
+    // Books platforms
+    if (platformLower.includes('antikvariat') || platformLower.includes('kniha')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>;
+    }
+    
+    // Gaming platforms
+    if (platformLower.includes('game') || platformLower.includes('gaming')) {
+      return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>;
+    }
+    
+    // General marketplace icon
+    return <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>;
+  };
+
+  /**
+   * Get platform type/category description
+   */
+  const getPlatformType = (platform: string): string => {
+    const platformLower = platform.toLowerCase();
+    
+    if (platformLower.includes('auto') || platformLower.includes('sauto') || platformLower.includes('tipcars') || platformLower.includes('motobazar')) {
+      return 'Automobilový';
+    }
+    if (platformLower.includes('reality') || platformLower.includes('sreality') || platformLower.includes('ulovdomov') || platformLower.includes('flatzone')) {
+      return 'Nemovitosti';
+    }
+    if (platformLower.includes('vinted')) {
+      return 'Móda & Oblečení';
+    }
+    if (platformLower.includes('sport') || platformLower.includes('cyklo')) {
+      return 'Sport & Fitness';
+    }
+    if (platformLower.includes('facebook') || platformLower.includes('instagram')) {
+      return 'Sociální síť';
+    }
+    if (platformLower.includes('antikvariat') || platformLower.includes('kniha')) {
+      return 'Knihy';
+    }
+    if (platformLower.includes('game')) {
+      return 'Gaming';
+    }
+    
+    return 'Univerzální';
   };
 
   /**
@@ -1031,17 +1151,56 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div>
-                            <h4 className="font-medium mb-2">Doporučené platformy</h4>
-                            <div className="flex flex-wrap gap-2">
+                            <h4 className="font-semibold mb-4 text-lg">🎯 Doporučené platformy</h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                               {(analysisResults.recommendations?.bestPlatforms || []).map((platform) => (
-                                <Badge key={platform} variant="default" className="bg-orange-100 dark:bg-orange-950/30 text-orange-800 dark:text-orange-300">
-                                  {platform === 'bazos' ? 'Bazos.cz' : 
-                                   platform === 'facebook' ? 'Facebook Marketplace' :
-                                   platform === 'instagram' ? 'Instagram' :
-                                   platform === 'sbazar' ? 'Sbazar.cz' : platform}
-                                </Badge>
+                                <div 
+                                  key={platform} 
+                                  className="group relative overflow-hidden bg-gradient-to-r from-orange-50 via-orange-100 to-orange-50 dark:from-orange-950/20 dark:via-orange-900/30 dark:to-orange-950/20 border border-orange-200 dark:border-orange-800/50 rounded-xl p-4 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 cursor-pointer"
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-3">
+                                      <div className="w-10 h-10 bg-orange-500/10 dark:bg-orange-400/20 rounded-lg flex items-center justify-center">
+                                        {getPlatformIcon(platform)}
+                                      </div>
+                                      <div>
+                                        <div className="font-semibold text-orange-900 dark:text-orange-100 text-sm">
+                                          {getPlatformDisplayName(platform)}
+                                        </div>
+                                        <div className="text-xs text-orange-700 dark:text-orange-300 opacity-80">
+                                          {getPlatformType(platform)}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="text-orange-500 opacity-60 group-hover:opacity-100 transition-opacity">
+                                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                      </svg>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Gradient overlay for premium feel */}
+                                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none rounded-xl"></div>
+                                </div>
                               ))}
                             </div>
+                            {analysisResults.recommendations?.platformReasoning && (
+                              <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 dark:from-blue-950/30 dark:via-indigo-950/30 dark:to-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-xl">
+                                <div className="flex items-start space-x-3">
+                                  <div className="w-8 h-8 bg-blue-500/10 dark:bg-blue-400/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                  </div>
+                                  <div>
+                                    <p className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Proč tyto platformy?</p>
+                                    <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+                                      {analysisResults.recommendations.platformReasoning}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1469,18 +1628,49 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                     </CollapsibleTrigger>
                     <CollapsibleContent className="border-t border-border">
                       <div className="p-4 space-y-4">
-                        <div>
-                          <h4 className="font-medium mb-2 text-sm">Doporučené platformy</h4>
-                          <div className="flex flex-wrap gap-2">
+                                                <div>
+                          <h4 className="font-semibold mb-3 text-sm">🎯 Doporučené platformy</h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {(analysisResults.recommendations?.bestPlatforms || []).map((platform) => (
-                              <Badge key={platform} variant="default" className="bg-orange-100 dark:bg-orange-950/30 text-orange-800 dark:text-orange-300 text-xs">
-                                {platform === 'bazos' ? 'Bazos.cz' : 
-                                 platform === 'facebook' ? 'Facebook Marketplace' :
-                                 platform === 'instagram' ? 'Instagram' :
-                                 platform === 'sbazar' ? 'Sbazar.cz' : platform}
-                              </Badge>
+                              <div 
+                                key={platform} 
+                                className="group bg-gradient-to-r from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/20 border border-orange-200/50 dark:border-orange-800/30 rounded-lg p-2.5 hover:shadow-md hover:scale-[1.01] transition-all duration-150"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <div className="w-7 h-7 bg-orange-500/10 dark:bg-orange-400/20 rounded-md flex items-center justify-center flex-shrink-0">
+                                    <div className="scale-75">
+                                      {getPlatformIcon(platform)}
+                                    </div>
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-medium text-orange-900 dark:text-orange-100 text-xs truncate">
+                                      {getPlatformDisplayName(platform)}
+                                    </div>
+                                    <div className="text-xs text-orange-700 dark:text-orange-300 opacity-75">
+                                      {getPlatformType(platform)}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
                             ))}
                           </div>
+                          {analysisResults.recommendations?.platformReasoning && (
+                            <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/50 dark:border-blue-800/30 rounded-lg">
+                              <div className="flex items-start space-x-2">
+                                <div className="w-5 h-5 bg-blue-500/10 dark:bg-blue-400/20 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
+                                  <svg className="w-3 h-3 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                </div>
+                                <div>
+                                  <p className="font-medium text-blue-900 dark:text-blue-100 text-xs mb-0.5">Proč tyto platformy?</p>
+                                  <p className="text-xs text-blue-800 dark:text-blue-200 leading-relaxed">
+                                    {analysisResults.recommendations.platformReasoning}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

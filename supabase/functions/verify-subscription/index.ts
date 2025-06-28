@@ -1,119 +1,267 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import Stripe from "https://esm.sh/stripe@14.21.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+Deno.serve(async (req: Request) => {
+  // Handle CORS
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+      },
+    });
   }
 
   try {
-    const { session_id } = await req.json();
-    
-    if (!session_id) {
-      throw new Error("Session ID je povinný");
+    const { 
+      user_id,
+      subscription_id = null,
+      force_refresh = false
+    } = req.method === 'GET' ? 
+      Object.fromEntries(new URL(req.url).searchParams) : 
+      await req.json();
+
+    if (!user_id) {
+      return new Response(
+        JSON.stringify({ error: 'user_id je povinné' }),
+        { 
+          status: 400,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+          }
+        }
+      );
     }
 
-    // Inicializuj Stripe
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
-      apiVersion: "2023-10-16",
-    });
+    const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
-    // Získej checkout session z Stripe
-    const session = await stripe.checkout.sessions.retrieve(session_id);
-    
-    if (!session) {
-      throw new Error("Session nebyla nalezena");
+    if (!STRIPE_SECRET_KEY || !supabaseUrl || !supabaseKey) {
+      throw new Error('Chybí API klíče pro Stripe nebo Supabase');
     }
 
-    if (session.payment_status !== "paid") {
-      throw new Error("Platba nebyla dokončena");
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    console.log(`Verifying subscription for user: ${user_id}`);
+
+         // 1. Načti informace o uživatelově předplatném z databáze
+     let { data: userSubscription, error: subError } = await supabase
+      .from('user_subscriptions')
+      .select(`
+        *,
+        subscription_plans (
+          id,
+          name,
+          price,
+          currency,
+          billing_interval,
+          features
+        )
+      `)
+      .eq('user_id', user_id)
+      .eq('status', 'active')
+      .single();
+
+    if (subError && subError.code !== 'PGRST116') {
+      console.error('Database error:', subError);
     }
 
-    // Získej subscription z Stripe
-    const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
-    
-    if (!subscription) {
-      throw new Error("Předplatné nebylo nalezeno");
+    // 2. Pokud je zadané subscription_id nebo force_refresh, ověř přímo přes Stripe
+    let stripeSubscription = null;
+    if (subscription_id || (userSubscription?.stripe_subscription_id && force_refresh)) {
+      const targetSubscriptionId = subscription_id || userSubscription.stripe_subscription_id;
+      
+      try {
+        const response = await fetch(`https://api.stripe.com/v1/subscriptions/${targetSubscriptionId}`, {
+          headers: {
+            'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
+          },
+        });
+
+        if (response.ok) {
+          stripeSubscription = await response.json();
+        } else {
+          console.error(`Stripe subscription not found: ${targetSubscriptionId}`);
+        }
+      } catch (error) {
+        console.error('Error fetching Stripe subscription:', error);
+      }
     }
 
-    // Vytvoř service client pro zápis do DB
-    const supabaseService = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { persistSession: false } }
+         // 3. Pokud máme Stripe data, aktualizuj lokální databázi
+     if (stripeSubscription) {
+       const subscriptionData = {
+         user_id: user_id,
+         stripe_subscription_id: (stripeSubscription as any).id,
+         stripe_customer_id: (stripeSubscription as any).customer,
+         status: (stripeSubscription as any).status,
+         current_period_start: new Date((stripeSubscription as any).current_period_start * 1000).toISOString(),
+         current_period_end: new Date((stripeSubscription as any).current_period_end * 1000).toISOString(),
+        cancel_at_period_end: stripeSubscription.cancel_at_period_end,
+        canceled_at: stripeSubscription.canceled_at ? 
+          new Date(stripeSubscription.canceled_at * 1000).toISOString() : null,
+        trial_start: stripeSubscription.trial_start ? 
+          new Date(stripeSubscription.trial_start * 1000).toISOString() : null,
+        trial_end: stripeSubscription.trial_end ? 
+          new Date(stripeSubscription.trial_end * 1000).toISOString() : null,
+        metadata: stripeSubscription.metadata || {}
+      };
+
+      // Aktualizuj nebo vlož předplatné
+      await supabase
+        .from('user_subscriptions')
+        .upsert(subscriptionData, {
+          onConflict: 'user_id,stripe_subscription_id'
+        });
+
+      // Načti aktualizované data
+      const { data: updatedSub } = await supabase
+        .from('user_subscriptions')
+        .select(`
+          *,
+          subscription_plans (
+            id,
+            name,
+            price,
+            currency,
+            billing_interval,
+            features
+          )
+        `)
+        .eq('user_id', user_id)
+        .eq('stripe_subscription_id', stripeSubscription.id)
+        .single();
+
+      if (updatedSub) {
+        userSubscription = updatedSub;
+      }
+    }
+
+    // 4. Určení stavu předplatného
+    let subscriptionStatus = {
+      is_active: false,
+      is_trial: false,
+      is_canceled: false,
+      is_past_due: false,
+      days_remaining: null as number | null,
+      trial_days_remaining: null as number | null,
+      next_billing_date: null as string | null,
+      cancel_at_period_end: false,
+      plan: null as any
+    };
+
+    if (userSubscription) {
+      const now = new Date();
+      const periodEnd = new Date(userSubscription.current_period_end);
+      const trialEnd = userSubscription.trial_end ? new Date(userSubscription.trial_end) : null;
+
+      subscriptionStatus.is_active = ['active', 'trialing'].includes(userSubscription.status);
+      subscriptionStatus.is_trial = userSubscription.status === 'trialing' && trialEnd && trialEnd > now;
+      subscriptionStatus.is_canceled = userSubscription.status === 'canceled';
+      subscriptionStatus.is_past_due = userSubscription.status === 'past_due';
+      subscriptionStatus.cancel_at_period_end = userSubscription.cancel_at_period_end || false;
+      subscriptionStatus.next_billing_date = userSubscription.current_period_end;
+
+      // Vypočítej zbývající dny
+      if (periodEnd > now) {
+        subscriptionStatus.days_remaining = Math.ceil((periodEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      if (subscriptionStatus.is_trial && trialEnd) {
+        subscriptionStatus.trial_days_remaining = Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      subscriptionStatus.plan = userSubscription.subscription_plans;
+    }
+
+    // 5. Načti informace o Stripe zákazníkovi
+    let customerInfo = null;
+    if (userSubscription?.stripe_customer_id) {
+      try {
+        const customerResponse = await fetch(`https://api.stripe.com/v1/customers/${userSubscription.stripe_customer_id}`, {
+          headers: {
+            'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
+          },
+        });
+
+        if (customerResponse.ok) {
+          const customer = await customerResponse.json();
+          customerInfo = {
+            email: customer.email,
+            name: customer.name,
+            default_payment_method: customer.invoice_settings?.default_payment_method,
+            balance: customer.balance,
+            currency: customer.currency
+          };
+        }
+      } catch (error) {
+        console.error('Error fetching customer info:', error);
+      }
+    }
+
+    // 6. Formátování odpovědi
+    const result = {
+      success: true,
+      user_id: user_id,
+      subscription: userSubscription ? {
+        id: userSubscription.id,
+        stripe_subscription_id: userSubscription.stripe_subscription_id,
+        stripe_customer_id: userSubscription.stripe_customer_id,
+        plan_id: userSubscription.plan_id,
+        status: userSubscription.status,
+        current_period_start: userSubscription.current_period_start,
+        current_period_end: userSubscription.current_period_end,
+        cancel_at_period_end: userSubscription.cancel_at_period_end,
+        canceled_at: userSubscription.canceled_at,
+        trial_start: userSubscription.trial_start,
+        trial_end: userSubscription.trial_end,
+        created_at: userSubscription.created_at,
+        updated_at: userSubscription.updated_at
+      } : null,
+      subscription_status: subscriptionStatus,
+      customer_info: customerInfo,
+      stripe_data: force_refresh && stripeSubscription ? {
+        id: stripeSubscription.id,
+        status: stripeSubscription.status,
+        current_period_start: stripeSubscription.current_period_start,
+        current_period_end: stripeSubscription.current_period_end,
+        items: stripeSubscription.items?.data || []
+      } : null,
+      last_verified: new Date().toISOString(),
+      type: 'subscription_verification'
+    };
+
+    console.log(`Subscription verification completed for user ${user_id}: ${subscriptionStatus.is_active ? 'ACTIVE' : 'INACTIVE'}`);
+
+    return new Response(
+      JSON.stringify(result),
+      { 
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        }
+      }
     );
 
-    const userId = session.metadata?.user_id;
-    if (!userId) {
-      throw new Error("User ID nebylo nalezeno v metadatech");
-    }
-
-    // Aktualizuj user_subscriptions tabulku
-    const { data, error } = await supabaseService
-      .from("user_subscriptions")
-      .upsert({
-        user_id: userId,
-        plan_id: session.metadata?.plan_id || "starter",
-        status: "active",
-        subscription_type: session.metadata?.is_yearly === "true" ? "yearly" : "monthly",
-        stripe_customer_id: session.customer as string,
-        stripe_subscription_id: subscription.id,
-        current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
-        current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-        started_at: new Date().toISOString(),
-        metadata: {
-          stripe_session_id: session_id,
-          is_yearly: session.metadata?.is_yearly === "true"
-        }
-      }, {
-        onConflict: "user_id"
-      });
-
-    if (error) {
-      console.error("Database error:", error);
-      throw new Error("Nepodařilo se aktualizovat předplatné v databázi");
-    }
-
-    // Zaznamenej transakci
-    await supabaseService.from("subscription_transactions").insert({
-      user_id: userId,
-      subscription_id: data?.[0]?.id,
-      event_type: "subscription_created",
-      status: "completed",
-      amount: session.amount_total,
-      currency: session.currency,
-      stripe_event_id: session.id,
-      metadata: {
-        plan_id: session.metadata?.plan_id,
-        is_yearly: session.metadata?.is_yearly === "true"
-      }
-    });
-
-    console.log(`Subscription verified for user ${userId}: ${subscription.id}`);
-
-    return new Response(JSON.stringify({
-      success: true,
-      subscription_id: subscription.id,
-      plan_id: session.metadata?.plan_id,
-      status: "active"
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
   } catch (error) {
-    console.error("Subscription verification error:", error);
-    return new Response(JSON.stringify({ 
-      success: false, 
-      error: error.message 
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    console.error('Error:', error);
+    return new Response(
+      JSON.stringify({ 
+        success: false, 
+        error: error.message || 'Nastala neočekávaná chyba'
+      }),
+      { 
+        status: 500,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        }
+      }
+    );
   }
 }); 

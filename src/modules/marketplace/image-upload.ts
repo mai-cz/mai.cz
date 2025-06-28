@@ -260,7 +260,9 @@ export class MarketplaceImageUploader {
       throw new Error('Uživatel není přihlášen');
     }
 
-         const response = await fetch(`${SUPABASE_URL}/functions/v1/marketplace-agent`, {
+    console.log('Calling upload API with:', { filename, imageSize: base64Image.length });
+
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/marketplace-agent`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -275,12 +277,22 @@ export class MarketplaceImageUploader {
       }),
     });
 
+    console.log('Upload API response status:', response.status);
+
     if (!response.ok) {
       const errorText = await response.text();
+      console.error('Upload API error:', errorText);
       throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
 
-    return response.json();
+    const result = await response.json();
+    console.log('Upload API response:', result);
+    
+    if (!result.success) {
+      throw new Error(result.error || 'Upload failed');
+    }
+
+    return result;
   }
 
   /**
