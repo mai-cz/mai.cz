@@ -72,7 +72,7 @@ import { useErrorHandler } from "@/hooks/useErrorHandler";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
 import NotificationDropdown from "@/components/navigation/NotificationDropdown";
-import PlatformSearch from "@/components/navigation/PlatformSearch";
+
 import { ChatWidget } from "@/components/chat/ChatWidget";
 
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
@@ -313,10 +313,7 @@ const DashboardPage = () => {
             <Logo size="md" showBeta={true} />
           </div>
           
-          {/* Vyhledávání uprostřed (pouze desktop) */}
-          <div className="hidden md:flex flex-1 justify-center max-w-md mx-8">
-            <PlatformSearch />
-          </div>
+
           
           {/* Pravá část: Postavit Agenty tlačítko, notifikace, UserMenu */}
           <div className="flex items-center gap-3">
@@ -344,10 +341,7 @@ const DashboardPage = () => {
               <p className="text-sm text-stone-600 dark:text-stone-400">AI Agenti a nástroje</p>
           </div>
           
-          {/* Mobile Search - pouze na malých obrazovkách */}
-          <div className="md:hidden px-5 pb-3">
-            <PlatformSearch />
-          </div>
+
 
           <nav className="flex-1 px-5 pb-4 overflow-y-auto">
             <div className="space-y-4">

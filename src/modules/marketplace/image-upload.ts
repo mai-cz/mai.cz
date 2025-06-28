@@ -91,10 +91,7 @@ export class MarketplaceImageUploader {
       errors.push(`${file.name}: Soubor je příliš velký (max ${this.formatFileSize(this.maxFileSize)})`);
     }
 
-    // Warning for large files
-    if (file.size > this.targetFileSize * 2) {
-      warnings.push(`${file.name}: Soubor bude optimalizován (${this.formatFileSize(file.size)})`);
-    }
+
 
     return { valid: errors.length === 0, errors, warnings };
   }

@@ -7,12 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
 import { useMarketplaceHistory } from '@/hooks/useMarketplaceHistory';
 import { 
   Globe, Upload, ImageIcon, Link2, Eye, MessageSquare, 
   Play, Download, Copy, Calendar, Loader2, CheckCircle, AlertCircle,
-  Clock, TrendingUp, Target, Lightbulb, History, Trash2, Sparkles
+  Clock, TrendingUp, Target, Lightbulb, History, Trash2, Sparkles, ChevronDown
 } from 'lucide-react';
 import { 
   MarketplaceAnalysis, 
@@ -87,6 +88,10 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   } = useMarketplaceHistory();
   
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isProductOverviewOpen, setIsProductOverviewOpen] = useState(false);
+  const [isPricingAnalysisOpen, setIsPricingAnalysisOpen] = useState(false);
+  const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
+  const [isEstimatedResultsOpen, setIsEstimatedResultsOpen] = useState(false);
 
   /**
    * Handle URL analysis with modular scraper
@@ -350,13 +355,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       return;
     }
 
-    if (validation.warnings.length > 0) {
-      toast({
-        title: "Upozornění",
-        description: validation.warnings.join(', '),
-        variant: "default"
-      });
-    }
+
     
     // Create preview URLs and add to state
     const newImages: UploadedImage[] = files.map(file => ({
@@ -659,7 +658,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             <Target className="w-4 h-4 mr-2" />
             Analýza
           </TabsTrigger>
-          <TabsTrigger value="config">
+          <TabsTrigger value="config" disabled={!analysisResults}>
             <Sparkles className="w-4 h-4 mr-2" />
             Nastavení
           </TabsTrigger>
@@ -677,45 +676,6 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         <TabsContent value="input" className="space-y-6">
           {renderProgressIndicator()}
           
-          {/* URL Analysis Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Globe className="w-5 h-5 mr-2" />
-                Analýza URL
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="product-url">URL produktu</Label>
-                <Input
-                  id="product-url"
-                  placeholder="https://bazos.cz/inzerat/..."
-                  value={productUrl}
-                  onChange={(e) => setProductUrl(e.target.value)}
-                  disabled={isGenerating}
-                />
-              </div>
-              <Button 
-                onClick={handleUrlAnalysis}
-                disabled={isGenerating || !productUrl.trim()}
-                className="w-full"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Analyzuji URL...
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="w-4 h-4 mr-2" />
-                    Analyzovat URL
-                  </>
-                )}
-              </Button>
-            </CardContent>
-          </Card>
-
           {/* Image Upload Section */}
           <Card>
             <CardHeader>
@@ -808,6 +768,45 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               </Button>
             </CardContent>
           </Card>
+
+          {/* URL Analysis Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Globe className="w-5 h-5 mr-2" />
+                Analýza URL
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="product-url">URL produktu</Label>
+                <Input
+                  id="product-url"
+                  placeholder="https://bazos.cz/inzerat/..."
+                  value={productUrl}
+                  onChange={(e) => setProductUrl(e.target.value)}
+                  disabled={isGenerating}
+                />
+              </div>
+              <Button 
+                onClick={handleUrlAnalysis}
+                disabled={isGenerating || !productUrl.trim()}
+                className="w-full"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Analyzuji URL...
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-4 h-4 mr-2" />
+                    Analyzovat URL
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Analysis Tab */}
@@ -836,7 +835,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               {/* Product Overview - Professional */}
               <Card className="bg-card border-border shadow-sm">
                 <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-between">
+                  <CardTitle className="flex items-center">
                     <div className="flex items-center">
                       {analysisResults.productAnalysis.title === 'Neidentifikovaný produkt' ? (
                         <AlertCircle className="w-5 h-5 mr-3 text-yellow-600" />
@@ -846,22 +845,6 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                       <span className="text-lg font-semibold text-foreground">
                         Přehled produktu
                       </span>
-                    </div>
-                    <div className="flex gap-2">
-                      <Badge variant="secondary" className="bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300">
-                        {analysisResults.productAnalysis.category}
-                      </Badge>
-                      <Badge variant="outline" className="border-border">
-                        {(() => {
-                          const condition = String(analysisResults.productAnalysis.condition || '');
-                          if (!condition) return 'neurčený stav';
-                          if (condition.includes('new') || condition.includes('nový')) return 'nový';
-                          if (condition.includes('used') || condition.includes('použit')) return 'použitý';
-                          if (condition.includes('refurbished') || condition.includes('repas')) return 'repasovaný';
-                          if (condition === 'for_parts') return 'na náhradní díly';
-                          return condition;
-                        })()}
-                      </Badge>
                     </div>
                   </CardTitle>
                 </CardHeader>
@@ -1278,258 +1261,296 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Product Overview */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                                          <div className="flex items-center">
-                        {analysisResults.productAnalysis.title === 'Neidentifikovaný produkt' ? (
-                          <AlertCircle className="w-5 h-5 mr-2 text-yellow-500" />
-                        ) : (
-                          <CheckCircle className="w-5 h-5 mr-2 text-green-500" />
-                        )}
+            <div className="space-y-4">
+              {/* Clean Product Summary */}
+              <div className="border border-border rounded-lg overflow-hidden">
+                <div className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      {analysisResults.productAnalysis.title === 'Neidentifikovaný produkt' ? (
+                        <AlertCircle className="w-4 h-4 text-yellow-500" />
+                      ) : (
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                      )}
+                      <h3 className="font-semibold text-foreground">
                         {analysisResults.productAnalysis.title}
-                      </div>
-                    <div className="flex gap-2">
-                      <Badge variant="secondary">{analysisResults.productAnalysis.category}</Badge>
-                      <Badge variant="outline">
-                        {(() => {
-                          const condition = String(analysisResults.productAnalysis.condition || '');
-                          if (!condition) return 'neurčený stav';
-                          if (condition.includes('new') || condition.includes('nový')) return 'nový';
-                          if (condition.includes('used') || condition.includes('použit')) return 'použitý';
-                          if (condition.includes('refurbished') || condition.includes('repas')) return 'repasovaný';
-                          if (condition === 'for_parts') return 'na náhradní díly';
-                          return condition;
-                        })()}
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {analysisResults.productAnalysis.category}
                       </Badge>
-                    </div>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Show warning if product seems to be unprocessed JSON */}
-                  {(analysisResults.productAnalysis.title === 'Neidentifikovaný produkt' || 
-                    analysisResults.productAnalysis.description.includes('{') || 
-                    analysisResults.productAnalysis.description.includes('productName')) && (
-                    <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <div className="flex items-center">
-                        <AlertCircle className="w-4 h-4 mr-2 text-yellow-600" />
-                        <span className="text-sm text-yellow-800">
-                          Výsledek analýzy vypadá jako nezpracovaná data. Zkuste analýzu znovu nebo kontaktujte podporu.
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <h4 className="font-medium mb-2">Popis produktu</h4>
-                      <p className="text-sm text-muted-foreground">{analysisResults.productAnalysis.description}</p>
-                    </div>
-                    <div className="space-y-3">
-                      {analysisResults.productAnalysis.brand && (
-                        <div>
-                          <span className="font-medium">Značka: </span>
-                          <span>{analysisResults.productAnalysis.brand}</span>
-                        </div>
-                      )}
                       {analysisResults.productAnalysis.marketValue && (
-                        <div>
-                          <span className="font-medium">Odhadovaná hodnota: </span>
-                          <span className="text-green-600 font-medium">
-                            {analysisResults.productAnalysis.marketValue.min.toLocaleString()} - {analysisResults.productAnalysis.marketValue.max.toLocaleString()} Kč
-                          </span>
+                        <Badge variant="outline" className="text-xs text-green-600">
+                          {analysisResults.productAnalysis.marketValue.recommended?.toLocaleString() || 
+                           Math.round((analysisResults.productAnalysis.marketValue.min + analysisResults.productAnalysis.marketValue.max) / 2).toLocaleString()} Kč
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                
+                <Collapsible open={isProductOverviewOpen} onOpenChange={setIsProductOverviewOpen}>
+                  <CollapsibleTrigger asChild>
+                    <button className="w-full px-4 py-2 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors border-t border-border flex items-center justify-between">
+                      <span>Detaily produktu</span>
+                      <ChevronDown className={`w-3 h-3 transition-transform ${isProductOverviewOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="border-t border-border">
+                    <div className="p-4 space-y-4">
+                      {/* Warning for unprocessed JSON */}
+                      {(analysisResults.productAnalysis.title === 'Neidentifikovaný produkt' || 
+                        analysisResults.productAnalysis.description.includes('{') || 
+                        analysisResults.productAnalysis.description.includes('productName')) && (
+                        <div className="p-3 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-md">
+                          <div className="flex items-center">
+                            <AlertCircle className="w-4 h-4 mr-2 text-yellow-600" />
+                            <span className="text-sm text-yellow-800 dark:text-yellow-200">
+                              Výsledek analýzy vypadá jako nezpracovaná data. Zkuste analýzu znovu.
+                            </span>
+                          </div>
                         </div>
                       )}
-                      <div>
-                        <span className="font-medium">Obrázků: </span>
-                        <span>{analysisResults.productAnalysis.images.length}</span>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="font-medium mb-2 text-sm">Popis</h4>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {analysisResults.productAnalysis.description}
+                          </p>
+                        </div>
+                        <div className="space-y-2">
+                          {analysisResults.productAnalysis.brand && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">Značka:</span>
+                              <span className="font-medium">{analysisResults.productAnalysis.brand}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Stav:</span>
+                            <span className="font-medium">
+                              {(() => {
+                                const condition = String(analysisResults.productAnalysis.condition || '');
+                                if (!condition) return 'neurčený';
+                                if (condition.includes('new') || condition.includes('nový')) return 'nový';
+                                if (condition.includes('used') || condition.includes('použit')) return 'použitý';
+                                if (condition.includes('refurbished')) return 'repasovaný';
+                                return condition;
+                              })()}
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Obrázků:</span>
+                            <span className="font-medium">{analysisResults.productAnalysis.images.length}</span>
+                          </div>
+                        </div>
                       </div>
-                      
-                      {/* Preview obrázků */}
+
+                      {/* Compact image preview */}
                       {(analysisResults.productAnalysis.images.length > 0 || uploadedImages.length > 0) && (
                         <div>
-                          <h5 className="font-medium mb-2">Náhled obrázků</h5>
-                          <div className="grid grid-cols-3 gap-2">
-                            {analysisResults.productAnalysis.images.length > 0 ? 
-                              analysisResults.productAnalysis.images.slice(0, 3).map((imageUrl, index) => (
-                                <div key={index} className="aspect-square rounded-md overflow-hidden bg-muted/20 shadow-sm">
-                                  <img
-                                    src={imageUrl}
-                                    alt={`Produkt ${index + 1}`}
-                                    className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
-                                    onClick={() => setSelectedImage(imageUrl)}
-                                  />
-                                </div>
-                              )) :
-                              uploadedImages.slice(0, 3).map((image, index) => (
-                                <div key={index} className="aspect-square rounded-md overflow-hidden bg-muted/20 shadow-sm">
-                                  {image.url ? (
-                                    <img
-                                      src={image.url}
-                                      alt={`Obrázek ${index + 1}`}
-                                      className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
-                                      onClick={() => setSelectedImage(image.url)}
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-1 text-center">
-                                      {image.filename}
-                                    </div>
-                                  )}
-                                </div>
-                              ))
-                            }
+                          <h5 className="font-medium mb-2 text-sm">Náhled obrázků</h5>
+                          <div className="flex gap-2 overflow-x-auto pb-2">
+                            {(analysisResults.productAnalysis.images.length > 0 ? 
+                              analysisResults.productAnalysis.images : 
+                              uploadedImages.map(img => img.url).filter(Boolean)
+                            ).slice(0, 5).map((imageUrl, index) => (
+                              <div key={index} className="w-16 h-16 rounded-md overflow-hidden bg-muted/20 flex-shrink-0">
+                                <img
+                                  src={imageUrl}
+                                  alt={`${index + 1}`}
+                                  className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
+                                  onClick={() => setSelectedImage(imageUrl)}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Features and specifications in compact form */}
+                      {analysisResults.productAnalysis.features.length > 0 && (
+                        <div>
+                          <h4 className="font-medium mb-2 text-sm">Vlastnosti</h4>
+                          <div className="flex flex-wrap gap-1">
+                            {analysisResults.productAnalysis.features.slice(0, 6).map((feature, index) => (
+                              <Badge key={index} variant="outline" className="text-xs py-0.5">
+                                {feature}
+                              </Badge>
+                            ))}
+                            {analysisResults.productAnalysis.features.length > 6 && (
+                              <Badge variant="secondary" className="text-xs py-0.5">
+                                +{analysisResults.productAnalysis.features.length - 6} dalších
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       )}
                     </div>
-                  </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              </div>
 
-                  {/* Features */}
-                  {analysisResults.productAnalysis.features.length > 0 && (
-                    <div>
-                      <h4 className="font-medium mb-2">Klíčové vlastnosti</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {analysisResults.productAnalysis.features.map((feature, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {feature}
-                          </Badge>
-                        ))}
-                      </div>
+              {/* Generated Ads Section - Main focus */}
+              <Card className="border-2 border-primary/20 shadow-lg">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center text-lg">
+                    <Sparkles className="w-5 h-5 mr-2 text-primary" />
+                    Vygenerované inzeráty
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-12">
+                    <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-950/30 dark:to-purple-950/30 rounded-full flex items-center justify-center">
+                      <Sparkles className="w-10 h-10 text-primary" />
                     </div>
-                  )}
+                    <h3 className="font-semibold text-xl mb-3 text-foreground">Inzeráty budou zde</h3>
+                    <p className="text-muted-foreground max-w-lg mx-auto leading-relaxed">
+                      Zde se zobrazí vygenerované inzeráty optimalizované pro různé platformy. 
+                      Pokračujte do konfigurace pro dokončení procesu.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
 
-                  {/* Specifications */}
-                  {Object.keys(analysisResults.productAnalysis.specifications).length > 0 && (
-                    <div>
-                      <h4 className="font-medium mb-2">Specifikace</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {Object.entries(analysisResults.productAnalysis.specifications).map(([key, value]) => (
-                          <div key={key} className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">{key}:</span>
-                            <span>{value}</span>
+              {/* Analytics - Collapsible sections */}
+              <div className="space-y-2">
+                {/* Pricing Analysis */}
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <Collapsible open={isPricingAnalysisOpen} onOpenChange={setIsPricingAnalysisOpen}>
+                    <CollapsibleTrigger asChild>
+                      <button className="w-full px-4 py-3 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors flex items-center justify-between">
+                        <div className="flex items-center">
+                          <TrendingUp className="w-4 h-4 mr-2 text-blue-500" />
+                          <span>Cenová analýza</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isPricingAnalysisOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="border-t border-border">
+                      <div className="p-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
+                            <div className="text-2xl font-bold text-green-600">
+                              {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString()} Kč
+                            </div>
+                            <div className="text-sm text-muted-foreground">Doporučená cena</div>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Pricing Analysis */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <TrendingUp className="w-5 h-5 mr-2 text-blue-500" />
-                    Cenová analýza
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">
-                        {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString()} Kč
-                      </div>
-                      <div className="text-sm text-muted-foreground">Doporučená cena</div>
-                    </div>
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <div className="text-lg font-medium text-blue-600">
-                        {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString()} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString()} Kč
-                      </div>
-                      <div className="text-sm text-muted-foreground">Konkurenční rozsah</div>
-                    </div>
-                    <div className="text-center p-4 bg-purple-50 rounded-lg">
-                      <div className="text-lg font-medium text-purple-600">
-                        {analysisResults.recommendations?.pricing?.strategy === 'market-competitive' ? 'Konkurenceschopná' : (analysisResults.recommendations?.pricing?.strategy || 'Neurčeno')}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Cenová strategie</div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Recommendations */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Target className="w-5 h-5 mr-2 text-orange-500" />
-                    Doporučení
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <h4 className="font-medium mb-2">Doporučené platformy</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {(analysisResults.recommendations?.bestPlatforms || []).map((platform) => (
-                        <Badge key={platform} variant="default" className="bg-orange-100 text-orange-800">
-                          {platform === 'bazos' ? 'Bazos.cz' : 
-                           platform === 'facebook' ? 'Facebook Marketplace' :
-                           platform === 'instagram' ? 'Instagram' :
-                           platform === 'sbazar' ? 'Sbazar.cz' : platform}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <h4 className="font-medium mb-2">Optimální načasování</h4>
-                      <div className="space-y-1 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Dny: </span>
-                          <span>{(analysisResults.recommendations?.timing?.bestDays || []).join(', ')}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Hodiny: </span>
-                          <span>{(analysisResults.recommendations?.timing?.bestHours || []).join(', ')}</span>
+                          <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
+                            <div className="text-lg font-medium text-blue-600">
+                              {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString()} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString()} Kč
+                            </div>
+                            <div className="text-sm text-muted-foreground">Konkurenční rozsah</div>
+                          </div>
+                          <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg">
+                            <div className="text-lg font-medium text-purple-600">
+                              {analysisResults.recommendations?.pricing?.strategy === 'market-competitive' ? 'Konkurenceschopná' : (analysisResults.recommendations?.pricing?.strategy || 'Neurčeno')}
+                            </div>
+                            <div className="text-sm text-muted-foreground">Cenová strategie</div>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                </div>
 
-                    <div>
-                      <h4 className="font-medium mb-2">Doporučení pro zlepšení</h4>
-                      <ul className="space-y-1 text-sm">
-                        {(analysisResults.recommendations?.improvements || []).map((improvement, index) => (
-                          <li key={index} className="flex items-start">
-                            <Lightbulb className="w-3 h-3 mr-2 mt-0.5 text-yellow-500 flex-shrink-0" />
-                            <span>{improvement}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                {/* Recommendations */}
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <Collapsible open={isRecommendationsOpen} onOpenChange={setIsRecommendationsOpen}>
+                    <CollapsibleTrigger asChild>
+                      <button className="w-full px-4 py-3 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors flex items-center justify-between">
+                        <div className="flex items-center">
+                          <Target className="w-4 h-4 mr-2 text-orange-500" />
+                          <span>Doporučení</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isRecommendationsOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="border-t border-border">
+                      <div className="p-4 space-y-4">
+                        <div>
+                          <h4 className="font-medium mb-2 text-sm">Doporučené platformy</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {(analysisResults.recommendations?.bestPlatforms || []).map((platform) => (
+                              <Badge key={platform} variant="default" className="bg-orange-100 dark:bg-orange-950/30 text-orange-800 dark:text-orange-300 text-xs">
+                                {platform === 'bazos' ? 'Bazos.cz' : 
+                                 platform === 'facebook' ? 'Facebook Marketplace' :
+                                 platform === 'instagram' ? 'Instagram' :
+                                 platform === 'sbazar' ? 'Sbazar.cz' : platform}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
 
-              {/* Estimated Results */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Target className="w-5 h-5 mr-2 text-blue-600" />
-                    Odhad výsledků
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                      <div className="text-2xl font-bold text-blue-600">
-                        {(analysisResults.estimatedResults?.viewsPerWeek || 0).toLocaleString()}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <h4 className="font-medium mb-2 text-sm">Optimální načasování</h4>
+                            <div className="space-y-1 text-sm">
+                              <div>
+                                <span className="text-muted-foreground">Dny: </span>
+                                <span>{(analysisResults.recommendations?.timing?.bestDays || []).join(', ')}</span>
+                              </div>
+                              <div>
+                                <span className="text-muted-foreground">Hodiny: </span>
+                                <span>{(analysisResults.recommendations?.timing?.bestHours || []).join(', ')}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="font-medium mb-2 text-sm">Doporučení pro zlepšení</h4>
+                            <ul className="space-y-1 text-sm">
+                              {(analysisResults.recommendations?.improvements || []).map((improvement, index) => (
+                                <li key={index} className="flex items-start">
+                                  <Lightbulb className="w-3 h-3 mr-2 mt-0.5 text-yellow-500 flex-shrink-0" />
+                                  <span>{improvement}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-sm text-muted-foreground">📊 Zhlédnutí za týden</div>
-                    </div>
-                    <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg">
-                      <div className="text-2xl font-bold text-orange-600">
-                        {analysisResults.estimatedResults?.soldInDays || 0}
+                    </CollapsibleContent>
+                  </Collapsible>
+                </div>
+
+                {/* Estimated Results */}
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <Collapsible open={isEstimatedResultsOpen} onOpenChange={setIsEstimatedResultsOpen}>
+                    <CollapsibleTrigger asChild>
+                      <button className="w-full px-4 py-3 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors flex items-center justify-between">
+                        <div className="flex items-center">
+                          <Target className="w-4 h-4 mr-2 text-blue-600" />
+                          <span>Odhady výsledků</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isEstimatedResultsOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="border-t border-border">
+                      <div className="p-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
+                            <div className="text-2xl font-bold text-blue-600">
+                              {(analysisResults.estimatedResults?.viewsPerWeek || 0).toLocaleString()}
+                            </div>
+                            <div className="text-sm text-muted-foreground">📊 Zhlédnutí za týden</div>
+                          </div>
+                          <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg">
+                            <div className="text-2xl font-bold text-orange-600">
+                              {analysisResults.estimatedResults?.soldInDays || 0}
+                            </div>
+                            <div className="text-sm text-muted-foreground">⏱️ Prodáno do (dnů)</div>
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-4 text-center">
+                          * Odhady jsou založeny na historických datech a aktuálních trendech trhu
+                        </p>
                       </div>
-                      <div className="text-sm text-muted-foreground">⏱️ Prodáno do (dnů)</div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-4 text-center">
-                    * Odhady jsou založeny na historických datech a aktuálních trendech trhu
-                  </p>
-                </CardContent>
-              </Card>
+                    </CollapsibleContent>
+                  </Collapsible>
+                </div>
+              </div>
 
               {/* Generated Ads */}
               {(analysisResults.generatedAds || []).length > 0 && (
