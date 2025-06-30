@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow, format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useUserRoles } from "@/hooks/useUserRoles";
+import { commonThemeClasses } from "@/lib/theme-colors";
 
 type ChatMessage = {
   id: string;
@@ -205,9 +206,9 @@ const CommunityChat = () => {
   }
 
   return (
-    <div className="h-[700px] bg-gradient-to-br from-white to-gray-50 rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-      {/* Chat header s gradienty a moderním stylem */}
-      <div className="p-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white">
+    <div className={`h-[700px] ${commonThemeClasses.card} rounded-2xl shadow-sm overflow-hidden`}>
+      {/* Chat header */}
+      <div className="p-4 bg-emerald-500 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-3 h-3 bg-green-300 rounded-full animate-pulse shadow-lg"></div>
@@ -232,16 +233,16 @@ const CommunityChat = () => {
           ) : messages.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">💬</div>
-              <p className="text-gray-500 text-lg font-medium">Žádné zprávy</p>
-              <p className="text-gray-400 text-sm">Buďte první, kdo napíše!</p>
+              <p className={`${commonThemeClasses.textMuted} text-lg font-medium`}>Žádné zprávy</p>
+              <p className={`${commonThemeClasses.textMuted} text-sm opacity-75`}>Buďte první, kdo napíše!</p>
             </div>
           ) : (
             messages.map((message) => (
               <div 
                 key={message.id} 
-                className="flex gap-3 hover:bg-white/60 p-3 rounded-xl transition-all duration-200 group"
+                className={`flex gap-3 hover:bg-muted/20 p-3 rounded-xl transition-all duration-200 group`}
               >
-                <Avatar className="h-8 w-8 flex-shrink-0 ring-2 ring-white shadow-sm">
+                <Avatar className="h-8 w-8 flex-shrink-0">
                   <AvatarFallback className="text-xs bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-semibold">
                     {message.author_avatar || message.author_name.charAt(0)}
                   </AvatarFallback>
@@ -257,13 +258,13 @@ const CommunityChat = () => {
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-semibold text-gray-900">{message.author_name}</span>
-                    <span className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className={`text-sm font-semibold ${commonThemeClasses.headingPrimary}`}>{message.author_name}</span>
+                    <span className={`text-xs ${commonThemeClasses.textMuted} opacity-0 group-hover:opacity-100 transition-opacity`}>
                       {formatMessageTime(message.created_at)}
                     </span>
                     {(isAdmin || (userId && message.user_id === userId)) && message.author_name !== "Systém" && (
                       <button
-                        className="p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
+                        className={`p-1 ${commonThemeClasses.textMuted} hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity ml-auto`}
                         title="Smazat zprávu"
                         onClick={async () => {
                           if (window.confirm('Opravdu chcete smazat tuto zprávu?')) {
@@ -294,7 +295,7 @@ const CommunityChat = () => {
                       </button>
                     )}
                   </div>
-                  <div className="text-sm text-gray-700 leading-relaxed">
+                  <div className={`text-sm ${commonThemeClasses.headingPrimary} leading-relaxed`}>
                     {message.content}
                   </div>
                 </div>
@@ -305,8 +306,8 @@ const CommunityChat = () => {
         </div>
       </div>
 
-      {/* Moderní input s gradienty */}
-      <div className="p-4 bg-white border-t border-gray-100">
+      {/* Input form */}
+      <div className={`p-4 ${commonThemeClasses.card} border-t ${commonThemeClasses.border}`}>
         <form 
           className="flex gap-3 items-end" 
           onSubmit={(e) => {
@@ -319,14 +320,14 @@ const CommunityChat = () => {
               placeholder={userId ? "Napište zprávu do komunity..." : "Pro odeslání zprávy se přihlaste"}
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
-              className="border-gray-200 focus:border-emerald-400 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-sm placeholder-gray-400"
+              className="focus:border-emerald-400 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-sm"
               disabled={!userId}
             />
           </div>
           <Button 
             type="submit" 
             disabled={!newMessage.trim() || !userId}
-            className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-xl px-6 py-3 shadow-lg transition-all duration-200 hover:shadow-xl"
+            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl px-6 py-3 shadow-lg transition-all duration-200 hover:shadow-xl"
           >
             <span className="mr-2">🚀</span>
             Odeslat

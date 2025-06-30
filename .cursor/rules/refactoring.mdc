@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+Nové features, Refactoring a jiné úpravy v kódu: Prováděj vždy s maximální opatrností, raději pomalu a bezpečně, abys nic jiného nerozbil. Snaž se držet základních principů software developmentu, decoupling a čistotu kódu tak, aby byl co nejpřehlednější a optimalizovaný.

@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+Database: Máš vždy přístup k MCP supabase db (edge-funkce, tabulky), v případě potřeby práce s DB použij MCP.

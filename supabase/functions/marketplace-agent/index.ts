@@ -409,16 +409,9 @@ async function uploadImageToStorage(optimizedImage, filename, userId) {
     const base64Data = optimizedImage.replace(/^data:image\/[a-z]+;base64,/, '');
     const imageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
     
-    // Create service role client for storage operations
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!serviceRoleKey) {
-      throw new Error('Service role key not configured');
-    }
-    
-    const storageClient = createClient(supabaseUrl, serviceRoleKey);
-    
+    // Use the main supabase client (already configured with service role key)
     // Upload to Supabase Storage (using existing 'uploads' bucket)
-    const { data, error } = await storageClient
+    const { data, error } = await supabase
       .storage
       .from('uploads')
       .upload(uniqueFilename, imageBytes, {
@@ -431,8 +424,8 @@ async function uploadImageToStorage(optimizedImage, filename, userId) {
       throw error;
     }
     
-    // Get public URL using the same service role client
-    const { data: { publicUrl } } = storageClient
+    // Get public URL using the same client
+    const { data: { publicUrl } } = supabase
       .storage
       .from('uploads')
       .getPublicUrl(uniqueFilename);
