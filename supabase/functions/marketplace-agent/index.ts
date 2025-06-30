@@ -154,7 +154,7 @@ function recommendPlatforms(productData: any) {
 function extractAndCleanJSON(text) {
   console.log('Raw OpenRouter response:', text);
   
-  // Function to clean text from common prefixes (shared with manual extraction)
+  // Function to clean text from common prefixes
   const cleanText = (text: any): string => {
     if (!text || typeof text !== 'string') return String(text || '');
     return text
@@ -628,14 +628,17 @@ async function handleImageAnalysis(data, userId) {
     // Save analysis to database with platform recommendations
     const { error: dbError } = await supabase.from('marketplace_analysis_history').insert({
       user_id: userId,
-      input_type: 'images',
-      input_data: {
+      analysis_type: 'image',
+      source_data: {
         imageUrls: data.imageUrls
       },
       product_analysis: analysis,
       generated_platforms: platformData.generated_platforms,
       recommendations: platformData.recommendations,
-      status: 'completed'
+      product_name: analysis.productName || 'Neznámý produkt',
+      estimated_results: analysis.estimatedResults || {},
+      generated_ads: analysis.generatedAds || {},
+      agent_config: data.agentConfig || {}
     });
     
     if (dbError) {
@@ -657,12 +660,17 @@ async function handleImageAnalysis(data, userId) {
     try {
       await supabase.from('marketplace_analysis_history').insert({
         user_id: userId,
-        input_type: 'images',
-        input_data: {
+        analysis_type: 'image',
+        source_data: {
           imageUrls: data.imageUrls || []
         },
-        status: 'failed',
-        error_message: error.message
+        product_name: 'Chyba analýzy',
+        product_analysis: { error: error.message },
+        generated_ads: {},
+        agent_config: data.agentConfig || {},
+        generated_platforms: [],
+        estimated_results: {},
+        recommendations: {}
       });
     } catch (dbError) {
       console.error('Failed to save error to database:', dbError);
