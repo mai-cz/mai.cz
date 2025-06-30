@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
+import { logErrorToDatabase } from "@/utils/errorLogging";
 
 interface AdminMessage {
   id: string;
@@ -89,6 +90,15 @@ export const ChatWidget = () => {
       setIsLoadingData(false);
     } catch (error) {
       console.error('Error loading user data:', error);
+      // Log error to database for admin monitoring
+      await logErrorToDatabase({
+        level: 'warning',
+        category: 'user_action',
+        message: 'Failed to load user data in ChatWidget',
+        context: 'ChatWidget.loadUserData',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined
+      });
       setIsLoadingData(false);
     }
   };
@@ -108,6 +118,16 @@ export const ChatWidget = () => {
       setAdminMessages(data || []);
     } catch (error) {
       console.error('Error loading admin messages:', error);
+      // Log error to database for admin monitoring
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to load admin messages in ChatWidget',
+        context: 'ChatWidget.loadAdminMessages',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined,
+        user_id: userData?.user?.id
+      });
       toast({
         title: "Chyba načítání",
         description: "Nepodařilo se načíst zprávy.",
@@ -143,6 +163,17 @@ export const ChatWidget = () => {
       await loadAdminMessages(); // Reload messages to show the new one
     } catch (error) {
       console.error('Error sending admin message:', error);
+      // Log error to database for admin monitoring
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to send admin message in ChatWidget',
+        context: 'ChatWidget.sendAdminMessage',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined,
+        user_id: userData?.user?.id,
+        user_role: 'user'
+      });
       toast({
         title: "Chyba odeslání",
         description: "Nepodařilo se odeslat zprávu. Zkuste to prosím znovu.",
@@ -179,16 +210,16 @@ export const ChatWidget = () => {
 
       {/* Chat Widget Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-40 w-96 max-w-[calc(100vw-3rem)]">
-          <Card className="h-[500px] max-h-[70vh] shadow-2xl border border-border bg-background dark:bg-gray-900">
-            <CardHeader className="pb-4 bg-gradient-to-r from-primary to-primary/80 text-white rounded-t-lg">
+        <div className="fixed bottom-24 right-6 z-40 w-96 max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)]">
+          <Card className="h-[min(500px,calc(100vh-8rem))] shadow-2xl border border-border bg-background dark:bg-gray-900 flex flex-col">
+            <CardHeader className="pb-3 bg-gradient-to-r from-primary to-primary/80 text-white rounded-t-lg flex-shrink-0">
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
                 <Headphones className="h-5 w-5" />
                 Dotaz, zpětná vazba
               </CardTitle>
             </CardHeader>
             
-            <CardContent className="p-0 flex flex-col h-[calc(100%-4rem)]">
+            <CardContent className="p-0 flex flex-col flex-1 overflow-hidden">
               {!userData?.user ? (
                 <div className="flex-1 flex items-center justify-center p-6">
                   <div className="text-center">
@@ -201,7 +232,7 @@ export const ChatWidget = () => {
                 </div>
               ) : (
                 <>
-                  <ScrollArea className="flex-1 p-4">
+                  <ScrollArea className="flex-1 p-4 overflow-y-auto">
                     {isLoadingAdminMessages ? (
                       <div className="flex justify-center items-center h-32">
                         <div className="w-6 h-6 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -241,7 +272,7 @@ export const ChatWidget = () => {
                     <div ref={adminMessagesEndRef} />
                   </ScrollArea>
                   
-                  <div className="p-4 border-t border-border bg-background/50 dark:bg-gray-900/50 dark:border-gray-700">
+                  <div className="p-4 border-t border-border bg-background/50 dark:bg-gray-900/50 dark:border-gray-700 flex-shrink-0">
                     <div className="flex space-x-2">
                       <Input
                         value={adminMessage}
@@ -254,7 +285,7 @@ export const ChatWidget = () => {
                       <Button
                         onClick={sendAdminMessage}
                         disabled={!adminMessage.trim() || isSubmittingAdminMessage}
-                        className="px-6"
+                        className="px-4 flex-shrink-0"
                       >
                         {isSubmittingAdminMessage ? (
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

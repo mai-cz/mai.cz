@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createErrorResponse } from '../_shared/error-logging.ts';
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -24,21 +25,22 @@ Deno.serve(async (req: Request) => {
     } = await req.json();
 
     if (!product_name) {
-      return new Response(
-        JSON.stringify({ error: 'Název produktu/služby je povinný' }),
-        { 
-          status: 400,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          }
-        }
+      return createErrorResponse(
+        new Error('Chybí povinný parametr product_name'),
+        'quick-function-ad-image-generator validation',
+        400,
+        'Název produktu/služby je povinný'
       );
     }
 
     const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
     if (!REPLICATE_API_TOKEN) {
-      throw new Error('Replicate API token není nakonfigurován');
+      return createErrorResponse(
+        new Error('REPLICATE_API_TOKEN environment variable not configured'),
+        'quick-function-ad-image-generator configuration',
+        500,
+        'Replicate API token není nakonfigurován'
+      );
     }
 
     // Vytvoříme detailní prompt pro generování reklamního obrázku
@@ -72,7 +74,13 @@ Deno.serve(async (req: Request) => {
     });
 
     if (!response.ok) {
-      throw new Error(`Replicate API error: ${response.status}`);
+      const responseText = await response.text();
+      return createErrorResponse(
+        new Error(`Failed to call Replicate API - Status: ${response.status}, Response: ${responseText}`),
+        'quick-function-ad-image-generator replicate-api',
+        500,
+        `Replicate API error: ${response.status}`
+      );
     }
 
     const prediction = await response.json();
@@ -85,7 +93,12 @@ Deno.serve(async (req: Request) => {
 
     while (finalPrediction.status === 'starting' || finalPrediction.status === 'processing') {
       if (attempts >= maxAttempts) {
-        throw new Error('Timeout při generování obrázku');
+        return createErrorResponse(
+          new Error(`Image generation timeout after ${maxAttempts} attempts, prediction ID: ${finalPrediction.id}`),
+          'quick-function-ad-image-generator timeout',
+          500,
+          'Timeout při generování obrázku'
+        );
       }
       
       await new Promise(resolve => setTimeout(resolve, 1000)); // Čekej 1 sekundu
@@ -101,11 +114,21 @@ Deno.serve(async (req: Request) => {
     }
 
     if (finalPrediction.status === 'failed') {
-      throw new Error('Generování obrázku se nezdařilo');
+      return createErrorResponse(
+        new Error(`Replicate prediction failed - ID: ${finalPrediction.id}, Error: ${JSON.stringify(finalPrediction.error)}`),
+        'quick-function-ad-image-generator failed',
+        500,
+        'Generování obrázku se nezdařilo'
+      );
     }
 
     if (!finalPrediction.output || finalPrediction.output.length === 0) {
-      throw new Error('Obrázek nebyl vygenerován');
+      return createErrorResponse(
+        new Error(`No output generated - Prediction: ${JSON.stringify(finalPrediction)}`),
+        'quick-function-ad-image-generator no-output',
+        500,
+        'Obrázek nebyl vygenerován'
+      );
     }
 
     const imageUrl = finalPrediction.output[0];
@@ -137,19 +160,11 @@ Deno.serve(async (req: Request) => {
     );
 
   } catch (error) {
-    console.error('Error:', error);
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message || 'Nastala neočekávaná chyba'
-      }),
-      { 
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        }
-      }
+    return createErrorResponse(
+      error,
+      'quick-function-ad-image-generator catch',
+      500,
+      error.message || 'Nastala neočekávaná chyba'
     );
   }
 }); 

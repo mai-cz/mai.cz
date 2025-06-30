@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './use-auth';
 import { UserPersonalization, PersonalizationAnalysis } from '@/types/personalization';
 import { toast } from '@/hooks/use-toast';
+import { logErrorToDatabase } from '@/utils/errorLogging';
 
 export const usePersonalization = () => {
   const { user } = useAuth();
@@ -31,6 +32,14 @@ export const usePersonalization = () => {
 
       if (error && error.code !== 'PGRST116') {
         console.error('Error loading personalization:', error);
+        await logErrorToDatabase({
+          level: 'error',
+          category: 'api_error',
+          message: 'Failed to load user personalization data',
+          context: 'usePersonalization.loadPersonalization',
+          error_details: error,
+          user_id: user.id
+        });
         return;
       }
 
@@ -47,6 +56,14 @@ export const usePersonalization = () => {
       }
     } catch (error) {
       console.error('Error loading personalization:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'system_error',
+        message: 'Unexpected error in loadPersonalization',
+        context: 'usePersonalization.loadPersonalization.catch',
+        error_details: error,
+        user_id: user.id
+      });
     } finally {
       setLoading(false);
     }
@@ -99,6 +116,14 @@ export const usePersonalization = () => {
       });
     } catch (error) {
       console.error('Error saving personalization:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to save user personalization data',
+        context: 'usePersonalization.savePersonalization',
+        error_details: error,
+        user_id: user.id
+      });
       toast({
         title: "Chyba",
         description: "Nepodařilo se uložit nastavení.",
@@ -171,6 +196,14 @@ export const usePersonalization = () => {
       return analysis;
     } catch (error) {
       console.error('Error analyzing user data:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'system_error',
+        message: 'Failed to analyze user data for personalization',
+        context: 'usePersonalization.analyzeUserData',
+        error_details: error,
+        user_id: user.id
+      });
       return null;
     } finally {
       setAnalyzing(false);

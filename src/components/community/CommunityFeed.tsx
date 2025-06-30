@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { commonThemeClasses } from "@/lib/theme-colors";
+import { logErrorToDatabase } from "@/utils/errorLogging";
 
 type Post = {
   id: string;
@@ -76,6 +77,14 @@ const CommunityFeed = () => {
 
       if (error) {
         console.error("Error fetching posts:", error);
+        await logErrorToDatabase({
+          level: 'error',
+          category: 'api_error',
+          message: 'Failed to fetch community posts',
+          context: 'CommunityFeed.fetchPosts',
+          error_details: error,
+          user_id: userId || undefined
+        });
         toast.error("Nepodařilo se načíst příspěvky");
         return;
       }
@@ -130,6 +139,14 @@ const CommunityFeed = () => {
     
     if (error) {
       console.error("Error fetching user likes:", error);
+      await logErrorToDatabase({
+        level: 'warning',
+        category: 'api_error',
+        message: 'Failed to fetch user likes for community posts',
+        context: 'CommunityFeed.fetchUserLikes',
+        error_details: error,
+        user_id: userId
+      });
       return;
     }
     
@@ -180,6 +197,14 @@ const CommunityFeed = () => {
     
     if (error) {
       console.error("Error adding post:", error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to add community post',
+        context: 'CommunityFeed.handlePostSubmit',
+        error_details: error,
+        user_id: userId || undefined
+      });
       toast.error("Nepodařilo se přidat příspěvek");
       return;
     }
@@ -215,9 +240,25 @@ const CommunityFeed = () => {
 
       if (error) {
         console.error('Error logging community activity:', error);
+        await logErrorToDatabase({
+          level: 'warning',
+          category: 'api_error',
+          message: 'Failed to log community activity',
+          context: 'CommunityFeed.logCommunityActivity',
+          error_details: error,
+          user_id: userId || undefined
+        });
       }
     } catch (error) {
       console.error('Error logging community activity:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'system_error',
+        message: 'Unexpected error logging community activity',
+        context: 'CommunityFeed.logCommunityActivity.catch',
+        error_details: error,
+        user_id: userId || undefined
+      });
     }
   };
 
@@ -281,6 +322,14 @@ const CommunityFeed = () => {
       }
     } catch (error) {
       console.error("Error updating like:", error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'user_action',
+        message: 'Failed to update post like in community',
+        context: 'CommunityFeed.handleLike',
+        error_details: error,
+        user_id: userId || undefined
+      });
       toast.error("Nepodařilo se aktualizovat hodnocení");
     }
   };

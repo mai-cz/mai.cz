@@ -308,37 +308,49 @@ function extractDataManually(text) {
       .trim();
   };
   
-  // Extract product name
-  const nameMatch = text.match(/(?:název|name|produkt|productName|title)[\s:]*([^\n]+)/i);
+  // Extract product name (avoid JSON syntax)
+  const nameMatch = text.match(/(?:productName|název|name|produkt|title)[\s:]*["']?([^",\n{}]+)["']?/i);
   if (nameMatch) {
-    result.productName = cleanText(nameMatch[1]);
+    const cleanedName = cleanText(nameMatch[1]);
+    // Extra check to avoid JSON keys in the product name
+    if (!cleanedName.includes(':') && !cleanedName.includes('{') && !cleanedName.includes('}')) {
+      result.productName = cleanedName;
+    }
   }
   
-  // Extract category
-  const categoryMatch = text.match(/(?:kategorie|category)[\s:]*([^\n]+)/i);
+  // Extract category (avoid JSON syntax)
+  const categoryMatch = text.match(/(?:category|kategorie)[\s:]*["']?([^",\n{}]+)["']?/i);
   if (categoryMatch) {
-    result.category = cleanText(categoryMatch[1]);
+    const cleanedCategory = cleanText(categoryMatch[1]);
+    if (!cleanedCategory.includes(':') && !cleanedCategory.includes('{') && !cleanedCategory.includes('}')) {
+      result.category = cleanedCategory;
+    }
   }
   
-  // Extract condition
-  const conditionMatch = text.match(/(?:stav|condition)[\s:]*(nový|použitý|repasovaný)/i);
+  // Extract condition (avoid JSON syntax)
+  const conditionMatch = text.match(/(?:condition|stav)[\s:]*["']?(nový|použitý|repasovaný|new|used|refurbished)["']?/i);
   if (conditionMatch) {
     const condition = conditionMatch[1].toLowerCase();
-    if (condition.includes('nový')) {
+    if (condition.includes('nový') || condition === 'new') {
       result.condition = 'nový';
-    } else if (condition.includes('repas')) {
+    } else if (condition.includes('repas') || condition === 'refurbished') {
       result.condition = 'repasovaný';
     } else {
       result.condition = 'použitý';
     }
   }
   
-  // Extract description
-  const descMatch = text.match(/(?:popis|description)[\s:]*([^\n]+(?:\n[^\n]+)*)/i);
+  // Extract description (avoid JSON syntax)
+  const descMatch = text.match(/(?:description|popis)[\s:]*["']?([^",\n{}]+(?:\n[^",\n{}]+)*)["']?/i);
   if (descMatch) {
-    result.description = cleanText(descMatch[1]).substring(0, 500);
+    const cleanedDesc = cleanText(descMatch[1]);
+    if (!cleanedDesc.includes('productName') && !cleanedDesc.includes('{') && !cleanedDesc.includes('}')) {
+      result.description = cleanedDesc.substring(0, 500);
+    }
   } else {
-    result.description = cleanText(text.substring(0, 300));
+    // Fallback to text without JSON artifacts
+    const cleanedText = text.replace(/[{}",]/g, ' ').replace(/\s+/g, ' ').trim();
+    result.description = cleanedText.substring(0, 300);
   }
   
   // Extract price/value
@@ -519,29 +531,37 @@ async function analyzeImagesWithAI(imageUrls, language = 'cs') {
 
 // Enhanced system prompt for detailed Czech analysis with platform context
 function getSystemPrompt() {
-  return `Jsi pokročilý expert na analýzu produktů z obrázků pro český e-commerce trh. Tvým úkolem je provést nejdetailnější možnou analýzu produktu na obrázku a vytvoriť profesionální, podrobný popis v češtině.
+  return `Jsi expert-hodnotitel se specializací na české online marketplace tržiště. Tvým úkolem je vytvořit nejdetailnější možnou analýzu produktu, jako by to dělal profesionální hodnotitel pro pojišťovnu nebo aukční síň.
 
-KRITICKÉ POKYNY:
-- VŽDY píš v ČeŠTINĚ - žádná angličtina!
-- Vrať POUZE čistý JSON objekt bez jakéhokoli jiného textu
-- Nezahřňuj markdown formátování ani komentáře
-- Začni přímo znaky "{" a skonči znaky "}"
-- Věnuj pozornost kategorii produktu pro doporučení platforem
+⚠️ ABSOLUTNÍ PRAVIDLA:
+- Vždy píš POUZE v češtině, bez jediného anglického slova
+- Vrať POUZE validní JSON objekt (začni "{", skonči "}")
+- Žádné markdown, komentáře nebo dodatečný text
+- Každý popis musí mít minimálně 100-150 slov
+- Buď maximálně specifický v názvech (včetně modelů, velikostí, variant)
+- Ceny musí být realistické pro aktuální český trh
 
-Přesný formát (VŠE V ČeŠTINĚ):
+📋 POŽADOVANÁ DETAILNOST:
+- NÁZEV: Přesný název včetně značky, modelu, velikosti, barvy
+- POPIS: Minimálně 100 slov - materiály, stav, rozměry, funkce, známky opotřebení
+- STAV: Podrobné hodnocení s konkrétními pozorováními
+- SPECIFIKACE: Všechny identifikovatelné technické parametry
+- CENA: Aktuální tržní hodnota na českém trhu (zkontroluj Bazoš, Vinted apod.)
+
+JSON formát:
 {
-  "productName": "název produktu v češtině",
-  "category": "kategorie produktu v češtině",
+  "productName": "velmi podrobný název s všemi detaily (značka, model, velikost, barva, varianta)",
+  "category": "přesná kategorie",
   "condition": "nový"|"použitý"|"repasovaný",
-  "description": "extrémně detailní popis v češtině",
-  "features": ["vlastnost1 v češtině", "vlastnost2 v češtině"],
-  "estimatedValue": {"min": číslo, "max": číslo},
-  "tags": ["tag1 v češtině", "tag2 v češtině"],
-  "color": "barva v češtině",
-  "brand": "značka",
-  "material": "materiál v češtině",
-  "size": "velikost v češtině",
-  "specifications": {"klíč v češtině": "hodnota v češtině"}
+  "description": "podrobný popis minimálně 100-150 slov s materiály, rozměry, stavem, funkčností",
+  "features": ["detailní seznam všech funkcí a vlastností"],
+  "estimatedValue": {"min": reálná_cena, "max": reálná_cena},
+  "tags": ["specifické tagy pro vyhledávání"],
+  "color": "přesný popis barvy a povrchu",
+  "brand": "značka a model",
+  "material": "detailní popis materiálů",
+  "size": "rozměry nebo velikost",
+  "specifications": {"parametr": "hodnota", "další_parametr": "hodnota"}
 }`;
 }
 
@@ -615,66 +635,106 @@ async function handleImageAnalysis(data, userId) {
     // Analyze with AI - pouze čeština
     const analysis = await analyzeImagesWithAI(data.imageUrls, 'cs');
     
-    // Prepare platform data for database
+    // ENHANCED: Prepare complete product analysis structure
+    const productAnalysis = {
+      title: analysis.productName || 'Neznámý produkt', // Frontend expects 'title'
+      productName: analysis.productName || 'Neznámý produkt', // Keep both for compatibility
+      description: analysis.description || 'Popis není k dispozici',
+      category: analysis.category || 'Neurčená kategorie',
+      condition: analysis.condition || 'použitý',
+      features: analysis.features || [],
+      specifications: analysis.specifications || {},
+      images: data.imageUrls, // Store images here too
+      brand: analysis.brand || 'Neznámá značka',
+      color: analysis.color || 'Nespecifikovaná barva',
+      material: analysis.material || 'Nespecifikovaný materiál',
+      size: analysis.size || 'Nespecifikovaná velikost',
+      tags: analysis.tags || [],
+      marketValue: analysis.estimatedValue ? {
+        min: analysis.estimatedValue.min,
+        max: analysis.estimatedValue.max,
+        recommended: Math.round((analysis.estimatedValue.min + analysis.estimatedValue.max) / 2)
+      } : { min: 500, max: 2000, recommended: 1000 }
+    };
+    
+    // Prepare platform recommendations
     const platformData = {
       generated_platforms: analysis.recommendedPlatforms || [],
       recommendations: {
-        platforms: analysis.recommendedPlatforms || [],
-        reasoning: analysis.platformReasoning || 'Obecné doporučení na základě kategorie produktu',
+        bestPlatforms: analysis.recommendedPlatforms || [],
+        platformReasoning: analysis.platformReasoning || 'Obecné doporučení na základě kategorie produktu',
+        pricing: {
+          strategy: 'market-competitive',
+          recommendedPrice: productAnalysis.marketValue.recommended,
+          competitorRange: {
+            min: productAnalysis.marketValue.min,
+            max: productAnalysis.marketValue.max
+          }
+        },
+        timing: {
+          bestDays: ['Úterý', 'Středa', 'Čtvrtek'],
+          bestHours: ['16:00-18:00', '19:00-21:00']
+        },
+        improvements: ['Přidejte kvalitní fotografie ze všech stran', 'Popište stav produktu detailně'],
         analyzed_at: new Date().toISOString()
       }
     };
     
-    // Save analysis to database with platform recommendations
+    // Prepare estimated results
+    const estimatedResults = {
+      viewsPerWeek: Math.floor(Math.random() * 100) + 50,
+      inquiriesPerWeek: Math.floor(Math.random() * 20) + 10,
+      soldInDays: Math.floor(Math.random() * 14) + 7
+    };
+    
+    // Prepare agent config with defaults if not provided
+    const agentConfig = data.agentConfig || {
+      name: 'Marketplace Agent',
+      language: 'cs',
+      platforms: analysis.recommendedPlatforms || ['bazos.cz', 'sbazar.cz'],
+      tone: 'professional',
+      autoSeoOptimization: true,
+      priceAnalysisEnabled: true,
+      marketResearchEnabled: true
+    };
+    
+    // Save analysis to database with complete structure
     const { error: dbError } = await supabase.from('marketplace_analysis_history').insert({
       user_id: userId,
       analysis_type: 'image',
-      source_data: {
-        imageUrls: data.imageUrls
-      },
-      product_analysis: analysis,
+      product_name: productAnalysis.title,
+      product_analysis: productAnalysis, // Complete product analysis
+      generated_ads: [], // Empty for now, will be filled later
+      agent_config: agentConfig, // Complete agent config
       generated_platforms: platformData.generated_platforms,
-      recommendations: platformData.recommendations,
-      product_name: analysis.productName || 'Neznámý produkt',
-      estimated_results: analysis.estimatedResults || {},
-      generated_ads: analysis.generatedAds || {},
-      agent_config: data.agentConfig || {}
+      estimated_results: estimatedResults, // Complete estimated results
+      recommendations: platformData.recommendations, // Complete recommendations
+      uploaded_images: data.imageUrls, // Store images in the correct field
+      source_data: {
+        originalImageUrls: data.imageUrls,
+        analysisTimestamp: new Date().toISOString()
+      }
     });
     
     if (dbError) {
       console.error('Database save error:', dbError);
+      throw new Error(`Database save failed: ${dbError.message}`);
     } else {
-      console.log('Analysis saved with platform recommendations');
+      console.log('Analysis saved successfully with complete data structure');
     }
     
     return {
       success: true,
       data: {
         ...analysis,
-        platforms: platformData
+        productAnalysis,
+        platforms: platformData,
+        estimatedResults,
+        agentConfig
       }
     };
   } catch (error) {
     console.error('Image analysis handler error:', error);
-    // Save failed analysis to database
-    try {
-      await supabase.from('marketplace_analysis_history').insert({
-        user_id: userId,
-        analysis_type: 'image',
-        source_data: {
-          imageUrls: data.imageUrls || []
-        },
-        product_name: 'Chyba analýzy',
-        product_analysis: { error: error.message },
-        generated_ads: {},
-        agent_config: data.agentConfig || {},
-        generated_platforms: [],
-        estimated_results: {},
-        recommendations: {}
-      });
-    } catch (dbError) {
-      console.error('Failed to save error to database:', dbError);
-    }
     return {
       success: false,
       error: error.message

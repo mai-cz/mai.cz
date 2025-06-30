@@ -61,7 +61,7 @@ interface UserData {
 }
 
 interface UserActivity {
-  type: 'login' | 'quick_function' | 'community_post' | 'data_upload' | 'news_view';
+  type: 'login' | 'quick_function' | 'community_post' | 'data_upload' | 'news_view' | 'marketplace_agent' | 'user_activity' | 'community_message' | 'brand_activity';
   title: string;
   description?: string;
   timestamp: string;
@@ -131,7 +131,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
         .select('created_at, function_title, function_type')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(5);
+        .limit(10);
 
       if (quickFunctions) {
         quickFunctions.forEach(qf => {
@@ -146,13 +146,63 @@ function UserActivitiesCard({ userId }: { userId: string }) {
         });
       }
 
+      // Načíst marketplace agent výstupy
+      try {
+        const { data: marketplaceOutputs } = await supabase
+          .from('marketplace_agent_history')
+          .select('created_at, analysis_type, platform')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        if (marketplaceOutputs) {
+          marketplaceOutputs.forEach(output => {
+            activitiesData.push({
+              type: 'marketplace_agent',
+              title: 'Marketplace agent',
+              description: `${output.analysis_type || 'Analýza'} - ${output.platform || 'N/A'}`,
+              timestamp: output.created_at,
+              icon: <MessageSquareIcon className="w-4 h-4" />,
+              color: 'text-orange-600 dark:text-orange-400'
+            });
+          });
+        }
+      } catch (error) {
+        // Tabulka neexistuje - ignorujeme
+      }
+
+      // Načíst user activities (obecné aktivity)
+      try {
+        const { data: userActivities } = await supabase
+          .from('user_activities')
+          .select('created_at, activity_type, title, description')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        if (userActivities) {
+          userActivities.forEach(activity => {
+            activitiesData.push({
+              type: 'user_activity',
+              title: activity.title || activity.activity_type,
+              description: activity.description,
+              timestamp: activity.created_at,
+              icon: <FileText className="w-4 h-4" />,
+              color: 'text-indigo-600 dark:text-indigo-400'
+            });
+          });
+        }
+      } catch (error) {
+        // Tabulka neexistuje - ignorujeme
+      }
+
       // Načíst příspěvky v komunitě
       const { data: communityPosts } = await supabase
         .from('community_posts')
         .select('created_at, title, content')
         .eq('author_id', userId)
         .order('created_at', { ascending: false })
-        .limit(5);
+        .limit(8);
 
       if (communityPosts) {
         communityPosts.forEach(post => {
@@ -167,6 +217,31 @@ function UserActivitiesCard({ userId }: { userId: string }) {
         });
       }
 
+      // Načíst zprávy v komunitě
+      try {
+        const { data: communityMessages } = await supabase
+          .from('community_messages')
+          .select('created_at, content')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(5);
+
+        if (communityMessages) {
+          communityMessages.forEach(message => {
+            activitiesData.push({
+              type: 'community_message',
+              title: 'Zpráva v live chatu',
+              description: message.content?.substring(0, 50) + '...',
+              timestamp: message.created_at,
+              icon: <MessageSquareIcon className="w-4 h-4" />,
+              color: 'text-emerald-600 dark:text-emerald-400'
+            });
+          });
+        }
+      } catch (error) {
+        // Tabulka neexistuje - ignorujeme
+      }
+
       // Načíst nahrání dat (pokud existuje tabulka)
       try {
         const { data: uploads } = await supabase
@@ -174,7 +249,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
           .select('created_at, filename, file_type')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(3);
+          .limit(5);
 
         if (uploads) {
           uploads.forEach(upload => {
@@ -185,6 +260,31 @@ function UserActivitiesCard({ userId }: { userId: string }) {
               timestamp: upload.created_at,
               icon: <FileText className="w-4 h-4" />,
               color: 'text-purple-600 dark:text-purple-400'
+            });
+          });
+        }
+      } catch (error) {
+        // Tabulka neexistuje - ignorujeme
+      }
+
+      // Načíst brand memory aktivity
+      try {
+        const { data: brandActivities } = await supabase
+          .from('brand_profiles')
+          .select('created_at, name, updated_at')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(3);
+
+        if (brandActivities) {
+          brandActivities.forEach(brand => {
+            activitiesData.push({
+              type: 'brand_activity',
+              title: 'Brand profil',
+              description: `Práce s brand profilem: ${brand.name}`,
+              timestamp: brand.updated_at || brand.created_at,
+              icon: <User className="w-4 h-4" />,
+              color: 'text-pink-600 dark:text-pink-400'
             });
           });
         }
@@ -205,9 +305,9 @@ function UserActivitiesCard({ userId }: { userId: string }) {
         });
       }
 
-      // Seřadit podle času a vzít jen posledních 10
+      // Seřadit podle času a vzít jen posledních 20 aktivit
       activitiesData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-      setActivities(activitiesData.slice(0, 10));
+      setActivities(activitiesData.slice(0, 20));
 
     } catch (error) {
       console.error('Error fetching user activities:', error);

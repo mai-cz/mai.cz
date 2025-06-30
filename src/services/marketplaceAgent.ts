@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { logErrorToDatabase } from '@/utils/errorLogging';
 
 // Get the Supabase URL directly from the client config
 const SUPABASE_URL = 'https://rfqtmyzhzfibmtxuzgpl.supabase.co';
@@ -122,6 +123,19 @@ export class MarketplaceAgentService {
       const errorText = await response.text();
       console.error('API Error response:', errorText);
       
+      // Log API error to database
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: `Marketplace API call failed: ${action}`,
+        context: 'MarketplaceAgentService.callAPI',
+        error_details: {
+          action,
+          status: response.status,
+          responseText: errorText
+        }
+      });
+      
       try {
         const errorData = JSON.parse(errorText);
         throw new Error(errorData.error || `HTTP ${response.status}`);
@@ -151,6 +165,13 @@ export class MarketplaceAgentService {
       
     } catch (error) {
       console.error('Upload error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to upload image to marketplace',
+        context: 'MarketplaceAgentService.uploadImage',
+        error_details: error
+      });
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Chyba při nahrávání obrázku'
@@ -179,6 +200,13 @@ export class MarketplaceAgentService {
       
     } catch (error) {
       console.error('Image analysis error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to analyze images in marketplace',
+        context: 'MarketplaceAgentService.analyzeImages',
+        error_details: error
+      });
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Chyba při analýze obrázků'
@@ -193,6 +221,13 @@ export class MarketplaceAgentService {
       return result;
     } catch (error) {
       console.error('URL analysis error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to analyze URL in marketplace',
+        context: 'MarketplaceAgentService.analyzeURL',
+        error_details: error
+      });
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Chyba při analýze URL'
@@ -228,6 +263,16 @@ export class MarketplaceAgentService {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Ad generation API error:', errorText);
+        await logErrorToDatabase({
+          level: 'error',
+          category: 'api_error',
+          message: 'Failed to generate ads in marketplace',
+          context: 'MarketplaceAgentService.generateAds',
+          error_details: {
+            status: response.status,
+            responseText: errorText
+          }
+        });
         throw new Error(errorText || `HTTP ${response.status}`);
       }
       
@@ -235,6 +280,13 @@ export class MarketplaceAgentService {
       
     } catch (error) {
       console.error('Ad generation error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Ad generation failed in marketplace service',
+        context: 'MarketplaceAgentService.generateAds.catch',
+        error_details: error
+      });
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Chyba při generování inzerátů'

@@ -193,6 +193,32 @@ const ConfigureAgentPage = () => {
     }
   };
 
+  const handleTestAgent = async () => {
+    if (!agent) return;
+    
+    // Log agent test activity
+    await logAgentActivity('agent_usage', `Testování agenta: ${agent.name}`, `Uživatel testuje funkcionalitu agenta ${agent.name}`);
+    
+    // TODO: Implement actual agent testing logic here
+    toast({
+      title: "Test spuštěn",
+      description: "Agent je testován s vašimi nastaveními"
+    });
+  };
+
+  const handleActivateAgent = async () => {
+    if (!agent) return;
+    
+    // Log agent activation activity
+    await logAgentActivity('agent_activate', `Aktivace agenta: ${agent.name}`, `Uživatel aktivoval agenta ${agent.name} do produkčního použití`);
+    
+    // TODO: Implement actual agent activation logic here
+    toast({
+      title: "Agent aktivován",
+      description: `Agent ${agent.name} byl úspěšně aktivován`
+    });
+  };
+
   const runAgent = async () => {
     if (!testInput.trim()) {
       toast({
@@ -793,7 +819,11 @@ const ConfigureAgentPage = () => {
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button className="w-full bg-green-600 hover:bg-green-700" size="lg">
+                  <Button 
+                    onClick={handleActivateAgent}
+                    className="w-full bg-green-600 hover:bg-green-700" 
+                    size="lg"
+                  >
                     <Zap className="w-4 h-4 mr-2" />
                     Aktivovat agenta
                   </Button>

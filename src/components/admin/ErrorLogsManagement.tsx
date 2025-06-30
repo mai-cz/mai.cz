@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCw, Search, Trash2, Database, AlertTriangle, Info, AlertCircle, XCircle } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase';
 
 interface ErrorLog {
   id: string;
@@ -34,94 +34,50 @@ export function ErrorLogsManagement() {
   const fetchErrorLogs = async () => {
     setIsLoading(true);
     try {
-      // Simulace načítání a zobrazení mock dat pro demonstraci
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      // Mock data pro demonstraci error logů
-      const mockLogs: ErrorLog[] = [
-        {
-          id: '1',
-          level: 'error',
-          category: 'api_error',
-          message: 'Failed to fetch user data from Supabase',
-          context: 'UserManagement component',
-          user_id: 'user123',
-          user_role: 'user',
-          error_details: { code: 'PGRST116', details: 'The result contains 0 rows' },
-          stack_trace: 'Error: PGRST116\n    at fetchUserData (UserManagement.tsx:45)',
-          url: '/admin',
-          user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: '2',
-          level: 'warning',
-          category: 'user_action',
-          message: 'User attempted to access restricted content',
-          context: 'Course access validation',
-          user_id: 'user456',
-          user_role: 'user',
-          url: '/akademie/premium-course',
-          created_at: new Date(Date.now() - 3600000).toISOString()
-        },
-        {
-          id: '3',
-          level: 'critical',
-          category: 'system_error',
-          message: 'Database connection timeout',
-          context: 'Supabase client initialization',
-          error_details: { timeout: 30000, retries: 3 },
-          stack_trace: 'TimeoutError: Connection timeout\n    at supabase.connect()',
-          created_at: new Date(Date.now() - 7200000).toISOString()
-        },
-        {
-          id: '4',
-          level: 'info',
-          category: 'user_action',
-          message: 'User successfully completed onboarding',
-          context: 'Onboarding wizard',
-          user_id: 'user789',
-          user_role: 'user',
-          url: '/onboarding',
-          created_at: new Date(Date.now() - 10800000).toISOString()
-        },
-        {
-          id: '5',
-          level: 'error',
-          category: 'validation_error',
-          message: 'Invalid email format in registration form',
-          context: 'User registration',
-          user_id: 'user999',
-          user_role: 'user',
-          error_details: { field: 'email', value: 'invalid-email' },
-          url: '/registrace',
-          created_at: new Date(Date.now() - 14400000).toISOString()
-        }
-      ];
+      // Build Supabase query with filters
+      let query = supabase
+        .from('error_logs')
+        .select('*');
 
-      // Filtrování podle úrovně
-      let filteredLogs = mockLogs;
+      // Apply level filter
       if (levelFilter !== 'all') {
-        filteredLogs = filteredLogs.filter(log => log.level === levelFilter);
+        query = query.eq('level', levelFilter);
       }
 
-      // Filtrování podle kategorie
+      // Apply category filter
       if (categoryFilter !== 'all') {
-        filteredLogs = filteredLogs.filter(log => log.category === categoryFilter);
+        query = query.eq('category', categoryFilter);
       }
 
-      // Filtrování podle vyhledávacího termínu
-      if (searchTerm) {
-        filteredLogs = filteredLogs.filter(log => 
-          log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          log.context?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          log.user_id?.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+      // Apply search filter
+      if (searchTerm.trim()) {
+        query = query.or(`message.ilike.%${searchTerm.trim()}%,context.ilike.%${searchTerm.trim()}%,user_id.ilike.%${searchTerm.trim()}%`);
       }
 
-      setErrorLogs(filteredLogs);
+      // Order and limit
+      query = query.order('created_at', { ascending: false }).limit(100);
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Supabase error fetching error logs:', error);
+        toast({
+          title: "Chyba načítání",
+          description: "Nepodařilo se načíst error logy z databáze.",
+          variant: "destructive",
+        });
+        setErrorLogs([]);
+        return;
+      }
+
+      setErrorLogs(data || []);
     } catch (err) {
       console.error('Error fetching error logs:', err);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se načíst error logy.",
+        variant: "destructive",
+      });
       setErrorLogs([]);
     } finally {
       setIsLoading(false);
@@ -130,8 +86,25 @@ export function ErrorLogsManagement() {
 
   const clearOldLogs = async () => {
     try {
-      // Simulace mazání starých logů
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Calculate date 30 days ago
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      // Use Supabase client to delete old logs
+      const { error } = await supabase
+        .from('error_logs')
+        .delete()
+        .lt('created_at', thirtyDaysAgo.toISOString());
+
+      if (error) {
+        console.error('Supabase error clearing old logs:', error);
+        toast({
+          title: "Chyba",
+          description: "Nepodařilo se smazat staré logy.",
+          variant: "destructive",
+        });
+        return;
+      }
       
       toast({
         title: "Úspěch",

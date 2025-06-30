@@ -1,34 +1,10 @@
-import { useState, useEffect } from "react";
-import { MessageSquare, Eye, Reply, Search, Filter, MoreVertical, Clock, User, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { supabase } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
-import { formatDistanceToNow } from "date-fns";
-import { cs } from "date-fns/locale";
+import React, { useState, useEffect } from 'react';
+import { Search, Eye, Trash2, Calendar, User, Mail, MessageSquare, Filter, RefreshCw } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import { formatDistanceToNow } from 'date-fns';
+import { cs } from 'date-fns/locale';
 
-interface AdminMessage {
+interface Message {
   id: string;
   user_id: string;
   sender_name: string;
@@ -43,92 +19,81 @@ interface AdminMessage {
   updated_at: string;
 }
 
-const AdminMessagesManagement = () => {
-  const [messages, setMessages] = useState<AdminMessage[]>([]);
-  const [filteredMessages, setFilteredMessages] = useState<AdminMessage[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedMessage, setSelectedMessage] = useState<AdminMessage | null>(null);
-  const [replyText, setReplyText] = useState('');
-  const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
-  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'replied' | 'unreplied'>('all');
-  const { toast } = useToast();
+interface FilterOptions {
+  status: 'all' | 'read' | 'unread';
+  dateRange: string;
+  searchTerm: string;
+}
 
-  const loadMessages = async () => {
-    setIsLoading(true);
+const AdminMessagesManagement: React.FC = () => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
+  const [filters, setFilters] = useState<FilterOptions>({
+    status: 'all',
+    dateRange: '',
+    searchTerm: ''
+  });
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
+
+  const MESSAGES_PER_PAGE = 10;
+
+  // Načtení zpráv z databáze
+  const fetchMessages = async () => {
     try {
-      const { data, error } = await supabase
+      setLoading(true);
+      let query = supabase
         .from('admin_messages')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*', { count: 'exact' });
 
-      if (error) throw error;
+      // Aplikování filtrů
+      if (filters.status === 'read') {
+        query = query.eq('is_read', true);
+      } else if (filters.status === 'unread') {
+        query = query.eq('is_read', false);
+      }
+
+             if (filters.searchTerm) {
+         query = query.or(`sender_name.ilike.%${filters.searchTerm}%,sender_email.ilike.%${filters.searchTerm}%,message.ilike.%${filters.searchTerm}%,admin_reply.ilike.%${filters.searchTerm}%`);
+       }
+
+      if (filters.dateRange) {
+        const days = parseInt(filters.dateRange);
+        const fromDate = new Date();
+        fromDate.setDate(fromDate.getDate() - days);
+        query = query.gte('created_at', fromDate.toISOString());
+      }
+
+      const from = (currentPage - 1) * MESSAGES_PER_PAGE;
+      const to = from + MESSAGES_PER_PAGE - 1;
+
+      const { data, error, count } = await query
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (error) {
+        console.error('Chyba při načítání zpráv:', error);
+        return;
+      }
+
       setMessages(data || []);
-      setFilteredMessages(data || []);
+      setTotalCount(count || 0);
     } catch (error) {
-      console.error('Error loading admin messages:', error);
-      toast({
-        title: "Chyba načítání",
-        description: "Nepodařilo se načíst zprávy.",
-        variant: "destructive"
-      });
+      console.error('Chyba při načítání zpráv:', error);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
+  // Načtení zpráv při změně filtrů nebo stránky
   useEffect(() => {
-    loadMessages();
+    fetchMessages();
+  }, [filters, currentPage]);
 
-    // Set up realtime subscription for new messages
-    const subscription = supabase
-      .channel('admin_messages_management')
-      .on('postgres_changes', { 
-        event: '*', 
-        schema: 'public', 
-        table: 'admin_messages' 
-      }, () => {
-        loadMessages();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(subscription);
-    };
-  }, []);
-
-  // Filter messages based on search and status
-  useEffect(() => {
-    let filtered = messages;
-
-    // Search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(msg =>
-        msg.sender_name.toLowerCase().includes(query) ||
-        msg.sender_email.toLowerCase().includes(query) ||
-        msg.message.toLowerCase().includes(query) ||
-        (msg.admin_reply && msg.admin_reply.toLowerCase().includes(query))
-      );
-    }
-
-    // Status filter
-    switch (statusFilter) {
-      case 'unread':
-        filtered = filtered.filter(msg => !msg.is_read);
-        break;
-      case 'replied':
-        filtered = filtered.filter(msg => msg.is_replied);
-        break;
-      case 'unreplied':
-        filtered = filtered.filter(msg => !msg.is_replied);
-        break;
-    }
-
-    setFilteredMessages(filtered);
-  }, [messages, searchQuery, statusFilter]);
-
+  // Označení zprávy jako přečtená
   const markAsRead = async (messageId: string) => {
     try {
       const { error } = await supabase
@@ -136,375 +101,382 @@ const AdminMessagesManagement = () => {
         .update({ is_read: true })
         .eq('id', messageId);
 
-      if (error) throw error;
-      
-      // Update local state
-      setMessages(prev => prev.map(msg => 
+      if (error) {
+        console.error('Chyba při označování zprávy:', error);
+        return;
+      }
+
+      // Aktualizace lokálního stavu
+      setMessages(messages.map(msg => 
         msg.id === messageId ? { ...msg, is_read: true } : msg
       ));
+
+      if (selectedMessage && selectedMessage.id === messageId) {
+        setSelectedMessage({ ...selectedMessage, is_read: true });
+      }
     } catch (error) {
-      console.error('Error marking message as read:', error);
-      toast({
-        title: "Chyba",
-        description: "Nepodařilo se označit zprávu jako přečtenou.",
-        variant: "destructive"
-      });
+      console.error('Chyba při označování zprávy:', error);
     }
   };
 
-  const sendReply = async () => {
-    if (!selectedMessage || !replyText.trim()) return;
-
-    setIsSubmittingReply(true);
+  // Smazání zprávy
+  const deleteMessage = async (messageId: string) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('admin_messages')
+        .delete()
+        .eq('id', messageId);
+
+      if (error) {
+        console.error('Chyba při mazání zprávy:', error);
+        return;
+      }
+
+      // Aktualizace lokálního stavu
+      setMessages(messages.filter(msg => msg.id !== messageId));
       
-      const { error } = await supabase
-        .from('admin_messages')
-        .update({
-          admin_reply: replyText,
-          is_replied: true,
-          is_read: true,
-          replied_at: new Date().toISOString(),
-          replied_by: user?.id
-        })
-        .eq('id', selectedMessage.id);
+      if (selectedMessage && selectedMessage.id === messageId) {
+        setSelectedMessage(null);
+      }
 
-      if (error) throw error;
-
-      toast({
-        title: "Odpověď odeslána",
-        description: "Vaše odpověď byla odeslána uživateli.",
-      });
-
-      setIsReplyDialogOpen(false);
-      setReplyText('');
-      setSelectedMessage(null);
-      await loadMessages();
+      setTotalCount(prev => prev - 1);
     } catch (error) {
-      console.error('Error sending reply:', error);
-      toast({
-        title: "Chyba odeslání",
-        description: "Nepodařilo se odeslat odpověď.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsSubmittingReply(false);
+      console.error('Chyba při mazání zprávy:', error);
     }
   };
 
-  const markAllAsRead = async () => {
-    try {
-      const { error } = await supabase
-        .from('admin_messages')
-        .update({ is_read: true })
-        .eq('is_read', false);
+  const handleDeleteClick = (messageId: string) => {
+    setMessageToDelete(messageId);
+    setIsDeleteDialogOpen(true);
+  };
 
-      if (error) throw error;
-
-      toast({
-        title: "Hotovo",
-        description: "Všechny zprávy byly označeny jako přečtené.",
-      });
-
-      await loadMessages();
-    } catch (error) {
-      console.error('Error marking all as read:', error);
-      toast({
-        title: "Chyba",
-        description: "Nepodařilo se označit všechny zprávy jako přečtené.",
-        variant: "destructive"
-      });
+  const confirmDelete = () => {
+    if (messageToDelete) {
+      deleteMessage(messageToDelete);
+      setMessageToDelete(null);
+      setIsDeleteDialogOpen(false);
     }
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      status: 'all',
+      dateRange: '',
+      searchTerm: ''
+    });
+    setCurrentPage(1);
   };
 
   const unreadCount = messages.filter(msg => !msg.is_read).length;
-  const repliedCount = messages.filter(msg => msg.is_replied).length;
+  const totalPages = Math.ceil(totalCount / MESSAGES_PER_PAGE);
 
   return (
     <div className="space-y-6">
-      {/* Header with stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Celkem zpráv</p>
-                <p className="text-2xl font-bold">{messages.length}</p>
-              </div>
-              <MessageSquare className="h-8 w-8 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Nepřečtené</p>
-                <p className="text-2xl font-bold text-red-600">{unreadCount}</p>
-              </div>
-              <Eye className="h-8 w-8 text-red-600" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Odpovězené</p>
-                <p className="text-2xl font-bold text-green-600">{repliedCount}</p>
-              </div>
-              <Reply className="h-8 w-8 text-green-600" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Čekající</p>
-                <p className="text-2xl font-bold text-orange-600">{messages.length - repliedCount}</p>
-              </div>
-              <Clock className="h-8 w-8 text-orange-600" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Správa zpráv</h2>
+          <p className="text-gray-600 mt-1">
+            Celkem {totalCount} zpráv
+            {unreadCount > 0 && (
+              <span className="ml-2 px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
+                {unreadCount} nepřečtených
+              </span>
+            )}
+          </p>
+        </div>
+        <button
+          onClick={fetchMessages}
+          disabled={loading}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          Obnovit
+        </button>
       </div>
 
-      {/* Controls */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5" />
-              Správa zpráv od uživatelů
-            </CardTitle>
-            <div className="flex flex-col sm:flex-row gap-2">
-              {unreadCount > 0 && (
-                <Button onClick={markAllAsRead} variant="outline" size="sm">
-                  Označit vše jako přečtené
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Hledat ve zprávách..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
-              <SelectTrigger className="w-[180px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Všechny zprávy</SelectItem>
-                <SelectItem value="unread">Nepřečtené</SelectItem>
-                <SelectItem value="replied">Odpovězené</SelectItem>
-                <SelectItem value="unreplied">Neodpovězené</SelectItem>
-              </SelectContent>
-            </Select>
+      {/* Filtry */}
+      <div className="bg-white p-4 rounded-lg shadow-sm border">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {/* Vyhledávání */}
+          <div className="relative">
+            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Hledat v zprávách..."
+              value={filters.searchTerm}
+              onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
           </div>
 
-          {/* Messages List */}
-          <ScrollArea className="h-[600px]">
-            {isLoading ? (
-              <div className="flex justify-center items-center h-32">
-                <div className="w-6 h-6 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-              </div>
-            ) : filteredMessages.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <MessageSquare className="h-12 w-12 mx-auto mb-4" />
-                <p className="font-medium">Žádné zprávy</p>
-                <p className="text-sm">
-                  {searchQuery || statusFilter !== 'all' 
-                    ? 'Nenalezeny žádné zprávy odpovídající filtrům.'
-                    : 'Zatím jste neobdrželi žádné zprávy od uživatelů.'
+          {/* Status */}
+          <select
+            value={filters.status}
+            onChange={(e) => setFilters({ ...filters, status: e.target.value as FilterOptions['status'] })}
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="all">Všechny zprávy</option>
+            <option value="unread">Nepřečtené</option>
+            <option value="read">Přečtené</option>
+          </select>
+
+          {/* Datum */}
+          <select
+            value={filters.dateRange}
+            onChange={(e) => setFilters({ ...filters, dateRange: e.target.value })}
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="">Všechna data</option>
+            <option value="1">Dnes</option>
+            <option value="7">Posledních 7 dní</option>
+            <option value="30">Posledních 30 dní</option>
+            <option value="90">Posledních 90 dní</option>
+          </select>
+
+          {/* Reset */}
+          <button
+            onClick={resetFilters}
+            className="flex items-center gap-2 px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
+            <Filter className="w-4 h-4" />
+            Resetovat
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Seznam zpráv */}
+        <div className="space-y-4">
+          {loading ? (
+            <div className="text-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="mt-2 text-gray-600">Načítání zpráv...</p>
+            </div>
+          ) : messages.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+              <p>Žádné zprávy nebyly nalezeny</p>
+            </div>
+          ) : (
+            messages.map((message) => (
+              <div
+                key={message.id}
+                className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+                  selectedMessage?.id === message.id
+                    ? 'border-blue-500 bg-blue-50'
+                    : message.is_read
+                    ? 'border-gray-200 bg-white hover:bg-gray-50'
+                    : 'border-yellow-200 bg-yellow-50 hover:bg-yellow-100'
+                }`}
+                onClick={() => {
+                  setSelectedMessage(message);
+                  if (!message.is_read) {
+                    markAsRead(message.id);
                   }
-                </p>
+                }}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <User className="w-4 h-4 text-gray-400" />
+                      <span className="font-medium text-gray-900 truncate">
+                        {message.sender_name}
+                      </span>
+                      {!message.is_read && (
+                        <span className="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full"></span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Mail className="w-4 h-4 text-gray-400" />
+                      <span className="text-sm text-gray-600 truncate">
+                        {message.sender_email}
+                      </span>
+                    </div>
+                                         <div className="flex items-center gap-2 mb-1">
+                       {message.is_replied && (
+                         <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                           Odpovězeno
+                         </span>
+                       )}
+                     </div>
+                    <p className="text-sm text-gray-600 line-clamp-2">
+                      {message.message}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                      <Calendar className="w-3 h-3" />
+                      {formatDistanceToNow(new Date(message.created_at), {
+                        addSuffix: true,
+                        locale: cs
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 ml-4">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedMessage(message);
+                      }}
+                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      title="Zobrazit detail"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteClick(message.id);
+                      }}
+                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      title="Smazat zprávu"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredMessages.map((message) => (
-                  <Card key={message.id} className={`transition-colors ${
-                    !message.is_read ? 'bg-blue-50 border-blue-200' : ''
-                  }`}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-muted-foreground" />
-                              <span className="font-medium">{message.sender_name}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <Mail className="h-3 w-3" />
-                              <span>{message.sender_email}</span>
-                            </div>
-                            <div className="flex gap-2">
-                              {!message.is_read && (
-                                <Badge variant="destructive" className="text-xs">
-                                  Nová
-                                </Badge>
-                              )}
-                              {message.is_replied && (
-                                <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-800">
-                                  Odpovězeno
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          
-                          <div className="space-y-3">
-                            <div>
-                              <p className="text-sm font-medium text-muted-foreground mb-1">Zpráva od uživatele:</p>
-                              <p className="text-sm whitespace-pre-wrap bg-muted/50 p-3 rounded-lg">
-                                {message.message}
-                              </p>
-                            </div>
-                            
-                            {message.admin_reply && (
-                              <div>
-                                <p className="text-sm font-medium text-muted-foreground mb-1">Vaše odpověď:</p>
-                                <p className="text-sm whitespace-pre-wrap bg-green-50 dark:bg-green-950/30 p-3 rounded-lg">
-                                  {message.admin_reply}
-                                </p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  Odpovězeno {formatDistanceToNow(new Date(message.replied_at!), {
-                                    addSuffix: true,
-                                    locale: cs
-                                  })}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                          
-                          <div className="flex items-center justify-between mt-3">
-                            <p className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(message.created_at), {
-                                addSuffix: true,
-                                locale: cs
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                        
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {!message.is_read && (
-                              <DropdownMenuItem onClick={() => markAsRead(message.id)}>
-                                <Eye className="h-4 w-4 mr-2" />
-                                Označit jako přečtené
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedMessage(message);
-                                setReplyText(message.admin_reply || '');
-                                setIsReplyDialogOpen(true);
-                                if (!message.is_read) {
-                                  markAsRead(message.id);
-                                }
-                              }}
-                            >
-                              <Reply className="h-4 w-4 mr-2" />
-                              {message.is_replied ? 'Upravit odpověď' : 'Odpovědět'}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </ScrollArea>
-        </CardContent>
-      </Card>
+            ))
+          )}
 
-      {/* Reply Dialog */}
-      <Dialog open={isReplyDialogOpen} onOpenChange={setIsReplyDialogOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Odpověď na zprávu</DialogTitle>
-            <DialogDescription>
-              Odpovídáte uživateli {selectedMessage?.sender_name} ({selectedMessage?.sender_email})
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedMessage && (
-            <div className="space-y-4">
-              <div className="p-4 bg-muted rounded-lg">
-                <p className="text-sm font-medium mb-2">Původní zpráva:</p>
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                  {selectedMessage.message}
-                </p>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Odeslána {formatDistanceToNow(new Date(selectedMessage.created_at), {
-                    addSuffix: true,
-                    locale: cs
-                  })}
-                </p>
+          {/* Stránkování */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-lg">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-700">
+                  Stránka {currentPage} z {totalPages}
+                </span>
               </div>
-              
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  {selectedMessage.admin_reply ? 'Upravit odpověď:' : 'Vaše odpověď:'}
-                </label>
-                <Textarea
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Napište svou odpověď..."
-                  className="min-h-[120px]"
-                />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                  className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Předchozí
+                </button>
+                <button
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                  className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Další
+                </button>
               </div>
             </div>
           )}
-          
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsReplyDialogOpen(false);
-                setReplyText('');
-                setSelectedMessage(null);
-              }}
-            >
-              Zrušit
-            </Button>
-            <Button
-              onClick={sendReply}
-              disabled={!replyText.trim() || isSubmittingReply}
-            >
-              {isSubmittingReply ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-              ) : (
-                <Reply className="h-4 w-4 mr-2" />
-              )}
-              {selectedMessage?.admin_reply ? 'Aktualizovat odpověď' : 'Odeslat odpověď'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+        </div>
+
+        {/* Detail zprávy */}
+        <div className="bg-white rounded-lg shadow-sm border">
+          {selectedMessage ? (
+            <div className="p-6">
+                             <div className="border-b pb-4 mb-4">
+                 <h3 className="text-lg font-semibold text-gray-900">
+                   Zpráva od {selectedMessage.sender_name}
+                 </h3>
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <User className="w-4 h-4" />
+                    <span className="font-medium">{selectedMessage.sender_name}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Mail className="w-4 h-4" />
+                    <a 
+                      href={`mailto:${selectedMessage.sender_email}`}
+                      className="text-blue-600 hover:underline"
+                    >
+                      {selectedMessage.sender_email}
+                    </a>
+                  </div>
+                                     {selectedMessage.is_replied && selectedMessage.admin_reply && (
+                     <div className="flex items-center gap-2 text-sm text-gray-600">
+                       <span className="w-4 h-4 text-center">✅</span>
+                       <span className="text-green-600">Odpovězeno {selectedMessage.replied_at ? new Date(selectedMessage.replied_at).toLocaleDateString('cs-CZ') : ''}</span>
+                     </div>
+                   )}
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <Calendar className="w-4 h-4" />
+                    {new Date(selectedMessage.created_at).toLocaleString('cs-CZ')}
+                  </div>
+                </div>
+              </div>
+              
+                             <div className="prose max-w-none">
+                 <p className="text-gray-900 whitespace-pre-wrap">
+                   {selectedMessage.message}
+                 </p>
+                 
+                 {selectedMessage.admin_reply && (
+                   <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                     <p className="text-sm font-medium text-green-800 mb-2">Vaše odpověď:</p>
+                     <p className="text-gray-900 whitespace-pre-wrap">
+                       {selectedMessage.admin_reply}
+                     </p>
+                     {selectedMessage.replied_at && (
+                       <p className="text-xs text-green-600 mt-2">
+                         Odesláno {new Date(selectedMessage.replied_at).toLocaleString('cs-CZ')}
+                       </p>
+                     )}
+                   </div>
+                 )}
+               </div>
+
+              {/* Akce */}
+              <div className="mt-6 flex items-center gap-3 pt-4 border-t">
+                                 <a
+                   href={`mailto:${selectedMessage.sender_email}?subject=Re: Vaše zpráva`}
+                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                 >
+                  <Mail className="w-4 h-4" />
+                  Odpovědět
+                </a>
+                <button
+                  onClick={() => handleDeleteClick(selectedMessage.id)}
+                  className="flex items-center gap-2 px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Smazat
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="p-6 text-center text-gray-500">
+              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+              <p>Vyberte zprávu pro zobrazení detailu</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Dialog pro potvrzení smazání */}
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Potvrdit smazání
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Opravdu chcete smazat tuto zprávu? Tato akce nelze vrátit zpět.
+            </p>
+            <div className="flex items-center gap-3 justify-end">
+              <button
+                onClick={() => setIsDeleteDialogOpen(false)}
+                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Zrušit
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+              >
+                Smazat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+         </div>
+   );
 };
 
 export default AdminMessagesManagement; 

@@ -712,19 +712,6 @@ const RoadmapBacklogManagement = () => {
               </div>
             </DndContext>
           )}
-
-          {/* Debug info */}
-          {!loading && (
-            <div className="mt-4 p-4 bg-gray-100 dark:bg-gray-800 rounded text-sm">
-              <p>Debug: Celkem položek: {items?.length || 0}</p>
-              <p>Debug: Planned: {(items || []).filter(item => item.status === 'planned').length}</p>
-              <p>Debug: In Progress: {(items || []).filter(item => item.status === 'in_progress').length}</p>
-              <p>Debug: Completed: {(items || []).filter(item => item.status === 'completed').length}</p>
-              <p>Debug: Filter kategorie: {filterCategory}</p>
-              <p>Debug: showModal: {showModal ? 'true' : 'false'}</p>
-              <p>Debug: editingItem: {editingItem ? editingItem.id : 'null'}</p>
-            </div>
-          )}
         </CardContent>
       </Card>
 

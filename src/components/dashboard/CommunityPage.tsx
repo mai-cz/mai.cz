@@ -13,18 +13,18 @@ const CommunityPage = () => {
   return (
     <div className={`min-h-screen ${commonThemeClasses.pageContainer}`}>
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Premium Header */}
-        <div className="relative text-center py-6 mb-6">
+        {/* Premium Header - zmenšena výška pro větší plochu obsahu */}
+        <div className="relative text-center py-3 mb-3">
           <div className="relative z-10">
-            <h1 className={`text-3xl md:text-4xl font-bold ${commonThemeClasses.headingPrimary} mb-3 tracking-tight`}>
+            <h1 className={`text-2xl md:text-3xl font-bold ${commonThemeClasses.headingPrimary} mb-2 tracking-tight`}>
               AI Komunita
             </h1>
-            <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-4 rounded-full"></div>
-            <p className={`text-base ${commonThemeClasses.textMuted} max-w-xl mx-auto leading-relaxed font-medium`}>
+            <div className="w-12 h-0.5 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-2 rounded-full"></div>
+            <p className={`text-sm ${commonThemeClasses.textMuted} max-w-md mx-auto leading-relaxed font-medium`}>
               Praktické zkušenosti a řešení pro váš business
             </p>
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-50/20 to-transparent dark:via-blue-950/10 -z-10 rounded-2xl"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-50/10 to-transparent dark:via-blue-950/5 -z-10 rounded-xl"></div>
         </div>
 
         {/* Premium Navigation Tabs */}

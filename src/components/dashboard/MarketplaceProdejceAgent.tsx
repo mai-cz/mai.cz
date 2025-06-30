@@ -10,6 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
 import { useMarketplaceHistory } from '@/hooks/useMarketplaceHistory';
+import { supabase } from '@/lib/supabase';
 import { 
   Globe, Upload, ImageIcon, Link2, Eye, MessageSquare, 
   Play, Download, Copy, Calendar, Loader2, CheckCircle, AlertCircle,
@@ -109,6 +110,33 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
   const [isEstimatedResultsOpen, setIsEstimatedResultsOpen] = useState(false);
 
+  const logMarketplaceActivity = async (activityType: string, title: string, description: string, metadata: any = {}) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: activityType,
+          title: title,
+          description: description,
+          metadata: {
+            agent_slug: agentSlug,
+            agent_name: 'Marketplace Agent',
+            ...metadata
+          }
+        });
+
+      if (error) {
+        console.error('Error logging marketplace activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging marketplace activity:', error);
+    }
+  };
+
   /**
    * Handle URL analysis with modular scraper
    */
@@ -184,21 +212,31 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
       setAnalysisResults(mockAnalysis);
       
-      // Save to history
-      await saveToHistory(
-        mockAnalysis,
-        agentConfig,
-        agentConfig.platforms,
-        'url',
-        [],
-        { url: productUrl }
+      // Log marketplace agent usage activity
+      await logMarketplaceActivity(
+        'agent_usage', 
+        'Marketplace Agent - Analýza URL', 
+        `Uživatel použil Marketplace Agent pro analýzu produktu z URL: ${productUrl}`,
+        { 
+          analysis_type: 'url_analysis',
+          product_url: productUrl,
+          product_name: productAnalysis.title || 'Neznámý produkt',
+          platforms: agentConfig.platforms 
+        }
       );
+      
+      // Note: History is now saved directly by edge function with better data quality
       
       setActiveTab('analysis');
       
       toast({
         title: "Úspěch",
         description: "Analýza URL dokončena úspěšně!"
+      });
+
+      await logMarketplaceActivity('url_analysis', 'Analýza URL', `Analýza URL dokončena úspěšně!`, {
+        url: productUrl,
+        analysis_result: JSON.stringify(mockAnalysis)
       });
 
     } catch (error) {
@@ -251,44 +289,68 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         throw new Error('Nepodařilo se nahrát žádný obrázek');
       }
       
-      // Analyze images with AI
+      // Analyze images with AI via edge function - this includes database save
       const analysisResult = await imageAnalyzer.analyzeImages(imageUrls, agentConfig.language);
       
       if (!analysisResult.success || !analysisResult.data) {
         throw new Error(analysisResult.error || 'AI analýza selhala');
       }
 
-      // Convert image analysis to product analysis
+      // Use the actual data from edge function instead of mock data
       const imageAnalysis = analysisResult.data;
-      const productAnalysis = {
-        title: imageAnalysis.productName,
-        description: imageAnalysis.description,
-        category: imageAnalysis.category,
-        condition: imageAnalysis.condition,
-        features: imageAnalysis.features,
-        specifications: imageAnalysis.specifications || {},
-        images: imageUrls,
-        brand: imageAnalysis.brand,
-        marketValue: imageAnalysis.estimatedValue ? {
-          min: imageAnalysis.estimatedValue.min,
-          max: imageAnalysis.estimatedValue.max,
-          recommended: Math.round((imageAnalysis.estimatedValue.min + imageAnalysis.estimatedValue.max) / 2)
-        } : undefined
+      
+      // Debug log to see what we're getting
+      console.log('Raw image analysis data from edge function:', imageAnalysis);
+      
+      // Validate condition with proper TypeScript typing
+      const validateCondition = (condition: string): 'new' | 'used' | 'refurbished' | 'for_parts' => {
+        const normalizedCondition = condition?.toLowerCase().trim();
+        if (normalizedCondition?.includes('nový') || normalizedCondition === 'new') return 'new';
+        if (normalizedCondition?.includes('repas') || normalizedCondition === 'refurbished') return 'refurbished';
+        if (normalizedCondition === 'for_parts') return 'for_parts';
+        return 'used'; // default
       };
 
-      // Create analysis with actual platform recommendations from edge function
-      const mockAnalysis: MarketplaceAnalysis = {
+      // Ensure marketValue has recommended property
+      const marketValue = imageAnalysis.estimatedValue && 
+        typeof imageAnalysis.estimatedValue === 'object' &&
+        imageAnalysis.estimatedValue.min &&
+        imageAnalysis.estimatedValue.max ? {
+        min: imageAnalysis.estimatedValue.min,
+        max: imageAnalysis.estimatedValue.max,
+        recommended: Math.round((imageAnalysis.estimatedValue.min + imageAnalysis.estimatedValue.max) / 2)
+      } : {
+        min: 500,
+        max: 2000,
+        recommended: 1000
+      };
+
+      // Use the data structure returned by edge function
+      const productAnalysis = {
+        title: imageAnalysis.productName || 'Neznámý produkt',
+        description: imageAnalysis.description || 'Popis není k dispozici',
+        category: imageAnalysis.category || 'Neurčená kategorie',
+        condition: validateCondition(imageAnalysis.condition || 'použitý'),
+        features: imageAnalysis.features || [],
+        specifications: imageAnalysis.specifications || {},
+        images: imageUrls,
+        brand: imageAnalysis.brand || 'Neznámá značka',
+        marketValue
+      };
+
+      // Create analysis using data from edge function
+      const realAnalysis: MarketplaceAnalysis = {
         productAnalysis,
         generatedAds: [],
         recommendations: {
           bestPlatforms: imageAnalysis.recommendedPlatforms || MarketplaceAgentConfigManager.getRecommendedPlatforms(productAnalysis.category),
-          platformReasoning: imageAnalysis.platformReasoning,
+          platformReasoning: imageAnalysis.platformReasoning || 'Doporučení na základě kategorie produktu',
           pricing: {
             strategy: 'market-competitive',
-            recommendedPrice: imageAnalysis.estimatedValue ? Math.round((imageAnalysis.estimatedValue.min + imageAnalysis.estimatedValue.max) / 2) : 1000,
+            recommendedPrice: productAnalysis.marketValue.recommended || 1000,
             competitorRange: {
-              min: imageAnalysis.estimatedValue?.min || 500,
-              max: imageAnalysis.estimatedValue?.max || 2000
+              min: productAnalysis.marketValue.min || 500,
+              max: productAnalysis.marketValue.max || 2000
             }
           },
           timing: {
@@ -304,22 +366,34 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         }
       };
 
-      setAnalysisResults(mockAnalysis);
+      setAnalysisResults(realAnalysis);
       
-      // Save to history with actual Czech platform recommendations
-      await saveToHistory(
-        mockAnalysis,
-        agentConfig,
-        imageAnalysis.recommendedPlatforms || agentConfig.platforms,
-        'image',
-        imageUrls
+      // Log marketplace agent usage activity
+      await logMarketplaceActivity(
+        'agent_usage', 
+        'Marketplace Agent - Analýza obrázků', 
+        `Uživatel použil Marketplace Agent pro analýzu ${uploadedImages.length} obrázků produktu`,
+        { 
+          analysis_type: 'image_analysis',
+          images_count: uploadedImages.length,
+          product_name: imageAnalysis.productName || 'Neznámý produkt',
+          estimated_value: imageAnalysis.estimatedValue,
+          platforms: agentConfig.platforms 
+        }
       );
+      
+      // Note: History is now saved directly by edge function with better data quality
       
       setActiveTab('analysis');
       
       toast({
         title: "Úspěch",
         description: "Analýza obrázků dokončena úspěšně!"
+      });
+
+      await logMarketplaceActivity('image_analysis', 'Analýza obrázků', `Analýza obrázků dokončena úspěšně!`, {
+        image_urls: JSON.stringify(imageUrls),
+        analysis_result: JSON.stringify(realAnalysis)
       });
 
     } catch (error) {

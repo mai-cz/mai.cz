@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
 import { heroColorSchemes, combineThemeClasses } from "@/lib/hero-themes";
+import { logErrorToDatabase } from "@/utils/errorLogging";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -46,6 +47,14 @@ const HeroSection = () => {
       navigate('/dashboard');
     } catch (error) {
       console.error('Registration error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'auth_error',
+        message: 'User registration failed',
+        context: 'HeroSection.handleRegistration',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined
+      });
     } finally {
       setIsRegistering(false);
     }
@@ -58,6 +67,14 @@ const HeroSection = () => {
       navigate('/dashboard');
     } catch (error) {
       console.error('Google auth error:', error);
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'auth_error',
+        message: 'Google authentication failed',
+        context: 'HeroSection.handleGoogleAuth',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined
+      });
     }
   };
 

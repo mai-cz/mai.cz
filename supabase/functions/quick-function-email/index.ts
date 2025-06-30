@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createErrorResponse, logErrorToDatabase } from '../_shared/error-logging.ts';
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -111,19 +112,11 @@ Pokyny:
     );
 
   } catch (error) {
-    console.error('Error:', error);
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message || 'Nastala neočekávaná chyba'
-      }),
-      { 
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        }
-      }
+    return await createErrorResponse(
+      error,
+      'quick-function-email',
+      500,
+      'Nepodařilo se vygenerovat odpověď na email'
     );
   }
 }); 

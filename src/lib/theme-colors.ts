@@ -23,6 +23,97 @@ export const themeColors = {
     }
   },
 
+  // Centrální palety pro modály - čisté, minimalistické, profesionální
+  modal: {
+    // Základní modal struktura
+    container: 'bg-background border-border',
+    backdrop: 'bg-black/50',
+    
+    // Header sekce
+    header: {
+      background: 'bg-background',
+      border: 'border-b border-border',
+      title: 'text-foreground font-semibold',
+      subtitle: 'text-muted-foreground text-sm',
+      closeButton: 'text-muted-foreground hover:text-foreground hover:bg-accent rounded-md',
+    },
+    
+    // Content sekce
+    content: {
+      background: 'bg-background',
+      text: 'text-foreground',
+      mutedText: 'text-muted-foreground',
+      section: 'bg-muted/20 border border-border rounded-lg',
+      sectionTitle: 'text-foreground font-medium',
+    },
+    
+    // Form elementy
+    form: {
+      label: 'text-foreground font-medium text-sm',
+      input: 'bg-background border-border text-foreground placeholder:text-muted-foreground',
+      inputFocus: 'focus:border-primary focus:ring-1 focus:ring-primary',
+      select: 'bg-background border-border text-foreground',
+      textarea: 'bg-background border-border text-foreground placeholder:text-muted-foreground',
+    },
+    
+    // Sidebar/Right panel
+    sidebar: {
+      background: 'bg-muted/30',
+      border: 'border-l border-border',
+      section: 'bg-background border border-border rounded-lg',
+      title: 'text-foreground font-medium',
+      subtitle: 'text-muted-foreground text-sm',
+      item: 'bg-background hover:bg-accent border border-border rounded-md transition-colors',
+      itemSelected: 'bg-primary/10 border-primary/20 text-primary',
+    },
+    
+    // Footer/Actions
+    footer: {
+      background: 'bg-muted/20',
+      border: 'border-t border-border',
+      buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground',
+      buttonSecondary: 'bg-background hover:bg-accent text-foreground border border-border',
+      buttonDanger: 'bg-destructive hover:bg-destructive/90 text-destructive-foreground',
+    },
+    
+    // Status indikátory
+    status: {
+      info: {
+        background: 'bg-blue-50 dark:bg-blue-950/30',
+        text: 'text-blue-700 dark:text-blue-300',
+        border: 'border-blue-200 dark:border-blue-800',
+        icon: 'text-blue-600 dark:text-blue-400',
+      },
+      success: {
+        background: 'bg-green-50 dark:bg-green-950/30',
+        text: 'text-green-700 dark:text-green-300',
+        border: 'border-green-200 dark:border-green-800',
+        icon: 'text-green-600 dark:text-green-400',
+      },
+      warning: {
+        background: 'bg-yellow-50 dark:bg-yellow-950/30',
+        text: 'text-yellow-700 dark:text-yellow-300',
+        border: 'border-yellow-200 dark:border-yellow-800',
+        icon: 'text-yellow-600 dark:text-yellow-400',
+      },
+      error: {
+        background: 'bg-red-50 dark:bg-red-950/30',
+        text: 'text-red-700 dark:text-red-300',
+        border: 'border-red-200 dark:border-red-800',
+        icon: 'text-red-600 dark:text-red-400',
+      },
+    },
+    
+    // Loading stavy
+    loading: {
+      background: 'bg-background',
+      spinner: 'text-primary',
+      text: 'text-foreground',
+      progress: 'bg-primary',
+      progressBackground: 'bg-muted',
+    },
+  },
+
   // Barevné varianty pro různé stavy a komponenty
   variants: {
     // Hlavní nadpisy
@@ -181,4 +272,65 @@ export const combinedClasses = {
     
   badgeVariant: (color: keyof typeof themeColors.variants.badges) => 
     `px-2 py-1 rounded-full text-xs font-medium ${getBadgeClass(color)}`,
-}; 
+};
+
+// Centrální modální palety pro snadné použití
+export const modalClasses = {
+  // Kompletní modal kontejner
+  container: `fixed inset-0 z-50 flex items-center justify-center p-4`,
+  backdrop: `fixed inset-0 ${themeColors.modal.backdrop}`,
+  panel: `relative ${themeColors.modal.container} rounded-2xl shadow-2xl max-h-[90vh] w-full max-w-6xl`,
+  
+  // Header komponenty
+  header: `${themeColors.modal.header.background} ${themeColors.modal.header.border} p-6 rounded-t-2xl`,
+  headerTitle: `${themeColors.modal.header.title} text-2xl`,
+  headerSubtitle: `${themeColors.modal.header.subtitle} mt-1`,
+  headerClose: `${themeColors.modal.header.closeButton} p-2 transition-colors`,
+  
+  // Content sekce
+  content: `${themeColors.modal.content.background} flex-1 overflow-hidden`,
+  contentText: themeColors.modal.content.text,
+  contentMuted: themeColors.modal.content.mutedText,
+  section: `${themeColors.modal.content.section} p-4`,
+  sectionTitle: `${themeColors.modal.content.sectionTitle} mb-3`,
+  
+  // Form komponenty
+  formLabel: `${themeColors.modal.form.label} mb-2 block`,
+  formInput: `${themeColors.modal.form.input} ${themeColors.modal.form.inputFocus} w-full px-3 py-2 rounded-md border transition-colors`,
+  formTextarea: `${themeColors.modal.form.textarea} ${themeColors.modal.form.inputFocus} w-full px-3 py-2 rounded-md border transition-colors resize-none`,
+  formSelect: `${themeColors.modal.form.select} w-full px-3 py-2 rounded-md border`,
+  
+  // Sidebar/Right panel
+  sidebar: `${themeColors.modal.sidebar.background} ${themeColors.modal.sidebar.border} flex-shrink-0`,
+  sidebarSection: `${themeColors.modal.sidebar.section} p-4 m-4`,
+  sidebarTitle: `${themeColors.modal.sidebar.title} text-lg`,
+  sidebarSubtitle: `${themeColors.modal.sidebar.subtitle}`,
+  sidebarItem: `${themeColors.modal.sidebar.item} p-3 cursor-pointer`,
+  sidebarItemSelected: `${themeColors.modal.sidebar.itemSelected} p-3`,
+  
+  // Footer/Actions
+  footer: `${themeColors.modal.footer.background} ${themeColors.modal.footer.border} p-6 rounded-b-2xl`,
+  buttonPrimary: `${themeColors.modal.footer.buttonPrimary} px-6 py-3 rounded-lg font-medium transition-colors`,
+  buttonSecondary: `${themeColors.modal.footer.buttonSecondary} px-6 py-3 rounded-lg font-medium transition-colors`,
+  buttonDanger: `${themeColors.modal.footer.buttonDanger} px-6 py-3 rounded-lg font-medium transition-colors`,
+  
+  // Status komponenty
+  statusInfo: `${themeColors.modal.status.info.background} ${themeColors.modal.status.info.border} ${themeColors.modal.status.info.text} p-4 rounded-lg border`,
+  statusSuccess: `${themeColors.modal.status.success.background} ${themeColors.modal.status.success.border} ${themeColors.modal.status.success.text} p-4 rounded-lg border`,
+  statusWarning: `${themeColors.modal.status.warning.background} ${themeColors.modal.status.warning.border} ${themeColors.modal.status.warning.text} p-4 rounded-lg border`,
+  statusError: `${themeColors.modal.status.error.background} ${themeColors.modal.status.error.border} ${themeColors.modal.status.error.text} p-4 rounded-lg border`,
+  
+  // Loading komponenty
+  loadingContainer: `${themeColors.modal.loading.background} flex flex-col items-center justify-center h-full space-y-8 p-8`,
+  loadingSpinner: `${themeColors.modal.loading.spinner}`,
+  loadingText: `${themeColors.modal.loading.text}`,
+  loadingProgress: `${themeColors.modal.loading.progress} h-2 rounded-full transition-all duration-500`,
+  loadingProgressBg: `${themeColors.modal.loading.progressBackground} rounded-full h-2`,
+};
+
+// Utility funkce pro získání modal tříd
+export const getModalClasses = (component: keyof typeof modalClasses) => modalClasses[component];
+
+// Utility pro status ikony
+export const getStatusIconClass = (status: 'info' | 'success' | 'warning' | 'error') => 
+  themeColors.modal.status[status].icon; 

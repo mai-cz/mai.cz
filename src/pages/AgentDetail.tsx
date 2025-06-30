@@ -102,11 +102,42 @@ const AgentDetail = () => {
 
   const handleTryAgent = () => {
     if (user) {
+      // Log agent test activity
+      logAgentTestActivity();
       // Redirect to dashboard or agent interface
-      navigate('/dashboard/vytvořit-agenta');
+      navigate('/dashboard/vytvorit-agenta');
     } else {
       setShowAuthModal(true);
       setShowRegistrationForm(false);
+    }
+  };
+
+  const logAgentTestActivity = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || !agent) return;
+
+      const { error } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: session.user.id,
+          activity_type: 'agent_test',
+          title: `Vyzkoušení agenta: ${agent.name}`,
+          description: `Uživatel začal testovat AI agenta ${agent.name} z kategorie ${agent.category}`,
+          metadata: {
+            agent_id: agent.id,
+            agent_name: agent.name,
+            agent_slug: agent.slug,
+            agent_category: agent.category,
+            source: 'agent_detail_page'
+          }
+        });
+
+      if (error) {
+        console.error('Error logging agent test activity:', error);
+      }
+    } catch (error) {
+      console.error('Error logging agent test activity:', error);
     }
   };
 

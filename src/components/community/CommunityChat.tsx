@@ -11,6 +11,7 @@ import { formatDistanceToNow, format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { commonThemeClasses } from "@/lib/theme-colors";
+import { logErrorToDatabase } from "@/utils/errorLogging";
 
 type ChatMessage = {
   id: string;
@@ -64,6 +65,16 @@ const CommunityChat = () => {
 
       if (error) {
         console.error("Error fetching messages:", error);
+        // Log error to database for admin monitoring
+        await logErrorToDatabase({
+          level: 'error',
+          category: 'api_error',
+          message: 'Failed to fetch community messages',
+          context: 'CommunityChat.fetchMessages',
+          error_details: error,
+          stack_trace: error instanceof Error ? error.stack : undefined,
+          user_id: userId || undefined
+        });
         toast.error("Nepodařilo se načíst zprávy");
         setIsLoading(false);
         return;
@@ -171,6 +182,17 @@ const CommunityChat = () => {
     
     if (error) {
       console.error("Error sending message:", error);
+      // Log error to database for admin monitoring
+      await logErrorToDatabase({
+        level: 'error',
+        category: 'api_error',
+        message: 'Failed to send community message',
+        context: 'CommunityChat.handleSendMessage',
+        error_details: error,
+        stack_trace: error instanceof Error ? error.stack : undefined,
+        user_id: userId || undefined,
+        user_role: 'user'
+      });
       toast.error("Nepodařilo se odeslat zprávu");
       return;
     }
@@ -278,6 +300,17 @@ const CommunityChat = () => {
                               
                               if (error) {
                                 console.error('Error deleting message:', error);
+                                // Log error to database for admin monitoring
+                                await logErrorToDatabase({
+                                  level: 'error',
+                                  category: 'user_action',
+                                  message: 'Failed to delete community message',
+                                  context: 'CommunityChat.deleteMessage',
+                                  error_details: error,
+                                  stack_trace: error instanceof Error ? error.stack : undefined,
+                                  user_id: userId || undefined,
+                                  user_role: isAdmin ? 'admin' : 'user'
+                                });
                                 toast.error(`Chyba při mazání: ${error.message}`);
                                 return;
                               }
@@ -286,6 +319,17 @@ const CommunityChat = () => {
                               toast.success('Zpráva byla smazána.');
                             } catch (error) {
                               console.error('Unexpected error deleting message:', error);
+                              // Log error to database for admin monitoring
+                              await logErrorToDatabase({
+                                level: 'critical',
+                                category: 'system_error',
+                                message: 'Unexpected error while deleting community message',
+                                context: 'CommunityChat.deleteMessage.catch',
+                                error_details: error,
+                                stack_trace: error instanceof Error ? error.stack : undefined,
+                                user_id: userId || undefined,
+                                user_role: isAdmin ? 'admin' : 'user'
+                              });
                               toast.error('Neočekávaná chyba při mazání zprávy');
                             }
                           }
