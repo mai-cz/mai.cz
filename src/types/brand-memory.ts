@@ -2,11 +2,23 @@
 export interface UserBrandContext {
   id: string;
   user_id: string;
+  // Základní informace o společnosti
+  company_name?: string;
+  industry?: string;
+  description?: string;
+  target_audience?: string;
+  values?: string;
+  competitors?: string;
+  additional_info?: string;
+  analysis_depth?: 'basic' | 'standard' | 'comprehensive';
+  // Webové zdroje
   xml_feed_url?: string;
   website_url?: string;
+  // Analyzované charakteristiky
   tone_summary?: string;
   keywords?: string[];
   cta_style?: string;
+  // Nahrané soubory
   uploaded_documents?: UploadedDocument[];
   uploaded_images?: UploadedImage[];
   images_analysis_results?: string;
@@ -19,6 +31,8 @@ export interface UserBrandContext {
   emotional_triggers?: string[];
   communication_patterns?: string;
   competitive_positioning?: string;
+  // Výsledek analýzy
+  analysis_result?: any;
   created_at: string;
   updated_at: string;
 }
@@ -87,8 +101,19 @@ export interface FileUploadResponse {
 
 // Typy pro UI komponenty
 export interface BrandContextFormData {
+  // Základní informace o společnosti
+  company_name?: string;
+  industry?: string;
+  description?: string;
+  target_audience?: string;
+  values?: string;
+  competitors?: string;
+  additional_info?: string;
+  analysis_depth?: 'basic' | 'standard' | 'comprehensive';
+  // Webové zdroje
   xml_feed_url?: string;
   website_url?: string;
+  // Soubory
   documents: File[];
   images: File[];
 }

@@ -1,8 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Eye, Trash2, Calendar, User, Mail, MessageSquare, Filter, RefreshCw } from 'lucide-react';
+import { Search, Eye, Trash2, Calendar, User, Mail, MessageSquare, Filter, RefreshCw, Reply } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import { cs } from 'date-fns/locale';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 interface Message {
   id: string;
@@ -38,7 +49,14 @@ const AdminMessagesManagement: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
+  
+  // Reply dialog states
+  const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
+  const [replyText, setReplyText] = useState('');
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [messageToReply, setMessageToReply] = useState<Message | null>(null);
 
+  const { toast } = useToast();
   const MESSAGES_PER_PAGE = 10;
 
   // Načtení zpráv z databáze
@@ -92,6 +110,31 @@ const AdminMessagesManagement: React.FC = () => {
   useEffect(() => {
     fetchMessages();
   }, [filters, currentPage]);
+
+  // Set up real-time subscription for new messages and replies
+  useEffect(() => {
+    const subscription = supabase
+      .channel('admin_messages_management')
+      .on('postgres_changes', { 
+        event: 'INSERT', 
+        schema: 'public', 
+        table: 'admin_messages' 
+      }, () => {
+        fetchMessages(); // Reload when new message arrives
+      })
+      .on('postgres_changes', { 
+        event: 'UPDATE', 
+        schema: 'public', 
+        table: 'admin_messages' 
+      }, () => {
+        fetchMessages(); // Reload when message is updated (replied)
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(subscription);
+    };
+  }, [filters, currentPage]); // Re-subscribe when filters change
 
   // Označení zprávy jako přečtená
   const markAsRead = async (messageId: string) => {
@@ -165,6 +208,86 @@ const AdminMessagesManagement: React.FC = () => {
       searchTerm: ''
     });
     setCurrentPage(1);
+  };
+
+  // Send reply function
+  const sendReply = async () => {
+    if (!messageToReply || !replyText.trim()) return;
+
+    setIsSubmittingReply(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      const { error } = await supabase
+        .from('admin_messages')
+        .update({
+          admin_reply: replyText,
+          is_replied: true,
+          is_read: true,
+          replied_at: new Date().toISOString(),
+          replied_by: user?.id
+        })
+        .eq('id', messageToReply.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Odpověď odeslána",
+        description: "Vaše odpověď byla odeslána uživateli.",
+      });
+
+      setIsReplyDialogOpen(false);
+      setReplyText('');
+      setMessageToReply(null);
+      
+      // Update local state
+      setMessages(prev => prev.map(msg => 
+        msg.id === messageToReply.id 
+          ? { 
+              ...msg, 
+              admin_reply: replyText,
+              is_replied: true,
+              is_read: true,
+              replied_at: new Date().toISOString(),
+              replied_by: user?.id
+            } 
+          : msg
+      ));
+      
+      // Update selected message if it's the one we replied to
+      if (selectedMessage?.id === messageToReply.id) {
+        setSelectedMessage({
+          ...selectedMessage,
+          admin_reply: replyText,
+          is_replied: true,
+          is_read: true,
+          replied_at: new Date().toISOString(),
+          replied_by: user?.id
+        });
+      }
+      
+      await fetchMessages(); // Reload to get fresh data
+    } catch (error) {
+      console.error('Error sending reply:', error);
+      toast({
+        title: "Chyba odeslání",
+        description: "Nepodařilo se odeslat odpověď.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmittingReply(false);
+    }
+  };
+
+  const handleReplyClick = (message: Message) => {
+    setMessageToReply(message);
+    setReplyText(message.admin_reply || ''); // Pre-fill if editing existing reply
+    setIsReplyDialogOpen(true);
+    
+    // Mark as read if not already
+    if (!message.is_read) {
+      markAsRead(message.id);
+    }
   };
 
   const unreadCount = messages.filter(msg => !msg.is_read).length;
@@ -423,20 +546,21 @@ const AdminMessagesManagement: React.FC = () => {
 
               {/* Akce */}
               <div className="mt-6 flex items-center gap-3 pt-4 border-t">
-                                 <a
-                   href={`mailto:${selectedMessage.sender_email}?subject=Re: Vaše zpráva`}
-                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                 >
-                  <Mail className="w-4 h-4" />
-                  Odpovědět
-                </a>
-                <button
+                <Button
+                  onClick={() => handleReplyClick(selectedMessage)}
+                  className="flex items-center gap-2"
+                >
+                  <Reply className="w-4 h-4" />
+                  {selectedMessage.admin_reply ? 'Upravit odpověď' : 'Odpovědět'}
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleDeleteClick(selectedMessage.id)}
-                  className="flex items-center gap-2 px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                  className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50"
                 >
                   <Trash2 className="w-4 h-4" />
                   Smazat
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
@@ -447,6 +571,74 @@ const AdminMessagesManagement: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Reply Dialog */}
+      <Dialog open={isReplyDialogOpen} onOpenChange={setIsReplyDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Odpověď na zprávu</DialogTitle>
+            <DialogDescription>
+              Odpovídáte uživateli {messageToReply?.sender_name} ({messageToReply?.sender_email})
+            </DialogDescription>
+          </DialogHeader>
+          
+          {messageToReply && (
+            <div className="space-y-4">
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="text-sm font-medium mb-1">Původní zpráva:</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                  {messageToReply.message}
+                </p>
+              </div>
+              
+              {messageToReply.admin_reply && (
+                <div className="p-3 bg-accent rounded-lg">
+                  <p className="text-sm font-medium mb-1">Současná odpověď:</p>
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                    {messageToReply.admin_reply}
+                  </p>
+                </div>
+              )}
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">
+                  {messageToReply.admin_reply ? 'Nová odpověď:' : 'Vaše odpověď:'}
+                </label>
+                <Textarea
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Napište svou odpověď..."
+                  className="min-h-[100px]"
+                />
+              </div>
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsReplyDialogOpen(false);
+                setReplyText('');
+                setMessageToReply(null);
+              }}
+            >
+              Zrušit
+            </Button>
+            <Button
+              onClick={sendReply}
+              disabled={!replyText.trim() || isSubmittingReply}
+            >
+              {isSubmittingReply ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+              ) : (
+                <Reply className="h-4 w-4 mr-2" />
+              )}
+              {messageToReply?.admin_reply ? 'Aktualizovat odpověď' : 'Odeslat odpověď'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog pro potvrzení smazání */}
       {isDeleteDialogOpen && (

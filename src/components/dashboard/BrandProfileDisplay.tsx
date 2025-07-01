@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { commonThemeClasses } from "@/lib/theme-colors";
 import { supabase } from '@/lib/supabase';
 import { useBrandMemory } from '@/hooks/useBrandMemory';
@@ -10,20 +13,26 @@ import {
   Sparkles, 
   RefreshCw, 
   ChevronRight,
+  ChevronDown,
   Brain,
   Heart,
   Target,
-  Palette,
-  MessageSquare,
-  Shield,
-  Lightbulb,
-  Calendar,
   TrendingUp,
   Eye,
-  Zap,
   CheckCircle,
-  Camera,
-  ImageIcon
+  Users,
+  Lightbulb,
+  BarChart3,
+  Compass,
+  Zap,
+  Shield,
+  Calendar,
+  Building2,
+  Globe,
+  Award,
+  ArrowUpRight,
+  PieChart,
+  Activity
 } from "lucide-react";
 
 interface BrandProfileDisplayProps {
@@ -36,7 +45,8 @@ interface AnalysisSection {
   icon: React.ReactNode;
   content: string;
   priority: 'primary' | 'secondary';
-  category: 'core' | 'communication' | 'strategy';
+  category: 'foundation' | 'market' | 'strategy' | 'growth';
+  color: string;
 }
 
 // Komponenta pro zobrazení obrázku s signed URL
@@ -78,7 +88,7 @@ const ImagePreview = ({ image }: { image: any }) => {
         </div>
       ) : error || !imageUrl ? (
         <div className="w-full h-full flex items-center justify-center">
-          <ImageIcon className="h-6 w-6 text-gray-400" />
+          <Eye className="h-6 w-6 text-gray-400" />
         </div>
       ) : (
         <img 
@@ -108,14 +118,213 @@ const ImagePreview = ({ image }: { image: any }) => {
   );
 };
 
+// Helper function to parse structured content from AI response
+function parseStrategicContent(brandProfile: string) {
+  const sections = {
+    foundation: '',
+    market: '',
+    competitive: '',
+    opportunities: '',
+    positioning: '',
+    growth: '',
+    implementation: '',
+    metrics: ''
+  };
+
+  // Parse major sections from the brand profile text
+  const foundationMatch = brandProfile.match(/\*\*🏢 BRAND FOUNDATION\*\*(.*?)(?=\*\*🎯|$)/s);
+  if (foundationMatch) sections.foundation = foundationMatch[1].trim();
+
+  const marketMatch = brandProfile.match(/\*\*🎯 TARGET MARKET ANALYSIS\*\*(.*?)(?=\*\*⚔️|$)/s);
+  if (marketMatch) sections.market = marketMatch[1].trim();
+
+  const competitiveMatch = brandProfile.match(/\*\*⚔️ COMPETITIVE LANDSCAPE\*\*(.*?)(?=\*\*📈|$)/s);
+  if (competitiveMatch) sections.competitive = competitiveMatch[1].trim();
+
+  const opportunitiesMatch = brandProfile.match(/\*\*📈 MARKET OPPORTUNITIES\*\*(.*?)(?=\*\*🎨|$)/s);
+  if (opportunitiesMatch) sections.opportunities = opportunitiesMatch[1].trim();
+
+  const positioningMatch = brandProfile.match(/\*\*🎨 STRATEGIC POSITIONING\*\*(.*?)(?=\*\*🚀|$)/s);
+  if (positioningMatch) sections.positioning = positioningMatch[1].trim();
+
+  const growthMatch = brandProfile.match(/\*\*🚀 GROWTH STRATEGY\*\*(.*?)(?=\*\*🛣️|$)/s);
+  if (growthMatch) sections.growth = growthMatch[1].trim();
+
+  const implementationMatch = brandProfile.match(/\*\*🛣️ IMPLEMENTATION ROADMAP\*\*(.*?)(?=\*\*📊|$)/s);
+  if (implementationMatch) sections.implementation = implementationMatch[1].trim();
+
+  const metricsMatch = brandProfile.match(/\*\*📊 ADVANCED ANALYTICS\*\*(.*?)$/s);
+  if (metricsMatch) sections.metrics = metricsMatch[1].trim();
+
+  return sections;
+}
+
+// Helper function to convert markdown-like text to HTML
+function formatMarkdownText(text: string): string {
+  if (!text) return '';
+  
+  return text
+    // Bold text **text** -> <strong>text</strong>
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900 dark:text-gray-100">$1</strong>')
+    // Convert bullet points to list items
+    .replace(/^\s*[\*\-]\s+(.+)$/gm, '<li class="mb-1">$1</li>')
+    // Wrap consecutive list items in <ul>
+    .replace(/(<li[^>]*>.*?<\/li>\s*)+/gs, '<ul class="list-disc pl-6 space-y-1 my-3">$&</ul>')
+    // Convert line breaks to paragraphs for better spacing
+    .replace(/\n\s*\n/g, '</p><p class="mb-3">')
+    // Wrap content in paragraph if it doesn't start with a tag
+    .replace(/^(?!<)/, '<p class="mb-3">')
+    .replace(/(?!>)$/, '</p>')
+    // Clean up empty paragraphs
+    .replace(/<p[^>]*><\/p>/g, '')
+    // Clean up extra spaces
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+
+
+// Component for expandable section cards
+const StrategicSectionCard = ({ 
+  title, 
+  icon, 
+  content, 
+  color, 
+  defaultOpen = false 
+}: { 
+  title: string; 
+  icon: React.ReactNode; 
+  content: string; 
+  color: string; 
+  defaultOpen?: boolean;
+}) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  
+  // Parse content for preview
+  const parseContentPreview = (text: string) => {
+    const lines = text.split('\n').filter(line => line.trim());
+    const bullets = lines.filter(line => line.trim().startsWith('*') || line.trim().startsWith('-') || line.trim().startsWith('•'));
+    const firstSentence = lines.find(line => 
+      !line.trim().startsWith('*') && 
+      !line.trim().startsWith('-') && 
+      !line.trim().startsWith('•') && 
+      line.length > 20
+    );
+    
+    return { 
+      bullets, 
+      preview: firstSentence ? firstSentence.substring(0, 120) + '...' : `${bullets.length} klíčových bodů`
+    };
+  };
+
+  const { bullets, preview } = parseContentPreview(content);
+
+  return (
+    <Card className="overflow-hidden border border-gray-200/60 dark:border-gray-800/60 hover:shadow-lg transition-all duration-300">
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+        <CollapsibleTrigger asChild>
+          <CardHeader className="cursor-pointer hover:bg-gray-50/50 dark:hover:bg-gray-900/50 transition-colors">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${color}`}>
+                  {icon}
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900 dark:text-gray-50 text-lg">
+                    {title}
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    {preview}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs px-2 py-1 hidden sm:flex">
+                  {bullets.length} bodů
+                </Badge>
+                {isOpen ? (
+                  <ChevronDown className="h-5 w-5 text-gray-400 transition-transform duration-200" />
+                ) : (
+                  <ChevronRight className="h-5 w-5 text-gray-400 transition-transform duration-200" />
+                )}
+              </div>
+            </div>
+          </CardHeader>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <CardContent className="pt-0 pb-6">
+            <div 
+              className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+              dangerouslySetInnerHTML={{ __html: formatMarkdownText(content) }}
+            />
+          </CardContent>
+        </CollapsibleContent>
+      </Collapsible>
+    </Card>
+  );
+};
+
+// Quick stats component
+const QuickStatsGrid = ({ data }: { data: any }) => {
+  const stats = [
+    {
+      label: 'Hloubka analýzy',
+      value: data.analysis_depth === 'comprehensive' ? 'Komplexní' : data.analysis_depth === 'standard' ? 'Standardní' : data.analysis_depth === 'basic' ? 'Základní' : 'Komplexní',
+      icon: <BarChart3 className="h-5 w-5" />,
+      color: 'text-blue-600 dark:text-blue-400',
+      bg: 'bg-blue-100 dark:bg-blue-950/40'
+    },
+    {
+      label: 'Společnost',
+      value: data.company_name || data.industry || 'N/A',
+      icon: <Building2 className="h-5 w-5" />,
+      color: 'text-green-600 dark:text-green-400',
+      bg: 'bg-green-100 dark:bg-green-950/40'
+    },
+    {
+      label: 'Typ profilu',
+      value: 'Strategický Business',
+      icon: <Award className="h-5 w-5" />,
+      color: 'text-purple-600 dark:text-purple-400',
+      bg: 'bg-purple-100 dark:bg-purple-950/40'
+    },
+    {
+      label: 'Datum analýzy',
+      value: data.generated_at ? new Date(data.generated_at).toLocaleDateString('cs-CZ') : 'Dnes',
+      icon: <Calendar className="h-5 w-5" />,
+      color: 'text-orange-600 dark:text-orange-400',
+      bg: 'bg-orange-100 dark:bg-orange-950/40'
+    }
+  ];
+
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {stats.map((stat, index) => (
+        <Card key={index} className="text-center hover:shadow-md transition-shadow">
+          <CardContent className="pt-6 pb-4">
+            <div className={`w-12 h-12 mx-auto rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
+              <span className={stat.color}>{stat.icon}</span>
+            </div>
+            <div className="text-lg font-bold text-gray-900 dark:text-gray-50 mb-1">
+              {stat.value}
+            </div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">
+              {stat.label}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
 export const BrandProfileDisplay: React.FC<BrandProfileDisplayProps> = ({ 
   profileData, 
   onRegenerate 
 }) => {
   const { analyzeImage } = useBrandMemory();
   const { toast } = useToast();
-  const [analyzingImages, setAnalyzingImages] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'core' | 'communication' | 'strategy'>('all');
+  const [activeTab, setActiveTab] = useState('overview');
 
   if (!profileData) {
     return (
@@ -133,289 +342,95 @@ export const BrandProfileDisplay: React.FC<BrandProfileDisplayProps> = ({
     );
   }
 
-  // Parse analysis data
+  // Parse analysis data - prioritize new analysis_result format
   const analysisData = { ...profileData, ...(profileData.analysis_result || profileData.analysis || {}) };
+  const hasNewBrandProfile = analysisData.type === 'business_strategic_profile' || analysisData.brand_profile;
   
-  const analysisSections: AnalysisSection[] = [
-    // Primary - nejdůležitější
-    {
-      title: "Esence Značky",
-      icon: <Heart className="h-4 w-4" />,
-      content: analysisData.brand_essence || analysisData.esence_znacky || "Analýza není k dispozici",
-      priority: "primary",
-      category: "core"
-    },
-    {
-      title: "Psychologie Značky", 
-      icon: <Brain className="h-4 w-4" />,
-      content: analysisData.brand_psychology || analysisData.psychologie_znacky || "Analýza není k dispozici",
-      priority: "primary",
-      category: "core"
-    },
-    {
-      title: "Tón Komunikace",
-      icon: <MessageSquare className="h-4 w-4" />,
-      content: analysisData.tone_summary || analysisData.ton_komunikace || "Analýza není k dispozici",
-      priority: "primary",
-      category: "communication"
-    },
-    {
-      title: "Strategické Pozicionování",
-      icon: <TrendingUp className="h-4 w-4" />,
-      content: analysisData.competitive_positioning || analysisData.strategicke_pozicnovani || "Analýza není k dispozici",
-      priority: "primary",
-      category: "strategy"
-    },
-    // Secondary
-    {
-      title: "Osobnost",
-      icon: <Sparkles className="h-4 w-4" />,
-      content: analysisData.brand_personality || analysisData.osobnost || "Analýza není k dispozici",
-      priority: "secondary",
-      category: "core"
-    },
-    {
-      title: "Archetyp",
-      icon: <Target className="h-4 w-4" />,
-      content: analysisData.brand_archetype || analysisData.archetyp || "Analýza není k dispozici",
-      priority: "secondary",
-      category: "core"
-    },
-    {
-      title: "Styl Výzev k Akci",
-      icon: <Lightbulb className="h-4 w-4" />,
-      content: analysisData.cta_style || analysisData.styl_vyzev_k_akci || "Analýza není k dispozici",
-      priority: "secondary",
-      category: "communication"
-    },
-    {
-      title: "Komunikační DNA",
-      icon: <Shield className="h-4 w-4" />,
-      content: analysisData.communication_patterns || analysisData.komunikacni_dna || "Analýza není k dispozici",
-      priority: "secondary",
-      category: "communication"
-    },
-    {
-      title: "Vizuální DNA",
-      icon: <Palette className="h-4 w-4" />,
-      content: analysisData.visual_identity_analysis || analysisData.vizualni_dna || "Analýza není k dispozici",
-      priority: "secondary",
-      category: "strategy"
-    }
-  ];
-
-  const filteredSections = activeCategory === 'all' 
-    ? analysisSections 
-    : analysisSections.filter(section => section.category === activeCategory);
-
-  const primarySections = filteredSections.filter(section => section.priority === 'primary');
-  const secondarySections = filteredSections.filter(section => section.priority === 'secondary');
-
-  // Extract insights
-  const warnings = profileData.warnings || [];
-  const emotionalTriggers = profileData.emotional_triggers || [];
-  
-  // Extract image data
-  const uploadedImages = profileData.uploaded_images || [];
-  const imagesAnalysisResults = profileData.images_analysis_results || '';
-  
-  // Debug: zkontrolovat dostupnost dat
-  console.log('BrandProfileDisplay - Images data:', {
-    uploadedImages: uploadedImages.length,
-    hasImagesAnalysisResults: !!imagesAnalysisResults,
-    imagesAnalysisResultsLength: imagesAnalysisResults.length,
-    profileDataKeys: Object.keys(profileData || {}),
-    imagesAnalysisResultsPreview: imagesAnalysisResults ? imagesAnalysisResults.slice(0, 100) + '...' : 'empty'
-  });
-
-  // Zkontroluj, jestli jsou obrázky analyzované
-  const hasAnalyzedImages = uploadedImages.some((img: any) => img.analyzed && img.analysis_text);
-  const individualAnalyses = uploadedImages
-    .filter((img: any) => img.analyzed && img.analysis_text)
-    .map((img: any) => ({ name: img.name, analysis: img.analysis_text }));
-
-  // Funkce pro spuštění analýzy neanalyzovaných obrázků
-  const handleAnalyzeImages = async () => {
-    const unanalyzedImages = uploadedImages.filter((img: any) => !img.analyzed || !img.analysis_text);
+  // Check if we have the new comprehensive brand profile
+  if (hasNewBrandProfile && analysisData.brand_profile) {
+    const parsedSections = parseStrategicContent(analysisData.brand_profile);
     
-    if (unanalyzedImages.length === 0) {
-      toast({
-        title: "Všechny obrázky analyzovány",
-        description: "Všechny nahrané obrázky už jsou analyzovány",
-        duration: 3000
-      });
-      return;
-    }
-
-    setAnalyzingImages(true);
-    let successCount = 0;
-    
-    try {
-      for (const image of unanalyzedImages) {
-        try {
-          await analyzeImage(image.file_path, true);
-          successCount++;
-          console.log(`Obrázek ${image.name} úspěšně analyzován`);
-        } catch (error) {
-          console.error(`Chyba při analýze obrázku ${image.name}:`, error);
-        }
+    const strategicSections = [
+      {
+        id: 'foundation',
+        title: 'Základ Značky',
+        icon: <Building2 className="h-6 w-6 text-white" />,
+        content: parsedSections.foundation,
+        color: 'bg-gradient-to-br from-blue-600 to-blue-700',
+        category: 'foundation'
+      },
+      {
+        id: 'market',
+        title: 'Analýza Cílového Trhu',
+        icon: <Users className="h-6 w-6 text-white" />,
+        content: parsedSections.market,
+        color: 'bg-gradient-to-br from-green-600 to-green-700',
+        category: 'market'
+      },
+      {
+        id: 'competitive',
+        title: 'Konkurenční Prostředí',
+        icon: <Shield className="h-6 w-6 text-white" />,
+        content: parsedSections.competitive,
+        color: 'bg-gradient-to-br from-red-600 to-red-700',
+        category: 'strategy'
+      },
+      {
+        id: 'opportunities',
+        title: 'Tržní Příležitosti',
+        icon: <TrendingUp className="h-6 w-6 text-white" />,
+        content: parsedSections.opportunities,
+        color: 'bg-gradient-to-br from-purple-600 to-purple-700',
+        category: 'growth'
+      },
+      {
+        id: 'positioning',
+        title: 'Strategické Pozicionování',
+        icon: <Compass className="h-6 w-6 text-white" />,
+        content: parsedSections.positioning,
+        color: 'bg-gradient-to-br from-orange-600 to-orange-700',
+        category: 'strategy'
+      },
+      {
+        id: 'growth',
+        title: 'Růstová Strategie',
+        icon: <ArrowUpRight className="h-6 w-6 text-white" />,
+        content: parsedSections.growth,
+        color: 'bg-gradient-to-br from-teal-600 to-teal-700',
+        category: 'growth'
       }
+    ].filter(section => section.content && section.content.trim().length > 50);
 
-      toast({
-        title: "Analýza dokončena",
-        description: `${successCount} z ${unanalyzedImages.length} obrázků bylo úspěšně analyzováno`,
-        duration: 5000
-      });
-
-      // Refresh profile data po analýze
-      if (onRegenerate && successCount > 0) {
-        await new Promise(resolve => setTimeout(resolve, 1000)); // Krátké zpoždění
-        onRegenerate();
-      }
-    } catch (error: any) {
-      toast({
-        title: "Chyba při analýze",
-        description: error.message || "Nepodařilo se analyzovat obrázky",
-        variant: "destructive",
-        duration: 5000
-      });
-    } finally {
-      setAnalyzingImages(false);
-    }
-  };
-  
-  const lastUpdated = profileData.updated_at 
-    ? new Date(profileData.updated_at).toLocaleDateString('cs-CZ', {
-        day: 'numeric',
-        month: 'numeric', 
-        year: 'numeric'
-      })
-    : null;
-
-  const categories = [
-    { id: 'all' as const, label: 'Vše', count: analysisSections.length },
-    { id: 'core' as const, label: 'Jádro', count: analysisSections.filter(s => s.category === 'core').length },
-    { id: 'communication' as const, label: 'Komunikace', count: analysisSections.filter(s => s.category === 'communication').length },
-    { id: 'strategy' as const, label: 'Strategie', count: analysisSections.filter(s => s.category === 'strategy').length }
-  ];
-
-  const AnalysisCard = ({ section, isCompact = false }: { section: AnalysisSection, isCompact?: boolean }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const preview = section.content.slice(0, isCompact ? 120 : 160) + (section.content.length > (isCompact ? 120 : 160) ? '...' : '');
-    
     return (
-      <Card className={`group transition-all duration-200 hover:shadow-lg border border-gray-200/60 dark:border-gray-800/60 bg-white dark:bg-gray-950 ${
-        section.priority === 'primary' 
-          ? 'shadow-md shadow-blue-100/50 dark:shadow-blue-950/20' 
-          : 'shadow-sm'
-      }`}>
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200 ${
-                section.priority === 'primary' 
-                  ? 'bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' 
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
-              }`}>
-                {section.icon}
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-50 flex items-center gap-2">
-                  {section.title}
-                  {section.priority === 'primary' && (
-                    <Badge variant="secondary" className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-0">
-                      Klíčové
-                    </Badge>
-                  )}
-                </h3>
-                {section.priority === 'primary' && !isExpanded && (
-                  <div className="mt-1 flex items-center gap-2">
-                    <div className="flex gap-1">
-                      {[1,2,3,4,5].map((i) => (
-                        <div 
-                          key={i} 
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            i <= Math.ceil(section.content.length / 100) 
-                              ? 'bg-blue-400 dark:bg-blue-500' 
-                              : 'bg-gray-200 dark:bg-gray-700'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      Hloubka analýzy
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ${
-                isExpanded 
-                  ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400' 
-                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-              }`}
-            >
-              <ChevronRight className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`} />
-            </button>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          {section.priority === 'primary' && !isExpanded && (
-            <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200/40 dark:border-blue-800/40">
-              <div className="text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
-                {preview}
-              </div>
-            </div>
-          )}
-          
-          <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-            {isExpanded ? (
-              <div className="whitespace-pre-wrap bg-gray-50 dark:bg-gray-900/60 rounded-lg p-4 border border-gray-200/40 dark:border-gray-700/40">
-                {section.content}
-              </div>
-            ) : section.priority !== 'primary' ? (
-              <div>{preview}</div>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  return (
-    <div className="w-full max-w-none mx-auto space-y-6" style={{ width: '120%', marginLeft: '-10%' }}>
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-950 rounded-xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
-              <Sparkles className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">
-                Profil Značky
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-0.5">
-                AI analýza odhalující DNA vaší značky pro dokonalou komunikaci
-              </p>
+      <div className="w-full max-w-7xl mx-auto space-y-8 p-6">
+        {/* Header */}
+        <div className="text-center space-y-6">
+          <div className="flex items-center justify-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg">
+              <Sparkles className="h-8 w-8 text-white" />
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/40 px-3 py-1.5 rounded-lg">
-              <CheckCircle className="h-4 w-4" />
-              <span className="font-medium">Aktivní</span>
-            </div>
+          <div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-50 dark:to-gray-400 bg-clip-text text-transparent mb-4">
+              Strategický Brand Profil
+            </h1>
+            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+              Data-driven analýza pro {analysisData.company_name || 'vaši značku'} • {analysisData.industry || 'Business Strategy'}
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-4">
+            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 px-4 py-2">
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Business Profil Aktivní
+            </Badge>
             {onRegenerate && (
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => {
                   console.log('Regenerating brand profile...');
                   onRegenerate();
                 }}
-                className="border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800"
+                className="hover:bg-gray-50 dark:hover:bg-gray-800"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Aktualizovat
@@ -423,449 +438,227 @@ export const BrandProfileDisplay: React.FC<BrandProfileDisplayProps> = ({
             )}
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-12 gap-6">
-        {/* Sidebar Navigation */}
-        <div className="col-span-12 lg:col-span-3">
-          <div className="sticky top-6 space-y-4">
-            <Card className="bg-white dark:bg-gray-950 border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
-              <CardHeader className="pb-3">
-                <h2 className="font-semibold text-gray-900 dark:text-gray-50">
-                  Kategorie
-                </h2>
-              </CardHeader>
-              <CardContent className="space-y-1">
-                {categories.map((category) => (
-                  <button
-                    key={category.id}
-                    onClick={() => setActiveCategory(category.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
-                      activeCategory === category.id
-                        ? 'bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    <span className="font-medium">{category.label}</span>
-                    <Badge variant="outline" className={`text-xs ${
-                      activeCategory === category.id 
-                        ? 'border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300' 
-                        : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400'
-                    }`}>
-                      {category.count}
-                    </Badge>
-                  </button>
-                ))}
-              </CardContent>
-            </Card>
+        {/* Quick Stats */}
+        <QuickStatsGrid data={analysisData} />
 
-            {/* Quick Stats */}
-            <Card className="bg-white dark:bg-gray-950 border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
-              <CardHeader className="pb-3">
-                <h3 className="font-semibold text-gray-900 dark:text-gray-50 text-sm">
-                  Přehled
-                </h3>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">Celkem analýz</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
-                    {analysisSections.length}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">Klíčových</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
-                    {analysisSections.filter(s => s.priority === 'primary').length}
-                  </span>
-                </div>
-                {emotionalTriggers.length > 0 && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Emocionální triggery</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-50">
-                      {emotionalTriggers.length}
-                    </span>
+        {/* Main Content Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 lg:w-fit lg:grid-cols-4 mx-auto">
+            <TabsTrigger value="overview" className="flex items-center gap-2">
+              <Eye className="h-4 w-4" />
+              <span className="hidden sm:inline">Přehled</span>
+            </TabsTrigger>
+            <TabsTrigger value="foundation" className="flex items-center gap-2">
+              <Building2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Základ</span>
+            </TabsTrigger>
+            <TabsTrigger value="market" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Trh</span>
+            </TabsTrigger>
+            <TabsTrigger value="strategy" className="flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              <span className="hidden sm:inline">Strategie</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6 mt-8">
+            <div className="grid lg:grid-cols-2 gap-6">
+              {strategicSections.slice(0, 4).map((section) => (
+                <StrategicSectionCard
+                  key={section.id}
+                  title={section.title}
+                  icon={section.icon}
+                  content={section.content}
+                  color={section.color}
+                  defaultOpen={false}
+                />
+              ))}
+            </div>
+            
+            {/* Strategic Recommendations */}
+            {analysisData.strategic_recommendations && (
+              <Card className="border border-green-200/60 dark:border-green-800/60 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-700 rounded-xl flex items-center justify-center">
+                      <Lightbulb className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-50">
+                        Implementační Doporučení
+                      </h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Konkrétní kroky pro budování značky a dosažení cílů
+                      </p>
+                    </div>
                   </div>
-                )}
-                {warnings.length > 0 && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Doporučení</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-50">
-                      {warnings.length}
-                    </span>
-                  </div>
-                )}
-              </CardContent>
-
-              {lastUpdated && (
-                <CardContent className="pt-0 border-t border-gray-200/50 dark:border-gray-700/50 mt-3">
-                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 pt-3">
-                    <Calendar className="h-3 w-3" />
-                    <span>Aktualizováno {lastUpdated}</span>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="bg-green-50 dark:bg-green-950/20 rounded-lg p-6 border border-green-200/40 dark:border-green-800/40">
+                    <div 
+                      className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                      dangerouslySetInnerHTML={{ __html: formatMarkdownText(analysisData.strategic_recommendations) }}
+                    />
                   </div>
                 </CardContent>
-              )}
-            </Card>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Foundation Tab */}
+          <TabsContent value="foundation" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              {strategicSections
+                .filter(s => s.category === 'foundation')
+                .map((section) => (
+                  <StrategicSectionCard
+                    key={section.id}
+                    title={section.title}
+                    icon={section.icon}
+                    content={section.content}
+                    color={section.color}
+                    defaultOpen={true}
+                  />
+                ))}
+            </div>
+          </TabsContent>
+
+          {/* Market Tab */}
+          <TabsContent value="market" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              {strategicSections
+                .filter(s => s.category === 'market')
+                .map((section) => (
+                  <StrategicSectionCard
+                    key={section.id}
+                    title={section.title}
+                    icon={section.icon}
+                    content={section.content}
+                    color={section.color}
+                    defaultOpen={true}
+                  />
+                ))}
+            </div>
+          </TabsContent>
+
+          {/* Strategy Tab */}
+          <TabsContent value="strategy" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              {strategicSections
+                .filter(s => s.category === 'strategy' || s.category === 'growth')
+                .map((section) => (
+                  <StrategicSectionCard
+                    key={section.id}
+                    title={section.title}
+                    icon={section.icon}
+                    content={section.content}
+                    color={section.color}
+                    defaultOpen={true}
+                  />
+                ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Footer Progress */}
+        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-gray-50">Kompletnost analýzy</h4>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Strategický profil je kompletní a připravený k použití</p>
+              </div>
+              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <Activity className="h-3 w-3 mr-1" />
+                100% Hotovo
+              </Badge>
+            </div>
+            <Progress value={100} className="h-2" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  
+  // Fallback to legacy format if new format is not available
+  const analysisSections: AnalysisSection[] = [
+    // Primary - nejdůležitější
+    {
+      title: "Brand Foundation",
+      icon: <Heart className="h-4 w-4" />,
+      content: analysisData.brand_essence || "Business profil značky",
+      priority: "primary",
+      category: "foundation",
+      color: "bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
+    },
+    {
+      title: "Tržní Analýza", 
+      icon: <Brain className="h-4 w-4" />,
+      content: analysisData.brand_psychology || "Strategická analýza trhu",
+      priority: "primary",
+      category: "market",
+      color: "bg-green-100 dark:bg-green-950/40 text-green-600 dark:text-green-400"
+    },
+    {
+      title: "Komunikační Strategie",
+      icon: <Target className="h-4 w-4" />,
+      content: analysisData.communication_patterns || analysisData.tone_summary || "Profesionální komunikace",
+      priority: "primary",
+      category: "strategy",
+      color: "bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400"
+    },
+    {
+      title: "Konkurenční Pozicionování",
+      icon: <TrendingUp className="h-4 w-4" />,
+      content: analysisData.competitive_positioning || "Strategické positioning",
+      priority: "primary",
+      category: "strategy",
+      color: "bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400"
+    }
+  ];
+
+  // Legacy display with modern styling
+  return (
+    <div className="w-full max-w-7xl mx-auto space-y-8 p-6">
+      <div className="text-center space-y-6">
+        <div className="flex items-center justify-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg">
+            <Sparkles className="h-8 w-8 text-white" />
           </div>
         </div>
-
-        {/* Main Content */}
-        <div className="col-span-12 lg:col-span-9">
-          <div className="space-y-8">
-            {/* Primary Sections */}
-            {primarySections.length > 0 && (
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-                    Klíčové Analýzy
-                  </h2>
-                  <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  {primarySections.map((section) => (
-                    <AnalysisCard key={section.title} section={section} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Secondary Sections */}
-            {secondarySections.length > 0 && (
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-2 h-2 bg-gray-500 rounded-full"></div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-                    Doplňující Analýzy
-                  </h2>
-                  <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
-                  {secondarySections.map((section) => (
-                    <AnalysisCard key={section.title} section={section} isCompact />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Visual Analysis Section - Photos */}
-            {(uploadedImages.length > 0 || imagesAnalysisResults) && (
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-                    Vizuální Analýza
-                  </h2>
-                  <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-                
-                <div className="space-y-6">
-                  {/* Uploaded Images Preview */}
-                  {uploadedImages.length > 0 && (
-                    <Card className="bg-white dark:bg-gray-950 border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
-                      <CardHeader className="pb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-purple-100 dark:bg-purple-950/40 rounded-lg flex items-center justify-center">
-                            <Camera className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                          </div>
-                          <div>
-                            <h3 className="font-semibold text-gray-900 dark:text-gray-50">
-                              Nahrané Fotografie
-                            </h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                              {uploadedImages.length} {uploadedImages.length === 1 ? 'fotografie' : uploadedImages.length < 5 ? 'fotografie' : 'fotografií'} pro vizuální analýzu
-                            </p>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                          {uploadedImages.map((image: any, index: number) => (
-                            <ImagePreview 
-                              key={index}
-                              image={image}
-                            />
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                  
-                  {/* Images Analysis Results */}
-                  <Card className="bg-white dark:bg-gray-950 border border-purple-200/40 dark:border-purple-800/40 shadow-sm">
-                    <CardHeader className="pb-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-purple-100 dark:bg-purple-950/40 rounded-lg flex items-center justify-center">
-                          <Eye className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-900 dark:text-gray-50">
-                            AI Analýza Vizuální Identity
-                          </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {hasAnalyzedImages 
-                              ? "Detailní rozbor vizuálních prvků vaší značky"
-                              : "Analýza obrázků se připravuje..."
-                            }
-                          </p>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      {/* Hlavní analýza */}
-                      {imagesAnalysisResults ? (
-                        <div className="bg-purple-50 dark:bg-purple-950/20 rounded-lg p-4 border border-purple-200/30 dark:border-purple-800/30">
-                          <div className="text-sm text-purple-900 dark:text-purple-100 leading-relaxed whitespace-pre-wrap">
-                            {imagesAnalysisResults}
-                          </div>
-                        </div>
-                      ) : hasAnalyzedImages ? (
-                        <div className="space-y-4">
-                          <div className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                            Individuální analýza každého obrázku:
-                          </div>
-                          {individualAnalyses.map((analysis, index) => (
-                            <div key={index} className="bg-purple-50 dark:bg-purple-950/20 rounded-lg p-4 border border-purple-200/30 dark:border-purple-800/30">
-                              <div className="font-semibold text-purple-800 dark:text-purple-200 mb-2 text-sm">
-                                📸 {analysis.name}
-                              </div>
-                              <div className="text-sm text-purple-900 dark:text-purple-100 leading-relaxed whitespace-pre-wrap">
-                                {analysis.analysis}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="bg-gray-50 dark:bg-gray-900/60 rounded-lg p-6 text-center border border-gray-200/40 dark:border-gray-700/40">
-                          <div className="w-12 h-12 bg-purple-100 dark:bg-purple-950/40 rounded-lg flex items-center justify-center mx-auto mb-3">
-                            <Eye className="h-6 w-6 text-purple-500" />
-                          </div>
-                          <div className="text-gray-600 dark:text-gray-400 text-sm mb-3">
-                            Obrázky ještě nebyly analyzovány
-                          </div>
-                          <Button
-                            onClick={handleAnalyzeImages}
-                            disabled={analyzingImages}
-                            size="sm"
-                            className="bg-purple-600 hover:bg-purple-700 text-white"
-                          >
-                            {analyzingImages ? (
-                              <>
-                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current mr-2" />
-                                Analyzuji...
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="h-3 w-3 mr-2" />
-                                Spustit analýzu
-                              </>
-                            )}
-                          </Button>
-                          <div className="text-gray-500 dark:text-gray-500 text-xs mt-2">
-                            Analýza se spustí automaticky pro nové obrázky
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Visual analysis metrics */}
-                      <div className="mt-4 pt-4 border-t border-purple-200/40 dark:border-purple-800/40">
-                        <div className="grid grid-cols-3 gap-4 text-center">
-                          <div>
-                            <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
-                              {uploadedImages.length}
-                            </div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">
-                              Fotografií
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
-                              {hasAnalyzedImages ? Math.round((individualAnalyses.length / uploadedImages.length) * 100) : 0}%
-                            </div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">
-                              Analyzováno
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
-                              {hasAnalyzedImages ? '✅' : '⏳'}
-                            </div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">
-                              {hasAnalyzedImages ? 'Hotovo' : 'Čeká'}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      {/* Debug information - only in development */}
-                      {process.env.NODE_ENV === 'development' && (
-                        <div className="mt-4 pt-4 border-t border-gray-200/40 dark:border-gray-700/40">
-                          <details className="text-xs text-gray-500">
-                            <summary className="cursor-pointer hover:text-gray-700 dark:hover:text-gray-300">
-                              🔍 Debug Info (development only)
-                            </summary>
-                            <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono">
-                              <div>images_analysis_results length: {imagesAnalysisResults.length}</div>
-                              <div>hasAnalyzedImages: {hasAnalyzedImages.toString()}</div>
-                              <div>individualAnalyses.length: {individualAnalyses.length}</div>
-                              <div>uploadedImages.length: {uploadedImages.length}</div>
-                            </div>
-                          </details>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {/* Brand DNA & Emotional Profile */}
-            {emotionalTriggers.length > 0 && (
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-2 h-2 bg-pink-500 rounded-full"></div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-                    Emocionální DNA Značky
-                  </h2>
-                  <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-                
-                <Card className="bg-white dark:bg-gray-950 border border-pink-200/40 dark:border-pink-800/40 shadow-sm">
-                  <CardHeader className="pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-pink-100 dark:bg-pink-950/40 rounded-lg flex items-center justify-center">
-                        <Zap className="h-5 w-5 text-pink-600 dark:text-pink-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900 dark:text-gray-50">
-                          Emocionální Spouštěče
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {emotionalTriggers.length} klíčových triggerů pro emocionální propojení se zákazníky
-                        </p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      {emotionalTriggers.map((trigger: string, index: number) => {
-                        const emotionalColors = [
-                          'bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-                          'bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-800',
-                          'bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-                          'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
-                          'bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800'
-                        ];
-                        const colorClass = emotionalColors[index % emotionalColors.length];
-                        
-                        return (
-                          <div 
-                            key={index} 
-                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium ${colorClass}`}
-                          >
-                            <div className="w-1.5 h-1.5 rounded-full bg-current opacity-60"></div>
-                            <span>{trigger}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    
-                    {/* Emocionální statistika */}
-                    <div className="mt-4 pt-4 border-t border-pink-200/40 dark:border-pink-800/40">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Síla emocionálního dopadu</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-12 h-1.5 bg-pink-200 dark:bg-pink-800 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-pink-500 rounded-full transition-all duration-1000"
-                              style={{ width: `${Math.min(100, (emotionalTriggers.length / 5) * 100)}%` }}
-                            />
-                          </div>
-                          <span className="font-medium text-pink-600 dark:text-pink-400">
-                            {emotionalTriggers.length > 4 ? 'Vysoká' : emotionalTriggers.length > 2 ? 'Střední' : 'Nízká'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-
-            {/* Insights & Doporučení */}
-            {warnings.length > 0 && (
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-                    Doporučení k Optimalizaci
-                  </h2>
-                  <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-                
-                <Card className="bg-white dark:bg-gray-950 border border-orange-200/40 dark:border-orange-800/40 shadow-sm">
-                  <CardHeader className="pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-orange-100 dark:bg-orange-950/40 rounded-lg flex items-center justify-center">
-                        <Lightbulb className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900 dark:text-gray-50">
-                          Strategická Doporučení
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {warnings.length} konkrétních doporučení pro posílení vaší značky
-                        </p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {warnings.slice(0, 5).map((warning: string, index: number) => (
-                        <div 
-                          key={index} 
-                          className="flex items-start gap-3 text-sm bg-orange-50 dark:bg-orange-950/30 text-orange-800 dark:text-orange-200 px-4 py-3 rounded-lg border border-orange-200/40 dark:border-orange-800/40"
-                        >
-                          <div className="w-5 h-5 bg-orange-200 dark:bg-orange-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <span className="text-orange-600 dark:text-orange-300 text-xs font-bold">
-                              {index + 1}
-                            </span>
-                          </div>
-                          <div className="leading-relaxed">
-                            {warning}
-                          </div>
-                        </div>
-                      ))}
-                      {warnings.length > 5 && (
-                        <div className="text-xs text-center pt-2 text-gray-500 dark:text-gray-400">
-                          +{warnings.length - 5} dalších doporučení
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Priorita doporučení */}
-                    <div className="mt-4 pt-4 border-t border-orange-200/40 dark:border-orange-800/40">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Priorita implementace</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-12 h-1.5 bg-orange-200 dark:bg-orange-800 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-orange-500 rounded-full transition-all duration-1000"
-                              style={{ width: `${Math.min(100, (warnings.length / 3) * 100)}%` }}
-                            />
-                          </div>
-                          <span className="font-medium text-orange-600 dark:text-orange-400">
-                            {warnings.length > 3 ? 'Vysoká' : warnings.length > 1 ? 'Střední' : 'Nízká'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-          </div>
+        <div>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-50 dark:to-gray-400 bg-clip-text text-transparent mb-4">
+            Brand Profil
+          </h1>
+          <p className="text-xl text-gray-600 dark:text-gray-400">
+            Strategická analýza vaší značky
+          </p>
         </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        {analysisSections.map((section, index) => (
+          <Card key={index} className="hover:shadow-lg transition-all duration-300">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${section.color}`}>
+                  {section.icon}
+                </div>
+                <h3 className="font-semibold text-gray-900 dark:text-gray-50 text-lg">
+                  {section.title}
+                </h3>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                {section.content}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );

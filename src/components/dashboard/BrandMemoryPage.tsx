@@ -41,72 +41,66 @@ function BrandMemoryPage() {
 
   return (
     <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <div className="flex items-center justify-center mb-4">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
-            <Sparkles className="h-6 w-6 text-white" />
+      {/* Header - zobrazit pouze pokud není brand profil */}
+      {!hasAnalyzedProfile && (
+        <div className="text-center space-y-4">
+          <div className="flex items-center justify-center mb-4">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+              <Sparkles className="h-6 w-6 text-white" />
+            </div>
+          </div>
+          
+          <div>
+            <h1 className={`text-2xl md:text-3xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>
+              Moje Značka
+            </h1>
+            <p className={`${commonThemeClasses.textMuted} max-w-2xl mx-auto`}>
+              Vytvořte personalizovaný profil vaší značky, který AI agenti použijí pro generování konzistentního obsahu
+            </p>
           </div>
         </div>
-        
-        <div>
-          <h1 className={`text-2xl md:text-3xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>
-            Moje Značka
-          </h1>
-          <p className={`${commonThemeClasses.textMuted} max-w-2xl mx-auto`}>
-            Vytvořte personalizovaný profil vaší značky, který AI agenti použijí pro generování konzistentního obsahu
-          </p>
+      )}
+
+      {/* Hodnoty a benefity - zobrazit pouze pokud není brand profil */}
+      {!hasAnalyzedProfile && (
+        <div className="grid md:grid-cols-3 gap-6 w-3/4 mx-auto">
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <div className="w-10 h-10 mx-auto rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <h3 className="font-semibold mb-2">Konzistentní styl</h3>
+              <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                AI pozná váš tón komunikace a styl psaní
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <div className="w-10 h-10 mx-auto rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-3">
+                <Brain className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <h3 className="font-semibold mb-2">Automatická analýza</h3>
+              <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                Extrakce klíčových slov a brand charakteristik
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <div className="w-10 h-10 mx-auto rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-3">
+                <Zap className="h-5 w-5 text-green-600 dark:text-green-400" />
+              </div>
+              <h3 className="font-semibold mb-2">Rychlejší tvorba</h3>
+              <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                Generování obsahu podle vašeho brand stylu
+              </p>
+            </CardContent>
+          </Card>
         </div>
-
-        {/* Status badge */}
-        {hasAnalyzedProfile && (
-          <div className="flex justify-center">
-            <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Brand profil je aktivní
-            </Badge>
-          </div>
-        )}
-      </div>
-
-      {/* Hodnoty a benefity */}
-      <div className="grid md:grid-cols-3 gap-6 w-3/4 mx-auto">
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-3">
-              <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 className="font-semibold mb-2">Konzistentní styl</h3>
-            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              AI pozná váš tón komunikace a styl psaní
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-3">
-              <Brain className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-            </div>
-            <h3 className="font-semibold mb-2">Automatická analýza</h3>
-            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Extrakce klíčových slov a brand charakteristik
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-3">
-              <Zap className="h-5 w-5 text-green-600 dark:text-green-400" />
-            </div>
-            <h3 className="font-semibold mb-2">Rychlejší tvorba</h3>
-            <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-              Generování obsahu podle vašeho brand stylu
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      )}
 
       {/* Main content */}
       <div className="w-3/4 mx-auto">

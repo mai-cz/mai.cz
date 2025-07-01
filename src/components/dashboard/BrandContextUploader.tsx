@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useBrandMemory } from '@/hooks/useBrandMemory';
 import { supabase } from '@/lib/supabase';
-import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap } from 'lucide-react';
+import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap, TrendingUp } from 'lucide-react';
 import { BrandProfileDisplay } from './BrandProfileDisplay';
 import type { BrandContextUploaderProps, BrandContextFormData, UploadedImage } from '@/types/brand-memory';
 import { TONE_OPTIONS, CTA_STYLES } from '@/types/brand-memory';
@@ -132,7 +132,10 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
     xml_feed_url: initialData?.xml_feed_url || brandContext?.xml_feed_url || '',
     website_url: initialData?.website_url || brandContext?.website_url || '',
     documents: initialData?.documents || [],
-    images: initialData?.images || []
+    images: initialData?.images || [],
+    company_name: initialData?.company_name || '',
+    industry: initialData?.industry || '',
+    description: initialData?.description || ''
   });
 
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -195,29 +198,44 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
   const handleSaveBasicInfo = async () => {
     try {
       await saveBrandContext({
+        company_name: formData.company_name || null,
+        industry: formData.industry || null,
+        description: formData.description || null,
+        target_audience: formData.target_audience || null,
+        values: formData.values || null,
+        competitors: formData.competitors || null,
+        additional_info: formData.additional_info || null,
+        analysis_depth: formData.analysis_depth || 'comprehensive',
         xml_feed_url: formData.xml_feed_url || null,
         website_url: formData.website_url || null
       });
-
+      
       toast({
         title: "Uloženo",
-        description: "Základní informace byly úspěšně uloženy"
+        description: "Základní informace byly úspěšně uloženy",
+        duration: 3000
       });
-
-      onSuccess?.(brandContext!);
     } catch (err: any) {
-      const errorMessage = err.message || 'Nepodařilo se uložit informace';
       toast({
         title: "Chyba",
-        description: errorMessage,
+        description: err.message || 'Nepodařilo se uložit informace',
         variant: "destructive"
       });
-      onError?.(errorMessage);
     }
   };
 
   // Nahrání souborů a generování profilu
   const handleUploadAndGenerate = async () => {
+    // Validace povinných polí
+    if (!formData.company_name?.trim() || !formData.industry?.trim()) {
+      toast({
+        title: "Chybí povinné údaje",
+        description: "Název společnosti a odvětví jsou povinné pro vytvoření brand profilu",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!formData.documents.length && !formData.images.length && !formData.xml_feed_url && !formData.website_url) {
       toast({
         title: "Chybí data",
@@ -231,8 +249,16 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
     setUploadProgress(0);
 
     try {
-      // Nejdříve ulož základní informace
+      // Nejdříve ulož základní informace o společnosti
       await saveBrandContext({
+        company_name: formData.company_name,
+        industry: formData.industry,
+        description: formData.description || null,
+        target_audience: formData.target_audience || null,
+        values: formData.values || null,
+        competitors: formData.competitors || null,
+        additional_info: formData.additional_info || null,
+        analysis_depth: formData.analysis_depth || 'comprehensive',
         xml_feed_url: formData.xml_feed_url || null,
         website_url: formData.website_url || null
       });
@@ -262,7 +288,7 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
         setUploadProgress((uploadedFiles / totalFiles) * 50);
       }
 
-      // Nahrávání obrázků a jejich automatická analýza
+      // Nahrávání obrázků (pouze upload, bez automatické analýzy)
       for (const file of formData.images) {
         console.log('Nahrávám obrázek:', file.name, 'velikost:', file.size, 'typ:', file.type);
         const result = await uploadFile({ file, user_id: '', type: 'image' });
@@ -276,38 +302,10 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
             file_size: file.size,
             file_type: file.type,
             uploaded_at: new Date().toISOString(),
-            analyzed: false
+            analyzed: false // Obrázky se analyzují až manuálně
           };
           uploadedImages.push(uploadedImage);
-          console.log('Přidán uploadedImage:', uploadedImage);
-          
-          // Automaticky analyzuj obrázek po nahrání (s malým zpožděním)
-          try {
-            console.log(`Automaticky analyzuji obrázek: ${file.name}`);
-            
-            // Krátké zpoždění pro stabilitu po uploadu
-            await new Promise(resolve => setTimeout(resolve, 500));
-            
-            const analysisText = await analyzeImage(result.file_path!, false);
-            
-            // Aktualizuj status na analyzováno
-            uploadedImage.analyzed = true;
-            uploadedImage.analysis_text = analysisText;
-            console.log(`Obrázek ${file.name} úspěšně analyzován:`, analysisText?.slice(0, 100) + '...');
-          } catch (analyzeError: any) {
-            console.error(`Nepodařilo se analyzovat obrázek ${file.name}:`, analyzeError);
-            uploadedImage.analyzed = false;
-            
-            // Zobraz toast s chybou jen pro první obrázek, aby nebylo moc notifikací
-            if (uploadedImages.length === 0) {
-              toast({
-                title: "Chyba při analýze obrázku",
-                description: `${file.name}: ${analyzeError.message || 'Neznámá chyba'}`,
-                variant: "destructive",
-                duration: 5000
-              });
-            }
-          }
+          console.log('Přidán uploadedImage (bez analýzy):', uploadedImage);
         } else {
           console.error('Upload se nezdařil:', result.error);
           toast({
@@ -333,23 +331,22 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
 
       setUploadProgress(70);
 
-      // Info o dokončení analýzy obrázků
-      const analyzedCount = uploadedImages.filter(img => img.analyzed).length;
-      if (analyzedCount > 0) {
+      // Info o nahraných obrázcích (bez analýzy)
+      if (uploadedImages.length > 0) {
         toast({
-          title: "Analýza obrázků dokončena",
-          description: `${analyzedCount} z ${uploadedImages.length} obrázků bylo úspěšně analyzováno`,
-          duration: 3000
+          title: "Obrázky nahrány",
+          description: `${uploadedImages.length} obrázků bylo úspěšně nahráno. Analýzu můžete spustit manuálně.`,
+          duration: 4000
         });
       }
 
-      // Vygeneruj brand profil
+      // Vygeneruj brand profil (pouze z textových dat)
       await generateBrandProfile(true);
       setUploadProgress(100);
 
       toast({
         title: "Úspěch!",
-        description: "Brand profil byl úspěšně vygenerován",
+        description: `Brand profil pro ${formData.company_name} byl úspěšně vygenerován`,
         duration: 5000
       });
 
@@ -357,6 +354,9 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
       
       // Resetuj form
       setFormData({
+        company_name: '',
+        industry: '',
+        description: '',
         xml_feed_url: '',
         website_url: '',
         documents: [],
@@ -434,27 +434,107 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
             </div>
           </CardHeader>
           <CardContent className="space-y-8 p-6">
-            {/* ESENCE ZNAČKY - Hlavní highlight */}
-            {brandContext?.brand_essence && (
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
-                    <Sparkles className="h-6 w-6 text-white" />
+            {/* Check if we have new business-oriented analysis result */}
+            {brandContext?.analysis_result?.brand_profile ? (
+              <div className="space-y-6">
+                {/* STRATEGICKÝ BRAND PROFIL - Hlavní highlight */}
+                <div className="space-y-4 mb-8">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center">
+                      <TrendingUp className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-xl font-bold text-foreground">
+                        Strategický Brand Profil
+                      </Label>
+                      <p className="text-sm text-muted-foreground">Data-driven business analýza vaší značky</p>
+                    </div>
                   </div>
-                  <div>
-                    <Label className="text-xl font-bold text-foreground">
-                      Esence Značky
-                    </Label>
-                    <p className="text-sm text-muted-foreground">Jádro duše a posláni vaší značky</p>
+                  <div className="bg-gradient-to-br from-blue-50/80 to-blue-100/80 dark:from-blue-950/40 dark:to-blue-900/40 rounded-xl p-6 border border-blue-200/50 dark:border-blue-800/50 shadow-sm">
+                    <div className="prose prose-sm max-w-none dark:prose-invert">
+                      <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                        {brandContext.analysis_result.brand_profile.substring(0, 800)}...
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50/80 to-pink-50/80 dark:from-purple-950/40 dark:to-pink-950/40 rounded-xl p-6 border border-purple-200/50 dark:border-purple-800/50 shadow-sm">
-                  <p className="text-base leading-relaxed text-foreground font-medium" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_essence) }} />
+
+                {/* STRATEGICKÁ DOPORUČENÍ */}
+                {brandContext?.analysis_result?.strategic_recommendations && (
+                  <div className="space-y-4 mb-8">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-600 to-green-700 flex items-center justify-center">
+                        <Target className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <Label className="text-xl font-bold text-foreground">
+                          Implementační Doporučení
+                        </Label>
+                        <p className="text-sm text-muted-foreground">Konkrétní kroky pro budování značky</p>
+                      </div>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-50/80 to-green-100/80 dark:from-green-950/40 dark:to-green-900/40 rounded-xl p-6 border border-green-200/50 dark:border-green-800/50 shadow-sm">
+                      <div className="prose prose-sm max-w-none dark:prose-invert">
+                        <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                          {brandContext.analysis_result.strategic_recommendations.substring(0, 600)}...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* BUSINESS METADATA */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-900/60 rounded-lg">
+                    <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                      {brandContext.analysis_result.analysis_depth || 'Comprehensive'}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Hloubka analýzy</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-900/60 rounded-lg">
+                    <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                      {brandContext.company_name || 'N/A'}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Společnost</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-900/60 rounded-lg">
+                    <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                      {brandContext.industry || 'N/A'}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Odvětví</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-900/60 rounded-lg">
+                    <div className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                      Business
+                    </div>
+                    <div className="text-xs text-muted-foreground">Typ profilu</div>
+                  </div>
                 </div>
               </div>
-            )}
+            ) : (
+              // Legacy format fallback
+              <>
+                {/* BRAND FOUNDATION - Hlavní highlight */}
+                {brandContext?.brand_essence && (
+                  <div className="space-y-4 mb-8">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <Label className="text-xl font-bold text-foreground">
+                          Brand Foundation
+                        </Label>
+                        <p className="text-sm text-muted-foreground">Strategické základy vaší značky</p>
+                      </div>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-50/80 to-blue-100/80 dark:from-blue-950/40 dark:to-blue-900/40 rounded-xl p-6 border border-blue-200/50 dark:border-blue-800/50 shadow-sm">
+                      <p className="text-base leading-relaxed text-foreground font-medium" dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(brandContext.brand_essence) }} />
+                    </div>
+                  </div>
+                )}
 
-            {/* PSYCHOLOGIE ZNAČKY */}
+            {/* TRŽNÍ ANALÝZA */}
             {brandContext?.brand_psychology && (
               <div className="space-y-4 mb-8">
                 <div className="flex items-center gap-3">
@@ -745,6 +825,8 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                 </div>
               </div>
             </div>
+                </>
+              )}
           </CardContent>
         </Card>
       )}
@@ -888,6 +970,64 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
               </div>
             )}
           </div>
+
+          {/* Základní informace o společnosti */}
+          <Card className="shadow-sm border border-gray-200/60 dark:border-gray-700/60 bg-white dark:bg-gray-900">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Target className="h-5 w-5" />
+                Základní informace o společnosti
+              </CardTitle>
+              <CardDescription>
+                Zadejte základní údaje o vaší společnosti pro strategickou analýzu značky
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="company_name" className="flex items-center gap-2">
+                    <MessageSquare className="h-4 w-4" />
+                    Název společnosti <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="company_name"
+                    placeholder="Název vaší společnosti"
+                    value={formData.company_name || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, company_name: e.target.value }))}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="industry" className="flex items-center gap-2">
+                    <Zap className="h-4 w-4" />
+                    Odvětví <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="industry"
+                    placeholder="Např. technologie, zdraví, finance"
+                    value={formData.industry || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
+                    className="mt-2"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="description">
+                  Popis společnosti
+                </Label>
+                <Textarea
+                  id="description"
+                  placeholder="Stručný popis vaší společnosti, produktů nebo služeb..."
+                  value={formData.description || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  className="mt-2"
+                  rows={3}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Webové zdroje */}
 
           {/* Progress bar */}
           {isGenerating && (
