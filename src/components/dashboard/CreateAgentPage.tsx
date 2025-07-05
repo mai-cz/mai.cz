@@ -9,12 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle } from "lucide-react";
+import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle, Users, Zap, Brain } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
-
+import { cn } from "@/lib/utils";
 
 interface Agent {
   id: string;
@@ -73,12 +73,12 @@ const CreateAgentPage = () => {
   };
 
   const categories = [
-    { id: 'all', name: 'Všechny agenty', icon: '🤖' },
-    { id: 'E-commerce & Prodej', name: 'E-commerce & Prodej', icon: '🛒' },
-    { id: 'Marketing & Reklama', name: 'Marketing & Reklama', icon: '📢' },
-    { id: 'Zákaznický servis', name: 'Zákaznický servis', icon: '🎧' },
-    { id: 'Analýza & Výzkum', name: 'Analýza & Výzkum', icon: '📊' },
-    { id: 'Plánování & Strategie', name: 'Plánování & Strategie', icon: '🎯' }
+    { id: 'all', name: 'Všechny agenty', icon: '🤖', gradient: 'from-slate-600 to-slate-700' },
+    { id: 'E-commerce & Prodej', name: 'E-commerce & Prodej', icon: '🛒', gradient: 'from-emerald-600 to-emerald-700' },
+    { id: 'Marketing & Reklama', name: 'Marketing & Reklama', icon: '📢', gradient: 'from-blue-600 to-blue-700' },
+    { id: 'Zákaznický servis', name: 'Zákaznický servis', icon: '🎧', gradient: 'from-purple-600 to-purple-700' },
+    { id: 'Analýza & Výzkum', name: 'Analýza & Výzkum', icon: '📊', gradient: 'from-orange-600 to-orange-700' },
+    { id: 'Plánování & Strategie', name: 'Plánování & Strategie', icon: '🎯', gradient: 'from-rose-600 to-rose-700' }
   ];
 
   useEffect(() => {
@@ -149,6 +149,18 @@ const CreateAgentPage = () => {
     return categoryMap[category] || '🤖';
   };
 
+  // Get category gradient
+  const getCategoryGradient = (category: string) => {
+    const gradientMap: { [key: string]: string } = {
+      'Marketing & Reklama': 'from-blue-600 to-blue-700',
+      'E-commerce & Prodej': 'from-emerald-600 to-emerald-700',
+      'Zákaznický servis': 'from-purple-600 to-purple-700',
+      'Analýza & Výzkum': 'from-orange-600 to-orange-700',
+      'Plánování & Strategie': 'from-rose-600 to-rose-700',
+    };
+    return gradientMap[category] || 'from-slate-600 to-slate-700';
+  };
+
   // Get real agent data functions (same as AgentsList)
   const getAgentFeatures = (agent: Agent) => {
     if (agent.features) {
@@ -174,26 +186,31 @@ const CreateAgentPage = () => {
     };
 
     const agentFeatures = getAgentFeatures(agent);
-    const agentOutputs = getAgentOutputs(agent);
+    const categoryGradient = getCategoryGradient(agent.category);
 
     return (
-      <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 bg-card border border-border hover:border-border/80 group">
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center group-hover:bg-muted/70 transition-colors duration-200">
-              <span className="text-xl">{getCategoryEmoji(agent.category)}</span>
+      <Card className="group relative overflow-hidden bg-background/95 backdrop-blur-sm border border-border/30 hover:border-border/50 transition-all duration-300 hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/20 hover:scale-[1.02] transform cursor-pointer rounded-2xl h-full">
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-white/10 dark:from-white/5 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        
+        <CardHeader className="pb-6 relative z-10 p-6">
+          <div className="flex items-start gap-4 mb-4">
+            <div className={cn(
+              "w-16 h-16 rounded-2xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300 flex-shrink-0",
+              categoryGradient
+            )}>
+              <span className="text-2xl">{getCategoryEmoji(agent.category)}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-card-foreground leading-tight text-base">
+              <h3 className="font-bold text-foreground leading-tight text-lg mb-2 line-clamp-1">
                 {agent.name}
               </h3>
-              <div className="flex items-center gap-2 mt-1">
-                <Badge variant="secondary" className="bg-muted text-muted-foreground text-xs px-2 py-1">
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="bg-muted/40 text-muted-foreground text-xs px-3 py-1 rounded-full font-medium">
                   {agent.category}
                 </Badge>
-                <div className="flex items-center gap-1">
-                  <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                  <span className="text-xs text-muted-foreground">{agent.rating || 4.8}</span>
+                <div className="flex items-center gap-1.5">
+                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  <span className="text-sm text-muted-foreground font-medium">{agent.rating || 4.8}</span>
                 </div>
               </div>
             </div>
@@ -204,56 +221,59 @@ const CreateAgentPage = () => {
           </p>
         </CardHeader>
         
-        <CardContent className="pt-0 space-y-4">
-          {/* Key Features - simplified like /agenti */}
-          <div className="space-y-2">
-            <h5 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Klíčové funkce:</h5>
-            <div className="space-y-1">
-              {agentFeatures.slice(0, 3).map((feature, index) => (
-                <div key={index} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <CheckCircle className="h-3 w-3 text-green-500 flex-shrink-0 mt-0.5" />
-                  <span>{feature.trim()}</span>
+        <CardContent className="pt-0 pb-6 px-6 space-y-6 relative z-10">
+          {/* Key Features - Spotify expansive style */}
+          <div className="space-y-3">
+            <h5 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Klíčové funkce</h5>
+            <div className="space-y-3">
+              {agentFeatures.slice(0, 2).map((feature, index) => (
+                <div key={index} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{feature.trim()}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Value metrics - compact and clean like /agenti */}
-          <div className="grid grid-cols-3 gap-3 py-3">
-            <div className={`text-center p-3 ${themeColors.variants.highlights.green} rounded-lg border ${themeColors.variants.highlightBorders.green}`}>
-              <Clock className={`h-4 w-4 ${themeColors.variants.icons.green} mx-auto mb-1`} />
-              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.green}`}>
+          {/* Value metrics - Expansive Spotify-style cards */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="text-center p-4 bg-gradient-to-br from-green-50/60 to-green-100/30 dark:from-green-950/20 dark:to-green-900/10 rounded-xl border border-green-200/30 dark:border-green-800/20">
+              <Clock className="h-5 w-5 text-green-600 dark:text-green-400 mx-auto mb-2" />
+              <div className="text-lg font-bold text-green-700 dark:text-green-300 leading-none">
                 {agent.time_savings_per_month}h
               </div>
-              <div className={`text-xs ${themeColors.variants.icons.green}`}>ušetří/měsíc</div>
+              <div className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">ušetří</div>
             </div>
             
-            <div className={`text-center p-3 ${themeColors.variants.highlights.blue} rounded-lg border ${themeColors.variants.highlightBorders.blue}`}>
-              <span className={`text-sm font-bold ${themeColors.variants.icons.blue} mx-auto mb-1 block`}>Kč</span>
-              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.blue}`}>
+            <div className="text-center p-4 bg-gradient-to-br from-blue-50/60 to-blue-100/30 dark:from-blue-950/20 dark:to-blue-900/10 rounded-xl border border-blue-200/30 dark:border-blue-800/20">
+              <span className="text-sm font-bold text-blue-600 dark:text-blue-400 mx-auto mb-2 block">Kč</span>
+              <div className="text-lg font-bold text-blue-700 dark:text-blue-300 leading-none">
                 {Math.round(agent.money_savings_per_month / 1000)}K
               </div>
-              <div className={`text-xs ${themeColors.variants.icons.blue}`}>úspora/měsíc</div>
+              <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1">úspora</div>
             </div>
             
-            <div className={`text-center p-3 ${themeColors.variants.highlights.blue} rounded-lg border ${themeColors.variants.highlightBorders.blue}`}>
-              <TrendingUp className={`h-4 w-4 ${themeColors.variants.icons.blue} mx-auto mb-1`} />
-              <div className={`text-lg font-semibold ${themeColors.variants.highlightTexts.blue}`}>
+            <div className="text-center p-4 bg-gradient-to-br from-purple-50/60 to-purple-100/30 dark:from-purple-950/20 dark:to-purple-900/10 rounded-xl border border-purple-200/30 dark:border-purple-800/20">
+              <TrendingUp className="h-5 w-5 text-purple-600 dark:text-purple-400 mx-auto mb-2" />
+              <div className="text-lg font-bold text-purple-700 dark:text-purple-300 leading-none">
                 {agent.roi}%
               </div>
-              <div className={`text-xs ${themeColors.variants.icons.blue}`}>ROI</div>
+              <div className="text-xs text-purple-600 dark:text-purple-400 font-medium mt-1">ROI</div>
             </div>
           </div>
 
-          {/* Simple CTA like /agenti */}
+          {/* CTA Button - Expansive Spotify-style */}
           <Button 
             onClick={handleUseAgent}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 transition-colors duration-200"
+            className={cn(
+              "w-full bg-gradient-to-r text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] text-sm",
+              categoryGradient
+            )}
             size="lg"
           >
-            <Bot className="w-4 h-4 mr-2" />
+            <Bot className="w-5 h-5 mr-3" />
             Použít agenta
-            <ArrowRight className="w-4 h-4 ml-2 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200" />
+            <ArrowRight className="w-5 h-5 ml-3 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
           </Button>
         </CardContent>
       </Card>
@@ -261,24 +281,30 @@ const CreateAgentPage = () => {
   };
 
   const LoadingSkeleton = () => (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <Skeleton className="w-10 h-10 rounded-lg" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-3 w-20" />
+    <Card className="overflow-hidden bg-background/95 backdrop-blur-sm border border-border/30 rounded-2xl h-full">
+      <CardHeader className="pb-6 p-6">
+        <div className="flex items-start gap-4 mb-4">
+          <Skeleton className="w-16 h-16 rounded-2xl flex-shrink-0" />
+          <div className="space-y-3 flex-1">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
           </div>
         </div>
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Skeleton className="h-8 w-full" />
-        <div className="grid grid-cols-3 gap-3">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+      <CardContent className="space-y-6 px-6">
+        <div className="space-y-3">
+          <Skeleton className="h-3 w-1/4" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
         </div>
-        <Skeleton className="h-10 w-full" />
+        <div className="grid grid-cols-3 gap-4">
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-12 w-full rounded-xl" />
       </CardContent>
     </Card>
   );
@@ -288,171 +314,215 @@ const CreateAgentPage = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between border-b border-border pb-4">
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-foreground tracking-tight mb-3">Sestavit tým AI agentů</h1>
+    <div className="min-h-screen bg-transparent">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 space-y-6">
+        {/* Hero Section - Compact Spotify Premium Style */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 p-6 lg:p-8 text-white">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/8 to-purple-600/8" />
+          <div className="absolute -top-32 -right-32 w-64 h-64 bg-gradient-to-br from-blue-500/15 to-purple-500/15 rounded-full blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-gradient-to-br from-emerald-500/15 to-blue-500/15 rounded-full blur-3xl" />
           
-          {/* Compact process steps */}
-          <div className="flex items-center gap-6 text-sm">
-            <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center`}>
-                <span className={`text-xs font-bold ${themeColors.variants.icons.blue}`}>1</span>
+          <div className="relative z-10 max-w-4xl">
+            <div className="flex items-center gap-4 mb-5">
+              <div className="w-16 h-16 bg-gradient-to-br from-white/15 to-white/8 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                <Brain className="h-8 w-8 text-white" />
               </div>
-              <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Vyberte</span>
-            </div>
-            <ArrowRight className={`w-3 h-3 ${commonThemeClasses.textMuted}`} />
-            <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center`}>
-                <span className={`text-xs font-bold ${themeColors.variants.icons.blue}`}>2</span>
+              <div>
+                <h1 className="text-3xl lg:text-4xl font-bold tracking-tight mb-1">
+                  Sestavte svůj AI tým
+                </h1>
+                <p className="text-lg text-white/75 font-medium">
+                  Specializovaní agenti pro každou oblast vašeho byznysu
+                </p>
               </div>
-              <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Nakonfigurujte</span>
             </div>
-            <ArrowRight className={`w-3 h-3 ${commonThemeClasses.textMuted}`} />
-            <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 ${themeColors.variants.highlights.green} rounded-full flex items-center justify-center`}>
-                <span className={`text-xs font-bold ${themeColors.variants.icons.green}`}>3</span>
-              </div>
-              <span className={`${commonThemeClasses.headingPrimary} font-medium`}>Aktivujte</span>
-            </div>
-            <div className={`ml-2 ${commonThemeClasses.textMuted}`}>→ Úspora 10-50h/měsíc</div>
-          </div>
-        </div>
-        
-        <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant="outline">
-              <HelpCircle className="w-4 h-4 mr-2" />
-              Jak to funguje?
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Sparkles className={`w-5 h-5 ${themeColors.variants.icons.blue}`} />
-                Jak začít s AI agenty?
-              </DialogTitle>
-            </DialogHeader>
             
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="text-center space-y-3">
-                  <div className={`w-12 h-12 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className={`text-lg font-bold ${themeColors.variants.icons.blue}`}>1</span>
-                  </div>
-                  <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Vyberte agenta</h3>
-                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
+            {/* Process steps - Compact */}
+            <div className="flex items-center gap-6 mb-6 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 bg-white/15 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <span className="text-xs font-bold">1</span>
                 </div>
-                
-                <div className="text-center space-y-3">
-                  <div className={`w-12 h-12 ${themeColors.variants.highlights.blue} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className={`text-lg font-bold ${themeColors.variants.icons.blue}`}>2</span>
-                  </div>
-                  <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Nakonfigurujte</h3>
-                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
-                </div>
-                
-                <div className="text-center space-y-3">
-                  <div className={`w-12 h-12 ${themeColors.variants.highlights.green} rounded-full flex items-center justify-center mx-auto`}>
-                    <span className={`text-lg font-bold ${themeColors.variants.icons.green}`}>3</span>
-                  </div>
-                  <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>Aktivujte</h3>
-                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
-                </div>
+                <span className="font-semibold">Vyberte</span>
               </div>
+              <ArrowRight className="w-3 h-3 text-white/50" />
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 bg-white/15 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <span className="text-xs font-bold">2</span>
+                </div>
+                <span className="font-semibold">Nakonfigurujte</span>
+              </div>
+              <ArrowRight className="w-3 h-3 text-white/50" />
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 bg-gradient-to-r from-green-400 to-emerald-400 rounded-full flex items-center justify-center">
+                  <span className="text-xs font-bold text-green-900">3</span>
+                </div>
+                <span className="font-semibold">Aktivujte</span>
+              </div>
+              <div className="ml-3 text-white/60 font-medium text-sm">→ Úspora 10-50h/měsíc</div>
+            </div>
 
-              <div className={`${commonThemeClasses.highlightBlue} rounded-lg p-4`}>
-                <h4 className={`font-semibold ${commonThemeClasses.headingPrimary} mb-4`}>🎥 Podívejte se, jak to funguje:</h4>
-                
-                {/* Mock video player */}
-                <div className={`relative ${commonThemeClasses.emptyState} rounded-lg overflow-hidden aspect-video mb-4`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/80 to-purple-600/80 flex items-center justify-center">
-                    <div className="text-center text-white">
-                      <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 cursor-pointer hover:bg-white/30 transition-colors duration-200" onClick={toggleVideoPlayback}>
-                        {isVideoPlaying ? (
-                          <Pause className="w-8 h-8 text-white" />
-                        ) : (
-                          <Play className="w-8 h-8 text-white ml-1" />
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button 
+                size="default"
+                className="bg-white text-slate-900 hover:bg-white/90 font-semibold px-6 py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300"
+              >
+                <Play className="h-4 w-4 mr-2" />
+                Začít s agenty
+              </Button>
+              <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="default"
+                    className="border-white/25 bg-white/8 hover:bg-white/15 text-white backdrop-blur-sm px-6 py-2.5 rounded-full font-semibold"
+                  >
+                    <HelpCircle className="w-4 h-4 mr-2" />
+                    Jak to funguje?
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl bg-card/95 backdrop-blur-sm border border-border/50">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-3 text-lg">
+                      <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <Sparkles className="w-4 h-4 text-white" />
+                      </div>
+                      Jak začít s AI agenty?
+                    </DialogTitle>
+                  </DialogHeader>
+                  
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="text-center space-y-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto">
+                          <span className="text-lg font-bold text-white">1</span>
+                        </div>
+                        <h3 className="font-semibold text-foreground">Vyberte agenta</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
+                      </div>
+                      
+                      <div className="text-center space-y-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mx-auto">
+                          <span className="text-lg font-bold text-white">2</span>
+                        </div>
+                        <h3 className="font-semibold text-foreground">Nakonfigurujte</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
+                      </div>
+                      
+                      <div className="text-center space-y-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center mx-auto">
+                          <span className="text-lg font-bold text-white">3</span>
+                        </div>
+                        <h3 className="font-semibold text-foreground">Aktivujte</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-blue-50/40 to-purple-50/40 dark:from-blue-950/15 dark:to-purple-950/15 rounded-xl p-4 border border-blue-200/40 dark:border-blue-800/25">
+                      <h4 className="font-semibold text-foreground mb-3">🎥 Podívejte se, jak to funguje:</h4>
+                      
+                      {/* Mock video player - Compact */}
+                      <div className="relative bg-gradient-to-br from-slate-800 to-slate-900 rounded-lg overflow-hidden aspect-video mb-3">
+                        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/70 to-purple-600/70 flex items-center justify-center">
+                          <div className="text-center text-white">
+                            <div className="w-16 h-16 bg-white/15 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/25 transition-colors duration-200 backdrop-blur-sm" onClick={toggleVideoPlayback}>
+                              {isVideoPlaying ? (
+                                <Pause className="w-6 h-6 text-white" />
+                              ) : (
+                                <Play className="w-6 h-6 text-white ml-0.5" />
+                              )}
+                            </div>
+                            <p className="text-sm font-semibold">
+                              {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
+                            </p>
+                            <p className="text-xs opacity-75 mt-1">Ukázka práce s AI agenty (3:45)</p>
+                          </div>
+                        </div>
+                        
+                        {/* Mock video progress bar */}
+                        {isVideoPlaying && (
+                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
+                            <div className="h-full bg-white/70 w-1/3 rounded-full"></div>
+                          </div>
                         )}
                       </div>
-                      <p className="text-sm font-medium">
-                        {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
+                      
+                      <div className="text-center">
+                        <p className="text-sm text-muted-foreground">
+                          Krátké video ukáže reálný příklad použití AI agentů v praxi
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-center">
+                      <p className="text-muted-foreground mb-4">
+                        Začněte s agentem, který vyřeší váš nejnaléhavější problém
                       </p>
-                      <p className="text-xs opacity-80 mt-1">Ukázka práce s AI agenty (3:45)</p>
+                      <Button 
+                        onClick={() => setIsHelpDialogOpen(false)} 
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2.5 rounded-full"
+                      >
+                        Rozumím, vyberu si agenta
+                      </Button>
                     </div>
                   </div>
-                  
-                  {/* Mock video progress bar */}
-                  {isVideoPlaying && (
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
-                      <div className="h-full bg-white/80 w-1/3"></div>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="text-center">
-                  <p className={`text-sm ${commonThemeClasses.textMuted}`}>
-                    Krátké video ukáže reálný příklad použití AI agentů v praxi
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-center">
-                <p className={`text-sm ${commonThemeClasses.textMuted} mb-4`}>
-                  Začněte s agentem, který vyřeší váš nejnaléhavější problém
-                </p>
-                <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                  Rozumím, vyberu si agenta
-                </Button>
-              </div>
+                </DialogContent>
+              </Dialog>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Filter */}
-      <div className={`${commonThemeClasses.card} rounded-lg border p-4`}>
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className={`h-4 w-4 ${commonThemeClasses.textMuted}`} />
-          <span className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Filtrovat podle kategorie:</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                selectedCategory === category.id
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : `${commonThemeClasses.textMuted} bg-muted hover:bg-muted/80`
-              }`}
-            >
-              <span className="mr-2">{category.icon}</span>
-              {category.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Agent Grid - simpler layout like /agenti */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {loading ? (
-          Array.from({ length: 6 }).map((_, i) => <LoadingSkeleton key={i} />)
-        ) : filteredAgents.length > 0 ? (
-          filteredAgents.map((agent) => (
-            <div key={agent.id}>
-              <AgentCard agent={agent} />
-            </div>
-          ))
-        ) : (
-          <div className="col-span-full text-center py-12">
-            <Bot className={`w-16 h-16 ${commonThemeClasses.textMuted}/60 mx-auto mb-4`} />
-            <h3 className={`text-lg font-medium ${commonThemeClasses.headingPrimary} mb-2`}>Žádní agenti</h3>
-            <p className={commonThemeClasses.textMuted}>
-              Zkuste vybrat jinou kategorii nebo resetovat filtr.
-            </p>
           </div>
-        )}
+        </div>
+
+        {/* Category Filter - Compact */}
+        <div className="bg-background/60 backdrop-blur-sm rounded-xl border border-border/30 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <span className="text-base font-semibold text-foreground">Kategorie agentů</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={cn(
+                  "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 transform hover:scale-[1.02]",
+                  selectedCategory === category.id
+                    ? `bg-gradient-to-r ${category.gradient} text-white shadow-md`
+                    : "bg-muted/40 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                )}
+              >
+                <span className="mr-1.5">{category.icon}</span>
+                {category.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Agent Grid - Expansive Spotify-style tiles */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {loading ? (
+            Array.from({ length: 6 }).map((_, i) => <LoadingSkeleton key={i} />)
+          ) : filteredAgents.length > 0 ? (
+            filteredAgents.map((agent) => (
+              <AgentCard key={agent.id} agent={agent} />
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12">
+              <div className="w-20 h-20 bg-gradient-to-br from-muted/60 to-muted/40 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <Bot className="w-10 h-10 text-muted-foreground" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Žádní agenti</h3>
+              <p className="text-muted-foreground mb-4">
+                Zkuste vybrat jinou kategorii nebo resetovat filtr.
+              </p>
+              <Button 
+                onClick={() => setSelectedCategory("all")}
+                className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white font-semibold px-6 py-2.5 rounded-full"
+              >
+                Zobrazit všechny agenty
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

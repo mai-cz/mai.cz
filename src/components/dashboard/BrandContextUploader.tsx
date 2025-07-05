@@ -7,10 +7,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
 import { useBrandMemory } from '@/hooks/useBrandMemory';
+import { useAuthOnboarding } from '@/hooks/useAuthOnboarding';
 import { supabase } from '@/lib/supabase';
-import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap, TrendingUp } from 'lucide-react';
+import { Upload, Link2, FileText, Image, Sparkles, Trash2, Eye, RefreshCw, MessageSquare, Target, Zap, TrendingUp, ChevronDown, ChevronRight, Info, Plus, Settings, Brain, Wand2 } from 'lucide-react';
 import { BrandProfileDisplay } from './BrandProfileDisplay';
 import type { BrandContextUploaderProps, BrandContextFormData, UploadedImage } from '@/types/brand-memory';
 import { TONE_OPTIONS, CTA_STYLES } from '@/types/brand-memory';
@@ -24,8 +27,6 @@ function parseSimpleMarkdown(text?: string): string {
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
     .replace(/\n/g, '<br />');
 }
-
-
 
 // Komponenta pro preview obrázků s signed URLs a analýzou
 function ImagePreview({ image, onAnalyze }: { image: any; onAnalyze?: (imageId: string) => void }) {
@@ -115,6 +116,78 @@ function ImagePreview({ image, onAnalyze }: { image: any; onAnalyze?: (imageId: 
   );
 }
 
+// Beautiful Loading Overlay Component
+const LoadingOverlay = ({ isVisible, progress, currentStep }: { 
+  isVisible: boolean; 
+  progress: number; 
+  currentStep: string; 
+}) => {
+  if (!isVisible) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      {/* Blur Background */}
+      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" />
+      
+      {/* Loading Content */}
+      <div className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-200 dark:border-slate-700 max-w-md w-full mx-4 animate-in fade-in-0 zoom-in-95 duration-500">
+        <div className="text-center space-y-6">
+          {/* Animated Icon */}
+          <div className="relative mx-auto w-20 h-20">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl animate-pulse" />
+            <div className="relative w-full h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
+              <Brain className="h-10 w-10 text-white animate-bounce" />
+            </div>
+            {/* Rotating border */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 via-purple-500 to-blue-500 rounded-2xl opacity-75 animate-spin" style={{ animationDuration: '3s' }} />
+          </div>
+
+          {/* Title */}
+          <div>
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+              Generuji Brand Profil
+            </h3>
+            <p className="text-slate-600 dark:text-slate-400">
+              AI analyzuje vaši značku a vytváří strategický profil
+            </p>
+          </div>
+
+          {/* Progress */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-600 dark:text-slate-400">{currentStep}</span>
+              <span className="font-medium text-slate-900 dark:text-slate-100">{progress}%</span>
+            </div>
+            <Progress value={progress} className="h-2" />
+          </div>
+
+          {/* Cute Animation */}
+          <div className="flex items-center justify-center space-x-2">
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+            <div className="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+            <div className="w-2 h-2 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          </div>
+
+          {/* Tip */}
+          <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-4 border border-blue-200/50 dark:border-blue-800/50">
+            <div className="flex items-start gap-3">
+              <Wand2 className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium text-blue-900 dark:text-blue-100 mb-1">
+                  Tip pro lepší výsledky
+                </p>
+                <p className="text-blue-700 dark:text-blue-300">
+                  Čím více detailů o vaší značce poskytnete, tím přesnější bude analýza
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export function BrandContextUploader({ onSuccess, onError, initialData }: BrandContextUploaderProps) {
   const { toast } = useToast();
   const { 
@@ -127,19 +200,53 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
     analyzeImage,
     hasAnalyzedProfile 
   } = useBrandMemory();
+  
+  const { userOnboardingData } = useAuthOnboarding();
 
   const [formData, setFormData] = useState<BrandContextFormData>({
+    // Základní informace - precedence: initialData > brandContext > onboarding > default
+    company_name: initialData?.company_name || brandContext?.company_name || '',
+    industry: initialData?.industry || brandContext?.industry || userOnboardingData?.company_info?.industry || '',
+    description: initialData?.description || brandContext?.description || '',
+    target_audience: initialData?.target_audience || brandContext?.target_audience || '',
+    values: initialData?.values || brandContext?.values || '',
+    competitors: initialData?.competitors || brandContext?.competitors || '',
+    additional_info: initialData?.additional_info || brandContext?.additional_info || '',
+    analysis_depth: initialData?.analysis_depth || brandContext?.analysis_depth || 'comprehensive',
+    // Webové zdroje - precedence: initialData > brandContext > onboarding > default
     xml_feed_url: initialData?.xml_feed_url || brandContext?.xml_feed_url || '',
-    website_url: initialData?.website_url || brandContext?.website_url || '',
+    website_url: initialData?.website_url || brandContext?.website_url || userOnboardingData?.company_info?.website || '',
+    // Soubory
     documents: initialData?.documents || [],
-    images: initialData?.images || [],
-    company_name: initialData?.company_name || '',
-    industry: initialData?.industry || '',
-    description: initialData?.description || ''
+    images: initialData?.images || []
   });
 
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [currentStep, setCurrentStep] = useState('');
+  
+  // State pro collapsible sekce
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [isFilesOpen, setIsFilesOpen] = useState(false);
+  const [isSourcesOpen, setIsSourcesOpen] = useState(false);
+
+  // Synchronizace dat při změně brandContext nebo onboarding dat
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      // Aktualizuj jen pokud current hodnota je prázdná a máme novou hodnotu
+      company_name: prev.company_name || brandContext?.company_name || '',
+      industry: prev.industry || brandContext?.industry || userOnboardingData?.company_info?.industry || '',
+      description: prev.description || brandContext?.description || '',
+      target_audience: prev.target_audience || brandContext?.target_audience || '',
+      values: prev.values || brandContext?.values || '',
+      competitors: prev.competitors || brandContext?.competitors || '',
+      additional_info: prev.additional_info || brandContext?.additional_info || '',
+      analysis_depth: prev.analysis_depth || brandContext?.analysis_depth || 'comprehensive',
+      xml_feed_url: prev.xml_feed_url || brandContext?.xml_feed_url || '',
+      website_url: prev.website_url || brandContext?.website_url || userOnboardingData?.company_info?.website || '',
+    }));
+  }, [brandContext, userOnboardingData]);
 
   // Handlers pro nahrávání souborů
   const handleFileUpload = useCallback((files: File[], type: 'documents' | 'images') => {
@@ -247,9 +354,12 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
 
     setIsGenerating(true);
     setUploadProgress(0);
+    setCurrentStep('Příprava analýzy...');
 
     try {
       // Nejdříve ulož základní informace o společnosti
+      setCurrentStep('Ukládám základní informace...');
+      setUploadProgress(10);
       await saveBrandContext({
         company_name: formData.company_name,
         industry: formData.industry,
@@ -270,8 +380,14 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
       const uploadedDocuments = [];
       const uploadedImages = [];
 
+      if (totalFiles > 0) {
+        setCurrentStep('Nahrávám soubory...');
+        setUploadProgress(20);
+      }
+
       // Nahrávání dokumentů
       for (const file of formData.documents) {
+        setCurrentStep(`Nahrávám ${file.name}...`);
         const result = await uploadFile({ file, user_id: '', type: 'document' });
         if (result.success) {
           uploadedDocuments.push({
@@ -285,11 +401,12 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
           });
         }
         uploadedFiles++;
-        setUploadProgress((uploadedFiles / totalFiles) * 50);
+        setUploadProgress(20 + (uploadedFiles / totalFiles) * 30);
       }
 
       // Nahrávání obrázků (pouze upload, bez automatické analýzy)
       for (const file of formData.images) {
+        setCurrentStep(`Nahrávám ${file.name}...`);
         console.log('Nahrávám obrázek:', file.name, 'velikost:', file.size, 'typ:', file.type);
         const result = await uploadFile({ file, user_id: '', type: 'image' });
         console.log('Výsledek uploadu:', result);
@@ -316,20 +433,22 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
           });
         }
         uploadedFiles++;
-        setUploadProgress((uploadedFiles / totalFiles) * 50);
+        setUploadProgress(20 + (uploadedFiles / totalFiles) * 30);
       }
 
       console.log('Celkem nahráno obrázků:', uploadedImages.length);
 
       // Ulož nahrané soubory do contextu
-      const contextUpdate = {
-        uploaded_documents: uploadedDocuments,
-        uploaded_images: uploadedImages
-      };
-      console.log('Ukládám context update:', contextUpdate);
-      await saveBrandContext(contextUpdate);
-
-      setUploadProgress(70);
+      if (uploadedDocuments.length > 0 || uploadedImages.length > 0) {
+        setCurrentStep('Ukládám nahrané soubory...');
+        setUploadProgress(55);
+        const contextUpdate = {
+          uploaded_documents: uploadedDocuments,
+          uploaded_images: uploadedImages
+        };
+        console.log('Ukládám context update:', contextUpdate);
+        await saveBrandContext(contextUpdate);
+      }
 
       // Info o nahraných obrázcích (bez analýzy)
       if (uploadedImages.length > 0) {
@@ -341,7 +460,17 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
       }
 
       // Vygeneruj brand profil (pouze z textových dat)
+      setCurrentStep('AI vytváří strategický brand profil...');
+      setUploadProgress(70);
       await generateBrandProfile(true);
+      
+      setCurrentStep('Finalizuji analýzu...');
+      setUploadProgress(95);
+      
+      // Krátká pauza pro smooth UX
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setCurrentStep('Hotovo! 🎉');
       setUploadProgress(100);
 
       toast({
@@ -363,6 +492,11 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
         images: []
       });
 
+      // Auto-refresh stránky po 2 sekundách
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+
     } catch (err: any) {
       const errorMessage = err.message || 'Nepodařilo se vygenerovat brand profil';
       toast({
@@ -372,8 +506,12 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
       });
       onError?.(errorMessage);
     } finally {
-      setIsGenerating(false);
-      setUploadProgress(0);
+      // Neresetuj loading state hned, nech animaci dokončit
+      setTimeout(() => {
+        setIsGenerating(false);
+        setUploadProgress(0);
+        setCurrentStep('');
+      }, 3000);
     }
   };
 
@@ -381,12 +519,30 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
   const handleRegenerate = async () => {
     try {
       setIsGenerating(true);
+      setCurrentStep('Regeneruji brand profil...');
+      setUploadProgress(30);
+      
       await generateBrandProfile(true);
+      
+      setCurrentStep('Finalizuji aktualizaci...');
+      setUploadProgress(90);
+      
+      // Krátká pauza pro smooth UX
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setCurrentStep('Hotovo! 🎉');
+      setUploadProgress(100);
       
       toast({
         title: "Obnoveno",
         description: "Brand profil byl úspěšně regenerován"
       });
+
+      // Auto-refresh stránky po 2 sekundách
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+      
     } catch (err: any) {
       toast({
         title: "Chyba",
@@ -394,19 +550,25 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
         variant: "destructive"
       });
     } finally {
-      setIsGenerating(false);
+      // Neresetuj loading state hned, nech animaci dokončit
+      setTimeout(() => {
+        setIsGenerating(false);
+        setUploadProgress(0);
+        setCurrentStep('');
+      }, 3000);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Aktuální brand profil - Clean Professional */}
-      {hasAnalyzedProfile && brandContext && (
-        <BrandProfileDisplay 
-          profileData={brandContext}
-          onRegenerate={handleRegenerate}
-        />
-      )}
+      {/* Beautiful Loading Overlay */}
+      <LoadingOverlay 
+        isVisible={isGenerating}
+        progress={uploadProgress}
+        currentStep={currentStep}
+      />
+      
+      {/* Removed duplicate BrandProfileDisplay - now handled in BrandMemoryPage ProfileView */}
 
       {hasAnalyzedProfile && false && (
         <Card className="shadow-sm border border-gray-200/60 dark:border-gray-700/60 bg-white dark:bg-gray-900">
@@ -831,24 +993,67 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
         </Card>
       )}
 
-      {/* Formulář pro nahrání dat */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Upload className="h-5 w-5" />
-            {hasAnalyzedProfile ? 'Aktualizovat Profil Značky' : 'Vytvořit Profil Značky'}
-          </CardTitle>
-          <CardDescription>
-            Nahrajte svoje firemní materiály pro analýzu vaší značky
-          </CardDescription>
+      {/* Hlavní formulář - Progressive Disclosure */}
+      <Card className="border-2 border-blue-100 dark:border-blue-900/30">
+        <CardHeader className="pb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+              <Sparkles className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-xl">
+                {hasAnalyzedProfile ? 'Aktualizovat Brand Profil' : 'Vytvořit Brand Profil'}
+              </CardTitle>
+              <CardDescription className="text-base mt-1">
+                Začněte se základními údaji - můžete doplnit více informací později
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* URLs */}
+          {/* ZÁKLADNÍ INFORMACE - vždy viditelné */}
           <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+                <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">1</span>
+              </div>
+              <h3 className="font-semibold text-lg">Základní údaje</h3>
+              <Badge variant="outline" className="ml-auto">Povinné</Badge>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="company_name" className="flex items-center gap-2 font-medium">
+                  <Target className="h-4 w-4 text-blue-500" />
+                  Název společnosti <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="company_name"
+                  placeholder="Vaše společnost s.r.o."
+                  value={formData.company_name || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, company_name: e.target.value }))}
+                  className="mt-2 border-2 focus:border-blue-400"
+                />
+              </div>
+              <div>
+                <Label htmlFor="industry" className="flex items-center gap-2 font-medium">
+                  <Zap className="h-4 w-4 text-blue-500" />
+                  Odvětví <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="industry"
+                  placeholder="technologie, zdraví, finance..."
+                  value={formData.industry || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
+                  className="mt-2 border-2 focus:border-blue-400"
+                />
+              </div>
+            </div>
+            
             <div>
-              <Label htmlFor="website" className="flex items-center gap-2">
-                <Link2 className="h-4 w-4" />
-                URL vašich webových stránek
+              <Label htmlFor="website" className="flex items-center gap-2 font-medium">
+                <Link2 className="h-4 w-4 text-blue-500" />
+                Webové stránky
               </Label>
               <Input
                 id="website"
@@ -856,210 +1061,329 @@ export function BrandContextUploader({ onSuccess, onError, initialData }: BrandC
                 placeholder="https://vase-stranky.cz"
                 value={formData.website_url}
                 onChange={(e) => setFormData(prev => ({ ...prev, website_url: e.target.value }))}
-                className="mt-2"
+                className="mt-2 border-2 focus:border-blue-400"
               />
-            </div>
-
-            <div>
-              <Label htmlFor="xmlfeed" className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                XML Feed URL (volitelné)
-              </Label>
-              <Input
-                id="xmlfeed"
-                type="url"
-                placeholder="https://vase-stranky.cz/feed.xml"
-                value={formData.xml_feed_url}
-                onChange={(e) => setFormData(prev => ({ ...prev, xml_feed_url: e.target.value }))}
-                className="mt-2"
-              />
+              <p className="text-xs text-muted-foreground mt-1">
+                <Info className="h-3 w-3 inline mr-1" />
+                Základní analýzu můžeme vytvořit i jen z těchto údajů
+              </p>
             </div>
           </div>
 
-          <Separator />
+          <Separator className="my-6" />
 
-          {/* Upload dokumentů */}
-          <div>
-            <Label className="flex items-center gap-2 mb-3">
-              <FileText className="h-4 w-4" />
-              Firemní dokumenty, propozice a nabídky
-            </Label>
-            <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.doc,.docx,.txt"
-                onChange={(e) => e.target.files && handleFileUpload(Array.from(e.target.files), 'documents')}
-                className="hidden"
-                id="document-upload"
-              />
-              <label htmlFor="document-upload" className="cursor-pointer">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-1">
-                  Přetáhněte soubory nebo klikněte pro výběr
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Podporované formáty: PDF, DOC, DOCX, TXT
-                </p>
-              </label>
-            </div>
-            
-            {formData.documents.length > 0 && (
-              <div className="mt-3 space-y-2">
-                {formData.documents.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-muted rounded-md">
-                    <span className="text-sm truncate">{file.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeFile(index, 'documents')}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+          {/* DETAILNÍ INFORMACE - collapsible */}
+          <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-between p-4 h-auto border border-dashed border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all">
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">2</span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Upload obrázků */}
-          <div>
-            <Label className="flex items-center gap-2 mb-3">
-              <Image className="h-4 w-4" />
-              Firemní obrázky, loga, vizuály, identita
-            </Label>
-            <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-              <input
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={(e) => e.target.files && handleFileUpload(Array.from(e.target.files), 'images')}
-                className="hidden"
-                id="image-upload"
-              />
-              <label htmlFor="image-upload" className="cursor-pointer">
-                <Image className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-1">
-                  Přetáhněte obrázky nebo klikněte pro výběr
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Podporované formáty: JPG, PNG, GIF, SVG
-                </p>
-              </label>
-            </div>
-            
-            {formData.images.length > 0 && (
-              <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2">
-                {formData.images.map((file, index) => (
-                  <div key={index} className="relative group">
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt={file.name}
-                      className="w-full h-20 object-cover rounded-md"
-                    />
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => removeFile(index, 'images')}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
+                  <div className="text-left">
+                    <div className="font-medium">Detailní informace</div>
+                    <div className="text-sm text-muted-foreground">Popis, cílová skupina a další detaily</div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Základní informace o společnosti */}
-          <Card className="shadow-sm border border-gray-200/60 dark:border-gray-700/60 bg-white dark:bg-gray-900">
-            <CardHeader className="pb-4">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Target className="h-5 w-5" />
-                Základní informace o společnosti
-              </CardTitle>
-              <CardDescription>
-                Zadejte základní údaje o vaší společnosti pro strategickou analýzu značky
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="company_name" className="flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4" />
-                    Název společnosti <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="company_name"
-                    placeholder="Název vaší společnosti"
-                    value={formData.company_name || ''}
-                    onChange={(e) => setFormData(prev => ({ ...prev, company_name: e.target.value }))}
-                    className="mt-2"
-                  />
+                  <Badge variant="secondary" className="ml-auto mr-2">Volitelné</Badge>
                 </div>
-                <div>
-                  <Label htmlFor="industry" className="flex items-center gap-2">
-                    <Zap className="h-4 w-4" />
-                    Odvětví <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="industry"
-                    placeholder="Např. technologie, zdraví, finance"
-                    value={formData.industry || ''}
-                    onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
-                    className="mt-2"
-                  />
-                </div>
-              </div>
+                {isAdvancedOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-4 mt-4 pl-9">
               <div>
-                <Label htmlFor="description">
-                  Popis společnosti
-                </Label>
+                <Label htmlFor="description" className="font-medium">Popis společnosti</Label>
                 <Textarea
                   id="description"
-                  placeholder="Stručný popis vaší společnosti, produktů nebo služeb..."
+                  placeholder="Čím se zabýváte, jaké produkty nebo služby nabízíte..."
                   value={formData.description || ''}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                   className="mt-2"
                   rows={3}
                 />
               </div>
-            </CardContent>
-          </Card>
+              
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="target_audience" className="font-medium">Cílová skupina</Label>
+                  <Textarea
+                    id="target_audience"
+                    placeholder="Komu nabízíte své produkty/služby..."
+                    value={formData.target_audience || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, target_audience: e.target.value }))}
+                    className="mt-2"
+                    rows={2}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="values" className="font-medium">Hodnoty značky</Label>
+                  <Textarea
+                    id="values"
+                    placeholder="Klíčové hodnoty a principy..."
+                    value={formData.values || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, values: e.target.value }))}
+                    className="mt-2"
+                    rows={2}
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="competitors" className="font-medium">Hlavní konkurenti</Label>
+                <Input
+                  id="competitors"
+                  placeholder="Konkurenční firmy..."
+                  value={formData.competitors || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, competitors: e.target.value }))}
+                  className="mt-2"
+                />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-          {/* Webové zdroje */}
+          {/* SOUBORY A DOKUMENTY - collapsible */}
+          <Collapsible open={isFilesOpen} onOpenChange={setIsFilesOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-between p-4 h-auto border border-dashed border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all">
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">3</span>
+                  </div>
+                  <div className="text-left">
+                    <div className="font-medium flex items-center gap-2">
+                      Dokumenty a obrázky
+                      {(formData.documents.length > 0 || formData.images.length > 0) && (
+                        <Badge variant="default" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                          {formData.documents.length + formData.images.length} souborů
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Loga, materiály, prezentace</div>
+                  </div>
+                  <Badge variant="secondary" className="ml-auto mr-2">Volitelné</Badge>
+                </div>
+                {isFilesOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-6 mt-4 pl-9">
+              {/* Upload dokumentů */}
+              <div>
+                <Label className="flex items-center gap-2 mb-3 font-medium">
+                  <FileText className="h-4 w-4" />
+                  Dokumenty a materiály
+                </Label>
+                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all">
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.txt"
+                    onChange={(e) => e.target.files && handleFileUpload(Array.from(e.target.files), 'documents')}
+                    className="hidden"
+                    id="document-upload"
+                  />
+                  <label htmlFor="document-upload" className="cursor-pointer">
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Přetáhněte soubory nebo klikněte pro výběr
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      PDF, DOC, DOCX, TXT
+                    </p>
+                  </label>
+                </div>
+                
+                {formData.documents.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {formData.documents.map((file, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-blue-500" />
+                          <span className="text-sm truncate">{file.name}</span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeFile(index, 'documents')}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900/20"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Upload obrázků */}
+              <div>
+                <Label className="flex items-center gap-2 mb-3 font-medium">
+                  <Image className="h-4 w-4" />
+                  Vizuály a loga
+                </Label>
+                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => e.target.files && handleFileUpload(Array.from(e.target.files), 'images')}
+                    className="hidden"
+                    id="image-upload"
+                  />
+                  <label htmlFor="image-upload" className="cursor-pointer">
+                    <Image className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Přetáhněte obrázky nebo klikněte pro výběr
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      JPG, PNG, GIF, SVG
+                    </p>
+                  </label>
+                </div>
+                
+                {formData.images.length > 0 && (
+                  <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {formData.images.map((file, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={file.name}
+                          className="w-full h-20 object-cover rounded-md border-2 border-blue-200 dark:border-blue-800"
+                        />
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity w-6 h-6 p-0"
+                          onClick={() => removeFile(index, 'images')}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* DALŠÍ ZDROJE - collapsible */}
+          <Collapsible open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-between p-4 h-auto border border-dashed border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all">
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">4</span>
+                  </div>
+                  <div className="text-left">
+                    <div className="font-medium">Další zdroje</div>
+                    <div className="text-sm text-muted-foreground">XML feed a dodatečné informace</div>
+                  </div>
+                  <Badge variant="secondary" className="ml-auto mr-2">Volitelné</Badge>
+                </div>
+                {isSourcesOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-4 mt-4 pl-9">
+              <div>
+                <Label htmlFor="xmlfeed" className="flex items-center gap-2 font-medium">
+                  <FileText className="h-4 w-4" />
+                  XML Feed URL
+                </Label>
+                <Input
+                  id="xmlfeed"
+                  type="url"
+                  placeholder="https://vase-stranky.cz/feed.xml"
+                  value={formData.xml_feed_url}
+                  onChange={(e) => setFormData(prev => ({ ...prev, xml_feed_url: e.target.value }))}
+                  className="mt-2"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Pro automatické načítání obsahu</p>
+              </div>
+              
+              <div>
+                <Label htmlFor="additional_info" className="font-medium">Dodatečné informace</Label>
+                <Textarea
+                  id="additional_info"
+                  placeholder="Další důležité informace o vaší značce..."
+                  value={formData.additional_info || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, additional_info: e.target.value }))}
+                  className="mt-2"
+                  rows={3}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="analysis_depth" className="flex items-center gap-2 font-medium">
+                  <Settings className="h-4 w-4" />
+                  Hloubka analýzy
+                </Label>
+                <Select
+                  value={formData.analysis_depth || 'comprehensive'}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, analysis_depth: value as 'basic' | 'standard' | 'comprehensive' }))}
+                >
+                  <SelectTrigger className="mt-2">
+                    <SelectValue placeholder="Vyberte hloubku analýzy" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="basic">Základní - rychlá analýza</SelectItem>
+                    <SelectItem value="standard">Standardní - vyvážená analýza</SelectItem>
+                    <SelectItem value="comprehensive">Komplexní - detailní analýza</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground mt-1">Ovlivňuje čas zpracování a detail výsledků</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
+          <Separator className="my-6" />
 
           {/* Progress bar */}
           {isGenerating && (
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Zpracování...</Label>
-              <Progress value={uploadProgress} className="w-full" />
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />
+                <Label className="text-sm font-medium">Vytváří se váš brand profil...</Label>
+              </div>
+              <Progress value={uploadProgress} className="w-full h-2" />
             </div>
           )}
 
           {/* Akční tlačítka */}
-          <div className="flex gap-3 pt-4">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button
               onClick={handleSaveBasicInfo}
               variant="outline"
               disabled={loading || isGenerating}
+              className="sm:w-auto"
             >
-              Uložit informace
+              Uložit změny
             </Button>
             
             <Button
               onClick={handleUploadAndGenerate}
-              disabled={loading || isGenerating}
-              className="flex items-center gap-2"
+              disabled={loading || isGenerating || !formData.company_name?.trim() || !formData.industry?.trim()}
+              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 sm:w-auto"
             >
               <Sparkles className="h-4 w-4" />
-              {isGenerating ? 'Generuji...' : 'Vygenerovat Brand Profil'}
+              {isGenerating ? 'Generuji profil...' : 'Vytvořit Brand Profil'}
             </Button>
           </div>
 
+          {/* Help info */}
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <Info className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+              <div className="text-sm text-blue-800 dark:text-blue-200">
+                <p className="font-medium mb-1">Tip pro lepší výsledky:</p>
+                <p>Základní analýzu vytvoříme i jen ze jména a odvětví. Další informace můžete doplnit kdykoliv později pro přesnější výsledky.</p>
+              </div>
+            </div>
+          </div>
+
           {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md">
-              <p className="text-sm text-destructive">{error}</p>
+            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded-full bg-red-500 flex-shrink-0"></div>
+                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+              </div>
             </div>
           )}
         </CardContent>

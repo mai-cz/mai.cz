@@ -1,3 +1,4 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Brain,
@@ -9,7 +10,15 @@ import {
   Target,
   Users,
   CheckCircle,
-  Hand
+  Hand,
+  TrendingUp,
+  Database,
+  BookOpen,
+  Clock,
+  Play,
+  Star,
+  Activity,
+  Globe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,7 +26,6 @@ import PersonalizedGreeting from './PersonalizedGreeting';
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 import { cn } from "@/lib/utils";
-
 
 interface UploadedFile {
   name: string;
@@ -85,47 +93,13 @@ interface OverviewPageProps {
   userOnboardingData?: UserOnboardingData | null;
 }
 
-// **RYCHLOST**: Skeleton komponenta pro instant UI
-const QuickStatsSkeleton = () => (
-  <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
-    {[...Array(3)].map((_, i) => (
-      <div key={i} className="p-4 text-center bg-card rounded-xl border border-border">
-        <div className="h-6 bg-muted animate-pulse rounded mb-1"></div>
-        <div className="h-3 bg-muted animate-pulse rounded w-16 mx-auto"></div>
-      </div>
-    ))}
-  </div>
+// Spotify-like loading skeletons
+const HeroSkeleton = () => (
+  <div className="w-full h-64 bg-gradient-to-br from-muted/50 to-muted/30 rounded-3xl animate-pulse"></div>
 );
 
-const RecentActivitiesSkeleton = () => (
-  <div className="space-y-3">
-    {[...Array(3)].map((_, i) => (
-      <div key={i} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
-        <div className="w-8 h-8 bg-muted animate-pulse rounded-full"></div>
-        <div className="flex-1">
-          <div className="h-4 bg-muted animate-pulse rounded mb-1"></div>
-          <div className="h-3 bg-muted animate-pulse rounded w-24"></div>
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-// **OPTIMALIZACE**: Rychlé loading states
-const QuickActionsPlaceholder = () => (
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {[...Array(2)].map((_, i) => (
-      <div key={i} className="bg-card rounded-xl border border-border p-6">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 bg-muted animate-pulse rounded-lg"></div>
-          <div className="flex-1">
-            <div className="h-5 bg-muted animate-pulse rounded mb-1"></div>
-            <div className="h-3 bg-muted animate-pulse rounded w-3/4"></div>
-          </div>
-        </div>
-      </div>
-    ))}
-  </div>
+const TileSkeleton = ({ className }: { className?: string }) => (
+  <div className={cn("bg-muted/50 rounded-2xl animate-pulse", className)}></div>
 );
 
 const OverviewPage = ({
@@ -146,377 +120,355 @@ const OverviewPage = ({
   const totalActivities = userActivities.length + quickFunctionHistory.length;
   const isNewUser = totalActivities < 3;
 
-  // Getting started steps - nyní použijeme skutečný progress
-  const gettingStartedSteps = [
+  // Stats for the main tiles
+  const stats = {
+    totalData: uploadedFiles.length + userUrls.length + userTexts.length,
+    quickFunctions: quickFunctionHistory.length,
+    activities: userActivities.length,
+    completedSteps: progress.completedSteps
+  };
+
+  // Main action tiles in Spotify-like layout
+  const mainTiles = [
     {
-      id: 'data',
-      title: 'Nahrajte data',
-      description: 'Dokumenty pro personalizaci',
-      icon: Upload,
-      action: () => navigate('/dashboard/moje-data'),
-      completed: progress.hasUploadedData,
-      color: 'bg-green-600'
-    },
-    {
-      id: 'functions',
-      title: 'Rychlé funkce',
-      description: 'Jednoduché AI nástroje',
-      icon: Zap,
+      id: 'quick-functions',
+      title: 'Rychlé Funkce',
+      subtitle: 'AI nástroje pro každodenní práci',
+      count: stats.quickFunctions,
+      label: 'použitých funkcí',
+      icon: <Zap className="h-8 w-8" />,
+      gradient: 'from-slate-600 to-slate-700',
+      bgGradient: 'bg-gradient-to-br from-slate-50/80 to-gray-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
+      borderColor: 'border-slate-100 dark:border-slate-700/50',
       action: () => navigate('/dashboard/rychle-funkce'),
-      completed: progress.hasUsedQuickFunctions,
-      color: 'bg-blue-600'
+      size: 'large'
     },
     {
-      id: 'agent',
-      title: 'Vytvořte agenta',
-      description: 'Specializovaný asistent',
-      icon: Brain,
+      id: 'data-center',
+      title: 'Datové Centrum',
+      subtitle: 'Vaše dokumenty a zdroje',
+      count: stats.totalData,
+      label: 'uložených souborů',
+      icon: <Database className="h-8 w-8" />,
+      gradient: 'from-indigo-600 to-indigo-700',
+      bgGradient: 'bg-gradient-to-br from-indigo-50/80 to-blue-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
+      borderColor: 'border-indigo-100 dark:border-slate-700/50',
+      action: () => navigate('/dashboard/moje-data'),
+      size: 'large'
+    },
+    {
+      id: 'agents',
+      title: 'AI Agenti',
+      subtitle: 'Specializované asistenty',
+      count: 0,
+      label: 'aktivních agentů',
+      icon: <Brain className="h-6 w-6" />,
+      gradient: 'from-emerald-600 to-emerald-700',
+      bgGradient: 'bg-gradient-to-br from-emerald-50/80 to-green-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
+      borderColor: 'border-emerald-100 dark:border-slate-700/40',
       action: () => navigate('/dashboard/vytvorit-agenta'),
-      completed: progress.hasCreatedAgent,
-      color: 'bg-purple-600'
+      size: 'medium'
     },
     {
       id: 'community',
       title: 'Komunita',
-      description: 'Sdílejte zkušenosti',
-      icon: Users,
+      subtitle: 'Sdílejte a objevujte',
+      count: 0,
+      label: 'příspěvků',
+      icon: <Users className="h-6 w-6" />,
+      gradient: 'from-amber-600 to-amber-700',
+      bgGradient: 'bg-gradient-to-br from-amber-50/80 to-orange-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
+      borderColor: 'border-amber-100 dark:border-slate-700/40',
       action: () => navigate('/dashboard/komunita'),
-      completed: progress.hasParticipatedInCommunity,
-      color: 'bg-orange-600'
+      size: 'medium'
+    },
+    {
+      id: 'academy',
+      title: 'Akademie',
+      subtitle: 'Vzdělávání a kurzy',
+      count: 0,
+      label: 'dokončených kurzů',
+      icon: <BookOpen className="h-6 w-6" />,
+      gradient: 'from-rose-600 to-rose-700',
+      bgGradient: 'bg-gradient-to-br from-rose-50/80 to-pink-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
+      borderColor: 'border-rose-100 dark:border-slate-700/40',
+      action: () => navigate('/dashboard/akademie'),
+      size: 'medium'
+    },
+    {
+      id: 'activities',
+      title: 'Aktivity',
+      subtitle: 'Vaše historie',
+      count: stats.activities,
+      label: 'záznamů',
+      icon: <Activity className="h-6 w-6" />,
+      gradient: 'from-cyan-600 to-cyan-700',
+      bgGradient: 'bg-gradient-to-br from-cyan-50/80 to-blue-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
+      borderColor: 'border-cyan-100 dark:border-slate-700/40',
+      action: () => navigate('/dashboard/historie'),
+      size: 'small'
     }
   ];
 
-  const completedSteps = progress.completedSteps;
+  // Recent activities for the feed
+  const recentActivities = userActivities.slice(0, 3);
 
-  // Get the most relevant quick actions for the user
-  const getQuickActions = () => {
-    const hasData = uploadedFiles.length > 0 || userUrls.length > 0 || userTexts.length > 0;
-    const hasUsedFunctions = quickFunctionHistory.length > 0;
-
-    // For new users - show getting started actions
-    if (isNewUser) {
-      return [
-        {
-          title: 'Rychlé funkce',
-          description: 'Začněte s AI nástroji',
-          action: () => navigate('/dashboard/rychle-funkce'),
-          icon: <Zap className="h-5 w-5" />,
-          color: 'bg-blue-600',
-          highlight: true
-        },
-        {
-          title: 'Nahrajte data',
-          description: 'Pro lepší personalizaci',
-          action: () => navigate('/dashboard/moje-data'),
-          icon: <Upload className="h-5 w-5" />,
-          color: 'bg-green-600',
-          highlight: false
-        }
-      ];
+  // Quick start recommendations
+  const quickStartItems = [
+    {
+      title: 'Vyzkoušejte LinkedIn Post',
+      description: 'Vytvořte profesionální příspěvek za 30 sekund',
+      icon: <Star className="h-5 w-5" />,
+      color: 'text-slate-600',
+      action: () => navigate('/dashboard/rychle-funkce?function=linkedin-post')
+    },
+    {
+      title: 'Nahrajte první dokument',
+      description: 'Personalizujte AI podle vašich potřeb',
+      icon: <Upload className="h-5 w-5" />,
+      color: 'text-indigo-600',
+      action: () => navigate('/dashboard/moje-data')
+    },
+    {
+      title: 'Objevte komunitu',
+      description: 'Podívejte se, co tvoří ostatní',
+      icon: <Globe className="h-5 w-5" />,
+      color: 'text-emerald-600',
+      action: () => navigate('/dashboard/komunita')
     }
-
-    // For returning users - personalized based on their usage
-    const actions = [];
-
-    if (hasData && !hasUsedFunctions) {
-      actions.push({
-        title: 'Využijte svá data',
-        description: 'Vyzkoušejte AI funkce',
-        action: () => navigate('/dashboard/rychle-funkce'),
-        icon: <Sparkles className="h-5 w-5" />,
-        color: 'bg-purple-600',
-        highlight: true
-      });
-    } else {
-      actions.push({
-        title: 'AI funkce',
-        description: 'Pokračujte v práci',
-        action: () => navigate('/dashboard/rychle-funkce'),
-        icon: <Zap className="h-5 w-5" />,
-        color: 'bg-blue-600',
-        highlight: true
-      });
-    }
-
-    // Second action based on use cases
-    const useCases = userOnboardingData?.use_cases || [];
-    if (useCases.includes('marketing')) {
-      actions.push({
-        title: 'Marketing obsah',
-        description: 'Texty a kreativy',
-        action: () => navigate('/dashboard/rychle-funkce'),
-        icon: <Target className="h-5 w-5" />,
-        color: 'bg-orange-600',
-        highlight: false
-      });
-    } else if (useCases.includes('content')) {
-      actions.push({
-        title: 'Tvorba obsahu',
-        description: 'Články a texty',
-        action: () => navigate('/dashboard/rychle-funkce'),
-        icon: <FileText className="h-5 w-5" />,
-        color: 'bg-green-600',
-        highlight: false
-      });
-    } else {
-      actions.push({
-        title: 'Vytvořit agenta',
-        description: 'Specializovaný AI asistent',
-        action: () => navigate('/dashboard/vytvorit-agenta'),
-        icon: <Brain className="h-5 w-5" />,
-        color: 'bg-purple-600',
-        highlight: false
-      });
-    }
-
-    return actions;
-  };
-
-  const quickActions = getQuickActions();
-
-  // **OPTIMALIZACE**: Conditional rendering pro immediate UI
-  const OverviewContent = () => (
-    <div className="space-y-8">
-      {/* **OPTIMALIZACE**: Personalized greeting se zobrazí okamžitě */}
-      <PersonalizedGreeting user={user} userOnboardingData={userOnboardingData} />
-
-      {/* **RYCHLOST**: Quick stats s fallback loading */}
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold mb-6">Rychlý přehled</h2>
-        {isLoadingActivities && isLoadingHistory ? (
-          <QuickStatsSkeleton />
-        ) : (
-          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
-            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
-              <div className="text-2xl font-bold">{uploadedFiles.length + userUrls.length + userTexts.length}</div>
-              <div className="text-sm text-muted-foreground">Dokumenty</div>
-            </div>
-            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
-              <div className="text-2xl font-bold">{quickFunctionHistory.length}</div>
-              <div className="text-sm text-muted-foreground">Rychlé funkce</div>
-            </div>
-            <div className={cn("p-4 text-center rounded-xl border", commonThemeClasses.card)}>
-              <div className="text-2xl font-bold">{userActivities.length}</div>
-              <div className="text-sm text-muted-foreground">Aktivity</div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* **OPTIMALIZACE**: Quick actions s immediate fallback */}
-      <div>
-        <h3 className="text-xl font-semibold mb-4">Rychlé akce</h3>
-        {isLoadingActivities ? (
-          <QuickActionsPlaceholder />
-        ) : (
-          // Render quick actions based on user state
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {quickActions.map((action, index) => (
-              <Card 
-                key={index}
-                onClick={action.action}
-                className={`group cursor-pointer transition-all duration-200 hover:shadow-lg border ${
-                  action.highlight 
-                    ? 'ring-2 ring-primary/20 bg-primary/5 hover:ring-primary/30 border-primary/20' 
-                    : 'hover:shadow-md border-border hover:border-border/80 bg-card'
-                }`}
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl ${action.color} text-white flex items-center justify-center shadow-sm`}>
-                      {action.icon}
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-card-foreground mb-1">{action.title}</h4>
-                      <p className="text-sm text-muted-foreground">{action.description}</p>
-                    </div>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* **OPTIMALIZACE**: Recent activities s progressive loading */}
-      <div>
-        <h3 className="text-xl font-semibold mb-4">Nedávné aktivity</h3>
-        {isLoadingActivities ? (
-          <RecentActivitiesSkeleton />
-        ) : userActivities.length > 0 ? (
-          <div className="space-y-3">
-            {userActivities.slice(0, 5).map((activity) => (
-              <div key={activity.id} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Sparkles className="h-4 w-4 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium">{activity.title}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {new Date(activity.created_at).toLocaleDateString('cs-CZ')}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center p-8 text-muted-foreground">
-            <Hand className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>Zatím žádné aktivity</p>
-            <p className="text-sm">Začněte používáním rychlých funkcí</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* **OPTIMALIZACE**: Personalized greeting se zobrazí okamžitě */}
-      <div className="pt-8 pb-4">
-        <OverviewContent />
-      </div>
-
-      {/* Getting Started Steps - Minimalistic */}
-      <div className="space-y-4">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-foreground mb-2">Začínáme</h3>
-          <p className="text-muted-foreground text-sm">
-            {completedSteps === 4 ? 'Skvěle! Máte hotovo 🎉' : `${completedSteps}/4 kroků dokončeno`}
-          </p>
-        </div>
-        
-        <div className="max-w-3xl mx-auto">
-          {/* Progress bar */}
-          <div className="w-full bg-muted rounded-full h-2 mb-6">
-            <div 
-              className="bg-primary h-2 rounded-full transition-all duration-300"
-              style={{ width: `${progress.percentageComplete}%` }}
-            ></div>
-          </div>
-          
-          {/* Steps grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {gettingStartedSteps.map((step, index) => {
-              const StepIcon = step.icon;
-              return (
-                <button
-                  key={step.id}
-                  onClick={step.action}
-                  className={`group p-4 rounded-xl border-2 transition-all duration-200 text-left ${
-                    step.completed 
-                      ? 'bg-green-500/10 border-green-500/30 hover:bg-green-500/15' 
-                      : 'bg-muted/50 border-border hover:bg-muted/70 hover:border-border/80'
-                  }`}
+    <div className="min-h-screen">
+      {/* Hero Section - Spotify-like */}
+      <div className="px-6 lg:px-8 pt-8 pb-12">
+        <div className="max-w-7xl mx-auto">
+          {/* Personalized Hero */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-100 via-indigo-100 to-emerald-100 dark:from-slate-900/50 dark:via-slate-800/60 dark:to-slate-700/50 p-8 lg:p-12 mb-8 border border-slate-200/50 dark:border-slate-600/30">
+            <div className="relative z-10">
+              <PersonalizedGreeting 
+                user={user} 
+                quickFunctionCount={stats.quickFunctions}
+              />
+              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  onClick={() => navigate('/dashboard/rychle-funkce')}
+                  size="lg"
+                  className="bg-slate-800 hover:bg-slate-900 dark:bg-white/90 dark:hover:bg-white text-white dark:text-slate-900 font-semibold px-8 py-3 rounded-full shadow-lg"
                 >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className={`w-8 h-8 rounded-lg ${step.color} text-white flex items-center justify-center text-sm font-bold`}>
-                      {step.completed ? (
-                        <CheckCircle className="w-5 h-5" />
-                      ) : (
-                        index + 1
-                      )}
+                  <Play className="h-5 w-5 mr-2" />
+                  Začít s AI
+                </Button>
+                <Button 
+                  onClick={() => navigate('/dashboard/moje-data')}
+                  size="lg"
+                  variant="outline"
+                  className="border-slate-300 bg-white/50 hover:bg-white/80 text-slate-700 dark:border-white/30 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white backdrop-blur-sm px-8 py-3 rounded-full"
+                >
+                  <Upload className="h-5 w-5 mr-2" />
+                  Nahrát data
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Tiles Grid - Spotify-like */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {/* Large Primary Tiles */}
+            <div className="lg:col-span-2 space-y-6">
+              {mainTiles.filter(tile => tile.size === 'large').map((tile) => (
+                <Card 
+                  key={tile.id}
+                  onClick={tile.action}
+                  className={cn(
+                    "group cursor-pointer transition-all duration-300 hover:shadow-xl overflow-hidden",
+                    tile.bgGradient,
+                    "border", tile.borderColor,
+                    "h-40 hover:scale-[1.02] transform"
+                  )}
+                >
+                  <CardContent className="p-8 h-full flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className={cn(
+                          "w-16 h-16 rounded-2xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg",
+                          tile.gradient
+                        )}>
+                          {tile.icon}
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-foreground mb-1">{tile.title}</h3>
+                          <p className="text-sm text-muted-foreground">{tile.subtitle}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl font-bold text-foreground">{tile.count}</span>
+                        <span className="text-muted-foreground text-xs">{tile.label}</span>
+                      </div>
                     </div>
-                    {step.completed && (
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                    )}
-                  </div>
-                  <h4 className="font-semibold text-foreground text-sm mb-1">{step.title}</h4>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Simple Progress for New Users */}
-      {isNewUser && (
-        <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-2xl p-6 border border-primary/20">
-          <div className="text-center max-w-md mx-auto">
-            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="h-6 w-6 text-primary-foreground" />
+                    <ArrowRight className="h-6 w-6 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  </CardContent>
+                </Card>
+              ))}
             </div>
-            <h3 className="font-semibold text-foreground mb-2">Vítejte v Mai.cz!</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Začněte s rychlými funkcemi a objevte sílu AI pro vaši práci
-            </p>
-            <Button 
-              onClick={() => navigate('/dashboard/rychle-funkce')}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
-            >
-              Začít používat AI
-            </Button>
-          </div>
-        </div>
-      )}
 
-      {/* Minimal Stats - Only for Active Users */}
-      {!isNewUser && (
-        <>
-          {/* **RYCHLOST**: Skeleton loading when data not ready */}
-          {(isLoadingActivities || isLoadingHistory || (uploadedFiles.length === 0 && userUrls.length === 0 && userTexts.length === 0)) ? (
-            <QuickStatsSkeleton />
-          ) : (
-            <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
-              <button 
-                onClick={() => navigate('/dashboard/moje-data')}
-                className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
-              >
-                <div className="text-2xl font-bold text-foreground mb-1">
-                  {uploadedFiles.length + userUrls.length + userTexts.length}
-                </div>
-                <div className="text-xs text-muted-foreground group-hover:text-foreground">
-                  Uložená data
-                </div>
-              </button>
-              
-              <button 
-                onClick={() => navigate('/dashboard/rychle-funkce')}
-                className="group p-4 text-center bg-primary/10 hover:bg-primary/20 rounded-xl border border-primary/20 transition-colors"
-              >
-                <div className="text-2xl font-bold text-primary mb-1">
-                  {quickFunctionHistory.length}
-                </div>
-                <div className="text-xs text-primary group-hover:text-primary-foreground">
-                  AI funkce
-                </div>
-              </button>
-              
-              <button 
-                onClick={() => navigate('/dashboard/historie')}
-                className="group p-4 text-center bg-card hover:bg-muted rounded-xl border border-border transition-colors"
-              >
-                <div className="text-2xl font-bold text-foreground mb-1">
-                  {totalActivities}
-                </div>
-                <div className="text-xs text-muted-foreground group-hover:text-foreground">
-                  Aktivity
-                </div>
-              </button>
+            {/* Medium & Small Tiles - All same height */}
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {mainTiles.filter(tile => tile.size !== 'large').map((tile) => (
+                <Card 
+                  key={tile.id}
+                  onClick={tile.action}
+                  className={cn(
+                    "group cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden",
+                    tile.bgGradient,
+                    "border", tile.borderColor,
+                    "h-40 hover:scale-[1.02] transform"
+                  )}
+                >
+                  <CardContent className="p-6 h-full flex flex-col justify-between">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className={cn(
+                        "w-14 h-14 rounded-xl bg-gradient-to-br text-white flex items-center justify-center shadow-md",
+                        tile.gradient
+                      )}>
+                        {React.cloneElement(tile.icon, { className: "h-7 w-7" })}
+                      </div>
+                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-end">
+                      <h3 className="text-lg font-semibold text-foreground mb-2">{tile.title}</h3>
+                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{tile.subtitle}</p>
+                      <div className="flex items-center gap-1">
+                        <span className="text-2xl font-bold text-foreground">{tile.count}</span>
+                        <span className="text-xs text-muted-foreground">{tile.label}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
-          )}
-        </>
-      )}
+          </div>
 
-      {/* Secondary Navigation */}
-      <div className="pt-4 border-t border-border">
-        <div className="flex justify-center gap-6 text-sm">
-          <button 
-            onClick={() => navigate('/dashboard/komunita')}
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Hand className="h-4 w-4" />
-            Představte se 👋
-          </button>
-          <button 
-            onClick={() => navigate('/dashboard/moje-data')}
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Upload className="h-4 w-4" />
-            Nahrajte svá data 🔒
-          </button>
+          {/* Bottom Section - Two Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Recent Activities */}
+            <div className="lg:col-span-2">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-foreground">Nedávná aktivita</h2>
+                <Button 
+                  variant="ghost" 
+                  onClick={() => navigate('/dashboard/historie')}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Zobrazit vše
+                  <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </div>
+              
+              {isLoadingActivities ? (
+                <div className="space-y-4">
+                  {[...Array(3)].map((_, i) => (
+                    <TileSkeleton key={i} className="h-20" />
+                  ))}
+                </div>
+              ) : recentActivities.length > 0 ? (
+                <div className="space-y-4">
+                  {recentActivities.map((activity) => (
+                    <Card key={activity.id} className="bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-card/80 transition-colors">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 text-white flex items-center justify-center shadow-md">
+                            <Sparkles className="h-5 w-5" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-foreground mb-1">{activity.title}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                          <div className="text-muted-foreground">
+                            <Clock className="h-4 w-4" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card className="bg-card/30 backdrop-blur-sm border-dashed border-border/50">
+                  <CardContent className="p-12 text-center">
+                    <div className="w-20 h-20 bg-gradient-to-br from-muted to-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Activity className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">Zatím žádné aktivity</h3>
+                    <p className="text-muted-foreground mb-6">Začněte používáním AI funkcí a sledujte svůj pokrok</p>
+                    <Button 
+                      onClick={() => navigate('/dashboard/rychle-funkce')}
+                      className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white"
+                    >
+                      <Play className="h-4 w-4 mr-2" />
+                      Začít teď
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Quick Start Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-6">
+                <h2 className="text-2xl font-bold text-foreground mb-6">Rychlý start</h2>
+                <div className="space-y-4">
+                  {quickStartItems.map((item, index) => (
+                    <Card 
+                      key={index}
+                      onClick={item.action}
+                      className="group cursor-pointer bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-card/80 hover:shadow-lg transition-all duration-200"
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className={cn("w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center", item.color)}>
+                            {item.icon}
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-foreground mb-1 text-sm">{item.title}</h4>
+                            <p className="text-xs text-muted-foreground">{item.description}</p>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Progress Card */}
+                <Card className="mt-6 bg-gradient-to-br from-slate-50/80 to-slate-100/80 dark:from-primary/10 dark:to-primary/20 border-slate-200/50 dark:border-primary/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-gradient-to-br from-slate-600 to-slate-700 dark:from-primary dark:to-primary/80 rounded-xl flex items-center justify-center text-white">
+                        <Target className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-foreground">Váš pokrok</h3>
+                        <p className="text-sm text-muted-foreground">{progress.percentageComplete}% dokončeno</p>
+                      </div>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div 
+                        className="bg-gradient-to-r from-slate-600 to-slate-700 dark:from-primary dark:to-primary/80 h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${progress.percentageComplete}%` }}
+                      ></div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,21 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { commonThemeClasses } from "@/lib/theme-colors";
 import { supabase } from '@/lib/supabase';
 import { useBrandMemory } from '@/hooks/useBrandMemory';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Sparkles, 
-  RefreshCw, 
-  ChevronRight,
-  ChevronDown,
+  RefreshCw,
   Brain,
-  Heart,
   Target,
   TrendingUp,
   Eye,
@@ -24,29 +19,22 @@ import {
   Lightbulb,
   BarChart3,
   Compass,
-  Zap,
   Shield,
-  Calendar,
   Building2,
-  Globe,
-  Award,
   ArrowUpRight,
-  PieChart,
-  Activity
+  Activity,
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Zap,
+  AlertTriangle,
+  Plus,
+  Minus
 } from "lucide-react";
 
 interface BrandProfileDisplayProps {
   profileData: any;
   onRegenerate?: () => void;
-}
-
-interface AnalysisSection {
-  title: string;
-  icon: React.ReactNode;
-  content: string;
-  priority: 'primary' | 'secondary';
-  category: 'foundation' | 'market' | 'strategy' | 'growth';
-  color: string;
 }
 
 // Komponenta pro zobrazení obrázku s signed URL
@@ -159,161 +147,416 @@ function parseStrategicContent(brandProfile: string) {
   return sections;
 }
 
-// Helper function to convert markdown-like text to HTML
+// Helper function to format markdown text
 function formatMarkdownText(text: string): string {
   if (!text) return '';
   
   return text
-    // Bold text **text** -> <strong>text</strong>
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900 dark:text-gray-100">$1</strong>')
-    // Convert bullet points to list items
-    .replace(/^\s*[\*\-]\s+(.+)$/gm, '<li class="mb-1">$1</li>')
-    // Wrap consecutive list items in <ul>
-    .replace(/(<li[^>]*>.*?<\/li>\s*)+/gs, '<ul class="list-disc pl-6 space-y-1 my-3">$&</ul>')
-    // Convert line breaks to paragraphs for better spacing
-    .replace(/\n\s*\n/g, '</p><p class="mb-3">')
-    // Wrap content in paragraph if it doesn't start with a tag
-    .replace(/^(?!<)/, '<p class="mb-3">')
-    .replace(/(?!>)$/, '</p>')
+    // Handle bold text correctly - avoid converting to bullet points
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    // Handle italic text
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>')
+    // Handle bullet points (must start line with * followed by space)
+    .replace(/^\* (.+)$/gm, '<li>$1</li>')
+    // Wrap consecutive list items in ul tags
+    .replace(/(<li>.*<\/li>)/gs, (match) => {
+      return '<ul>' + match + '</ul>';
+    })
+    // Handle line breaks
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br />')
+    // Wrap in paragraphs if not already wrapped
+    .replace(/^(?!<[pu])/gm, '<p>')
+    .replace(/(?<!>)$/gm, '</p>')
     // Clean up empty paragraphs
-    .replace(/<p[^>]*><\/p>/g, '')
-    // Clean up extra spaces
-    .replace(/\s+/g, ' ')
+    .replace(/<p><\/p>/g, '')
+    .replace(/<p><br \/><\/p>/g, '<br />')
     .trim();
 }
 
-
-
-// Component for expandable section cards
-const StrategicSectionCard = ({ 
-  title, 
-  icon, 
-  content, 
-  color, 
-  defaultOpen = false 
-}: { 
-  title: string; 
-  icon: React.ReactNode; 
-  content: string; 
-  color: string; 
-  defaultOpen?: boolean;
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  
-  // Parse content for preview
-  const parseContentPreview = (text: string) => {
-    const lines = text.split('\n').filter(line => line.trim());
-    const bullets = lines.filter(line => line.trim().startsWith('*') || line.trim().startsWith('-') || line.trim().startsWith('•'));
-    const firstSentence = lines.find(line => 
-      !line.trim().startsWith('*') && 
-      !line.trim().startsWith('-') && 
-      !line.trim().startsWith('•') && 
-      line.length > 20
-    );
-    
-    return { 
-      bullets, 
-      preview: firstSentence ? firstSentence.substring(0, 120) + '...' : `${bullets.length} klíčových bodů`
-    };
+// Helper function to parse SWOT analysis from text
+function parseSWOTFromText(text: string) {
+  const swot = {
+    strengths: [] as string[],
+    weaknesses: [] as string[],
+    opportunities: [] as string[],
+    threats: [] as string[]
   };
 
-  const { bullets, preview } = parseContentPreview(content);
+  // Try different SWOT patterns
+  const patterns = [
+    /Strengths?:?\s*(.*?)(?=Weaknesses?:|$)/is,
+    /Weaknesses?:?\s*(.*?)(?=Opportunities?:|$)/is,
+    /Opportunities?:?\s*(.*?)(?=Threats?:|$)/is,
+    /Threats?:?\s*(.*?)$/is
+  ];
 
-  return (
-    <Card className="overflow-hidden border border-gray-200/60 dark:border-gray-800/60 hover:shadow-lg transition-all duration-300">
-      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <CollapsibleTrigger asChild>
-          <CardHeader className="cursor-pointer hover:bg-gray-50/50 dark:hover:bg-gray-900/50 transition-colors">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${color}`}>
-                  {icon}
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 dark:text-gray-50 text-lg">
-                    {title}
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    {preview}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="text-xs px-2 py-1 hidden sm:flex">
-                  {bullets.length} bodů
-                </Badge>
-                {isOpen ? (
-                  <ChevronDown className="h-5 w-5 text-gray-400 transition-transform duration-200" />
-                ) : (
-                  <ChevronRight className="h-5 w-5 text-gray-400 transition-transform duration-200" />
-                )}
-              </div>
-            </div>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="pt-0 pb-6">
-            <div 
-              className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: formatMarkdownText(content) }}
-            />
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
-  );
-};
+  const strengthsMatch = text.match(patterns[0]);
+  const weaknessesMatch = text.match(patterns[1]);
+  const opportunitiesMatch = text.match(patterns[2]);
+  const threatsMatch = text.match(patterns[3]);
 
-// Quick stats component
-const QuickStatsGrid = ({ data }: { data: any }) => {
-  const stats = [
+  if (strengthsMatch) {
+    swot.strengths = strengthsMatch[1].split(/[•\-\*\n]/).filter(s => s.trim().length > 5).map(s => s.trim()).slice(0, 4);
+  }
+  if (weaknessesMatch) {
+    swot.weaknesses = weaknessesMatch[1].split(/[•\-\*\n]/).filter(s => s.trim().length > 5).map(s => s.trim()).slice(0, 4);
+  }
+  if (opportunitiesMatch) {
+    swot.opportunities = opportunitiesMatch[1].split(/[•\-\*\n]/).filter(s => s.trim().length > 5).map(s => s.trim()).slice(0, 4);
+  }
+  if (threatsMatch) {
+    swot.threats = threatsMatch[1].split(/[•\-\*\n]/).filter(s => s.trim().length > 5).map(s => s.trim()).slice(0, 4);
+  }
+
+  return (swot.strengths.length > 0 || swot.weaknesses.length > 0 || swot.opportunities.length > 0 || swot.threats.length > 0) ? swot : null;
+}
+
+// Helper function to parse competitors from text
+function parseCompetitorsFromText(text: string) {
+  const competitors = {
+    direct: [] as string[],
+    indirect: [] as string[]
+  };
+
+  const directMatch = text.match(/Direct Competitors?:?\s*(.*?)(?=Indirect|$)/is);
+  const indirectMatch = text.match(/Indirect Competitors?:?\s*(.*?)(?=\n\n|$)/is);
+
+  if (directMatch) {
+    competitors.direct = directMatch[1].split(/[•\-\*\n]/).filter(c => c.trim().length > 3).map(c => c.trim()).slice(0, 6);
+  }
+  if (indirectMatch) {
+    competitors.indirect = indirectMatch[1].split(/[•\-\*\n]/).filter(c => c.trim().length > 3).map(c => c.trim()).slice(0, 6);
+  }
+
+  return (competitors.direct.length > 0 || competitors.indirect.length > 0) ? competitors : null;
+}
+
+// SWOT Analysis Spotify-like Component
+const SWOTAnalysisSpotify = ({ content }: { content: string }) => {
+  const swotData = parseSWOTFromText(content);
+  
+  if (!swotData) return null;
+
+  const swotSections = [
     {
-      label: 'Hloubka analýzy',
-      value: data.analysis_depth === 'comprehensive' ? 'Komplexní' : data.analysis_depth === 'standard' ? 'Standardní' : data.analysis_depth === 'basic' ? 'Základní' : 'Komplexní',
-      icon: <BarChart3 className="h-5 w-5" />,
-      color: 'text-blue-600 dark:text-blue-400',
-      bg: 'bg-blue-100 dark:bg-blue-950/40'
+      title: 'Silné stránky',
+      items: swotData.strengths,
+      icon: <TrendingUp className="h-5 w-5" />,
+      color: 'bg-emerald-500',
+      bgColor: 'bg-emerald-50 dark:bg-emerald-950/20',
+      borderColor: 'border-emerald-200 dark:border-emerald-800'
     },
     {
-      label: 'Společnost',
-      value: data.company_name || data.industry || 'N/A',
-      icon: <Building2 className="h-5 w-5" />,
-      color: 'text-green-600 dark:text-green-400',
-      bg: 'bg-green-100 dark:bg-green-950/40'
+      title: 'Slabé stránky',
+      items: swotData.weaknesses,
+      icon: <AlertTriangle className="h-5 w-5" />,
+      color: 'bg-red-500',
+      bgColor: 'bg-red-50 dark:bg-red-950/20',
+      borderColor: 'border-red-200 dark:border-red-800'
     },
     {
-      label: 'Typ profilu',
-      value: 'Strategický Business',
-      icon: <Award className="h-5 w-5" />,
-      color: 'text-purple-600 dark:text-purple-400',
-      bg: 'bg-purple-100 dark:bg-purple-950/40'
+      title: 'Příležitosti',
+      items: swotData.opportunities,
+      icon: <Target className="h-5 w-5" />,
+      color: 'bg-blue-500',
+      bgColor: 'bg-blue-50 dark:bg-blue-950/20',
+      borderColor: 'border-blue-200 dark:border-blue-800'
     },
     {
-      label: 'Datum analýzy',
-      value: data.generated_at ? new Date(data.generated_at).toLocaleDateString('cs-CZ') : 'Dnes',
-      icon: <Calendar className="h-5 w-5" />,
-      color: 'text-orange-600 dark:text-orange-400',
-      bg: 'bg-orange-100 dark:bg-orange-950/40'
+      title: 'Hrozby',
+      items: swotData.threats,
+      icon: <Zap className="h-5 w-5" />,
+      color: 'bg-orange-500',
+      bgColor: 'bg-orange-50 dark:bg-orange-950/20',
+      borderColor: 'border-orange-200 dark:border-orange-800'
     }
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {stats.map((stat, index) => (
-        <Card key={index} className="text-center hover:shadow-md transition-shadow">
-          <CardContent className="pt-6 pb-4">
-            <div className={`w-12 h-12 mx-auto rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
-              <span className={stat.color}>{stat.icon}</span>
+    <div className="grid md:grid-cols-2 gap-4">
+      {swotSections.map((section, index) => (
+        <div
+          key={index}
+          className={`${section.bgColor} rounded-xl p-6 border ${section.borderColor} hover:shadow-lg transition-all duration-300 group`}
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <div className={`w-10 h-10 ${section.color} rounded-lg flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300`}>
+              {section.icon}
             </div>
-            <div className="text-lg font-bold text-gray-900 dark:text-gray-50 mb-1">
-              {stat.value}
-            </div>
-            <div className="text-xs text-gray-600 dark:text-gray-400">
-              {stat.label}
-            </div>
-          </CardContent>
-        </Card>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+              {section.title}
+            </h4>
+          </div>
+          <div className="space-y-2">
+            {section.items.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <div className="w-1.5 h-1.5 bg-slate-400 rounded-full mt-2 flex-shrink-0" />
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {item}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       ))}
+    </div>
+  );
+};
+
+// Competitors Analysis Spotify-like Component
+const CompetitorsAnalysisSpotify = ({ content }: { content: string }) => {
+  const competitorData = parseCompetitorsFromText(content);
+  
+  if (!competitorData) return null;
+
+  return (
+    <div className="space-y-6">
+      {/* Direct Competitors */}
+      {competitorData.direct.length > 0 && (
+        <div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
+              <Target className="h-5 w-5 text-white" />
+            </div>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+              Přímí konkurenti
+            </h4>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {competitorData.direct.map((competitor, index) => (
+              <div
+                key={index}
+                className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200 group cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full" />
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                    {competitor}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Indirect Competitors */}
+      {competitorData.indirect.length > 0 && (
+        <div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center">
+              <Eye className="h-5 w-5 text-white" />
+            </div>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+              Nepřímí konkurenti
+            </h4>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {competitorData.indirect.map((competitor, index) => (
+              <div
+                key={index}
+                className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200 group cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                    {competitor}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Quick Stat Tile Component
+const QuickStatTile = ({ icon, title, value, color }: { 
+  icon: React.ReactNode; 
+  title: string; 
+  value: string; 
+  color: string; 
+}) => {
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-slate-900/50 transition-all duration-300 group cursor-pointer hover:-translate-y-0.5">
+      <div className="flex items-center justify-between mb-4">
+        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300`}>
+          {icon}
+        </div>
+        <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-1 transition-all duration-200" />
+      </div>
+      <div>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+          {title}
+        </p>
+        <p className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Strategic Tile Component (for overview)
+const StrategicTile = ({ title, icon, content, color }: {
+  title: string;
+  icon: React.ReactNode;
+  content: string;
+  color: string;
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const preview = content.substring(0, 120);
+  
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-slate-900/50 transition-all duration-300 group">
+      <div className="flex items-center gap-3 mb-4">
+        <div className={`w-10 h-10 ${color} rounded-lg flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300`}>
+          {icon}
+        </div>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+          {title}
+        </h3>
+      </div>
+      <div className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        {isExpanded ? (
+          <div>
+            <div dangerouslySetInnerHTML={{ __html: formatMarkdownText(content) }} />
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="mt-3 p-0 h-auto text-blue-600 hover:text-blue-700"
+              onClick={() => setIsExpanded(false)}
+            >
+              Zobrazit méně
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <p>{preview}...</p>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="mt-3 p-0 h-auto text-blue-600 hover:text-blue-700"
+              onClick={() => setIsExpanded(true)}
+            >
+              Zobrazit více
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Strategic Detail Tile Component (for individual tabs)
+const StrategicDetailTile = ({ title, icon, content, color }: {
+  title: string;
+  icon: React.ReactNode;
+  content: string;
+  color: string;
+}) => {
+  // Check if content contains SWOT or competitor analysis
+  const hasSWOT = parseSWOTFromText(content);
+  const hasCompetitors = parseCompetitorsFromText(content);
+
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg transition-all duration-300">
+      <div className="p-6 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex items-center gap-3">
+          <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center text-white`}>
+            {icon}
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Strategická analýza a doporučení
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="p-6 space-y-6">
+        {/* SWOT Analysis with Spotify feel */}
+        {hasSWOT && (
+          <div>
+            <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">
+              SWOT Analýza
+            </h4>
+            <SWOTAnalysisSpotify content={content} />
+          </div>
+        )}
+
+        {/* Competitors Analysis with Spotify feel */}
+        {hasCompetitors && (
+          <div>
+            <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">
+              Konkurenční analýza
+            </h4>
+            <CompetitorsAnalysisSpotify content={content} />
+          </div>
+        )}
+
+        {/* Regular content */}
+        <div 
+          className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+          dangerouslySetInnerHTML={{ __html: formatMarkdownText(content) }}
+        />
+      </div>
+    </div>
+  );
+};
+
+// Collapsible Recommendations Component
+const CollapsibleRecommendations = ({ recommendations }: { recommendations: string }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+        <CollapsibleTrigger asChild>
+          <div className="p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center">
+                  <Lightbulb className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+                    Implementační Doporučení
+                  </h3>
+                  <p className="text-slate-600 dark:text-slate-400">
+                    Konkrétní kroky pro budování značky a dosažení cílů
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs">
+                  {isOpen ? 'Skrýt' : 'Zobrazit'}
+                </Badge>
+                {isOpen ? (
+                  <ChevronDown className="h-5 w-5 text-slate-400 transition-transform duration-200" />
+                ) : (
+                  <ChevronRight className="h-5 w-5 text-slate-400 transition-transform duration-200" />
+                )}
+              </div>
+            </div>
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="px-6 pb-6">
+            <div className="bg-emerald-50 dark:bg-emerald-950/20 rounded-xl p-6 border border-emerald-200/40 dark:border-emerald-800/40">
+              <div 
+                className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: formatMarkdownText(recommendations) }}
+              />
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 };
@@ -328,14 +571,14 @@ export const BrandProfileDisplay: React.FC<BrandProfileDisplayProps> = ({
 
   if (!profileData) {
     return (
-      <div className="bg-white dark:bg-gray-950 rounded-xl p-8 text-center border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
-        <div className="w-12 h-12 bg-gray-100 dark:bg-gray-900 rounded-xl flex items-center justify-center mx-auto mb-4">
-          <Brain className="h-6 w-6 text-gray-500" />
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-700">
+        <div className="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <Brain className="h-8 w-8 text-slate-400" />
         </div>
-        <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-50 mb-2">
+        <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">
           Připravte se na odkrytí vaší značky
         </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-sm mx-auto">
+        <p className="text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
           Nahrajte kontext vaší značky pro vytvoření komplexní AI analýzy
         </p>
       </div>
@@ -346,319 +589,267 @@ export const BrandProfileDisplay: React.FC<BrandProfileDisplayProps> = ({
   const analysisData = { ...profileData, ...(profileData.analysis_result || profileData.analysis || {}) };
   const hasNewBrandProfile = analysisData.type === 'business_strategic_profile' || analysisData.brand_profile;
   
-  // Check if we have the new comprehensive brand profile
-  if (hasNewBrandProfile && analysisData.brand_profile) {
-    const parsedSections = parseStrategicContent(analysisData.brand_profile);
-    
-    const strategicSections = [
-      {
-        id: 'foundation',
-        title: 'Základ Značky',
-        icon: <Building2 className="h-6 w-6 text-white" />,
-        content: parsedSections.foundation,
-        color: 'bg-gradient-to-br from-blue-600 to-blue-700',
-        category: 'foundation'
-      },
-      {
-        id: 'market',
-        title: 'Analýza Cílového Trhu',
-        icon: <Users className="h-6 w-6 text-white" />,
-        content: parsedSections.market,
-        color: 'bg-gradient-to-br from-green-600 to-green-700',
-        category: 'market'
-      },
-      {
-        id: 'competitive',
-        title: 'Konkurenční Prostředí',
-        icon: <Shield className="h-6 w-6 text-white" />,
-        content: parsedSections.competitive,
-        color: 'bg-gradient-to-br from-red-600 to-red-700',
-        category: 'strategy'
-      },
-      {
-        id: 'opportunities',
-        title: 'Tržní Příležitosti',
-        icon: <TrendingUp className="h-6 w-6 text-white" />,
-        content: parsedSections.opportunities,
-        color: 'bg-gradient-to-br from-purple-600 to-purple-700',
-        category: 'growth'
-      },
-      {
-        id: 'positioning',
-        title: 'Strategické Pozicionování',
-        icon: <Compass className="h-6 w-6 text-white" />,
-        content: parsedSections.positioning,
-        color: 'bg-gradient-to-br from-orange-600 to-orange-700',
-        category: 'strategy'
-      },
-      {
-        id: 'growth',
-        title: 'Růstová Strategie',
-        icon: <ArrowUpRight className="h-6 w-6 text-white" />,
-        content: parsedSections.growth,
-        color: 'bg-gradient-to-br from-teal-600 to-teal-700',
-        category: 'growth'
-      }
-    ].filter(section => section.content && section.content.trim().length > 50);
-
+  // Only show new strategic brand profile - remove legacy fallback
+  if (!hasNewBrandProfile || !analysisData.brand_profile) {
     return (
-      <div className="w-full max-w-7xl mx-auto space-y-8 p-6">
-        {/* Header */}
-        <div className="text-center space-y-6">
-          <div className="flex items-center justify-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg">
-              <Sparkles className="h-8 w-8 text-white" />
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-700">
+        <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <Sparkles className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+        </div>
+        <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">
+          Strategický profil se připravuje
+        </h3>
+        <p className="text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+          Váš brand profil bude brzy k dispozici pro kompletní strategickou analýzu
+        </p>
+      </div>
+    );
+  }
+
+  const parsedSections = parseStrategicContent(analysisData.brand_profile);
+  
+  const strategicSections = [
+    {
+      id: 'foundation',
+      title: 'Základ Značky',
+      icon: <Building2 className="h-5 w-5" />,
+      content: parsedSections.foundation,
+      color: 'bg-blue-500',
+      category: 'foundation'
+    },
+    {
+      id: 'market',
+      title: 'Analýza Cílového Trhu',
+      icon: <Users className="h-5 w-5" />,
+      content: parsedSections.market,
+      color: 'bg-emerald-500',
+      category: 'market'
+    },
+    {
+      id: 'competitive',
+      title: 'Konkurenční Prostředí',
+      icon: <Shield className="h-5 w-5" />,
+      content: parsedSections.competitive,
+      color: 'bg-red-500',
+      category: 'strategy'
+    },
+    {
+      id: 'opportunities',
+      title: 'Tržní Příležitosti',
+      icon: <TrendingUp className="h-5 w-5" />,
+      content: parsedSections.opportunities,
+      color: 'bg-purple-500',
+      category: 'growth'
+    },
+    {
+      id: 'positioning',
+      title: 'Strategické Pozicionování',
+      icon: <Compass className="h-5 w-5" />,
+      content: parsedSections.positioning,
+      color: 'bg-orange-500',
+      category: 'strategy'
+    },
+    {
+      id: 'growth',
+      title: 'Růstová Strategie',
+      icon: <ArrowUpRight className="h-5 w-5" />,
+      content: parsedSections.growth,
+      color: 'bg-teal-500',
+      category: 'growth'
+    }
+  ].filter(section => section.content && section.content.trim().length > 50);
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-8 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/10 rounded-2xl" />
+        <div className="relative">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                <Sparkles className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white mb-2">
+                  Strategický Brand Profil
+                </h1>
+                <p className="text-blue-100 text-lg">
+                  {analysisData.company_name || 'Vaše značka'} • {analysisData.industry || 'Business Strategy'}
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Aktivní
+              </Badge>
+              {onRegenerate && (
+                <Button
+                  variant="outline"
+                  onClick={onRegenerate}
+                  className="bg-white/10 border-white/30 text-white hover:bg-white/20 backdrop-blur-sm"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Aktualizovat
+                </Button>
+              )}
             </div>
           </div>
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-50 dark:to-gray-400 bg-clip-text text-transparent mb-4">
-              Strategický Brand Profil
-            </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-              Data-driven analýza pro {analysisData.company_name || 'vaši značku'} • {analysisData.industry || 'Business Strategy'}
-            </p>
-          </div>
-          <div className="flex items-center justify-center gap-4">
-            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 px-4 py-2">
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Business Profil Aktivní
-            </Badge>
-            {onRegenerate && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  console.log('Regenerating brand profile...');
-                  onRegenerate();
-                }}
-                className="hover:bg-gray-50 dark:hover:bg-gray-800"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Aktualizovat
-              </Button>
-            )}
-          </div>
         </div>
+        <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/5 rounded-full blur-2xl" />
+        <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-white/5 rounded-full blur-xl" />
+      </div>
 
-        {/* Quick Stats */}
-        <QuickStatsGrid data={analysisData} />
+      {/* Quick Stats */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <QuickStatTile
+          icon={<Building2 className="h-6 w-6" />}
+          title="Společnost"
+          value={analysisData.company_name || "Není nastaveno"}
+          color="bg-blue-500"
+        />
+        <QuickStatTile
+          icon={<Users className="h-6 w-6" />}
+          title="Odvětví"
+          value={analysisData.industry || "Není nastaveno"}
+          color="bg-emerald-500"
+        />
+        <QuickStatTile
+          icon={<Target className="h-6 w-6" />}
+          title="Profil"
+          value="Strategický"
+          color="bg-purple-500"
+        />
+        <QuickStatTile
+          icon={<BarChart3 className="h-6 w-6" />}
+          title="Analýza"
+          value="Kompletní"
+          color="bg-orange-500"
+        />
+      </div>
 
-        {/* Main Content Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:w-fit lg:grid-cols-4 mx-auto">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-2 border border-slate-200 dark:border-slate-700 mb-8">
+          <TabsList className="grid w-full grid-cols-4 bg-transparent p-0 h-auto">
+            <TabsTrigger 
+              value="overview" 
+              className="flex items-center gap-2 px-6 py-3 rounded-xl data-[state=active]:bg-slate-100 dark:data-[state=active]:bg-slate-700 data-[state=active]:text-slate-900 dark:data-[state=active]:text-slate-100"
+            >
               <Eye className="h-4 w-4" />
               <span className="hidden sm:inline">Přehled</span>
             </TabsTrigger>
-            <TabsTrigger value="foundation" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="foundation" 
+              className="flex items-center gap-2 px-6 py-3 rounded-xl data-[state=active]:bg-slate-100 dark:data-[state=active]:bg-slate-700 data-[state=active]:text-slate-900 dark:data-[state=active]:text-slate-100"
+            >
               <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Základ</span>
             </TabsTrigger>
-            <TabsTrigger value="market" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="market" 
+              className="flex items-center gap-2 px-6 py-3 rounded-xl data-[state=active]:bg-slate-100 dark:data-[state=active]:bg-slate-700 data-[state=active]:text-slate-900 dark:data-[state=active]:text-slate-100"
+            >
               <Users className="h-4 w-4" />
               <span className="hidden sm:inline">Trh</span>
             </TabsTrigger>
-            <TabsTrigger value="strategy" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="strategy" 
+              className="flex items-center gap-2 px-6 py-3 rounded-xl data-[state=active]:bg-slate-100 dark:data-[state=active]:bg-slate-700 data-[state=active]:text-slate-900 dark:data-[state=active]:text-slate-100"
+            >
               <Target className="h-4 w-4" />
               <span className="hidden sm:inline">Strategie</span>
             </TabsTrigger>
           </TabsList>
+        </div>
 
-          {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6 mt-8">
-            <div className="grid lg:grid-cols-2 gap-6">
-              {strategicSections.slice(0, 4).map((section) => (
-                <StrategicSectionCard
+        {/* Overview Tab */}
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {strategicSections.map((section) => (
+              <StrategicTile
+                key={section.id}
+                title={section.title}
+                icon={section.icon}
+                content={section.content}
+                color={section.color}
+              />
+            ))}
+          </div>
+          
+          {/* Strategic Recommendations - Collapsible */}
+          {analysisData.strategic_recommendations && (
+            <CollapsibleRecommendations recommendations={analysisData.strategic_recommendations} />
+          )}
+        </TabsContent>
+
+        {/* Foundation Tab */}
+        <TabsContent value="foundation" className="space-y-6">
+          <div className="grid gap-6">
+            {strategicSections
+              .filter(s => s.category === 'foundation')
+              .map((section) => (
+                <StrategicDetailTile
                   key={section.id}
                   title={section.title}
                   icon={section.icon}
                   content={section.content}
                   color={section.color}
-                  defaultOpen={false}
                 />
               ))}
-            </div>
-            
-            {/* Strategic Recommendations */}
-            {analysisData.strategic_recommendations && (
-              <Card className="border border-green-200/60 dark:border-green-800/60 shadow-lg">
-                <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-700 rounded-xl flex items-center justify-center">
-                      <Lightbulb className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-50">
-                        Implementační Doporučení
-                      </h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Konkrétní kroky pro budování značky a dosažení cílů
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="bg-green-50 dark:bg-green-950/20 rounded-lg p-6 border border-green-200/40 dark:border-green-800/40">
-                    <div 
-                      className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
-                      dangerouslySetInnerHTML={{ __html: formatMarkdownText(analysisData.strategic_recommendations) }}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
-          {/* Foundation Tab */}
-          <TabsContent value="foundation" className="space-y-6 mt-8">
-            <div className="space-y-6">
-              {strategicSections
-                .filter(s => s.category === 'foundation')
-                .map((section) => (
-                  <StrategicSectionCard
-                    key={section.id}
-                    title={section.title}
-                    icon={section.icon}
-                    content={section.content}
-                    color={section.color}
-                    defaultOpen={true}
-                  />
-                ))}
-            </div>
-          </TabsContent>
-
-          {/* Market Tab */}
-          <TabsContent value="market" className="space-y-6 mt-8">
-            <div className="space-y-6">
-              {strategicSections
-                .filter(s => s.category === 'market')
-                .map((section) => (
-                  <StrategicSectionCard
-                    key={section.id}
-                    title={section.title}
-                    icon={section.icon}
-                    content={section.content}
-                    color={section.color}
-                    defaultOpen={true}
-                  />
-                ))}
-            </div>
-          </TabsContent>
-
-          {/* Strategy Tab */}
-          <TabsContent value="strategy" className="space-y-6 mt-8">
-            <div className="space-y-6">
-              {strategicSections
-                .filter(s => s.category === 'strategy' || s.category === 'growth')
-                .map((section) => (
-                  <StrategicSectionCard
-                    key={section.id}
-                    title={section.title}
-                    icon={section.icon}
-                    content={section.content}
-                    color={section.color}
-                    defaultOpen={true}
-                  />
-                ))}
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        {/* Footer Progress */}
-        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 border-0">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-gray-50">Kompletnost analýzy</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Strategický profil je kompletní a připravený k použití</p>
-              </div>
-              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <Activity className="h-3 w-3 mr-1" />
-                100% Hotovo
-              </Badge>
-            </div>
-            <Progress value={100} className="h-2" />
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-  
-  // Fallback to legacy format if new format is not available
-  const analysisSections: AnalysisSection[] = [
-    // Primary - nejdůležitější
-    {
-      title: "Brand Foundation",
-      icon: <Heart className="h-4 w-4" />,
-      content: analysisData.brand_essence || "Business profil značky",
-      priority: "primary",
-      category: "foundation",
-      color: "bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
-    },
-    {
-      title: "Tržní Analýza", 
-      icon: <Brain className="h-4 w-4" />,
-      content: analysisData.brand_psychology || "Strategická analýza trhu",
-      priority: "primary",
-      category: "market",
-      color: "bg-green-100 dark:bg-green-950/40 text-green-600 dark:text-green-400"
-    },
-    {
-      title: "Komunikační Strategie",
-      icon: <Target className="h-4 w-4" />,
-      content: analysisData.communication_patterns || analysisData.tone_summary || "Profesionální komunikace",
-      priority: "primary",
-      category: "strategy",
-      color: "bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400"
-    },
-    {
-      title: "Konkurenční Pozicionování",
-      icon: <TrendingUp className="h-4 w-4" />,
-      content: analysisData.competitive_positioning || "Strategické positioning",
-      priority: "primary",
-      category: "strategy",
-      color: "bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400"
-    }
-  ];
-
-  // Legacy display with modern styling
-  return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 p-6">
-      <div className="text-center space-y-6">
-        <div className="flex items-center justify-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <Sparkles className="h-8 w-8 text-white" />
           </div>
-        </div>
-        <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-50 dark:to-gray-400 bg-clip-text text-transparent mb-4">
-            Brand Profil
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400">
-            Strategická analýza vaší značky
-          </p>
-        </div>
-      </div>
+        </TabsContent>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        {analysisSections.map((section, index) => (
-          <Card key={index} className="hover:shadow-lg transition-all duration-300">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${section.color}`}>
-                  {section.icon}
-                </div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-50 text-lg">
-                  {section.title}
-                </h3>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                {section.content}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+        {/* Market Tab */}
+        <TabsContent value="market" className="space-y-6">
+          <div className="grid gap-6">
+            {strategicSections
+              .filter(s => s.category === 'market')
+              .map((section) => (
+                <StrategicDetailTile
+                  key={section.id}
+                  title={section.title}
+                  icon={section.icon}
+                  content={section.content}
+                  color={section.color}
+                />
+              ))}
+          </div>
+        </TabsContent>
+
+        {/* Strategy Tab */}
+        <TabsContent value="strategy" className="space-y-6">
+          <div className="grid gap-6">
+            {strategicSections
+              .filter(s => s.category === 'strategy' || s.category === 'growth')
+              .map((section) => (
+                <StrategicDetailTile
+                  key={section.id}
+                  title={section.title}
+                  icon={section.icon}
+                  content={section.content}
+                  color={section.color}
+                />
+              ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Progress Footer */}
+      <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100">Kompletnost analýzy</h4>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Strategický profil je kompletní a připravený k použití</p>
+          </div>
+          <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <Activity className="h-4 w-4 mr-2" />
+            100% Hotovo
+          </Badge>
+        </div>
+        <Progress value={100} className="h-2" />
       </div>
     </div>
   );
