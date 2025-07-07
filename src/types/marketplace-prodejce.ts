@@ -117,6 +117,7 @@ export interface MarketplaceAgentConfig {
   name: string;
   userId: string;
   platforms: (keyof PlatformSettings)[];
+  outputFormats: OutputFormat[];
   defaultCategory?: string;
   defaultLocation?: string;
   autoSeoOptimization: boolean;
@@ -125,4 +126,33 @@ export interface MarketplaceAgentConfig {
   language: 'cs' | 'sk' | 'en';
   tone: 'professional' | 'casual' | 'enthusiastic' | 'persuasive' | 'custom';
   customTone?: string;
+}
+
+export type OutputFormat = 
+  | 'facebook-post'
+  | 'instagram-post'
+  | 'linkedin-post'
+  | 'tiktok-video'
+  | 'bazos-listing'
+  | 'sbazar-listing'
+  | 'google-ads'
+  | 'meta-ads'
+  | 'email-marketing'
+  | 'sms-message'
+  | 'blog-post'
+  | 'newsletter'
+  | 'product-description'
+  | 'video-script'
+  | 'press-release'
+  | 'pinterest-pin'
+  | 'twitter-post'
+  | 'youtube-description';
+
+export interface OutputFormatConfig {
+  id: OutputFormat;
+  name: string;
+  description: string;
+  category: 'social' | 'marketplace' | 'advertising' | 'content' | 'communication';
+  icon: string;
+  defaultEnabled: boolean;
 } 

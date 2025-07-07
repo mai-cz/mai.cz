@@ -1,4 +1,4 @@
-import { MarketplaceAgentConfig, PlatformSettings } from '@/types/marketplace-prodejce';
+import { MarketplaceAgentConfig, PlatformSettings, OutputFormat, OutputFormatConfig } from '@/types/marketplace-prodejce';
 
 export interface ConfigValidationResult {
   valid: boolean;
@@ -49,6 +49,163 @@ const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   }
 };
 
+// Available output formats with configurations
+export const OUTPUT_FORMATS: OutputFormatConfig[] = [
+  // Social Media
+  {
+    id: 'facebook-post',
+    name: 'Facebook Post',
+    description: 'Post pro Facebook s optimalizací pro engagement',
+    category: 'social',
+    icon: '📘',
+    defaultEnabled: false
+  },
+  {
+    id: 'instagram-post',
+    name: 'Instagram Post', 
+    description: 'Post pro Instagram s hashtags a stories optimalizací',
+    category: 'social',
+    icon: '📷',
+    defaultEnabled: false
+  },
+  {
+    id: 'linkedin-post',
+    name: 'LinkedIn Post',
+    description: 'Profesionální post pro LinkedIn',
+    category: 'social', 
+    icon: '💼',
+    defaultEnabled: false
+  },
+  {
+    id: 'tiktok-video',
+    name: 'TikTok Video Popis',
+    description: 'Popis a hashtags pro TikTok video',
+    category: 'social',
+    icon: '🎵',
+    defaultEnabled: false
+  },
+  {
+    id: 'pinterest-pin',
+    name: 'Pinterest Pin',
+    description: 'Pin popis pro Pinterest s SEO optimalizací',
+    category: 'social',
+    icon: '📌',
+    defaultEnabled: false
+  },
+  {
+    id: 'twitter-post',
+    name: 'Twitter/X Post',
+    description: 'Krátký post pro Twitter/X s hashtags',
+    category: 'social',
+    icon: '🐦',
+    defaultEnabled: false
+  },
+  {
+    id: 'youtube-description',
+    name: 'YouTube Popis',
+    description: 'Popis pro YouTube video s SEO optimalizací',
+    category: 'social',
+    icon: '📺',
+    defaultEnabled: false
+  },
+  
+  // Marketplace
+  {
+    id: 'bazos-listing',
+    name: 'Bazoš Inzerát',
+    description: 'Kompletní inzerát pro Bazoš.cz',
+    category: 'marketplace',
+    icon: '🛒',
+    defaultEnabled: false
+  },
+  {
+    id: 'sbazar-listing',
+    name: 'Sbazar Inzerát',
+    description: 'Inzerát optimalizovaný pro Sbazar.cz',
+    category: 'marketplace',
+    icon: '🏪',
+    defaultEnabled: false
+  },
+  
+  // Advertising
+  {
+    id: 'google-ads',
+    name: 'Google Ads',
+    description: 'Textová reklama pro Google Ads s klíčovými slovy',
+    category: 'advertising',
+    icon: '🎯',
+    defaultEnabled: false
+  },
+  {
+    id: 'meta-ads',
+    name: 'Meta Ads (Facebook/Instagram)',
+    description: 'Reklama pro Meta Ads platformu',
+    category: 'advertising',
+    icon: '📢',
+    defaultEnabled: false
+  },
+  
+  // Content
+  {
+    id: 'blog-post',
+    name: 'Blog Post',
+    description: 'Článek pro blog s SEO optimalizací',
+    category: 'content',
+    icon: '📝',
+    defaultEnabled: false
+  },
+  {
+    id: 'newsletter',
+    name: 'Newsletter',
+    description: 'Obsah pro newsletter / email marketing',
+    category: 'content',
+    icon: '📧',
+    defaultEnabled: false
+  },
+  {
+    id: 'product-description',
+    name: 'Produktový Popis',
+    description: 'Detailní popis produktu pro e-shop',
+    category: 'content',
+    icon: '📋',
+    defaultEnabled: false
+  },
+  {
+    id: 'video-script',
+    name: 'Video Script',
+    description: 'Scénář pro propagační video',
+    category: 'content',
+    icon: '🎬',
+    defaultEnabled: false
+  },
+  {
+    id: 'press-release',
+    name: 'Tiskova Zpráva',
+    description: 'Profesionální tisková zpráva',
+    category: 'content',
+    icon: '📰',
+    defaultEnabled: false
+  },
+  
+  // Communication
+  {
+    id: 'email-marketing',
+    name: 'Email Marketing',
+    description: 'Propagační email s call-to-action',
+    category: 'communication',
+    icon: '✉️',
+    defaultEnabled: false
+  },
+  {
+    id: 'sms-message',
+    name: 'SMS Zpráva',
+    description: 'Krátká SMS zpráva pro marketing',
+    category: 'communication',
+    icon: '💬',
+    defaultEnabled: false
+  }
+];
+
 export class MarketplaceAgentConfigManager {
   /**
    * Create default agent configuration
@@ -58,6 +215,7 @@ export class MarketplaceAgentConfigManager {
       name,
       userId,
       platforms: ['bazos', 'facebook', 'instagram'],
+      outputFormats: [],
       language: 'cs',
       tone: 'professional',
       autoSeoOptimization: true,
@@ -84,6 +242,16 @@ export class MarketplaceAgentConfigManager {
 
     if (!config.platforms || config.platforms.length === 0) {
       errors.push('Vyberte alespoň jednu platformu');
+    }
+
+    // Output formats validation
+    if (!config.outputFormats || config.outputFormats.length === 0) {
+      errors.push('Vyberte alespoň jeden výstupní formát');
+    } else {
+      const formatValidation = this.validateOutputFormats(config.outputFormats);
+      if (!formatValidation.valid) {
+        errors.push(...formatValidation.errors);
+      }
     }
 
     // Platform validation
@@ -166,6 +334,55 @@ export class MarketplaceAgentConfigManager {
    */
   static getAllPlatformSettings(): PlatformSettings {
     return DEFAULT_PLATFORM_SETTINGS;
+  }
+
+  /**
+   * Get available output formats
+   */
+  static getAvailableOutputFormats(): OutputFormatConfig[] {
+    return OUTPUT_FORMATS;
+  }
+
+  /**
+   * Get output formats by category
+   */
+  static getOutputFormatsByCategory(category: OutputFormatConfig['category']): OutputFormatConfig[] {
+    return OUTPUT_FORMATS.filter(format => format.category === category);
+  }
+
+  /**
+   * Get default enabled output formats
+   */
+  static getDefaultOutputFormats(): OutputFormat[] {
+    return OUTPUT_FORMATS
+      .filter(format => format.defaultEnabled)
+      .map(format => format.id);
+  }
+
+  /**
+   * Validate output formats
+   */
+  static validateOutputFormats(formats: OutputFormat[]): { valid: boolean; errors: string[] } {
+    const errors: string[] = [];
+    const availableFormatIds = OUTPUT_FORMATS.map(f => f.id);
+    
+    const invalidFormats = formats.filter(format => !availableFormatIds.includes(format));
+    if (invalidFormats.length > 0) {
+      errors.push(`Neplatné výstupní formáty: ${invalidFormats.join(', ')}`);
+    }
+
+    if (formats.length === 0) {
+      errors.push('Vyberte alespoň jeden výstupní formát');
+    }
+
+    if (formats.length > 10) {
+      errors.push('Příliš mnoho výstupních formátů. Doporučujeme max 10 formátů.');
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors
+    };
   }
 
   /**

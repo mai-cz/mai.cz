@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sparkles } from 'lucide-react';
-import { MarketplaceAgentConfig } from '@/types/marketplace-prodejce';
+import { Sparkles, Grid, Check } from 'lucide-react';
+import { MarketplaceAgentConfig, OutputFormat } from '@/types/marketplace-prodejce';
+import { OUTPUT_FORMATS } from '@/modules/marketplace/agent-config';
 
 interface ConfigurationTabProps {
   agentConfig: MarketplaceAgentConfig;
@@ -21,6 +22,31 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
     onAgentConfigChange({ ...agentConfig, [field]: value });
   };
 
+  const handleOutputFormatToggle = (formatId: OutputFormat) => {
+    const currentFormats = agentConfig.outputFormats || [];
+    const newFormats = currentFormats.includes(formatId)
+      ? currentFormats.filter(f => f !== formatId)
+      : [...currentFormats, formatId];
+    
+    handleFieldChange('outputFormats', newFormats);
+  };
+
+  const formatsByCategory = {
+    social: OUTPUT_FORMATS.filter(f => f.category === 'social'),
+    marketplace: OUTPUT_FORMATS.filter(f => f.category === 'marketplace'),
+    advertising: OUTPUT_FORMATS.filter(f => f.category === 'advertising'),
+    content: OUTPUT_FORMATS.filter(f => f.category === 'content'),
+    communication: OUTPUT_FORMATS.filter(f => f.category === 'communication'),
+  };
+
+  const categoryNames = {
+    social: 'Sociální sítě',
+    marketplace: 'Online tržiště',
+    advertising: 'Placená reklama',
+    content: 'Obsahový marketing',
+    communication: 'Přímá komunikace',
+  };
+
   return (
     <div className="space-y-6">
       <Card className="bg-card border-border shadow-sm">
@@ -34,18 +60,9 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
-            <Label htmlFor="agent-name">Název agenta</Label>
-            <Input
-              id="agent-name"
-              value={agentConfig.name}
-              onChange={(e) => handleFieldChange('name', e.target.value)}
-            />
-          </div>
-
-          <div>
             <Label>Jazyk</Label>
             <select 
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-border rounded-md bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
               value={agentConfig.language}
               onChange={(e) => handleFieldChange('language', e.target.value)}
             >
@@ -58,7 +75,7 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
           <div>
             <Label>Tón komunikace</Label>
             <select 
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-border rounded-md bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
               value={agentConfig.tone}
               onChange={(e) => handleFieldChange('tone', e.target.value)}
             >
@@ -69,33 +86,68 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
             </select>
           </div>
 
-          <div className="space-y-2">
-            <Label>Funkce</Label>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={agentConfig.autoSeoOptimization}
-                  onChange={(e) => handleFieldChange('autoSeoOptimization', e.target.checked)}
-                />
-                <span>SEO optimalizace</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={agentConfig.priceAnalysisEnabled}
-                  onChange={(e) => handleFieldChange('priceAnalysisEnabled', e.target.checked)}
-                />
-                <span>Cenová analýza</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={agentConfig.marketResearchEnabled}
-                  onChange={(e) => handleFieldChange('marketResearchEnabled', e.target.checked)}
-                />
-                <span>Výzkum trhu</span>
-              </label>
+          {/* Output Formats Selection */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Grid className="w-4 h-4 text-primary" />
+              <Label className="text-base font-medium">Výstupní formáty</Label>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Vyberte formáty, ve kterých chcete generovat obsah
+            </p>
+            
+            {Object.entries(formatsByCategory).map(([category, formats]) => (
+              <div key={category} className="space-y-3">
+                <h4 className="font-medium text-sm text-foreground/80 uppercase tracking-wide">
+                  {categoryNames[category as keyof typeof categoryNames]}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {formats.map((format) => {
+                    const isSelected = agentConfig.outputFormats?.includes(format.id) || false;
+                    return (
+                      <div
+                        key={format.id}
+                        className={`
+                          relative rounded-lg border p-3 cursor-pointer transition-all duration-200
+                          ${isSelected 
+                            ? 'border-primary bg-primary/5 shadow-sm' 
+                            : 'border-border hover:border-primary/50 hover:bg-accent/50'
+                          }
+                        `}
+                        onClick={() => handleOutputFormatToggle(format.id)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="text-lg">{format.icon}</div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h5 className="font-medium text-sm text-foreground">
+                                {format.name}
+                              </h5>
+                              {isSelected && (
+                                <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                              {format.description}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-base font-medium">Pokročilé funkce</Label>
+            <div className="p-4 bg-muted/30 rounded-lg border border-border">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Obsah se automaticky vytváří na základě <strong>SEO optimalizace</strong>, 
+                <strong> cenových analýz</strong> a <strong>výzkumu trhu</strong> pro dosažení 
+                nejlepších výsledků na jednotlivých platformách.
+              </p>
             </div>
           </div>
           
@@ -107,7 +159,7 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
               size="lg"
             >
               <Sparkles className="w-4 h-4 mr-2" />
-              Generovat inzeráty
+              Generovat obsah
             </Button>
           </div>
         </CardContent>

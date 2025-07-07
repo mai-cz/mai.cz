@@ -5,15 +5,16 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { 
   CheckCircle, AlertCircle, ImageIcon, Link2, Sparkles, ChevronDown,
-  TrendingUp, Target, Lightbulb, MessageSquare, Copy, Download
+  TrendingUp, Target, Lightbulb, MessageSquare, Copy, Download, Grid
 } from 'lucide-react';
-import { MarketplaceAnalysis } from '@/types/marketplace-prodejce';
+import { MarketplaceAnalysis, MarketplaceAgentConfig } from '@/types/marketplace-prodejce';
 import { 
   getPlatformDisplayName, 
   getPlatformIcon, 
   getPlatformType 
 } from '@/utils/marketplacePlatforms';
 import { MarketplaceResultsDisplayManager } from '@/modules/marketplace';
+import { OUTPUT_FORMATS } from '@/modules/marketplace/agent-config';
 
 interface UploadedImage {
   file?: File;
@@ -31,6 +32,8 @@ interface ResultsTabProps {
   isPricingAnalysisOpen: boolean;
   isRecommendationsOpen: boolean;
   isEstimatedResultsOpen: boolean;
+  agentConfig: MarketplaceAgentConfig;
+  isGeneratingContent?: boolean;
   onSetActiveTab: (tab: string) => void;
   onSetSelectedImage: (image: string | null) => void;
   onSetIsProductOverviewOpen: (open: boolean) => void;
@@ -38,6 +41,7 @@ interface ResultsTabProps {
   onSetIsRecommendationsOpen: (open: boolean) => void;
   onSetIsEstimatedResultsOpen: (open: boolean) => void;
   onCopyToClipboard: (text: string) => void;
+  onGenerateContent: () => void;
 }
 
 const ResultsTab: React.FC<ResultsTabProps> = ({
@@ -48,13 +52,16 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
   isPricingAnalysisOpen,
   isRecommendationsOpen,
   isEstimatedResultsOpen,
+  agentConfig,
+  isGeneratingContent = false,
   onSetActiveTab,
   onSetSelectedImage,
   onSetIsProductOverviewOpen,
   onSetIsPricingAnalysisOpen,
   onSetIsRecommendationsOpen,
   onSetIsEstimatedResultsOpen,
-  onCopyToClipboard
+  onCopyToClipboard,
+  onGenerateContent
 }) => {
   if (!analysisResults) {
     return (
@@ -85,8 +92,71 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
     );
   }
 
+  const selectedOutputFormats = agentConfig.outputFormats || [];
+  const formatNames = selectedOutputFormats
+    .map(formatId => OUTPUT_FORMATS.find(f => f.id === formatId)?.name)
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <div className="space-y-4">
+      {/* Content Generation Section */}
+      <Card className="bg-gradient-to-r from-primary/5 to-blue-500/5 border-primary/20">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Grid className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-foreground">
+                  Generování obsahu
+                </h3>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Vygenerujte obsah pro vybrané formáty: {formatNames || 'Žádné formáty nevybrány'}
+              </p>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {selectedOutputFormats.map(formatId => {
+                  const format = OUTPUT_FORMATS.find(f => f.id === formatId);
+                  return format ? (
+                    <Badge key={formatId} variant="secondary" className="text-xs">
+                      {format.icon} {format.name}
+                    </Badge>
+                  ) : null;
+                })}
+              </div>
+            </div>
+            <Button 
+              onClick={onGenerateContent}
+              disabled={isGeneratingContent || selectedOutputFormats.length === 0}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              size="lg"
+            >
+              {isGeneratingContent ? (
+                <>
+                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Generuji...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Generovat obsah
+                </>
+              )}
+            </Button>
+          </div>
+          {selectedOutputFormats.length === 0 && (
+            <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-md">
+              <div className="flex items-center">
+                <AlertCircle className="w-4 h-4 mr-2 text-yellow-600" />
+                <span className="text-sm text-yellow-800 dark:text-yellow-200">
+                  Přejděte do nastavení a vyberte výstupní formáty pro generování obsahu.
+                </span>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Clean Product Summary */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="p-4">

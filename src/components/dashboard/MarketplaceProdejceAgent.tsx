@@ -43,10 +43,10 @@ import {
   MarketplaceImageUploader,
   MarketplaceImageAnalyzer,
   MarketplaceAgentConfigManager,
-  MarketplaceResultsDisplayManager,
-  ScrapingProgress,
-  ImageUploadProgress,
-  ImageAnalysisProgress
+  MarketplaceGenerationModule,
+  type ScrapingProgress,
+  type ImageUploadProgress,
+  type ImageAnalysisProgress
 } from '@/modules/marketplace';
 
 interface MarketplaceProdejceAgentProps {
@@ -65,6 +65,7 @@ interface UploadedImage {
 const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ agentSlug, onBack }) => {
   const [activeTab, setActiveTab] = useState('input');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isGeneratingContent, setIsGeneratingContent] = useState(false);
   const [productUrl, setProductUrl] = useState('');
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [analysisResults, setAnalysisResults] = useState<MarketplaceAnalysis | null>(null);
@@ -475,16 +476,77 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
    * Copy text to clipboard
    */
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: "Zkopírováno",
-      description: "Text byl zkopírován do schránky"
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: "Zkopírováno",
+        description: "Text byl zkopírován do schránky"
+      });
+    }).catch(err => {
+      console.error('Failed to copy: ', err);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se zkopírovat text",
+        variant: "destructive"
+      });
     });
   };
 
+  /**
+   * Handle content generation based on selected output formats
+   */
+  const handleGenerateContent = async () => {
+    if (!analysisResults || !agentConfig.outputFormats?.length) {
+      toast({
+        title: "Chyba",
+        description: "Nejprv proveďte analýzu a vyberte výstupní formáty",
+        variant: "destructive"
+      });
+      return;
+    }
 
+    setIsGeneratingContent(true);
+    
+    try {
+      console.log('Generating content for formats:', agentConfig.outputFormats);
+      
+      // Call the generation module
+      const generationModule = new MarketplaceGenerationModule();
+      const generatedAds = await generationModule.generateAds(analysisResults.productAnalysis, agentConfig);
+      
+      // Update analysis results with generated content
+      setAnalysisResults(prev => prev ? {
+        ...prev,
+        generatedAds
+      } : null);
+      
+      // Log activity
+      await logMarketplaceActivity(
+        'content_generation',
+        'Marketplace Agent - Generování obsahu',
+        `Vygenerován obsah pro ${agentConfig.outputFormats.length} formátů`,
+        {
+          output_formats: agentConfig.outputFormats,
+          generated_count: generatedAds.length,
+          product_name: analysisResults.productAnalysis.title
+        }
+      );
+      
+      toast({
+        title: "Úspěch",
+        description: `Obsah vygenerován pro ${agentConfig.outputFormats.length} formátů`
+      });
 
-
+    } catch (error) {
+      console.error('Content generation error:', error);
+      toast({
+        title: "Chyba",
+        description: error instanceof Error ? error.message : "Chyba při generování obsahu",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingContent(false);
+    }
+  };
 
   /**
    * Load analysis from history with enhanced data reconstruction
@@ -647,6 +709,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             isPricingAnalysisOpen={isPricingAnalysisOpen}
             isRecommendationsOpen={isRecommendationsOpen}
             isEstimatedResultsOpen={isEstimatedResultsOpen}
+            agentConfig={agentConfig}
+            isGeneratingContent={isGeneratingContent}
             onSetActiveTab={setActiveTab}
             onSetSelectedImage={setSelectedImage}
             onSetIsProductOverviewOpen={setIsProductOverviewOpen}
@@ -654,6 +718,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             onSetIsRecommendationsOpen={setIsRecommendationsOpen}
             onSetIsEstimatedResultsOpen={setIsEstimatedResultsOpen}
             onCopyToClipboard={copyToClipboard}
+            onGenerateContent={handleGenerateContent}
           />
         </TabsContent>
 

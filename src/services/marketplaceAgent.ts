@@ -244,7 +244,12 @@ export class MarketplaceAgentService {
         throw new Error('Uživatel není přihlášen');
       }
       
-      // Call the dedicated ad generator function
+      // Use new orchestrator for multiple output formats
+      if (config.outputFormats && config.outputFormats.length > 0) {
+        return this.generateAllOutputs(productData, config);
+      }
+      
+      // Fallback to old ad generator for backward compatibility
       const apiUrl = `${SUPABASE_URL}/functions/v1/marketplace-ad-generator`;
       
       console.log(`Calling ad generator API: ${apiUrl}`);
@@ -292,5 +297,219 @@ export class MarketplaceAgentService {
         error: error instanceof Error ? error.message : 'Chyba při generování inzerátů'
       };
     }
+  }
+
+  /**
+   * Generate content for multiple output formats using orchestrator
+   */
+  static async generateAllOutputs(productData: any, config: any): Promise<any> {
+    try {
+      const token = await this.getAuthToken();
+      
+      if (!token) {
+        throw new Error('Uživatel není přihlášen');
+      }
+
+      console.log('Generating content for formats:', config.outputFormats);
+      
+      const apiUrl = `${SUPABASE_URL}/functions/v1/generate-marketplace-content`;
+      
+      // Prepare image analysis data from product data
+      const imageAnalysis = {
+        productName: productData.title || productData.productName || '',
+        category: productData.category || 'Ostatní',
+        condition: productData.condition || 'used',
+        features: productData.features || [],
+        color: productData.color,
+        brand: productData.brand,
+        material: productData.material,
+        size: productData.size,
+        estimatedValue: productData.marketValue || productData.estimatedValue
+      };
+
+      // Prepare generation config
+      const generationConfig = {
+        language: config.language || 'cs',
+        tone: config.tone || 'professional',
+        seoOptimization: config.autoSeoOptimization || true,
+        includeContact: true,
+        outputFormats: config.outputFormats || []
+      };
+
+      const requestBody = {
+        productData: {
+          title: productData.title || productData.productName || '',
+          description: productData.description || '',
+          price: productData.price,
+          category: productData.category || 'Ostatní',
+          condition: productData.condition || 'used',
+          brand: productData.brand,
+          specifications: productData.specifications || {},
+          features: productData.features || []
+        },
+        imageAnalysis,
+        config: generationConfig
+      };
+
+      console.log('Calling marketplace content API:', apiUrl);
+      console.log('Request body:', JSON.stringify(requestBody, null, 2));
+      
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(requestBody),
+      });
+      
+      console.log(`Marketplace content API response status: ${response.status}`);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Marketplace content API error:', errorText);
+        throw new Error(errorText || `HTTP ${response.status}`);
+      }
+      
+      const result = await response.json();
+      console.log('Marketplace content result:', result);
+
+      // Transform result to match expected format
+      const transformedResult = {
+        success: result.success,
+        data: {
+          ads: this.transformOutputsToAds(result.outputs, config.outputFormats),
+          metadata: result.metadata,
+          errors: result.errors
+        },
+        error: result.success ? undefined : 'Některé formáty se nepodařilo vygenerovat'
+      };
+
+      return transformedResult;
+      
+    } catch (error) {
+      console.error('Output generation error:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Chyba při generování obsahu'
+      };
+    }
+  }
+
+  /**
+   * Transform orchestrator outputs to ads format for backward compatibility
+   */
+  private static transformOutputsToAds(outputs: Record<string, any>, requestedFormats: string[]): any[] {
+    const ads: any[] = [];
+
+    Object.entries(outputs).forEach(([format, data]) => {
+      ads.push({
+        platform: format,
+        title: this.extractTitleFromContent(data.content, format),
+        description: data.content,
+        price: data.metadata?.price || 0,
+        hashtags: this.extractHashtagsFromContent(data.content),
+        category: data.metadata?.category || 'Ostatní',
+        images: [],
+        seoOptimized: true,
+        callToAction: this.extractCallToActionFromContent(data.content, format),
+        engagement: {
+          hooks: this.extractHooksFromContent(data.content),
+          urgency: 'Omezeně dostupné',
+          benefits: this.extractBenefitsFromContent(data.content)
+        }
+      });
+    });
+
+    return ads;
+  }
+
+  /**
+   * Extract title from generated content
+   */
+  private static extractTitleFromContent(content: string, format: string): string {
+    if (format === 'bazos-listing') {
+      const lines = content.split('\n');
+      return lines[0]?.trim() || 'Inzerát';
+    }
+    
+    if (format === 'facebook-post' || format === 'instagram-post') {
+      const firstLine = content.split('\n')[0];
+      return firstLine?.substring(0, 50).trim() || 'Social Media Post';
+    }
+
+    if (format === 'meta-ads') {
+      const headlineMatch = content.match(/NADPIS.*?:\s*(.*?)(?=\n|$)/);
+      return headlineMatch?.[1]?.trim() || 'Meta Ads';
+    }
+
+    return format.charAt(0).toUpperCase() + format.slice(1);
+  }
+
+  /**
+   * Extract hashtags from content
+   */
+  private static extractHashtagsFromContent(content: string): string[] {
+    const hashtagRegex = /#[\w\u00C0-\u017F]+/g;
+    const matches = content.match(hashtagRegex);
+    return matches ? matches.map(tag => tag.substring(1)) : [];
+  }
+
+  /**
+   * Extract call-to-action from content
+   */
+  private static extractCallToActionFromContent(content: string, format: string): string {
+    const ctaPatterns = [
+      /kontakt[^.!?]*[.!?]/gi,
+      /volejte[^.!?]*[.!?]/gi,
+      /pište[^.!?]*[.!?]/gi,
+      /kupte[^.!?]*[.!?]/gi,
+      /objednejte[^.!?]*[.!?]/gi
+    ];
+
+    for (const pattern of ctaPatterns) {
+      const match = content.match(pattern);
+      if (match) {
+        return match[0].trim();
+      }
+    }
+
+    // Default CTAs based on format
+    const defaultCTAs = {
+      'bazos-listing': 'Kontaktujte prodejce',
+      'facebook-post': 'Pište do zpráv',
+      'instagram-post': 'DM pro info',
+      'meta-ads': 'Zjistit více',
+      'google-ads': 'Klikněte zde'
+    };
+
+    return defaultCTAs[format as keyof typeof defaultCTAs] || 'Kontaktujte nás';
+  }
+
+  /**
+   * Extract hooks from content
+   */
+  private static extractHooksFromContent(content: string): string[] {
+    const firstSentences = content.split(/[.!?]/);
+    return firstSentences.slice(0, 2).map(s => s.trim()).filter(s => s.length > 0);
+  }
+
+  /**
+   * Extract benefits from content
+   */
+  private static extractBenefitsFromContent(content: string): string[] {
+    const benefits: string[] = [];
+    const lines = content.split('\n');
+    
+    lines.forEach(line => {
+      if (line.includes('✓') || line.includes('•') || line.includes('-')) {
+        const benefit = line.replace(/[✓•-]/g, '').trim();
+        if (benefit.length > 0) {
+          benefits.push(benefit);
+        }
+      }
+    });
+
+    return benefits.length > 0 ? benefits : ['Kvalitní produkt', 'Rychlé dodání', 'Spolehlivý prodejce'];
   }
 } 

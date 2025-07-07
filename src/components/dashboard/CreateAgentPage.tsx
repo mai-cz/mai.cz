@@ -232,10 +232,11 @@ const CreateAgentPage = () => {
         onClick={handleUseAgent}
         className={cn(
           "group cursor-pointer transition-all duration-300 ease-out",
-          "hover:scale-[1.02] hover:shadow-xl",
-          "bg-gradient-to-br border-0 backdrop-blur-sm",
+          "hover:scale-[1.02] hover:shadow-2xl hover:shadow-slate-500/10",
+          "shadow-lg shadow-slate-200/50 dark:shadow-slate-900/50",
+          "bg-gradient-to-br border border-white/20 dark:border-slate-700/30 backdrop-blur-sm",
           categoryData.gradient,
-          "relative overflow-hidden min-h-[180px]",
+          "relative overflow-hidden min-h-[220px]",
           !isAvailable && "opacity-75"
         )}
       >
@@ -260,27 +261,27 @@ const CreateAgentPage = () => {
           </div>
         )}
         
-        <CardContent className="p-7 relative h-full">
-          <div className="flex items-start gap-5 h-full">
+        <CardContent className="p-8 relative h-full">
+          <div className="flex items-start gap-6 h-full">
             {/* Category Icon */}
             <div className={cn(
-              "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
-              "bg-white/20 dark:bg-black/20 backdrop-blur-sm",
+              "w-18 h-18 rounded-2xl flex items-center justify-center flex-shrink-0",
+              "bg-white/20 dark:bg-black/20 backdrop-blur-sm shadow-lg",
               "group-hover:scale-110 transition-transform duration-300"
             )}>
-              <IconComponent className={cn("w-8 h-8", categoryData.color)} />
+              <IconComponent className={cn("w-9 h-9", categoryData.color)} />
             </div>
             
             <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
               {/* Agent Name */}
-              <div className="mb-3">
-                <h3 className="font-bold text-xl text-gray-900 dark:text-gray-100 truncate">
+              <div className="mb-4">
+                <h3 className="font-bold text-2xl text-gray-900 dark:text-gray-100 truncate">
                   {agent.name}
                 </h3>
               </div>
               
               {/* Description */}
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 line-clamp-3 leading-relaxed flex-1">
+              <p className="text-base text-gray-600 dark:text-gray-400 mb-6 line-clamp-3 leading-relaxed flex-1">
                 {agent.description}
               </p>
               
@@ -290,10 +291,10 @@ const CreateAgentPage = () => {
                   <Badge 
                     variant="secondary" 
                     className={cn(
-                      "text-xs font-medium px-4 py-2 rounded-full",
+                      "text-sm font-semibold px-5 py-2.5 rounded-full",
                       categoryData.bgColor,
                       categoryData.color,
-                      "border-0"
+                      "border-0 shadow-sm"
                     )}
                   >
                     {agent.category}
@@ -301,10 +302,10 @@ const CreateAgentPage = () => {
                 </div>
                 
                 <div className="text-right">
-                  <div className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">
                     {agent.time_savings_per_month}h
                   </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                  <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">
                     úspora/měsíc
                   </div>
                 </div>
@@ -314,9 +315,9 @@ const CreateAgentPage = () => {
           
           {/* Hover Arrow - only for available agents */}
           {isAvailable && (
-            <div className="absolute top-7 right-7 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-              <div className="w-9 h-9 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-sm flex items-center justify-center">
-                <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+            <div className="absolute top-8 right-8 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/30 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center shadow-lg">
+                <ArrowRight className="w-6 h-6 text-gray-700 dark:text-gray-300" />
               </div>
             </div>
           )}
@@ -345,37 +346,44 @@ const CreateAgentPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-transparent">
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 space-y-6">
         
-        {/* Compact Spotify-style Header */}
-        <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/10 to-indigo-600/20 rounded-2xl" />
+        {/* Premium Hero Section */}
+        <div className="relative overflow-hidden">
+          {/* Background layers */}
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/15 via-purple-500/10 to-indigo-500/15 rounded-3xl" />
           
-          <div className="relative px-6 py-6">
+          {/* Subtle pattern overlay */}
+          <div className="absolute inset-0 opacity-5 dark:opacity-10">
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/20 to-transparent rounded-3xl" />
+          </div>
+          
+          {/* Border glow */}
+          <div className="absolute inset-0 rounded-3xl border border-white/30 dark:border-slate-700/50 shadow-xl shadow-blue-500/5 dark:shadow-slate-900/20" />
+          
+          <div className="relative px-8 py-8">
             <div className="flex items-center justify-between">
               {/* Left side - Title */}
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                  <Brain className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-purple-500/20 dark:from-blue-400/30 dark:to-purple-400/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/10 dark:shadow-slate-900/20 border border-white/20 dark:border-slate-700/30">
+                  <Brain className="h-8 w-8 text-slate-700 dark:text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-white">
+                  <h1 className="text-2xl font-bold text-slate-800 dark:text-white tracking-tight">
                     Sestavte svůj AI tým
                   </h1>
-                  <p className="text-slate-300 text-sm">
+                  <p className="text-slate-600 dark:text-slate-300 text-base font-medium">
                     Specializovaní agenti pro váš byznys
                   </p>
                 </div>
               </div>
               
               {/* Right side - Actions */}
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <Button 
-                  size="sm"
-                  className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm"
-                  variant="outline"
+                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 px-6 py-2.5 font-semibold"
                 >
                   <Play className="h-4 w-4 mr-2" />
                   Začít
@@ -384,11 +392,10 @@ const CreateAgentPage = () => {
                 <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
                   <DialogTrigger asChild>
                     <Button 
-                      size="sm"
                       variant="outline"
-                      className="bg-white/5 hover:bg-white/10 text-white border-white/20 backdrop-blur-sm"
+                      className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-6 py-2.5 font-semibold"
                     >
-                      <HelpCircle className="w-4 h-4 mr-1" />
+                      <HelpCircle className="w-4 h-4 mr-2" />
                       Pomoc
                     </Button>
                   </DialogTrigger>
@@ -528,8 +535,8 @@ const CreateAgentPage = () => {
           </p>
         </div>
 
-        {/* Spotify-style Agents Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        {/* Premium Agents Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {loading ? (
             Array.from({ length: 6 }).map((_, i) => <TileSkeleton key={i} />)
           ) : filteredAgents.length > 0 ? (

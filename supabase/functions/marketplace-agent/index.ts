@@ -692,11 +692,17 @@ async function handleImageAnalysis(data, userId) {
       name: 'Marketplace Agent',
       language: 'cs',
       platforms: analysis.recommendedPlatforms || ['bazos.cz', 'sbazar.cz'],
+      outputFormats: [],
       tone: 'professional',
       autoSeoOptimization: true,
       priceAnalysisEnabled: true,
       marketResearchEnabled: true
     };
+    
+    // Ensure outputFormats exists in the config if it was passed
+    if (data.agentConfig && data.agentConfig.outputFormats) {
+      agentConfig.outputFormats = data.agentConfig.outputFormats;
+    }
     
     // Save analysis to database with complete structure
     const { error: dbError } = await supabase.from('marketplace_analysis_history').insert({
