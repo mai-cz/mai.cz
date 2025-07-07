@@ -132,6 +132,7 @@ export const NewsManagement = () => {
                 <TableRow>
                   <TableHead className="w-16">Obrázek</TableHead>
                   <TableHead>Název</TableHead>
+                  <TableHead>Typ</TableHead>
                   <TableHead>Kategorie</TableHead>
                   <TableHead>Autor</TableHead>
                   <TableHead>Datum</TableHead>
@@ -143,7 +144,7 @@ export const NewsManagement = () => {
               <TableBody>
                 {filteredArticles.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={10} className="text-center py-8 text-gray-500">
                       {searchTerm ? 'Žádné články neodpovídají vašemu vyhledávání.' : 'Zatím nejsou k dispozici žádné články.'}
                     </TableCell>
                   </TableRow>
@@ -163,6 +164,13 @@ export const NewsManagement = () => {
                       <Link to={`/novinky/${article.slug}`} className="hover:underline">
                         {article.title}
                       </Link>
+                    </TableCell>
+                    <TableCell className="align-middle">
+                      <Badge variant={
+                        (article as any)?.article_type === 'platform' ? 'default' : 'secondary'
+                      }>
+                        {(article as any)?.article_type === 'platform' ? 'Mai.cz' : 'Ze světa'}
+                      </Badge>
                     </TableCell>
                     <TableCell className="align-middle text-gray-700">{article.category}</TableCell>
                     <TableCell className="align-middle text-gray-700">{article.author}</TableCell>

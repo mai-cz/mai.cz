@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle, Users, Zap, Brain, Search, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, ChevronRight, MousePointer, Rocket } from "lucide-react";
+import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle, Users, Zap, Brain, Search, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, ChevronRight, MousePointer, Rocket, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -73,7 +73,7 @@ const CreateAgentPage = () => {
     "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 10 }
   };
 
-  // Categories with Spotify-like colors and styling
+  // Categories with full transparency in light mode
   const categories = [
     { 
       id: 'all', 
@@ -81,7 +81,7 @@ const CreateAgentPage = () => {
       icon: Grid3X3, 
       color: 'text-slate-700 dark:text-slate-300',
       bgColor: 'bg-slate-100/80 dark:bg-slate-800/50',
-      gradient: 'from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900'
+      gradient: 'from-transparent to-transparent dark:from-slate-800 dark:to-slate-900'
     },
     { 
       id: 'E-commerce & Prodej', 
@@ -89,7 +89,7 @@ const CreateAgentPage = () => {
       icon: ShoppingCart, 
       color: 'text-emerald-700 dark:text-emerald-300',
       bgColor: 'bg-emerald-100/80 dark:bg-emerald-900/30',
-      gradient: 'from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/30'
+      gradient: 'from-transparent to-transparent dark:from-emerald-900/20 dark:to-emerald-800/30'
     },
     { 
       id: 'Marketing & Reklama', 
@@ -97,7 +97,7 @@ const CreateAgentPage = () => {
       icon: Megaphone, 
       color: 'text-blue-700 dark:text-blue-300',
       bgColor: 'bg-blue-100/80 dark:bg-blue-900/30',
-      gradient: 'from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/30'
+      gradient: 'from-transparent to-transparent dark:from-blue-900/20 dark:to-blue-800/30'
     },
     { 
       id: 'Zákaznický servis', 
@@ -105,7 +105,7 @@ const CreateAgentPage = () => {
       icon: Headphones, 
       color: 'text-purple-700 dark:text-purple-300',
       bgColor: 'bg-purple-100/80 dark:bg-purple-900/30',
-      gradient: 'from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/30'
+      gradient: 'from-transparent to-transparent dark:from-purple-900/20 dark:to-purple-800/30'
     },
     { 
       id: 'Analýza & Výzkum', 
@@ -113,7 +113,7 @@ const CreateAgentPage = () => {
       icon: BarChart3, 
       color: 'text-orange-700 dark:text-orange-300',
       bgColor: 'bg-orange-100/80 dark:bg-orange-900/30',
-      gradient: 'from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/30'
+      gradient: 'from-transparent to-transparent dark:from-orange-900/20 dark:to-orange-800/30'
     },
     { 
       id: 'Plánování & Strategie', 
@@ -121,7 +121,7 @@ const CreateAgentPage = () => {
       icon: Target, 
       color: 'text-indigo-700 dark:text-indigo-300',
       bgColor: 'bg-indigo-100/80 dark:bg-indigo-900/30',
-      gradient: 'from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/30'
+      gradient: 'from-transparent to-transparent dark:from-indigo-900/20 dark:to-indigo-800/30'
     }
   ];
 
@@ -203,10 +203,25 @@ const CreateAgentPage = () => {
     return ["Připravený obsah pro použití"];
   };
 
+  // Check if agent is available (only Marketplace prodejce is available for now)
+  const isAgentAvailable = (agent: Agent) => {
+    return agent.name === "Marketplace prodejce";
+  };
+
   // Spotify-style Agent Tile Card
   const AgentTile = ({ agent }: { agent: Agent }) => {
+    const isAvailable = isAgentAvailable(agent);
+    
     const handleUseAgent = () => {
-      navigate(`/dashboard/agent/${agent.slug}`);
+      if (isAvailable) {
+        navigate(`/dashboard/agent/${agent.slug}`);
+      } else {
+        toast({
+          title: "Agent v přípravě",
+          description: "Tento agent ještě není dostupný. Sledujte naše novinky pro aktualizace!",
+          variant: "default",
+        });
+      }
     };
 
     const categoryData = getCategoryData(agent.category);
@@ -220,39 +235,52 @@ const CreateAgentPage = () => {
           "hover:scale-[1.02] hover:shadow-xl",
           "bg-gradient-to-br border-0 backdrop-blur-sm",
           categoryData.gradient,
-          "relative overflow-hidden"
+          "relative overflow-hidden min-h-[180px]",
+          !isAvailable && "opacity-75"
         )}
       >
         {/* Subtle hover overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         
-        <CardContent className="p-6 relative">
-          <div className="flex items-start gap-4">
+        {/* Lock overlay for unavailable agents */}
+        {!isAvailable && (
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/20 to-slate-800/10 backdrop-blur-[1px] z-10">
+            <div className="absolute top-5 right-5">
+              <div className="w-11 h-11 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                <Lock className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+              </div>
+            </div>
+            <div className="absolute bottom-5 left-5 right-5">
+              <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">
+                  🚀 Připravujeme pro vás
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        <CardContent className="p-7 relative h-full">
+          <div className="flex items-start gap-5 h-full">
             {/* Category Icon */}
             <div className={cn(
-              "w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0",
+              "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
               "bg-white/20 dark:bg-black/20 backdrop-blur-sm",
               "group-hover:scale-110 transition-transform duration-300"
             )}>
-              <IconComponent className={cn("w-7 h-7", categoryData.color)} />
+              <IconComponent className={cn("w-8 h-8", categoryData.color)} />
             </div>
             
-            <div className="flex-1 min-w-0">
-              {/* Agent Name & Rating */}
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 truncate">
+            <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+              {/* Agent Name */}
+              <div className="mb-3">
+                <h3 className="font-bold text-xl text-gray-900 dark:text-gray-100 truncate">
                   {agent.name}
                 </h3>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {agent.rating || 4.8}
-                  </span>
-                </div>
               </div>
               
               {/* Description */}
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 line-clamp-3 leading-relaxed flex-1">
                 {agent.description}
               </p>
               
@@ -262,7 +290,7 @@ const CreateAgentPage = () => {
                   <Badge 
                     variant="secondary" 
                     className={cn(
-                      "text-xs font-medium px-3 py-1 rounded-full",
+                      "text-xs font-medium px-4 py-2 rounded-full",
                       categoryData.bgColor,
                       categoryData.color,
                       "border-0"
@@ -273,7 +301,7 @@ const CreateAgentPage = () => {
                 </div>
                 
                 <div className="text-right">
-                  <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <div className="text-base font-semibold text-gray-900 dark:text-gray-100">
                     {agent.time_savings_per_month}h
                   </div>
                   <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -284,12 +312,14 @@ const CreateAgentPage = () => {
             </div>
           </div>
           
-          {/* Hover Arrow */}
-          <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-            <div className="w-8 h-8 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-sm flex items-center justify-center">
-              <ArrowRight className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+          {/* Hover Arrow - only for available agents */}
+          {isAvailable && (
+            <div className="absolute top-7 right-7 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
+              <div className="w-9 h-9 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-sm flex items-center justify-center">
+                <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+              </div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     );
@@ -297,7 +327,7 @@ const CreateAgentPage = () => {
 
   // Spotify-style loading skeleton
   const TileSkeleton = () => (
-    <div className="bg-gradient-to-br from-muted/50 to-muted/30 rounded-3xl h-40 animate-pulse" />
+    <div className="bg-gradient-to-br from-transparent to-transparent dark:from-slate-800/30 dark:to-slate-900/50 rounded-3xl h-48 animate-pulse border border-border/30" />
   );
 
   const toggleVideoPlayback = () => {
@@ -316,175 +346,183 @@ const CreateAgentPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 space-y-6">
         
-        {/* Spotify-style Hero Section */}
+        {/* Compact Spotify-style Header */}
         <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/10 to-indigo-600/20 rounded-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/10 to-indigo-600/20 rounded-2xl" />
           
-          <div className="relative px-8 py-12 text-center space-y-6">
-            <div className="flex items-center justify-center gap-4 mb-6">
-              <div className="w-16 h-16 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Brain className="h-8 w-8 text-white" />
+          <div className="relative px-6 py-6">
+            <div className="flex items-center justify-between">
+              {/* Left side - Title */}
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Brain className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-white">
+                    Sestavte svůj AI tým
+                  </h1>
+                  <p className="text-slate-300 text-sm">
+                    Specializovaní agenti pro váš byznys
+                  </p>
+                </div>
               </div>
-              <div className="text-left">
-                <h1 className="text-3xl font-bold text-white mb-1">
-                  Sestavte svůj AI tým
-                </h1>
-                <p className="text-slate-300 text-lg">
-                  Specializovaní agenti pro každou oblast vašeho byznysu
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm"
-                variant="outline"
-              >
-                <Play className="h-5 w-5 mr-2" />
-                Začít s agenty
-              </Button>
               
-              <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button 
-                    size="lg"
-                    variant="outline"
-                    className="bg-white/5 hover:bg-white/10 text-white border-white/20 backdrop-blur-sm"
-                  >
-                    <HelpCircle className="w-5 h-5 mr-2" />
-                    Jak to funguje?
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-3xl">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-3 text-xl">
-                      <Sparkles className="w-6 h-6 text-primary" />
-                      Jak začít s AI agenty?
-                    </DialogTitle>
-                  </DialogHeader>
-                  
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <div className="text-center space-y-3">
-                        <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                          <span className="text-lg font-bold text-primary-foreground">1</span>
-                        </div>
-                        <h3 className="font-bold text-foreground">Vyberte agenta</h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
-                      </div>
-                      
-                      <div className="text-center space-y-3">
-                        <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                          <span className="text-lg font-bold text-primary-foreground">2</span>
-                        </div>
-                        <h3 className="font-bold text-foreground">Nakonfigurujte</h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
-                      </div>
-                      
-                      <div className="text-center space-y-3">
-                        <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                          <span className="text-lg font-bold text-primary-foreground">3</span>
-                        </div>
-                        <h3 className="font-bold text-foreground">Aktivujte</h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-muted/50 rounded-2xl p-6">
-                      <h4 className="font-bold text-foreground mb-4 flex items-center gap-2">
-                        <Play className="w-5 h-5" />
-                        Podívejte se, jak to funguje:
-                      </h4>
-                      
-                      <div className="relative bg-slate-900 rounded-xl overflow-hidden aspect-video mb-4">
-                        <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-primary/50 flex items-center justify-center">
-                          <div className="text-center text-white">
-                            <div 
-                              className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/30 transition-colors duration-200 backdrop-blur-sm" 
-                              onClick={toggleVideoPlayback}
-                            >
-                              {isVideoPlaying ? (
-                                <Pause className="w-7 h-7" />
-                              ) : (
-                                <Play className="w-7 h-7 ml-1" />
-                              )}
-                            </div>
-                            <p className="text-sm font-medium mb-1">
-                              {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
-                            </p>
-                            <p className="text-xs opacity-75">Ukázka práce s AI agenty (3:45)</p>
+              {/* Right side - Actions */}
+              <div className="flex gap-3">
+                <Button 
+                  size="sm"
+                  className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm"
+                  variant="outline"
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  Začít
+                </Button>
+                
+                <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm"
+                      variant="outline"
+                      className="bg-white/5 hover:bg-white/10 text-white border-white/20 backdrop-blur-sm"
+                    >
+                      <HelpCircle className="w-4 h-4 mr-1" />
+                      Pomoc
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-3xl">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-3 text-xl">
+                        <Sparkles className="w-6 h-6 text-primary" />
+                        Jak začít s AI agenty?
+                      </DialogTitle>
+                    </DialogHeader>
+                    
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">1</span>
                           </div>
+                          <h3 className="font-bold text-foreground">Vyberte agenta</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
                         </div>
                         
-                        {isVideoPlaying && (
-                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
-                            <div className="h-full bg-white/80 w-1/3 transition-all duration-300"></div>
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">2</span>
                           </div>
-                        )}
+                          <h3 className="font-bold text-foreground">Nakonfigurujte</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
+                        </div>
+                        
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">3</span>
+                          </div>
+                          <h3 className="font-bold text-foreground">Aktivujte</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-transparent dark:bg-slate-800/20 rounded-2xl p-6 border border-border/30">
+                        <h4 className="font-bold text-foreground mb-4 flex items-center gap-2">
+                          <Play className="w-5 h-5" />
+                          Podívejte se, jak to funguje:
+                        </h4>
+                        
+                        <div className="relative bg-slate-900 rounded-xl overflow-hidden aspect-video mb-4">
+                          <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-primary/50 flex items-center justify-center">
+                            <div className="text-center text-white">
+                              <div 
+                                className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/30 transition-colors duration-200 backdrop-blur-sm" 
+                                onClick={toggleVideoPlayback}
+                              >
+                                {isVideoPlaying ? (
+                                  <Pause className="w-7 h-7" />
+                                ) : (
+                                  <Play className="w-7 h-7 ml-1" />
+                                )}
+                              </div>
+                              <p className="text-sm font-medium mb-1">
+                                {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
+                              </p>
+                              <p className="text-xs opacity-75">Ukázka práce s AI agenty (3:45)</p>
+                            </div>
+                          </div>
+                          
+                          {isVideoPlaying && (
+                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                              <div className="h-full bg-white/80 w-1/3 transition-all duration-300"></div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="text-center">
+                        <Button 
+                          onClick={() => setIsHelpDialogOpen(false)} 
+                          size="lg"
+                          className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                        >
+                          Rozumím, vyberu si agenta
+                        </Button>
                       </div>
                     </div>
-
-                    <div className="text-center">
-                      <Button 
-                        onClick={() => setIsHelpDialogOpen(false)} 
-                        size="lg"
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                      >
-                        Rozumím, vyberu si agenta
-                      </Button>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="max-w-lg mx-auto">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input
-              placeholder="Hledat agenty..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 rounded-2xl border-0 bg-muted/50 backdrop-blur-sm text-base"
-            />
+        {/* Compact Search & Filter Row */}
+        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+          {/* Search Bar */}
+          <div className="w-full sm:max-w-md">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Hledat agenty..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 h-10 rounded-xl border-0 bg-white/40 dark:bg-white/5 backdrop-blur-sm"
+              />
+            </div>
+          </div>
+
+          {/* Categories Filter - Elegant Pills */}
+          <div className="flex flex-wrap gap-2 justify-center">
+            {categories.map((category) => {
+              const IconComponent = category.icon;
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={cn(
+                    "px-4 py-2 rounded-full text-xs font-medium transition-all duration-200",
+                    "flex items-center gap-2 whitespace-nowrap border",
+                    selectedCategory === category.id
+                      ? 'bg-white dark:bg-white/10 text-foreground shadow-md border-border scale-105'
+                      : 'bg-white/20 dark:bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/40 dark:hover:bg-white/10 border-transparent hover:border-border/50'
+                  )}
+                >
+                  <IconComponent className="w-3 h-3" />
+                  {category.name}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Categories Filter - Spotify Style */}
-        <div className="flex items-center justify-center">
-          <div className="flex gap-2 p-2 bg-muted/50 rounded-2xl backdrop-blur-sm">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={cn(
-                  "px-6 py-3 rounded-xl text-sm font-medium transition-all duration-200",
-                  "flex items-center gap-2",
-                  selectedCategory === category.id
-                    ? 'bg-background text-foreground shadow-lg scale-105'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
-                )}
-              >
-                <category.icon className="w-4 h-4" />
-                {category.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Section Header */}
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-foreground">
+        {/* Compact Section Header */}
+        <div className="text-center">
+          <h2 className="text-lg font-bold text-foreground">
             {selectedCategory === "all" ? "Všichni agenti" : categories.find(c => c.id === selectedCategory)?.name}
           </h2>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {filteredAgents.length} {filteredAgents.length === 1 ? 'agent' : filteredAgents.length < 5 ? 'agenti' : 'agentů'}
             {searchQuery && ` pro "${searchQuery}"`}
           </p>
@@ -499,14 +537,14 @@ const CreateAgentPage = () => {
               <AgentTile key={agent.id} agent={agent} />
             ))
           ) : (
-            <div className="col-span-full text-center py-16">
-              <div className="w-20 h-20 bg-muted/50 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <Search className="h-10 w-10 text-muted-foreground/60" />
+            <div className="col-span-full text-center py-12">
+              <div className="w-16 h-16 bg-transparent dark:bg-slate-800/20 border border-border/30 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <Search className="h-8 w-8 text-muted-foreground/60" />
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">
+              <h3 className="text-lg font-bold text-foreground mb-2">
                 {searchQuery ? "Žádné výsledky" : "Žádní agenti"}
               </h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              <p className="text-muted-foreground mb-4 max-w-md mx-auto">
                 {searchQuery 
                   ? `Nenašli jsme žádné agenty pro "${searchQuery}". Zkuste jiný výraz.`
                   : "Zkuste vybrat jinou kategorii nebo resetovat filtr."
@@ -517,7 +555,7 @@ const CreateAgentPage = () => {
                   <Button 
                     onClick={() => setSearchQuery("")}
                     variant="outline"
-                    size="lg"
+                    size="sm"
                   >
                     Vymazat hledání
                   </Button>
@@ -527,7 +565,7 @@ const CreateAgentPage = () => {
                     setSelectedCategory("all");
                     setSearchQuery("");
                   }}
-                  size="lg"
+                  size="sm"
                 >
                   Zobrazit všechny agenty
                 </Button>

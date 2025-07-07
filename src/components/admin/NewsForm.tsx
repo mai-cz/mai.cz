@@ -28,6 +28,7 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
     is_live: article?.is_live || false,
     is_featured: article?.is_featured || false,
     slug: article?.slug || '',
+    article_type: (article as any)?.article_type || 'platform',
   });
 
   useEffect(() => {
@@ -43,6 +44,7 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
       is_live: article?.is_live || false,
       is_featured: article?.is_featured || false,
       slug: article?.slug || '',
+      article_type: (article as any)?.article_type || 'platform',
     });
   }, [article, open]);
 
@@ -83,6 +85,7 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
         is_live: false,
         is_featured: false,
         slug: '',
+        article_type: 'platform',
       });
     } catch (error) {
       console.error('Chyba při odesílání formuláře:', error);
@@ -114,7 +117,7 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="title">Titulek *</Label>
               <Input
@@ -138,6 +141,22 @@ export const NewsForm = ({ open, onOpenChange, article, onSubmit }: NewsFormProp
                   {categories.map((cat) => (
                     <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="article_type">Typ článku *</Label>
+              <Select 
+                value={formData.article_type} 
+                onValueChange={(value) => setFormData({...formData, article_type: value})}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="platform">O platformě Mai.cz</SelectItem>
+                  <SelectItem value="world">Ze světa AI</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -19,6 +19,7 @@ export interface NewsArticle {
   source_url?: string | null;
   created_at?: string;
   updated_at?: string;
+  article_type?: 'platform' | 'world';
 }
 
 export function useNewsData() {

@@ -876,6 +876,7 @@ export type Database = {
       }
       news_articles: {
         Row: {
+          article_type: string | null
           author: string | null
           category: string | null
           content: string | null
@@ -895,6 +896,7 @@ export type Database = {
           views: number | null
         }
         Insert: {
+          article_type?: string | null
           author?: string | null
           category?: string | null
           content?: string | null
@@ -914,6 +916,7 @@ export type Database = {
           views?: number | null
         }
         Update: {
+          article_type?: string | null
           author?: string | null
           category?: string | null
           content?: string | null
