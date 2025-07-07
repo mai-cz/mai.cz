@@ -144,16 +144,16 @@ const OverviewPage = ({
       size: 'large'
     },
     {
-      id: 'data-center',
-      title: 'Datové Centrum',
-      subtitle: 'Vaše dokumenty a zdroje',
+      id: 'brand-profile',
+      title: 'Moje značka',
+      subtitle: 'Profil a identita značky',
       count: stats.totalData,
       label: 'uložených souborů',
       icon: <Database className="h-8 w-8" />,
       gradient: 'from-indigo-600 to-indigo-700',
       bgGradient: 'bg-gradient-to-br from-indigo-50/80 to-blue-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
       borderColor: 'border-indigo-100 dark:border-slate-700/50',
-      action: () => navigate('/dashboard/moje-data'),
+      action: () => navigate('/dashboard/moje-znacka'),
       size: 'large'
     },
     {
@@ -244,7 +244,7 @@ const OverviewPage = ({
       <div className="px-6 lg:px-8 pt-8 pb-12">
         <div className="max-w-7xl mx-auto">
           {/* Personalized Hero */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-100 via-indigo-100 to-emerald-100 dark:from-slate-900/50 dark:via-slate-800/60 dark:to-slate-700/50 p-8 lg:p-12 mb-8 border border-slate-200/50 dark:border-slate-600/30">
+          <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 p-8 lg:p-12 mb-8 border border-slate-200 dark:border-slate-700">
             <div className="relative z-10">
               <PersonalizedGreeting 
                 user={user} 
@@ -306,7 +306,7 @@ const OverviewPage = ({
                         <span className="text-muted-foreground text-xs">{tile.label}</span>
                       </div>
                     </div>
-                    <ArrowRight className="h-6 w-6 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    <ArrowRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
                   </CardContent>
                 </Card>
               ))}
@@ -333,7 +333,7 @@ const OverviewPage = ({
                       )}>
                         {React.cloneElement(tile.icon, { className: "h-7 w-7" })}
                       </div>
-                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
                     </div>
                     <div className="flex-1 flex flex-col justify-end">
                       <h3 className="text-lg font-semibold text-foreground mb-2">{tile.title}</h3>
@@ -350,7 +350,7 @@ const OverviewPage = ({
           </div>
 
           {/* Bottom Section - Two Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
             {/* Recent Activities */}
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-6">
@@ -439,7 +439,7 @@ const OverviewPage = ({
                             <h4 className="font-semibold text-foreground mb-1 text-sm">{item.title}</h4>
                             <p className="text-xs text-muted-foreground">{item.description}</p>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                          <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
                         </div>
                       </CardContent>
                     </Card>
