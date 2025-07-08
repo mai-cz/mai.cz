@@ -9,6 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
+import { getDisplayName } from "@/utils/userUtils";
 
 type IntroPost = {
   id: string;
@@ -36,10 +37,7 @@ const CommunityProfiles = () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       setCurrentUser(user);
-      const displayName = user.user_metadata?.full_name || 
-                         user.user_metadata?.name ||
-                         user.email?.split('@')[0] || 
-                         "Uživatel";
+      const displayName = getDisplayName(user);
       setUserName(displayName);
     }
   };
@@ -164,10 +162,10 @@ const CommunityProfiles = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Formulář pro nové představení */}
       {currentUser && (
-        <div className={`${commonThemeClasses.card} rounded-lg p-4 space-y-3`}>
+        <div className={`${commonThemeClasses.card} rounded-lg p-3 space-y-3`}>
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
               <AvatarFallback className="text-sm">{userName.charAt(0)}</AvatarFallback>
@@ -203,9 +201,9 @@ const CommunityProfiles = () => {
       )}
 
       {/* Seznam představení - chat styl */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {introPosts.map((post) => (
-          <div key={post.id} className="flex gap-3 py-2">
+          <div key={post.id} className="flex gap-3 py-1.5">
             <Avatar className="h-8 w-8 flex-shrink-0">
               <AvatarFallback className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
                 {post.author_avatar || post.author_name.charAt(0)}

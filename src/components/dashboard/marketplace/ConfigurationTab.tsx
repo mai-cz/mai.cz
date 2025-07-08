@@ -11,12 +11,14 @@ interface ConfigurationTabProps {
   agentConfig: MarketplaceAgentConfig;
   onAgentConfigChange: (config: MarketplaceAgentConfig) => void;
   onGenerateAds: () => void;
+  isGenerating?: boolean;
 }
 
 const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
   agentConfig,
   onAgentConfigChange,
-  onGenerateAds
+  onGenerateAds,
+  isGenerating = false
 }) => {
   const handleFieldChange = (field: keyof MarketplaceAgentConfig, value: any) => {
     onAgentConfigChange({ ...agentConfig, [field]: value });
@@ -155,11 +157,21 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
           <div className="flex justify-center pt-6">
             <Button 
               onClick={onGenerateAds}
+              disabled={isGenerating || !agentConfig.outputFormats?.length}
               className="bg-primary text-primary-foreground hover:bg-primary/90 px-8"
               size="lg"
             >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Generovat obsah
+              {isGenerating ? (
+                <>
+                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Generuji obsah...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Generovat obsah
+                </>
+              )}
             </Button>
           </div>
         </CardContent>

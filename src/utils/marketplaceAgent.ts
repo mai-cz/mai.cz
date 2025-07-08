@@ -234,7 +234,12 @@ const createErrorFallback = (fallbackName?: string): any => ({
 /**
  * Calculate intelligent product price
  */
-export const calculateProductPrice = (analysis: ProductAnalysis | ImageAnalysis): number => {
+export const calculateProductPrice = (analysis: ProductAnalysis | ImageAnalysis & { recommendedPrice?: number }): number => {
+  // Strategy 0: Use recommended price from recommendations if available
+  if ('recommendedPrice' in analysis && analysis.recommendedPrice && analysis.recommendedPrice > 0) {
+    return analysis.recommendedPrice;
+  }
+  
   // Strategy 1: Use existing price
   if ('price' in analysis && analysis.price && analysis.price > 0) {
     return analysis.price;
@@ -285,6 +290,7 @@ export const prepareProductData = (analysis: ProductAnalysis | ImageAnalysis, co
     brand: 'brand' in analysis ? analysis.brand : undefined,
     color: 'color' in analysis ? analysis.color : undefined,
     material: 'material' in analysis ? analysis.material : undefined,
-    size: 'size' in analysis ? analysis.size : undefined
+    size: 'size' in analysis ? analysis.size : undefined,
+    images: 'images' in analysis ? analysis.images : []
   };
 }; 

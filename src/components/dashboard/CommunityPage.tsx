@@ -12,80 +12,67 @@ const CommunityPage = () => {
 
   return (
     <div className={`min-h-screen ${commonThemeClasses.pageContainer}`}>
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Premium Header - zmenšena výška pro větší plochu obsahu */}
-        <div className="relative text-center py-3 mb-3">
-          <div className="relative z-10">
-            <h1 className={`text-2xl md:text-3xl font-bold ${commonThemeClasses.headingPrimary} mb-2 tracking-tight`}>
-              AI Komunita
-            </h1>
-            <div className="w-12 h-0.5 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-2 rounded-full"></div>
-            <p className={`text-sm ${commonThemeClasses.textMuted} max-w-md mx-auto leading-relaxed font-medium`}>
-              Praktické zkušenosti a řešení pro váš business
-            </p>
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-50/10 to-transparent dark:via-blue-950/5 -z-10 rounded-xl"></div>
-        </div>
+      <div className="max-w-7xl mx-auto space-y-4">
 
-        {/* Premium Navigation Tabs */}
+        {/* Kompaktní Navigation Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className={`grid w-full grid-cols-5 ${commonThemeClasses.card} shadow-sm border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm`}>
+          <TabsList className={`grid w-full grid-cols-5 ${commonThemeClasses.card} shadow-sm border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm h-10`}>
             <TabsTrigger 
               value="predstavte-se" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-1 text-sm px-2"
             >
-              <span className="text-lg">👋</span>
+              <span>👋</span>
               Představte se
             </TabsTrigger>
             <TabsTrigger 
               value="diskuze" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-1 text-sm px-2"
             >
-              <span className="text-lg">💬</span>
+              <span>💬</span>
               Diskuze
             </TabsTrigger>
             <TabsTrigger 
               value="use-casy" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-1 text-sm px-2"
             >
-              <span className="text-lg">🧠</span>
+              <span>🧠</span>
               Use-casy
             </TabsTrigger>
             <TabsTrigger 
               value="problemy" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-1 text-sm px-2"
             >
-              <span className="text-lg">🛠️</span>
+              <span>🛠️</span>
               Problémy
             </TabsTrigger>
             <TabsTrigger 
               value="live-chat" 
-              className="flex items-center gap-2 relative"
+              className="flex items-center gap-1 text-sm px-2 relative"
             >
-              <span className="text-lg">⚡</span>
+              <span>⚡</span>
               Live Chat
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
             </TabsTrigger>
           </TabsList>
 
           {/* Tab Content */}
-          <TabsContent value="predstavte-se" className="mt-4">
+          <TabsContent value="predstavte-se" className="mt-2">
             <CommunityProfiles />
           </TabsContent>
 
-          <TabsContent value="diskuze" className="mt-4">
+          <TabsContent value="diskuze" className="mt-2">
             <CommunityFeed />
           </TabsContent>
 
-          <TabsContent value="use-casy" className="mt-4">
+          <TabsContent value="use-casy" className="mt-2">
             <UseCaseSection />
           </TabsContent>
 
-          <TabsContent value="problemy" className="mt-4">
+          <TabsContent value="problemy" className="mt-2">
             <BugReportSection />
           </TabsContent>
 
-          <TabsContent value="live-chat" className="mt-4">
+          <TabsContent value="live-chat" className="mt-2">
             <CommunityChat />
           </TabsContent>
         </Tabs>

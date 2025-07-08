@@ -378,7 +378,7 @@ export class MarketplaceAgentService {
       const transformedResult = {
         success: result.success,
         data: {
-          ads: this.transformOutputsToAds(result.outputs, config.outputFormats),
+          ads: this.transformOutputsToAds(result.outputs, config.outputFormats, productData.price, productData.images || []),
           metadata: result.metadata,
           errors: result.errors
         },
@@ -399,7 +399,7 @@ export class MarketplaceAgentService {
   /**
    * Transform orchestrator outputs to ads format for backward compatibility
    */
-  private static transformOutputsToAds(outputs: Record<string, any>, requestedFormats: string[]): any[] {
+  private static transformOutputsToAds(outputs: Record<string, any>, requestedFormats: string[], originalPrice?: number, originalImages?: string[]): any[] {
     const ads: any[] = [];
 
     Object.entries(outputs).forEach(([format, data]) => {
@@ -407,10 +407,10 @@ export class MarketplaceAgentService {
         platform: format,
         title: this.extractTitleFromContent(data.content, format),
         description: data.content,
-        price: data.metadata?.price || 0,
+        price: data.metadata?.price || originalPrice || 0,
         hashtags: this.extractHashtagsFromContent(data.content),
         category: data.metadata?.category || 'Ostatní',
-        images: [],
+        images: originalImages || [],
         seoOptimized: true,
         callToAction: this.extractCallToActionFromContent(data.content, format),
         engagement: {

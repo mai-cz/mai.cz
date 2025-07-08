@@ -16,6 +16,7 @@ import { useUserRoles } from "@/hooks/useUserRoles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { commonThemeClasses } from "@/lib/theme-colors";
 import { logErrorToDatabase } from "@/utils/errorLogging";
+import { getDisplayName } from "@/utils/userUtils";
 
 type Post = {
   id: string;
@@ -55,11 +56,8 @@ const CommunityFeed = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUserId(user.id);
-        // Use email as name if no other name is available
-        const displayName = user.user_metadata?.full_name || 
-                           user.user_metadata?.name ||
-                           user.email?.split('@')[0] || 
-                           "Uživatel";
+        // Get proper display name using utility function
+        const displayName = getDisplayName(user);
         setUserName(displayName);
       }
     };
@@ -437,17 +435,17 @@ const CommunityFeed = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {userId ? (
-        <Card className={`${commonThemeClasses.card} shadow-lg`}>
-          <CardHeader className="pb-3">
-            <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>Vytvořit příspěvek</h3>
+        <Card className={`${commonThemeClasses.card} shadow-sm`}>
+          <CardHeader className="pb-2 pt-4">
+            <h3 className={`text-base font-medium ${commonThemeClasses.headingPrimary}`}>Vytvořit příspěvek</h3>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
+          <CardContent className="pt-2">
+            <div className="space-y-3">
               <Textarea 
                 placeholder="Co máte na mysli? Sdílejte své zkušenosti, nápad nebo dotaz..."
-                className="min-h-[120px]"
+                className="min-h-[80px]"
                 value={newPost}
                 onChange={(e) => setNewPost(e.target.value)}
               />
@@ -523,13 +521,14 @@ const CommunityFeed = () => {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="flex justify-between">
+          <CardFooter className="flex justify-between pt-3 pb-4">
             <div className={`text-xs ${commonThemeClasses.textMuted}`}>
               Příspěvky jsou veřejné pro všechny uživatele komunity
             </div>
             <Button 
               onClick={handlePostSubmit} 
               disabled={!newPost.trim() || isSubmitting}
+              size="sm"
             >
               {isSubmitting ? "Publikuji..." : "Publikovat"}
             </Button>
@@ -537,38 +536,38 @@ const CommunityFeed = () => {
         </Card>
       ) : (
         <Card className={`${commonThemeClasses.card} opacity-60`}>
-          <CardContent className="pt-6 pb-6 text-center">
-            <p className={commonThemeClasses.textMuted}>Pro přidání příspěvku se prosím přihlaste.</p>
+          <CardContent className="pt-4 pb-4 text-center">
+            <p className={`text-sm ${commonThemeClasses.textMuted}`}>Pro přidání příspěvku se prosím přihlaste.</p>
           </CardContent>
         </Card>
       )}
       
-      <div className="space-y-6">
+      <div className="space-y-3">
         {posts.length === 0 && (
-          <div className={`relative p-8 text-center ${commonThemeClasses.card} rounded-3xl shadow-lg`}>
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <MessageSquare className="h-6 w-6 text-white" />
+          <div className={`relative p-6 text-center ${commonThemeClasses.card} rounded-xl shadow-sm`}>
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto mb-3 flex items-center justify-center">
+              <MessageSquare className="h-5 w-5 text-white" />
             </div>
-            <p className={`text-lg font-medium ${commonThemeClasses.headingPrimary}`}>Zatím zde nejsou žádné příspěvky</p>
+            <p className={`text-base font-medium ${commonThemeClasses.headingPrimary}`}>Zatím zde nejsou žádné příspěvky</p>
             <p className={`text-sm ${commonThemeClasses.textMuted} mt-1`}>Buďte první, kdo přidá příspěvek!</p>
           </div>
         )}
         {posts.map((post) => (
           <div
             key={post.id}
-            className={`${commonThemeClasses.card} rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 group relative overflow-hidden`}
+            className={`${commonThemeClasses.card} rounded-xl shadow-sm hover:shadow-md transition-all duration-200 group relative overflow-hidden`}
           >
             {(isAdmin || (userId && post.user_id === userId)) && (
-              <div className="absolute top-6 right-6 flex gap-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute top-3 right-3 flex gap-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
-                  className={`p-2 rounded-full ${commonThemeClasses.card} hover:bg-blue-50 dark:hover:bg-blue-900/50 ${commonThemeClasses.textMuted} hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm`}
+                  className={`p-1.5 rounded-lg ${commonThemeClasses.card} hover:bg-blue-50 dark:hover:bg-blue-900/50 ${commonThemeClasses.textMuted} hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm`}
                   title="Upravit příspěvek"
                   onClick={() => openEditDialog(post)}
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit className="h-3.5 w-3.5" />
                 </button>
                 <button
-                  className={`p-2 rounded-full ${commonThemeClasses.card} hover:bg-red-50 dark:hover:bg-red-900/50 ${commonThemeClasses.textMuted} hover:text-red-600 dark:hover:text-red-400 transition-colors shadow-sm`}
+                  className={`p-1.5 rounded-lg ${commonThemeClasses.card} hover:bg-red-50 dark:hover:bg-red-900/50 ${commonThemeClasses.textMuted} hover:text-red-600 dark:hover:text-red-400 transition-colors shadow-sm`}
                   title="Smazat příspěvek"
                   onClick={async () => {
                     if (window.confirm('Opravdu chcete smazat tento příspěvek?')) {
@@ -578,13 +577,13 @@ const CommunityFeed = () => {
                     }
                   }}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
-            <div className="flex items-center gap-4 p-6 pb-4">
-              <Avatar className="h-14 w-14">
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-lg">
+            <div className="flex items-center gap-3 p-4 pb-3">
+              <Avatar className="h-10 w-10">
+                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-medium text-sm">
                   {post.author_avatar || post.author_name.charAt(0).toUpperCase()}
                 </AvatarFallback>
                 <AvatarImage 
@@ -595,44 +594,44 @@ const CommunityFeed = () => {
                 />
               </Avatar>
               <div className="flex-1">
-                <p className={`font-bold ${commonThemeClasses.headingPrimary} text-lg`}>{post.author_name}</p>
-                <p className={`text-sm ${commonThemeClasses.textMuted} font-medium`}>{formatTimeAgo(post.created_at)}</p>
+                <p className={`font-semibold ${commonThemeClasses.headingPrimary} text-sm`}>{post.author_name}</p>
+                <p className={`text-xs ${commonThemeClasses.textMuted}`}>{formatTimeAgo(post.created_at)}</p>
               </div>
             </div>
-            <div className="px-6 pb-4">
-              <p className={`whitespace-pre-wrap text-base leading-relaxed ${commonThemeClasses.headingPrimary}`}>{post.content}</p>
+            <div className="px-4 pb-3">
+              <p className={`whitespace-pre-wrap text-sm leading-normal ${commonThemeClasses.headingPrimary}`}>{post.content}</p>
               {post.media_url && (
-                <div className="mt-4">
+                <div className="mt-3">
                   {renderMediaPreview(post.media_url, post.media_type)}
                 </div>
               )}
             </div>
-            <div className={`flex justify-between items-center px-6 pb-6 pt-2 border-t ${commonThemeClasses.border}`}>
-              <div className="flex gap-3">
+            <div className={`flex justify-between items-center px-4 pb-3 pt-2 border-t ${commonThemeClasses.border}`}>
+              <div className="flex gap-2">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={cn(`${commonThemeClasses.textMuted} hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors font-medium`, post.liked && "text-red-500 bg-red-50 dark:bg-red-900/20")}
+                  className={cn(`${commonThemeClasses.textMuted} hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors text-xs`, post.liked && "text-red-500 bg-red-50 dark:bg-red-900/20")}
                   onClick={() => handleLike(post.id, post.liked)}
                 >
-                  <Heart className={cn("mr-2 h-4 w-4", post.liked ? "fill-red-500" : "")}/>
+                  <Heart className={cn("mr-1 h-3.5 w-3.5", post.liked ? "fill-red-500" : "")}/>
                   {post.likes}
                 </Button>
-                <Button variant="ghost" size="sm" className={`${commonThemeClasses.textMuted} hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium`}>
-                  <MessageSquare className="mr-2 h-4 w-4" />
+                <Button variant="ghost" size="sm" className={`${commonThemeClasses.textMuted} hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-xs`}>
+                  <MessageSquare className="mr-1 h-3.5 w-3.5" />
                   {post.comments}
                 </Button>
               </div>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className={`${commonThemeClasses.textMuted} hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium`}
+                className={`${commonThemeClasses.textMuted} hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors text-xs`}
                 onClick={() => {
                   navigator.clipboard.writeText(window.location.href);
                   toast.success("Odkaz zkopírován do schránky");
                 }}
               >
-                <Share2 className="mr-2 h-4 w-4" />
+                <Share2 className="mr-1 h-3.5 w-3.5" />
                 Sdílet
               </Button>
             </div>

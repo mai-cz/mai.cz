@@ -54,7 +54,7 @@ import {
   SlidePanelState
 } from "@/types/dashboard";
 import { menuSections } from "@/config/dashboard-menu";
-import { formatFileSize, getFileIcon, getCurrentPath } from "@/utils/dashboard-utils";
+import { formatFileSize, getFileIcon, getCurrentPath, scrollToTop } from "@/utils/dashboard-utils";
 import { useUserActivities } from "@/hooks/useUserActivities";
 import { useSlidePanel } from "@/hooks/useSlidePanel";
 import { useAuthOnboarding } from "@/hooks/useAuthOnboarding";
@@ -216,6 +216,12 @@ const DashboardPage = () => {
     // **RYCHLOST**: Fetch user okamžitě
     fetchUser();
   }, []);
+
+  // **SCROLL TO TOP**: Centrální scroll to top při přechodu mezi stránkami dashboardu
+  useEffect(() => {
+    // Scroll to top při každé změně cesty v dashboardu
+    scrollToTop('smooth');
+  }, [location.pathname]);
 
   // **OPTIMALIZACE**: Progressive data loading - načítej jen to co potřebuješ
   useEffect(() => {

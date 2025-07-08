@@ -15,6 +15,8 @@ import {
 } from '@/utils/marketplacePlatforms';
 import { MarketplaceResultsDisplayManager } from '@/modules/marketplace';
 import { OUTPUT_FORMATS } from '@/modules/marketplace/agent-config';
+import { markdownToHtml } from '@/utils/markdown';
+import PlatformPreview from './PlatformPreview';
 
 interface UploadedImage {
   file?: File;
@@ -42,6 +44,7 @@ interface ResultsTabProps {
   onSetIsEstimatedResultsOpen: (open: boolean) => void;
   onCopyToClipboard: (text: string) => void;
   onGenerateContent: () => void;
+  onShare?: (platform: string, content: string) => void;
 }
 
 const ResultsTab: React.FC<ResultsTabProps> = ({
@@ -61,7 +64,8 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
   onSetIsRecommendationsOpen,
   onSetIsEstimatedResultsOpen,
   onCopyToClipboard,
-  onGenerateContent
+  onGenerateContent,
+  onShare
 }) => {
   if (!analysisResults) {
     return (
@@ -287,27 +291,128 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
         </Collapsible>
       </div>
 
-      {/* Generated Ads Section - Main focus */}
-      <Card className="border-2 border-primary/20 shadow-lg">
-        <CardHeader className="pb-4">
-          <CardTitle className="flex items-center text-lg">
-            <Sparkles className="w-5 h-5 mr-2 text-primary" />
-            Vygenerované inzeráty
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-12">
-            <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-950/30 dark:to-purple-950/30 rounded-full flex items-center justify-center">
-              <Sparkles className="w-10 h-10 text-primary" />
+      {/* Generated Ads Section - Dynamic content */}
+      {(analysisResults.generatedAds || []).length > 0 ? (
+        <Card className="border-2 border-green-200 dark:border-green-800 shadow-lg">
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center justify-between text-lg">
+              <div className="flex items-center">
+                <MessageSquare className="w-5 h-5 mr-2 text-green-500" />
+                Vygenerované inzeráty ({(analysisResults.generatedAds || []).length})
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const allAds = (analysisResults.generatedAds || [])
+                    .map(ad => MarketplaceResultsDisplayManager.generateCopyReadyAd(ad))
+                    .join('\n\n---\n\n');
+                  onCopyToClipboard(allAds);
+                }}
+              >
+                <Copy className="w-4 h-4 mr-2" />
+                Kopírovat vše
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              {(analysisResults.generatedAds || []).map((ad, index) => (
+                <div key={index} className="space-y-4">
+                  {/* Header with copy button */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default">
+                        {ad.platform === 'sbazar' ? 'Bazos.cz' : 
+                         ad.platform === 'facebook' ? 'Facebook' :
+                         ad.platform === 'instagram' ? 'Instagram' : 
+                         ad.platform === 'pinterest' ? 'Pinterest' :
+                         ad.platform === 'tiktok' ? 'TikTok' :
+                         ad.platform === 'linkedin' ? 'LinkedIn' :
+                         ad.platform === 'google' ? 'Google Ads' : ad.platform}
+                      </Badge>
+                      {ad.seoOptimized && <Badge variant="secondary">SEO ✓</Badge>}
+                      <span className="text-sm text-muted-foreground">Preview platformy</span>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onCopyToClipboard(MarketplaceResultsDisplayManager.generateCopyReadyAd(ad))}
+                    >
+                      <Copy className="w-3 h-3 mr-1" />
+                      Kopírovat text
+                    </Button>
+                  </div>
+                  
+                  {/* Platform-specific preview */}
+                  <div className="flex justify-center">
+                    <PlatformPreview 
+                      ad={ad} 
+                      onImageClick={onSetSelectedImage}
+                      onShare={onShare}
+                    />
+                  </div>
+                  
+                  {/* Additional details collapsed by default */}
+                  <details className="mt-4">
+                    <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
+                      Zobrazit detaily inzerátu
+                    </summary>
+                    <div className="mt-3 p-3 bg-muted/30 rounded-lg space-y-2">
+                      <div>
+                        <span className="text-xs font-medium text-muted-foreground">Celý text:</span>
+                        <div 
+                          className="text-sm mt-1 prose prose-sm max-w-none" 
+                          dangerouslySetInnerHTML={{ __html: markdownToHtml(ad.description) }}
+                        />
+                      </div>
+                      
+                      {ad.hashtags && ad.hashtags.length > 0 && (
+                        <div>
+                          <span className="text-xs font-medium text-muted-foreground">Hashtags:</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {ad.hashtags.map((tag, tagIndex) => (
+                              <span key={tagIndex} className="text-xs bg-background px-2 py-1 rounded border">
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div>
+                        <span className="text-xs font-medium text-muted-foreground">Call to Action:</span>
+                        <p className="text-sm mt-1 font-medium text-blue-600">{ad.callToAction}</p>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              ))}
             </div>
-            <h3 className="font-semibold text-xl mb-3 text-foreground">Inzeráty budou zde</h3>
-            <p className="text-muted-foreground max-w-lg mx-auto leading-relaxed">
-              Zde se zobrazí vygenerované inzeráty optimalizované pro různé platformy. 
-              Pokračujte do konfigurace pro dokončení procesu.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="border-2 border-primary/20 shadow-lg">
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center text-lg">
+              <Sparkles className="w-5 h-5 mr-2 text-primary" />
+              Vygenerované inzeráty
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center py-12">
+              <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-950/30 dark:to-purple-950/30 rounded-full flex items-center justify-center">
+                <Sparkles className="w-10 h-10 text-primary" />
+              </div>
+              <h3 className="font-semibold text-xl mb-3 text-foreground">Inzeráty budou zde</h3>
+              <p className="text-muted-foreground max-w-lg mx-auto leading-relaxed">
+                Zde se zobrazí vygenerované inzeráty optimalizované pro různé platformy. 
+                Pokračujte do konfigurace pro dokončení procesu.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Analytics - Collapsible sections */}
       <div className="space-y-2">
@@ -478,85 +583,7 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
         </div>
       </div>
 
-      {/* Generated Ads */}
-      {(analysisResults.generatedAds || []).length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center">
-                <MessageSquare className="w-5 h-5 mr-2 text-green-500" />
-                Vygenerované inzeráty ({(analysisResults.generatedAds || []).length})
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const allAds = (analysisResults.generatedAds || [])
-                    .map(ad => MarketplaceResultsDisplayManager.generateCopyReadyAd(ad))
-                    .join('\n\n---\n\n');
-                  onCopyToClipboard(allAds);
-                }}
-              >
-                <Copy className="w-4 h-4 mr-2" />
-                Kopírovat vše
-              </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {(analysisResults.generatedAds || []).map((ad, index) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="default">
-                        {ad.platform === 'bazos' ? 'Bazos.cz' : 
-                         ad.platform === 'facebook' ? 'Facebook' :
-                         ad.platform === 'instagram' ? 'Instagram' : ad.platform}
-                      </Badge>
-                      {ad.seoOptimized && <Badge variant="secondary">SEO ✓</Badge>}
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onCopyToClipboard(MarketplaceResultsDisplayManager.generateCopyReadyAd(ad))}
-                    >
-                      <Copy className="w-3 h-3" />
-                    </Button>
-                  </div>
-                  
-                  <h4 className="font-medium mb-2">{ad.title}</h4>
-                  <p className="text-sm text-muted-foreground mb-3">{ad.description}</p>
-                  
-                  {ad.price > 0 && (
-                    <div className="mb-3">
-                      <span className="font-medium text-green-600">
-                        Cena: {ad.price.toLocaleString()} Kč
-                      </span>
-                    </div>
-                  )}
 
-                  {ad.hashtags && ad.hashtags.length > 0 && (
-                    <div className="mb-3">
-                      <div className="text-xs text-muted-foreground mb-1">Hashtags:</div>
-                      <div className="flex flex-wrap gap-1">
-                        {ad.hashtags.map((tag, tagIndex) => (
-                          <span key={tagIndex} className="text-xs bg-gray-100 px-2 py-1 rounded">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="text-sm font-medium text-blue-600">
-                    {ad.callToAction}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Action Buttons */}
       <div className="flex gap-2 justify-center">
@@ -575,7 +602,7 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
           variant="outline"
           onClick={() => {
             const exportData = MarketplaceResultsDisplayManager.exportResults(analysisResults, 'json');
-            const blob = new Blob([exportData], { type: 'application/json' });
+            const blob = new Blob([exportData], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;

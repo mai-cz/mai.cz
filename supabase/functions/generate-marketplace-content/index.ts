@@ -106,6 +106,41 @@ Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
   return await callOpenRouter(prompt, systemPrompt);
 }
 
+// Generate Sbazar.cz listing
+async function generateSbazarListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Jsi expert na vytváření inzerátů pro Sbazar.cz (slovenský marketplace). Vytvoř profesionální inzerát v slovenštině/češtině pro následující produkt.
+  
+Požadavky:
+- Výstižný nadpis (max 60 znaků)
+- Strukturovaný popis s bullet points
+- Zdůrazni kvalitu a stav produktu
+- Klíčová slova pro lepší vyhledávání
+- Cena: ${price} Kč
+- Kategorie: ${productData.category}
+- Stav: ${productData.condition === 'new' ? 'nový' : productData.condition === 'used' ? 'použitý' : 'repasovaný'}
+- Profesionální ale přístupný tón
+
+Struktura:
+- Hlavní nadpis
+- Úvodní věta s benefitem
+- Odrážkové body s vlastnostmi
+- Popis stavu a kvality
+- Cenové informace
+- Call-to-action`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Značka: ${productData.brand || 'neuvedeno'}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Barva: ${imageAnalysis.color || 'neuvedeno'}
+Materiál: ${imageAnalysis.material || 'neuvedeno'}
+Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
 // Generate Facebook/Instagram post
 async function generateSocialPost(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig, platform: 'facebook' | 'instagram'): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
@@ -268,6 +303,9 @@ Deno.serve(async (req: Request) => {
         switch (format) {
           case 'bazos-listing':
             content = await generateBazosListing(productData, imageAnalysis, config);
+            break;
+          case 'sbazar-listing':
+            content = await generateSbazarListing(productData, imageAnalysis, config);
             break;
           case 'facebook-post':
             content = await generateSocialPost(productData, imageAnalysis, config, 'facebook');

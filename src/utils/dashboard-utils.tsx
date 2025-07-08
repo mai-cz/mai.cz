@@ -1,5 +1,13 @@
 import React from "react";
-import { Image, FileText, FileSpreadsheet, File } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { 
+  FileText, 
+  Image, 
+  File, 
+  FileSpreadsheet, 
+  Database,
+  Download
+} from "lucide-react";
 
 /**
  * Formats file size from bytes to human readable format
@@ -20,6 +28,23 @@ export const getFileIcon = (fileType: string) => {
   if (fileType.includes('pdf')) return <FileText className="h-4 w-4" />;
   if (fileType.includes('sheet') || fileType.includes('excel')) return <FileSpreadsheet className="h-4 w-4" />;
   return <File className="h-4 w-4" />;
+};
+
+/**
+ * Utility function for smooth scroll to top
+ * Can be used in dashboard components for consistent scroll behavior
+ */
+export const scrollToTop = (behavior: 'smooth' | 'instant' = 'smooth') => {
+  try {
+    window.scrollTo({ 
+      top: 0, 
+      behavior: behavior,
+      left: 0 
+    });
+  } catch (error) {
+    // Fallback for older browsers
+    window.scrollTo(0, 0);
+  }
 };
 
 /**

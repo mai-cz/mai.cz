@@ -12,6 +12,7 @@ import { cs } from "date-fns/locale";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { commonThemeClasses } from "@/lib/theme-colors";
 import { logErrorToDatabase } from "@/utils/errorLogging";
+import { getDisplayName } from "@/utils/userUtils";
 
 type ChatMessage = {
   id: string;
@@ -40,11 +41,8 @@ const CommunityChat = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUserId(user.id);
-        // Use email as name if no other name is available
-        const displayName = user.user_metadata?.full_name || 
-                           user.user_metadata?.name ||
-                           user.email?.split('@')[0] || 
-                           "Uživatel";
+        // Get proper display name using utility function
+        const displayName = getDisplayName(user);
         setUserName(displayName);
       }
     };
@@ -228,44 +226,44 @@ const CommunityChat = () => {
   }
 
   return (
-    <div className={`h-[700px] ${commonThemeClasses.card} rounded-2xl shadow-sm overflow-hidden`}>
+    <div className={`h-[500px] md:h-[600px] ${commonThemeClasses.card} rounded-2xl shadow-sm overflow-hidden`}>
       {/* Chat header */}
-      <div className="p-4 bg-emerald-500 text-white">
+      <div className="p-3 bg-emerald-500 text-white">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-3 h-3 bg-green-300 rounded-full animate-pulse shadow-lg"></div>
-            <span className="font-semibold text-lg">Live Chat</span>
-            <span className="px-3 py-1 bg-white/20 rounded-full text-sm backdrop-blur-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-2.5 h-2.5 bg-green-300 rounded-full animate-pulse"></div>
+            <span className="font-semibold text-base">Live Chat</span>
+            <span className="px-2 py-0.5 bg-white/20 rounded-full text-xs backdrop-blur-sm">
               {onlineUsers} online
             </span>
           </div>
-          <div className="text-sm text-emerald-100">
+          <div className="text-xs text-emerald-100">
             Živá diskuze komunity
           </div>
         </div>
       </div>
 
       {/* Zprávy s moderním scrollbarem */}
-      <div className="flex-1 overflow-y-auto p-4 h-[580px]" ref={scrollAreaRef}>
-        <div className="space-y-3">
+      <div className="flex-1 overflow-y-auto p-3 h-[380px] md:h-[480px]" ref={scrollAreaRef}>
+        <div className="space-y-1.5">
           {isLoading ? (
             <div className="flex justify-center items-center h-full">
-              <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-6 h-6 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : messages.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">💬</div>
-              <p className={`${commonThemeClasses.textMuted} text-lg font-medium`}>Žádné zprávy</p>
+            <div className="text-center py-8">
+              <div className="text-4xl mb-3">💬</div>
+              <p className={`${commonThemeClasses.textMuted} text-base font-medium`}>Žádné zprávy</p>
               <p className={`${commonThemeClasses.textMuted} text-sm opacity-75`}>Buďte první, kdo napíše!</p>
             </div>
           ) : (
             messages.map((message) => (
               <div 
                 key={message.id} 
-                className={`flex gap-3 hover:bg-muted/20 p-3 rounded-xl transition-all duration-200 group`}
+                className={`flex gap-2.5 hover:bg-muted/20 p-2 rounded-lg transition-all duration-200 group`}
               >
-                <Avatar className="h-8 w-8 flex-shrink-0">
-                  <AvatarFallback className="text-xs bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-semibold">
+                <Avatar className="h-7 w-7 flex-shrink-0">
+                  <AvatarFallback className="text-xs bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-medium">
                     {message.author_avatar || message.author_name.charAt(0)}
                   </AvatarFallback>
                   {message.author_name !== "Systém" && (
@@ -279,8 +277,8 @@ const CommunityChat = () => {
                 </Avatar>
                 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-sm font-semibold ${commonThemeClasses.headingPrimary}`}>{message.author_name}</span>
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <span className={`text-xs font-semibold ${commonThemeClasses.headingPrimary}`}>{message.author_name}</span>
                     <span className={`text-xs ${commonThemeClasses.textMuted} opacity-0 group-hover:opacity-100 transition-opacity`}>
                       {formatMessageTime(message.created_at)}
                     </span>
@@ -339,7 +337,7 @@ const CommunityChat = () => {
                       </button>
                     )}
                   </div>
-                  <div className={`text-sm ${commonThemeClasses.headingPrimary} leading-relaxed`}>
+                  <div className={`text-sm ${commonThemeClasses.headingPrimary} leading-normal`}>
                     {message.content}
                   </div>
                 </div>
@@ -351,9 +349,9 @@ const CommunityChat = () => {
       </div>
 
       {/* Input form */}
-      <div className={`p-4 ${commonThemeClasses.card} border-t ${commonThemeClasses.border}`}>
+      <div className={`p-3 ${commonThemeClasses.card} border-t ${commonThemeClasses.border}`}>
         <form 
-          className="flex gap-3 items-end" 
+          className="flex gap-2 items-end" 
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
@@ -364,16 +362,17 @@ const CommunityChat = () => {
               placeholder={userId ? "Napište zprávu do komunity..." : "Pro odeslání zprávy se přihlaste"}
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
-              className="focus:border-emerald-400 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-sm"
+              className="focus:border-emerald-400 focus:ring-emerald-400/20 rounded-lg px-3 py-2 text-sm"
               disabled={!userId}
             />
           </div>
           <Button 
             type="submit" 
             disabled={!newMessage.trim() || !userId}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl px-6 py-3 shadow-lg transition-all duration-200 hover:shadow-xl"
+            size="sm"
+            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm"
           >
-            <span className="mr-2">🚀</span>
+            <span className="mr-1">🚀</span>
             Odeslat
           </Button>
         </form>

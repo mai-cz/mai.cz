@@ -111,6 +111,14 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
   const [isEstimatedResultsOpen, setIsEstimatedResultsOpen] = useState(false);
 
+  // Scroll to top when tab changes within marketplace agent
+  useEffect(() => {
+    // Use setTimeout to ensure the tab content is rendered first
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  }, [activeTab]);
+
   const logMarketplaceActivity = async (activityType: string, title: string, description: string, metadata: any = {}) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -492,6 +500,146 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   };
 
   /**
+   * Handle social media sharing with improved UX
+   */
+  const handleShare = async (platform: string, content: string) => {
+    switch (platform.toLowerCase()) {
+      case 'facebook':
+        await handleFacebookShare(content);
+        break;
+      case 'instagram':
+        await handleInstagramShare(content);
+        break;
+      default:
+        toast({
+          title: "Nepodporovaná platforma",
+          description: "Sdílení pro tuto platformu není implementováno",
+          variant: "destructive"
+        });
+    }
+  };
+
+  /**
+   * Handle Facebook sharing with Web Share API fallback
+   */
+  const handleFacebookShare = async (content: string) => {
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    // Try Web Share API first (mobile/modern browsers)
+    if (navigator.share && navigator.canShare && navigator.canShare({ text: content })) {
+      try {
+        await navigator.share({
+          title: 'Sdílet inzerát',
+          text: content,
+          url: window.location.href
+        });
+        toast({
+          title: "Úspěšně sdíleno",
+          description: "Inzerát byl sdílen přes systémové sdílení"
+        });
+        return;
+      } catch (error) {
+        // User cancelled or error occurred, continue with fallback
+        console.log('Web Share API cancelled or failed:', error);
+      }
+    }
+
+    // Fallback: Copy to clipboard and open Facebook
+    try {
+      await navigator.clipboard.writeText(content);
+      
+      if (isMobile) {
+        // Try Facebook app deep link on mobile
+        const facebookAppUrl = 'fb://facewebmodal/f?href=https://www.facebook.com/';
+        const facebookWebUrl = 'https://m.facebook.com/';
+        
+        // Try to open Facebook app, fallback to mobile web
+        window.location.href = facebookAppUrl;
+        
+        // Fallback to mobile web after short delay if app doesn't open
+        setTimeout(() => {
+          window.open(facebookWebUrl, '_blank');
+        }, 1000);
+        
+        toast({
+          title: "Facebook se otevírá",
+          description: "Text byl zkopírován. Facebook aplikace se otevírá - vytvořte nový příspěvek a vložte obsah (dlouhý stisk → Vložit).",
+          duration: 8000
+        });
+      } else {
+        // Desktop: Open Facebook web
+        const facebookUrl = 'https://www.facebook.com/';
+        window.open(facebookUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        
+        toast({
+          title: "Obsah zkopírován + Facebook otevřen",
+          description: "Text byl zkopírován do schránky. Ve Facebooku vytvořte nový příspěvek a vložte obsah (Ctrl+V)",
+          duration: 6000
+        });
+      }
+    } catch (error) {
+      // Fallback to manual copy
+      copyToClipboard(content);
+      window.open(isMobile ? 'https://m.facebook.com/' : 'https://www.facebook.com/', '_blank');
+      toast({
+        title: "Facebook otevřen",
+        description: "Text byl zkopírován. Ve Facebooku vytvořte nový příspěvek a vložte obsah",
+        duration: 6000
+      });
+    }
+  };
+
+  /**
+   * Handle Instagram sharing with better UX
+   */
+  const handleInstagramShare = async (content: string) => {
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    try {
+      await navigator.clipboard.writeText(content);
+      
+      if (isMobile) {
+        // Try Instagram app deep link on mobile
+        const instagramAppUrl = 'instagram://camera';
+        const instagramWebUrl = 'https://www.instagram.com/';
+        
+        // Try to open Instagram app, fallback to web
+        window.location.href = instagramAppUrl;
+        
+        // Fallback to web after short delay if app doesn't open
+        setTimeout(() => {
+          window.open(instagramWebUrl, '_blank');
+        }, 1000);
+        
+        toast({
+          title: "Instagram se otevírá",
+          description: "Text byl zkopírován. Instagram aplikace se otevírá - vytvořte nový příspěvek a vložte obsah (dlouhý stisk → Vložit).",
+          duration: 8000
+        });
+      } else {
+        // Desktop: Open Instagram web
+        const instagramUrl = 'https://www.instagram.com/';
+        window.open(instagramUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        
+        toast({
+          title: "Obsah zkopírován + Instagram otevřen",
+          description: "Text byl zkopírován do schránky. V Instagramu vytvořte nový příspěvek a vložte obsah (Ctrl+V). Pro nejlepší zážitek použijte mobilní aplikaci.",
+          duration: 8000
+        });
+      }
+    } catch (error) {
+      copyToClipboard(content);
+      toast({
+        title: "Obsah zkopírován",
+        description: isMobile 
+          ? "Text byl zkopírován. Otevřete Instagram aplikaci a vytvořte nový příspěvek s vloženým obsahem."
+          : "Text byl zkopírován do schránky. Otevřete Instagram a vytvořte nový příspěvek s vloženým obsahem.",
+        duration: 6000
+      });
+    }
+  };
+
+  /**
    * Handle content generation based on selected output formats
    */
   const handleGenerateContent = async () => {
@@ -509,15 +657,39 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
     try {
       console.log('Generating content for formats:', agentConfig.outputFormats);
       
-      // Call the generation module
+      // Call the generation module with recommended price from analysis
       const generationModule = new MarketplaceGenerationModule();
-      const generatedAds = await generationModule.generateAds(analysisResults.productAnalysis, agentConfig);
+      
+      // Use recommended price from recommendations if available
+      const productAnalysisWithRecommendedPrice = {
+        ...analysisResults.productAnalysis,
+        recommendedPrice: analysisResults.recommendations?.pricing?.recommendedPrice
+      };
+      
+      const generatedAds = await generationModule.generateAds(productAnalysisWithRecommendedPrice, agentConfig);
       
       // Update analysis results with generated content
-      setAnalysisResults(prev => prev ? {
-        ...prev,
+      const updatedAnalysis = {
+        ...analysisResults,
         generatedAds
-      } : null);
+      };
+      
+      setAnalysisResults(updatedAnalysis);
+      
+      // Save updated analysis with generated ads to history
+      try {
+        await saveToHistory(
+          updatedAnalysis,
+          agentConfig,
+          agentConfig.outputFormats || [],
+          'image', // Default to image for now, could be improved
+          uploadedImages.map(img => img.url).filter(Boolean) as string[]
+        );
+        console.log('Successfully saved generated ads to history');
+      } catch (historyError) {
+        console.warn('Failed to save generated ads to history:', historyError);
+        // Don't fail the operation if history save fails
+      }
       
       // Log activity
       await logMarketplaceActivity(
@@ -533,7 +705,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       
       toast({
         title: "Úspěch",
-        description: `Obsah vygenerován pro ${agentConfig.outputFormats.length} formátů`
+        description: `Obsah vygenerován pro ${agentConfig.outputFormats.length} formátů a uložen do historie`
       });
 
     } catch (error) {
@@ -573,8 +745,11 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           bestPlatforms: ['bazos', 'facebook'],
           pricing: {
             strategy: 'market-competitive',
-            recommendedPrice: 1000,
-            competitorRange: { min: 800, max: 1200 }
+            recommendedPrice: productAnalysis.marketValue?.recommended || 1000,
+            competitorRange: { 
+              min: productAnalysis.marketValue?.min || 800, 
+              max: productAnalysis.marketValue?.max || 1200 
+            }
           },
           timing: {
             bestDays: ['Úterý', 'Středa'],
@@ -621,6 +796,59 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
+      {/* Loading Animation Overlay */}
+      {isGeneratingContent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop with blur */}
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
+          
+          {/* Loading Animation */}
+          <div className="relative z-10 flex flex-col items-center space-y-6">
+            {/* Growing Monster Animation */}
+            <div className="relative">
+              {/* Outer glow */}
+              <div className="absolute inset-0 animate-ping">
+                <div className="w-24 h-24 bg-primary/20 rounded-full blur-xl" />
+              </div>
+              
+              {/* Main monster container */}
+              <div className="relative w-24 h-24 flex items-center justify-center">
+                {/* Monster body - growing animation */}
+                <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary/80 rounded-full animate-pulse flex items-center justify-center shadow-2xl">
+                  {/* Monster face */}
+                  <div className="text-white text-xl animate-bounce">🤖</div>
+                </div>
+                
+                {/* Floating particles */}
+                <div className="absolute -top-2 -right-2 w-2 h-2 bg-primary/60 rounded-full animate-bounce delay-100" />
+                <div className="absolute -bottom-2 -left-2 w-1.5 h-1.5 bg-primary/40 rounded-full animate-bounce delay-200" />
+                <div className="absolute top-1 -left-3 w-1 h-1 bg-primary/50 rounded-full animate-bounce delay-300" />
+              </div>
+            </div>
+            
+            {/* Loading text */}
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-semibold text-foreground">
+                Generuji obsah
+              </h3>
+              <div className="flex items-center justify-center space-x-1">
+                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" />
+                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce delay-75" />
+                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce delay-150" />
+              </div>
+              <p className="text-muted-foreground text-sm max-w-sm mx-auto">
+                Vytvářím personalizované inzeráty a příspěvky pro vybrané platformy
+              </p>
+            </div>
+            
+            {/* Progress indicator */}
+            <div className="w-48 h-1 bg-muted rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full animate-pulse loading-progress" />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold">Marketplace Agent</h1>
@@ -695,7 +923,11 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           <ConfigurationTab
             agentConfig={agentConfig}
             onAgentConfigChange={setAgentConfig}
-            onGenerateAds={() => setActiveTab('results')}
+            isGenerating={isGeneratingContent}
+            onGenerateAds={async () => {
+              await handleGenerateContent();
+              setActiveTab('results');
+            }}
           />
         </TabsContent>
 
@@ -719,6 +951,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
             onSetIsEstimatedResultsOpen={setIsEstimatedResultsOpen}
             onCopyToClipboard={copyToClipboard}
             onGenerateContent={handleGenerateContent}
+            onShare={handleShare}
           />
         </TabsContent>
 
@@ -758,6 +991,18 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           </div>
         </div>
       )}
+
+      {/* CSS Animation */}
+      <style>{`
+        @keyframes loading-progress {
+          0% { transform: translateX(-100%); }
+          50% { transform: translateX(0%); }
+          100% { transform: translateX(100%); }
+        }
+        .loading-progress {
+          animation: loading-progress 2s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 };
