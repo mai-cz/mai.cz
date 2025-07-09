@@ -35,6 +35,77 @@ export interface ImageAnalysis {
   platformReasoning?: string;
 }
 
+// New interface for individual marketplace posts
+export interface MarketplacePost {
+  id: string;
+  user_id: string;
+  analysis_id: string;
+  
+  // Post content
+  platform: keyof PlatformSettings;
+  title: string;
+  description: string;
+  content: string;
+  
+  // Post metadata
+  price?: number;
+  category: string;
+  hashtags?: string[];
+  images: string[];
+  
+  // Generation config
+  output_format: OutputFormat;
+  language: 'cs' | 'sk' | 'en';
+  tone: 'professional' | 'casual' | 'enthusiastic' | 'persuasive' | 'custom';
+  
+  // SEO and engagement
+  seo_optimized: boolean;
+  call_to_action?: string;
+  engagement_data?: {
+    hooks?: string[];
+    urgency?: string;
+    benefits?: string[];
+  };
+  
+  // Publishing data
+  is_published: boolean;
+  published_at?: string;
+  shared_count: number;
+  view_count: number;
+  
+  // Timestamps
+  created_at: string;
+  updated_at: string;
+}
+
+// Sharing configuration for social platforms
+export interface SocialPlatformConfig {
+  name: string;
+  shareUrl: string;
+  icon: string;
+  color: string;
+  maxTitleLength?: number;
+  maxDescriptionLength?: number;
+  supportsImages: boolean;
+}
+
+// Social sharing data
+export interface SharingData {
+  url: string;
+  title: string;
+  description: string;
+  image?: string;
+  hashtags?: string[];
+}
+
+// Sharing result
+export interface SharingResult {
+  platform: string;
+  shareUrl: string;
+  success: boolean;
+  error?: string;
+}
+
 export interface PlatformSettings {
   bazos: {
     category: string;
@@ -87,6 +158,8 @@ export interface GeneratedAd {
     urgency: string;
     benefits: string[];
   };
+  // New field for post ID when saved
+  postId?: string;
 }
 
 export interface MarketplaceAnalysis {

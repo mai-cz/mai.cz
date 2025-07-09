@@ -1,12 +1,20 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
   Heart, MessageCircle, Share, Eye, Phone, Mail,
-  ShoppingBag, MapPin, Calendar, Star
+  ShoppingBag, MapPin, Calendar, Star, ExternalLink, Copy
 } from 'lucide-react';
 import { markdownToHtml } from '@/utils/markdown';
+import { 
+  shareOnPlatform, 
+  prepareSharingData, 
+  getPlatformConfig,
+  copyToClipboard as copyPostToClipboard
+} from '@/utils/marketplaceSharing';
+import { useToast } from '@/hooks/use-toast';
 
 interface GeneratedAd {
   platform: string;
@@ -23,6 +31,7 @@ interface GeneratedAd {
     urgency: string;
     benefits: string[];
   };
+  postId?: string; // ID of the individual post for sharing
 }
 
 interface PlatformPreviewProps {
@@ -32,37 +41,86 @@ interface PlatformPreviewProps {
 }
 
 const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onShare }) => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
   
+  // Generate post URL for sharing
+  const getPostUrl = () => {
+    if (ad.postId) {
+      return `${window.location.origin}/marketplace/post/${ad.postId}`;
+    }
+    return window.location.href;
+  };
+
+  // Prepare sharing data
+  const getSharingData = () => {
+    return prepareSharingData(
+      ad.postId || '',
+      ad.title,
+      ad.description,
+      ad.price,
+      ad.images,
+      ad.hashtags
+    );
+  };
+
   // Sharing functions
-  const handleFacebookShare = () => {
-    if (onShare) {
-      // Prepare content for Facebook
-      const shareContent = `${ad.title}
-
-${ad.description}
-
-Cena: ${ad.price.toLocaleString()} Kč
-
-${ad.hashtags ? ad.hashtags.map(tag => `#${tag}`).join(' ') : ''}`;
+  const handleShare = async (platform: string) => {
+    try {
+      const sharingData = getSharingData();
+      const result = await shareOnPlatform(platform, sharingData);
       
-      onShare('facebook', shareContent);
+      if (result.success) {
+        toast({
+          title: "Sdílení úspěšné",
+          description: `Obsah byl úspěšně sdílen na ${platform}`,
+        });
+      } else {
+        toast({
+          title: "Chyba při sdílení",
+          description: result.error || "Nepodařilo se sdílet obsah",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Share error:', error);
+      toast({
+        title: "Chyba při sdílení",
+        description: "Nepodařilo se sdílet obsah",
+        variant: "destructive",
+      });
     }
   };
 
-  const handleInstagramShare = () => {
-    if (onShare) {
-      // Prepare content for Instagram (shorter, more visual)
-      const shareContent = `${ad.title}
-
-${ad.description.length > 100 ? ad.description.substring(0, 100) + '...' : ad.description}
-
-💰 ${ad.price.toLocaleString()} Kč
-
-${ad.hashtags ? ad.hashtags.slice(0, 5).map(tag => `#${tag}`).join(' ') : ''}`;
-      
-      onShare('instagram', shareContent);
+  const handleCopyLink = async () => {
+    try {
+      await copyPostToClipboard(getPostUrl());
+      toast({
+        title: "Odkaz zkopírován",
+        description: "Odkaz na post byl zkopírován do schránky",
+      });
+    } catch (error) {
+      console.error('Copy error:', error);
+      toast({
+        title: "Chyba při kopírování",
+        description: "Nepodařilo se zkopírovat odkaz",
+        variant: "destructive",
+      });
     }
   };
+
+  const handleViewDetail = () => {
+    if (ad.postId) {
+      navigate(`/marketplace/post/${ad.postId}`);
+    } else {
+      toast({
+        title: "Nedostupné",
+        description: "Detail příspěvku není k dispozici",
+        variant: "destructive",
+      });
+    }
+  };
+
   const renderBazosPreview = () => (
     <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-md">
       {/* Bazoš Header */}
@@ -115,15 +173,31 @@ ${ad.hashtags ? ad.hashtags.slice(0, 5).map(tag => `#${tag}`).join(' ') : ''}`;
         </div>
         
         {/* Action Buttons */}
-        <div className="flex gap-2">
-          <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white flex-1">
-            <Phone className="w-3 h-3 mr-1" />
-            Zavolat
-          </Button>
-          <Button size="sm" variant="outline" className="flex-1">
-            <Mail className="w-3 h-3 mr-1" />
-            Email
-          </Button>
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white flex-1">
+              <Phone className="w-3 h-3 mr-1" />
+              Zavolat
+            </Button>
+            <Button size="sm" variant="outline" className="flex-1">
+              <Mail className="w-3 h-3 mr-1" />
+              Email
+            </Button>
+          </div>
+          
+          {/* Detail button only */}
+          <div className="pt-2 border-t">
+            {ad.postId && (
+              <Button 
+                size="sm" 
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={handleViewDetail}
+              >
+                <ExternalLink className="w-3 h-3 mr-2" />
+                Zobrazit detail
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -187,17 +261,20 @@ ${ad.hashtags ? ad.hashtags.slice(0, 5).map(tag => `#${tag}`).join(' ') : ''}`;
             Napsat zprávu
           </Button>
         </div>
-        {/* Share to Facebook button */}
-        <Button 
-          size="sm" 
-          variant="outline" 
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
-          onClick={handleFacebookShare}
-          title="Zkopíruje obsah a otevře Facebook pro snadné sdílení"
-        >
-          <Share className="w-3 h-3 mr-2" />
-          Kopírovat a otevřít Facebook
-        </Button>
+        
+        {/* Detail button only */}
+        <div>
+          {ad.postId && (
+            <Button 
+              size="sm" 
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              onClick={handleViewDetail}
+            >
+              <ExternalLink className="w-3 h-3 mr-2" />
+              Zobrazit detail
+            </Button>
+          )}
+        </div>
       </div>
       
       {/* Engagement */}
@@ -298,18 +375,18 @@ ${ad.hashtags ? ad.hashtags.slice(0, 5).map(tag => `#${tag}`).join(' ') : ''}`;
           před 1 hodinou
         </div>
         
-        {/* Share to Instagram button */}
+        {/* Detail button only */}
         <div className="mt-3 pt-3 border-t">
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
-            onClick={handleInstagramShare}
-            title="Zkopíruje obsah a otevře Instagram pro snadné sdílení"
-          >
-            <Share className="w-3 h-3 mr-2" />
-            Kopírovat a otevřít Instagram
-          </Button>
+          {ad.postId && (
+            <Button 
+              size="sm" 
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              onClick={handleViewDetail}
+            >
+              <ExternalLink className="w-3 h-3 mr-2" />
+              Zobrazit detail
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -362,8 +439,22 @@ ${ad.hashtags ? ad.hashtags.slice(0, 5).map(tag => `#${tag}`).join(' ') : ''}`;
           </div>
         )}
         
-        <div className="text-sm font-medium text-blue-600">
+        <div className="text-sm font-medium text-blue-600 mb-4">
           {ad.callToAction}
+        </div>
+        
+        {/* Detail button only */}
+        <div className="pt-3 border-t">
+          {ad.postId && (
+            <Button 
+              size="sm" 
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              onClick={handleViewDetail}
+            >
+              <ExternalLink className="w-3 h-3 mr-2" />
+              Zobrazit detail
+            </Button>
+          )}
         </div>
       </div>
     </div>

@@ -78,6 +78,99 @@ export type Database = {
         }
         Relationships: []
       }
+      marketplace_posts: {
+        Row: {
+          id: string
+          user_id: string | null
+          analysis_id: string | null
+          platform: string
+          title: string
+          description: string
+          content: string
+          price: number | null
+          category: string | null
+          hashtags: string[] | null
+          images: string[] | null
+          output_format: string
+          language: string | null
+          tone: string | null
+          seo_optimized: boolean | null
+          call_to_action: string | null
+          engagement_data: Json | null
+          is_published: boolean | null
+          published_at: string | null
+          shared_count: number | null
+          view_count: number | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          analysis_id?: string | null
+          platform: string
+          title: string
+          description: string
+          content: string
+          price?: number | null
+          category?: string | null
+          hashtags?: string[] | null
+          images?: string[] | null
+          output_format: string
+          language?: string | null
+          tone?: string | null
+          seo_optimized?: boolean | null
+          call_to_action?: string | null
+          engagement_data?: Json | null
+          is_published?: boolean | null
+          published_at?: string | null
+          shared_count?: number | null
+          view_count?: number | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          analysis_id?: string | null
+          platform?: string
+          title?: string
+          description?: string
+          content?: string
+          price?: number | null
+          category?: string | null
+          hashtags?: string[] | null
+          images?: string[] | null
+          output_format?: string
+          language?: string | null
+          tone?: string | null
+          seo_optimized?: boolean | null
+          call_to_action?: string | null
+          engagement_data?: Json | null
+          is_published?: boolean | null
+          published_at?: string | null
+          shared_count?: number | null
+          view_count?: number | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_posts_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_analysis_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketplace_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       admin_messages: {
         Row: {
           admin_reply: string | null

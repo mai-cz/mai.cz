@@ -48,6 +48,8 @@ import {
   type ImageUploadProgress,
   type ImageAnalysisProgress
 } from '@/modules/marketplace';
+import { saveMarketplacePosts, getMarketplacePostsByAnalysis } from '@/utils/marketplaceSharedPosts';
+import { useAuth } from '@/hooks/use-auth';
 
 interface MarketplaceProdejceAgentProps {
   agentSlug: string;
@@ -97,6 +99,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   );
 
   const { toast } = useToast();
+  const { user } = useAuth();
   const { 
     history: analysisHistory, 
     saveToHistory, 
@@ -500,141 +503,38 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   };
 
   /**
-   * Handle social media sharing with improved UX
+   * Handle social media sharing
    */
-  const handleShare = async (platform: string, content: string) => {
+  const handleShare = (platform: string, content: string) => {
+    const encodedContent = encodeURIComponent(content);
+    let shareUrl = '';
+
     switch (platform.toLowerCase()) {
       case 'facebook':
-        await handleFacebookShare(content);
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodedContent}`;
         break;
       case 'instagram':
-        await handleInstagramShare(content);
-        break;
+        // Instagram doesn't have direct URL sharing, so we copy to clipboard
+        copyToClipboard(content);
+        toast({
+          title: "Obsah zkopírován",
+          description: "Obsah byl zkopírován do schránky. Otevřete Instagram a vložte ho do nového příspěvku."
+        });
+        return;
       default:
         toast({
           title: "Nepodporovaná platforma",
           description: "Sdílení pro tuto platformu není implementováno",
           variant: "destructive"
         });
-    }
-  };
-
-  /**
-   * Handle Facebook sharing with Web Share API fallback
-   */
-  const handleFacebookShare = async (content: string) => {
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-    // Try Web Share API first (mobile/modern browsers)
-    if (navigator.share && navigator.canShare && navigator.canShare({ text: content })) {
-      try {
-        await navigator.share({
-          title: 'Sdílet inzerát',
-          text: content,
-          url: window.location.href
-        });
-        toast({
-          title: "Úspěšně sdíleno",
-          description: "Inzerát byl sdílen přes systémové sdílení"
-        });
         return;
-      } catch (error) {
-        // User cancelled or error occurred, continue with fallback
-        console.log('Web Share API cancelled or failed:', error);
-      }
     }
 
-    // Fallback: Copy to clipboard and open Facebook
-    try {
-      await navigator.clipboard.writeText(content);
-      
-      if (isMobile) {
-        // Try Facebook app deep link on mobile
-        const facebookAppUrl = 'fb://facewebmodal/f?href=https://www.facebook.com/';
-        const facebookWebUrl = 'https://m.facebook.com/';
-        
-        // Try to open Facebook app, fallback to mobile web
-        window.location.href = facebookAppUrl;
-        
-        // Fallback to mobile web after short delay if app doesn't open
-        setTimeout(() => {
-          window.open(facebookWebUrl, '_blank');
-        }, 1000);
-        
-        toast({
-          title: "Facebook se otevírá",
-          description: "Text byl zkopírován. Facebook aplikace se otevírá - vytvořte nový příspěvek a vložte obsah (dlouhý stisk → Vložit).",
-          duration: 8000
-        });
-      } else {
-        // Desktop: Open Facebook web
-        const facebookUrl = 'https://www.facebook.com/';
-        window.open(facebookUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-        
-        toast({
-          title: "Obsah zkopírován + Facebook otevřen",
-          description: "Text byl zkopírován do schránky. Ve Facebooku vytvořte nový příspěvek a vložte obsah (Ctrl+V)",
-          duration: 6000
-        });
-      }
-    } catch (error) {
-      // Fallback to manual copy
-      copyToClipboard(content);
-      window.open(isMobile ? 'https://m.facebook.com/' : 'https://www.facebook.com/', '_blank');
+    if (shareUrl) {
+      window.open(shareUrl, '_blank', 'width=600,height=400,scrollbars=yes,resizable=yes');
       toast({
-        title: "Facebook otevřen",
-        description: "Text byl zkopírován. Ve Facebooku vytvořte nový příspěvek a vložte obsah",
-        duration: 6000
-      });
-    }
-  };
-
-  /**
-   * Handle Instagram sharing with better UX
-   */
-  const handleInstagramShare = async (content: string) => {
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    
-    try {
-      await navigator.clipboard.writeText(content);
-      
-      if (isMobile) {
-        // Try Instagram app deep link on mobile
-        const instagramAppUrl = 'instagram://camera';
-        const instagramWebUrl = 'https://www.instagram.com/';
-        
-        // Try to open Instagram app, fallback to web
-        window.location.href = instagramAppUrl;
-        
-        // Fallback to web after short delay if app doesn't open
-        setTimeout(() => {
-          window.open(instagramWebUrl, '_blank');
-        }, 1000);
-        
-        toast({
-          title: "Instagram se otevírá",
-          description: "Text byl zkopírován. Instagram aplikace se otevírá - vytvořte nový příspěvek a vložte obsah (dlouhý stisk → Vložit).",
-          duration: 8000
-        });
-      } else {
-        // Desktop: Open Instagram web
-        const instagramUrl = 'https://www.instagram.com/';
-        window.open(instagramUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-        
-        toast({
-          title: "Obsah zkopírován + Instagram otevřen",
-          description: "Text byl zkopírován do schránky. V Instagramu vytvořte nový příspěvek a vložte obsah (Ctrl+V). Pro nejlepší zážitek použijte mobilní aplikaci.",
-          duration: 8000
-        });
-      }
-    } catch (error) {
-      copyToClipboard(content);
-      toast({
-        title: "Obsah zkopírován",
-        description: isMobile 
-          ? "Text byl zkopírován. Otevřete Instagram aplikaci a vytvořte nový příspěvek s vloženým obsahem."
-          : "Text byl zkopírován do schránky. Otevřete Instagram a vytvořte nový příspěvek s vloženým obsahem.",
-        duration: 6000
+        title: "Sdílení otevřeno",
+        description: `Nové okno pro sdílení na ${platform} bylo otevřeno.`
       });
     }
   };
@@ -677,18 +577,51 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       setAnalysisResults(updatedAnalysis);
       
       // Save updated analysis with generated ads to history
+      let historyId: string | null = null;
       try {
-        await saveToHistory(
+        historyId = await saveToHistory(
           updatedAnalysis,
           agentConfig,
           agentConfig.outputFormats || [],
           'image', // Default to image for now, could be improved
           uploadedImages.map(img => img.url).filter(Boolean) as string[]
         );
-        console.log('Successfully saved generated ads to history');
+        console.log('Successfully saved generated ads to history with ID:', historyId);
       } catch (historyError) {
         console.warn('Failed to save generated ads to history:', historyError);
         // Don't fail the operation if history save fails
+      }
+
+      // Save individual posts to new marketplace_posts table
+      if (user && historyId) {
+        try {
+          const savedPostIds = await saveMarketplacePosts(
+            historyId,
+            generatedAds,
+            agentConfig.outputFormats || [],
+            user.id,
+            true // Published by default for immediate access
+          );
+          
+          console.log('Successfully saved individual posts:', savedPostIds);
+          
+          // Update generated ads with post IDs for UI reference
+          generatedAds.forEach((ad, index) => {
+            if (savedPostIds[index]) {
+              ad.postId = savedPostIds[index];
+            }
+          });
+          
+          // Update analysis results with post IDs
+          setAnalysisResults(prevResults => ({
+            ...prevResults!,
+            generatedAds: [...generatedAds]
+          }));
+          
+        } catch (postError) {
+          console.warn('Failed to save individual posts:', postError);
+          // Don't fail the operation if individual post saving fails
+        }
       }
       
       // Log activity
@@ -738,9 +671,41 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         marketValue: item.analysis?.productAnalysis?.marketValue || item.productAnalysis?.marketValue
       };
 
+      let generatedAds = item.analysis?.generatedAds || item.generatedAds || [];
+
+      // Try to load marketplace posts for this history item to get postId
+      if (item.id) {
+        try {
+          const marketplacePosts = await getMarketplacePostsByAnalysis(item.id);
+          console.log('Found marketplace posts for history item:', marketplacePosts);
+          
+          // Map postId to generated ads based on platform or order
+          generatedAds = generatedAds.map((ad: any, index: number) => {
+            // Try to find matching post by platform first
+            const matchingPost = marketplacePosts.find(post => 
+              post.platform?.toLowerCase() === ad.platform?.toLowerCase()
+            );
+            
+            // If no platform match, use order-based matching
+            const postByIndex = marketplacePosts[index];
+            const postToUse = matchingPost || postByIndex;
+            
+            return {
+              ...ad,
+              postId: postToUse?.id || undefined
+            };
+          });
+          
+          console.log('Updated generated ads with postIds:', generatedAds);
+        } catch (postError) {
+          console.warn('Failed to load marketplace posts for history item:', postError);
+          // Continue without postIds if loading fails
+        }
+      }
+
       const analysis: MarketplaceAnalysis = {
         productAnalysis,
-        generatedAds: item.analysis?.generatedAds || item.generatedAds || [],
+        generatedAds,
         recommendations: item.analysis?.recommendations || item.recommendations || {
           bestPlatforms: ['bazos', 'facebook'],
           pricing: {
@@ -779,7 +744,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         originalItem: item,
         reconstructedAnalysis: analysis,
         extractedName: extractProductName(item),
-        extractedDescription: extractProductDescription(item)
+        extractedDescription: extractProductDescription(item),
+        postsFound: generatedAds.filter((ad: any) => ad.postId).length
       });
       
     } catch (error) {

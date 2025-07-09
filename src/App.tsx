@@ -34,6 +34,7 @@ import TermsPage from "./pages/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
 import QuickFunctionResultPage from "./pages/QuickFunctionResultPage";
 import DocumentationPage from "./pages/DocumentationPage";
+import MarketplaceSharedPost from "./pages/MarketplaceSharedPost";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -129,6 +130,7 @@ function App() {
               <Route path="/dashboard/*" element={<DashboardPage />} />
               <Route path="/quick-function-result/:id" element={<QuickFunctionResultPage />} />
               <Route path="/dokumentace" element={<DocumentationPage />} />
+              <Route path="/marketplace/post/:id" element={<MarketplaceSharedPost />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

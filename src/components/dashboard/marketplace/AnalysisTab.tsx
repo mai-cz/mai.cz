@@ -133,44 +133,70 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
               {/* Preview obrázků */}
               <div className="lg:col-span-1">
                 <h4 className="font-medium mb-4 text-foreground">Obrázky produktu</h4>
-                {analysisResults.productAnalysis.images && analysisResults.productAnalysis.images.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    {analysisResults.productAnalysis.images.slice(0, 4).map((imageUrl: string, index: number) => (
-                      <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted/20 shadow-sm">
-                        <img
-                          src={imageUrl}
-                          alt={`Produkt ${index + 1}`}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
-                          onClick={() => onSetSelectedImage(imageUrl)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                ) : uploadedImages.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    {uploadedImages.slice(0, 4).map((image, index) => (
-                      <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted/20 shadow-sm">
-                        {image.url ? (
-                          <img
-                            src={image.url}
-                            alt={`Obrázek ${index + 1}`}
-                            className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
-                            onClick={() => onSetSelectedImage(image.url)}
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-2 text-center">
-                            {image.filename}
+                {(() => {
+                  // Kombinace všech dostupných obrázků z obou zdrojů
+                  const allImages: string[] = [];
+                  
+                  // Přidej obrázky z analýzy
+                  if (analysisResults.productAnalysis.images && Array.isArray(analysisResults.productAnalysis.images)) {
+                    analysisResults.productAnalysis.images.forEach((imageUrl: string) => {
+                      if (imageUrl && typeof imageUrl === 'string' && imageUrl.trim()) {
+                        allImages.push(imageUrl);
+                      }
+                    });
+                  }
+                  
+                  // Přidej obrázky z uploadu (jen ty s URL)
+                  uploadedImages.forEach((image) => {
+                    if (image.url && !allImages.includes(image.url)) {
+                      allImages.push(image.url);
+                    }
+                  });
+                  
+                  if (allImages.length > 0) {
+                    return (
+                      <div className="grid grid-cols-2 gap-3">
+                        {allImages.slice(0, 4).map((imageUrl: string, index: number) => (
+                          <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted/20 shadow-sm">
+                            <img
+                              src={imageUrl}
+                              alt={`Produkt ${index + 1}`}
+                              className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
+                              onClick={() => onSetSelectedImage(imageUrl)}
+                              onError={(e) => {
+                                console.warn('Chyba při načítání obrázku:', imageUrl);
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
                           </div>
-                        )}
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="aspect-video bg-muted/10 rounded-lg flex flex-col items-center justify-center text-center p-6">
-                    <ImageIcon className="w-8 h-8 text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground">Žádné obrázky</p>
-                  </div>
-                )}
+                    );
+                  }
+                  
+                  // Fallback pro uploading obrázky bez URL
+                  if (uploadedImages.length > 0) {
+                    return (
+                      <div className="grid grid-cols-2 gap-3">
+                        {uploadedImages.slice(0, 4).map((image, index) => (
+                          <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted/20 shadow-sm">
+                            <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-2 text-center">
+                              {image.uploading ? 'Nahrávání...' : image.filename}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }
+                  
+                  // Žádné obrázky
+                  return (
+                    <div className="aspect-video bg-muted/10 rounded-lg flex flex-col items-center justify-center text-center p-6">
+                      <ImageIcon className="w-8 h-8 text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground">Žádné obrázky</p>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -369,6 +395,8 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
           )}
         </CardContent>
       </Card>
+
+
 
       {/* Generate Ads Button */}
       <Card className="bg-card border-border shadow-sm">

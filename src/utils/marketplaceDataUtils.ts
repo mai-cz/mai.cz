@@ -142,4 +142,126 @@ export const extractProductDescription = (item: any): string => {
   }
 
   return 'Popis není k dispozici';
+};
+
+/**
+ * Extract first available image from analysis data
+ */
+export const extractProductImage = (item: any): string | null => {
+  // Try direct access to known image fields
+  const imageSources = [
+    item.analysis?.productAnalysis?.images,
+    (item as any).product_analysis?.images,
+    item.images,
+    item.productImages,
+    item.uploadedImages
+  ];
+  
+  for (const source of imageSources) {
+    if (source && Array.isArray(source) && source.length > 0) {
+      // Find first valid image URL
+      for (const image of source) {
+        if (typeof image === 'string' && image.trim()) {
+          return image.trim();
+        }
+        if (image && typeof image === 'object' && image.url) {
+          return image.url;
+        }
+      }
+    }
+  }
+  
+  // Try parsing JSON sources
+  const dataSources = [
+    item.productName,
+    item.product_name,
+    item.analysis?.productAnalysis,
+    item.productAnalysis,
+    (item as any).product_analysis
+  ];
+  
+  for (const source of dataSources) {
+    const parsed = parseProductData(source);
+    if (parsed) {
+      const possibleImages = [
+        parsed.images,
+        parsed.obrázky,
+        parsed.pictures,
+        parsed.photos,
+        parsed.image_urls
+      ];
+
+      for (const imageArray of possibleImages) {
+        if (imageArray && Array.isArray(imageArray) && imageArray.length > 0) {
+          for (const image of imageArray) {
+            if (typeof image === 'string' && image.trim()) {
+              return image.trim();
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return null;
+};
+
+/**
+ * Extract price from analysis data
+ */
+export const extractProductPrice = (item: any): number | null => {
+  // Try direct access to known price fields
+  const priceSources = [
+    item.analysis?.productAnalysis?.price,
+    item.analysis?.productAnalysis?.marketValue?.recommended,
+    item.analysis?.productAnalysis?.marketValue?.min,
+    (item as any).product_analysis?.price,
+    (item as any).product_analysis?.marketValue?.recommended,
+    item.price,
+    item.productPrice
+  ];
+  
+  for (const source of priceSources) {
+    if (typeof source === 'number' && source > 0) {
+      return source;
+    }
+  }
+  
+  // Try parsing JSON sources
+  const dataSources = [
+    item.productName,
+    item.product_name,
+    item.analysis?.productAnalysis,
+    item.productAnalysis,
+    (item as any).product_analysis
+  ];
+  
+  for (const source of dataSources) {
+    const parsed = parseProductData(source);
+    if (parsed) {
+      const possiblePrices = [
+        parsed.price,
+        parsed.cena,
+        parsed.cost,
+        parsed.amount,
+        parsed.marketValue?.recommended,
+        parsed.marketValue?.min
+      ];
+
+      for (const price of possiblePrices) {
+        if (typeof price === 'number' && price > 0) {
+          return price;
+        }
+        // Try parsing string numbers
+        if (typeof price === 'string') {
+          const numPrice = parseFloat(price.replace(/[^\d.,]/g, '').replace(',', '.'));
+          if (!isNaN(numPrice) && numPrice > 0) {
+            return numPrice;
+          }
+        }
+      }
+    }
+  }
+
+  return null;
 }; 
