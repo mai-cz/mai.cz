@@ -50,7 +50,7 @@ async function callOpenRouter(prompt: string, systemPrompt: string = '') {
       'X-Title': 'Mai.cz Marketplace Agent'
     },
     body: JSON.stringify({
-      model: 'meta-llama/llama-3.1-8b-instruct:free',
+      model: 'google/gemini-2.0-flash-001',
       messages: [
         ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
         { role: 'user', content: prompt }
@@ -193,6 +193,156 @@ Stav: ${productData.condition}`;
   return await callOpenRouter(prompt, systemPrompt);
 }
 
+// Generate LinkedIn post
+async function generateLinkedInPost(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř profesionální LinkedIn post v češtině pro prodej produktu.
+  
+Požadavky:
+- Profesionální a business orientovaný tón
+- Max 3000 znaků (optimálně 1300-1500)
+- Struktura: Hook → Context → Value → CTA
+- Minimal emojis, důraz na obsah
+- Business hashtags relevantní pro český trh
+- Zdůrazni hodnotu a ROI
+- Cena: ${price} Kč
+
+Styl: ${config.tone === 'professional' ? 'formální business' : config.tone === 'casual' ? 'přístupný profesionální' : config.tone === 'enthusiastic' ? 'motivující profesionální' : 'přesvědčivý business'}
+
+Formát:
+[Hook - upoutávka]
+[Context - kontext a problém]
+[Value proposition]
+[Detaily produktu]
+[CTA]
+[Hashtags]`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Značka: ${productData.brand || 'neuvedeno'}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}
+Stav: ${productData.condition}
+Barva: ${imageAnalysis.color || 'neuvedeno'}
+Materiál: ${imageAnalysis.material || 'neuvedeno'}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Pinterest pin
+async function generatePinterestPin(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř popis pro Pinterest pin v češtině pro prodej produktu.
+  
+Požadavky:
+- Inspirativní a vizuálně orientovaný obsah
+- Max 500 znaků pro popis
+- SEO optimalizované klíčová slova
+- Trendy hashtags (#)
+- DIY/lifestyle zaměření pokud to má smysl
+- Důraz na vizuální aspekty produktu
+- Cena: ${price} Kč
+
+Pinterest specifika:
+- Klíčová slova na začátku
+- Výzva k akci na konci
+- Hashtags integrované do textu
+- Lifestyle kontext
+
+Formát:
+TITLE: [Atraktivní nadpis]
+DESCRIPTION: [Popis s klíčovými slovy a hashtags]`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Značka: ${productData.brand || 'neuvedeno'}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}
+Stav: ${productData.condition}
+Barva: ${imageAnalysis.color || 'neuvedeno'}
+Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Twitter post
+async function generateTwitterPost(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř Twitter post v češtině pro prodej produktu.
+  
+Požadavky:
+- Max 280 znaků (včetně hashtags)
+- Stručný a výstižný
+- 2-3 relevantní hashtags
+- Clear call-to-action
+- Trendy jazyk
+- Jeden emoji max
+- Cena: ${price} Kč
+
+Twitter specifika:
+- Immediacy a urgency
+- Conversational tón
+- Hashtags na konci
+- Zkrácené odkazy
+
+Styl: ${config.tone === 'professional' ? 'profesionální ale přístupný' : config.tone === 'casual' ? 'neformální a přátelský' : config.tone === 'enthusiastic' ? 'energický a vzrušený' : 'přesvědčivý a naléhavý'}`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Značka: ${productData.brand || 'neuvedeno'}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Google Ads content
+async function generateGoogleAds(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř obsah pro Google Ads v češtině.
+  
+Požadavky:
+- HEADLINE 1: Max 30 znaků, obsahuje klíčové slovo
+- HEADLINE 2: Max 30 znaků, jiný úhel pohledu
+- HEADLINE 3: Max 30 znaků, CTA nebo benefit
+- DESCRIPTION 1: Max 90 znaků, hlavní value proposition
+- DESCRIPTION 2: Max 90 znaků, doplňkové informace
+- DISPLAY URL PATH: Krátká cesta (/kategorie)
+- KEYWORDS: Top 5 klíčových slov
+- Cena: ${price} Kč
+
+Google Ads specifika:
+- Search intent optimalizace
+- Quality Score faktory
+- CTR optimalizace
+- Keyword relevance
+
+Formát:
+HEADLINE_1: [30 znaků]
+HEADLINE_2: [30 znaků] 
+HEADLINE_3: [30 znaků]
+DESCRIPTION_1: [90 znaků]
+DESCRIPTION_2: [90 znaků]
+PATH_1: [kategorie]
+PATH_2: [podkategorie]
+KEYWORDS: [keyword1, keyword2, keyword3, keyword4, keyword5]`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Značka: ${productData.brand || 'neuvedeno'}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}
+Stav: ${productData.condition}
+Cena: ${price}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
 Deno.serve(async (req: Request) => {
   // Handle CORS
   if (req.method === 'OPTIONS') {
@@ -315,6 +465,18 @@ Deno.serve(async (req: Request) => {
             break;
           case 'meta-ads':
             content = await generateMetaAds(productData, imageAnalysis, config);
+            break;
+          case 'linkedin-post':
+            content = await generateLinkedInPost(productData, imageAnalysis, config);
+            break;
+          case 'pinterest-pin':
+            content = await generatePinterestPin(productData, imageAnalysis, config);
+            break;
+          case 'twitter-post':
+            content = await generateTwitterPost(productData, imageAnalysis, config);
+            break;
+          case 'google-ads':
+            content = await generateGoogleAds(productData, imageAnalysis, config);
             break;
           default:
             throw new Error(`Nepodporovaný formát: ${format}`);

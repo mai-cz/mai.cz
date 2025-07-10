@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { 
   CheckCircle, AlertCircle, ImageIcon, Link2, Sparkles, ChevronDown,
-  TrendingUp, Target, Lightbulb, MessageSquare, Copy, Download, Grid
+  TrendingUp, Target, Lightbulb, MessageSquare, Copy, Download, Grid, Eye
 } from 'lucide-react';
 import { MarketplaceAnalysis, MarketplaceAgentConfig } from '@/types/marketplace-prodejce';
 import { 
@@ -17,6 +17,7 @@ import { MarketplaceResultsDisplayManager } from '@/modules/marketplace';
 import { OUTPUT_FORMATS } from '@/modules/marketplace/agent-config';
 import { markdownToHtml } from '@/utils/markdown';
 import PlatformPreview from './PlatformPreview';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface UploadedImage {
   file?: File;
@@ -46,6 +47,81 @@ interface ResultsTabProps {
   onGenerateContent: () => void;
   onShare?: (platform: string, content: string) => void;
 }
+
+// Platform Preview Grid Component
+const PlatformPreviewGrid: React.FC<{ ads: any[] }> = ({ ads }) => {
+  // Get unique platforms from generated ads
+  const uniquePlatforms = Array.from(new Set(ads.map(ad => ad.platform)));
+  
+  const getPlatformInfo = (platform: string) => {
+    switch (platform.toLowerCase()) {
+      case 'bazos':
+        return { name: 'Bazoš.cz', icon: '@', color: 'bg-orange-600', hoverColor: 'hover:bg-orange-100', description: 'Detail inzerátu' };
+      case 'sbazar':
+        return { name: 'Sbazar.cz', icon: 'S', color: 'bg-red-600', hoverColor: 'hover:bg-red-100', description: 'Karavan inzerát' };
+      case 'facebook':
+        return { name: 'Facebook', icon: 'f', color: 'bg-blue-600', hoverColor: 'hover:bg-blue-100', description: 'Post na stránce' };
+      case 'instagram':
+        return { name: 'Instagram', icon: 'I', color: 'bg-pink-600', hoverColor: 'hover:bg-pink-100', description: 'Příspěvek s fotkou' };
+      case 'pinterest':
+        return { name: 'Pinterest', icon: 'P', color: 'bg-red-600', hoverColor: 'hover:bg-red-100', description: 'Pin s obrázkem' };
+      case 'linkedin':
+        return { name: 'LinkedIn', icon: 'in', color: 'bg-blue-700', hoverColor: 'hover:bg-blue-100', description: 'Profesionální post' };
+      case 'twitter':
+        return { name: 'X (Twitter)', icon: 'X', color: 'bg-black', hoverColor: 'hover:bg-gray-100', description: 'Tweet s médii' };
+      case 'google':
+        return { name: 'Google Ads', icon: 'G', color: 'bg-green-600', hoverColor: 'hover:bg-green-100', description: 'Textová reklama' };
+      default:
+        return { name: platform, icon: platform.charAt(0).toUpperCase(), color: 'bg-gray-600', hoverColor: 'hover:bg-gray-100', description: 'Náhled' };
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      {uniquePlatforms.map((platform) => {
+        const platformInfo = getPlatformInfo(platform);
+        const platformAd = ads.find(ad => ad.platform === platform);
+        
+        return (
+          <Dialog key={platform}>
+            <DialogTrigger asChild>
+              <Card className={`cursor-pointer hover:shadow-md transition-all group ${platformInfo.hoverColor}`}>
+                <CardContent className="p-4 text-center">
+                  <div className={`w-12 h-12 mx-auto mb-3 ${platformInfo.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                    <div className="text-white font-bold text-sm">
+                      {platformInfo.icon}
+                    </div>
+                  </div>
+                  <h3 className="font-semibold text-sm mb-1">{platformInfo.name}</h3>
+                  <p className="text-xs text-muted-foreground">{platformInfo.description}</p>
+                </CardContent>
+              </Card>
+            </DialogTrigger>
+            <DialogContent className={platform === 'bazos' ? "max-w-[95vw] w-full max-h-[95vh] overflow-y-auto p-0" : "max-w-4xl max-h-[90vh] overflow-y-auto"}>
+              <DialogHeader className={platform === 'bazos' ? "px-6 py-4 border-b" : ""}>
+                <DialogTitle className="flex items-center gap-2">
+                  <div className={`w-6 h-6 ${platformInfo.color} rounded text-white flex items-center justify-center font-bold text-xs`}>
+                    {platformInfo.icon}
+                  </div>
+                  Náhled na {platformInfo.name}
+                </DialogTitle>
+              </DialogHeader>
+              <div className={platform === 'bazos' ? "p-6" : "mt-4"}>
+                <div className="flex justify-center">
+                  <PlatformPreview 
+                    ad={{...platformAd, platform: platform === 'bazos' ? 'bazos-detail' : platformAd.platform}}
+                    onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                    onShare={(platform, content) => {}}
+                  />
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        );
+      })}
+    </div>
+  );
+};
 
 const ResultsTab: React.FC<ResultsTabProps> = ({
   analysisResults,
@@ -104,62 +180,22 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Content Generation Section */}
-      <Card className="bg-gradient-to-r from-primary/5 to-blue-500/5 border-primary/20">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Grid className="w-5 h-5 text-primary" />
-                <h3 className="text-lg font-semibold text-foreground">
-                  Generování obsahu
-                </h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Vygenerujte obsah pro vybrané formáty: {formatNames || 'Žádné formáty nevybrány'}
-              </p>
-              <div className="flex flex-wrap gap-1 mt-2">
-                {selectedOutputFormats.map(formatId => {
-                  const format = OUTPUT_FORMATS.find(f => f.id === formatId);
-                  return format ? (
-                    <Badge key={formatId} variant="secondary" className="text-xs">
-                      {format.icon} {format.name}
-                    </Badge>
-                  ) : null;
-                })}
-              </div>
+      {/* Platform Previews Section - Moved to top */}
+      {(analysisResults.generatedAds || []).length > 0 && (
+        <Card className="bg-gradient-to-r from-primary/5 to-blue-500/5 border-primary/20">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-6">
+              <Eye className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Náhled na platformách</h3>
             </div>
-            <Button 
-              onClick={onGenerateContent}
-              disabled={isGeneratingContent || selectedOutputFormats.length === 0}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-              size="lg"
-            >
-              {isGeneratingContent ? (
-                <>
-                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  Generuji...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Generovat obsah
-                </>
-              )}
-            </Button>
-          </div>
-          {selectedOutputFormats.length === 0 && (
-            <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-md">
-              <div className="flex items-center">
-                <AlertCircle className="w-4 h-4 mr-2 text-yellow-600" />
-                <span className="text-sm text-yellow-800 dark:text-yellow-200">
-                  Přejděte do nastavení a vyberte výstupní formáty pro generování obsahu.
-                </span>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <p className="text-muted-foreground mb-6">
+              Podívejte se, jak budou vaše inzeráty vypadat přímo na jednotlivých platformách
+            </p>
+            
+            <PlatformPreviewGrid ads={analysisResults.generatedAds || []} />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Clean Product Summary */}
       <div className="border border-border rounded-lg overflow-hidden">
@@ -332,7 +368,7 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
                          ad.platform === 'google' ? 'Google Ads' : ad.platform}
                       </Badge>
                       {ad.seoOptimized && <Badge variant="secondary">SEO ✓</Badge>}
-                      <span className="text-sm text-muted-foreground">Preview platformy</span>
+                      <span className="text-sm text-muted-foreground">Náhled</span>
                     </div>
                     <Button
                       variant="outline"
@@ -388,6 +424,7 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
                   </details>
                 </div>
               ))}
+
             </div>
           </CardContent>
         </Card>

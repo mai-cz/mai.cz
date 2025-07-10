@@ -27,6 +27,7 @@ import {
   copyToClipboard,
   SOCIAL_PLATFORMS 
 } from '@/utils/marketplaceSharing';
+import { markdownToHtml } from '@/utils/markdown';
 import { 
   Share2, 
   Eye, 
@@ -646,13 +647,12 @@ const MarketplaceSharedPost: React.FC = () => {
                         placeholder="Popis produktu"
                       />
                     ) : (
-                      <div className="prose prose-gray dark:prose-invert max-w-none">
-                        {post.description?.split('\n').map((paragraph, index) => (
-                          <p key={index} className="mb-3 leading-relaxed text-muted-foreground">
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
+                      <div 
+                        className="prose prose-gray dark:prose-invert max-w-none"
+                        dangerouslySetInnerHTML={{ 
+                          __html: markdownToHtml(post.description || '') 
+                        }}
+                      />
                     )}
                   </div>
 
@@ -882,25 +882,310 @@ const MarketplaceSharedPost: React.FC = () => {
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center gap-3 text-xl">
                   <Eye className="h-6 w-6 text-primary" />
-                  Náhled na platformě
+                  Náhled na platformách
                 </CardTitle>
                 <p className="text-muted-foreground">
-                  Podívejte se, jak bude váš příspěvek vypadat přímo na platformě <strong>{post.platform}</strong>
+                  Podívejte se, jak bude váš obsah vypadat na různých platformách
                 </p>
               </CardHeader>
               
               <CardContent>
-                <div className="flex justify-center">
-                  <PlatformPreview 
-                    ad={convertToGeneratedAd(post)}
-                    onImageClick={(imageUrl) => {
-                      // Handle image click if needed
-                      window.open(imageUrl, '_blank');
-                    }}
-                    onShare={(platform, content) => {
-                      handleShare(platform);
-                    }}
-                  />
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {/* Bazoš List */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                            <div className="w-8 h-8 bg-orange-500 rounded text-white flex items-center justify-center font-bold text-sm">
+                              @
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Bazoš</h3>
+                          <p className="text-xs text-muted-foreground">Seznam inzerátů</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-orange-500 rounded text-white flex items-center justify-center font-bold text-xs">@</div>
+                          Náhled na Bazoš.cz - Seznam inzerátů
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'bazos-listing'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Bazoš Detail */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                            <div className="w-8 h-8 bg-orange-600 rounded text-white flex items-center justify-center font-bold text-xs">
+                              B
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Bazoš Detail</h3>
+                          <p className="text-xs text-muted-foreground">Detail inzerátu</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                                         <DialogContent className="max-w-[95vw] w-full max-h-[95vh] overflow-y-auto p-0">
+                       <DialogHeader className="px-6 py-4 border-b">
+                         <DialogTitle className="flex items-center gap-2">
+                           <div className="w-6 h-6 bg-orange-600 rounded text-white flex items-center justify-center font-bold text-xs">B</div>
+                           Náhled na Bazoš.cz - Detail inzerátu
+                         </DialogTitle>
+                       </DialogHeader>
+                       <div className="p-6">
+                         <div className="flex justify-center">
+                           <PlatformPreview 
+                             ad={{...convertToGeneratedAd(post), platform: 'bazos-detail'}}
+                             onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                             onShare={(platform, content) => handleShare(platform)}
+                           />
+                         </div>
+                       </div>
+                     </DialogContent>
+                  </Dialog>
+
+                  {/* Sbazar */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                            <div className="w-8 h-8 bg-red-600 rounded text-white flex items-center justify-center font-bold text-xs">
+                              S
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Sbazar</h3>
+                          <p className="text-xs text-muted-foreground">Detail inzerátu</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-red-600 rounded text-white flex items-center justify-center font-bold text-xs">S</div>
+                          Náhled na Sbazar.cz
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'sbazar-listing'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Facebook */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                            <div className="w-8 h-8 bg-blue-600 rounded text-white flex items-center justify-center font-bold text-xs">
+                              f
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Facebook</h3>
+                          <p className="text-xs text-muted-foreground">Post na stránce</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-blue-600 rounded text-white flex items-center justify-center font-bold text-xs">f</div>
+                          Náhled na Facebook
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'facebook-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Instagram */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg flex items-center justify-center group-hover:from-purple-200 group-hover:to-pink-200 transition-colors">
+                            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded text-white flex items-center justify-center font-bold text-xs">
+                              📷
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Instagram</h3>
+                          <p className="text-xs text-muted-foreground">Post s fotografií</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded text-white flex items-center justify-center text-xs">📷</div>
+                          Náhled na Instagram
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'instagram-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* LinkedIn */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                            <div className="w-8 h-8 bg-blue-700 rounded text-white flex items-center justify-center font-bold text-xs">
+                              in
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">LinkedIn</h3>
+                          <p className="text-xs text-muted-foreground">Profesionální post</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-blue-700 rounded text-white flex items-center justify-center text-xs font-bold">in</div>
+                          Náhled na LinkedIn
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'linkedin-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Pinterest */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                            <div className="w-8 h-8 bg-red-500 rounded text-white flex items-center justify-center font-bold text-xs">
+                              P
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Pinterest</h3>
+                          <p className="text-xs text-muted-foreground">Pin s obrázkem</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-red-500 rounded text-white flex items-center justify-center font-bold text-xs">P</div>
+                          Náhled na Pinterest
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'pinterest-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Twitter */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-lg flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                            <div className="w-8 h-8 bg-black rounded text-white flex items-center justify-center font-bold text-xs">
+                              X
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">X (Twitter)</h3>
+                          <p className="text-xs text-muted-foreground">Tweet s médii</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-black rounded text-white flex items-center justify-center font-bold text-xs">X</div>
+                          Náhled na X (Twitter)
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'twitter-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Google Ads */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-md transition-shadow group">
+                        <CardContent className="p-4 text-center">
+                          <div className="w-12 h-12 mx-auto mb-3 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
+                            <div className="w-8 h-8 bg-green-600 rounded text-white flex items-center justify-center font-bold text-xs">
+                              G
+                            </div>
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">Google Ads</h3>
+                          <p className="text-xs text-muted-foreground">Textová reklama</p>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-green-600 rounded text-white flex items-center justify-center font-bold text-xs">G</div>
+                          Náhled v Google Ads
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 flex justify-center">
+                        <PlatformPreview 
+                          ad={{...convertToGeneratedAd(post), platform: 'google-ads-post'}}
+                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                          onShare={(platform, content) => handleShare(platform)}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Klikněte na libovolnou platformu pro zobrazení detailního náhledu
+                  </p>
                 </div>
               </CardContent>
             </Card>
