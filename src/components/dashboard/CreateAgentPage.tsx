@@ -61,7 +61,8 @@ const CreateAgentPage = () => {
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
-    "Marketplace Prodejce": { newName: "Marketplace prodejce", order: 1 },
+    "Monstera Agent": { newName: "Monstera Agent", order: 1 },
+    "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
     "Sociální Showman": { newName: "Sociální showman", order: 2 },
     "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
     "Reklamní Komando": { newName: "Reklamní komando", order: 4 },
@@ -145,7 +146,7 @@ const CreateAgentPage = () => {
       const { data, error } = await supabase
         .from('agents')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true });
 
       if (error) {
         console.error('Error fetching agents:', error);
@@ -203,9 +204,9 @@ const CreateAgentPage = () => {
     return ["Připravený obsah pro použití"];
   };
 
-  // Check if agent is available (only Marketplace prodejce is available for now)
+  // Check if agent is available (only Monstera Agent is available for now)
   const isAgentAvailable = (agent: Agent) => {
-    return agent.name === "Marketplace prodejce";
+    return agent.name === "Monstera Agent";
   };
 
   // Spotify-style Agent Tile Card
@@ -236,7 +237,7 @@ const CreateAgentPage = () => {
           "shadow-lg shadow-slate-200/50 dark:shadow-slate-900/50",
           "bg-gradient-to-br border border-white/20 dark:border-slate-700/30 backdrop-blur-sm",
           categoryData.gradient,
-          "relative overflow-hidden min-h-[220px]",
+          "relative overflow-hidden min-h-[320px]",
           !isAvailable && "opacity-75"
         )}
       >
@@ -263,16 +264,25 @@ const CreateAgentPage = () => {
         
         <CardContent className="p-8 relative h-full">
           <div className="flex items-start gap-6 h-full">
-            {/* Category Icon */}
+            {/* Category Icon / Avatar */}
             <div className={cn(
-              "w-18 h-18 rounded-2xl flex items-center justify-center flex-shrink-0",
+              "w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0",
               "bg-white/20 dark:bg-black/20 backdrop-blur-sm shadow-lg",
-              "group-hover:scale-110 transition-transform duration-300"
+              "group-hover:scale-110 transition-transform duration-300",
+              "overflow-hidden"
             )}>
-              <IconComponent className={cn("w-9 h-9", categoryData.color)} />
+              {agent.name === "Monstera Agent" ? (
+                <img 
+                  src="/monstera-agent-ilustrace.png" 
+                  alt="Monstera Agent" 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <IconComponent className={cn("w-8 h-8", categoryData.color)} />
+              )}
             </div>
             
-            <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+            <div className="flex-1 min-w-0 flex flex-col h-full">
               {/* Agent Name */}
               <div className="mb-4">
                 <h3 className="font-bold text-2xl text-gray-900 dark:text-gray-100 truncate">
@@ -281,12 +291,32 @@ const CreateAgentPage = () => {
               </div>
               
               {/* Description */}
-              <p className="text-base text-gray-600 dark:text-gray-400 mb-6 line-clamp-3 leading-relaxed flex-1">
+              <p className="text-base text-gray-600 dark:text-gray-400 mb-4 line-clamp-2 leading-relaxed">
                 {agent.description}
               </p>
               
+              {/* Key Features - only for Monstera Agent */}
+              {agent.name === "Monstera Agent" && (
+                <div className="mb-4">
+                  <div className="grid grid-cols-1 gap-2">
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                      AI analýza produktu z fotky nebo URL
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                      Generování obsahu na míru platformě
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                      Přizpůsobení vaší identitě a stylu
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               {/* Stats Row */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mt-auto">
                 <div className="flex items-center gap-3">
                   <Badge 
                     variant="secondary" 

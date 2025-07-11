@@ -36,7 +36,8 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
 
   // Agent name mappings according to required order and renames
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
-    "Marketplace Prodejce": { newName: "Marketplace prodejce", order: 1 },
+    "Monstera Agent": { newName: "Monstera Agent", order: 1 },
+    "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
     "Sociální Showman": { newName: "Sociální showman", order: 2 },
     "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
     "Reklamní Komando": { newName: "Reklamní komando", order: 4 },
@@ -246,9 +247,20 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                   </div>
                 </div>
                 
-                <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
-                  {agent.name}
-                </h2>
+                <div className="flex items-center gap-3 mb-4">
+                  {agent.name === "Monstera Agent" && (
+                    <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg">
+                      <img 
+                        src="/monstera-agent-ilustrace.png" 
+                        alt="Monstera Agent" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <h2 className="text-4xl font-bold text-gray-900 dark:text-white leading-tight">
+                    {agent.name}
+                  </h2>
+                </div>
                 
                 <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
                   {agent.description}

@@ -854,10 +854,10 @@ export default function DocumentationPage() {
                       </div>
                     </div>
 
-                    {/* Marketplace Agent Algorithm */}
+                    {/* Monstera Agent Algorithm */}
                     <div>
                       <h4 className="font-semibold mb-3 flex items-center gap-2">
-                        🛒 Marketplace Agent - Komplexní algoritmus
+                        🛒 Monstera Agent - Komplexní algoritmus
                       </h4>
                       <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-center mb-3">

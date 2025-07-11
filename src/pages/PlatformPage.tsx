@@ -52,16 +52,17 @@ const seoConfig = {
 const useCases = [
   {
     icon: ShoppingCart,
-    title: "Marketplace prodejce",
-    description: "Komplexní pomocník pro tvorbu a optimalizaci inzerátů pro Bazoš, Sbazar, Facebook Marketplace a další platformy",
+    title: "Monstera Agent",
+    description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu či služby a vytvoří na míru obsah, příspěvky, posty a reklamy pro různé platformy",
     value: "32h/měsíc",
     savings: "15 000 Kč",
-    example: "Zadáte produkt a platformu - agent vytvoří optimalizovaný inzerát s cenovou analýzou, SEO titulkem a doporučením nejlepší strategie prodeje.",
-    realistic: "Ušetří vám hodiny psaní inzerátů a research konkurence. Inzeráty budou profesionálnější a lépe se budou prodávat.",
-    features: "Generátor inzerátu přizpůsobený platformě • Cenový odhad podle trhu • SEO optimalizace titulků",
-    outputs: "Hotový inzerát připravený k publikování • Optimalizované fotografie produktu • Cenové doporučení",
+    example: "Nahrajete fotku produktu nebo vložíte URL - agent vytvoří posty pro Instagram, inzerát na Bazoš, Meta reklamu i blogový článek, vše přizpůsobené vaší značce a stylu komunikace.",
+    realistic: "Nemusíte znovu a znovu psát obsah pro různé platformy. Z jedné fotky dostanete kompletní marketingový balíček připravený k použití.",
+    features: "AI analýza produktu z fotky nebo URL • Generování obsahu na míru platformě • Přizpůsobení vaší identitě a stylu • SEO optimalizace a cenové návrhy",
+    outputs: "Hotové posty pro sociální sítě • Inzeráty pro tržiště (Bazoš, Sbazar) • Reklamní texty a Meta reklamy • Blogové články a newsletter obsah",
     color: "from-blue-500 to-emerald-500",
-    screenshot: "/meta-img-agents.png"
+    screenshot: "/meta-img-agents.png",
+    avatar: "/monstera-agent-ilustrace.png"
   },
   {
     icon: Users,
@@ -862,8 +863,16 @@ const PlatformPage = () => {
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-                          <div className={`absolute top-3 left-3 w-12 h-12 rounded-xl bg-gradient-to-r ${useCase.color} flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-500`}>
-                            <useCase.icon className="h-6 w-6 text-white" />
+                          <div className={`absolute top-3 left-3 w-12 h-12 rounded-xl bg-gradient-to-r ${useCase.color} flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-500 overflow-hidden`}>
+                            {useCase.avatar ? (
+                              <img 
+                                src={useCase.avatar} 
+                                alt={`${useCase.title} avatar`} 
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <useCase.icon className="h-6 w-6 text-white" />
+                            )}
                           </div>
                           
                           {/* Savings badge */}

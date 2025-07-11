@@ -278,8 +278,8 @@ const ConfigureAgentPage = () => {
     );
   }
 
-  // Speciální handling pro Marketplace Prodejce agenta
-  if (agent && agent.slug === 'marketplace-prodejce') {
+      // Speciální handling pro Monstera Agenta
+      if (agent && agent.slug === 'monstera') {
     return (
       <MarketplaceProdejceAgent 
         agentSlug={agent.slug}

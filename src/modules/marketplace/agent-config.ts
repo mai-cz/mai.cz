@@ -210,7 +210,7 @@ export class MarketplaceAgentConfigManager {
   /**
    * Create default agent configuration
    */
-  static createDefaultConfig(userId: string, name: string = "Marketplace Agent"): MarketplaceAgentConfig {
+  static createDefaultConfig(userId: string, name: string = "Monstera Agent"): MarketplaceAgentConfig {
     return {
       name,
       userId,
@@ -452,7 +452,7 @@ export class MarketplaceAgentConfigManager {
       case 'professional':
         return {
           ...baseConfig,
-          name: 'Professional Marketplace Agent',
+          name: 'Professional Monstera Agent',
           platforms: ['linkedin', 'facebook', 'google'],
           tone: 'professional',
           autoSeoOptimization: true,
@@ -463,7 +463,7 @@ export class MarketplaceAgentConfigManager {
       case 'casual':
         return {
           ...baseConfig,
-          name: 'Casual Marketplace Agent',
+          name: 'Casual Monstera Agent',
           platforms: ['facebook', 'instagram', 'bazos'],
           tone: 'casual',
           autoSeoOptimization: true,
@@ -474,7 +474,7 @@ export class MarketplaceAgentConfigManager {
       case 'premium':
         return {
           ...baseConfig,
-          name: 'Premium Marketplace Agent',
+          name: 'Premium Monstera Agent',
           platforms: ['bazos', 'facebook', 'instagram', 'pinterest', 'linkedin'],
           tone: 'professional',
           autoSeoOptimization: true,

@@ -95,7 +95,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
   // Agent configuration
   const [agentConfig, setAgentConfig] = useState<MarketplaceAgentConfig>(() => 
-    MarketplaceAgentConfigManager.createDefaultConfig("user-123", "Marketplace Agent")
+    MarketplaceAgentConfigManager.createDefaultConfig("user-123", "Monstera Agent")
   );
 
   const { toast } = useToast();
@@ -136,7 +136,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           description: description,
           metadata: {
             agent_slug: agentSlug,
-            agent_name: 'Marketplace Agent',
+            agent_name: 'Monstera Agent',
             ...metadata
           }
         });
@@ -227,8 +227,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       // Log marketplace agent usage activity
       await logMarketplaceActivity(
         'agent_usage', 
-        'Marketplace Agent - Analýza URL', 
-        `Uživatel použil Marketplace Agent pro analýzu produktu z URL: ${productUrl}`,
+                'Monstera Agent - Analýza URL',
+        `Uživatel použil Monstera Agent pro analýzu produktu z URL: ${productUrl}`,
         { 
           analysis_type: 'url_analysis',
           product_url: productUrl,
@@ -383,8 +383,8 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       // Log marketplace agent usage activity
       await logMarketplaceActivity(
         'agent_usage', 
-        'Marketplace Agent - Analýza obrázků', 
-        `Uživatel použil Marketplace Agent pro analýzu ${uploadedImages.length} obrázků produktu`,
+                'Monstera Agent - Analýza obrázků',
+        `Uživatel použil Monstera Agent pro analýzu ${uploadedImages.length} obrázků produktu`,
         { 
           analysis_type: 'image_analysis',
           images_count: uploadedImages.length,
@@ -627,7 +627,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       // Log activity
       await logMarketplaceActivity(
         'content_generation',
-        'Marketplace Agent - Generování obsahu',
+        'Monstera Agent - Generování obsahu',
         `Vygenerován obsah pro ${agentConfig.outputFormats.length} formátů`,
         {
           output_formats: agentConfig.outputFormats,
@@ -816,11 +816,18 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       )}
 
       <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Marketplace Agent</h1>
-          <p className="text-muted-foreground">
-            {MarketplaceAgentConfigManager.generateConfigSummary(agentConfig)}
-          </p>
+        <div className="flex items-center gap-4">
+          <img 
+            src="/monstera-agent-ilustrace.png" 
+            alt="Monstera Agent" 
+            className="w-16 h-16 object-cover rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
+          />
+          <div>
+            <h1 className="text-3xl font-bold">Monstera Agent</h1>
+            <p className="text-muted-foreground">
+              {MarketplaceAgentConfigManager.generateConfigSummary(agentConfig)}
+            </p>
+          </div>
         </div>
         <Button variant="outline" onClick={onBack}>
           Zpět

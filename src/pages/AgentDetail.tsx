@@ -78,8 +78,8 @@ const AgentDetail = () => {
     averageRating: agent?.rating || null
   };
 
-  // Kontrola, zda má agent blurred obsah (všichni kromě Marketplace Prodejce)
-  const shouldBlurContent = agent?.slug !== 'marketplace-prodejce';
+  // Kontrola, zda má agent blurred obsah (všichni kromě Monstera Agenta)
+  const shouldBlurContent = agent?.slug !== 'monstera';
 
   useEffect(() => {
     if (!slug) return;

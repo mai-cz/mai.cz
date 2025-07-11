@@ -95,7 +95,7 @@ Můžete přidat podmínky do komponent podle `agent.slug` nebo `agent.id`:
 // Příklad v AgentFeatures.tsx
 const getAgentFeatures = (agent: Tables<"agents">) => {
   // Speciální handling pro konkrétní agenty
-  if (agent.slug === 'marketplace-prodejce') {
+  if (agent.slug === 'monstera') {
     return [
       "Automatické generování popisků produktů",
       "SEO optimalizace",
@@ -121,7 +121,7 @@ Pro velmi specifické agenty můžete vytvořit specializované komponenty:
 import AgentHero from '../AgentHero';
 
 const MarketplaceAgentHero = ({ agent, onTryAgent, totalUsers }) => {
-  // Specializovaná logika pro marketplace agenty
+  // Specializovaná logika pro monstera agenty
   return (
     <AgentHero 
       agent={agent} 

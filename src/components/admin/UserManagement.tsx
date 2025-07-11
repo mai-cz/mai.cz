@@ -146,7 +146,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
         });
       }
 
-      // Načíst marketplace agent výstupy
+              // Načíst monstera agent výstupy
       try {
         const { data: marketplaceOutputs } = await supabase
           .from('marketplace_agent_history')
@@ -159,7 +159,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
           marketplaceOutputs.forEach(output => {
             activitiesData.push({
               type: 'marketplace_agent',
-              title: 'Marketplace agent',
+              title: 'Monstera agent',
               description: `${output.analysis_type || 'Analýza'} - ${output.platform || 'N/A'}`,
               timestamp: output.created_at,
               icon: <MessageSquareIcon className="w-4 h-4" />,

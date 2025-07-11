@@ -47,7 +47,7 @@ async function callOpenRouter(prompt: string, systemPrompt: string = '') {
     headers: {
       'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
       'Content-Type': 'application/json',
-      'X-Title': 'Mai.cz Marketplace Agent'
+              'X-Title': 'Mai.cz Monstera Agent'
     },
     body: JSON.stringify({
       model: 'google/gemini-2.0-flash-001',

@@ -168,7 +168,7 @@ graph TD
 - JSON extraction s fallback mechanismem
 - Škála rizika: 5-95%
 
-## 4. Marketplace Agent - Komplexní algoritmus
+## 4. Monstera Agent - Komplexní algoritmus
 
 ```mermaid
 graph TD
@@ -352,7 +352,7 @@ CREATE TABLE admin_user_messages (
 - [x] **Testování funkcionalit** - ověřeno v produkční databázi
 - [x] **32 Edge Functions** implementováno a nasazeno
 - [x] **Kompletní AI integrace** s OpenRouter
-- [x] **Marketplace agent** s pokročilou analýzou
+- [x] **Monstera agent** s pokročilou analýzou
 
 ### 🎉 **PLNĚ FUNKČNÍ SYSTÉM**
 Všechny funkcionality jsou implementované a otestované!

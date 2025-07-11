@@ -489,7 +489,7 @@ async function analyzeImagesWithAI(imageUrls, language = 'cs') {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${openrouterApiKey}`,
         'HTTP-Referer': 'https://mai.cz',
-        'X-Title': 'Mai.cz Marketplace Agent'
+        'X-Title': 'Mai.cz Monstera Agent'
       },
       body: JSON.stringify({
         model: 'google/gemini-2.0-flash-001',
@@ -689,7 +689,7 @@ async function handleImageAnalysis(data, userId) {
     
     // Prepare agent config with defaults if not provided
     const agentConfig = data.agentConfig || {
-      name: 'Marketplace Agent',
+      name: 'Monstera Agent',
       language: 'cs',
       platforms: analysis.recommendedPlatforms || ['bazos.cz', 'sbazar.cz'],
       outputFormats: [],

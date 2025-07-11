@@ -63,24 +63,27 @@ const AgentGrid = () => {
   const featuredAgents = [
     {
       id: 1,
-      name: "Marketplace prodejce",
-      description: "Komplexní pomocník pro tvorbu a optimalizaci inzerátů pro Bazoš, Sbazar, Facebook Marketplace a další platformy",
-      category: "bazary",
-      slug: "marketplace-prodejce",
+      name: "Monstera Agent",
+      description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu či služby a vytvoří na míru obsah, příspěvky, posty a reklamy pro různé platformy - sociální sítě, inzertní portály, tržiště i blogové články.",
+      category: "Marketing, prodej a e-commerce",
+      slug: "monstera",
       features: [
-        "Generátor inzerátu přizpůsobený platformě",
-        "Cenový odhad podle trhu",
-        "SEO optimalizace titulků"
+        "AI analýza produktu z fotky nebo URL",
+        "Generování obsahu na míru platformě",
+        "Přizpůsobení vaší identitě a stylu",
+        "SEO optimalizace a cenové návrhy"
       ],
       outputs: [
-        "Hotový inzerát připravený k publikování",
-        "Optimalizované fotografie produktu",
-        "Cenové doporučení"
+        "Hotové posty pro sociální sítě",
+        "Inzeráty pro tržiště (Bazoš, Sbazar)",
+        "Reklamní texty a Meta reklamy",
+        "Blogové články a newsletter obsah"
       ],
       timeSavingsPerMonth: 32,
       moneySavingsPerMonth: 15000,
       roi: 300,
       icon: ShoppingCart,
+      avatar: "/monstera-agent-ilustrace.png",
       rating: 4.9
     },
     {
@@ -382,11 +385,21 @@ const AgentGrid = () => {
 
               {/* Visual placeholder */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-muted/30 dark:to-muted/50 rounded-3xl flex items-center justify-center shadow-lg border border-gray-200 dark:border-border/50">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">🤖</div>
-                    <div className="text-gray-500 dark:text-muted-foreground font-medium">Demo ukázka</div>
-                  </div>
+                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-muted/30 dark:to-muted/50 rounded-3xl flex items-center justify-center shadow-lg border border-gray-200 dark:border-border/50 overflow-hidden">
+                  {agent.avatar ? (
+                    <div className="text-center p-4">
+                      <img 
+                        src={agent.avatar} 
+                        alt={`${agent.name} avatar`} 
+                        className="w-full h-full object-contain mx-auto scale-75"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <div className="text-6xl mb-4">🤖</div>
+                      <div className="text-gray-500 dark:text-muted-foreground font-medium">Demo ukázka</div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

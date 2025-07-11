@@ -485,10 +485,10 @@ const DashboardPage = () => {
                     <CommunityPage />
                   </Suspense>
                 } />
-                {/* **OPTIMALIZACE**: Marketplace agent pouze při potřebě */}
-                <Route path="marketplace-prodejce" element={
-                  <Suspense fallback={<PageSuspenseLoading message="Načítám marketplace..." />}>
-                    <MarketplaceProdejceAgent agentSlug="marketplace-prodejce" onBack={() => navigate("/dashboard")} />
+                {/* **OPTIMALIZACE**: Monstera agent pouze při potřebě */}
+                <Route path="monstera" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám Monstera..." />}>
+                    <MarketplaceProdejceAgent agentSlug="monstera" onBack={() => navigate("/dashboard")} />
                   </Suspense>
                 } />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />

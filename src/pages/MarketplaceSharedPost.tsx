@@ -51,7 +51,8 @@ import {
   Download,
   Upload,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  FileText
 } from 'lucide-react';
 
 const MarketplaceSharedPost: React.FC = () => {
@@ -409,11 +410,11 @@ const MarketplaceSharedPost: React.FC = () => {
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
-                onClick={() => navigate('/dashboard/agents/marketplace-prodejce')}
+                onClick={() => navigate('/dashboard/monstera')}
                 className="gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Zpět do Marketplace Agenta
+                Zpět do Monstera Agenta
               </Button>
               
               {/* Publication status */}
@@ -612,7 +613,7 @@ const MarketplaceSharedPost: React.FC = () => {
                       
                       {(post.price || isEditing) && (
                         <div className="flex items-center gap-3">
-                          <DollarSign className="h-6 w-6 text-primary" />
+                          <span className="text-2xl">💰</span>
                           {isEditing ? (
                             <Input
                               type="number"
@@ -623,7 +624,7 @@ const MarketplaceSharedPost: React.FC = () => {
                             />
                           ) : (
                             <span className="text-2xl font-bold text-primary">
-                              {formatPrice(post.price!)}
+                              {formatPrice(post.price!)} Kč
                             </span>
                           )}
                         </div>
@@ -638,7 +639,26 @@ const MarketplaceSharedPost: React.FC = () => {
                 
                 <CardContent className="space-y-6">
                   <div>
-                    <h3 className="font-semibold mb-3 text-lg">Popis produktu</h3>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-semibold text-lg">Popis produktu</h3>
+                      {!isEditing && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            navigator.clipboard.writeText(post.description || '');
+                            toast({
+                              title: "Zkopírováno!",
+                              description: "Popis produktu byl zkopírován do schránky",
+                            });
+                          }}
+                          className="gap-2"
+                        >
+                          <Copy className="h-3 w-3" />
+                          Kopírovat popis
+                        </Button>
+                      )}
+                    </div>
                     {isEditing ? (
                       <Textarea
                         value={editedPost.description || ''}
@@ -794,6 +814,102 @@ const MarketplaceSharedPost: React.FC = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Export Options */}
+              <Card className="shadow-lg">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Download className="h-5 w-5 text-primary" />
+                    Export obsahu
+                  </CardTitle>
+                </CardHeader>
+                
+                <CardContent className="space-y-3">
+                  {/* Export all content */}
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start gap-3 h-12"
+                    onClick={() => {
+                      const exportData = {
+                        title: post.title,
+                        description: post.description,
+                        content: post.content,
+                        price: post.price,
+                        category: post.category,
+                        hashtags: post.hashtags,
+                        platform: post.platform,
+                        call_to_action: post.call_to_action,
+                        language: post.language,
+                        tone: post.tone,
+                        created_at: post.created_at
+                      };
+                      
+                      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `marketplace-post-${post.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      URL.revokeObjectURL(url);
+                      
+                      toast({
+                        title: "Export dokončen!",
+                        description: "Data byla exportována do JSON souboru",
+                      });
+                    }}
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span>Exportovat jako JSON</span>
+                  </Button>
+
+                  {/* Export text only */}
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start gap-3 h-12"
+                    onClick={() => {
+                      const textContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) + ' Kč' : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
+                      
+                      const blob = new Blob([textContent], { type: 'text/plain' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `marketplace-post-${post.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`;
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      URL.revokeObjectURL(url);
+                      
+                      toast({
+                        title: "Export dokončen!",
+                        description: "Text byl exportován do TXT souboru",
+                      });
+                    }}
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>Exportovat jako TXT</span>
+                  </Button>
+
+                  {/* Copy all content */}
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start gap-3 h-12"
+                    onClick={() => {
+                      const allContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) + ' Kč' : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
+                      
+                      navigator.clipboard.writeText(allContent);
+                      toast({
+                        title: "Zkopírováno!",
+                        description: "Veškerý obsah byl zkopírován do schránky",
+                      });
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                    <span>Kopírovat vše</span>
+                  </Button>
+                </CardContent>
+              </Card>
 
               {/* Analytics & Info */}
               <Card className="shadow-lg">
