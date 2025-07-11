@@ -97,7 +97,7 @@ const PlatformPreviewGrid: React.FC<{ ads: any[] }> = ({ ads }) => {
                 </CardContent>
               </Card>
             </DialogTrigger>
-            <DialogContent className={platform === 'bazos' ? "max-w-[95vw] w-full max-h-[95vh] overflow-y-auto p-0" : "max-w-4xl max-h-[90vh] overflow-y-auto"}>
+            <DialogContent className={platform === 'bazos' ? "max-w-[70vw] w-full max-h-[70vh] overflow-y-auto p-0" : "max-w-4xl max-h-[90vh] overflow-y-auto"}>
               <DialogHeader className={platform === 'bazos' ? "px-6 py-4 border-b" : ""}>
                 <DialogTitle className="flex items-center gap-2">
                   <div className={`w-6 h-6 ${platformInfo.color} rounded text-white flex items-center justify-center font-bold text-xs`}>
@@ -217,8 +217,8 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
               </Badge>
               {analysisResults.productAnalysis.marketValue && (
                 <Badge variant="outline" className="text-xs text-green-600">
-                  {analysisResults.productAnalysis.marketValue.recommended?.toLocaleString() || 
-                   Math.round((analysisResults.productAnalysis.marketValue.min + analysisResults.productAnalysis.marketValue.max) / 2).toLocaleString()} Kč
+                  {analysisResults.productAnalysis.marketValue.recommended?.toLocaleString('cs-CZ') || 
+                   Math.round((analysisResults.productAnalysis.marketValue.min + analysisResults.productAnalysis.marketValue.max) / 2).toLocaleString('cs-CZ')} Kč
                 </Badge>
               )}
             </div>
@@ -470,13 +470,13 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
                     <div className="text-2xl font-bold text-green-600">
-                      {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString()} Kč
+                      {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString('cs-CZ')} Kč
                     </div>
                     <div className="text-sm text-muted-foreground">Doporučená cena</div>
                   </div>
                   <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
                     <div className="text-lg font-medium text-blue-600">
-                      {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString()} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString()} Kč
+                      {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString('cs-CZ')} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString('cs-CZ')} Kč
                     </div>
                     <div className="text-sm text-muted-foreground">Konkurenční rozsah</div>
                   </div>

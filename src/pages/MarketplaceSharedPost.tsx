@@ -624,7 +624,7 @@ const MarketplaceSharedPost: React.FC = () => {
                             />
                           ) : (
                             <span className="text-2xl font-bold text-primary">
-                              {formatPrice(post.price!)} Kč
+                              {formatPrice(post.price!)}
                             </span>
                           )}
                         </div>
@@ -869,7 +869,7 @@ const MarketplaceSharedPost: React.FC = () => {
                     variant="outline"
                     className="w-full justify-start gap-3 h-12"
                     onClick={() => {
-                      const textContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) + ' Kč' : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
+                      const textContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
                       
                       const blob = new Blob([textContent], { type: 'text/plain' });
                       const url = URL.createObjectURL(blob);
@@ -896,7 +896,7 @@ const MarketplaceSharedPost: React.FC = () => {
                     variant="outline"
                     className="w-full justify-start gap-3 h-12"
                     onClick={() => {
-                      const allContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) + ' Kč' : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
+                      const allContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
                       
                       navigator.clipboard.writeText(allContent);
                       toast({
@@ -1054,7 +1054,7 @@ const MarketplaceSharedPost: React.FC = () => {
                         </CardContent>
                       </Card>
                     </DialogTrigger>
-                                         <DialogContent className="max-w-[95vw] w-full max-h-[95vh] overflow-y-auto p-0">
+                                         <DialogContent className="max-w-[70vw] w-full max-h-[70vh] overflow-y-auto p-0">
                        <DialogHeader className="px-6 py-4 border-b">
                          <DialogTitle className="flex items-center gap-2">
                            <div className="w-6 h-6 bg-orange-600 rounded text-white flex items-center justify-center font-bold text-xs">B</div>

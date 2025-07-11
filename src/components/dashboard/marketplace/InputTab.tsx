@@ -64,7 +64,7 @@ const InputTab: React.FC<InputTabProps> = ({
           >
             <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground mb-2">Přetáhněte obrázky sem nebo klikněte pro výběr</p>
-            <p className="text-sm text-muted-foreground/70">Podporované formáty: JPG, PNG, GIF</p>
+            <p className="text-sm text-muted-foreground/70">Podporované formáty: JPG, PNG, GIF • Max velikost: 10MB</p>
           </div>
           
           <Input

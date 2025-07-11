@@ -114,7 +114,7 @@ const HistoryTab: React.FC<HistoryTabProps> = ({
                     </div>
                     {productPrice ? (
                       <Badge variant="secondary" className="bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 text-xs px-2 py-0">
-                        {productPrice.toLocaleString()} Kč
+                        {productPrice.toLocaleString('cs-CZ')} Kč
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 text-xs px-2 py-0">

@@ -209,7 +209,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
           {/* Price */}
           <div className="text-center">
             <div className="font-bold text-orange-600 text-sm">
-              {ad.price.toLocaleString()} Kč
+              {ad.price.toLocaleString('cs-CZ')} Kč
             </div>
           </div>
           
@@ -358,7 +358,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
                 <div className="text-sm font-bold mb-2">Parametry:</div>
                 <div className="text-sm space-y-1">
                   <div><strong>Kategorie:</strong> {ad.category}</div>
-                  <div><strong>Cena v korunách (orientačně):</strong> {ad.price.toLocaleString()} Kč - {(ad.price * 0.04).toFixed(0)} EUR</div>
+                  <div><strong>Cena v korunách (orientačně):</strong> {ad.price.toLocaleString('cs-CZ')} Kč - {(ad.price * 0.04).toFixed(0)} EUR</div>
                 </div>
               </div>
             </div>
@@ -372,7 +372,6 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
                 <div className="text-sm"><strong>Telefon:</strong> 777 - odkaz pouze registrovaným!</div>
                 <div className="text-sm"><strong>Lokalita:</strong> [1711] VR Praha 11</div>
                 <div className="text-sm"><strong>Volitelné text:</strong> 86 lidi</div>
-                <div className="text-sm"><strong>Cena:</strong> {ad.price.toLocaleString()} Kč</div>
               </div>
               
               <div className="text-right">
@@ -462,7 +461,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
         <div className="flex justify-between items-start mb-6">
           <div>
             <div className="text-sm text-gray-600 mb-1">Cena nabídky:</div>
-            <div className="text-3xl font-bold text-gray-800">{ad.price.toLocaleString()} Kč</div>
+            <div className="text-3xl font-bold text-gray-800">{ad.price.toLocaleString('cs-CZ')} Kč</div>
           </div>
           
           <div className="flex flex-col gap-2">
@@ -592,7 +591,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
           />
           {ad.price > 0 && (
             <p className="font-semibold text-blue-600 mt-2">
-              Cena {ad.price.toLocaleString()} Kč
+              Cena {ad.price.toLocaleString('cs-CZ')} Kč
             </p>
           )}
         </div>
@@ -756,7 +755,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
         
         {/* Price */}
         <div className="font-bold text-gray-800 mb-2">
-          {ad.price.toLocaleString()} Kč
+          {ad.price.toLocaleString('cs-CZ')} Kč
         </div>
         
         {/* Caption */}
@@ -841,7 +840,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
           />
           {ad.price > 0 && (
             <div className="font-semibold text-blue-600 mt-3">
-              💼 Cena: {ad.price.toLocaleString()} Kč
+              💼 Cena: {ad.price.toLocaleString('cs-CZ')} Kč
             </div>
           )}
         </div>
@@ -965,7 +964,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
         {/* Price */}
         {ad.price > 0 && (
           <div className="font-bold text-gray-900 mb-2">
-            {ad.price.toLocaleString()} Kč
+            {ad.price.toLocaleString('cs-CZ')} Kč
           </div>
         )}
         
@@ -1044,7 +1043,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
               />
               {ad.price > 0 && (
                 <div className="font-semibold text-green-600 mt-1">
-                  💰 {ad.price.toLocaleString()} Kč
+                  💰 {ad.price.toLocaleString('cs-CZ')} Kč
                 </div>
               )}
               
@@ -1140,7 +1139,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
       return {
         headline1: parsed.headline_1 || ad.title.substring(0, 30),
         headline2: parsed.headline_2 || ad.category,
-        headline3: parsed.headline_3 || `${ad.price.toLocaleString()} Kč`,
+        headline3: parsed.headline_3 || `${ad.price.toLocaleString('cs-CZ')} Kč`,
         description1: parsed.description_1 || ad.description.substring(0, 90),
         description2: parsed.description_2 || `Kvalitní ${ad.category.toLowerCase()}`,
         path1: parsed.path_1 || ad.category.toLowerCase(),
@@ -1204,7 +1203,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
           {ad.price > 0 && (
             <div className="flex items-center justify-between mb-3">
               <div className="text-lg font-semibold text-gray-900">
-                {ad.price.toLocaleString()} Kč
+                {ad.price.toLocaleString('cs-CZ')} Kč
               </div>
               <button className="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
                 Koupit nyní
@@ -1295,7 +1294,7 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
         
         {ad.price > 0 && (
           <div className="text-xl font-bold text-green-600 mb-3">
-            {ad.price.toLocaleString()} Kč
+            {ad.price.toLocaleString('cs-CZ')} Kč
           </div>
         )}
         

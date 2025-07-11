@@ -246,13 +246,13 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
                     <div className="text-2xl font-bold text-green-600">
-                      {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString()} Kč
+                      {(analysisResults.recommendations?.pricing?.recommendedPrice || 0).toLocaleString('cs-CZ')} Kč
                     </div>
                     <div className="text-sm text-muted-foreground">Doporučená cena</div>
                   </div>
                   <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
                     <div className="text-lg font-medium text-blue-600">
-                      {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString()} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString()} Kč
+                      {(analysisResults.recommendations?.pricing?.competitorRange?.min || 0).toLocaleString('cs-CZ')} - {(analysisResults.recommendations?.pricing?.competitorRange?.max || 0).toLocaleString('cs-CZ')} Kč
                     </div>
                     <div className="text-sm text-muted-foreground">Konkurenční rozsah</div>
                   </div>
