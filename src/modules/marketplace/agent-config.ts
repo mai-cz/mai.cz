@@ -389,14 +389,7 @@ export class MarketplaceAgentConfigManager {
    * Generate configuration summary for display
    */
   static generateConfigSummary(config: MarketplaceAgentConfig): string {
-    const platformCount = config.platforms.length;
-    const featuresEnabled = [
-      config.autoSeoOptimization && 'SEO optimalizace',
-      config.priceAnalysisEnabled && 'Cenová analýza',
-      config.marketResearchEnabled && 'Výzkum trhu'
-    ].filter(Boolean);
-
-    return `${config.name} - ${platformCount} platforem, ${featuresEnabled.length} funkcí aktivních`;
+    return `AI asistent pro automatické generování inzerátů a marketingového obsahu z fotek produktů`;
   }
 
   /**

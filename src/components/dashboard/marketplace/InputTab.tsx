@@ -140,11 +140,16 @@ const InputTab: React.FC<InputTabProps> = ({
       </Card>
 
       {/* URL Analysis Section */}
-      <Card>
+      <Card className="opacity-60">
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <Globe className="w-5 h-5 mr-2" />
-            Analýza URL
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center">
+              <Globe className="w-5 h-5 mr-2" />
+              Analýza URL
+            </div>
+            <span className="text-sm bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 px-2 py-1 rounded-md font-medium">
+              V přípravě
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -155,26 +160,20 @@ const InputTab: React.FC<InputTabProps> = ({
               placeholder="https://bazos.cz/inzerat/..."
               value={productUrl}
               onChange={(e) => onProductUrlChange(e.target.value)}
-              disabled={isGenerating}
+              disabled={true}
             />
           </div>
           <Button 
             onClick={onUrlAnalysis}
-            disabled={isGenerating || !productUrl.trim()}
+            disabled={true}
             className="w-full"
           >
-            {isGenerating ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Analyzuji URL...
-              </>
-            ) : (
-              <>
-                <Link2 className="w-4 h-4 mr-2" />
-                Analyzovat URL
-              </>
-            )}
+            <Link2 className="w-4 h-4 mr-2" />
+            Analyzovat URL
           </Button>
+          <p className="text-sm text-muted-foreground text-center">
+            Analýza URL bude brzy dostupná. Zatím používejte nahrání obrázků.
+          </p>
         </CardContent>
       </Card>
     </div>

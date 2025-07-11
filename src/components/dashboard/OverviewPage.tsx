@@ -131,6 +131,19 @@ const OverviewPage = ({
   // Main action tiles in Spotify-like layout
   const mainTiles = [
     {
+      id: 'agents',
+      title: 'AI Agenti',
+      subtitle: 'Specializované asistenty',
+      count: 0,
+      label: 'aktivních agentů',
+      icon: <Brain className="h-8 w-8" />,
+      gradient: 'from-emerald-600 to-emerald-700',
+      bgGradient: 'bg-gradient-to-br from-emerald-50/80 to-green-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
+      borderColor: 'border-emerald-100 dark:border-slate-700/50',
+      action: () => navigate('/dashboard/vytvorit-agenta'),
+      size: 'large'
+    },
+    {
       id: 'quick-functions',
       title: 'Rychlé Funkce',
       subtitle: 'AI nástroje pro každodenní práci',
@@ -149,24 +162,11 @@ const OverviewPage = ({
       subtitle: 'Profil a identita značky',
       count: stats.totalData,
       label: 'uložených souborů',
-      icon: <Database className="h-8 w-8" />,
+      icon: <Database className="h-6 w-6" />,
       gradient: 'from-indigo-600 to-indigo-700',
-      bgGradient: 'bg-gradient-to-br from-indigo-50/80 to-blue-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
-      borderColor: 'border-indigo-100 dark:border-slate-700/50',
+      bgGradient: 'bg-gradient-to-br from-indigo-50/80 to-blue-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
+      borderColor: 'border-indigo-100 dark:border-slate-700/40',
       action: () => navigate('/dashboard/moje-znacka'),
-      size: 'large'
-    },
-    {
-      id: 'agents',
-      title: 'AI Agenti',
-      subtitle: 'Specializované asistenty',
-      count: 0,
-      label: 'aktivních agentů',
-      icon: <Brain className="h-6 w-6" />,
-      gradient: 'from-emerald-600 to-emerald-700',
-      bgGradient: 'bg-gradient-to-br from-emerald-50/80 to-green-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
-      borderColor: 'border-emerald-100 dark:border-slate-700/40',
-      action: () => navigate('/dashboard/vytvorit-agenta'),
       size: 'medium'
     },
     {
@@ -215,6 +215,13 @@ const OverviewPage = ({
 
   // Quick start recommendations
   const quickStartItems = [
+    {
+      title: 'Vyzkoušejte Monstera agenta',
+      description: 'AI asistent pro tvorbu inzerátů z fotek',
+      icon: <Brain className="h-5 w-5" />,
+      color: 'text-emerald-600',
+      action: () => navigate('/dashboard/agent/monstera')
+    },
     {
       title: 'Vyzkoušejte LinkedIn Post',
       description: 'Vytvořte profesionální příspěvek za 30 sekund',

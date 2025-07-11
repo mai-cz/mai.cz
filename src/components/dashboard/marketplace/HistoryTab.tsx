@@ -61,17 +61,6 @@ const HistoryTab: React.FC<HistoryTabProps> = ({
         <h3 className="text-lg font-semibold text-foreground">
           Historie analýz ({analysisHistory.length})
         </h3>
-        {analysisHistory.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onClearHistory}
-            className="text-destructive hover:bg-destructive/10 border-border"
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Vymazat vše
-          </Button>
-        )}
       </div>
       
       {analysisHistory.map((item) => {
@@ -83,7 +72,7 @@ const HistoryTab: React.FC<HistoryTabProps> = ({
             <CardContent className="p-0">
               <div className="grid grid-cols-[80px_1fr_auto] gap-0">
                 {/* Image Preview - Left Square */}
-                <div className="w-20 h-full bg-muted/10 border-r border-border relative overflow-hidden">
+                <div className="w-20 h-20 bg-muted/10 border-r border-border relative overflow-hidden">
                   {productImage ? (
                     <img
                       src={productImage}
