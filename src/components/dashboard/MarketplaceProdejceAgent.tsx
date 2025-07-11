@@ -770,46 +770,50 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           
           {/* Loading Animation */}
           <div className="relative z-10 flex flex-col items-center space-y-6">
-            {/* Growing Monster Animation */}
+            {/* Growing Monstera Agent Animation */}
             <div className="relative">
               {/* Outer glow */}
               <div className="absolute inset-0 animate-ping">
-                <div className="w-24 h-24 bg-primary/20 rounded-full blur-xl" />
+                <div className="w-32 h-32 bg-green-500/20 rounded-full blur-xl" />
               </div>
               
-              {/* Main monster container */}
-              <div className="relative w-24 h-24 flex items-center justify-center">
-                {/* Monster body - growing animation */}
-                <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary/80 rounded-full animate-pulse flex items-center justify-center shadow-2xl">
-                  {/* Monster face */}
-                  <div className="text-white text-xl animate-bounce">🤖</div>
+              {/* Main monstera container */}
+              <div className="relative w-32 h-32 flex items-center justify-center">
+                {/* Monstera illustration with growing animation */}
+                <div className="w-24 h-24 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 rounded-2xl animate-pulse flex items-center justify-center shadow-2xl border border-green-200/50 dark:border-green-700/30">
+                  <img 
+                    src="/monstera-agent-ilustrace.png" 
+                    alt="Monstera Agent" 
+                    className="w-16 h-16 object-cover rounded-xl animate-bounce"
+                  />
                 </div>
                 
-                {/* Floating particles */}
-                <div className="absolute -top-2 -right-2 w-2 h-2 bg-primary/60 rounded-full animate-bounce delay-100" />
-                <div className="absolute -bottom-2 -left-2 w-1.5 h-1.5 bg-primary/40 rounded-full animate-bounce delay-200" />
-                <div className="absolute top-1 -left-3 w-1 h-1 bg-primary/50 rounded-full animate-bounce delay-300" />
+                {/* Floating particles with green theme */}
+                <div className="absolute -top-2 -right-2 w-2 h-2 bg-green-500/60 rounded-full animate-bounce delay-100" />
+                <div className="absolute -bottom-2 -left-2 w-1.5 h-1.5 bg-emerald-500/40 rounded-full animate-bounce delay-200" />
+                <div className="absolute top-1 -left-3 w-1 h-1 bg-green-400/50 rounded-full animate-bounce delay-300" />
+                <div className="absolute -top-1 right-1 w-1.5 h-1.5 bg-emerald-400/60 rounded-full animate-bounce delay-400" />
               </div>
             </div>
             
             {/* Loading text */}
             <div className="text-center space-y-2">
               <h3 className="text-xl font-semibold text-foreground">
-                Generuji obsah
+                Monstera generuje obsah
               </h3>
               <div className="flex items-center justify-center space-x-1">
-                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" />
-                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce delay-75" />
-                <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce delay-150" />
+                <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-bounce" />
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce delay-75" />
+                <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-bounce delay-150" />
               </div>
               <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-                Vytvářím personalizované inzeráty a příspěvky pro vybrané platformy
+                🌱 Vytvářím personalizované inzeráty a příspěvky pro vybrané platformy
               </p>
             </div>
             
             {/* Progress indicator */}
             <div className="w-48 h-1 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full animate-pulse loading-progress" />
+              <div className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full animate-pulse loading-progress" />
             </div>
           </div>
         </div>
@@ -836,25 +840,36 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="input">
-            <Upload className="w-4 h-4 mr-2" />
-            Vstup
+          <TabsTrigger value="input" className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold flex items-center justify-center">1</div>
+            <Upload className="w-4 h-4" />
+            <span className="hidden sm:inline">Vstup</span>
           </TabsTrigger>
-          <TabsTrigger value="analysis" disabled={!analysisResults}>
-            <Target className="w-4 h-4 mr-2" />
-            Analýza
+          <TabsTrigger value="analysis" disabled={!analysisResults} className="flex items-center gap-2">
+            <div className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+              analysisResults ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+            }`}>2</div>
+            <Target className="w-4 h-4" />
+            <span className="hidden sm:inline">Analýza</span>
           </TabsTrigger>
-          <TabsTrigger value="config" disabled={!analysisResults}>
-            <Sparkles className="w-4 h-4 mr-2" />
-            Nastavení
+          <TabsTrigger value="config" disabled={!analysisResults} className="flex items-center gap-2">
+            <div className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+              analysisResults ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+            }`}>3</div>
+            <Sparkles className="w-4 h-4" />
+            <span className="hidden sm:inline">Nastavení</span>
           </TabsTrigger>
-          <TabsTrigger value="results" disabled={!analysisResults}>
-            <Eye className="w-4 h-4 mr-2" />
-            Výsledky
+          <TabsTrigger value="results" disabled={!analysisResults} className="flex items-center gap-2">
+            <div className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+              analysisResults ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+            }`}>4</div>
+            <Eye className="w-4 h-4" />
+            <span className="hidden sm:inline">Výsledky</span>
           </TabsTrigger>
-          <TabsTrigger value="history">
-            <History className="w-4 h-4 mr-2" />
-            Historie
+          <TabsTrigger value="history" className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-gray-500 dark:bg-gray-600 text-white text-xs font-bold flex items-center justify-center">📚</div>
+            <History className="w-4 h-4" />
+            <span className="hidden sm:inline">Historie</span>
           </TabsTrigger>
         </TabsList>
 

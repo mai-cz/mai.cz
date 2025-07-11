@@ -244,19 +244,20 @@ const CreateAgentPage = () => {
         {/* Subtle hover overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         
-        {/* Lock overlay for unavailable agents */}
+        {/* Minimalist lock overlay for unavailable agents */}
         {!isAvailable && (
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/20 to-slate-800/10 backdrop-blur-[1px] z-10">
-            <div className="absolute top-5 right-5">
-              <div className="w-11 h-11 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
-                <Lock className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+          <div className="absolute inset-0 bg-white/60 dark:bg-gray-900/60 backdrop-blur-[1px] z-10">
+            {/* Simple lock indicator in top right */}
+            <div className="absolute top-6 right-6">
+              <div className="w-10 h-10 bg-white/90 dark:bg-gray-800/90 rounded-full flex items-center justify-center shadow-sm border border-gray-200 dark:border-gray-700">
+                <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500" />
               </div>
             </div>
-            <div className="absolute bottom-5 left-5 right-5">
-              <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">
-                  🚀 Připravujeme pro vás
-                </p>
+            
+            {/* Simple status badge in top left */}
+            <div className="absolute top-6 left-6">
+              <div className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400 shadow-sm border border-gray-200 dark:border-gray-700">
+                Připravujeme
               </div>
             </div>
           </div>
@@ -381,24 +382,24 @@ const CreateAgentPage = () => {
         
         {/* Premium Hero Section */}
         <div className="relative overflow-hidden">
-          {/* Background layers */}
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/15 via-purple-500/10 to-indigo-500/15 rounded-3xl" />
+          {/* Clean background layers for light mode */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white via-gray-50/50 to-slate-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-gray-100/20 via-slate-100/15 to-gray-100/20 dark:from-blue-500/15 dark:via-purple-500/10 dark:to-indigo-500/15 rounded-3xl" />
           
           {/* Subtle pattern overlay */}
-          <div className="absolute inset-0 opacity-5 dark:opacity-10">
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/20 to-transparent rounded-3xl" />
+          <div className="absolute inset-0 opacity-3 dark:opacity-10">
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/30 to-transparent rounded-3xl" />
           </div>
           
-          {/* Border glow */}
-          <div className="absolute inset-0 rounded-3xl border border-white/30 dark:border-slate-700/50 shadow-xl shadow-blue-500/5 dark:shadow-slate-900/20" />
+          {/* Clean border */}
+          <div className="absolute inset-0 rounded-3xl border border-gray-200/60 dark:border-slate-700/50 shadow-lg shadow-gray-500/5 dark:shadow-slate-900/20" />
           
           <div className="relative px-8 py-8">
             <div className="flex items-center justify-between">
               {/* Left side - Title */}
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-purple-500/20 dark:from-blue-400/30 dark:to-purple-400/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/10 dark:shadow-slate-900/20 border border-white/20 dark:border-slate-700/30">
-                  <Brain className="h-8 w-8 text-slate-700 dark:text-white" />
+                <div className="w-16 h-16 bg-gradient-to-br from-gray-100/60 to-slate-100/40 dark:from-blue-400/30 dark:to-purple-400/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-md shadow-gray-500/10 dark:shadow-slate-900/20 border border-gray-200/50 dark:border-slate-700/30">
+                  <Brain className="h-8 w-8 text-slate-600 dark:text-white" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-slate-800 dark:text-white tracking-tight">

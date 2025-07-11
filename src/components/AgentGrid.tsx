@@ -110,10 +110,10 @@ const AgentGrid = () => {
     },
     {
       id: 3,
-      name: "E-shop Auditor",
+      name: "E-shop Copy Architect",
       description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
       category: "e-commerce",
-      slug: "e-shop-copy-architect",
+      slug: "eshop-copy-architect",
       features: [
         "Popis produktu ve stylu značky",
         "Konverzní optimalizace",
@@ -124,7 +124,7 @@ const AgentGrid = () => {
         "SEO meta popisky",
         "Konverzní doporučení"
       ],
-      timeSavingsPerMonth: 24,
+      timeSavingsPerMonth: 25,
       moneySavingsPerMonth: 35000,
       roi: 450,
       icon: FileText,
@@ -132,7 +132,7 @@ const AgentGrid = () => {
     },
     {
       id: 4,
-      name: "Reality a Auto Asistent",
+      name: "Reality & Auto Asistent",
       description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
       category: "reality",
       slug: "reality-auto-asistent",

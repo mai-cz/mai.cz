@@ -668,7 +668,7 @@ const MarketplaceSharedPost: React.FC = () => {
                       />
                     ) : (
                       <div 
-                        className="prose prose-gray dark:prose-invert max-w-none"
+                        className="prose prose-gray dark:prose-invert max-w-none prose-slate dark:prose-slate-invert [&>*]:text-gray-800 dark:[&>*]:text-gray-100 [&>p]:leading-relaxed [&>p]:text-base dark:[&>p]:text-gray-200"
                         dangerouslySetInnerHTML={{ 
                           __html: markdownToHtml(post.description || '') 
                         }}
@@ -709,8 +709,8 @@ const MarketplaceSharedPost: React.FC = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <Tag className="h-5 w-5 text-muted-foreground" />
-                        <span className="text-muted-foreground font-medium">Kategorie:</span>
+                        <Tag className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                        <span className="text-gray-600 dark:text-gray-300 font-medium">Kategorie:</span>
                         {isEditing ? (
                           <Input
                             value={editedPost.category || ''}
@@ -726,9 +726,9 @@ const MarketplaceSharedPost: React.FC = () => {
                     
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <Calendar className="h-5 w-5 text-muted-foreground" />
-                        <span className="text-muted-foreground font-medium">Vytvořeno:</span>
-                        <span className="text-sm">{formatDate(post.created_at)}</span>
+                        <Calendar className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                        <span className="text-gray-600 dark:text-gray-300 font-medium">Vytvořeno:</span>
+                        <span className="text-sm text-gray-800 dark:text-gray-200">{formatDate(post.created_at)}</span>
                       </div>
                     </div>
                   </div>
@@ -934,26 +934,26 @@ const MarketplaceSharedPost: React.FC = () => {
                   
                   <Separator />
                   
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">Platforma:</span>
-                      <Badge variant="outline">{post.platform}</Badge>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">Formát:</span>
-                      <span className="text-sm font-medium">{post.output_format}</span>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">Jazyk:</span>
-                      <span className="text-sm font-medium">{post.language?.toUpperCase()}</span>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">Tón:</span>
-                      <span className="text-sm font-medium capitalize">{post.tone}</span>
-                    </div>
+                                      <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600 dark:text-gray-300 text-sm">Platforma:</span>
+                        <Badge variant="outline">{post.platform}</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600 dark:text-gray-300 text-sm">Formát:</span>
+                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{post.output_format}</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600 dark:text-gray-300 text-sm">Jazyk:</span>
+                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{post.language?.toUpperCase()}</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600 dark:text-gray-300 text-sm">Tón:</span>
+                        <span className="text-sm font-medium capitalize text-gray-800 dark:text-gray-200">{post.tone}</span>
+                      </div>
 
                     {post.seo_optimized && (
                       <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 dark:bg-green-950/20 p-2 rounded-lg">
@@ -973,15 +973,15 @@ const MarketplaceSharedPost: React.FC = () => {
                   </CardHeader>
                   
                   <CardContent className="space-y-3">
-                    <div className="text-sm text-muted-foreground">
-                      Tento příspěvek byl optimalizován pro platformu <strong>{post.platform}</strong> 
+                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                      Tento příspěvek byl optimalizován pro platformu <strong className="text-gray-800 dark:text-gray-100">{post.platform}</strong> 
                       s ohledem na specifické požadavky a nejlepší praktiky této platformy.
                     </div>
                     
                     {post.engagement_data && (
                       <div className="pt-3 border-t">
-                        <div className="text-sm font-medium mb-2">Engagement data:</div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-sm font-medium mb-2 text-gray-800 dark:text-gray-200">Engagement data:</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300">
                           Data o interakcích a optimalizaci pro lepší dosah
                         </div>
                       </div>
