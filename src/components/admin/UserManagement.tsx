@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
-import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare } from "lucide-react";
+import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare, Activity, FileText, Code, Users as UsersIcon, Copy, Download } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,7 +20,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MessageSquare as MessageSquareIcon, Activity, FileText, Code, Users as UsersIcon } from "lucide-react";
+import { MessageSquare as MessageSquareIcon, Activity as ActivityIcon, FileText as FileTextIcon, Code as CodeIcon, Users as UsersIconIcon } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 
@@ -61,12 +61,21 @@ interface UserData {
 }
 
 interface UserActivity {
-  type: 'login' | 'quick_function' | 'community_post' | 'data_upload' | 'news_view' | 'marketplace_agent' | 'user_activity' | 'community_message' | 'brand_activity';
+  type: 'login' | 'quick_function' | 'community_post' | 'data_upload' | 'news_view' | 'marketplace_agent' | 'user_activity' | 'community_message' | 'brand_activity' | 'marketplace_analysis';
   title: string;
   description?: string;
   timestamp: string;
   icon: React.ReactNode;
   color: string;
+  content?: string; // Vygenerovaný obsah pro prohlížení
+  metadata?: any; // Dodatečná metadata
+  itemId?: string; // ID záznamu pro načtení detailů
+}
+
+interface ActivityDetailModalProps {
+  activity: UserActivity | null;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const getRoleBadgeColor = (role: UserRole) => {
@@ -115,10 +124,182 @@ const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string
   );
 };
 
+// Komponenta pro detail aktivity s možností prohlížení obsahu
+function ActivityDetailModal({ activity, isOpen, onClose }: ActivityDetailModalProps) {
+  const [fullContent, setFullContent] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const loadFullContent = async () => {
+    if (!activity || !activity.itemId) return;
+    
+    setIsLoading(true);
+    try {
+      let content = '';
+      
+      if (activity.type === 'quick_function') {
+        const { data } = await supabase
+          .from('quick_function_history')
+          .select('generated_content, input_data')
+          .eq('id', activity.itemId)
+          .single();
+        
+        if (data) {
+          content = data.generated_content;
+        }
+      } else if (activity.type === 'marketplace_agent' || activity.type === 'marketplace_analysis') {
+        const { data } = await supabase
+          .from('marketplace_analysis_history')
+          .select('generated_ads, product_analysis')
+          .eq('id', activity.itemId)
+          .single();
+        
+        if (data) {
+          // Zkombinujeme všechny vygenerované inzeráty
+          const ads = data.generated_ads || [];
+          content = ads.map((ad: any, index: number) => 
+            `**${ad.platform || 'Platform'} ${index + 1}:**\n\n${ad.description || ad.content || ''}\n\n---\n\n`
+          ).join('');
+        }
+      } else if (activity.type === 'community_post') {
+        const { data } = await supabase
+          .from('community_posts')
+          .select('content, title')
+          .eq('id', activity.itemId)
+          .single();
+        
+        if (data) {
+          content = `**${data.title}**\n\n${data.content}`;
+        }
+      }
+      
+      setFullContent(content || activity.content || 'Obsah není dostupný');
+    } catch (error) {
+      console.error('Error loading full content:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se načíst detaily aktivity",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && activity) {
+      loadFullContent();
+    }
+  }, [isOpen, activity]);
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(fullContent);
+    toast({
+      title: "Zkopírováno!",
+      description: "Obsah byl zkopírován do schránky"
+    });
+  };
+
+  const downloadAsFile = () => {
+    const blob = new Blob([fullContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activity?.title.replace(/[^a-z0-9]/gi, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <div className={`${activity?.color} p-2 bg-muted rounded-lg`}>
+              {activity?.icon}
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">{activity?.title}</h3>
+              <p className="text-sm text-muted-foreground">
+                {activity?.timestamp && new Date(activity.timestamp).toLocaleDateString('cs-CZ', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </p>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4 mt-6">
+          {activity?.description && (
+            <div>
+              <h4 className="font-medium text-sm mb-2">Popis aktivity:</h4>
+              <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
+                {activity.description}
+              </p>
+            </div>
+          )}
+
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-medium text-sm">Vygenerovaný obsah:</h4>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={copyToClipboard} disabled={!fullContent}>
+                  <Copy className="h-4 w-4 mr-2" />
+                  Kopírovat
+                </Button>
+                <Button size="sm" variant="outline" onClick={downloadAsFile} disabled={!fullContent}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Stáhnout
+                </Button>
+              </div>
+            </div>
+            
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span className="ml-2 text-sm text-muted-foreground">Načítám obsah...</span>
+              </div>
+            ) : (
+              <div className="bg-muted/30 p-4 rounded-lg max-h-96 overflow-y-auto">
+                <pre className="whitespace-pre-wrap text-sm text-foreground font-mono leading-relaxed">
+                  {fullContent || 'Žádný obsah k zobrazení'}
+                </pre>
+              </div>
+            )}
+          </div>
+
+          {activity?.metadata && (
+            <details className="border border-border rounded-lg">
+              <summary className="p-3 cursor-pointer text-sm font-medium hover:bg-muted/30">
+                Technické detaily
+              </summary>
+              <div className="p-3 border-t border-border bg-muted/10">
+                <pre className="text-xs text-muted-foreground overflow-x-auto">
+                  {JSON.stringify(activity.metadata, null, 2)}
+                </pre>
+              </div>
+            </details>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // Komponenta pro aktivity uživatele
 function UserActivitiesCard({ userId }: { userId: string }) {
   const [activities, setActivities] = useState<UserActivity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedActivity, setSelectedActivity] = useState<UserActivity | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [filter, setFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'date' | 'type'>('date');
 
   const fetchUserActivities = async () => {
     try {
@@ -128,10 +309,10 @@ function UserActivitiesCard({ userId }: { userId: string }) {
       // Načíst rychlé funkce
       const { data: quickFunctions } = await supabase
         .from('quick_function_history')
-        .select('created_at, function_title, function_type')
+        .select('id, created_at, function_title, function_type, generated_content')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(20);
 
       if (quickFunctions) {
         quickFunctions.forEach(qf => {
@@ -141,44 +322,48 @@ function UserActivitiesCard({ userId }: { userId: string }) {
             description: `${qf.function_title || qf.function_type}`,
             timestamp: qf.created_at,
             icon: <Zap className="w-4 h-4" />,
-            color: 'text-blue-600 dark:text-blue-400'
+            color: 'text-blue-600 dark:text-blue-400',
+            content: qf.generated_content?.substring(0, 200) + '...',
+            itemId: qf.id
           });
         });
       }
 
-              // Načíst monstera agent výstupy
+      // Načíst marketplace analýzy
       try {
-        const { data: marketplaceOutputs } = await supabase
-          .from('marketplace_agent_history')
-          .select('created_at, analysis_type, platform')
+        const { data: marketplaceAnalyses } = await supabase
+          .from('marketplace_analysis_history')
+          .select('id, created_at, analysis_type, product_name, generated_ads')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(10);
+          .limit(15);
 
-        if (marketplaceOutputs) {
-          marketplaceOutputs.forEach(output => {
+        if (marketplaceAnalyses) {
+          marketplaceAnalyses.forEach(analysis => {
+            const adCount = Array.isArray(analysis.generated_ads) ? analysis.generated_ads.length : 0;
             activitiesData.push({
-              type: 'marketplace_agent',
-              title: 'Monstera agent',
-              description: `${output.analysis_type || 'Analýza'} - ${output.platform || 'N/A'}`,
-              timestamp: output.created_at,
-              icon: <MessageSquareIcon className="w-4 h-4" />,
-              color: 'text-orange-600 dark:text-orange-400'
+              type: 'marketplace_analysis',
+              title: 'Monstera agent - Analýza',
+              description: `${analysis.product_name || 'Produkt'} (${adCount} inzerátů)`,
+              timestamp: analysis.created_at,
+              icon: <Brain className="w-4 h-4" />,
+              color: 'text-orange-600 dark:text-orange-400',
+              itemId: analysis.id
             });
           });
         }
       } catch (error) {
-        // Tabulka neexistuje - ignorujeme
+        console.log('Marketplace analysis table not available');
       }
 
       // Načíst user activities (obecné aktivity)
       try {
         const { data: userActivities } = await supabase
           .from('user_activities')
-          .select('created_at, activity_type, title, description')
+          .select('id, created_at, activity_type, title, description, metadata')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(10);
+          .limit(15);
 
         if (userActivities) {
           userActivities.forEach(activity => {
@@ -188,21 +373,24 @@ function UserActivitiesCard({ userId }: { userId: string }) {
               description: activity.description,
               timestamp: activity.created_at,
               icon: <FileText className="w-4 h-4" />,
-              color: 'text-indigo-600 dark:text-indigo-400'
+              color: 'text-indigo-600 dark:text-indigo-400',
+              metadata: activity.metadata,
+              content: activity.metadata?.output_content || activity.description,
+              itemId: activity.id
             });
           });
         }
       } catch (error) {
-        // Tabulka neexistuje - ignorujeme
+        console.log('User activities table not available');
       }
 
       // Načíst příspěvky v komunitě
       const { data: communityPosts } = await supabase
         .from('community_posts')
-        .select('created_at, title, content')
+        .select('id, created_at, title, content')
         .eq('author_id', userId)
         .order('created_at', { ascending: false })
-        .limit(8);
+        .limit(10);
 
       if (communityPosts) {
         communityPosts.forEach(post => {
@@ -212,7 +400,9 @@ function UserActivitiesCard({ userId }: { userId: string }) {
             description: post.title || post.content?.substring(0, 50) + '...',
             timestamp: post.created_at,
             icon: <MessageSquareIcon className="w-4 h-4" />,
-            color: 'text-green-600 dark:text-green-400'
+            color: 'text-green-600 dark:text-green-400',
+            content: post.content,
+            itemId: post.id
           });
         });
       }
@@ -221,10 +411,10 @@ function UserActivitiesCard({ userId }: { userId: string }) {
       try {
         const { data: communityMessages } = await supabase
           .from('community_messages')
-          .select('created_at, content')
+          .select('id, created_at, content')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(5);
+          .limit(8);
 
         if (communityMessages) {
           communityMessages.forEach(message => {
@@ -234,47 +424,50 @@ function UserActivitiesCard({ userId }: { userId: string }) {
               description: message.content?.substring(0, 50) + '...',
               timestamp: message.created_at,
               icon: <MessageSquareIcon className="w-4 h-4" />,
-              color: 'text-emerald-600 dark:text-emerald-400'
+              color: 'text-emerald-600 dark:text-emerald-400',
+              content: message.content,
+              itemId: message.id
             });
           });
         }
       } catch (error) {
-        // Tabulka neexistuje - ignorujeme
+        console.log('Community messages table not available');
       }
 
-      // Načíst nahrání dat (pokud existuje tabulka)
+      // Načíst nahrání dat
       try {
         const { data: uploads } = await supabase
-          .from('user_data_uploads')
-          .select('created_at, filename, file_type')
+          .from('user_files')
+          .select('id, created_at, file_name, file_type, file_size')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(5);
+          .limit(8);
 
         if (uploads) {
           uploads.forEach(upload => {
             activitiesData.push({
               type: 'data_upload',
-              title: 'Nahrání dat',
-              description: upload.filename || `${upload.file_type} soubor`,
+              title: 'Nahrání souboru',
+              description: `${upload.file_name} (${upload.file_type}, ${(upload.file_size / 1024).toFixed(1)} KB)`,
               timestamp: upload.created_at,
               icon: <FileText className="w-4 h-4" />,
-              color: 'text-purple-600 dark:text-purple-400'
+              color: 'text-purple-600 dark:text-purple-400',
+              itemId: upload.id
             });
           });
         }
       } catch (error) {
-        // Tabulka neexistuje - ignorujeme
+        console.log('User files table not available');
       }
 
       // Načíst brand memory aktivity
       try {
         const { data: brandActivities } = await supabase
           .from('brand_profiles')
-          .select('created_at, name, updated_at')
+          .select('id, created_at, name, updated_at')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
-          .limit(3);
+          .limit(5);
 
         if (brandActivities) {
           brandActivities.forEach(brand => {
@@ -284,30 +477,35 @@ function UserActivitiesCard({ userId }: { userId: string }) {
               description: `Práce s brand profilem: ${brand.name}`,
               timestamp: brand.updated_at || brand.created_at,
               icon: <User className="w-4 h-4" />,
-              color: 'text-pink-600 dark:text-pink-400'
+              color: 'text-pink-600 dark:text-pink-400',
+              itemId: brand.id
             });
           });
         }
       } catch (error) {
-        // Tabulka neexistuje - ignorujeme
+        console.log('Brand profiles table not available');
       }
 
-      // Přidat informaci o posledním přihlášení jako aktivitu
-      const { data: userAuth } = await supabase.auth.admin.getUserById(userId);
-      if (userAuth?.user?.last_sign_in_at) {
-        activitiesData.push({
-          type: 'login',
-          title: 'Přihlášení',
-          description: 'Uživatel se přihlásil do systému',
-          timestamp: userAuth.user.last_sign_in_at,
-          icon: <User className="w-4 h-4" />,
-          color: 'text-gray-600 dark:text-gray-400'
-        });
+      // Přidat informaci o posledním přihlášení
+      try {
+        const { data: userAuth } = await supabase.auth.admin.getUserById(userId);
+        if (userAuth?.user?.last_sign_in_at) {
+          activitiesData.push({
+            type: 'login',
+            title: 'Přihlášení do systému',
+            description: 'Uživatel se přihlásil do aplikace',
+            timestamp: userAuth.user.last_sign_in_at,
+            icon: <User className="w-4 h-4" />,
+            color: 'text-gray-600 dark:text-gray-400'
+          });
+        }
+      } catch (error) {
+        console.log('Could not fetch auth data');
       }
 
-      // Seřadit podle času a vzít jen posledních 20 aktivit
+      // Seřadit podle času a vzít jen posledních 50 aktivit
       activitiesData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-      setActivities(activitiesData.slice(0, 20));
+      setActivities(activitiesData.slice(0, 50));
 
     } catch (error) {
       console.error('Error fetching user activities:', error);
@@ -327,53 +525,171 @@ function UserActivitiesCard({ userId }: { userId: string }) {
     const now = new Date();
     const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
     
-    if (diffInHours < 24) {
+    if (diffInHours < 1) {
+      return 'před chvílí';
+    } else if (diffInHours < 24) {
       return `před ${Math.floor(diffInHours)} hodinami`;
     } else if (diffInHours < 48) {
       return 'včera';
     } else {
-      return date.toLocaleDateString('cs-CZ');
+      return date.toLocaleDateString('cs-CZ', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     }
   };
 
+  const getFilteredActivities = () => {
+    let filtered = activities;
+    
+    if (filter !== 'all') {
+      filtered = activities.filter(activity => activity.type === filter);
+    }
+    
+    if (sortBy === 'type') {
+      filtered = [...filtered].sort((a, b) => a.type.localeCompare(b.type));
+    }
+    
+    return filtered;
+  };
+
+  const getActivityTypeLabel = (type: string) => {
+    const labels = {
+      'quick_function': 'Rychlé funkce',
+      'marketplace_analysis': 'Monstera agent',
+      'community_post': 'Komunitní příspěvky',
+      'community_message': 'Chat zprávy',
+      'data_upload': 'Nahrané soubory',
+      'brand_activity': 'Brand profily',
+      'user_activity': 'Obecné aktivity',
+      'login': 'Přihlášení'
+    };
+    return labels[type as keyof typeof labels] || type;
+  };
+
+  const openActivityDetail = (activity: UserActivity) => {
+    setSelectedActivity(activity);
+    setIsDetailModalOpen(true);
+  };
+
+  const hasViewableContent = (activity: UserActivity) => {
+    return ['quick_function', 'marketplace_analysis', 'community_post', 'community_message'].includes(activity.type);
+  };
+
+  const filteredActivities = getFilteredActivities();
+  const activityTypes = [...new Set(activities.map(a => a.type))];
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MessageSquareIcon className="h-5 w-5" />
-          Poslední aktivity
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ActivityIcon className="h-5 w-5" />
+            Aktivity uživatele ({activities.length})
+          </CardTitle>
+          
+          {/* Filtry a řazení */}
+          <div className="flex gap-2 mt-3">
+            <select 
+              value={filter} 
+              onChange={(e) => setFilter(e.target.value)}
+              className="text-xs px-2 py-1 border border-border rounded-md bg-background"
+            >
+              <option value="all">Všechny aktivity</option>
+              {activityTypes.map(type => (
+                <option key={type} value={type}>
+                  {getActivityTypeLabel(type)}
+                </option>
+              ))}
+            </select>
+            
+            <select 
+              value={sortBy} 
+              onChange={(e) => setSortBy(e.target.value as 'date' | 'type')}
+              className="text-xs px-2 py-1 border border-border rounded-md bg-background"
+            >
+              <option value="date">Řadit podle data</option>
+              <option value="type">Řadit podle typu</option>
+            </select>
           </div>
-        ) : activities.length > 0 ? (
-          <div className="space-y-4">
-            {activities.map((activity, index) => (
-              <div key={index} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
-                <div className={`${activity.color} mt-0.5`}>
-                  {activity.icon}
+        </CardHeader>
+        
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              <span className="ml-3 text-sm text-muted-foreground">Načítám aktivity...</span>
+            </div>
+          ) : filteredActivities.length > 0 ? (
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {filteredActivities.map((activity, index) => (
+                <div key={index} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors">
+                  <div className={`${activity.color} mt-0.5`}>
+                    {activity.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground">{activity.title}</p>
+                        {activity.description && (
+                          <p className="text-xs text-muted-foreground truncate">{activity.description}</p>
+                        )}
+                        <div className="flex items-center gap-2 mt-1">
+                          <p className="text-xs text-muted-foreground">{formatActivityDate(activity.timestamp)}</p>
+                          <Badge variant="outline" className="text-xs px-1 py-0">
+                            {getActivityTypeLabel(activity.type)}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      {hasViewableContent(activity) && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openActivityDetail(activity)}
+                          className="h-6 px-2 text-xs"
+                        >
+                          <Eye className="h-3 w-3 mr-1" />
+                          Detail
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {activity.content && (
+                      <div className="mt-2 text-xs text-muted-foreground bg-background/50 p-2 rounded border">
+                        <p className="line-clamp-2">{activity.content}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground">{activity.title}</p>
-                  {activity.description && (
-                    <p className="text-xs text-muted-foreground truncate">{activity.description}</p>
-                  )}
-                  <p className="text-xs text-muted-foreground mt-1">{formatActivityDate(activity.timestamp)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8 text-muted-foreground">
-            <MessageSquareIcon className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Žádné aktivity nenalezeny</p>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <ActivityIcon className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>
+                {filter === 'all' 
+                  ? 'Žádné aktivity nenalezeny' 
+                  : `Žádné aktivity typu "${getActivityTypeLabel(filter)}" nenalezeny`
+                }
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Modal pro detail aktivity */}
+      <ActivityDetailModal 
+        activity={selectedActivity}
+        isOpen={isDetailModalOpen}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedActivity(null);
+        }}
+      />
+    </>
   );
 }
 
