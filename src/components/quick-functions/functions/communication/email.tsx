@@ -119,7 +119,7 @@ export const emailFunction: QuickFunction = {
   title: 'Email odpověď',
   description: 'Nemáte čas odpovídat na emaily? Napíšeme za vás.',
   icon: React.createElement(Mail, { className: "h-4 w-4" }),
-  category: 'communication',
+  category: 'podnikatelé',
   tier: 'top',
   badge: '⚡ Nejrychlejší',
   useCaseRelevance: ['customer-service', 'marketing', 'automation'],

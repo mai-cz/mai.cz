@@ -11,31 +11,257 @@ import { linkedinFunction } from "../functions/social/linkedin";
 import { productDescriptionFunction } from "../functions/business/product-description";
 
 // Import AI nástrojů
-import { videoTranscriptionFunction } from "../functions/ai-tools/video-transcription";
+// videoTranscriptionFunction moved to studenti category
 
-// Registr všech funkcí
-export const quickFunctionRegistry: QuickFunction[] = [
-  // TOP funkce
+// Import funkcí pro eshopaře
+import { 
+  auditEshopFunction,
+  analyzaProduktuFunction,
+  aiChatbotFunction,
+  eshopNewsletterFunction,
+  faqGeneratorFunction,
+  productReviewsResponseFunction,
+  returnExchangeEmailFunction,
+  crossSellRecommendationsFunction
+} from "../functions/eshopaři";
+
+// Import funkcí pro bazaristy
+import {
+  bazosAbarAdsFunction,
+  facebookMarketplaceFunction,
+  pricingNegotiationFunction,
+  photoDescriptionGuideFunction,
+  buyerInquiryResponsesFunction
+} from "../functions/bazaristi";
+
+// Import funkcí pro markeťáky
+import {
+  facebookInstagramAdsFunction,
+  googleAdsCopyFunction,
+  emailMarketingCampaignFunction,
+  influencerOutreachFunction,
+  brandMessagingFunction
+} from "../functions/markeťáci";
+
+// Import funkcí pro realiťáky
+import {
+  propertyListingFunction,
+  propertyPresentationFunction,
+  clientCommunicationFunction,
+  marketAnalysisFunction,
+  emailFollowUpFunction
+} from "../functions/realiťáci";
+
+// Import funkcí pro auto-moto
+import {
+  vehicleListingFunction,
+  technicalDescriptionFunction,
+  pricingEstimationFunction,
+  buyerInquiryFunction,
+  serviceCommunicationFunction
+} from "../functions/auto-moto";
+
+// Import funkcí pro freelancery
+import {
+  projectProposalFunction,
+  freelancerCommunicationFunction,
+  timeEstimationFunction,
+  invoicingFunction,
+  portfolioPresentationFunction
+} from "../functions/freelanceři";
+
+// Import funkcí pro podnikatele
+import {
+  businessPlanyFunction,
+  investorPitcheFunction,
+  financniAnalyzyFunction,
+  marketingStrategieFunction,
+  teamKomunikaceFunction
+} from "../functions/podnikatelé";
+
+// Import funkcí pro studenty
+import {
+  videoTranscriptionFunction,
+  textSummaryFunction,
+  essayPaperFunction,
+  presentationFunction,
+  studyPlanFunction
+} from "../functions/studenti";
+
+// Přidání ROI scores k funkcím
+const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
+  return functions.map(func => {
+    // Definice ROI scores pro jednotlivé funkce (1-10, kde 10 = nejvyšší ROI)
+    const roiScores: { [key: string]: number } = {
+      // TOP univerzální funkce
+      'email': 9,
+      'linkedin': 8,
+      'product-description': 8,
+      'sms': 7,
+      
+      // Eshopaři (vysoký ROI pro e-commerce)
+      'audit-eshop': 10,
+      'analyza-produktu': 9,
+      'ai-chatbot': 8,
+      'eshop-newsletter': 7,
+      'faq-generator': 8,
+      'product-reviews-response': 9,
+      'cross-sell-recommendations': 9,
+      'return-exchange-email': 6,
+      
+      // Bazaristi (rychlý prodej = vysoký ROI)
+      'bazos-sbazar-ads': 9,
+      'facebook-marketplace': 8,
+      'pricing-negotiation': 8,
+      'buyer-inquiry-responses': 7,
+      'photo-description-guide': 6,
+      
+      // Markeťáci (reklamní kampaně = vysoký ROI)
+      'facebook-instagram-ads': 10,
+      'google-ads-copy': 9,
+      'email-marketing-campaign': 8,
+      'brand-messaging': 7,
+      'influencer-outreach': 6,
+      
+      // Realiťáci (vysoká hodnota transakcí)
+      'property-listing': 10,
+      'email-follow-up': 9,
+      'property-presentation': 8,
+      'client-communication': 7,
+      'market-analysis': 6,
+      
+      // Auto/Moto (vysoká hodnota vozidel)
+      'vehicle-listing': 9,
+      'pricing-estimation': 8,
+      'buyer-inquiry': 7,
+      'technical-description': 6,
+      'service-communication': 5,
+      
+      // Freelanceři (přímý dopad na příjmy)
+      'project-proposal': 10,
+      'invoicing': 9,
+      'time-estimation': 8,
+      'freelancer-communication': 7,
+      'portfolio-presentation': 6,
+      
+      // Podnikatelé (strategický dopad)
+      'business-plany': 10,
+      'marketing-strategie': 9,
+      'investor-pitche': 8,
+      'financni-analyzy': 7,
+      'team-komunikace': 6,
+      
+      // Studenti (vzdělávací hodnota)
+      'video-transcription': 8,
+      'essay-paper': 7,
+      'text-summary': 6,
+      'presentation': 6,
+      'study-plan': 5
+    };
+    
+    return {
+      ...func,
+      roiScore: roiScores[func.id] || 5 // default ROI score
+    };
+  });
+};
+
+// Funkce pro seřazení funkcí podle ROI v rámci kategorií
+const sortFunctionsByROI = (functions: QuickFunction[]): QuickFunction[] => {
+  const categorizedFunctions = functions.reduce((acc, func) => {
+    if (!acc[func.category]) {
+      acc[func.category] = [];
+    }
+    acc[func.category].push(func);
+    return acc;
+  }, {} as { [key: string]: QuickFunction[] });
+
+  // Seřadit funkce v každé kategorii podle ROI (nejvyšší ROI první)
+  Object.keys(categorizedFunctions).forEach(category => {
+    categorizedFunctions[category].sort((a, b) => (b.roiScore || 0) - (a.roiScore || 0));
+  });
+
+  // Sloučit zpět do jednoho pole v pořadí kategorií
+  const orderedCategories = ['', 'eshopaři', 'bazaristi', 'markeťáci', 'realiťáci', 'auto-moto', 'freelanceři', 'podnikatelé', 'studenti'];
+  
+  return orderedCategories.reduce((result, category) => {
+    if (categorizedFunctions[category]) {
+      result.push(...categorizedFunctions[category]);
+    }
+    return result;
+  }, [] as QuickFunction[]);
+};
+
+// Základní seznam funkcí
+const baseFunctions: QuickFunction[] = [
+  // TOP funkce - nejvíce používané
   emailFunction,
   linkedinFunction,
   productDescriptionFunction,
-  videoTranscriptionFunction,
   smsFunction,
 
-  // Placeholder pro další funkce (budou implementovány postupně)
-  // audioTranscriptionFunction,
-  // instagramFunction,
-  // newsletterFunction,
-  // languageTranslationFunction,
-  // presentationMakerFunction,
-  // logoGeneratorFunction,
-  // facebookFunction,
-  // twitterFunction,
-  // youtubeFunction,
-  // blogFunction,
-  // adsFunction,
-  // contentIdeasFunction,
+  // Funkce pro eshopaře (seřazeno podle požadovaného pořadí)
+  auditEshopFunction,           // 1. Audit E-shopu - první místo
+  analyzaProduktuFunction,      // 2. Analýza produktu - druhé místo
+  faqGeneratorFunction,         // 3. FAQ generátor - třetí místo
+  eshopNewsletterFunction,      // 4. E-shop newsletter - čtvrté místo  
+  aiChatbotFunction,           // AI Chatbot
+  productReviewsResponseFunction,
+  returnExchangeEmailFunction,
+  crossSellRecommendationsFunction,
+
+  // Funkce pro bazaristy
+  bazosAbarAdsFunction,
+  facebookMarketplaceFunction,
+  pricingNegotiationFunction,
+  photoDescriptionGuideFunction,
+  buyerInquiryResponsesFunction,
+
+  // Funkce pro markeťáky
+  facebookInstagramAdsFunction,
+  googleAdsCopyFunction,
+  emailMarketingCampaignFunction,
+  influencerOutreachFunction,
+  brandMessagingFunction,
+
+  // Funkce pro realiťáky
+  propertyListingFunction,
+  propertyPresentationFunction,
+  clientCommunicationFunction,
+  marketAnalysisFunction,
+  emailFollowUpFunction,
+
+  // Funkce pro auto-moto
+  vehicleListingFunction,
+  technicalDescriptionFunction,
+  pricingEstimationFunction,
+  buyerInquiryFunction,
+  serviceCommunicationFunction,
+
+  // Funkce pro freelancery
+  projectProposalFunction,
+  freelancerCommunicationFunction,
+  timeEstimationFunction,
+  invoicingFunction,
+  portfolioPresentationFunction,
+
+  // Funkce pro podnikatele
+  businessPlanyFunction,
+  investorPitcheFunction,
+  financniAnalyzyFunction,
+  marketingStrategieFunction,
+  teamKomunikaceFunction,
+
+  // Funkce pro studenty
+  videoTranscriptionFunction,
+  textSummaryFunction,
+  essayPaperFunction,
+  presentationFunction,
+  studyPlanFunction,
 ];
+
+// Exportovaný registr s ROI scores a seřazením
+export const quickFunctionRegistry: QuickFunction[] = sortFunctionsByROI(addROIScores(baseFunctions));
 
 // Export kategorií
 export { categories };

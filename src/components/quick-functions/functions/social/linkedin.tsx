@@ -156,14 +156,14 @@ const generatePrompt = (data: any): string => {
 };
 
 export const linkedinFunction: QuickFunction = {
-  id: 'linkedin-post',
-  title: 'LinkedIn příspěvek',
-  description: 'Chcete vybudovat personal brand? Vytvoříme příspěvek.',
+  id: 'linkedin',
+  title: 'LinkedIn post',
+  description: 'Napíšeme post, který na LinkedIn funguje.',
   icon: React.createElement(Linkedin, { className: "h-4 w-4" }),
-  category: 'social',
+  category: 'markeťáci',
   tier: 'top',
-  badge: '💼 Byznys',
-  useCaseRelevance: ['marketing', 'content'],
+  badge: '🚀 Virální',
+  useCaseRelevance: ['marketing', 'personal-branding'],
   formFields,
   generatePrompt
 }; 

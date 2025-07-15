@@ -1,18 +1,29 @@
 export type QuickFunctionTier = 'top' | 'high' | 'medium';
 
-export type QuickFunctionCategory = 'ai-tools' | 'communication' | 'social' | 'business' | 'content';
+export type QuickFunctionCategory = 
+  | 'all'
+  | 'eshopaři' 
+  | 'bazaristi'
+  | 'markeťáci'
+  | 'realiťáci'
+  | 'auto-moto'
+  | 'freelanceři'
+  | 'studenti'
+  | 'podnikatelé';
 
 export interface QuickFunction {
   id: string;
   title: string;
   description: string;
   icon: React.ReactNode;
+  image?: string; // URL obrázku z Unsplash pro preview
   category: QuickFunctionCategory;
   tier: QuickFunctionTier;
   badge: string;
   useCaseRelevance: string[];
   formFields: FormField[];
   generatePrompt: (data: FormData) => string;
+  roiScore?: number; // 1-10, kde 10 = nejvyšší ROI
 }
 
 export interface FormField {

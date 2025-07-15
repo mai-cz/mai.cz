@@ -36,9 +36,14 @@ export type Database = {
           generated_ads: Json
           generated_platforms: string[]
           id: string
+          is_public: boolean | null
           product_analysis: Json
           product_name: string
           recommendations: Json
+          share_description: string | null
+          share_title: string | null
+          share_token: string | null
+          shared_at: string | null
           source_data: Json | null
           updated_at: string | null
           uploaded_images: string[] | null
@@ -52,9 +57,14 @@ export type Database = {
           generated_ads: Json
           generated_platforms: string[]
           id?: string
+          is_public?: boolean | null
           product_analysis: Json
           product_name: string
           recommendations: Json
+          share_description?: string | null
+          share_title?: string | null
+          share_token?: string | null
+          shared_at?: string | null
           source_data?: Json | null
           updated_at?: string | null
           uploaded_images?: string[] | null
@@ -68,9 +78,14 @@ export type Database = {
           generated_ads?: Json
           generated_platforms?: string[]
           id?: string
+          is_public?: boolean | null
           product_analysis?: Json
           product_name?: string
           recommendations?: Json
+          share_description?: string | null
+          share_title?: string | null
+          share_token?: string | null
+          shared_at?: string | null
           source_data?: Json | null
           updated_at?: string | null
           uploaded_images?: string[] | null

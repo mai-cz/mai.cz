@@ -111,13 +111,13 @@ const generatePrompt = (data: any): string => {
 };
 
 export const smsFunction: QuickFunction = {
-  id: 'sms-message',
+  id: 'sms',
   title: 'SMS zpráva',
-  description: 'Posíláte SMS zákazníkům? Napíšeme je za vás.',
+  description: 'Napíšeme SMS, kterou si zákazník přečte.',
   icon: React.createElement(MessageSquare, { className: "h-4 w-4" }),
-  category: 'communication',
-  tier: 'top',
-  badge: '📱 Mobile',
+  category: 'podnikatelé',
+  tier: 'high',
+  badge: '📱 SMS',
   useCaseRelevance: ['customer-service', 'marketing'],
   formFields,
   generatePrompt

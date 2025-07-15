@@ -131,15 +131,64 @@ const PlatformPreview: React.FC<PlatformPreviewProps> = ({ ad, onImageClick, onS
     }
   };
 
-  const handleViewDetail = () => {
+  const handleViewDetail = async () => {
     if (ad.postId) {
       navigate(`/marketplace/post/${ad.postId}`);
     } else {
-      toast({
-        title: "Nedostupné",
-        description: "Detail příspěvku není k dispozici",
-        variant: "destructive",
-      });
+      // If postId doesn't exist, we need to create the post first
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          toast({
+            title: "Chyba",
+            description: "Nejste přihlášeni",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        // Create a temporary post for this ad
+        const { data: newPost, error } = await supabase
+          .from('marketplace_posts')
+          .insert({
+            user_id: user.id,
+            title: ad.title,
+            description: ad.description,
+            content: ad.description, // Use description as content
+            output_format: ad.platform || 'general',
+            price: ad.price,
+            images: ad.images || [],
+            platform: ad.platform,
+            category: ad.category || 'Ostatní',
+            hashtags: ad.hashtags || [],
+            is_published: true,
+            published_at: new Date().toISOString(),
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          })
+          .select('id')
+          .single();
+
+        if (error) {
+          console.error('Error creating post:', error);
+          toast({
+            title: "Chyba",
+            description: "Nepodařilo se vytvořit příspěvek",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        // Navigate to the newly created post
+        navigate(`/marketplace/post/${newPost.id}`);
+      } catch (error) {
+        console.error('Error creating post for detail view:', error);
+        toast({
+          title: "Chyba",
+          description: "Nepodařilo se otevřít detail příspěvku",
+          variant: "destructive",
+        });
+      }
     }
   };
 

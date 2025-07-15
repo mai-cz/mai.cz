@@ -31,7 +31,7 @@ import {
   extractProductDescription 
 } from '@/utils/marketplaceDataUtils';
 import { renderProgressIndicator } from '@/utils/marketplaceProgress';
-import HistoryTab from './marketplace/HistoryTab';
+import { HistoryTab } from './marketplace/HistoryTab';
 import InputTab from './marketplace/InputTab';
 import ConfigurationTab from './marketplace/ConfigurationTab';
 import AnalysisTab from './marketplace/AnalysisTab';
@@ -50,6 +50,7 @@ import {
 } from '@/modules/marketplace';
 import { saveMarketplacePosts, getMarketplacePostsByAnalysis } from '@/utils/marketplaceSharedPosts';
 import { useAuth } from '@/hooks/use-auth';
+import { useLocation } from 'react-router-dom';
 
 interface MarketplaceProdejceAgentProps {
   agentSlug: string;
@@ -71,6 +72,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
   const [productUrl, setProductUrl] = useState('');
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [analysisResults, setAnalysisResults] = useState<MarketplaceAnalysis | null>(null);
+  const [currentAnalysisId, setCurrentAnalysisId] = useState<string | null>(null);
 
   // Progress states for different modules
   const [scrapingProgress, setScrapingProgress] = useState<ScrapingProgress | null>(null);
@@ -121,6 +123,68 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 100);
   }, [activeTab]);
+
+  const location = useLocation();
+
+  // Load specific analysis on component mount if specified in URL
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const loadAnalysisId = searchParams.get('loadAnalysis');
+    
+    if (loadAnalysisId) {
+      loadAnalysisFromId(loadAnalysisId);
+    }
+  }, [location.search]);
+
+  /**
+   * Load analysis from database by ID
+   */
+  const loadAnalysisFromId = async (analysisId: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Chyba",
+          description: "Musíte být přihlášeni pro načtení analýzy",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Fetch analysis from database
+      const { data: analysisData, error } = await supabase
+        .from('marketplace_analysis_history')
+        .select('*')
+        .eq('id', analysisId)
+        .eq('user_id', session.user.id)
+        .single();
+
+      if (error || !analysisData) {
+        toast({
+          title: "Chyba",
+          description: "Analýza nebyla nalezena nebo k ní nemáte přístup",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Use existing loadHistoryItem function to reconstruct analysis
+      await loadHistoryItem(analysisData);
+      
+      toast({
+        title: "Analýza načtena",
+        description: `Načtena analýza: ${extractProductName(analysisData)}`
+      });
+
+    } catch (error) {
+      console.error('Error loading analysis from ID:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se načíst analýzu",
+        variant: "destructive"
+      });
+    }
+  };
 
   const logMarketplaceActivity = async (activityType: string, title: string, description: string, metadata: any = {}) => {
     try {
@@ -226,14 +290,16 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       
       // Log marketplace agent usage activity
       await logMarketplaceActivity(
-        'agent_usage', 
-                'Monstera Agent - Analýza URL',
+        'url_analysis', 
+        'Monstera Agent - Analýza URL',
         `Uživatel použil Monstera Agent pro analýzu produktu z URL: ${productUrl}`,
         { 
           analysis_type: 'url_analysis',
           product_url: productUrl,
           product_name: productAnalysis.title || 'Neznámý produkt',
-          platforms: agentConfig.platforms 
+          platforms: agentConfig.platforms,
+          analysis_id: null, // URL analysis doesn't save to database yet, so no ID
+          agent_slug: 'monstera'
         }
       );
       
@@ -244,11 +310,6 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       toast({
         title: "Úspěch",
         description: "Analýza URL dokončena úspěšně!"
-      });
-
-      await logMarketplaceActivity('url_analysis', 'Analýza URL', `Analýza URL dokončena úspěšně!`, {
-        url: productUrl,
-        analysis_result: JSON.stringify(mockAnalysis)
       });
 
     } catch (error) {
@@ -313,6 +374,9 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       
       // Debug log to see what we're getting
       console.log('Raw image analysis data from edge function:', imageAnalysis);
+      
+      // Extract analysisId for activity logging (from the raw response)
+      const analysisId = (analysisResult.data as any).analysisId || null;
       
       // Validate condition with proper TypeScript typing
       const validateCondition = (condition: string): 'new' | 'used' | 'refurbished' | 'for_parts' => {
@@ -380,19 +444,13 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
       setAnalysisResults(realAnalysis);
       
+      // Store the analysis ID for later use when generating content
+      if (analysisId) {
+        setCurrentAnalysisId(analysisId);
+      }
+      
       // Log marketplace agent usage activity
-      await logMarketplaceActivity(
-        'agent_usage', 
-                'Monstera Agent - Analýza obrázků',
-        `Uživatel použil Monstera Agent pro analýzu ${uploadedImages.length} obrázků produktu`,
-        { 
-          analysis_type: 'image_analysis',
-          images_count: uploadedImages.length,
-          product_name: imageAnalysis.productName || 'Neznámý produkt',
-          estimated_value: imageAnalysis.estimatedValue,
-          platforms: agentConfig.platforms 
-        }
-      );
+      // Note: Detailed activity is logged later after the analysis is complete
       
       // Note: History is now saved directly by edge function with better data quality
       
@@ -403,10 +461,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         description: "Analýza obrázků dokončena úspěšně!"
       });
 
-      await logMarketplaceActivity('image_analysis', 'Analýza obrázků', `Analýza obrázků dokončena úspěšně!`, {
-        image_urls: JSON.stringify(imageUrls),
-        analysis_result: JSON.stringify(realAnalysis)
-      });
+      // Note: Activity logging is now handled by edge function to prevent duplicates
 
     } catch (error) {
       toast({
@@ -579,13 +634,45 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       // Save updated analysis with generated ads to history
       let historyId: string | null = null;
       try {
-        historyId = await saveToHistory(
-          updatedAnalysis,
-          agentConfig,
-          agentConfig.outputFormats || [],
-          'image', // Default to image for now, could be improved
-          uploadedImages.map(img => img.url).filter(Boolean) as string[]
-        );
+        // Try to find existing analysis in current session first
+        const existingAnalysisId = await findCurrentAnalysisId();
+        
+        if (existingAnalysisId) {
+          // Update existing analysis with generated ads
+          const { error: updateError } = await supabase
+            .from('marketplace_analysis_history')
+            .update({
+              generated_ads: generatedAds,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', existingAnalysisId)
+            .eq('user_id', user.id);
+
+          if (updateError) {
+            console.warn('Failed to update existing analysis:', updateError);
+            // Fallback to creating new record
+            historyId = await saveToHistory(
+              updatedAnalysis,
+              agentConfig,
+              agentConfig.outputFormats || [],
+              'image',
+              uploadedImages.map(img => img.url).filter(Boolean) as string[]
+            );
+          } else {
+            historyId = existingAnalysisId;
+            console.log('Successfully updated existing analysis with generated ads:', historyId);
+          }
+        } else {
+          // Create new record if no existing analysis found
+          historyId = await saveToHistory(
+            updatedAnalysis,
+            agentConfig,
+            agentConfig.outputFormats || [],
+            'image',
+            uploadedImages.map(img => img.url).filter(Boolean) as string[]
+          );
+        }
+        
         console.log('Successfully saved generated ads to history with ID:', historyId);
       } catch (historyError) {
         console.warn('Failed to save generated ads to history:', historyError);
@@ -632,7 +719,9 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         {
           output_formats: agentConfig.outputFormats,
           generated_count: generatedAds.length,
-          product_name: analysisResults.productAnalysis.title
+          product_name: analysisResults.productAnalysis.title,
+          analysis_id: historyId, // Include analysis ID for navigation
+          agent_slug: 'monstera'
         }
       );
       
@@ -731,6 +820,17 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       
       setAnalysisResults(analysis);
       
+      // Restore uploaded images to state for proper display
+      if (item.uploaded_images && item.uploaded_images.length > 0) {
+        const restoredImages = item.uploaded_images.map((url: string, index: number) => ({
+          url: url,
+          filename: `image-${index + 1}.jpg`,
+          uploaded: true,
+          uploading: false
+        }));
+        setUploadedImages(restoredImages);
+      }
+      
       // Navigate to analysis tab to show the loaded data
       setActiveTab('analysis');
       
@@ -756,6 +856,12 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         variant: "destructive"
       });
     }
+  };
+
+  // Helper to find the current analysis ID if it exists
+  const findCurrentAnalysisId = async () => {
+    // Return the current analysis ID if we have it from this session
+    return currentAnalysisId;
   };
 
   // Progress indicator moved to utility file

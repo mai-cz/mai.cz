@@ -134,29 +134,27 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
               <div className="lg:col-span-1">
                 <h4 className="font-medium mb-4 text-foreground">Obrázky produktu</h4>
                 {(() => {
-                  // Kombinace všech dostupných obrázků z obou zdrojů
-                  const allImages: string[] = [];
+                  // Prioritize analysis images, fallback to uploaded images
+                  let imagesToShow: string[] = [];
                   
-                  // Přidej obrázky z analýzy
-                  if (analysisResults.productAnalysis.images && Array.isArray(analysisResults.productAnalysis.images)) {
-                    analysisResults.productAnalysis.images.forEach((imageUrl: string) => {
-                      if (imageUrl && typeof imageUrl === 'string' && imageUrl.trim()) {
-                        allImages.push(imageUrl);
-                      }
-                    });
+                  // First, try to use images from analysis results
+                  if (analysisResults.productAnalysis.images && Array.isArray(analysisResults.productAnalysis.images) && analysisResults.productAnalysis.images.length > 0) {
+                    imagesToShow = analysisResults.productAnalysis.images
+                      .filter((imageUrl: string) => imageUrl && typeof imageUrl === 'string' && imageUrl.trim())
+                      .slice(0, 4); // Limit to 4 images
+                  } 
+                  // Fallback to uploaded images only if no analysis images
+                  else if (uploadedImages.length > 0) {
+                    imagesToShow = uploadedImages
+                      .map(image => image.url)
+                      .filter(Boolean) // Remove null/undefined
+                      .slice(0, 4); // Limit to 4 images
                   }
                   
-                  // Přidej obrázky z uploadu (jen ty s URL)
-                  uploadedImages.forEach((image) => {
-                    if (image.url && !allImages.includes(image.url)) {
-                      allImages.push(image.url);
-                    }
-                  });
-                  
-                  if (allImages.length > 0) {
+                  if (imagesToShow.length > 0) {
                     return (
                       <div className="grid grid-cols-2 gap-3">
-                        {allImages.slice(0, 4).map((imageUrl: string, index: number) => (
+                        {imagesToShow.map((imageUrl: string, index: number) => (
                           <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted/20 shadow-sm">
                             <img
                               src={imageUrl}
@@ -174,8 +172,8 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
                     );
                   }
                   
-                  // Fallback pro uploading obrázky bez URL
-                  if (uploadedImages.length > 0) {
+                  // Show loading state for uploading images if no URLs yet
+                  if (uploadedImages.some(img => img.uploading)) {
                     return (
                       <div className="grid grid-cols-2 gap-3">
                         {uploadedImages.slice(0, 4).map((image, index) => (
@@ -193,7 +191,7 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({
                   return (
                     <div className="aspect-video bg-muted/10 rounded-lg flex flex-col items-center justify-center text-center p-6">
                       <ImageIcon className="w-8 h-8 text-muted-foreground mb-2" />
-                      <p className="text-sm text-muted-foreground">Žádné obrázky</p>
+                      <p className="text-sm text-muted-foreground">Žádné obrázky k zobrazení</p>
                     </div>
                   );
                 })()}

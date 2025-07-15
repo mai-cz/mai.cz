@@ -51,8 +51,7 @@ import {
   Download,
   Upload,
   CheckCircle,
-  AlertCircle,
-  FileText
+  AlertCircle
 } from 'lucide-react';
 
 const MarketplaceSharedPost: React.FC = () => {
@@ -210,11 +209,11 @@ const MarketplaceSharedPost: React.FC = () => {
           description: "Příspěvek byl úspěšně upraven"
         });
       } else {
-        throw new Error('Nepodařilo se uložit změny');
+        throw new Error('Nepodařilo se upravit příspěvek');
       }
     } catch (error) {
       toast({
-        title: "Chyba při ukládání",
+        title: "Chyba",
         description: error instanceof Error ? error.message : 'Neznámá chyba',
         variant: "destructive"
       });
@@ -223,19 +222,16 @@ const MarketplaceSharedPost: React.FC = () => {
     }
   };
 
-  // Handle publishing toggle
+  // Handle publish toggle
   const handleTogglePublish = async () => {
     if (!post) return;
 
     setIsPublishing(true);
     try {
-      let success;
-      if (post.is_published) {
-        success = await unpublishMarketplacePost(post.id);
-      } else {
-        success = await publishMarketplacePost(post.id);
-      }
-
+      const success = post.is_published 
+        ? await unpublishMarketplacePost(post.id)
+        : await publishMarketplacePost(post.id);
+      
       if (success) {
         setPost({ ...post, is_published: !post.is_published });
         toast({
@@ -410,11 +406,11 @@ const MarketplaceSharedPost: React.FC = () => {
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
-                onClick={() => navigate('/dashboard/monstera')}
+                onClick={() => navigate('/dashboard/agents/marketplace-prodejce')}
                 className="gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Zpět do Monstera Agenta
+                Zpět do Marketplace Agenta
               </Button>
               
               {/* Publication status */}
@@ -613,7 +609,7 @@ const MarketplaceSharedPost: React.FC = () => {
                       
                       {(post.price || isEditing) && (
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">💰</span>
+                          <DollarSign className="h-6 w-6 text-primary" />
                           {isEditing ? (
                             <Input
                               type="number"
@@ -639,26 +635,7 @@ const MarketplaceSharedPost: React.FC = () => {
                 
                 <CardContent className="space-y-6">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-semibold text-lg">Popis produktu</h3>
-                      {!isEditing && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(post.description || '');
-                            toast({
-                              title: "Zkopírováno!",
-                              description: "Popis produktu byl zkopírován do schránky",
-                            });
-                          }}
-                          className="gap-2"
-                        >
-                          <Copy className="h-3 w-3" />
-                          Kopírovat popis
-                        </Button>
-                      )}
-                    </div>
+                    <h3 className="font-semibold mb-3 text-lg">Popis produktu</h3>
                     {isEditing ? (
                       <Textarea
                         value={editedPost.description || ''}
@@ -668,7 +645,7 @@ const MarketplaceSharedPost: React.FC = () => {
                       />
                     ) : (
                       <div 
-                        className="prose prose-gray dark:prose-invert max-w-none prose-slate dark:prose-slate-invert [&>*]:text-gray-800 dark:[&>*]:text-gray-100 [&>p]:leading-relaxed [&>p]:text-base dark:[&>p]:text-gray-200"
+                        className="prose prose-gray dark:prose-invert max-w-none"
                         dangerouslySetInnerHTML={{ 
                           __html: markdownToHtml(post.description || '') 
                         }}
@@ -709,8 +686,8 @@ const MarketplaceSharedPost: React.FC = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <Tag className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-600 dark:text-gray-300 font-medium">Kategorie:</span>
+                        <Tag className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-muted-foreground font-medium">Kategorie:</span>
                         {isEditing ? (
                           <Input
                             value={editedPost.category || ''}
@@ -726,9 +703,9 @@ const MarketplaceSharedPost: React.FC = () => {
                     
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <Calendar className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-600 dark:text-gray-300 font-medium">Vytvořeno:</span>
-                        <span className="text-sm text-gray-800 dark:text-gray-200">{formatDate(post.created_at)}</span>
+                        <Calendar className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-muted-foreground font-medium">Vytvořeno:</span>
+                        <span className="text-sm">{formatDate(post.created_at)}</span>
                       </div>
                     </div>
                   </div>
@@ -815,102 +792,6 @@ const MarketplaceSharedPost: React.FC = () => {
                 </Card>
               )}
 
-              {/* Export Options */}
-              <Card className="shadow-lg">
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Download className="h-5 w-5 text-primary" />
-                    Export obsahu
-                  </CardTitle>
-                </CardHeader>
-                
-                <CardContent className="space-y-3">
-                  {/* Export all content */}
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start gap-3 h-12"
-                    onClick={() => {
-                      const exportData = {
-                        title: post.title,
-                        description: post.description,
-                        content: post.content,
-                        price: post.price,
-                        category: post.category,
-                        hashtags: post.hashtags,
-                        platform: post.platform,
-                        call_to_action: post.call_to_action,
-                        language: post.language,
-                        tone: post.tone,
-                        created_at: post.created_at
-                      };
-                      
-                      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `marketplace-post-${post.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      URL.revokeObjectURL(url);
-                      
-                      toast({
-                        title: "Export dokončen!",
-                        description: "Data byla exportována do JSON souboru",
-                      });
-                    }}
-                  >
-                    <Upload className="h-4 w-4" />
-                    <span>Exportovat jako JSON</span>
-                  </Button>
-
-                  {/* Export text only */}
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start gap-3 h-12"
-                    onClick={() => {
-                      const textContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
-                      
-                      const blob = new Blob([textContent], { type: 'text/plain' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `marketplace-post-${post.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`;
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      URL.revokeObjectURL(url);
-                      
-                      toast({
-                        title: "Export dokončen!",
-                        description: "Text byl exportován do TXT souboru",
-                      });
-                    }}
-                  >
-                    <FileText className="h-4 w-4" />
-                    <span>Exportovat jako TXT</span>
-                  </Button>
-
-                  {/* Copy all content */}
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start gap-3 h-12"
-                    onClick={() => {
-                      const allContent = `${post.title}\n\n${post.description}\n\n${post.content || ''}\n\nCena: ${post.price ? formatPrice(post.price) : 'N/A'}\nKategorie: ${post.category}\nHashtags: ${post.hashtags?.map(h => '#' + h).join(' ') || 'N/A'}${post.call_to_action ? '\n\nVýzva k akci: ' + post.call_to_action : ''}`;
-                      
-                      navigator.clipboard.writeText(allContent);
-                      toast({
-                        title: "Zkopírováno!",
-                        description: "Veškerý obsah byl zkopírován do schránky",
-                      });
-                    }}
-                  >
-                    <Copy className="h-4 w-4" />
-                    <span>Kopírovat vše</span>
-                  </Button>
-                </CardContent>
-              </Card>
-
               {/* Analytics & Info */}
               <Card className="shadow-lg">
                 <CardHeader className="pb-4">
@@ -934,26 +815,26 @@ const MarketplaceSharedPost: React.FC = () => {
                   
                   <Separator />
                   
-                                      <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-600 dark:text-gray-300 text-sm">Platforma:</span>
-                        <Badge variant="outline">{post.platform}</Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-600 dark:text-gray-300 text-sm">Formát:</span>
-                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{post.output_format}</span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-600 dark:text-gray-300 text-sm">Jazyk:</span>
-                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{post.language?.toUpperCase()}</span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-600 dark:text-gray-300 text-sm">Tón:</span>
-                        <span className="text-sm font-medium capitalize text-gray-800 dark:text-gray-200">{post.tone}</span>
-                      </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-sm">Platforma:</span>
+                      <Badge variant="outline">{post.platform}</Badge>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-sm">Formát:</span>
+                      <span className="text-sm font-medium">{post.output_format}</span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-sm">Jazyk:</span>
+                      <span className="text-sm font-medium">{post.language?.toUpperCase()}</span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-sm">Tón:</span>
+                      <span className="text-sm font-medium capitalize">{post.tone}</span>
+                    </div>
 
                     {post.seo_optimized && (
                       <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 dark:bg-green-950/20 p-2 rounded-lg">
@@ -973,15 +854,15 @@ const MarketplaceSharedPost: React.FC = () => {
                   </CardHeader>
                   
                   <CardContent className="space-y-3">
-                    <div className="text-sm text-gray-600 dark:text-gray-300">
-                      Tento příspěvek byl optimalizován pro platformu <strong className="text-gray-800 dark:text-gray-100">{post.platform}</strong> 
+                    <div className="text-sm text-muted-foreground">
+                      Tento příspěvek byl optimalizován pro platformu <strong>{post.platform}</strong> 
                       s ohledem na specifické požadavky a nejlepší praktiky této platformy.
                     </div>
                     
                     {post.engagement_data && (
                       <div className="pt-3 border-t">
-                        <div className="text-sm font-medium mb-2 text-gray-800 dark:text-gray-200">Engagement data:</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-300">
+                        <div className="text-sm font-medium mb-2">Engagement data:</div>
+                        <div className="text-xs text-muted-foreground">
                           Data o interakcích a optimalizaci pro lepší dosah
                         </div>
                       </div>
@@ -1054,23 +935,23 @@ const MarketplaceSharedPost: React.FC = () => {
                         </CardContent>
                       </Card>
                     </DialogTrigger>
-                                         <DialogContent className="max-w-[70vw] w-full max-h-[70vh] overflow-y-auto p-0">
-                       <DialogHeader className="px-6 py-4 border-b">
-                         <DialogTitle className="flex items-center gap-2">
-                           <div className="w-6 h-6 bg-orange-600 rounded text-white flex items-center justify-center font-bold text-xs">B</div>
-                           Náhled na Bazoš.cz - Detail inzerátu
-                         </DialogTitle>
-                       </DialogHeader>
-                       <div className="p-6">
-                         <div className="flex justify-center">
-                           <PlatformPreview 
-                             ad={{...convertToGeneratedAd(post), platform: 'bazos-detail'}}
-                             onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
-                             onShare={(platform, content) => handleShare(platform)}
-                           />
-                         </div>
-                       </div>
-                     </DialogContent>
+                    <DialogContent className="max-w-[95vw] w-full max-h-[95vh] overflow-y-auto p-0">
+                      <DialogHeader className="px-6 py-4 border-b">
+                        <DialogTitle className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-orange-600 rounded text-white flex items-center justify-center font-bold text-xs">B</div>
+                          Náhled na Bazoš.cz - Detail inzerátu
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="p-6">
+                        <div className="flex justify-center">
+                          <PlatformPreview 
+                            ad={{...convertToGeneratedAd(post), platform: 'bazos-detail'}}
+                            onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                            onShare={(platform, content) => handleShare(platform)}
+                          />
+                        </div>
+                      </div>
+                    </DialogContent>
                   </Dialog>
 
                   {/* Sbazar */}
@@ -1256,11 +1137,11 @@ const MarketplaceSharedPost: React.FC = () => {
                         </DialogTitle>
                       </DialogHeader>
                       <div className="mt-4 flex justify-center">
-                        <PlatformPreview 
-                          ad={{...convertToGeneratedAd(post), platform: 'twitter-post'}}
-                          onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
-                          onShare={(platform, content) => handleShare(platform)}
-                        />
+                                                 <PlatformPreview 
+                           ad={{...convertToGeneratedAd(post), platform: 'twitter-post'}}
+                           onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                           onShare={(platform, content) => handleShare(platform)}
+                         />
                       </div>
                     </DialogContent>
                   </Dialog>

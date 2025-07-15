@@ -157,13 +157,13 @@ const generatePrompt = (data: any): string => {
 
 export const videoTranscriptionFunction: QuickFunction = {
   id: 'video-transcription',
-  title: 'Video → Text',
-  description: 'Máte hodiny videa k přepsání? Uděláme to za vás.',
+  title: 'Video přepis',
+  description: 'Převedeme video na text během pár sekund.',
   icon: React.createElement(Video, { className: "h-4 w-4" }),
-  category: 'ai-tools',
+  category: 'studenti',
   tier: 'top',
-  badge: '🎬 Transkripce',
-  useCaseRelevance: ['content', 'data-analysis', 'automation'],
+  badge: '🎥 AI',
+  useCaseRelevance: ['content', 'education'],
   formFields,
   generatePrompt
 }; 

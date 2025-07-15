@@ -2,8 +2,10 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Clock, History, Trash2, Eye, Loader2, ImageIcon } from 'lucide-react';
+import { Clock, History, Trash2, Eye, Loader2, ImageIcon, ExternalLink } from 'lucide-react';
 import { extractProductName, extractProductDescription, extractProductImage, extractProductPrice } from '@/utils/marketplaceDataUtils';
+import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 
 interface HistoryTabProps {
   analysisHistory: any[];
@@ -20,6 +22,16 @@ const HistoryTab: React.FC<HistoryTabProps> = ({
   onDeleteFromHistory,
   onClearHistory
 }) => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  /**
+   * Navigate to analysis detail page
+   */
+  const handleViewAnalysisDetail = (analysisId: string) => {
+    navigate(`/marketplace/analysis/${analysisId}`);
+  };
+
   if (historyLoading) {
     return (
       <div className="text-center py-16">
@@ -41,121 +53,150 @@ const HistoryTab: React.FC<HistoryTabProps> = ({
       <div className="text-center py-16">
         <div className="relative mb-6">
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-24 h-24 bg-muted/30 rounded-full blur-lg"></div>
+            <div className="w-16 h-16 bg-muted/30 rounded-full blur-lg"></div>
           </div>
-          <History className="w-16 h-16 mx-auto relative z-10 text-muted-foreground" />
+          <History className="w-8 h-8 mx-auto relative z-10 text-muted-foreground" />
         </div>
-        <h3 className="text-xl font-semibold mb-3 text-foreground">
-          Žádná historie analýz
+        <h3 className="text-lg font-semibold text-foreground mb-2">
+          Zatím žádná historie
         </h3>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Vaše analýzy se zde budou zobrazovat po jejich dokončení
+          Vaše analýzy se budou zobrazovat zde poté, co provedete první analýzu obrázku nebo URL.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-foreground">
-          Historie analýz ({analysisHistory.length})
-        </h3>
-      </div>
-      
-      {analysisHistory.map((item) => {
-        const productImage = extractProductImage(item);
-        const productPrice = extractProductPrice(item);
+    <div className="space-y-4">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <History className="w-5 h-5 text-primary" />
+          <h3 className="text-lg font-semibold">Historie analýz</h3>
+          <Badge variant="secondary" className="ml-2">
+            {analysisHistory.length}
+          </Badge>
+        </div>
         
-        return (
-          <Card key={item.id} className="bg-card border-border shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-[80px_1fr_auto] gap-0">
-                {/* Image Preview - Left Square */}
-                <div className="w-20 h-20 bg-muted/10 border-r border-border relative overflow-hidden">
-                  {productImage ? (
-                    <img
-                      src={productImage}
-                      alt="Preview"
-                      className="absolute inset-0 w-full h-full object-cover"
-                      onError={(e) => {
-                        // Fallback to icon if image fails
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        target.parentElement!.innerHTML = '<div class="absolute inset-0 flex items-center justify-center bg-muted/10"><div class="text-muted-foreground"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div></div>';
-                      }}
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-muted/10">
-                      <ImageIcon className="w-6 h-6 text-muted-foreground" />
-                    </div>
-                  )}
-                </div>
-                
-                {/* Content - Middle */}
-                <div className="p-4 min-w-0 flex-1">
-                  <div className="flex items-start gap-2 mb-2">
-                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                    <h3 className="font-medium text-foreground leading-tight truncate">
-                      {extractProductName(item)}
-                    </h3>
-                  </div>
-                  
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3 h-3 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">
-                        {item.timestamp.toLocaleDateString('cs-CZ', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: '2-digit'
-                        })}
-                      </span>
-                    </div>
-                    {productPrice ? (
-                      <Badge variant="secondary" className="bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 text-xs px-2 py-0">
-                        {productPrice.toLocaleString('cs-CZ')} Kč
-                      </Badge>
+        {analysisHistory.length > 0 && (
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={onClearHistory}
+          >
+            Smazat vše
+          </Button>
+        )}
+      </div>
+
+      <div className="grid gap-4">
+        {analysisHistory.map((item, index) => {
+          const productName = extractProductName(item);
+          const productDescription = extractProductDescription(item);
+          const productImage = extractProductImage(item);
+          
+          return (
+            <Card key={item.id || index} className="group relative">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0">
+                    {productImage ? (
+                      <img 
+                        src={productImage} 
+                        alt={productName || 'Produkt'} 
+                        className="w-16 h-16 object-cover rounded-lg border"
+                      />
                     ) : (
-                      <Badge variant="secondary" className="bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 text-xs px-2 py-0">
-                        {item.analysisType === 'image' ? 'Obrázky' : 'URL'}
-                      </Badge>
+                      <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
+                        <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                      </div>
                     )}
                   </div>
                   
-                  <p className="text-muted-foreground text-xs line-clamp-2 leading-relaxed">
-                    {extractProductDescription(item).substring(0, 100)}
-                    {extractProductDescription(item).length > 100 ? '...' : ''}
-                  </p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                          {productName || 'Analýza produktu'}
+                        </h4>
+                        
+                        {productDescription && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                            {productDescription}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center gap-3 mt-3">
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Clock className="w-3 h-3" />
+                            <span>
+                              {new Date(item.created_at || Date.now()).toLocaleDateString('cs-CZ', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                          </div>
+                          
+                          {item.generated_platforms && (
+                            <div className="flex gap-1">
+                              {item.generated_platforms.slice(0, 3).map((platform: string, i: number) => (
+                                <Badge key={i} variant="secondary" className="text-xs">
+                                  {platform}
+                                </Badge>
+                              ))}
+                              {item.generated_platforms.length > 3 && (
+                                <Badge variant="secondary" className="text-xs">
+                                  +{item.generated_platforms.length - 3}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleViewAnalysisDetail(item.id)}
+                      className="gap-2"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Detail
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onLoadHistoryItem(item)}
+                      className="gap-2"
+                    >
+                      <Eye className="w-4 h-4" />
+                      Načíst
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onDeleteFromHistory(item.id)}
+                      className="gap-2 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Smazat
+                    </Button>
+                  </div>
                 </div>
-                
-                {/* Actions - Right */}
-                <div className="p-4 flex flex-col gap-2 justify-center">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onLoadHistoryItem(item)}
-                    className="border-border hover:bg-accent text-xs px-3 py-1 h-7"
-                  >
-                    <Eye className="w-3 h-3 mr-1" />
-                    Zobrazit
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onDeleteFromHistory(item.id)}
-                    className="text-destructive hover:bg-destructive/10 border-border text-xs px-3 py-1 h-7"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
     </div>
   );
 };
 
-export default HistoryTab; 
+export { HistoryTab }; 

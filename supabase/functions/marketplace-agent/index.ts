@@ -705,7 +705,7 @@ async function handleImageAnalysis(data, userId) {
     }
     
     // Save analysis to database with complete structure
-    const { error: dbError } = await supabase.from('marketplace_analysis_history').insert({
+    const { data: savedAnalysis, error: dbError } = await supabase.from('marketplace_analysis_history').insert({
       user_id: userId,
       analysis_type: 'image',
       product_name: productAnalysis.title,
@@ -720,13 +720,42 @@ async function handleImageAnalysis(data, userId) {
         originalImageUrls: data.imageUrls,
         analysisTimestamp: new Date().toISOString()
       }
-    });
+    }).select('id').single();
     
     if (dbError) {
       console.error('Database save error:', dbError);
       throw new Error(`Database save failed: ${dbError.message}`);
     } else {
-      console.log('Analysis saved successfully with complete data structure');
+      console.log('Analysis saved successfully with ID:', savedAnalysis?.id);
+    }
+    
+    // Log activity after successful save
+    try {
+      const { error: activityError } = await supabase
+        .from('user_activities')
+        .insert({
+          user_id: userId,
+          activity_type: 'image_analysis',
+          title: 'Monstera Agent - Analýza obrázků',
+          description: `Analýza obrázků dokončena úspěšně pro produkt: ${productAnalysis.title}`,
+          metadata: {
+            agent_slug: 'monstera',
+            agent_name: 'Monstera Agent',
+            analysis_type: 'image_analysis',
+            analysis_id: savedAnalysis?.id,
+            product_name: productAnalysis.title,
+            platforms: platformData.generated_platforms,
+            image_urls: JSON.stringify(data.imageUrls)
+          }
+        });
+
+      if (activityError) {
+        console.error('Activity logging error:', activityError);
+        // Don't fail the whole operation if activity logging fails
+      }
+    } catch (activityLogError) {
+      console.error('Activity logging error:', activityLogError);
+      // Don't fail the whole operation if activity logging fails
     }
     
     return {
@@ -736,7 +765,8 @@ async function handleImageAnalysis(data, userId) {
         productAnalysis,
         platforms: platformData,
         estimatedResults,
-        agentConfig
+        agentConfig,
+        analysisId: savedAnalysis?.id // Include the database ID for reference
       }
     };
   } catch (error) {

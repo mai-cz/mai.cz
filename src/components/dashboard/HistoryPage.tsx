@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Upload,
   Trash2,
@@ -26,13 +26,15 @@ import {
   Settings,
   Users,
   MessageSquare,
-  Heart
+  Heart,
+  Eye
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
+import { useNavigate } from "react-router-dom";
 
 interface UserActivity {
   id: string;
@@ -82,6 +84,7 @@ const HistoryPage = ({
 }: HistoryPageProps) => {
   const [activeHistoryTab, setActiveHistoryTab] = useState("activities");
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const getActivityIcon = (activityType: string) => {
     switch (activityType) {
@@ -189,6 +192,91 @@ const HistoryPage = ({
     }
   };
 
+  const handleActivityClick = async (activity: UserActivity) => {
+    // Check if this is a marketplace agent activity
+    if ((activity.activity_type === 'agent_usage' || 
+         activity.activity_type === 'content_generation' || 
+         activity.activity_type === 'image_analysis' || 
+         activity.activity_type === 'url_analysis') && 
+        activity.metadata?.agent_slug === 'monstera') {
+      
+      // Determine navigation based on activity title/description
+      const isAnalysisActivity = activity.title?.includes('Analýza') || 
+                                 activity.description?.includes('Analýza') ||
+                                 activity.metadata?.analysis_type === 'image_analysis' ||
+                                 activity.metadata?.analysis_type === 'url_analysis';
+      
+      const isGenerationActivity = activity.title?.includes('Generování') || 
+                                   activity.description?.includes('Generování') ||
+                                   activity.description?.includes('generování');
+      
+      if (activity.metadata?.analysis_id) {
+        if (isAnalysisActivity) {
+          // Navigate to analysis detail page for analysis activities
+          navigate(`/marketplace/analysis/${activity.metadata.analysis_id}`);
+          return;
+        } else if (isGenerationActivity) {
+          // Navigate to Monstera agent with loaded data for generation activities
+          navigate(`/dashboard/monstera?loadAnalysis=${activity.metadata.analysis_id}`);
+          return;
+        } else {
+          // Default to analysis detail for other activities with analysis_id
+          navigate(`/marketplace/analysis/${activity.metadata.analysis_id}`);
+          return;
+        }
+      }
+      
+      // If no specific analysis ID, try to get it from the metadata
+      if (activity.metadata?.itemId) {
+        if (isAnalysisActivity) {
+          navigate(`/marketplace/analysis/${activity.metadata.itemId}`);
+          return;
+        } else if (isGenerationActivity) {
+          navigate(`/dashboard/monstera?loadAnalysis=${activity.metadata.itemId}`);
+          return;
+        } else {
+          navigate(`/marketplace/analysis/${activity.metadata.itemId}`);
+          return;
+        }
+      }
+      
+      // Last fallback - try activity ID itself (in case it references an analysis)
+      if (activity.id) {
+        if (isAnalysisActivity) {
+          navigate(`/marketplace/analysis/${activity.id}`);
+          return;
+        } else if (isGenerationActivity) {
+          navigate(`/dashboard/monstera?loadAnalysis=${activity.id}`);
+          return;
+        } else {
+          navigate(`/marketplace/analysis/${activity.id}`);
+          return;
+        }
+      }
+      
+      // Fallback - just navigate to Monstera agent
+      navigate('/dashboard/monstera');
+      return;
+    }
+    
+    // For other activities, handle as before
+    if (activity.metadata) {
+      // This will open the detail modal for non-marketplace activities
+      toast({
+        title: "Detail aktivity",
+        description: activity.description || "Detaily aktivity"
+      });
+    }
+  };
+
+  const isMarketplaceActivity = (activity: UserActivity): boolean => {
+    return (activity.activity_type === 'agent_usage' || 
+            activity.activity_type === 'content_generation' || 
+            activity.activity_type === 'image_analysis' || 
+            activity.activity_type === 'url_analysis') && 
+           activity.metadata?.agent_slug === 'monstera';
+  };
+
   return (
     <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
       <div>
@@ -225,7 +313,7 @@ const HistoryPage = ({
           ) : (
             <div className="space-y-4">
               {userActivities.map((activity) => (
-                <Card key={activity.id} className={`${commonThemeClasses.cardHover} transition-shadow`}>
+                <Card key={activity.id} className={`${commonThemeClasses.cardHover} transition-shadow cursor-pointer`}>
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4 flex-1">
@@ -264,11 +352,26 @@ const HistoryPage = ({
                       </div>
                       
                       <div className="flex gap-2">
-                        {activity.metadata && (
-                          <Button size="sm" variant="ghost">
+                        {isMarketplaceActivity(activity) ? (
+                          <Button 
+                            size="sm" 
+                            variant="default"
+                            onClick={() => handleActivityClick(activity)}
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            <Brain className="h-4 w-4 mr-1" />
+                            Otevřít analýzu
+                          </Button>
+                        ) : activity.metadata ? (
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => handleActivityClick(activity)}
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
                             Detail
                           </Button>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   </CardContent>

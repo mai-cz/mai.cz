@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,10 @@ import {
   User,
   Plus,
   MoreVertical,
-  Eye
+  Eye,
+  Share2,
+  ExternalLink,
+  Copy
 } from "lucide-react";
 import {
   Table,
@@ -92,6 +95,7 @@ export const CommunityTab: React.FC = () => {
   const [useCases, setUseCases] = useState<UseCase[]>([]);
   const [bugReports, setBugReports] = useState<BugReport[]>([]);
   const [introductions, setIntroductions] = useState<CommunityPost[]>([]);
+  const [sharedAnalyses, setSharedAnalyses] = useState<any[]>([]);
 
   // Stats
   const [stats, setStats] = useState({
@@ -100,6 +104,7 @@ export const CommunityTab: React.FC = () => {
     totalUseCases: 0,
     totalBugReports: 0,
     totalIntroductions: 0,
+    totalSharedAnalyses: 0,
     activeUsersToday: 0
   });
 
@@ -118,6 +123,7 @@ export const CommunityTab: React.FC = () => {
         loadUseCases(),
         loadBugReports(),
         loadIntroductions(),
+        loadSharedAnalyses(),
         loadStats()
       ]);
     } catch (error) {
@@ -263,65 +269,65 @@ export const CommunityTab: React.FC = () => {
     if (!error && data) setIntroductions(data);
   };
 
+  const loadSharedAnalyses = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("marketplace_analysis_history")
+        .select(`
+          id,
+          share_token,
+          is_public,
+          shared_at,
+          share_title,
+          product_name,
+          product_analysis,
+          generated_platforms,
+          created_at,
+          user_id
+        `)
+        .eq('is_public', true)
+        .order("shared_at", { ascending: false })
+        .limit(20);
+      
+      if (!error && data) {
+        setSharedAnalyses(data);
+      }
+    } catch (error) {
+      console.error("Error loading shared analyses:", error);
+    }
+  };
+
   const loadStats = async () => {
     try {
-      // Get real statistics from all community tables using MCP
-      const today = new Date().toISOString().split('T')[0];
-      
-      // Execute multiple count queries via MCP
-      const queries = [
-        'SELECT COUNT(*) as count FROM community_posts',
-        'SELECT COUNT(*) as count FROM community_messages',
-        'SELECT COUNT(*) as count FROM use_case_submissions',
-        'SELECT COUNT(*) as count FROM bug_reports',
-        `SELECT COUNT(DISTINCT author_id) as count FROM community_posts WHERE created_at >= '${today}T00:00:00Z'`
-      ];
-
-      const results = await Promise.all(
-        queries.map(async (query) => {
-          try {
-            const response = await fetch('/api/mcp-supabase-execute-sql', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                project_id: PROJECT_ID,
-                query: query
-              })
-            });
-
-            if (!response.ok) {
-              return { data: [{ count: 0 }] };
-            }
-
-            const result = await response.json();
-            return result.error ? { data: [{ count: 0 }] } : result;
-          } catch {
-            return { data: [{ count: 0 }] };
-          }
-        })
-      );
+      const [
+        discussionsCount,
+        liveChatCount, 
+        useCasesCount,
+        bugReportsCount,
+        introductionsCount,
+        sharedAnalysesCount,
+        activeUsers
+      ] = await Promise.all([
+        supabase.from("community_posts").select("*", { count: "exact", head: true }),
+        supabase.from("community_messages").select("*", { count: "exact", head: true }),
+        supabase.from("community_posts").select("*", { count: "exact", head: true }).like('content', '%use case%'),
+        supabase.from("community_posts").select("*", { count: "exact", head: true }).like('content', '%bug%'),
+        supabase.from("community_posts").select("*", { count: "exact", head: true }).like('content', '%#představení%'),
+        supabase.from("marketplace_analysis_history").select("*", { count: "exact", head: true }).eq('is_public', true),
+        supabase.from("user_activities").select("user_id", { count: "exact", head: true }).gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      ]);
 
       setStats({
-        totalDiscussions: results[0]?.data?.[0]?.count || 0,
-        totalLiveMessages: results[1]?.data?.[0]?.count || 0,
-        totalUseCases: results[2]?.data?.[0]?.count || 0,
-        totalBugReports: results[3]?.data?.[0]?.count || 0,
-        totalIntroductions: introductions.length,
-        activeUsersToday: results[4]?.data?.[0]?.count || 0
+        totalDiscussions: discussionsCount.count || 0,
+        totalLiveMessages: liveChatCount.count || 0,
+        totalUseCases: useCasesCount.count || 0,
+        totalBugReports: bugReportsCount.count || 0,
+        totalIntroductions: introductionsCount.count || 0,
+        totalSharedAnalyses: sharedAnalysesCount.count || 0,
+        activeUsersToday: activeUsers.count || 0
       });
     } catch (error) {
       console.error("Error loading stats:", error);
-      // Fallback to basic stats if detailed query fails
-      setStats({
-        totalDiscussions: discussions.length,
-        totalLiveMessages: liveChat.length,
-        totalUseCases: useCases.length,
-        totalBugReports: bugReports.length,
-        totalIntroductions: introductions.length,
-        activeUsersToday: 0
-      });
     }
   };
 
@@ -474,6 +480,14 @@ export const CommunityTab: React.FC = () => {
         <Card>
           <CardContent className="p-4">
             <div className="text-center">
+              <div className="text-2xl font-bold text-emerald-600">{stats.totalSharedAnalyses}</div>
+              <div className="text-xs text-muted-foreground">Sdílené analýzy</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-center">
               <div className="text-2xl font-bold text-emerald-600">{stats.activeUsersToday}</div>
               <div className="text-xs text-muted-foreground">Aktivní dnes</div>
             </div>
@@ -503,28 +517,15 @@ export const CommunityTab: React.FC = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="discussions" className="flex items-center gap-2">
-                <MessageCircle className="h-4 w-4" />
-                Diskuze
-              </TabsTrigger>
-              <TabsTrigger value="live-chat" className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" />
-                Live Chat
-              </TabsTrigger>
-              <TabsTrigger value="use-cases" className="flex items-center gap-2">
-                <Target className="h-4 w-4" />
-                Use-casy
-              </TabsTrigger>
-              <TabsTrigger value="problems" className="flex items-center gap-2">
-                <Bug className="h-4 w-4" />
-                Problémy
-              </TabsTrigger>
-              <TabsTrigger value="introductions" className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                Představení
-              </TabsTrigger>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-7">
+              <TabsTrigger value="discussions">Diskuze ({stats.totalDiscussions})</TabsTrigger>
+              <TabsTrigger value="livechat">Live Chat ({stats.totalLiveMessages})</TabsTrigger>
+              <TabsTrigger value="usecases">Use Cases ({stats.totalUseCases})</TabsTrigger>
+              <TabsTrigger value="bugs">Bug Reports ({stats.totalBugReports})</TabsTrigger>
+              <TabsTrigger value="introductions">Představení ({stats.totalIntroductions})</TabsTrigger>
+              <TabsTrigger value="shared">Sdílené analýzy ({stats.totalSharedAnalyses})</TabsTrigger>
+              <TabsTrigger value="stats">Statistiky</TabsTrigger>
             </TabsList>
 
             {/* Discussions */}
@@ -597,7 +598,7 @@ export const CommunityTab: React.FC = () => {
             </TabsContent>
 
             {/* Live Chat */}
-            <TabsContent value="live-chat" className="mt-6">
+            <TabsContent value="livechat" className="mt-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold">Live Chat zprávy</h3>
@@ -642,7 +643,7 @@ export const CommunityTab: React.FC = () => {
             </TabsContent>
 
             {/* Use Cases */}
-            <TabsContent value="use-cases" className="mt-6">
+            <TabsContent value="usecases" className="mt-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold">Use-casy a zkušenosti</h3>
@@ -696,7 +697,7 @@ export const CommunityTab: React.FC = () => {
             </TabsContent>
 
             {/* Bug Reports */}
-            <TabsContent value="problems" className="mt-6">
+            <TabsContent value="bugs" className="mt-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold">Problémy a bug reporty</h3>
@@ -807,6 +808,133 @@ export const CommunityTab: React.FC = () => {
                   </Table>
                 )}
           </div>
+            </TabsContent>
+
+            {/* Shared Analyses */}
+            <TabsContent value="shared" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Share2 className="w-5 h-5" />
+                    Sdílené Marketplace Analýzy
+                  </CardTitle>
+                  <CardDescription>
+                    Přehled veřejně sdílených analýz z Montera agenta
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoading ? (
+                    <div className="text-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                      <p className="mt-2 text-muted-foreground">Načítání sdílených analýz...</p>
+                    </div>
+                  ) : sharedAnalyses.length > 0 ? (
+                    <div className="space-y-4">
+                      {sharedAnalyses.map((analysis, index) => (
+                        <Card key={analysis.id} className="border border-gray-200">
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between">
+                              <div className="space-y-2 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-semibold">
+                                    {analysis.share_title || analysis.product_name || `Analýza #${index + 1}`}
+                                  </h4>
+                                  <Badge variant="outline" className="text-xs">
+                                    {analysis.generated_platforms?.join(', ') || 'Neznámé platformy'}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                  Sdíleno: {new Date(analysis.shared_at).toLocaleDateString('cs-CZ', { 
+                                    day: '2-digit', 
+                                    month: '2-digit', 
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                  Uživatel ID: {analysis.user_id}
+                                </p>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => window.open(`/marketplace/shared/${analysis.share_token}`, '_blank')}
+                                >
+                                  <ExternalLink className="w-4 h-4 mr-1" />
+                                  Zobrazit
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => navigator.clipboard.writeText(`${window.location.origin}/marketplace/shared/${analysis.share_token}`)}
+                                >
+                                  <Copy className="w-4 h-4 mr-1" />
+                                  Kopírovat
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Share2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">Žádné sdílené analýzy</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Stats */}
+            <TabsContent value="stats" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-blue-600 mb-2">Celkové diskuze</h3>
+                    <p className="text-4xl font-bold">{stats.totalDiscussions}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-green-600 mb-2">Celkové zprávy</h3>
+                    <p className="text-4xl font-bold">{stats.totalLiveMessages}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-purple-600 mb-2">Celkové use-casy</h3>
+                    <p className="text-4xl font-bold">{stats.totalUseCases}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-orange-600 mb-2">Celkové problémy</h3>
+                    <p className="text-4xl font-bold">{stats.totalBugReports}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-indigo-600 mb-2">Celková představení</h3>
+                    <p className="text-4xl font-bold">{stats.totalIntroductions}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-emerald-600 mb-2">Celkové sdílené analýzy</h3>
+                    <p className="text-4xl font-bold">{stats.totalSharedAnalyses}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <h3 className="text-lg font-bold text-emerald-600 mb-2">Aktivní uživatelé dnes</h3>
+                    <p className="text-4xl font-bold">{stats.activeUsersToday}</p>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -1,9 +1,12 @@
 import { 
-  Brain, 
-  MessageSquare, 
-  Users, 
-  Building, 
-  FileText 
+  ShoppingCart,
+  Package,
+  TrendingUp,
+  Home,
+  Car,
+  Briefcase,
+  GraduationCap,
+  Building2
 } from "lucide-react";
 import React from "react";
 import { CategoryConfig } from "../types";
@@ -11,37 +14,55 @@ import { CategoryConfig } from "../types";
 export const categories: CategoryConfig[] = [
   { 
     id: 'all', 
-    name: 'Vše',
+    name: '🎯 Vše',
     description: 'Všechny dostupné funkce'
   },
   { 
-    id: 'ai-tools', 
-    name: 'AI Nástroje',
-    icon: React.createElement(Brain, { className: "h-4 w-4" }),
-    description: 'Pokročilé AI nástroje pro analýzu a generování'
+    id: 'eshopaři', 
+    name: '🛒 Eshopaři',
+    icon: React.createElement(ShoppingCart, { className: "h-4 w-4" }),
+    description: 'Nástroje pro provozovatele e-shopů a online obchodů'
   },
   { 
-    id: 'communication', 
-    name: 'Komunikace',
-    icon: React.createElement(MessageSquare, { className: "h-4 w-4" }),
-    description: 'Nástroje pro efektivní komunikaci'
+    id: 'bazaristi', 
+    name: '📦 Bazaristi',
+    icon: React.createElement(Package, { className: "h-4 w-4" }),
+    description: 'Funkce pro prodej na bazarech a tržištích'
   },
   { 
-    id: 'social', 
-    name: 'Sociální sítě',
-    icon: React.createElement(Users, { className: "h-4 w-4" }),
-    description: 'Obsah pro sociální platformy'
+    id: 'markeťáci', 
+    name: '📈 Markeťáci',
+    icon: React.createElement(TrendingUp, { className: "h-4 w-4" }),
+    description: 'Marketing a reklamní nástroje'
   },
   { 
-    id: 'business', 
-    name: 'Business',
-    icon: React.createElement(Building, { className: "h-4 w-4" }),
-    description: 'Obchodní a prodejní nástroje'
+    id: 'realiťáci', 
+    name: '🏠 Realiťáci',
+    icon: React.createElement(Home, { className: "h-4 w-4" }),
+    description: 'Specializované nástroje pro realitní makléře'
   },
   { 
-    id: 'content', 
-    name: 'Content',
-    icon: React.createElement(FileText, { className: "h-4 w-4" }),
-    description: 'Tvorba a úprava obsahu'
+    id: 'auto-moto', 
+    name: '🚗 Auto/Moto',
+    icon: React.createElement(Car, { className: "h-4 w-4" }),
+    description: 'Nástroje pro automotive sektor'
+  },
+  { 
+    id: 'freelanceři', 
+    name: '💼 Freelanceři',
+    icon: React.createElement(Briefcase, { className: "h-4 w-4" }),
+    description: 'Nástroje pro samostatně výdělečně činné'
+  },
+  { 
+    id: 'studenti', 
+    name: '🎓 Studenti',
+    icon: React.createElement(GraduationCap, { className: "h-4 w-4" }),
+    description: 'Studijní a akademické nástroje'
+  },
+  { 
+    id: 'podnikatelé', 
+    name: '🏢 Podnikatelé',
+    icon: React.createElement(Building2, { className: "h-4 w-4" }),
+    description: 'Obecné business nástroje pro podnikatele'
   }
 ]; 
