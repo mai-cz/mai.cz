@@ -204,6 +204,7 @@ export const photoDescriptionGuideFunction: QuickFunction = {
   title: 'Fotky průvodce',
   description: 'Jak vyfotit předmět aby se rychle prodal.',
   icon: React.createElement(Camera, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'bazaristi',
   tier: 'high',
   badge: '📸 Fotky',

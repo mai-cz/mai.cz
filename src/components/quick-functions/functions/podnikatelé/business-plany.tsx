@@ -6,6 +6,7 @@ export const businessPlanyFunction: QuickFunction = {
   title: 'Business plány',
   description: 'Tvorba profesionálních obchodních plánů pro různé účely a typy podnikání',
   icon: <FileText className="w-4 h-4" />,
+  image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'podnikatelé',
   tier: 'top',
   badge: 'Podnikání',

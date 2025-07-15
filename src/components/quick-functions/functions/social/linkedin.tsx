@@ -160,6 +160,7 @@ export const linkedinFunction: QuickFunction = {
   title: 'LinkedIn post',
   description: 'Napíšeme post, který na LinkedIn funguje.',
   icon: React.createElement(Linkedin, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'markeťáci',
   tier: 'top',
   badge: '🚀 Virální',

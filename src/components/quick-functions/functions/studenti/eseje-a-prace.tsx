@@ -228,6 +228,7 @@ export const essayPaperFunction: QuickFunction = {
   title: 'Eseje a práce',
   description: 'Tvorba akademických prací, esejů a seminárních úkolů s profesionální strukturou',
   icon: <PenTool className="w-4 h-4" />,
+  image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'studenti',
   tier: 'top',
   badge: 'Akademické psaní',

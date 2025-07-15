@@ -108,6 +108,7 @@ export const brandMessagingFunction: QuickFunction = {
   title: 'Brand messaging',
   description: 'Konzistentní komunikace napříč kanály.',
   icon: React.createElement(MessageSquare, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'markeťáci',
   tier: 'high',
   badge: '💬 Brand',

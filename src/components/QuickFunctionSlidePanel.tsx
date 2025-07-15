@@ -123,7 +123,7 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
 };
 
 interface QuickFunctionSlidePanelProps {
-  type: 'facebook' | 'instagram' | 'twitter' | 'youtube' | 'tiktok' | 'blog' | 'product' | 'ads' | 'content-ideas' | 'email' | 'linkedin-post' | 'sms-message' | 'newsletter' | 'ad-image-generator' | 'video-transcription' | 'audio-transcription' | 'language-translation' | 'presentation-maker' | 'logo-generator' | 'audit-eshop' | 'analyza-produktu' | 'ai-chatbot' | 'eshop-newsletter' | 'faq-generator' | 'product-reviews-response' | 'return-exchange-email' | 'cross-sell-recommendations';
+  type: 'facebook' | 'instagram' | 'twitter' | 'youtube' | 'tiktok' | 'blog' | 'product' | 'ads' | 'content-ideas' | 'email' | 'linkedin-post' | 'sms-message' | 'newsletter' | 'ad-image-generator' | 'video-transcription' | 'audio-transcription' | 'language-translation' | 'presentation-maker' | 'logo-generator' | 'audit-eshop' | 'analyza-produktu' | 'ai-chatbot' | 'eshop-newsletter' | 'faq-generator' | 'product-reviews-response' | 'return-exchange-email' | 'cross-sell-recommendations' | 'bazos-sbazar-ad' | 'facebook-marketplace' | 'pricing-negotiation' | 'photo-description-guide' | 'buyer-inquiry-responses' | 'facebook-instagram-ads' | 'google-ads-copy' | 'email-marketing-campaign' | 'influencer-outreach' | 'brand-messaging' | 'vehicle-listing' | 'technical-description' | 'pricing-estimation' | 'buyer-inquiry' | 'service-communication' | 'project-proposal' | 'freelancer-communication' | 'time-estimation' | 'invoicing' | 'portfolio-presentation' | 'business-plany' | 'investor-pitche' | 'financni-analyzy' | 'marketing-strategie' | 'team-komunikace' | 'text-summary' | 'essay-paper' | 'presentation' | 'study-plan' | 'property-listing' | 'property-presentation' | 'client-communication' | 'market-analysis' | 'email-follow-up';
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -2117,6 +2117,675 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
           </div>
         );
 
+      case 'bazos-sbazar-ad':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="item_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Název předmětu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="item_name"
+                placeholder="Např. iPhone 13 Pro 128GB Space Gray"
+                value={formData.item_name as string || ''}
+                onChange={(e) => handleInputChange('item_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="item_category" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Kategorie</Label>
+              <Select value={formData.item_category as string || ''} onValueChange={(value) => handleInputChange('item_category', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte kategorii" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="electronics">Elektronika</SelectItem>
+                  <SelectItem value="phones">Mobily a telefony</SelectItem>
+                  <SelectItem value="computers">Počítače</SelectItem>
+                  <SelectItem value="automotive">Auto a moto</SelectItem>
+                  <SelectItem value="clothing">Oblečení</SelectItem>
+                  <SelectItem value="home_garden">Dům a zahrada</SelectItem>
+                  <SelectItem value="sports">Sport</SelectItem>
+                  <SelectItem value="other">Ostatní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="item_condition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Stav</Label>
+              <Select value={formData.item_condition as string || ''} onValueChange={(value) => handleInputChange('item_condition', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte stav" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new">Nový</SelectItem>
+                  <SelectItem value="like_new">Jako nový</SelectItem>
+                  <SelectItem value="very_good">Velmi dobrý</SelectItem>
+                  <SelectItem value="good">Dobrý</SelectItem>
+                  <SelectItem value="fair">Uspokojivý</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="price" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cena</Label>
+              <Input
+                id="price"
+                placeholder="15 000 Kč"
+                value={formData.price as string || ''}
+                onChange={(e) => handleInputChange('price', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="item_description" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Popis předmětu</Label>
+              <Textarea
+                id="item_description"
+                placeholder="Detailní popis vlastností a stavu..."
+                value={formData.item_description as string || ''}
+                onChange={(e) => handleInputChange('item_description', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
+      case 'facebook-marketplace':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="item_title" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Název předmětu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="item_title"
+                placeholder="Samsung Galaxy S23 Ultra 256GB"
+                value={formData.item_title as string || ''}
+                onChange={(e) => handleInputChange('item_title', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="price" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cena</Label>
+              <Input
+                id="price"
+                placeholder="18500 Kč"
+                value={formData.price as string || ''}
+                onChange={(e) => handleInputChange('price', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="item_condition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Stav</Label>
+              <Select value={formData.item_condition as string || ''} onValueChange={(value) => handleInputChange('item_condition', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte stav" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="brand_new">Úplně nový</SelectItem>
+                  <SelectItem value="like_new">Jako nový</SelectItem>
+                  <SelectItem value="excellent">Výborný</SelectItem>
+                  <SelectItem value="good">Dobrý</SelectItem>
+                  <SelectItem value="fair">Průměrný</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="item_description" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Popis předmětu</Label>
+              <Textarea
+                id="item_description"
+                placeholder="Popište předmět, specifikace, funkce..."
+                value={formData.item_description as string || ''}
+                onChange={(e) => handleInputChange('item_description', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="pickup_location" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Místo vyzvednutí</Label>
+              <Input
+                id="pickup_location"
+                placeholder="Praha 6, Brno centrum..."
+                value={formData.pickup_location as string || ''}
+                onChange={(e) => handleInputChange('pickup_location', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        );
+
+      case 'pricing-negotiation':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="item_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Typ předmětu <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.item_type as string || ''} onValueChange={(value) => handleInputChange('item_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="electronics">Elektronika</SelectItem>
+                  <SelectItem value="automotive">Auto/moto</SelectItem>
+                  <SelectItem value="furniture">Nábytek</SelectItem>
+                  <SelectItem value="clothing">Oblečení</SelectItem>
+                  <SelectItem value="collectibles">Sběratelské předměty</SelectItem>
+                  <SelectItem value="other">Ostatní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="initial_price" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Počáteční cena</Label>
+              <Input
+                id="initial_price"
+                placeholder="25 000 Kč"
+                value={formData.initial_price as string || ''}
+                onChange={(e) => handleInputChange('initial_price', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_price" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová cena</Label>
+              <Input
+                id="target_price"
+                placeholder="20 000 Kč"
+                value={formData.target_price as string || ''}
+                onChange={(e) => handleInputChange('target_price', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="negotiation_strategy" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Strategie vyjednávání</Label>
+              <Select value={formData.negotiation_strategy as string || ''} onValueChange={(value) => handleInputChange('negotiation_strategy', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte strategii" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="gradual">Postupné snižování</SelectItem>
+                  <SelectItem value="bundle">Balíčkové nabídky</SelectItem>
+                  <SelectItem value="urgency">Časově omezené nabídky</SelectItem>
+                  <SelectItem value="alternative">Alternativní řešení</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'photo-description-guide':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="item_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Typ předmětu <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.item_type as string || ''} onValueChange={(value) => handleInputChange('item_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="electronics">Elektronika (telefony, notebooky)</SelectItem>
+                  <SelectItem value="clothing">Oblečení a doplňky</SelectItem>
+                  <SelectItem value="furniture">Nábytek</SelectItem>
+                  <SelectItem value="jewelry">Šperky a hodinky</SelectItem>
+                  <SelectItem value="automotive">Auto/moto</SelectItem>
+                  <SelectItem value="sports">Sportovní vybavení</SelectItem>
+                  <SelectItem value="other">Ostatní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="item_condition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Stav předmětu</Label>
+              <Select value={formData.item_condition as string || ''} onValueChange={(value) => handleInputChange('item_condition', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte stav" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new">Nový v balení</SelectItem>
+                  <SelectItem value="like_new">Jako nový</SelectItem>
+                  <SelectItem value="excellent">Výborný</SelectItem>
+                  <SelectItem value="good">Dobrý s mírnými známkami používání</SelectItem>
+                  <SelectItem value="fair">Používaný s viditelnými vadami</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="key_features" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčové vlastnosti k ukázání</Label>
+              <Textarea
+                id="key_features"
+                placeholder="Originální balení, všechny porty, obrazovka..."
+                value={formData.key_features as string || ''}
+                onChange={(e) => handleInputChange('key_features', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="photo_platform" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Kde budete fotky používat</Label>
+              <Select value={formData.photo_platform as string || ''} onValueChange={(value) => handleInputChange('photo_platform', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte platformu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bazos">Bazos.cz</SelectItem>
+                  <SelectItem value="facebook">Facebook Marketplace</SelectItem>
+                  <SelectItem value="aukro">Aukro.cz</SelectItem>
+                  <SelectItem value="multiple">Více platforem</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'buyer-inquiry-responses':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="inquiry_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Typ dotazu <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.inquiry_type as string || ''} onValueChange={(value) => handleInputChange('inquiry_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ dotazu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="price_negotiation">Vyjednávání ceny</SelectItem>
+                  <SelectItem value="condition_question">Dotaz na stav</SelectItem>
+                  <SelectItem value="technical_specs">Technické specifikace</SelectItem>
+                  <SelectItem value="pickup_delivery">Vyzvednutí/dodání</SelectItem>
+                  <SelectItem value="payment_methods">Způsoby platby</SelectItem>
+                  <SelectItem value="warranty">Záruka</SelectItem>
+                  <SelectItem value="lowball_offer">Nízká nabídka</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="buyer_message" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Zpráva od kupujícího</Label>
+              <Textarea
+                id="buyer_message"
+                placeholder="Vložte zprávu od potenciálního kupujícího..."
+                value={formData.buyer_message as string || ''}
+                onChange={(e) => handleInputChange('buyer_message', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="response_tone" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Tón odpovědi</Label>
+              <Select value={formData.response_tone as string || ''} onValueChange={(value) => handleInputChange('response_tone', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte tón" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="friendly">Přátelský</SelectItem>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="firm">Stanovný</SelectItem>
+                  <SelectItem value="helpful">Nápomocný</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'facebook-instagram-ads':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="campaign_objective" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Cíl kampaně <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.campaign_objective as string || ''} onValueChange={(value) => handleInputChange('campaign_objective', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte cíl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="brand_awareness">Povědomí o značce</SelectItem>
+                  <SelectItem value="reach">Dosah</SelectItem>
+                  <SelectItem value="traffic">Návštěvnost webu</SelectItem>
+                  <SelectItem value="engagement">Zapojení</SelectItem>
+                  <SelectItem value="lead_generation">Generování kontaktů</SelectItem>
+                  <SelectItem value="conversions">Konverze</SelectItem>
+                  <SelectItem value="sales">Prodeje</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Textarea
+                id="target_audience"
+                placeholder="Ženy 25-45 let, zájemkyně o fitness, Praha a okolí..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="product_service" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Produkt/služba</Label>
+              <Textarea
+                id="product_service"
+                placeholder="Online kurz španělštiny pro začátečníky..."
+                value={formData.product_service as string || ''}
+                onChange={(e) => handleInputChange('product_service', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="unique_value_prop" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní výhoda (USP)</Label>
+              <Textarea
+                id="unique_value_prop"
+                placeholder="Naučte se španělsky za 30 dní díky AI personalizaci..."
+                value={formData.unique_value_prop as string || ''}
+                onChange={(e) => handleInputChange('unique_value_prop', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ad_format" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Formát reklamy</Label>
+              <Select value={formData.ad_format as string || ''} onValueChange={(value) => handleInputChange('ad_format', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte formát" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="single_image">Jeden obrázek</SelectItem>
+                  <SelectItem value="carousel">Karusel (více obrázků)</SelectItem>
+                  <SelectItem value="video">Video</SelectItem>
+                  <SelectItem value="stories">Stories</SelectItem>
+                  <SelectItem value="reels">Reels</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'google-ads-copy':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="keyword" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Hlavní klíčové slovo <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="keyword"
+                placeholder="online kurz angličtiny"
+                value={formData.keyword as string || ''}
+                onChange={(e) => handleInputChange('keyword', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="product_service" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Produkt/služba</Label>
+              <Textarea
+                id="product_service"
+                placeholder="Online kurz angličtiny pro dospělé..."
+                value={formData.product_service as string || ''}
+                onChange={(e) => handleInputChange('product_service', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Dospělí 25-45 let, Praha"
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="unique_selling_point" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní výhoda (USP)</Label>
+              <Textarea
+                id="unique_selling_point"
+                placeholder="Naučte se anglicky za 3 měsíce..."
+                value={formData.unique_selling_point as string || ''}
+                onChange={(e) => handleInputChange('unique_selling_point', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="special_offer" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Speciální nabídka</Label>
+              <Input
+                id="special_offer"
+                placeholder="50% sleva, první lekce zdarma"
+                value={formData.special_offer as string || ''}
+                onChange={(e) => handleInputChange('special_offer', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ad_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ reklamy</Label>
+              <Select value={formData.ad_type as string || ''} onValueChange={(value) => handleInputChange('ad_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="search">Vyhledávací reklama</SelectItem>
+                  <SelectItem value="display">Display reklama</SelectItem>
+                  <SelectItem value="shopping">Shopping reklama</SelectItem>
+                  <SelectItem value="responsive">Responzivní reklama</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'email-marketing-campaign':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="campaign_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Typ kampaně <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.campaign_type as string || ''} onValueChange={(value) => handleInputChange('campaign_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="promotional">Promo kampaň</SelectItem>
+                  <SelectItem value="newsletter">Newsletter</SelectItem>
+                  <SelectItem value="welcome">Uvítací série</SelectItem>
+                  <SelectItem value="abandoned_cart">Opuštěný košík</SelectItem>
+                  <SelectItem value="product_launch">Spuštění produktu</SelectItem>
+                  <SelectItem value="educational">Vzdělávací obsah</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Textarea
+                id="target_audience"
+                placeholder="Stávající zákazníci, noví subscriber, segmentace..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="main_message" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní sdělení</Label>
+              <Textarea
+                id="main_message"
+                placeholder="Klíčové sdělení kampaně..."
+                value={formData.main_message as string || ''}
+                onChange={(e) => handleInputChange('main_message', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="call_to_action" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Call-to-Action</Label>
+              <Input
+                id="call_to_action"
+                placeholder="Koupit nyní, Registrovat se, Stáhnout..."
+                value={formData.call_to_action as string || ''}
+                onChange={(e) => handleInputChange('call_to_action', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="special_offer" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Speciální nabídka</Label>
+              <Input
+                id="special_offer"
+                placeholder="Sleva, bonus, časově omezená akce..."
+                value={formData.special_offer as string || ''}
+                onChange={(e) => handleInputChange('special_offer', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        );
+
+      case 'influencer-outreach':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="influencer_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Typ influencera <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.influencer_type as string || ''} onValueChange={(value) => handleInputChange('influencer_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nano">Nano (1K-10K)</SelectItem>
+                  <SelectItem value="micro">Micro (10K-100K)</SelectItem>
+                  <SelectItem value="macro">Macro (100K-1M)</SelectItem>
+                  <SelectItem value="mega">Mega (1M+)</SelectItem>
+                  <SelectItem value="celebrity">Celebrity</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="niche_industry" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Niche/Odvětví</Label>
+              <Input
+                id="niche_industry"
+                placeholder="Fashion, fitness, tech, lifestyle..."
+                value={formData.niche_industry as string || ''}
+                onChange={(e) => handleInputChange('niche_industry', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="collaboration_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ spolupráce</Label>
+              <Select value={formData.collaboration_type as string || ''} onValueChange={(value) => handleInputChange('collaboration_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sponsored_post">Sponzorovaný příspěvek</SelectItem>
+                  <SelectItem value="product_review">Recenze produktu</SelectItem>
+                  <SelectItem value="brand_ambassador">Brand ambasador</SelectItem>
+                  <SelectItem value="giveaway">Soutěž/Giveaway</SelectItem>
+                  <SelectItem value="event_promotion">Promoce události</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="brand_product" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Značka/Produkt</Label>
+              <Textarea
+                id="brand_product"
+                placeholder="Popis vaší značky a produktu..."
+                value={formData.brand_product as string || ''}
+                onChange={(e) => handleInputChange('brand_product', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="value_proposition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hodnota pro influencera</Label>
+              <Textarea
+                id="value_proposition"
+                placeholder="Co nabízíte - odměna, produkty, dlouhodobá spolupráce..."
+                value={formData.value_proposition as string || ''}
+                onChange={(e) => handleInputChange('value_proposition', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
+      case 'brand-messaging':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="brand_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Název značky <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="brand_name"
+                placeholder="Název vaší značky"
+                value={formData.brand_name as string || ''}
+                onChange={(e) => handleInputChange('brand_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="industry_sector" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Odvětví/Sektor</Label>
+              <Input
+                id="industry_sector"
+                placeholder="E-commerce, SaaS, zdraví, finance..."
+                value={formData.industry_sector as string || ''}
+                onChange={(e) => handleInputChange('industry_sector', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Textarea
+                id="target_audience"
+                placeholder="Detailní popis cílové skupiny - demografie, potřeby, bolesti..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="brand_values" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hodnoty značky</Label>
+              <Textarea
+                id="brand_values"
+                placeholder="Klíčové hodnoty, mise, vize značky..."
+                value={formData.brand_values as string || ''}
+                onChange={(e) => handleInputChange('brand_values', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="brand_personality" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Osobnost značky</Label>
+              <Select value={formData.brand_personality as string || ''} onValueChange={(value) => handleInputChange('brand_personality', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte osobnost" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="friendly">Přátelská</SelectItem>
+                  <SelectItem value="innovative">Inovativní</SelectItem>
+                  <SelectItem value="trustworthy">Důvěryhodná</SelectItem>
+                  <SelectItem value="bold">Odvážná</SelectItem>
+                  <SelectItem value="caring">Pečující</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="unique_value_prop" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Jedinečná hodnota</Label>
+              <Textarea
+                id="unique_value_prop"
+                placeholder="Co vás odlišuje od konkurence..."
+                value={formData.unique_value_prop as string || ''}
+                onChange={(e) => handleInputChange('unique_value_prop', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="space-y-6">
@@ -2192,6 +2861,26 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return formData.request_type && formData.customer_message;
       case 'cross-sell-recommendations':
         return formData.main_product && formData.product_category && formData.target_customer;
+      case 'bazos-sbazar-ad':
+        return formData.item_name;
+      case 'facebook-marketplace':
+        return formData.item_title;
+      case 'pricing-negotiation':
+        return formData.item_type;
+      case 'photo-description-guide':
+        return formData.item_type;
+      case 'buyer-inquiry-responses':
+        return formData.inquiry_type;
+      case 'facebook-instagram-ads':
+        return formData.campaign_objective;
+      case 'google-ads-copy':
+        return formData.keyword;
+      case 'email-marketing-campaign':
+        return formData.campaign_type;
+      case 'influencer-outreach':
+        return formData.influencer_type;
+      case 'brand-messaging':
+        return formData.brand_name;
       default:
         return formData.topic;
     }

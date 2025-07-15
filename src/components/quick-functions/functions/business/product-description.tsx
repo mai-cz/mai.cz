@@ -190,6 +190,7 @@ export const productDescriptionFunction: QuickFunction = {
   title: 'Popis produktu',
   description: 'Nevíte jak popsat produkt v e-shopu? My ano.',
   icon: React.createElement(ShoppingBag, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'eshopaři',
   tier: 'top',
   badge: '💰 Prodej',

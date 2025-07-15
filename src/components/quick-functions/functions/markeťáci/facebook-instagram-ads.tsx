@@ -223,6 +223,7 @@ export const facebookInstagramAdsFunction: QuickFunction = {
   title: 'Facebook/Instagram reklamy',
   description: 'Reklamy které skutečně konvertují.',
   icon: React.createElement(Target, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'markeťáci',
   tier: 'top',
   badge: '📱 Social Ads',

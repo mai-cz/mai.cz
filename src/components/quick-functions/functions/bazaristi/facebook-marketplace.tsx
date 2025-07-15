@@ -191,6 +191,7 @@ export const facebookMarketplaceFunction: QuickFunction = {
   title: 'Facebook Marketplace',
   description: 'Popis který přiláká místní kupující.',
   icon: React.createElement(Facebook, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'bazaristi',
   tier: 'high',
   badge: '📘 Facebook',

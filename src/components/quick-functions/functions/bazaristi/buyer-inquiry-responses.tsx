@@ -209,6 +209,7 @@ export const buyerInquiryResponsesFunction: QuickFunction = {
   title: 'Odpovědi kupujícím',
   description: 'Odpovídejte na dotazy tak, aby se prodalo.',
   icon: React.createElement(MessageCircle, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1577563908411-5077b6dc7624?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'bazaristi',
   tier: 'high',
   badge: '💬 Odpovědi',

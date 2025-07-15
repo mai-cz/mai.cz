@@ -212,6 +212,7 @@ export const pricingNegotiationFunction: QuickFunction = {
   title: 'Cenová strategie',
   description: 'Nastavte cenu a vyjednávejte jako profík.',
   icon: React.createElement(Calculator, { className: "h-4 w-4" }),
+  image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'bazaristi',
   tier: 'high',
   badge: '💰 Cena',

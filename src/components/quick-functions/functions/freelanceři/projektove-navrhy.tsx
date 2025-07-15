@@ -194,6 +194,7 @@ export const projectProposalFunction: QuickFunction = {
   title: 'Projektové návrhy',
   description: 'Profesionální návrhy projektů pro freelancery se strukturovanou nabídkou služeb',
   icon: <FileText className="w-4 h-4" />,
+  image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
   category: 'freelanceři',
   tier: 'top',
   badge: 'Návrhy',
