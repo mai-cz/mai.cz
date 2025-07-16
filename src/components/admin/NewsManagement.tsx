@@ -112,7 +112,7 @@ export const NewsManagement = () => {
         <CardContent>
           <div className="mb-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Hledat články..."
                 value={searchTerm}
@@ -172,8 +172,8 @@ export const NewsManagement = () => {
                         {(article as any)?.article_type === 'platform' ? 'Mai.cz' : 'Ze světa'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="align-middle text-gray-700">{article.category}</TableCell>
-                    <TableCell className="align-middle text-gray-700">{article.author}</TableCell>
+                    <TableCell className="align-middle text-foreground">{article.category}</TableCell>
+                    <TableCell className="align-middle text-foreground">{article.author}</TableCell>
                     <TableCell className="align-middle text-gray-500">{formatDate(article.published_at)}</TableCell>
                     <TableCell className="align-middle">
                       <div className="flex gap-1">

@@ -74,7 +74,7 @@ export function TopActiveUsersCard({ users, isLoading }: Props) {
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-border border-t-blue-600 rounded-full animate-spin" />
           </div>
         ) : users.length === 0 ? (
           <div className="text-center py-8">
@@ -90,7 +90,7 @@ export function TopActiveUsersCard({ users, isLoading }: Props) {
                     {index < 3 ? (
                       <span className="text-lg">{getMedalIcon(index)}</span>
                     ) : (
-                      <span className="text-sm font-medium text-gray-600">#{index + 1}</span>
+                      <span className="text-sm font-medium text-muted-foreground">#{index + 1}</span>
                     )}
                   </div>
                   
@@ -124,7 +124,7 @@ export function TopActiveUsersCard({ users, isLoading }: Props) {
                   
                   <div className="flex flex-col items-end gap-1">
                     {getSubscriptionBadge(user.subscription_type)}
-                    <div className="text-xs font-medium text-gray-700">
+                    <div className="text-xs font-medium text-foreground">
                       {user.total_activity} aktivit
                     </div>
                   </div>

@@ -211,7 +211,7 @@ const QuickFunctionManagement = () => {
             onClick={!readonly && onRate ? () => onRate(star) : undefined}
           />
         ))}
-        {rating > 0 && <span className="text-sm text-gray-600 ml-1">({rating})</span>}
+        {rating > 0 && <span className="text-sm text-muted-foreground ml-1">({rating})</span>}
       </div>
     );
   };
@@ -245,8 +245,8 @@ const QuickFunctionManagement = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Správa rychlých funkcí</h2>
-        <p className="text-gray-600">Přehled a hodnocení vygenerovaných obsahů uživatelů</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Správa rychlých funkcí</h2>
+        <p className="text-muted-foreground">Přehled a hodnocení vygenerovaných obsahů uživatelů</p>
       </div>
 
       {/* Statistiky */}
@@ -306,7 +306,7 @@ const QuickFunctionManagement = () => {
             {stats.popularFunctions.map((func, index) => (
               <div key={func.type} className="flex items-center justify-between p-2 bg-muted/50 rounded">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-gray-700">{index + 1}.</span>
+                  <span className="font-semibold text-foreground">{index + 1}.</span>
                   <span>{getFunctionTypeDisplay(func.type)}</span>
                 </div>
                 <Badge variant="secondary">{func.count}x</Badge>
@@ -322,7 +322,7 @@ const QuickFunctionManagement = () => {
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-64">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Hledat podle názvu, uživatele nebo typu..."
                   value={searchQuery}
@@ -405,7 +405,7 @@ const QuickFunctionManagement = () => {
                       {func.rating ? (
                         renderStars(func.rating, undefined, true)
                       ) : (
-                        <span className="text-gray-400">Neohodnoceno</span>
+                        <span className="text-muted-foreground">Neohodnoceno</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -453,11 +453,11 @@ const QuickFunctionManagement = () => {
               {/* Základní informace */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Uživatel</Label>
+                  <Label className="text-sm font-medium text-muted-foreground">Uživatel</Label>
                   <p className="text-sm">{selectedFunction.user_email}</p>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Datum vytvoření</Label>
+                  <Label className="text-sm font-medium text-muted-foreground">Datum vytvoření</Label>
                   <p className="text-sm">
                     {new Date(selectedFunction.created_at).toLocaleDateString('cs-CZ', {
                       day: 'numeric',
@@ -469,7 +469,7 @@ const QuickFunctionManagement = () => {
                   </p>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Typ funkce</Label>
+                  <Label className="text-sm font-medium text-muted-foreground">Typ funkce</Label>
                   <p className="text-sm">
                     <Badge variant="outline">
                       {getFunctionTypeDisplay(selectedFunction.function_type)}
@@ -477,12 +477,12 @@ const QuickFunctionManagement = () => {
                   </p>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Aktuální hodnocení</Label>
+                  <Label className="text-sm font-medium text-muted-foreground">Aktuální hodnocení</Label>
                   <div className="mt-1">
                     {selectedFunction.rating ? (
                       renderStars(selectedFunction.rating, undefined, true)
                     ) : (
-                      <span className="text-gray-400">Neohodnoceno</span>
+                      <span className="text-muted-foreground">Neohodnoceno</span>
                     )}
                   </div>
                 </div>
@@ -490,7 +490,7 @@ const QuickFunctionManagement = () => {
 
               {/* Vstupní data */}
               <div>
-                <Label className="text-sm font-medium text-gray-600">Vstupní data</Label>
+                <Label className="text-sm font-medium text-muted-foreground">Vstupní data</Label>
                 <div className="mt-2 p-3 bg-muted/50 rounded-lg text-sm">
                   <pre className="whitespace-pre-wrap">
                     {JSON.stringify(selectedFunction.input_data, null, 2)}
@@ -500,7 +500,7 @@ const QuickFunctionManagement = () => {
 
               {/* Vygenerovaný obsah */}
               <div>
-                <Label className="text-sm font-medium text-gray-600">Vygenerovaný obsah</Label>
+                <Label className="text-sm font-medium text-muted-foreground">Vygenerovaný obsah</Label>
                 <div className="mt-2 p-4 bg-card border rounded-lg text-sm max-h-60 overflow-y-auto">
                   <div className="whitespace-pre-wrap">
                     {selectedFunction.generated_content}
@@ -510,7 +510,7 @@ const QuickFunctionManagement = () => {
 
               {/* Admin hodnocení */}
               <div className="border-t pt-4">
-                <Label className="text-sm font-medium text-gray-600">Admin hodnocení</Label>
+                <Label className="text-sm font-medium text-muted-foreground">Admin hodnocení</Label>
                 <div className="mt-2 space-y-3">
                   <div>
                     <Label className="text-sm">Hodnocení kvality (1-5 hvězd)</Label>

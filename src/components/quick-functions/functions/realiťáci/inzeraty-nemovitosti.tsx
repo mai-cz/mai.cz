@@ -164,7 +164,7 @@ export const propertyListingFunction: QuickFunction = {
   title: 'Inzeráty nemovitostí',
   description: 'Profesionální inzeráty pro prodej a pronájem nemovitostí s marketingovými prvky',
   icon: <Home className="w-4 h-4" />,
-  image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/inzeraty-nemovitosti.png',
   category: 'realiťáci',
   tier: 'high',
   badge: 'Realitní marketing',

@@ -298,11 +298,11 @@ const AdminMessagesManagement: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Správa zpráv</h2>
-          <p className="text-gray-600 mt-1">
+          <h2 className="text-2xl font-bold text-foreground">Správa zpráv</h2>
+          <p className="text-muted-foreground mt-1">
             Celkem {totalCount} zpráv
             {unreadCount > 0 && (
-              <span className="ml-2 px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
+              <span className="ml-2 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 text-xs rounded-full">
                 {unreadCount} nepřečtených
               </span>
             )}
@@ -319,17 +319,17 @@ const AdminMessagesManagement: React.FC = () => {
       </div>
 
       {/* Filtry */}
-      <div className="bg-white p-4 rounded-lg shadow-sm border">
+      <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* Vyhledávání */}
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Hledat v zprávách..."
               value={filters.searchTerm}
               onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -337,7 +337,7 @@ const AdminMessagesManagement: React.FC = () => {
           <select
             value={filters.status}
             onChange={(e) => setFilters({ ...filters, status: e.target.value as FilterOptions['status'] })}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-foreground"
           >
             <option value="all">Všechny zprávy</option>
             <option value="unread">Nepřečtené</option>
@@ -348,7 +348,7 @@ const AdminMessagesManagement: React.FC = () => {
           <select
             value={filters.dateRange}
             onChange={(e) => setFilters({ ...filters, dateRange: e.target.value })}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-foreground"
           >
             <option value="">Všechna data</option>
             <option value="1">Dnes</option>
@@ -360,7 +360,7 @@ const AdminMessagesManagement: React.FC = () => {
           {/* Reset */}
           <button
             onClick={resetFilters}
-            className="flex items-center gap-2 px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="flex items-center gap-2 px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-accent hover:text-accent-foreground"
           >
             <Filter className="w-4 h-4" />
             Resetovat
@@ -374,11 +374,11 @@ const AdminMessagesManagement: React.FC = () => {
           {loading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-2 text-gray-600">Načítání zpráv...</p>
+              <p className="mt-2 text-muted-foreground">Načítání zpráv...</p>
             </div>
           ) : messages.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+            <div className="text-center py-8 text-muted-foreground">
+              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
               <p>Žádné zprávy nebyly nalezeny</p>
             </div>
           ) : (
@@ -387,10 +387,10 @@ const AdminMessagesManagement: React.FC = () => {
                 key={message.id}
                 className={`p-4 rounded-lg border cursor-pointer transition-colors ${
                   selectedMessage?.id === message.id
-                    ? 'border-blue-500 bg-blue-50'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30'
                     : message.is_read
-                    ? 'border-gray-200 bg-white hover:bg-gray-50'
-                    : 'border-yellow-200 bg-yellow-50 hover:bg-yellow-100'
+                    ? 'border-border bg-card hover:bg-accent'
+                    : 'border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-950/30 hover:bg-yellow-100 dark:hover:bg-yellow-900/40'
                 }`}
                 onClick={() => {
                   setSelectedMessage(message);
@@ -402,8 +402,8 @@ const AdminMessagesManagement: React.FC = () => {
                 <div className="flex items-start justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <User className="w-4 h-4 text-gray-400" />
-                      <span className="font-medium text-gray-900 truncate">
+                      <User className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-medium text-foreground truncate">
                         {message.sender_name}
                       </span>
                       {!message.is_read && (
@@ -411,22 +411,22 @@ const AdminMessagesManagement: React.FC = () => {
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Mail className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-600 truncate">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground truncate">
                         {message.sender_email}
                       </span>
                     </div>
                                          <div className="flex items-center gap-2 mb-1">
                        {message.is_replied && (
-                         <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                         <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs rounded-full">
                            Odpovězeno
                          </span>
                        )}
                      </div>
-                    <p className="text-sm text-gray-600 line-clamp-2">
+                    <p className="text-sm text-muted-foreground line-clamp-2">
                       {message.message}
                     </p>
-                    <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                    <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                       <Calendar className="w-3 h-3" />
                       {formatDistanceToNow(new Date(message.created_at), {
                         addSuffix: true,
@@ -440,7 +440,7 @@ const AdminMessagesManagement: React.FC = () => {
                         e.stopPropagation();
                         setSelectedMessage(message);
                       }}
-                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-lg transition-colors"
                       title="Zobrazit detail"
                     >
                       <Eye className="w-4 h-4" />
@@ -450,7 +450,7 @@ const AdminMessagesManagement: React.FC = () => {
                         e.stopPropagation();
                         handleDeleteClick(message.id);
                       }}
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
                       title="Smazat zprávu"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -463,9 +463,9 @@ const AdminMessagesManagement: React.FC = () => {
 
           {/* Stránkování */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-lg">
+            <div className="flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-foreground">
                   Stránka {currentPage} z {totalPages}
                 </span>
               </div>
@@ -473,14 +473,14 @@ const AdminMessagesManagement: React.FC = () => {
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm border border-border rounded-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Předchozí
                 </button>
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm border border-border rounded-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Další
                 </button>
@@ -490,19 +490,19 @@ const AdminMessagesManagement: React.FC = () => {
         </div>
 
         {/* Detail zprávy */}
-        <div className="bg-white rounded-lg shadow-sm border">
+        <div className="bg-card rounded-lg shadow-sm border border-border">
           {selectedMessage ? (
             <div className="p-6">
-                             <div className="border-b pb-4 mb-4">
-                 <h3 className="text-lg font-semibold text-gray-900">
+                             <div className="border-b border-border pb-4 mb-4">
+                 <h3 className="text-lg font-semibold text-foreground">
                    Zpráva od {selectedMessage.sender_name}
                  </h3>
                 <div className="mt-2 space-y-1">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <User className="w-4 h-4" />
                     <span className="font-medium">{selectedMessage.sender_name}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Mail className="w-4 h-4" />
                     <a 
                       href={`mailto:${selectedMessage.sender_email}`}
@@ -512,12 +512,12 @@ const AdminMessagesManagement: React.FC = () => {
                     </a>
                   </div>
                                      {selectedMessage.is_replied && selectedMessage.admin_reply && (
-                     <div className="flex items-center gap-2 text-sm text-gray-600">
+                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                        <span className="w-4 h-4 text-center">✅</span>
-                       <span className="text-green-600">Odpovězeno {selectedMessage.replied_at ? new Date(selectedMessage.replied_at).toLocaleDateString('cs-CZ') : ''}</span>
+                       <span className="text-green-600 dark:text-green-400">Odpovězeno {selectedMessage.replied_at ? new Date(selectedMessage.replied_at).toLocaleDateString('cs-CZ') : ''}</span>
                      </div>
                    )}
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="w-4 h-4" />
                     {new Date(selectedMessage.created_at).toLocaleString('cs-CZ')}
                   </div>
@@ -525,18 +525,18 @@ const AdminMessagesManagement: React.FC = () => {
               </div>
               
                              <div className="prose max-w-none">
-                 <p className="text-gray-900 whitespace-pre-wrap">
+                 <p className="text-foreground whitespace-pre-wrap">
                    {selectedMessage.message}
                  </p>
                  
                  {selectedMessage.admin_reply && (
-                   <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-                     <p className="text-sm font-medium text-green-800 mb-2">Vaše odpověď:</p>
-                     <p className="text-gray-900 whitespace-pre-wrap">
+                   <div className="mt-4 p-4 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
+                     <p className="text-sm font-medium text-green-800 dark:text-green-300 mb-2">Vaše odpověď:</p>
+                     <p className="text-foreground whitespace-pre-wrap">
                        {selectedMessage.admin_reply}
                      </p>
                      {selectedMessage.replied_at && (
-                       <p className="text-xs text-green-600 mt-2">
+                       <p className="text-xs text-green-600 dark:text-green-400 mt-2">
                          Odesláno {new Date(selectedMessage.replied_at).toLocaleString('cs-CZ')}
                        </p>
                      )}
@@ -545,7 +545,7 @@ const AdminMessagesManagement: React.FC = () => {
                </div>
 
               {/* Akce */}
-              <div className="mt-6 flex items-center gap-3 pt-4 border-t">
+              <div className="mt-6 flex items-center gap-3 pt-4 border-t border-border">
                 <Button
                   onClick={() => handleReplyClick(selectedMessage)}
                   className="flex items-center gap-2"
@@ -564,8 +564,8 @@ const AdminMessagesManagement: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="p-6 text-center text-gray-500">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+            <div className="p-6 text-center text-muted-foreground">
+              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
               <p>Vyberte zprávu pro zobrazení detailu</p>
             </div>
           )}
@@ -643,17 +643,17 @@ const AdminMessagesManagement: React.FC = () => {
       {/* Dialog pro potvrzení smazání */}
       {isDeleteDialogOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <div className="bg-card rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               Potvrdit smazání
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Opravdu chcete smazat tuto zprávu? Tato akce nelze vrátit zpět.
             </p>
             <div className="flex items-center gap-3 justify-end">
               <button
                 onClick={() => setIsDeleteDialogOpen(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-accent"
               >
                 Zrušit
               </button>

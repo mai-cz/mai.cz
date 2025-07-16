@@ -295,8 +295,8 @@ const NotificationManagement = () => {
       {/* Header with Create Button */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Správa notifikací</h2>
-          <p className="text-gray-600">Vytvářejte a spravujte notifikace pro uživatele</p>
+          <h2 className="text-2xl font-bold text-foreground">Správa notifikací</h2>
+          <p className="text-muted-foreground">Vytvářejte a spravujte notifikace pro uživatele</p>
         </div>
         
         <Button onClick={handleCreateNew} className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
@@ -311,7 +311,7 @@ const NotificationManagement = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Celkem notifikací</p>
+                <p className="text-sm font-medium text-muted-foreground">Celkem notifikací</p>
                 <p className="text-2xl font-bold">{notifications.length}</p>
               </div>
               <Bell className="h-8 w-8 text-blue-500" />
@@ -323,7 +323,7 @@ const NotificationManagement = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Publikované</p>
+                <p className="text-sm font-medium text-muted-foreground">Publikované</p>
                 <p className="text-2xl font-bold text-green-600">
                   {notifications.filter(n => n.is_published).length}
                 </p>
@@ -337,8 +337,8 @@ const NotificationManagement = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Koncepty</p>
-                <p className="text-2xl font-bold text-gray-600">
+                <p className="text-sm font-medium text-muted-foreground">Koncepty</p>
+                <p className="text-2xl font-bold text-muted-foreground">
                   {notifications.filter(n => !n.is_published).length}
                 </p>
               </div>
@@ -351,7 +351,7 @@ const NotificationManagement = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Aktivní</p>
+                <p className="text-sm font-medium text-muted-foreground">Aktivní</p>
                 <p className="text-2xl font-bold text-blue-600">
                   {notifications.filter(n => 
                     n.is_published && 

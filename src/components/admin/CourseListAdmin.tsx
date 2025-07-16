@@ -141,13 +141,13 @@ const CourseListAdmin = () => {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium text-gray-900 max-w-xs truncate">{course.title}</TableCell>
-                  <TableCell className="text-gray-700">{course.instructor}</TableCell>
+                  <TableCell className="font-medium text-foreground max-w-xs truncate">{course.title}</TableCell>
+                  <TableCell className="text-foreground">{course.instructor}</TableCell>
                   <TableCell>{course.students}</TableCell>
                   <TableCell className="text-center">
                     {course.viewCount || 0}
                   </TableCell>
-                  <TableCell className="text-gray-700 max-w-xs truncate">{course.description}</TableCell>
+                  <TableCell className="text-foreground max-w-xs truncate">{course.description}</TableCell>
                   <TableCell className="text-gray-500">{new Date(course.created_at).toLocaleDateString('cs-CZ')}</TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="outline" onClick={() => navigate(`/akademie/kurz/${course.id}`)}>

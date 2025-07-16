@@ -104,14 +104,14 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className="bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-600 mb-3"
+      className="bg-card dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-border dark:border-border mb-3"
     >
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2 flex-1">
           <div className={`p-1 rounded ${categoryColors[item.type]} text-white`}>
             {categoryIcons[item.type]}
           </div>
-          <h3 className="font-medium text-sm text-gray-900 dark:text-gray-100 flex-1">
+          <h3 className="font-medium text-sm text-foreground dark:text-gray-100 flex-1">
             {item.title}
           </h3>
           <div
@@ -119,13 +119,13 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
             {...listeners}
             className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded"
           >
-            <GripVertical className="h-4 w-4 text-gray-400" />
+            <GripVertical className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
       </div>
       
       {item.description && (
-        <p className="text-xs text-gray-600 dark:text-gray-300 mb-2 line-clamp-2">
+        <p className="text-xs text-muted-foreground dark:text-gray-300 mb-2 line-clamp-2">
           {item.description}
         </p>
       )}
@@ -140,7 +140,7 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
           </span>
           
           {item.due_date && (
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-gray-500 dark:text-muted-foreground">
               {formatDate(item.due_date)}
             </span>
           )}
@@ -150,11 +150,11 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-600 hover:border hover:border-gray-300 dark:hover:border-gray-500"
+            className="h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-600 hover:border hover:border-border dark:hover:border-border"
             onClick={handleEditClick}
             title="Upravit"
           >
-            <Edit className="h-4 w-4 text-gray-600 dark:text-gray-300" />
+            <Edit className="h-4 w-4 text-muted-foreground dark:text-gray-300" />
           </Button>
           <Button
             variant="ghost"
@@ -169,15 +169,15 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
       </div>
       
       {item.assigned_to && (
-        <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-600">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+        <div className="mt-2 pt-2 border-t border-border dark:border-border">
+          <span className="text-xs text-gray-500 dark:text-muted-foreground">
             Přiřazeno: {getUserEmail(item.assigned_to)}
           </span>
         </div>
       )}
       
-      <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-600">
-        <span className="text-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-2 pt-2 border-t border-border dark:border-border">
+        <span className="text-xs text-gray-500 dark:text-muted-foreground">
           Vytvořeno: {getUserEmail(item.created_by || '')}
         </span>
       </div>
@@ -248,7 +248,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className={`w-3 h-3 rounded-full ${headerColor}`} />
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+          <h3 className="font-semibold text-foreground dark:text-gray-100">
             {title} ({items.length})
           </h3>
         </div>
@@ -283,7 +283,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
               />
             ))
           ) : (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+            <div className="text-center py-8 text-gray-500 dark:text-muted-foreground">
               <p>Žádné položky</p>
               <p className="text-xs mt-1">
                 {items.length === 0 ? 'Celkem: 0 položek' : `Filtrováno z ${items.length} položek`}
@@ -575,7 +575,7 @@ const RoadmapBacklogManagement = () => {
                 console.log('Manual refresh clicked');
                 fetchItems();
               }}
-              className="text-gray-600 border-gray-300"
+              className="text-muted-foreground border-border"
             >
               Obnovit data
             </Button>
@@ -718,7 +718,7 @@ const RoadmapBacklogManagement = () => {
       {/* Modal for creating/editing items */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="bg-card dark:bg-gray-800 border-2 border-border dark:border-border rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="p-6">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-bold text-foreground">

@@ -207,7 +207,7 @@ const AutomationAnalysisListAdmin = () => {
           {/* Filtry a vyhledávání */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Hledat v popisu práce..."
                 value={searchTerm}
@@ -219,7 +219,7 @@ const AutomationAnalysisListAdmin = () => {
             <select
               value={riskFilter}
               onChange={(e) => setRiskFilter(e.target.value as any)}
-              className="px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
               <option value="all">Všechna rizika</option>
               <option value="low">Nízké riziko (≤30%)</option>
@@ -230,7 +230,7 @@ const AutomationAnalysisListAdmin = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
               <option value="newest">Nejnovější</option>
               <option value="oldest">Nejstarší</option>

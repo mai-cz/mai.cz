@@ -35,7 +35,7 @@ export const aiChatbotFunction: QuickFunction = {
   title: 'AI Chatbot',
   description: 'Inteligentní chatbot pro automatizaci zákaznického servisu. (Připravuje se)',
   icon: React.createElement(MessageCircle, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/ai-chatbot.png',
   category: 'eshopaři',
   tier: 'medium',
   badge: '🚧 Připravuje se',

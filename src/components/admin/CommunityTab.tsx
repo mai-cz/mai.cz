@@ -502,7 +502,7 @@ export const CommunityTab: React.FC = () => {
           <CardTitle className="text-lg font-bold text-agent-blue">Správa komunity</CardTitle>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                 <Input
                   placeholder="Hledat v komunitě..."
                   value={searchTerm}
@@ -831,7 +831,7 @@ export const CommunityTab: React.FC = () => {
                   ) : sharedAnalyses.length > 0 ? (
                     <div className="space-y-4">
                       {sharedAnalyses.map((analysis, index) => (
-                        <Card key={analysis.id} className="border border-gray-200">
+                        <Card key={analysis.id} className="border border-border">
                           <CardContent className="p-4">
                             <div className="flex items-start justify-between">
                               <div className="space-y-2 flex-1">

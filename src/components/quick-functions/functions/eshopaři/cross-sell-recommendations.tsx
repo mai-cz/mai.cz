@@ -193,7 +193,7 @@ export const crossSellRecommendationsFunction: QuickFunction = {
   title: 'Cross-sell doporučení',
   description: 'Doporučte zákazníkům produkty, které si opravdu koupí.',
   icon: React.createElement(ShoppingBasket, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/cross-sell.png',
   category: 'eshopaři',
   tier: 'high',
   badge: '🛒 Cross-sell',

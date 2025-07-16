@@ -49,7 +49,7 @@ export const AcademyTab: React.FC = () => {
       </Card>
       
       {/* Course List */}
-      <Card className="rounded-2xl shadow bg-white">
+      <Card className="rounded-2xl shadow bg-card">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-agent-blue">Existující kurzy</CardTitle>
         </CardHeader>

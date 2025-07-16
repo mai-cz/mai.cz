@@ -287,7 +287,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                 onClick={() => openSlidePanel(func.id, func.title, func.description, func.icon)}
               >
                 {/* Preview Image Space */}
-                <div className="relative h-32 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center border-b border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div className="relative h-40 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center border-b border-gray-100 dark:border-gray-700 overflow-hidden">
                   {func.image ? (
                     <div className="relative w-full h-full">
                       <img 

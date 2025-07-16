@@ -81,11 +81,11 @@ interface ActivityDetailModalProps {
 const getRoleBadgeColor = (role: UserRole) => {
   switch (role) {
     case "admin":
-      return "bg-red-100 text-red-800";
+      return "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300";
     case "user":
-      return "bg-blue-100 text-blue-800";
+      return "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300";
     default:
-      return "bg-gray-100 text-gray-800";
+      return "bg-muted text-muted-foreground";
   }
 };
 
@@ -105,14 +105,14 @@ const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string
 
   const isExpired = expiresAt && new Date(expiresAt) < new Date();
   const badgeClass = isExpired || status === 'canceled' || status === 'expired'
-    ? 'bg-gray-100 text-gray-600'
+    ? 'bg-muted text-muted-foreground'
     : type === 'enterprise'
-    ? 'bg-purple-100 text-purple-800'
+    ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
     : type === 'pro'
-    ? 'bg-blue-100 text-blue-800'
+    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
     : type === 'basic'
-    ? 'bg-green-100 text-green-800'
-    : 'bg-gray-100 text-gray-600';
+    ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+    : 'bg-muted text-muted-foreground';
 
   const icon = (type === 'pro' || type === 'enterprise') ? <Crown className="h-3 w-3 mr-1" /> : null;
 
@@ -496,7 +496,7 @@ function UserActivitiesCard({ userId }: { userId: string }) {
             description: 'Uživatel se přihlásil do aplikace',
             timestamp: userAuth.user.last_sign_in_at,
             icon: <User className="w-4 h-4" />,
-            color: 'text-gray-600 dark:text-gray-400'
+            color: 'text-muted-foreground dark:text-muted-foreground'
           });
         }
       } catch (error) {
@@ -724,7 +724,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
           <DialogTitle className="flex items-center gap-3">
             <div className="flex items-center gap-3">
               {user.avatar_url ? (
-                <Avatar className="h-12 w-12 border border-gray-200">
+                <Avatar className="h-12 w-12 border border-border">
                   <AvatarImage 
                     src={user.avatar_url} 
                     alt={`${user.name} avatar`}
@@ -739,13 +739,13 @@ function UserDetailModal({ user, isOpen, onClose }: {
                   </AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="h-12 w-12 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-lg font-medium text-gray-700 border border-gray-200">
+                <div className="h-12 w-12 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center text-lg font-medium text-foreground border border-border">
                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                 </div>
               )}
               <div>
                 <h3 className="text-xl font-semibold">{user.name}</h3>
-                <p className="text-sm text-gray-500">{user.email}</p>
+                <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
             </div>
             <div className="ml-auto flex gap-2">
@@ -774,16 +774,16 @@ function UserDetailModal({ user, isOpen, onClose }: {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Jméno</label>
+                  <label className="text-sm font-medium text-muted-foreground">Jméno</label>
                   <p className="text-sm">{user.first_name || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Příjmení</label>
+                  <label className="text-sm font-medium text-muted-foreground">Příjmení</label>
                   <p className="text-sm">{user.last_name || 'N/A'}</p>
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-500">Email</label>
+                <label className="text-sm font-medium text-muted-foreground">Email</label>
                 <div className="flex items-center gap-2">
                   <p className="text-sm">{user.email}</p>
                   {user.email_verified && <Shield className="h-4 w-4 text-green-500" />}
@@ -791,19 +791,19 @@ function UserDetailModal({ user, isOpen, onClose }: {
               </div>
               {(user.phone || user.onboarding_phone) && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Telefon</label>
+                  <label className="text-sm font-medium text-muted-foreground">Telefon</label>
                   <div className="flex items-center gap-2">
                     <p className="text-sm">{user.phone || user.onboarding_phone}</p>
                     {user.phone_verified && <Shield className="h-4 w-4 text-green-500" />}
                     {!user.phone && user.onboarding_phone && (
-                      <span className="text-xs text-gray-400">(onboarding)</span>
+                      <span className="text-xs text-muted-foreground">(onboarding)</span>
                     )}
                   </div>
                 </div>
               )}
               {user.website && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Webová stránka</label>
+                  <label className="text-sm font-medium text-muted-foreground">Webová stránka</label>
                   <a href={user.website.startsWith('http') ? user.website : `https://${user.website}`} 
                      target="_blank" rel="noopener noreferrer"
                      className="text-sm text-blue-600 hover:underline">
@@ -812,12 +812,12 @@ function UserDetailModal({ user, isOpen, onClose }: {
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-500">Registrován</label>
+                <label className="text-sm font-medium text-muted-foreground">Registrován</label>
                 <p className="text-sm">{formatDate(user.created_at)}</p>
               </div>
               {user.last_sign_in_at && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Poslední přihlášení</label>
+                  <label className="text-sm font-medium text-muted-foreground">Poslední přihlášení</label>
                   <p className="text-sm">{formatDate(user.last_sign_in_at)}</p>
                 </div>
               )}
@@ -835,30 +835,30 @@ function UserDetailModal({ user, isOpen, onClose }: {
             <CardContent className="space-y-4">
               {user.company_name && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Název společnosti</label>
+                  <label className="text-sm font-medium text-muted-foreground">Název společnosti</label>
                   <p className="text-sm">{user.company_name}</p>
                 </div>
               )}
               {user.company && user.company !== user.company_name && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Společnost (alt.)</label>
+                  <label className="text-sm font-medium text-muted-foreground">Společnost (alt.)</label>
                   <p className="text-sm">{user.company}</p>
                 </div>
               )}
               {user.industry && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Odvětví</label>
+                  <label className="text-sm font-medium text-muted-foreground">Odvětví</label>
                   <p className="text-sm">{user.industry}</p>
                 </div>
               )}
               {user.company_size && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Velikost společnosti</label>
+                  <label className="text-sm font-medium text-muted-foreground">Velikost společnosti</label>
                   <p className="text-sm">{user.company_size}</p>
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-500">Status</label>
+                <label className="text-sm font-medium text-muted-foreground">Status</label>
                 <div className="flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
                   <span className="text-sm">{user.is_active ? 'Aktivní' : 'Neaktivní'}</span>
@@ -877,7 +877,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-500">Onboarding status</label>
+                <label className="text-sm font-medium text-muted-foreground">Onboarding status</label>
                 <div className="flex items-center gap-2">
                   {user.onboarding_completed ? (
                     <>
@@ -894,37 +894,37 @@ function UserDetailModal({ user, isOpen, onClose }: {
               </div>
               {user.experience_level && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Úroveň zkušeností</label>
+                  <label className="text-sm font-medium text-muted-foreground">Úroveň zkušeností</label>
                   <p className="text-sm">{user.experience_level}</p>
                 </div>
               )}
               {user.ai_preference && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">AI Preference</label>
+                  <label className="text-sm font-medium text-muted-foreground">AI Preference</label>
                   <p className="text-sm">{user.ai_preference}</p>
                 </div>
               )}
               {user.ai_savviness && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">AI Znalosti</label>
+                  <label className="text-sm font-medium text-muted-foreground">AI Znalosti</label>
                   <p className="text-sm">{user.ai_savviness}</p>
                 </div>
               )}
               {user.work_style && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Pracovní styl</label>
+                  <label className="text-sm font-medium text-muted-foreground">Pracovní styl</label>
                   <p className="text-sm">{user.work_style}</p>
                 </div>
               )}
               {user.problems_expectations && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Problémy a očekávání</label>
+                  <label className="text-sm font-medium text-muted-foreground">Problémy a očekávání</label>
                   <p className="text-sm">{user.problems_expectations}</p>
                 </div>
               )}
               {user.onboarding_phone && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Telefon z onboardingu</label>
+                  <label className="text-sm font-medium text-muted-foreground">Telefon z onboardingu</label>
                   <p className="text-sm">{user.onboarding_phone}</p>
                 </div>
               )}
@@ -942,7 +942,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
             <CardContent className="space-y-4">
               {user.goals && user.goals.length > 0 && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Cíle</label>
+                  <label className="text-sm font-medium text-muted-foreground">Cíle</label>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {formatUseCases(user.goals).map((goal: string, index: number) => (
                       <Badge key={index} variant="outline" className="text-xs">
@@ -955,7 +955,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
               {user.onboarding_use_cases && user.onboarding_use_cases.length > 0 && 
                JSON.stringify(user.onboarding_use_cases) !== JSON.stringify(user.goals) && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Use Cases (Onboarding)</label>
+                  <label className="text-sm font-medium text-muted-foreground">Use Cases (Onboarding)</label>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {formatUseCases(user.onboarding_use_cases).map((useCase: string, index: number) => (
                       <Badge key={index} variant="secondary" className="text-xs">
@@ -966,20 +966,20 @@ function UserDetailModal({ user, isOpen, onClose }: {
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-500">Typ předplatného</label>
+                <label className="text-sm font-medium text-muted-foreground">Typ předplatného</label>
                 <div className="mt-1">
                   {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
                 </div>
               </div>
               {user.subscription_status && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Status předplatného</label>
+                  <label className="text-sm font-medium text-muted-foreground">Status předplatného</label>
                   <p className="text-sm">{user.subscription_status}</p>
                 </div>
               )}
               {user.subscription_expires_at && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Platnost do</label>
+                  <label className="text-sm font-medium text-muted-foreground">Platnost do</label>
                   <p className="text-sm">{formatDate(user.subscription_expires_at)}</p>
                 </div>
               )}
@@ -1352,7 +1352,7 @@ export function UserManagement() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">Správa uživatelů</h2>
+        <h2 className="text-2xl font-bold text-foreground">Správa uživatelů</h2>
         <Button onClick={handleRefresh} variant="outline" size="sm" disabled={isLoading}>
           <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
           Obnovit
@@ -1362,7 +1362,7 @@ export function UserManagement() {
       {/* Filtry */}
       <div className="flex gap-4 items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
             placeholder="Hledat uživatele..."
             value={searchTerm}
@@ -1389,14 +1389,14 @@ export function UserManagement() {
           <CardTitle className="flex items-center justify-between">
             <span>Uživatelé ({users.length})</span>
             {isLoading && (
-              <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-border border-t-blue-600 rounded-full animate-spin" />
             )}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {users.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 px-6">
-              <Users className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+            <div className="text-center py-12 text-muted-foreground px-6">
+              <Users className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
               <p className="text-lg font-medium">
                 {isLoading ? 'Načítání uživatelů...' : 'Žádní uživatelé nenalezeni'}
               </p>
@@ -1426,7 +1426,7 @@ export function UserManagement() {
                         <div className="flex items-center space-x-3">
                           <div className="flex-shrink-0">
                             {user.avatar_url ? (
-                              <Avatar className="h-10 w-10 border border-gray-200">
+                              <Avatar className="h-10 w-10 border border-border">
                                 <AvatarImage 
                                   src={user.avatar_url} 
                                   alt={`${user.name} avatar`}
@@ -1441,21 +1441,21 @@ export function UserManagement() {
                                 </AvatarFallback>
                               </Avatar>
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center border">
-                                <span className="text-gray-700 text-sm font-medium">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center border border-border">
+                                <span className="text-foreground text-sm font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </span>
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="font-medium text-gray-900 truncate text-sm">{user.name}</div>
-                            <div className="flex items-center text-xs text-gray-400 mt-0.5">
+                            <div className="font-medium text-foreground truncate text-sm">{user.name}</div>
+                            <div className="flex items-center text-xs text-muted-foreground mt-0.5">
                               <Calendar className="h-3 w-3 mr-1" />
                               {formatDate(user.created_at)}
                             </div>
                             {user.last_sign_in_at && (
-                              <div className="flex items-center text-xs text-gray-400">
+                              <div className="flex items-center text-xs text-muted-foreground">
                                 <Clock className="h-3 w-3 mr-1" />
                                 {formatDate(user.last_sign_in_at)}
                               </div>
@@ -1468,15 +1468,15 @@ export function UserManagement() {
                       <TableCell className="px-4 py-3">
                         <div className="space-y-1">
                           <div className="flex items-center text-sm">
-                            <Mail className="h-3 w-3 mr-1 text-gray-400" />
-                            <span className="truncate text-xs">{user.email}</span>
+                            <Mail className="h-3 w-3 mr-1 text-muted-foreground" />
+                            <span className="truncate text-xs text-foreground">{user.email}</span>
                             {user.email_verified && (
                               <Shield className="h-3 w-3 ml-1 text-green-500" />
                             )}
                           </div>
                           {(user.phone || user.onboarding_phone) && (
-                            <div className="flex items-center text-xs text-gray-600">
-                              <Phone className="h-3 w-3 mr-1 text-gray-400" />
+                            <div className="flex items-center text-xs text-muted-foreground">
+                              <Phone className="h-3 w-3 mr-1 text-muted-foreground" />
                               <span className="truncate">{user.phone || user.onboarding_phone}</span>
                               {user.phone_verified && (
                                 <Shield className="h-3 w-3 ml-1 text-green-500" />
@@ -1497,8 +1497,8 @@ export function UserManagement() {
                             <span className="ml-1">{user.role === 'admin' ? 'Admin' : 'User'}</span>
                           </Badge>
                           <div className="flex items-center space-x-1">
-                            <div className={`h-2 w-2 rounded-full ${user.is_blocked ? 'bg-red-400' : user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
-                            <span className="text-xs text-gray-500">
+                            <div className={`h-2 w-2 rounded-full ${user.is_blocked ? 'bg-red-400' : user.is_active ? 'bg-green-400' : 'bg-muted-foreground'}`} />
+                            <span className="text-xs text-muted-foreground">
                               {user.is_blocked ? 'Zablokován' : user.is_active ? 'Aktivní' : 'Neaktivní'}
                             </span>
                           </div>
@@ -1524,13 +1524,13 @@ export function UserManagement() {
                             <div className="font-medium text-sm truncate">{user.company_name}</div>
                           )}
                           {user.industry && (
-                            <div className="flex items-center text-xs text-gray-600">
+                            <div className="flex items-center text-xs text-muted-foreground">
                               <Building2 className="h-3 w-3 mr-1" />
                               <span className="truncate">{user.industry}</span>
                             </div>
                           )}
                           {user.company_size && (
-                            <div className="text-xs text-gray-500 truncate">{user.company_size}</div>
+                            <div className="text-xs text-muted-foreground truncate">{user.company_size}</div>
                           )}
                         </div>
                       </TableCell>
@@ -1539,7 +1539,7 @@ export function UserManagement() {
                       <TableCell className="px-4 py-3">
                         <div className="space-y-1">
                           {user.ai_preference && (
-                            <div className="text-xs text-gray-600 truncate">
+                            <div className="text-xs text-muted-foreground truncate">
                               {user.ai_preference}
                             </div>
                           )}
@@ -1570,7 +1570,7 @@ export function UserManagement() {
                         <div className="space-y-1">
                           {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
                           {user.subscription_expires_at && (
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-muted-foreground">
                               Do: {formatDate(user.subscription_expires_at)}
                             </div>
                           )}

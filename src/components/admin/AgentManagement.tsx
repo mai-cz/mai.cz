@@ -199,7 +199,7 @@ export default function AgentManagement() {
             onError={() => setError(true)}
           />
         ) : (
-          <ImageOff className="w-6 h-6 text-gray-400" />
+          <ImageOff className="w-6 h-6 text-muted-foreground" />
         )}
       </div>
     );
@@ -250,9 +250,9 @@ export default function AgentManagement() {
             <TableBody>
               {filteredAgents.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-gray-500">
-                    {search ? 'Žádní agenti neodpovídají hledání.' : 'Zatím nejsou v systému žádní agenti.'}
-                  </TableCell>
+                                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  {search ? 'Žádní agenti neodpovídají hledání.' : 'Zatím nejsou v systému žádní agenti.'}
+                </TableCell>
                 </TableRow>
               )}
               {filteredAgents.map((agent) => (
@@ -266,11 +266,11 @@ export default function AgentManagement() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium text-gray-900 max-w-xs truncate">{agent.name}</TableCell>
-                  <TableCell className="text-gray-700">{agent.category}</TableCell>
+                  <TableCell className="font-medium text-foreground max-w-xs truncate">{agent.name}</TableCell>
+                  <TableCell className="text-foreground">{agent.category}</TableCell>
                   <TableCell>{getRoiBadge(agent.roi)}</TableCell>
-                  <TableCell className="text-gray-700 max-w-xs truncate">{agent.description}</TableCell>
-                  <TableCell className="text-gray-500">{new Date(agent.created_at).toLocaleDateString('cs-CZ')}</TableCell>
+                  <TableCell className="text-foreground max-w-xs truncate">{agent.description}</TableCell>
+                  <TableCell className="text-muted-foreground">{new Date(agent.created_at).toLocaleDateString('cs-CZ')}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex gap-2 justify-end">
                       <Button variant="outline" size="sm" onClick={() => { setEditingAgent(agent); setFormOpen(true); }}>

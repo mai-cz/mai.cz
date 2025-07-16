@@ -85,13 +85,13 @@ export function QuickFunctionsTodayCard({ stats, isLoading }: Props) {
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-border border-t-blue-600 rounded-full animate-spin" />
           </div>
         ) : (
           <div className="space-y-4">
             {/* Celkové číslo */}
                          <div className="text-center">
-               <div className="text-3xl font-bold text-gray-900">
+               <div className="text-3xl font-bold text-foreground">
                  {stats.total_today}
                </div>
                <div className="flex items-center justify-center gap-1 text-sm">
@@ -109,7 +109,7 @@ export function QuickFunctionsTodayCard({ stats, isLoading }: Props) {
              {/* Breakdown podle typu */}
              {stats.by_type.length > 0 ? (
                <div className="space-y-2">
-                 <h4 className="text-sm font-medium text-gray-700">Podle typu:</h4>
+                 <h4 className="text-sm font-medium text-foreground">Podle typu:</h4>
                  <div className="space-y-2">
                    {stats.by_type.slice(0, 5).map((typeData) => (
                      <div key={typeData.type} className="flex items-center justify-between">
@@ -139,7 +139,7 @@ export function QuickFunctionsTodayCard({ stats, isLoading }: Props) {
              {/* 7denní trend */}
              {stats.trend_7_days.length > 0 && (
                <div className="space-y-2">
-                 <h4 className="text-sm font-medium text-gray-700">Trend (7 dní):</h4>
+                 <h4 className="text-sm font-medium text-foreground">Trend (7 dní):</h4>
                  <div className="flex items-end gap-1 h-16">
                    {stats.trend_7_days.map((day, index) => (
                      <div
