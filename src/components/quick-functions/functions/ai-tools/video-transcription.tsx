@@ -161,7 +161,7 @@ export const videoTranscriptionFunction: QuickFunction = {
   description: 'Převedeme video na text během pár sekund.',
   icon: React.createElement(Video, { className: "h-4 w-4" }),
   image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
-  category: 'studenti',
+  category: 'ai-tools',
   tier: 'top',
   badge: '🎥 AI',
   useCaseRelevance: ['content', 'education'],

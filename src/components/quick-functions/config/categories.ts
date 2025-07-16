@@ -6,7 +6,8 @@ import {
   Car,
   Briefcase,
   GraduationCap,
-  Building2
+  Building2,
+  Sparkles
 } from "lucide-react";
 import React from "react";
 import { CategoryConfig } from "../types";
@@ -64,5 +65,11 @@ export const categories: CategoryConfig[] = [
     name: '🏢 Podnikatelé',
     icon: React.createElement(Building2, { className: "h-4 w-4" }),
     description: 'Obecné business nástroje pro podnikatele'
+  },
+  { 
+    id: 'ai-tools', 
+    name: '✨ AI & Kreativní nástroje',
+    icon: React.createElement(Sparkles, { className: "h-4 w-4" }),
+    description: 'AI nástroje, kreativní generátory a univerzální funkce'
   }
 ]; 

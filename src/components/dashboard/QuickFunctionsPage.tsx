@@ -17,7 +17,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { QuickFunctionsOnboardingModal } from "@/components/onboarding/QuickFunctionsOnboardingModal";
 import { useQuickFunctionsOnboarding } from "@/hooks/useQuickFunctionsOnboarding";
 import { useAuth } from "@/hooks/use-auth";
-import { quickFunctionRegistry, categories } from "@/components/quick-functions/registry";
+import { quickFunctionRegistry } from "@/components/quick-functions/registry";
+import { categories } from "@/components/quick-functions/config/categories";
 import { QuickFunction } from "@/components/quick-functions/types";
 
 interface QuickFunctionsPageProps {

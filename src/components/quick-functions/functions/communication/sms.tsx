@@ -116,7 +116,7 @@ export const smsFunction: QuickFunction = {
   description: 'Napíšeme SMS, kterou si zákazník přečte.',
   icon: React.createElement(MessageSquare, { className: "h-4 w-4" }),
   image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
-  category: 'podnikatelé',
+  category: 'ai-tools',
   tier: 'high',
   badge: '📱 SMS',
   useCaseRelevance: ['customer-service', 'marketing'],

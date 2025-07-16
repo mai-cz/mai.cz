@@ -11,7 +11,18 @@ import { linkedinFunction } from "../functions/social/linkedin";
 import { productDescriptionFunction } from "../functions/business/product-description";
 
 // Import AI nástrojů
-// videoTranscriptionFunction moved to studenti category
+import { 
+  videoTranscriptionFunction, 
+  facebookFunction,
+  instagramFunction,
+  newsletterFunction,
+  blogFunction,
+  adsFunction,
+  logoGeneratorFunction,
+  languageTranslationFunction,
+  audioTranscriptionFunction,
+  presentationMakerFunction
+} from "../functions/ai-tools";
 
 // Import funkcí pro eshopaře
 import { 
@@ -81,7 +92,6 @@ import {
 
 // Import funkcí pro studenty
 import {
-  videoTranscriptionFunction,
   textSummaryFunction,
   essayPaperFunction,
   presentationFunction,
@@ -93,11 +103,25 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
   return functions.map(func => {
     // Definice ROI scores pro jednotlivé funkce (1-10, kde 10 = nejvyšší ROI)
     const roiScores: { [key: string]: number } = {
-      // TOP univerzální funkce
+      // AI & Kreativní nástroje  
       'email': 9,
-      'linkedin': 8,
-      'product-description': 8,
-      'sms': 7,
+      'linkedin-post': 8,
+      'facebook': 8,
+      'instagram': 7,
+      'sms-message': 7,
+      'newsletter': 7,
+      'product': 8,
+      'ads': 8,
+      'blog': 6,
+      'youtube': 7,
+      'tiktok': 6,
+      'content-ideas': 6,
+      'ad-image-generator': 7,
+      'audio-transcription': 6,
+      'language-translation': 5,
+      'presentation-maker': 6,
+      'logo-generator': 6,
+      'video-transcription': 8,
       
       // Eshopaři (vysoký ROI pro e-commerce)
       'audit-eshop': 10,
@@ -152,7 +176,6 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       'team-komunikace': 6,
       
       // Studenti (vzdělávací hodnota)
-      'video-transcription': 8,
       'essay-paper': 7,
       'text-summary': 6,
       'presentation': 6,
@@ -182,7 +205,7 @@ const sortFunctionsByROI = (functions: QuickFunction[]): QuickFunction[] => {
   });
 
   // Sloučit zpět do jednoho pole v pořadí kategorií
-  const orderedCategories = ['', 'eshopaři', 'bazaristi', 'markeťáci', 'realiťáci', 'auto-moto', 'freelanceři', 'podnikatelé', 'studenti'];
+  const orderedCategories = ['', 'ai-tools', 'eshopaři', 'bazaristi', 'markeťáci', 'realiťáci', 'auto-moto', 'freelanceři', 'podnikatelé', 'studenti'];
   
   return orderedCategories.reduce((result, category) => {
     if (categorizedFunctions[category]) {
@@ -194,11 +217,21 @@ const sortFunctionsByROI = (functions: QuickFunction[]): QuickFunction[] => {
 
 // Základní seznam funkcí
 const baseFunctions: QuickFunction[] = [
-  // TOP funkce - nejvíce používané
+  // AI nástroje - nejvíce používané
   emailFunction,
   linkedinFunction,
   productDescriptionFunction,
   smsFunction,
+  videoTranscriptionFunction,
+  facebookFunction,
+  instagramFunction,
+  newsletterFunction,
+  blogFunction,
+  adsFunction,
+  logoGeneratorFunction,
+  languageTranslationFunction,
+  audioTranscriptionFunction,
+  presentationMakerFunction,
 
   // Funkce pro eshopaře (seřazeno podle požadovaného pořadí)
   auditEshopFunction,           // 1. Audit E-shopu - první místo
@@ -253,7 +286,6 @@ const baseFunctions: QuickFunction[] = [
   teamKomunikaceFunction,
 
   // Funkce pro studenty
-  videoTranscriptionFunction,
   textSummaryFunction,
   essayPaperFunction,
   presentationFunction,

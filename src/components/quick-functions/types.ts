@@ -9,7 +9,8 @@ export type QuickFunctionCategory =
   | 'auto-moto'
   | 'freelanceři'
   | 'studenti'
-  | 'podnikatelé';
+  | 'podnikatelé'
+  | 'ai-tools';
 
 export interface QuickFunction {
   id: string;
