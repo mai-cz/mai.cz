@@ -9,4 +9,4 @@ export { StudentFormFields } from './student-form-fields';
 export { PodnikatelFormFields } from './podnikatel-form-fields';
 
 // Helper funkce pro vykreslování form fields podle typu
-export { renderFormFieldsByType } from './form-field-renderer'; 
+export { renderFormFieldsByType, validateFormFieldsByType } from './form-field-renderer.tsx'; 

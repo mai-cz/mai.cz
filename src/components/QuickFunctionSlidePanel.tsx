@@ -19,7 +19,7 @@ import { toast } from './ui/use-toast';
 import { supabase } from '../lib/supabase';
 import { useErrorHandler } from '@/hooks/useErrorHandler';
 import { commonThemeClasses, themeColors, modalClasses, getStatusIconClass } from '@/lib/theme-colors';
-import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functions/form-fields/form-field-renderer';
+import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functions/form-fields';
 
 // Professional loading animation component
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
