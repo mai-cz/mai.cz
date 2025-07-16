@@ -176,7 +176,7 @@ export const vehicleListingFunction: QuickFunction = {
   title: 'Inzeráty vozidel',
   description: 'Profesionální inzeráty pro prodej aut, motorek a užitkových vozidel',
   icon: <Car className="w-4 h-4" />,
-  image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/inzeraty-vozidel.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Prodej vozidel',
