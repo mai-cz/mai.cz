@@ -243,7 +243,7 @@ export const analyzaProduktuFunction: QuickFunction = {
   title: 'Analýza produktu',
   description: 'Kompletní analýza produktu z URL nebo obrázku - podobně jako Monstera agent.',
   icon: React.createElement(Eye, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/analzya-produktu.png',
   category: 'eshopaři',
   tier: 'top',
   badge: '🔍 Analýza',

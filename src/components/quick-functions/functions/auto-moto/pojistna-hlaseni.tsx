@@ -178,10 +178,11 @@ export const insuranceClaimsFunction: QuickFunction = {
   title: 'Pojistná hlášení a dokumentace havárií',
   description: 'Vygeneruje kompletní pojistné hlášení, euroformulář a veškerou dokumentaci k dopravní nehodě podle požadavků pojišťoven',
   icon: <Shield className="w-4 h-4" />,
+  image: '/pojistna-hlaseni.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Pojištění',
   formFields: insuranceClaimsFields,
-    generatePrompt: generateInsuranceClaimsPrompt,
+  generatePrompt: generateInsuranceClaimsPrompt,
   useCaseRelevance: ['pojistne_udalosti', 'dopravni_nehody', 'administrativa']
 }; 

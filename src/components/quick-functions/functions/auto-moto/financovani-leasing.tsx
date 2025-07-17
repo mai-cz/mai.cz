@@ -205,6 +205,7 @@ export const financeOffersFunction: QuickFunction = {
   title: 'Nabídky financování a leasingu',
   description: 'Generuje profesionální nabídky úvěrů, leasingu a dalších forem financování vozidel s výpočty splátek',
   icon: <CreditCard className="w-4 h-4" />,
+  image: '/financovani-leasingu.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Finance',

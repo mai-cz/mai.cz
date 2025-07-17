@@ -90,7 +90,7 @@ export const googleAdsCopyFunction: QuickFunction = {
   title: 'Google Ads copy',
   description: 'Reklamy s vysokým CTR a Quality Score.',
   icon: React.createElement(Search, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/google-ads.png',
   category: 'markeťáci',
   tier: 'high',
   badge: '🔍 Google',

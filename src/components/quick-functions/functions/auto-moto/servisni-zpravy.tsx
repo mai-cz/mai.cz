@@ -188,6 +188,7 @@ export const serviceReportsFunction: QuickFunction = {
   title: 'Servisní zprávy a kontrolní protokoly',
   description: 'Generuje kompletní servisní dokumentaci, protokoly a zárukové listy pro autoservisy a mechaniky',
   icon: <Wrench className="w-4 h-4" />,
+  image: '/servisni-zpravy.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Servis',

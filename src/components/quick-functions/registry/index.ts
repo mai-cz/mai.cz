@@ -172,7 +172,6 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       // Auto/Moto (vysoká hodnota vozidel)
       'vehicle-listing': 9,
       'pricing-estimation': 8,
-      'insurance-claims': 8,
       'buyer-inquiry': 7,
       'technical-description': 6,
       'service-communication': 5,
