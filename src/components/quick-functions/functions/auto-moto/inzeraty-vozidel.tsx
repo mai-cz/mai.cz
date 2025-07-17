@@ -1,75 +1,61 @@
 import { QuickFunction, FormField, FormData } from '../../types';
-import { Car } from 'lucide-react';
+import { Car, Camera, Upload, Sparkles } from 'lucide-react';
 
 const vehicleListingFields: FormField[] = [
   {
-    id: 'vehicleType',
-    label: 'Typ vozidla',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Osobní automobil', value: 'osobni' },
-      { label: 'Motocykl', value: 'motocykl' },
-      { label: 'Užitkové vozidlo', value: 'uzitkove' },
-      { label: 'Nákladní vozidlo', value: 'nakladni' },
-      { label: 'Autobus', value: 'autobus' },
-      { label: 'Přívěs/Návěs', value: 'prives' }
-    ],
-    placeholder: 'Kategorie vozidla'
+    id: 'vehicleImages',
+    label: 'Fotografie vozidla',
+    type: 'file',
+    required: false,
+    multiple: true,
+    accept: 'image/*',
+    placeholder: 'Nahrajte fotografie vozidla',
+    description: 'Přetáhněte nebo nahrajte fotografie vašeho vozidla. Více fotek = více zájemců!',
+    priority: 1
   },
   {
     id: 'vehicleBasics',
-    label: 'Základní údaje',
+    label: 'Základní údaje o vozidle',
     type: 'textarea',
     required: true,
-    placeholder: 'BMW 320d, 2018, 2.0 diesel, 190 HP, automat, 85 000 km...',
-    description: 'Značka, model, rok, motor, výkon, převodovka, kilometry'
+    placeholder: 'Škoda Octavia Combi 1.6 TDI, 2018, 120 000 km, diesel, manuální převodovka, metalíza stříbrná...',
+    description: 'Popište své vozidlo (značka, model, rok, kilometr, motor, převodovka, barva)',
+    priority: 2
   },
   {
     id: 'price',
     label: 'Cena',
     type: 'text',
     required: true,
-    placeholder: '450 000 Kč nebo 18 500 EUR',
-    description: 'Prodejní cena vozidla'
+    placeholder: '350 000 Kč',
+    description: 'Vaše představa o ceně',
+    priority: 3
   },
   {
-    id: 'condition',
+    id: 'vehicleCondition',
     label: 'Stav vozidla',
     type: 'select',
     required: true,
     options: [
-      { label: 'Nové - nejeté', value: 'nove' },
-      { label: 'Velmi dobré', value: 'velmi_dobre' },
-      { label: 'Dobré', value: 'dobre' },
-      { label: 'Průměrné', value: 'prumerne' },
-      { label: 'Vyžaduje opravu', value: 'oprava' }
+      { label: '🌟 Nové (nejeté)', value: 'nove' },
+      { label: '✨ Jako nové (excelentní stav)', value: 'jako_nove' },
+      { label: '👌 Velmi dobré (bez vad)', value: 'velmi_dobre' },
+      { label: '✅ Dobré (obvyklé opotřebení)', value: 'dobre' },
+      { label: '⚠️ Průměrné (drobné vady)', value: 'prumerne' },
+      { label: '🔧 Vyžaduje opravu', value: 'k_oprave' },
+      { label: '🔩 Na náhradní díly', value: 'na_dily' }
     ],
-    placeholder: 'Celkový stav'
+    placeholder: 'Vyberte stav vozidla',
+    priority: 4
   },
   {
-    id: 'equipment',
-    label: 'Výbava',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Klimatizace, navigace, xenony, kožená sedadla, parkovací senzory...',
-    description: 'Hlavní prvky výbavy a příslušenství'
-  },
-  {
-    id: 'maintenance',
-    label: 'Servis a údržba',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Kompletní servisní historie, včasná STK/EK, výměna oleje...',
-    description: 'Historie servisu a technického stavu'
-  },
-  {
-    id: 'defects',
-    label: 'Závady a poškození',
+    id: 'vehicleHighlights',
+    label: 'Hlavní výhody a výbava',
     type: 'textarea',
     required: false,
-    placeholder: 'Škrábance na zadním nárazníku, opotřebení řadicí páky...',
-    description: 'Честné uvedení všech nedostatků'
+    placeholder: 'Klimatizace, navigace, vyhřívané sedačky, parkovací senzory, nové pneumatiky, servisní kniha...',
+    description: 'Co je na vašem vozidle nejlepší? Co láká kupce?',
+    priority: 5
   },
   {
     id: 'sellingReason',
@@ -77,27 +63,31 @@ const vehicleListingFields: FormField[] = [
     type: 'select',
     required: false,
     options: [
-      { label: 'Výměna za jiné auto', value: 'vymena' },
-      { label: 'Nepotřebuji auto', value: 'nepotrebuji' },
-      { label: 'Firemní vozidlo', value: 'firemni' },
-      { label: 'Stěhování do zahraničí', value: 'stehovani' },
-      { label: 'Finanční důvody', value: 'financni' }
+      { label: '🚗 Kupuji si jiné auto', value: 'vymena' },
+      { label: '🏠 Stěhování/nepotřebuji', value: 'nepotrebuji' },
+      { label: '🏢 Firemní vozidlo (leasing končí)', value: 'firemni' },
+      { label: '✈️ Stěhování do zahraničí', value: 'stehovani' },
+      { label: '💰 Potřebuji peníze', value: 'financni' },
+      { label: '👴 Přestávám řídit', value: 'senior' }
     ],
-    placeholder: 'Proč vozidlo prodáváte'
+    placeholder: 'Proč vozidlo prodáváte?',
+    priority: 6
   },
   {
-    id: 'targetBuyer',
-    label: 'Cílový kupující',
-    type: 'select',
-    required: true,
+    id: 'targetPlatforms',
+    label: 'Kde chcete inzerát použít',
+    type: 'checkbox',
+    required: false,
     options: [
-      { label: 'Rodiny s dětmi', value: 'rodiny' },
-      { label: 'Mladí řidiči', value: 'mladi' },
-      { label: 'Senioři', value: 'seniori' },
-      { label: 'Podnikatelé', value: 'podnikatele' },
-      { label: 'Nadšenci/sběratelé', value: 'nadsenci' }
+      { label: '🚗 Sauto.cz - největší autobazar', value: 'sauto' },
+      { label: '🏆 TipCars.cz - prémiové vozy', value: 'tipcars' },
+      { label: '📱 Facebook Marketplace', value: 'facebook' },
+      { label: '🔍 Bazoš.cz', value: 'bazos' },
+      { label: '🛒 Auto.cz', value: 'auto_cz' },
+      { label: '📸 Instagram', value: 'instagram' }
     ],
-    placeholder: 'Komu je vozidlo určeno'
+    description: 'Vybereme nejvhodnější styl pro každou platformu',
+    priority: 7
   },
   {
     id: 'urgency',
@@ -105,82 +95,43 @@ const vehicleListingFields: FormField[] = [
     type: 'select',
     required: false,
     options: [
-      { label: 'Čekám na dobrou nabídku', value: 'bez_specha' },
-      { label: 'Chci prodat do měsíce', value: 'do_mesice' },
-      { label: 'Rychlý prodej', value: 'rychly' }
+      { label: '⏰ Rychlý prodej (do týdne)', value: 'rychly' },
+      { label: '📅 Standardní (do měsíce)', value: 'standard' },
+      { label: '💎 Čekám na dobrou nabídku', value: 'bez_specha' }
     ],
-    placeholder: 'Jak rychle chcete prodat'
-  },
-  {
-    id: 'location',
-    label: 'Lokalita',
-    type: 'text',
-    required: true,
-    placeholder: 'Praha, Brno, Ostrava...',
-    description: 'Kde se vozidlo nachází'
+    placeholder: 'Jak rychle chcete prodat?',
+    priority: 8
   }
 ];
 
 function generateVehicleListingPrompt(data: FormData): string {
-  return `Vytvoř atraktivní inzerát na prodej vozidla s těmito informacemi:
+  // Tato funkce bude použita jako prompt pro edge function
+  // Edge function bude dostávat všechna data a zpracuje je podle auto/moto logiky
+  
+  // Vytvořím jednoduchý prompt jako placeholder - skutečná logika bude v edge function
+  return `Vytvoř profesionální inzerát na prodej vozidla s použitím našeho specializovaného auto/moto systému.
 
-TYP A ZÁKLADNÍ ÚDAJE:
-- Typ vozidla: ${data.vehicleType}
-- Základní údaje: ${data.vehicleBasics}
-- Cena: ${data.price}
-- Stav: ${data.condition}
-- Lokalita: ${data.location}
+Údaje k zpracování:
+- Základní informace: ${data.vehicleBasics || 'Nezadáno'}
+- Cena: ${data.price || 'Nezadáno'} 
+- Stav: ${data.vehicleCondition || 'Nezadáno'}
+- Výhody: ${data.vehicleHighlights || 'Žádné'}
+- Důvod prodeje: ${data.sellingReason || 'Nezadán'}
+- Rychlost: ${data.urgency || 'Standard'}
 
-TECHNICKÉ INFORMACE:
-VÝBAVA:
-${data.equipment}
-
-SERVIS A ÚDRŽBA:
-${data.maintenance}
-
-${data.defects ? `ZÁVADY/POŠKOZENÍ:
-${data.defects}` : ''}
-
-PRODEJNÍ INFORMACE:
-- Cílový kupující: ${data.targetBuyer}
-${data.sellingReason ? `- Důvod prodeje: ${data.sellingReason}` : ''}
-${data.urgency ? `- Rychlost prodeje: ${data.urgency}` : ''}
-
-Požadavky na inzerát:
-1. Vytvoř poutavý nadpis s klíčovými údaji
-2. Začni přehledným seznamem základních parametrů
-3. Zdůrazni nejlepší vlastnosti a výbavu
-4. Buď transparentní ohledně stavu a závad
-5. Použij emocionální apely relevantní pro cílovou skupinu
-6. Zdůrazni servisní historii a spolehlivost
-7. Uveď praktické informace (prohlídka, zkouška)
-8. Přizpůsob jazyk typu vozidla a kupujícímu
-9. Optimalizuj pro vyhledávání na portálech
-10. Zahrň call-to-action pro kontakt
-
-Struktura inzerátu:
-- Nadpis: Značka Model, rok, motor
-- Základní parametry: Přehledný seznam
-- Hlavní text: Popis výbavy a stavu
-- Transparentní informace o defektech
-- Servisní historie
-- Kontaktní informace a další kroky
-
-Délka: 200-350 slov
-Styl: Transparentní, přesvědčivý, faktický
-Jazyk: Čeština`;
+Systém automaticky zpracuje všechna data včetně obrázků a cílových platforem.`;
 }
 
 export const vehicleListingFunction: QuickFunction = {
   id: 'vehicle-listing',
   title: 'Inzeráty vozidel',
-  description: 'Profesionální inzeráty pro prodej aut, motorek a užitkových vozidel',
+  description: 'Profesionální inzeráty pro prodej aut, motorek a užitkových vozidel s AI analýzou fotek',
   icon: <Car className="w-4 h-4" />,
   image: '/inzeraty-vozidel.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Prodej vozidel',
+  badge: 'AI auto-expert',
   formFields: vehicleListingFields,
   generatePrompt: generateVehicleListingPrompt,
-  useCaseRelevance: ['prodej_vozidel', 'auto_bazar', 'motorky']
+  useCaseRelevance: ['prodej_vozidel', 'auto_bazar', 'motorky', 'autobazary', 'auto_inzeraty']
 }; 

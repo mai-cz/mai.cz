@@ -35,9 +35,17 @@ const QuickFunctionResultPage: React.FC = () => {
     }
   }, [content, navigate]);
 
+  const stripHTML = (html: string) => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  };
+
   const copyToClipboard = async () => {
     try {
-      await navigator.clipboard.writeText(content);
+      // If content is HTML, strip tags for clipboard
+      const textToCopy = isHTMLContent(content) ? stripHTML(content) : content;
+      await navigator.clipboard.writeText(textToCopy);
       setIsCopied(true);
       toast({
         title: "Zkopírováno! ✨",
@@ -56,9 +64,11 @@ const QuickFunctionResultPage: React.FC = () => {
   const shareContent = async () => {
     if (navigator.share) {
       try {
+        // If content is HTML, strip tags for sharing
+        const textToShare = isHTMLContent(content) ? stripHTML(content) : content;
         await navigator.share({
           title: title,
-          text: content,
+          text: textToShare,
         });
       } catch (err) {
         console.log('Sharing failed:', err);
@@ -70,7 +80,9 @@ const QuickFunctionResultPage: React.FC = () => {
 
   const downloadAsText = () => {
     const element = document.createElement('a');
-    const file = new Blob([content], { type: 'text/plain' });
+    // If content is HTML, strip tags for download
+    const textToDownload = isHTMLContent(content) ? stripHTML(content) : content;
+    const file = new Blob([textToDownload], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
     element.download = `${title.toLowerCase().replace(/\s+/g, '-')}.txt`;
     document.body.appendChild(element);
@@ -156,8 +168,24 @@ const QuickFunctionResultPage: React.FC = () => {
     );
   };
 
+  const isHTMLContent = (text: string) => {
+    // Check if content contains HTML tags
+    const htmlRegex = /<[^>]+>/;
+    return htmlRegex.test(text);
+  };
+
   const formatContent = (text: string) => {
-    // Basic formatting for better readability
+    // If content is HTML, render it directly
+    if (isHTMLContent(text)) {
+      return (
+        <div 
+          className="prose prose-gray max-w-none"
+          dangerouslySetInnerHTML={{ __html: text }}
+        />
+      );
+    }
+
+    // Basic formatting for plain text
     return text
       .split('\n')
       .map((line, index) => {
@@ -226,7 +254,8 @@ const QuickFunctionResultPage: React.FC = () => {
       'blog': 'Blogový článek',
       'product': 'Popis produktu',
       'ads': 'Reklama',
-      'content-ideas': 'Nápady na obsah'
+      'content-ideas': 'Nápady na obsah',
+      'vehicle-listing': 'Inzerát vozidla'
     };
     return typeMap[type as keyof typeof typeMap] || 'Generovaný obsah';
   };
@@ -242,11 +271,11 @@ const QuickFunctionResultPage: React.FC = () => {
         <div className="mb-6">
           <Button
             variant="ghost"
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate('/dashboard/rychle-funkce')}
             className="mb-4 text-gray-600 hover:text-gray-800"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Zpět na dashboard
+            Zpět na rychlé funkce
           </Button>
           
           <div className="flex items-center gap-3 mb-2">
@@ -303,11 +332,17 @@ const QuickFunctionResultPage: React.FC = () => {
           
           <Button 
             variant="outline" 
-            onClick={() => navigate('/dashboard/rychle-funkce')}
+            onClick={() => {
+              // Open the same function for creating new content
+              const params = new URLSearchParams({
+                openFunction: type
+              });
+              navigate(`/dashboard/rychle-funkce?${params.toString()}`);
+            }}
             className="flex items-center gap-2"
           >
-            <Edit3 className="h-4 w-4" />
-            Vytvořit nový obsah
+            <Sparkles className="h-4 w-4" />
+            Nový {getTypeDisplayName(type).toLowerCase()}
           </Button>
         </div>
 
@@ -320,11 +355,9 @@ const QuickFunctionResultPage: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="prose prose-gray max-w-none">
-              <div className="bg-white border border-gray-200 rounded-lg p-6 min-h-[300px]">
-                <div className="text-gray-800 leading-relaxed">
-                  {formatContent(content)}
-                </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-6 min-h-[300px]">
+              <div className="text-gray-800 leading-relaxed">
+                {formatContent(content)}
               </div>
             </div>
           </CardContent>
@@ -389,26 +422,31 @@ const QuickFunctionResultPage: React.FC = () => {
             <Button
               variant="outline"
               onClick={() => {
-                // Navigate back to quick functions with pre-filled data
+                // Navigate back to specific quick function with pre-filled data
                 const params = new URLSearchParams({
-                  editMode: 'true',
-                  type: type,
-                  inputData: encodeURIComponent(JSON.stringify(inputData))
+                  openFunction: type,
+                  preFilledData: encodeURIComponent(JSON.stringify(inputData))
                 });
                 navigate(`/dashboard/rychle-funkce?${params.toString()}`);
               }}
               className="flex items-center gap-2"
             >
               <Edit3 className="h-4 w-4" />
-              Upravit parametry
+              Upravit a regenerovat
             </Button>
             
             <Button
-              onClick={() => navigate('/dashboard/rychle-funkce')}
+              onClick={() => {
+                // Open the same function for creating another content
+                const params = new URLSearchParams({
+                  openFunction: type
+                });
+                navigate(`/dashboard/rychle-funkce?${params.toString()}`);
+              }}
               className="flex items-center gap-2"
             >
               <Sparkles className="h-4 w-4" />
-              Vytvořit další obsah
+              Vytvořit další {getTypeDisplayName(type).toLowerCase()}
             </Button>
           </div>
           

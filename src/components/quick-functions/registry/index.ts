@@ -33,7 +33,8 @@ import {
   faqGeneratorFunction,
   productReviewsResponseFunction,
   returnExchangeEmailFunction,
-  crossSellRecommendationsFunction
+  crossSellRecommendationsFunction,
+  eshopAutomaticResponsesFunction
 } from "../functions/eshopaři";
 
 // Import funkcí pro bazaristy
@@ -51,7 +52,8 @@ import {
   googleAdsCopyFunction,
   emailMarketingCampaignFunction,
   influencerOutreachFunction,
-  brandMessagingFunction
+  brandMessagingFunction,
+  marketerAutomaticResponsesFunction
 } from "../functions/markeťáci";
 
 // Import funkcí pro realiťáky
@@ -60,7 +62,8 @@ import {
   propertyPresentationFunction,
   clientCommunicationFunction,
   marketAnalysisFunction,
-  emailFollowUpFunction
+  emailFollowUpFunction,
+  automaticResponsesFunction
 } from "../functions/realiťáci";
 
 // Import funkcí pro auto-moto
@@ -69,7 +72,15 @@ import {
   technicalDescriptionFunction,
   pricingEstimationFunction,
   buyerInquiryFunction,
-  serviceCommunicationFunction
+  serviceCommunicationFunction,
+  insuranceClaimsFunction,
+  serviceReportsFunction,
+  warrantyDocsFunction,
+  financeOffersFunction,
+  safetyInspectionsFunction,
+  seasonalCampaignsFunction,
+  legalContractsFunction,
+  followUpCommunicationFunction
 } from "../functions/auto-moto";
 
 // Import funkcí pro freelancery
@@ -78,7 +89,8 @@ import {
   freelancerCommunicationFunction,
   timeEstimationFunction,
   invoicingFunction,
-  portfolioPresentationFunction
+  portfolioPresentationFunction,
+  freelancerAutomaticResponsesFunction
 } from "../functions/freelanceři";
 
 // Import funkcí pro podnikatele
@@ -129,6 +141,7 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       'ai-chatbot': 8,
       'eshop-newsletter': 7,
       'faq-generator': 8,
+      'eshop-automatic-responses': 9,
       'product-reviews-response': 9,
       'cross-sell-recommendations': 9,
       'return-exchange-email': 6,
@@ -144,12 +157,14 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       'facebook-instagram-ads': 10,
       'google-ads-copy': 9,
       'email-marketing-campaign': 8,
+      'marketer-automatic-responses': 8,
       'brand-messaging': 7,
       'influencer-outreach': 6,
       
       // Realiťáci (vysoká hodnota transakcí)
       'property-listing': 10,
       'email-follow-up': 9,
+      'realitaci-automatic-responses': 8,
       'property-presentation': 8,
       'client-communication': 7,
       'market-analysis': 6,
@@ -157,6 +172,7 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       // Auto/Moto (vysoká hodnota vozidel)
       'vehicle-listing': 9,
       'pricing-estimation': 8,
+      'insurance-claims': 8,
       'buyer-inquiry': 7,
       'technical-description': 6,
       'service-communication': 5,
@@ -164,6 +180,7 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       // Freelanceři (přímý dopad na příjmy)
       'project-proposal': 10,
       'invoicing': 9,
+      'freelancer-automatic-responses': 8,
       'time-estimation': 8,
       'freelancer-communication': 7,
       'portfolio-presentation': 6,
@@ -238,6 +255,7 @@ const baseFunctions: QuickFunction[] = [
   analyzaProduktuFunction,      // 2. Analýza produktu - druhé místo
   faqGeneratorFunction,         // 3. FAQ generátor - třetí místo
   eshopNewsletterFunction,      // 4. E-shop newsletter - čtvrté místo  
+  eshopAutomaticResponsesFunction, // Automatické odpovědi zákazníkům
   aiChatbotFunction,           // AI Chatbot
   productReviewsResponseFunction,
   returnExchangeEmailFunction,
@@ -254,25 +272,36 @@ const baseFunctions: QuickFunction[] = [
   facebookInstagramAdsFunction,
   googleAdsCopyFunction,
   emailMarketingCampaignFunction,
+  marketerAutomaticResponsesFunction, // Automatické odpovědi klientům
   influencerOutreachFunction,
   brandMessagingFunction,
 
   // Funkce pro realiťáky
   propertyListingFunction,
   propertyPresentationFunction,
+  automaticResponsesFunction,    // Automatické odpovědi klientům
   clientCommunicationFunction,
   marketAnalysisFunction,
   emailFollowUpFunction,
 
-  // Funkce pro auto-moto
-  vehicleListingFunction,
-  technicalDescriptionFunction,
+  // Funkce pro auto-moto (seřazeno podle pain-killing síly - cenové odhady nyní s AI)
   pricingEstimationFunction,
+  insuranceClaimsFunction,
+  financeOffersFunction,
+  serviceReportsFunction,
+  legalContractsFunction,
+  warrantyDocsFunction,
+  safetyInspectionsFunction,
+  followUpCommunicationFunction,
+  seasonalCampaignsFunction,
+  vehicleListingFunction,
   buyerInquiryFunction,
+  technicalDescriptionFunction,
   serviceCommunicationFunction,
 
   // Funkce pro freelancery
   projectProposalFunction,
+  freelancerAutomaticResponsesFunction, // Automatické odpovědi klientům
   freelancerCommunicationFunction,
   timeEstimationFunction,
   invoicingFunction,

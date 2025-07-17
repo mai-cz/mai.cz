@@ -8,8 +8,8 @@ import { FormField, FormData } from "../types";
 
 interface FormFieldRendererProps {
   field: FormField;
-  value: string | boolean | File | number;
-  onChange: (fieldId: string, value: string | boolean | File | number) => void;
+  value: string | boolean | File | FileList | File[] | number;
+  onChange: (fieldId: string, value: string | boolean | File | FileList | File[] | number) => void;
 }
 
 export const FormFieldRenderer: React.FC<FormFieldRendererProps> = ({
@@ -80,13 +80,21 @@ export const FormFieldRenderer: React.FC<FormFieldRendererProps> = ({
           <Input
             id={field.id}
             type="file"
+            multiple={field.multiple}
+            accept={field.accept || ".mp4,.avi,.mov,.wmv,.mp3,.wav,.m4a,.pdf,.doc,.docx,.txt"}
             onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                onChange(field.id, file);
+              if (field.multiple) {
+                // Pro multiple files - vratime pole souborů
+                const files = Array.from(e.target.files || []);
+                onChange(field.id, files.length > 0 ? files : '');
+              } else {
+                // Pro single file
+                const file = e.target.files?.[0];
+                if (file) {
+                  onChange(field.id, file);
+                }
               }
             }}
-            accept=".mp4,.avi,.mov,.wmv,.mp3,.wav,.m4a,.pdf,.doc,.docx,.txt"
           />
         );
 

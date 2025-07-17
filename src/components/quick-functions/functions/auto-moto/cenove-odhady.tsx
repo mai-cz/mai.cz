@@ -1,204 +1,166 @@
 import { QuickFunction, FormField, FormData } from '../../types';
-import { Calculator } from 'lucide-react';
+import { Brain, Calculator, Camera, Link } from 'lucide-react';
 
 const pricingEstimationFields: FormField[] = [
   {
-    id: 'estimationType',
-    label: 'Typ ocenění',
+    id: 'analysisMethod',
+    label: 'Jak chcete analyzovat?',
     type: 'select',
     required: true,
     options: [
-      { label: 'Tržní hodnota pro prodej', value: 'trzni_prodej' },
-      { label: 'Pojistná hodnota', value: 'pojistna' },
-      { label: 'Zůstatková hodnota', value: 'zustatova' },
-      { label: 'Výkupní cena', value: 'vykupni' },
-      { label: 'Odhad pro výměnu', value: 'vymena' }
+      { label: '📸 Nahrát fotografie', value: 'photos' },
+      { label: '🔗 Zadat URL inzerátu', value: 'url' },
+      { label: '✍️ Popsat slovně', value: 'description' }
     ],
-    placeholder: 'Účel cenového odhadu'
+    placeholder: 'Vyberte způsob analýzy',
+    priority: 1
+  },
+  {
+    id: 'productPhotos',
+    label: 'Fotografie vozidla/produktu',
+    type: 'file',
+    required: false,
+    multiple: true,
+    accept: 'image/*',
+    placeholder: 'Nahrajte fotografie pro AI analýzu',
+    description: 'AI analyzuje stav, značku, model a odhadne cenu z fotografií',
+    priority: 2
+  },
+  {
+    id: 'adUrl',
+    label: 'URL inzerátu',
+    type: 'url',
+    required: false,
+    placeholder: 'https://www.sauto.cz/inzerat/...',
+    description: 'Vložte odkaz na inzerát ze Sauto, Tipcars, AAA Auto, atd.',
+    priority: 3
   },
   {
     id: 'vehicleInfo',
-    label: 'Informace o vozidle',
-    type: 'textarea',
-    required: true,
-    placeholder: 'BMW 320d, 2019, automat, 95 000 km, Business line...',
-    description: 'Značka, model, rok, výbava, stav, kilometry'
-  },
-  {
-    id: 'condition',
-    label: 'Stav vozidla',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Výborný - jako nové', value: 'vyborny' },
-      { label: 'Velmi dobrý', value: 'velmi_dobry' },
-      { label: 'Dobrý', value: 'dobry' },
-      { label: 'Průměrný', value: 'prumerny' },
-      { label: 'Podprůměrný', value: 'podprumerny' },
-      { label: 'Špatný - nutná oprava', value: 'spatny' }
-    ],
-    placeholder: 'Celkový stav vozidla'
-  },
-  {
-    id: 'marketComparables',
-    label: 'Srovnávací nabídky',
+    label: 'Rychlý popis vozidla',
     type: 'textarea',
     required: false,
-    placeholder: 'Podobná vozidla na trhu: 450K, 485K, 520K...',
-    description: 'Ceny podobných vozidel na trhu'
+    placeholder: 'Škoda Octavia 2019, 80000 km, dobrý stav, 1.6 TDI',
+    description: 'Stručně popište co chcete ohodnotit (značka, model, rok, km, stav)',
+    priority: 4
   },
   {
-    id: 'equipmentValue',
-    label: 'Hodnotná výbava',
-    type: 'textarea',
+    id: 'analysisGoal',
+    label: 'Účel analýzy',
+    type: 'select',
+    required: true,
+    options: [
+      { label: '💰 Chci koupit - mám se rozhodnout?', value: 'koupit' },
+      { label: '🏷️ Chci prodat - za kolik?', value: 'prodat' },
+      { label: '📊 Chci znát tržní hodnotu', value: 'trh' },
+      { label: '🔄 Zvažuji výměnu', value: 'vymena' },
+      { label: '🔍 Obecné posouzení', value: 'posouzeni' }
+    ],
+    placeholder: 'Proč potřebujete odhad?',
+    priority: 5
+  },
+  {
+    id: 'budgetRange',
+    label: 'Váš rozpočet/očekávání (volitelné)',
+    type: 'text',
     required: false,
-    placeholder: 'Navigace Professional, M-paket, xenony, kožené sedačky...',
-    description: 'Prvky výbavy zvyšující hodnotu'
-  },
-  {
-    id: 'negativeFactors',
-    label: 'Snižující faktory',
-    type: 'textarea',
-    required: false,
-    placeholder: 'Škrábance, vysoké kilometry, chybějící servisní kniha...',
-    description: 'Faktory snižující hodnotu vozidla'
-  },
-  {
-    id: 'location',
-    label: 'Lokalita prodeje',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Praha', value: 'praha' },
-      { label: 'Brno', value: 'brno' },
-      { label: 'Ostrava', value: 'ostrava' },
-      { label: 'Plzeň', value: 'plzen' },
-      { label: 'Jiné velké město', value: 'velke_mesto' },
-      { label: 'Menší město/venkov', value: 'venkov' }
-    ],
-    placeholder: 'Kde se vozidlo prodává'
-  },
-  {
-    id: 'urgency',
-    label: 'Rychlost prodeje',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Čekám na nejlepší nabídku', value: 'bez_specha' },
-      { label: 'Standardní prodej (1-3 měsíce)', value: 'standardni' },
-      { label: 'Rychlý prodej (do měsíce)', value: 'rychly' },
-      { label: 'Urgentní prodej (do týdne)', value: 'urgentni' }
-    ],
-    placeholder: 'Jak rychle chcete prodat'
-  },
-  {
-    id: 'saleChannel',
-    label: 'Prodejní kanál',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Autobazar/dealer', value: 'autobazar' },
-      { label: 'Online portály (AAA, Sauto)', value: 'online_portaly' },
-      { label: 'Soukromý prodej', value: 'soukromy' },
-      { label: 'Výkup/směna', value: 'vykup' }
-    ],
-    placeholder: 'Jak budete vozidlo prodávat'
-  },
-  {
-    id: 'seasonality',
-    label: 'Sezónní vlivy',
-    type: 'select',
-    required: false,
-    options: [
-      { label: 'Bez vlivu', value: 'bez_vlivu' },
-      { label: 'Letní sezóna - kabriolety, SUV', value: 'letni' },
-      { label: 'Zimní sezóna - 4x4, dodávky', value: 'zimni' },
-      { label: 'Před registrací (leden-březen)', value: 'pred_registraci' }
-    ],
-    placeholder: 'Vliv ročního období'
-  },
-  {
-    id: 'targetBuyer',
-    label: 'Cílový kupující',
-    type: 'select',
-    required: true,
-    options: [
-      { label: 'Soukromý uživatel', value: 'soukromy' },
-      { label: 'Podnikatel/firmy', value: 'podnikatel' },
-      { label: 'Auto dealers/bazary', value: 'dealers' },
-      { label: 'Exportéři', value: 'exporteri' }
-    ],
-    placeholder: 'Kdo bude vozidlo kupovat'
+    placeholder: '300-500 tisíc Kč',
+    description: 'Pomůže AI lépe zacílit doporučení',
+    priority: 6
   }
 ];
 
-function generatePricingEstimationPrompt(data: FormData): string {
-  return `Vytvoř odborný cenový odhad vozidla s těmito parametry:
+const generatePricingEstimationPrompt = (data: FormData): string => {
+  const method = data.analysisMethod as string;
+  const goal = data.analysisGoal as string;
+  
+  let analysisInput = '';
+  
+  if (method === 'photos') {
+    analysisInput = 'FOTOGRAFIE: Uživatel nahrál fotografie pro AI analýzu. Analyzuj stav, značku, model, rok, vybavení a viditelné závady z obrázků.';
+  } else if (method === 'url') {
+    analysisInput = `URL INZERÁTU: ${data.adUrl}
+Načti a analyzuj inzerát z této URL. Extrahuj všechny dostupné informace o vozidle.`;
+  } else {
+    analysisInput = `POPIS VOZIDLA: ${data.vehicleInfo}`;
+  }
 
-TYP A ÚČEL OCENĚNÍ:
-- Typ ocenění: ${data.estimationType}
-- Cílový kupující: ${data.targetBuyer}
-- Prodejní kanál: ${data.saleChannel}
+  const goalText = {
+    'koupit': 'CÍLEM je rozhodnout zda koupit - poskytni jasné doporučení ANO/NE s důvody',
+    'prodat': 'CÍLEM je určit optimální prodejní cenu a strategii prodeje', 
+    'trh': 'CÍLEM je zjistit aktuální tržní hodnotu a pozici na trhu',
+    'vymena': 'CÍLEM je posoudit vhodnost pro výměnu a doporučit alternativy',
+    'posouzeni': 'CÍLEM je obecné posouzení hodnoty a stavu vozidla'
+  };
 
-VOZIDLO:
-${data.vehicleInfo}
-- Stav: ${data.condition}
-- Lokalita: ${data.location}
-- Rychlost prodeje: ${data.urgency}
+  return `Proveď KOMPLETNÍ HLOUBKOVOU AI ANALÝZU vozidla/produktu:
 
-${data.marketComparables ? `SROVNÁVACÍ NABÍDKY:
-${data.marketComparables}` : ''}
+${analysisInput}
 
-${data.equipmentValue ? `HODNOTNÁ VÝBAVA:
-${data.equipmentValue}` : ''}
+${goalText[goal as keyof typeof goalText]}
 
-${data.negativeFactors ? `SNIŽUJÍCÍ FAKTORY:
-${data.negativeFactors}` : ''}
+${data.budgetRange ? `ROZPOČET/OČEKÁVÁNÍ: ${data.budgetRange}` : ''}
 
-${data.seasonality ? `SEZÓNNÍ VLIVY: ${data.seasonality}` : ''}
+POŽADOVANÁ ANALÝZA - musí být KOMPLETNÍ a HLOUBKOVÁ:
 
-Požadavky na cenový odhad:
-1. Proveď analýzu aktuálního trhu
-2. Zohledni stav a kilometráž vozidla
-3. Vyhodnoť vliv výbavy na cenu
-4. Zohledni negativní faktory
-5. Zahrň regionální cenové rozdíly
-6. Započítej rychlost požadovaného prodeje
-7. Navrhni cenové rozpětí (min-optimum-max)
-8. Vysvětli metodiku stanovení ceny
-9. Uveď faktory ovlivňující konečnou cenu
-10. Doporuč prodejní strategii
+🔍 **1. IDENTIFIKACE A ZÁKLADNÍ ÚDAJE**
+- Přesná identifikace (značka, model, verze, rok, motor)
+- Technické parametry a vybavení
+- Historie modelu a generace
 
-Struktura odhadu:
-- Exekutivní souhrn s doporučenou cenou
-- Analýza trhu a srovnání s konkurencí
-- Hodnocení stavu a vlivu na cenu
-- Vliv výbavy a specifikace
-- Regionální a sezónní faktory
-- Cenové rozpětí podle rychlosti prodeje
-- Doporučení pro optimalizaci ceny
-- Prodejní strategie a tipy
+💰 **2. CENOVÁ ANALÝZA**
+- Aktuální tržní cena (rozmezí min-max)
+- Porovnání s konkurencí
+- Regionální cenové rozdíly
+- Vývoj cen za posledních 12 měsíců
 
-Výstup:
-- Doporučená prodejní cena
-- Minimální přijatelná cena
-- Maximální realistická cena
-- Faktory nejistoty a rizika
+📊 **3. STAV A HODNOCENÍ**
+- Posouzení stavu z dostupných informací
+- Identifikace silných a slabých stránek
+- Typické problémy tohoto modelu
+- Odhad skutečného stavu (1-10)
 
-Délka: 300-500 slov
-Styl: Analytický, objektivní, podložený fakty
-Jazyk: Čeština`;
-}
+🎯 **4. INVESTIČNÍ DOPORUČENÍ**
+- Jasné doporučení: KOUPIT/NEKOUPIT nebo prodejní cena
+- Důvody pro/proti rozhodnutí
+- Rizika a příležitosti
+- Vyjednávací prostor
+
+📈 **5. TRŽNÍ POZICE**
+- Pozice vůči konkurenci
+- Rychlost prodeje na trhu
+- Sezonní vlivy na cenu
+- Budoucí vývoj hodnoty
+
+⚠️ **6. SKRYTÉ NÁKLADY A RIZIKA**
+- Očekávané náklady na opravy
+- Pojistné a provozní náklady
+- Ztráta hodnoty (odpisy)
+- Právní a technická rizika
+
+💡 **7. PRAKTICKÁ DOPORUČENÍ**
+- Alternativní vozidla ve stejné kategorii
+- Optimální timing pro nákup/prodej
+- Financování a daňové aspekty
+- Konkrétní next steps
+
+Styl: Expertní, hloubkový, praktický s jasnými doporučeními
+Formát: Strukturovaný s jasným závěrem a akčními kroky
+Jazyk: Čeština
+Délka: 600-800 slov (kompletní analýza)`;
+};
 
 export const pricingEstimationFunction: QuickFunction = {
   id: 'pricing-estimation',
-  title: 'Cenové odhady',
-  description: 'Odborné ocenění vozidel založené na tržní analýze a stavu vozidla',
-  icon: <Calculator className="w-4 h-4" />,
+  title: 'Cenový odhad / analýza',
+  description: 'Ultra-rychlá AI analýza ceny a stavu vozidla jen z fotografií, URL inzerátu nebo popisu. Kompletní hloubková analýza trhu.',
+  icon: <Brain className="w-4 h-4" />,
+  image: '/cenove-odhady.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Ocenění',
+  badge: 'AI Expert',
   formFields: pricingEstimationFields,
   generatePrompt: generatePricingEstimationPrompt,
-  useCaseRelevance: ['ocenovani_vozidel', 'prodej_aut', 'pojistne_udalosti']
+  useCaseRelevance: ['ai_analyza', 'cenove_odhady', 'nakup_prodej'],
+  roiScore: 10
 }; 

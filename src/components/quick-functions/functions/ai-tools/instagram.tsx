@@ -62,7 +62,7 @@ export const instagramFunction: QuickFunction = {
   title: 'Instagram post',
   description: 'Vytvoř virální Instagram post, který získá maximum lajků.',
   icon: React.createElement(Instagram, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/facebook-instagram.png',
   category: 'ai-tools',
   tier: 'high',
   badge: '📸 Instagram',

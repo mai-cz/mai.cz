@@ -126,6 +126,62 @@ export const OUTPUT_FORMATS: OutputFormatConfig[] = [
     icon: '🏪',
     defaultEnabled: false
   },
+  {
+    id: 'sauto-listing',
+    name: 'Sauto.cz Inzerát',
+    description: 'Profesionální inzerát pro největší český autobazar Sauto.cz',
+    category: 'automotive',
+    icon: '🚗',
+    defaultEnabled: false
+  },
+  {
+    id: 'tipcars-listing',
+    name: 'TipCars.cz Inzerát',
+    description: 'Prémiový inzerát pro TipCars.cz - prémiové vozy',
+    category: 'automotive',
+    icon: '🏆',
+    defaultEnabled: false
+  },
+  {
+    id: 'auto-cz-listing',
+    name: 'Auto.cz Inzerát',
+    description: 'Inzerát optimalizovaný pro Auto.cz portál',
+    category: 'automotive',
+    icon: '🚙',
+    defaultEnabled: false
+  },
+  {
+    id: 'aaa-auto-listing',
+    name: 'AAA Auto Inzerát',
+    description: 'Inzerát pro AAA Auto - ověřené vozy',
+    category: 'automotive',
+    icon: '✅',
+    defaultEnabled: false
+  },
+  {
+    id: 'mobile-de-listing',
+    name: 'Mobile.de Inzerát',
+    description: 'Inzerát pro Mobile.de - německý auto trh',
+    category: 'automotive',
+    icon: '🇩🇪',
+    defaultEnabled: false
+  },
+  {
+    id: 'motobazar-listing',
+    name: 'Motobazar Inzerát',
+    description: 'Specializovaný inzerát pro motocykly na Motobazar.cz',
+    category: 'automotive',
+    icon: '🏍️',
+    defaultEnabled: false
+  },
+  {
+    id: 'facebook-marketplace-auto',
+    name: 'Facebook Marketplace - Auto',
+    description: 'Auto inzerát optimalizovaný pro Facebook Marketplace',
+    category: 'automotive',
+    icon: '📱',
+    defaultEnabled: false
+  },
   
   // Advertising
   {

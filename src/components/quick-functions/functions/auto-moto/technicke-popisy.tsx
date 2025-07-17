@@ -3,169 +3,185 @@ import { Settings } from 'lucide-react';
 
 const technicalDescriptionFields: FormField[] = [
   {
-    id: 'descriptionType',
-    label: 'Typ popisu',
+    id: 'analysisMethod',
+    label: 'Jak chcete analyzovat?',
     type: 'select',
     required: true,
     options: [
-      { label: 'Kompletní technická specifikace', value: 'kompletni_spec' },
-      { label: 'Popis pro pojišťovnu', value: 'pojistovna' },
-      { label: 'Expertní posudek', value: 'expertni_posudek' },
-      { label: 'Popis pro dražbu', value: 'drazba' },
-      { label: 'Katalogový popis', value: 'katalogovy' }
+      { label: '📸 Nahrát fotografie', value: 'photos' },
+      { label: '🔗 Zadat URL odkaz', value: 'url' },
+      { label: '✍️ Krátký popis', value: 'description' }
     ],
-    placeholder: 'Účel technického popisu'
+    placeholder: 'Vyberte způsob analýzy',
+    priority: 1
   },
   {
-    id: 'vehicleData',
-    label: 'Základní údaje o vozidle',
-    type: 'textarea',
-    required: true,
-    placeholder: 'VIN: WDB9634..., BMW 320d xDrive, 2020, 2.0 TDI, 140 kW...',
-    description: 'VIN, značka, model, rok výroby, motor, výkon'
+    id: 'vehiclePhotos',
+    label: 'Fotografie vozidla/součástky',
+    type: 'file',
+    required: false,
+    multiple: true,
+    accept: 'image/*',
+    placeholder: 'Nahrajte fotografie pro AI analýzu',
+    description: 'AI vytvoří detailní technický popis z fotografií',
+    priority: 2
   },
   {
-    id: 'engineSpecs',
-    label: 'Technické parametry motoru',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Zdvihový objem: 1995 cm³, počet válců: 4, turbo, common rail...',
-    description: 'Objem, počet válců, technologie, výkon, točivý moment'
+    id: 'vehicleUrl',
+    label: 'URL odkaz na inzerát/foto',
+    type: 'url',
+    required: false,
+    placeholder: 'https://www.sauto.cz/inzerat/... nebo přímý odkaz na foto',
+    description: 'Odkaz na inzerát, katalog nebo fotografie vozidla',
+    priority: 3
   },
   {
-    id: 'transmissionSpecs',
-    label: 'Převodovka a pohon',
-    type: 'textarea',
-    required: true,
-    placeholder: '8-st. automat ZF, pohon všech kol xDrive, diferenciál...',
-    description: 'Typ převodovky, počet rychlostí, pohon, diferenciály'
-  },
-  {
-    id: 'chassisSpecs',
-    label: 'Podvozek a brzdy',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Přední: MacPherson, zadní: víceprvkové, brzdy: kotoučové, ABS...',
-    description: 'Zavěšení, brzdy, elektronické systémy'
-  },
-  {
-    id: 'bodySpecs',
-    label: 'Karoserie a rozměry',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Sedan 4-dveře, délka: 4633mm, šířka: 1811mm, výška: 1429mm...',
-    description: 'Typ karoserie, rozměry, hmotnost, zavazadlový prostor'
-  },
-  {
-    id: 'equipmentSpecs',
-    label: 'Výbava a elektronika',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Business navigace, xenony, M paket, aktivní cruise control...',
-    description: 'Seznamy výbavy, elektronických systémů a bezpečnostních prvků'
-  },
-  {
-    id: 'conditionAssessment',
-    label: 'Hodnocení stavu',
-    type: 'textarea',
-    required: true,
-    placeholder: 'Lak: velmi dobrý stav, interiér: opotřebení řidiče sedadla...',
-    description: 'Detailní popis stavu všech komponentů'
-  },
-  {
-    id: 'maintenanceHistory',
-    label: 'Servisní historie',
+    id: 'vehicleDescription',
+    label: 'Stručný popis vozidla/součástky',
     type: 'textarea',
     required: false,
-    placeholder: 'Servis BMW od nového, naposledy 5/2023, 87 000 km...',
-    description: 'Historie údržby a servisu'
+    placeholder: 'BMW 320d xDrive, 2020, 2.0 diesel, automat, 4x4',
+    description: 'Základní údaje - značka, model, rok, motor, převodovka',
+    priority: 4
   },
   {
-    id: 'modifications',
-    label: 'Úpravy a modifikace',
-    type: 'textarea',
-    required: false,
-    placeholder: 'Sportovní výfuk Akrapovič, snížené pružiny H&R...',
-    description: 'Všechny úpravy od originálního stavu'
-  },
-  {
-    id: 'targetAudience',
-    label: 'Cílová skupina popisu',
+    id: 'technicalPurpose',
+    label: 'Účel technického popisu',
     type: 'select',
     required: true,
     options: [
-      { label: 'Technický laik', value: 'laik' },
-      { label: 'Automobilový nadšenec', value: 'nadsenci' },
-      { label: 'Servisní technik', value: 'technik' },
-      { label: 'Pojišťovací expert', value: 'pojistnik' },
-      { label: 'Znalec/Soudní expert', value: 'znalec' }
+      { label: '🏛️ Pro pojišťovnu', value: 'pojistovna' },
+      { label: '🔍 Expertní posudek', value: 'expertni_posudek' },
+      { label: '📋 Kompletní specifikace', value: 'kompletni_spec' },
+      { label: '⚖️ Pro soud/znalce', value: 'soud' },
+      { label: '💰 Pro dražbu/aukci', value: 'drazba' },
+      { label: '🔧 Pro servis/opravu', value: 'servis' }
     ],
-    placeholder: 'Pro koho je popis určen'
-  }
+         placeholder: 'K čemu budete popis používat',
+     priority: 5
+   }
 ];
 
 function generateTechnicalDescriptionPrompt(data: FormData): string {
-  return `Vytvoř odborný technický popis vozidla s těmito parametry:
+  
+  // Prepare analysis input based on method
+  let analysisInput = '';
+  const method = data.analysisMethod;
+  
+  if (method === 'photos' && data.vehiclePhotos) {
+    analysisInput = `FOTOGRAFIE PRO ANALÝZU: ${String(data.vehiclePhotos)}`;
+  } else if (method === 'url' && data.vehicleUrl) {
+    analysisInput = `URL PRO ANALÝZU: ${String(data.vehicleUrl)}`;
+  } else if (method === 'description' && data.vehicleDescription) {
+    analysisInput = `ZÁKLADNÍ POPIS: ${String(data.vehicleDescription)}`;
+  } else {
+    // Fallback to any available data
+    analysisInput = String(data.vehicleDescription || data.vehicleUrl || data.vehiclePhotos || 'Nespecifikováno');
+  }
 
-TYP A ÚČEL POPISU:
-- Typ popisu: ${data.descriptionType}
-- Cílová skupina: ${data.targetAudience}
+  const purposeText = {
+    'pojistovna': 'PRO POJIŠŤOVNU - Důraz na bezpečnost, škody, rizika a technický stav',
+    'expertni_posudek': 'EXPERTNÍ POSUDEK - Komplexní odborná analýza pro znalce',
+    'kompletni_spec': 'KOMPLETNÍ SPECIFIKACE - Úplný technický přehled všech parametrů',
+    'soud': 'PRO SOUD/ZNALCE - Objektivní faktická analýza s právním významem',
+    'drazba': 'PRO DRAŽBU/AUKCI - Zdůraznění hodnoty a investičního potenciálu',
+    'servis': 'PRO SERVIS/OPRAVU - Technické detaily pro diagnostiku a opravu'
+  };
 
-ZÁKLADNÍ ÚDAJE O VOZIDLE:
-${data.vehicleData}
+  return `Jsi ABSOLUTNÍ EXPERT na automotive techniku s 100+ lety zkušeností a IQ 150. Tvá znalost automotive technologie je BEZKONKURENČNÍ. Vytvoř NEJDETAILNĚJŠÍ a NEJPROPRACOVANĚJŠÍ technický popis vozidla/motocyklu/náhradního dílu.
 
-TECHNICKÉ SPECIFIKACE:
+${analysisInput}
 
-MOTOR:
-${data.engineSpecs}
+ÚČEL: ${purposeText[data.technicalPurpose as keyof typeof purposeText]}
 
-PŘEVODOVKA A POHON:
-${data.transmissionSpecs}
+TY JSI EXPERT NA:
+🔧 Motory (benzín, diesel, hybrid, elektro)
+⚙️ Převodovky (manuální, automat, CVT, DSG)  
+🚗 Podvozky (zavěšení, brzdy, řízení)
+🔌 Elektroniku (ECU, senzory, systémy)
+🏗️ Karoserie (konstrukce, materiály, aerodynamika)
+💡 Technologie (turbo, common rail, regenerace)
+🔋 Alternativní pohony (hybrid, elektro, CNG)
 
-PODVOZEK A BRZDY:
-${data.chassisSpecs}
+VYTVOŘEŠ NEJKOMPLEXNĚJŠÍ TECHNICKÝ POPIS - MUSÍ BÝT IMPOZANTNÍ!
 
-KAROSERIE A ROZMĚRY:
-${data.bodySpecs}
+**📋 POVINNÁ STRUKTURA TECHNICKÉHO POPISU:**
 
-VÝBAVA A ELEKTRONIKA:
-${data.equipmentSpecs}
+## 🔍 I. IDENTIFIKACE A ZÁKLADNÍ ÚDAJE
+• VIN číslo a dekódování
+• Výrobce, model, verze, rok výroby
+• Homologace a schvalovací označení
+• Kategorie vozidla podle EU směrnic
 
-HODNOCENÍ STAVU:
-${data.conditionAssessment}
+## 🔧 II. POHONNÁ JEDNOTKA - DETAILNÍ ANALÝZA
+• **Motor:** Typ, uspořádání, zdvihový objem [cm³]
+• **Technologie:** Vstřikování, přeplňování, ventilový rozvod
+• **Výkon:** Maximální výkon [kW/hp] při [ot/min]
+• **Točivý moment:** [Nm] při [ot/min]
+• **Kompresní poměr:** X:1
+• **Palivový systém:** Common rail/MPI/TFSI/atd.
+• **Emisní norma:** Euro 6d-TEMP/Euro 6d/atd.
+• **Spotřeba:** Město/Mimo/Kombinovaná [l/100km]
+• **Emise CO2:** [g/km]
 
-${data.maintenanceHistory ? `SERVISNÍ HISTORIE:
-${data.maintenanceHistory}` : ''}
+## ⚙️ III. PŘEVODOVKA A POHON
+• **Typ převodovky:** Manuální/Automat/CVT/DSG
+• **Počet rychlostí:** X-stupňová
+• **Výrobce převodovky:** ZF/Aisin/Getrag/atd.
+• **Pohon:** Přední/Zadní/Pohon všech kol
+• **Diferenciál:** Typ, blokovací systémy
+• **Rozvodovka:** (u 4WD)
 
-${data.modifications ? `ÚPRAVY A MODIFIKACE:
-${data.modifications}` : ''}
+## 🚗 IV. PODVOZEK A JÍZDNÍ DYNAMIKA
+• **Přední zavěšení:** MacPherson/Dvojité trojúhelníky/atd.
+• **Zadní zavěšení:** Víceprvkové/Torzní příčka/atd.
+• **Brzdy přední:** Kotoučové ventilované ⌀XXXmm
+• **Brzdy zadní:** Kotoučové/Bubnové ⌀XXXmm
+• **ABS/ESP/ASR:** Ano/Ne + verze systému
+• **Řízení:** Elektrické/Hydraulické posilovače
 
-Požadavky na technický popis:
-1. Použij přesnou technickou terminologii
-2. Strukturuj informace logicky po oblastech
-3. Uveď konkrétní hodnoty a parametry
-4. Dodržuj profesionální úroveň popisu
-5. Přizpůsob detailnost cílové skupině
-6. Zahrň relevantní bezpečnostní a ekologické normy
-7. Zmíň významné technické inovace
-8. Objektivně zhodnoť stav a opotřebení
-9. Použij standardní označení a zkratky
-10. Zahrň informace o homologaci a certifikaci
+## 🏗️ V. KAROSERIE A KONSTRUKCE
+• **Typ karoserie:** Sedan/Hatchback/SUV/atd.
+• **Počet dveří/sedadel:** X-dveřový, X-místný
+• **Rozměry:** Délka x Šířka x Výška [mm]
+• **Rozvor:** XXXXmm
+• **Hmotnost:** Vlastní/Užitečná/Celková [kg]
+• **Zavazadlový prostor:** XXX-XXXl (skl./rozl.sed.)
+• **Palivová nádrž:** XXl
+• **Konstrukce:** Samonosná/Rámová
+• **Materiály:** Ocel/Hliník/Carbon/atd.
 
-Struktura popisu:
-- Identifikační údaje vozidla
-- Motorové ústrojí
-- Převodovka a hnací systém
-- Podvozek a ovládání
-- Karoserie a pasivní bezpečnost
-- Aktivní bezpečnostní systémy
-- Komfortní a multimediální výbava
-- Celkové hodnocení stavu
-- Servisní doporučení (pokud relevantní)
+## 🔌 VI. ELEKTRONIKA A SYSTÉMY
+• **Palubní počítač:** Typ, funkce
+• **Navigace:** Výrobce, verze map
+• **Audio systém:** Značka, výkon, reproduktory
+• **Klimatizace:** Ruční/Automatická/2-zónová
+• **Bezpečnostní systémy:** Všechny aktivní/pasivní
+• **Osvětlení:** Halogen/Xenon/LED/Matrix LED
+• **Senzory:** Parkovací/Dešťový/Světelný
 
-Délka: 400-600 slov
-Styl: Odborný, přesný, faktický
-Jazyk: Čeština s odbornou terminologií`;
+## 🔍 VII. STAV A HODNOCENÍ
+• **Celkový stav:** X/10 bodů
+• **Lak:** Stav, defekty, poškození
+• **Interiér:** Opotřebení, funkčnost
+• **Mechanické součásti:** Hodnocení opotřebení
+• **Servisní intervaly:** Dodržování
+• **Identifikované závady:** Seznam prioritních
+
+## 📊 VIII. INVESTIČNÍ A TECHNICKÉ SHRNUTÍ
+• **Silné stránky:** Top 5 technických výhod
+• **Slabé stránky:** Potenciální rizika
+• **Servisní náklady:** Odhad ročních nákladů
+• **Rezervní díly:** Dostupnost, cena
+• **Tržní pozice:** Konkurenční výhody
+
+**DŮLEŽITÉ:**
+✅ Použij PŘESNÉ technické termíny
+✅ Uveď KONKRÉTNÍ hodnoty a parametry  
+✅ Formátuj PROFESIONÁLNĚ s emoji a struktura
+✅ Buď DETAILNÍ - nevynechej NIC podstatné
+✅ Jazyk: Odborná čeština
+✅ Délka: 800-1200 slov (kompletní analýza)`;
 }
 
 export const technicalDescriptionFunction: QuickFunction = {
@@ -173,6 +189,7 @@ export const technicalDescriptionFunction: QuickFunction = {
   title: 'Technické popisy',
   description: 'Odborné technické popisy vozidel pro pojišťovny, znalce a autobazary',
   icon: <Settings className="w-4 h-4" />,
+  image: '/technicke-popisy.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Technika',

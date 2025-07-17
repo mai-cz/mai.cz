@@ -43,12 +43,37 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
 
   const functions: QuickFunction[] = quickFunctionRegistry;
 
-  // Check for edit mode and pre-fill data from URL parameters
+  // Check for parameters and open specific function from URL
   useEffect(() => {
+    const openFunction = searchParams.get('openFunction');
+    const preFilledDataParam = searchParams.get('preFilledData');
+    
+    // Legacy support for editMode
     const editMode = searchParams.get('editMode');
     const type = searchParams.get('type');
     const inputDataParam = searchParams.get('inputData');
 
+    // Handle new openFunction parameter
+    if (openFunction) {
+      const targetFunction = functions.find(func => func.id === openFunction);
+      if (targetFunction) {
+        let preFilledData = {};
+        
+        if (preFilledDataParam) {
+          try {
+            preFilledData = JSON.parse(decodeURIComponent(preFilledDataParam));
+          } catch (error) {
+            console.error('Error parsing pre-filled data from URL:', error);
+          }
+        }
+        
+        openSlidePanel(targetFunction.id, targetFunction.title, targetFunction.description, targetFunction.icon, preFilledData);
+        setSearchParams({});
+        return;
+      }
+    }
+
+    // Legacy support for editMode
     if (editMode === 'true' && type && inputDataParam) {
       try {
         const inputData = JSON.parse(decodeURIComponent(inputDataParam));

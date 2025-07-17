@@ -9,14 +9,14 @@ import { StudentFormFields } from './student-form-fields';
 import { PodnikatelFormFields } from './podnikatel-form-fields';
 import { AiToolsFormFields } from './ai-tools-form-fields';
 
-interface FormData {
-  [key: string]: string | boolean | File;
+interface CustomFormData {
+  [key: string]: string | boolean | File | FileList | Record<string, boolean>;
 }
 
 interface FormFieldRendererProps {
   type: string;
-  formData: FormData;
-  handleInputChange: (field: string, value: string | boolean | File) => void;
+  formData: CustomFormData;
+  handleInputChange: (field: string, value: string | boolean | File | FileList | Record<string, boolean>) => void;
 }
 
 // Mapování typů funkcí na kategorie
@@ -71,7 +71,7 @@ const getCategoryByType = (type: string): string => {
 };
 
 // Validační funkce pro modularizované kategorie
-export const validateFormFieldsByType = (type: string, formData: FormData): boolean => {
+export const validateFormFieldsByType = (type: string, formData: CustomFormData): boolean => {
   const category = getCategoryByType(type);
   
   switch (category) {
@@ -153,11 +153,15 @@ export const validateFormFieldsByType = (type: string, formData: FormData): bool
     case 'auto-moto':
       switch (type) {
         case 'vehicle-listing':
-          return !!(formData.vehicleType && formData.vehicleBasics && formData.price && formData.condition && formData.targetBuyer);
+          return !!(formData.vehicleBasics && formData.price && formData.vehicleCondition);
         case 'technical-description':
           return !!(formData.descriptionType && formData.vehicleData && formData.targetAudience);
         case 'pricing-estimation':
-          return !!(formData.estimationType && formData.vehicleInfo && formData.condition && formData.urgency);
+          return !!(formData.analysisMethod && formData.analysisGoal && (
+            (formData.analysisMethod === 'url' && formData.adUrl) ||
+            (formData.analysisMethod === 'description' && formData.vehicleInfo) ||
+            (formData.analysisMethod === 'photos')
+          ));
         case 'buyer-inquiry-response':
           return !!(formData.inquiryType && formData.vehicleInfo && formData.buyerType);
         case 'service-communication':
@@ -259,7 +263,7 @@ export const validateFormFieldsByType = (type: string, formData: FormData): bool
   }
 };
 
-export const renderFormFieldsByType = (type: string, formData: FormData, handleInputChange: (field: string, value: string | boolean | File) => void): React.ReactNode => {
+export const renderFormFieldsByType = (type: string, formData: CustomFormData, handleInputChange: (field: string, value: string | boolean | File | FileList | Record<string, boolean>) => void): React.ReactNode => {
   const category = getCategoryByType(type);
   
   switch (category) {

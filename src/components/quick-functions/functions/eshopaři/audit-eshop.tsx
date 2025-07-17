@@ -183,7 +183,7 @@ export const auditEshopFunction: QuickFunction = {
   title: 'Audit E-shopu',
   description: 'Kompletní analýza vašeho e-shopu s konkrétními doporučeními pro zlepšení.',
   icon: React.createElement(Search, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/audit-eshopu.png',
   category: 'eshopaři',
   tier: 'top',
   badge: '🔍 Audit',

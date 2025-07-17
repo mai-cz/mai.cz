@@ -197,7 +197,7 @@ export const bazosAbarAdsFunction: QuickFunction = {
   title: 'Bazos/Sbazar inzerát',
   description: 'Napíšeme inzerát, který se rychle prodá.',
   icon: React.createElement(Tag, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/bazar-bazos-sbazar.png',
   category: 'bazaristi',
   tier: 'top',
   badge: '🏷️ Inzerát',

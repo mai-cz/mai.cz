@@ -178,11 +178,15 @@ const HistoryPage = ({
 
   const viewOutputDetail = (item: OutputItem) => {
     if (item.type === 'quick_function') {
-      const quickFunctionItem = quickFunctionHistory.find(qf => qf.id === item.id);
-      if (quickFunctionItem) {
-        setSelectedHistoryItem(quickFunctionItem);
-        setIsDetailModalOpen(true);
-      }
+      // Navigate to the result page instead of opening modal
+      const params = new URLSearchParams({
+        content: item.content,
+        title: item.title,
+        type: item.source_type,
+        id: item.id,
+        inputData: encodeURIComponent(JSON.stringify(item.metadata || {}))
+      });
+      navigate(`/quick-function-result/${item.id}?${params.toString()}`);
     } else {
       navigator.clipboard.writeText(item.content);
       toast({
@@ -260,7 +264,17 @@ const HistoryPage = ({
     }
     
     // For other activities, handle as before
-    if (activity.metadata) {
+    if (activity.activity_type === 'quick_function' && activity.metadata) {
+      // Navigate to result page for quick function activities
+      const params = new URLSearchParams({
+        content: activity.metadata.output_content || activity.description || '',
+        title: activity.title,
+        type: activity.metadata.function_type || 'unknown',
+        id: activity.id,
+        inputData: encodeURIComponent(JSON.stringify(activity.metadata.input_data || {}))
+      });
+      navigate(`/quick-function-result/${activity.id}?${params.toString()}`);
+    } else if (activity.metadata) {
       // This will open the detail modal for non-marketplace activities
       toast({
         title: "Detail aktivity",
@@ -361,6 +375,15 @@ const HistoryPage = ({
                           >
                             <Brain className="h-4 w-4 mr-1" />
                             Otevřít analýzu
+                          </Button>
+                        ) : activity.activity_type === 'quick_function' && activity.metadata ? (
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => handleActivityClick(activity)}
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
+                            Zobrazit výsledek
                           </Button>
                         ) : activity.metadata ? (
                           <Button 

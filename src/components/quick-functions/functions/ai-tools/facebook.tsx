@@ -61,7 +61,7 @@ export const facebookFunction: QuickFunction = {
   title: 'Facebook příspěvek',
   description: 'Vytvoř poutavý příspěvek pro Facebook s vysokým engagementem.',
   icon: React.createElement(Facebook, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1611262588024-d12430b98920?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/facebook-instagram.png',
   category: 'ai-tools',
   tier: 'high',
   badge: '📱 Sociální sítě',

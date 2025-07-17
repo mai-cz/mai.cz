@@ -13,7 +13,7 @@ import {
   Loader2, Copy, Check, Brain, Sparkles, MessageSquare, Eye, Zap, Edit3, 
   X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet,
   Upload, ArrowLeft, ArrowRight, Lightbulb, Calendar, Target, Trash2,
-  Play, RotateCcw, RefreshCw
+  Play, RotateCcw, RefreshCw, Car
 } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { supabase } from '../lib/supabase';
@@ -21,9 +21,24 @@ import { useErrorHandler } from '@/hooks/useErrorHandler';
 import { commonThemeClasses, themeColors, modalClasses, getStatusIconClass } from '@/lib/theme-colors';
 import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functions/form-fields';
 
-// Professional loading animation component
+// Professional loading animation component with auto/moto specific animation
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
-  const steps = [
+  // Check if this is auto/moto category function
+  const isAutoMoto = [
+    'vehicle-listing', 'technical-description', 'pricing-estimation', 
+    'buyer-inquiry', 'service-communication', 'insurance-claims',
+    'service-reports', 'warranty-docs', 'finance-offers', 
+    'safety-inspections', 'seasonal-campaigns', 'legal-contracts',
+    'follow-up-communication'
+  ].includes(type);
+
+  const steps = isAutoMoto ? [
+    { icon: Brain, text: "Analyzuji vozidlo a požadavek...", color: "text-blue-500" },
+    { icon: Car, text: "Aplikuji automotive AI...", color: "text-purple-500" },
+    { icon: MessageSquare, text: "Generuji obsah...", color: "text-green-500" },
+    { icon: Edit3, text: "Optimalizuji pro trh...", color: "text-orange-500" },
+    { icon: Eye, text: "Kontroluji a finalizuji...", color: "text-cyan-500" }
+  ] : [
     { icon: Brain, text: "Analyzuji váš požadavek...", color: "text-blue-500" },
     { icon: Sparkles, text: "Aplikuji AI algoritmy...", color: "text-purple-500" },
     { icon: MessageSquare, text: "Generuji obsah...", color: "text-green-500" },
@@ -35,11 +50,33 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
     <div className={modalClasses.loadingContainer}>
       {/* Main loading animation */}
       <div className="relative">
-        <div className="w-20 h-20 border-4 border-border rounded-full"></div>
-        <div className="absolute top-0 left-0 w-20 h-20 border-4 border-primary rounded-full animate-spin border-t-transparent"></div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Zap className={`w-6 h-6 ${modalClasses.loadingSpinner} animate-pulse`} />
-        </div>
+        {isAutoMoto ? (
+          // Special zen car/motorcycle animation for auto/moto category
+          <div className="relative w-20 h-20">
+            {/* Outer zen circle */}
+            <div className="w-20 h-20 border-2 border-slate-200 dark:border-slate-700 rounded-full opacity-30"></div>
+            {/* Animated circle */}
+            <div className="absolute top-0 left-0 w-20 h-20 border-2 border-blue-400 dark:border-blue-500 rounded-full animate-spin border-t-transparent"></div>
+            {/* Inner car icon with zen animation */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Car className="w-6 h-6 text-blue-500 dark:text-blue-400 animate-pulse" />
+            </div>
+            {/* Zen dots around */}
+            <div className="absolute top-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full animate-ping delay-75"></div>
+            <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full animate-ping delay-150"></div>
+            <div className="absolute left-1 top-1/2 transform -translate-y-1/2 w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full animate-ping delay-300"></div>
+            <div className="absolute right-1 top-1/2 transform -translate-y-1/2 w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full animate-ping delay-500"></div>
+          </div>
+        ) : (
+          // Default animation for other categories
+          <div className="relative">
+            <div className="w-20 h-20 border-4 border-border rounded-full"></div>
+            <div className="absolute top-0 left-0 w-20 h-20 border-4 border-primary rounded-full animate-spin border-t-transparent"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Zap className={`w-6 h-6 ${modalClasses.loadingSpinner} animate-pulse`} />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Progress steps */}
@@ -100,10 +137,14 @@ const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ t
           {type === 'sms-message' && 'Sestavuji stručnou SMS zprávu'}
           {type === 'newsletter' && 'Designuji kreatativní newsletter'}
           {type === 'ad-image-generator' && 'Generuji reklamní obrázek pomocí AI'}
-          {!['email', 'linkedin-post', 'sms-message', 'newsletter', 'ad-image-generator'].includes(type) && 'Generuji váš obsah pomocí AI'}
+          {isAutoMoto && type === 'pricing-estimation' && 'Analyzuji cenu a stav vozidla pomocí AI'}
+          {isAutoMoto && type === 'vehicle-listing' && 'Vytvářím atraktivní inzerát vozidla'}
+          {isAutoMoto && type === 'technical-description' && 'Připravuji odborný technický popis'}
+          {isAutoMoto && !['pricing-estimation', 'vehicle-listing', 'technical-description'].includes(type) && 'Generuji automotive obsah pomocí AI'}
+          {!isAutoMoto && !['email', 'linkedin-post', 'sms-message', 'newsletter', 'ad-image-generator'].includes(type) && 'Generuji váš obsah pomocí AI'}
         </p>
         <p className={`text-xs ${modalClasses.contentMuted}`}>
-          Využíváme nejmodernější AI modely pro optimální výsledky
+          {isAutoMoto ? 'Specializované AI modely pro automotive sektor' : 'Využíváme nejmodernější AI modely pro optimální výsledky'}
         </p>
       </div>
 
@@ -343,7 +384,16 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         dataContext
       };
 
-      const response = await fetch(`https://rfqtmyzhzfibmtxuzgpl.supabase.co/functions/v1/quick-function-${type}`, {
+      // Map function IDs to edge function names
+      const functionIdToEdgeFunctionMap: Record<string, string> = {
+        'buyer-inquiry-response': 'buyer-inquiry-responses',
+        'technical-description': 'technical-descriptions',
+        // Default mapping for other functions (function ID = edge function name)
+      };
+      
+      const edgeFunctionName = functionIdToEdgeFunctionMap[type] || type;
+      
+      const response = await fetch(`https://rfqtmyzhzfibmtxuzgpl.supabase.co/functions/v1/quick-function-${edgeFunctionName}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1243,6 +1293,8 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return formData.presentation_topic;
       case 'logo-generator':
         return formData.company_name;
+      case 'vehicle-listing':
+        return formData.vehicleBasics && formData.price && formData.vehicleCondition;
 
       default:
         return formData.topic;
@@ -1511,11 +1563,11 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
           {/* Right Side - Output (50%) */}
           <div className="flex-1 flex flex-col">
-            {/* Output Header */}
-            <div className={`${modalClasses.header} border-b`}>
+            {/* Output Header - Minimální výška */}
+            <div className="bg-background/95 backdrop-blur-sm border-b border-border px-6 py-3">
               <div className="flex items-center justify-between">
-                <h3 className={`${modalClasses.sectionTitle} flex items-center gap-2`}>
-                  <Eye className={`h-4 w-4 ${getStatusIconClass('info')}`} />
+                <h3 className="text-sm font-medium text-foreground/90 flex items-center gap-2">
+                  <Eye className="h-3 w-3 text-muted-foreground" />
                   {hasGenerated ? 'Vygenerovaný obsah' : 'Náhled výsledku'}
                 </h3>
                 {hasGenerated && (
@@ -1555,12 +1607,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                   <AILoadingAnimation type={type} currentStep={loadingStep} />
                 </div>
               ) : hasGenerated ? (
-                <div className="p-6">
+                                  <div className="p-6">
                   <div className={`${modalClasses.section} h-full`}>
                     <div className="prose prose-sm max-w-none dark:prose-invert">
-                      <div className="whitespace-pre-wrap break-words">
-                        {generatedContent}
-                      </div>
+                      <div 
+                        className="break-words"
+                        dangerouslySetInnerHTML={{ __html: generatedContent }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -1596,10 +1649,10 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                   <Button
                     variant="outline"
                     onClick={openInNewPage}
-                    className={`${modalClasses.buttonSecondary} flex-1 h-12 flex items-center gap-2`}
+                    className="flex-1 h-12 flex items-center gap-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 transition-all duration-200 font-medium"
                   >
                     <ArrowRight className="h-4 w-4" />
-                    Otevřít na nové stránce
+                    Přejít do detailu
                   </Button>
                 </div>
               </div>

@@ -1,17 +1,19 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Input } from '../../ui/input';
 import { Textarea } from '../../ui/textarea';
 import { Label } from '../../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { Checkbox } from '../../ui/checkbox';
+import { Upload, X, Image as ImageIcon, Sparkles, Car } from 'lucide-react';
 
 interface FormData {
-  [key: string]: string | boolean | File;
+  [key: string]: string | boolean | File | FileList | Record<string, boolean>;
 }
 
 interface AutoMotoFormFieldsProps {
   type: string;
   formData: FormData;
-  handleInputChange: (field: string, value: string | boolean | File) => void;
+  handleInputChange: (field: string, value: string | boolean | File | FileList | Record<string, boolean>) => void;
 }
 
 export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
@@ -19,204 +21,328 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
   formData,
   handleInputChange,
 }) => {
+  const [dragOver, setDragOver] = useState(false);
+  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+
   // Společné CSS třídy pro témata
   const commonThemeClasses = {
     headingPrimary: 'text-slate-900 dark:text-slate-100',
   };
 
+  // Smart field pro detekci značky a modelu
+  const detectVehicleInfo = useCallback((text: string) => {
+    const suggestions = [];
+    const lowerText = text.toLowerCase();
+    
+    // Detekce značek
+    const brands = ['škoda', 'volkswagen', 'audi', 'bmw', 'mercedes', 'ford', 'opel', 'renault', 'peugeot', 'citroen', 'toyota', 'hyundai', 'kia', 'honda', 'mazda', 'nissan'];
+    const detectedBrand = brands.find(brand => lowerText.includes(brand));
+    
+    if (detectedBrand) {
+      suggestions.push(`Detekována značka: ${detectedBrand.charAt(0).toUpperCase() + detectedBrand.slice(1)}`);
+    }
+
+    // Detekce typu vozidla
+    if (lowerText.includes('combi') || lowerText.includes('estate')) {
+      suggestions.push('Typ: Kombi');
+    } else if (lowerText.includes('suv') || lowerText.includes('4x4')) {
+      suggestions.push('Typ: SUV');
+    } else if (lowerText.includes('sedan')) {
+      suggestions.push('Typ: Sedan');
+    } else if (lowerText.includes('hatchback')) {
+      suggestions.push('Typ: Hatchback');
+    }
+
+    return suggestions;
+  }, []);
+
+  // Handle image upload
+  const handleImageUpload = useCallback((files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    setUploadedImages(prev => [...prev, ...fileArray]);
+    
+    // Convert to FileList for form data
+    const dataTransfer = new DataTransfer();
+    [...uploadedImages, ...fileArray].forEach(file => dataTransfer.items.add(file));
+    handleInputChange('vehicleImages', dataTransfer.files);
+  }, [uploadedImages, handleInputChange]);
+
+  // Handle drag and drop
+  const onDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+    if (files.length > 0) {
+      handleImageUpload(files);
+    }
+  }, [handleImageUpload]);
+
+  const onDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(true);
+  }, []);
+
+  const onDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+  }, []);
+
+  // Remove image
+  const removeImage = useCallback((index: number) => {
+    const newImages = uploadedImages.filter((_, i) => i !== index);
+    setUploadedImages(newImages);
+    
+    const dataTransfer = new DataTransfer();
+    newImages.forEach(file => dataTransfer.items.add(file));
+    handleInputChange('vehicleImages', dataTransfer.files);
+  }, [uploadedImages, handleInputChange]);
+
+  // Checkbox group component
+  const CheckboxGroup: React.FC<{
+    options: { label: string; value: string }[];
+    value: Record<string, boolean>;
+    onChange: (value: Record<string, boolean>) => void;
+  }> = ({ options, value, onChange }) => {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {options.map((option) => (
+          <div key={option.value} className="flex items-center space-x-2">
+            <Checkbox
+              id={option.value}
+              checked={value[option.value] || false}
+              onCheckedChange={(checked) => {
+                onChange({
+                  ...value,
+                  [option.value]: checked as boolean
+                });
+              }}
+            />
+            <Label
+              htmlFor={option.value}
+              className="text-sm font-normal cursor-pointer"
+            >
+              {option.label}
+            </Label>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   switch (type) {
     case 'vehicle-listing':
+      const vehicleBasicsValue = formData.vehicleBasics as string || '';
+      const suggestions = detectVehicleInfo(vehicleBasicsValue);
+
       return (
         <div className="space-y-6">
+          {/* Image Upload Section with Drag & Drop */}
           <div>
-            <Label htmlFor="vehicleType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ vozidla <span className="text-red-500">*</span>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+              <ImageIcon className="w-4 h-4" />
+              Fotografie vozidla
             </Label>
-            <Select value={formData.vehicleType as string || ''} onValueChange={(value) => handleInputChange('vehicleType', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Vyberte typ vozidla" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="osobni">Osobní automobil</SelectItem>
-                <SelectItem value="motocykl">Motocykl</SelectItem>
-                <SelectItem value="uzitkove">Užitkové vozidlo</SelectItem>
-                <SelectItem value="nakladni">Nákladní vozidlo</SelectItem>
-                <SelectItem value="autobus">Autobus</SelectItem>
-                <SelectItem value="karavan">Karavan</SelectItem>
-                <SelectItem value="prives">Přívěs</SelectItem>
-                <SelectItem value="traktory">Traktor/zemědělské</SelectItem>
-              </SelectContent>
-            </Select>
+            <div
+              className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                dragOver 
+                  ? 'border-primary bg-primary/5' 
+                  : 'border-border hover:border-primary/50'
+              }`}
+              onDrop={onDrop}
+              onDragOver={onDragOver}
+              onDragLeave={onDragLeave}
+              onClick={() => document.getElementById('vehicleImages')?.click()}
+            >
+              <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground mb-2">
+                Přetáhněte fotografie sem nebo klikněte pro výběr
+              </p>
+              <p className="text-xs text-muted-foreground/70">
+                Více fotek = více zájemců! Podporované: JPG, PNG, GIF
+              </p>
+            </div>
+            
+            <Input
+              id="vehicleImages"
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  handleImageUpload(e.target.files);
+                }
+              }}
+              className="hidden"
+            />
+
+            {/* Image Thumbnails */}
+            {uploadedImages.length > 0 && (
+              <div className="grid grid-cols-3 md:grid-cols-5 gap-3 mt-4">
+                {uploadedImages.map((file, index) => (
+                  <div key={index} className="relative group">
+                    <div className="aspect-square border border-border rounded-lg overflow-hidden bg-muted/30">
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt={file.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* Smart Vehicle Basics Field */}
           <div>
-            <Label htmlFor="vehicleBasics" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Základní údaje <span className="text-red-500">*</span>
+            <Label htmlFor="vehicleBasics" className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+              <Car className="w-4 h-4" />
+              Základní údaje o vozidle <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="vehicleBasics"
-              placeholder="Škoda Octavia 1.6 TDI, 2018, 120 000 km, diesel, manuální"
-              value={formData.vehicleBasics as string || ''}
+              placeholder="Škoda Octavia Combi 1.6 TDI, 2018, 120 000 km, diesel, manuální převodovka, metalíza stříbrná..."
+              value={vehicleBasicsValue}
               onChange={(e) => handleInputChange('vehicleBasics', e.target.value)}
-              rows={2}
+              rows={3}
               className="mt-2 resize-none"
             />
-            <p className="text-xs text-muted-foreground mt-1">Značka, model, rok, nájezd, palivo, převodovka</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Popište své vozidlo (značka, model, rok, kilometr, motor, převodovka, barva)
+            </p>
+            
+            {/* Smart Suggestions */}
+            {suggestions.length > 0 && (
+              <div className="mt-2 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm font-medium text-blue-700 dark:text-blue-300">AI detekce:</span>
+                </div>
+                <ul className="text-sm text-blue-600 dark:text-blue-400 space-y-1">
+                  {suggestions.map((suggestion, index) => (
+                    <li key={index}>• {suggestion}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
+
+          {/* Price Field */}
           <div>
             <Label htmlFor="price" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
               Cena <span className="text-red-500">*</span>
             </Label>
             <Input
               id="price"
-              placeholder="350 000 Kč nebo dohodou"
+              placeholder="350 000 Kč"
               value={formData.price as string || ''}
               onChange={(e) => handleInputChange('price', e.target.value)}
               className="mt-2"
             />
+            <p className="text-xs text-muted-foreground mt-1">Vaše představa o ceně</p>
           </div>
+
+          {/* Vehicle Condition */}
           <div>
-            <Label htmlFor="condition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+            <Label htmlFor="vehicleCondition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
               Stav vozidla <span className="text-red-500">*</span>
             </Label>
-            <Select value={formData.condition as string || ''} onValueChange={(value) => handleInputChange('condition', value)}>
+            <Select value={formData.vehicleCondition as string || ''} onValueChange={(value) => handleInputChange('vehicleCondition', value)}>
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Vyberte stav" />
+                <SelectValue placeholder="Vyberte stav vozidla" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="nove">Nové</SelectItem>
-                <SelectItem value="jako_nove">Jako nové</SelectItem>
-                <SelectItem value="velmi_dobre">Velmi dobré</SelectItem>
-                <SelectItem value="dobre">Dobré</SelectItem>
-                <SelectItem value="uspokojive">Uspokojivé</SelectItem>
-                <SelectItem value="k_oprave">K opravě</SelectItem>
-                <SelectItem value="na_nahradni_dily">Na náhradní díly</SelectItem>
+                <SelectItem value="nove">🌟 Nové (nejeté)</SelectItem>
+                <SelectItem value="jako_nove">✨ Jako nové (excelentní stav)</SelectItem>
+                <SelectItem value="velmi_dobre">👌 Velmi dobré (bez vad)</SelectItem>
+                <SelectItem value="dobre">✅ Dobré (obvyklé opotřebení)</SelectItem>
+                <SelectItem value="prumerne">⚠️ Průměrné (drobné vady)</SelectItem>
+                <SelectItem value="k_oprave">🔧 Vyžaduje opravu</SelectItem>
+                <SelectItem value="na_dily">🔩 Na náhradní díly</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label htmlFor="equipment" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Výbava
-            </Label>
-            <Textarea
-              id="equipment"
-              placeholder="Klimatizace, navigace, kožené sedačky, vyhřívané sedačky..."
-              value={formData.equipment as string || ''}
-              onChange={(e) => handleInputChange('equipment', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="maintenance" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Historie údržby
-            </Label>
-            <Textarea
-              id="maintenance"
-              placeholder="Pravidelný servis, nové pneumatiky, nedávno vyměněné brzdy..."
-              value={formData.maintenance as string || ''}
-              onChange={(e) => handleInputChange('maintenance', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="targetBuyer" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Cílový kupec <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.targetBuyer as string || ''} onValueChange={(value) => handleInputChange('targetBuyer', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Pro koho je vozidlo určeno" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="soukromy">Soukromá osoba</SelectItem>
-                <SelectItem value="rodina">Rodiny s dětmi</SelectItem>
-                <SelectItem value="mladi_ridici">Mladí řidiči</SelectItem>
-                <SelectItem value="podnikatele">Podnikatelé</SelectItem>
-                <SelectItem value="firmy">Firmy</SelectItem>
-                <SelectItem value="sberatele">Sběratelé</SelectItem>
-                <SelectItem value="autodilny">Autodílny</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      );
 
-    case 'technical-description':
-      return (
-        <div className="space-y-6">
+          {/* Vehicle Highlights */}
           <div>
-            <Label htmlFor="descriptionType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ popisu <span className="text-red-500">*</span>
+            <Label htmlFor="vehicleHighlights" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Hlavní výhody a výbava
             </Label>
-            <Select value={formData.descriptionType as string || ''} onValueChange={(value) => handleInputChange('descriptionType', value)}>
+            <Textarea
+              id="vehicleHighlights"
+              placeholder="Klimatizace, navigace, vyhřívané sedačky, parkovací senzory, nové pneumatiky, servisní kniha..."
+              value={formData.vehicleHighlights as string || ''}
+              onChange={(e) => handleInputChange('vehicleHighlights', e.target.value)}
+              rows={3}
+              className="mt-2 resize-none"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Co je na vašem vozidle nejlepší? Co láká kupce?
+            </p>
+          </div>
+
+          {/* Selling Reason */}
+          <div>
+            <Label htmlFor="sellingReason" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Důvod prodeje
+            </Label>
+            <Select value={formData.sellingReason as string || ''} onValueChange={(value) => handleInputChange('sellingReason', value)}>
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jaký typ technického popisu" />
+                <SelectValue placeholder="Proč vozidlo prodáváte?" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="kompletni">Kompletní technický popis</SelectItem>
-                <SelectItem value="motor">Popis motoru a pohonu</SelectItem>
-                <SelectItem value="podvozek">Podvozek a brzdy</SelectItem>
-                <SelectItem value="karoserie">Karoserie a design</SelectItem>
-                <SelectItem value="vybava">Výbava a technologie</SelectItem>
-                <SelectItem value="performance">Výkon a spotřeba</SelectItem>
-                <SelectItem value="bezpecnost">Bezpečnostní prvky</SelectItem>
+                <SelectItem value="vymena">🚗 Kupuji si jiné auto</SelectItem>
+                <SelectItem value="nepotrebuji">🏠 Stěhování/nepotřebuji</SelectItem>
+                <SelectItem value="firemni">🏢 Firemní vozidlo (leasing končí)</SelectItem>
+                <SelectItem value="stehovani">✈️ Stěhování do zahraničí</SelectItem>
+                <SelectItem value="financni">💰 Potřebuji peníze</SelectItem>
+                <SelectItem value="senior">👴 Přestávám řídit</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {/* Target Platforms */}
           <div>
-            <Label htmlFor="vehicleData" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Základní údaje <span className="text-red-500">*</span>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Kde chcete inzerát použít
             </Label>
-            <Textarea
-              id="vehicleData"
-              placeholder="BMW X3 xDrive20d, 2022, SUV, 190 koní, automatická převodovka..."
-              value={formData.vehicleData as string || ''}
-              onChange={(e) => handleInputChange('vehicleData', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
+            <p className="text-xs text-muted-foreground mt-1 mb-3">
+              Vybereme nejvhodnější styl pro každou platformu
+            </p>
+            <CheckboxGroup
+              options={[
+                { label: '🚗 Sauto.cz - největší autobazar', value: 'sauto' },
+                { label: '🏆 TipCars.cz - prémiové vozy', value: 'tipcars' },
+                { label: '📱 Facebook Marketplace', value: 'facebook' },
+                { label: '🔍 Bazoš.cz', value: 'bazos' },
+                { label: '🛒 Auto.cz', value: 'auto_cz' },
+                { label: '📸 Instagram', value: 'instagram' }
+              ]}
+              value={formData.targetPlatforms as Record<string, boolean> || {}}
+              onChange={(value) => handleInputChange('targetPlatforms', value)}
             />
           </div>
+
+          {/* Urgency */}
           <div>
-            <Label htmlFor="engineSpecs" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Technické parametry motoru
+            <Label htmlFor="urgency" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Rychlost prodeje
             </Label>
-            <Textarea
-              id="engineSpecs"
-              placeholder="2.0 TDI, 4válcový, turbodiesel, 140 kW/190 k, točivý moment 400 Nm..."
-              value={formData.engineSpecs as string || ''}
-              onChange={(e) => handleInputChange('engineSpecs', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="equipmentSpecs" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Výbava a technologie
-            </Label>
-            <Textarea
-              id="equipmentSpecs"
-              placeholder="LED světla, navigace, adaptivní tempomat, bezklíčové odemykání..."
-              value={formData.equipmentSpecs as string || ''}
-              onChange={(e) => handleInputChange('equipmentSpecs', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="targetAudience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Cílová skupina <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.targetAudience as string || ''} onValueChange={(value) => handleInputChange('targetAudience', value)}>
+            <Select value={formData.urgency as string || ''} onValueChange={(value) => handleInputChange('urgency', value)}>
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Pro koho je popis určen" />
+                <SelectValue placeholder="Jak rychle chcete prodat?" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="laici">Laická veřejnost</SelectItem>
-                <SelectItem value="znalci">Automobiloví nadšenci</SelectItem>
-                <SelectItem value="technici">Technici a mechanici</SelectItem>
-                <SelectItem value="obchodnici">Obchodníci</SelectItem>
-                <SelectItem value="pojistovny">Pojišťovny</SelectItem>
-                <SelectItem value="univerzalni">Univerzální popis</SelectItem>
+                <SelectItem value="rychly">⏰ Rychlý prodej (do týdne)</SelectItem>
+                <SelectItem value="standard">📅 Standardní (do měsíce)</SelectItem>
+                <SelectItem value="bez_specha">💎 Čekám na dobrou nabídku</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -226,94 +352,327 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
     case 'pricing-estimation':
       return (
         <div className="space-y-6">
+          {/* Analysis Method */}
           <div>
-            <Label htmlFor="estimationType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ odhadu <span className="text-red-500">*</span>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+              <Sparkles className="w-4 h-4" />
+              Jak chcete analyzovat? <span className="text-red-500">*</span>
             </Label>
-            <Select value={formData.estimationType as string || ''} onValueChange={(value) => handleInputChange('estimationType', value)}>
+            <Select 
+              value={formData.analysisMethod as string || ''} 
+              onValueChange={(value) => handleInputChange('analysisMethod', value)}
+            >
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jaký typ odhadu potřebujete" />
+                <SelectValue placeholder="Vyberte způsob analýzy" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="prodejni">Prodejní cena</SelectItem>
-                <SelectItem value="nakupni">Nákupní cena</SelectItem>
-                <SelectItem value="pojistne">Pojistné ocenění</SelectItem>
-                <SelectItem value="trzni">Tržní hodnota</SelectItem>
-                <SelectItem value="vymena">Výměna/trade-in</SelectItem>
-                <SelectItem value="rychly_prodej">Rychlý prodej</SelectItem>
-                <SelectItem value="aukce">Aukční cena</SelectItem>
+                <SelectItem value="photos">📸 Nahrát fotografie</SelectItem>
+                <SelectItem value="url">🔗 Zadat URL inzerátu</SelectItem>
+                <SelectItem value="description">✍️ Popsat slovně</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {/* Photo Upload Section - conditionally shown */}
+          {(formData.analysisMethod === 'photos' || !formData.analysisMethod) && (
+            <div>
+              <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+                <ImageIcon className="w-4 h-4" />
+                Fotografie vozidla/produktu
+              </Label>
+              <div
+                className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                  dragOver 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border hover:border-primary/50'
+                }`}
+                onDrop={onDrop}
+                onDragOver={onDragOver}
+                onDragLeave={onDragLeave}
+                onClick={() => document.getElementById('productPhotos')?.click()}
+              >
+                <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground mb-2">
+                  Přetáhněte fotografie sem nebo klikněte pro výběr
+                </p>
+                <p className="text-xs text-muted-foreground/70">
+                  AI analyzuje stav, značku, model a odhadne cenu z fotografií
+                </p>
+              </div>
+              
+              <Input
+                id="productPhotos"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    handleImageUpload(e.target.files);
+                  }
+                }}
+                className="hidden"
+              />
+
+              {/* Image Thumbnails */}
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-2 mt-3">
+                  {uploadedImages.map((image, index) => (
+                    <div key={index} className="relative group">
+                      <div className="aspect-square rounded-lg overflow-hidden border border-border">
+                        <img 
+                          src={URL.createObjectURL(image)} 
+                          alt={`Upload ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeImage(index);
+                        }}
+                        className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* URL Input - conditionally shown */}
+          {formData.analysisMethod === 'url' && (
+            <div>
+              <Label htmlFor="adUrl" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                URL inzerátu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="adUrl"
+                type="url"
+                placeholder="https://www.sauto.cz/inzerat/..."
+                value={formData.adUrl as string || ''}
+                onChange={(e) => handleInputChange('adUrl', e.target.value)}
+                className="mt-2"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Vložte odkaz na inzerát ze Sauto, Tipcars, AAA Auto, atd.
+              </p>
+            </div>
+          )}
+
+          {/* Description Input - conditionally shown */}
+          {formData.analysisMethod === 'description' && (
+            <div>
+              <Label htmlFor="vehicleInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Rychlý popis vozidla <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="vehicleInfo"
+                placeholder="Škoda Octavia 2019, 80000 km, dobrý stav, 1.6 TDI"
+                value={formData.vehicleInfo as string || ''}
+                onChange={(e) => handleInputChange('vehicleInfo', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Stručně popište co chcete ohodnotit (značka, model, rok, km, stav)
+              </p>
+            </div>
+          )}
+
+          {/* Analysis Goal */}
           <div>
-            <Label htmlFor="vehicleInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Informace o vozidle <span className="text-red-500">*</span>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Účel analýzy <span className="text-red-500">*</span>
             </Label>
-            <Textarea
-              id="vehicleInfo"
-              placeholder="Škoda Superb 2.0 TDI, 2019, 80 000 km, Ambition, automatická..."
-              value={formData.vehicleInfo as string || ''}
-              onChange={(e) => handleInputChange('vehicleInfo', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="condition" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Stav vozidla <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.condition as string || ''} onValueChange={(value) => handleInputChange('condition', value)}>
+            <Select 
+              value={formData.analysisGoal as string || ''} 
+              onValueChange={(value) => handleInputChange('analysisGoal', value)}
+            >
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Aktuální stav" />
+                <SelectValue placeholder="Proč potřebujete odhad?" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="excelentni">Excelentní (jako nové)</SelectItem>
-                <SelectItem value="velmi_dobry">Velmi dobrý</SelectItem>
-                <SelectItem value="dobry">Dobrý (průměrný)</SelectItem>
-                <SelectItem value="uspokojujici">Uspokojující</SelectItem>
-                <SelectItem value="spatny">Špatný (nutné opravy)</SelectItem>
+                <SelectItem value="koupit">💰 Chci koupit - mám se rozhodnout?</SelectItem>
+                <SelectItem value="prodat">🏷️ Chci prodat - za kolik?</SelectItem>
+                <SelectItem value="trh">📊 Chci znát tržní hodnotu</SelectItem>
+                <SelectItem value="vymena">🔄 Zvažuji výměnu</SelectItem>
+                <SelectItem value="posouzeni">🔍 Obecné posouzení</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {/* Budget Range */}
           <div>
-            <Label htmlFor="equipmentValue" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Hodnotná výbava
+            <Label htmlFor="budgetRange" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Váš rozpočet/očekávání (volitelné)
             </Label>
-            <Textarea
-              id="equipmentValue"
-              placeholder="Xenony, navigace, kožené sedačky, panorama, tažné zařízení..."
-              value={formData.equipmentValue as string || ''}
-              onChange={(e) => handleInputChange('equipmentValue', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
+            <Input
+              id="budgetRange"
+              placeholder="300-500 tisíc Kč"
+              value={formData.budgetRange as string || ''}
+              onChange={(e) => handleInputChange('budgetRange', e.target.value)}
+              className="mt-2"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Pomůže AI lépe zacílit doporučení
+            </p>
           </div>
+        </div>
+      );
+
+    case 'technical-description':
+      return (
+        <div className="space-y-6">
+          {/* Analysis Method */}
           <div>
-            <Label htmlFor="negativeFactors" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Negativní faktory
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+              <Sparkles className="w-4 h-4" />
+              Jak chcete analyzovat? <span className="text-red-500">*</span>
             </Label>
-            <Textarea
-              id="negativeFactors"
-              placeholder="Nehoda v minulosti, vysoký nájezd, nedostatky v laku..."
-              value={formData.negativeFactors as string || ''}
-              onChange={(e) => handleInputChange('negativeFactors', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="urgency" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Časová naléhavost <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.urgency as string || ''} onValueChange={(value) => handleInputChange('urgency', value)}>
+            <Select 
+              value={formData.analysisMethod as string || ''} 
+              onValueChange={(value) => handleInputChange('analysisMethod', value)}
+            >
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jak rychle potřebujete prodat" />
+                <SelectValue placeholder="Vyberte způsob analýzy" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="bez_spěchu">Bez spěchu (maximální cena)</SelectItem>
-                <SelectItem value="standardni">Standardní doba (2-3 měsíce)</SelectItem>
-                <SelectItem value="rychle">Rychle (do měsíce)</SelectItem>
-                <SelectItem value="okamžitě">Okamžitě (do týdne)</SelectItem>
+                <SelectItem value="photos">📸 Nahrát fotografie</SelectItem>
+                <SelectItem value="url">🔗 Zadat URL odkaz</SelectItem>
+                <SelectItem value="description">✍️ Krátký popis</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Photo Upload Section - conditionally shown */}
+          {(formData.analysisMethod === 'photos' || !formData.analysisMethod) && (
+            <div>
+              <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary} flex items-center gap-2`}>
+                <ImageIcon className="w-4 h-4" />
+                Fotografie vozidla/součástky
+              </Label>
+              <div
+                className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                  dragOver 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border hover:border-primary/50'
+                }`}
+                onDrop={onDrop}
+                onDragOver={onDragOver}
+                onDragLeave={onDragLeave}
+                onClick={() => document.getElementById('techPhotos')?.click()}
+              >
+                <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground mb-2">
+                  Přetáhněte fotografie sem nebo klikněte pro výběr
+                </p>
+                <p className="text-xs text-muted-foreground/70">
+                  AI vytvoří detailní technický popis z fotografií
+                </p>
+              </div>
+              
+              <Input
+                id="techPhotos"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    handleImageUpload(e.target.files);
+                  }
+                }}
+                className="hidden"
+              />
+
+              {/* Image Thumbnails */}
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-2 mt-3">
+                  {uploadedImages.map((image, index) => (
+                    <div key={index} className="relative group">
+                      <div className="aspect-square rounded-lg overflow-hidden border border-border">
+                        <img 
+                          src={URL.createObjectURL(image)} 
+                          alt={`Upload ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeImage(index);
+                        }}
+                        className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* URL Input - conditionally shown */}
+          {formData.analysisMethod === 'url' && (
+            <div>
+              <Label htmlFor="vehicleUrl" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                URL odkaz na inzerát/foto <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="vehicleUrl"
+                type="url"
+                placeholder="https://www.sauto.cz/inzerat/... nebo přímý odkaz na foto"
+                value={formData.vehicleUrl as string || ''}
+                onChange={(e) => handleInputChange('vehicleUrl', e.target.value)}
+                className="mt-2"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Odkaz na inzerát, katalog nebo fotografie vozidla
+              </p>
+            </div>
+          )}
+
+          {/* Description Input - conditionally shown */}
+          {formData.analysisMethod === 'description' && (
+            <div>
+              <Label htmlFor="vehicleDescription" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Stručný popis vozidla/součástky <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="vehicleDescription"
+                placeholder="BMW 320d xDrive, 2020, 2.0 diesel, automat, 4x4"
+                value={formData.vehicleDescription as string || ''}
+                onChange={(e) => handleInputChange('vehicleDescription', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Základní údaje - značka, model, rok, motor, převodovka
+              </p>
+            </div>
+          )}
+
+          {/* Technical Purpose */}
+          <div>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Účel technického popisu <span className="text-red-500">*</span>
+            </Label>
+            <Select 
+              value={formData.technicalPurpose as string || ''} 
+              onValueChange={(value) => handleInputChange('technicalPurpose', value)}
+            >
+              <SelectTrigger className="mt-2">
+                <SelectValue placeholder="K čemu budete popis používat" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pojistovna">🏛️ Pro pojišťovnu</SelectItem>
+                <SelectItem value="expertni_posudek">🔍 Expertní posudek</SelectItem>
+                <SelectItem value="kompletni_spec">📋 Kompletní specifikace</SelectItem>
+                <SelectItem value="soud">⚖️ Pro soud/znalce</SelectItem>
+                <SelectItem value="drazba">💰 Pro dražbu/aukci</SelectItem>
+                <SelectItem value="servis">🔧 Pro servis/opravu</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -323,217 +682,82 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
     case 'buyer-inquiry-response':
       return (
         <div className="space-y-6">
+          {/* Buyer Question */}
           <div>
-            <Label htmlFor="inquiryType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ dotazu <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.inquiryType as string || ''} onValueChange={(value) => handleInputChange('inquiryType', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jaký typ dotazu řešíte" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="zakladni_info">Základní informace</SelectItem>
-                <SelectItem value="technicke_udaje">Technické údaje</SelectItem>
-                <SelectItem value="prohlidka">Domluva prohlídky</SelectItem>
-                <SelectItem value="cena_vyjednavani">Cena a vyjednávání</SelectItem>
-                <SelectItem value="financovani">Financování</SelectItem>
-                <SelectItem value="vymena">Výměna vozidel</SelectItem>
-                <SelectItem value="servisni_historie">Servisní historie</SelectItem>
-                <SelectItem value="dokumenty">Dokumenty a papíry</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="vehicleInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Informace o vozidle <span className="text-red-500">*</span>
+            <Label htmlFor="buyerQuestion" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Zkopírujte dotaz zájemce <span className="text-red-500">*</span>
             </Label>
             <Textarea
-              id="vehicleInfo"
-              placeholder="Ford Focus 1.6 EcoBoost, 2020, 45 000 km, benzín, manuál"
-              value={formData.vehicleInfo as string || ''}
-              onChange={(e) => handleInputChange('vehicleInfo', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="specificQuestion" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Konkrétní dotaz
-            </Label>
-            <Textarea
-              id="specificQuestion"
-              placeholder="Zájemce se ptal na spotřebu, servisní historii, možnost prohlídky..."
-              value={formData.specificQuestion as string || ''}
-              onChange={(e) => handleInputChange('specificQuestion', e.target.value)}
+              id="buyerQuestion"
+              placeholder="Ahoj, má to auto kompletní servisní historii? Kdy můžu přijet na prohlídku? Jde cena?"
+              value={formData.buyerQuestion as string || ''}
+              onChange={(e) => handleInputChange('buyerQuestion', e.target.value)}
               rows={3}
               className="mt-2 resize-none"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Jen zkopírujte celý dotaz zájemce - AI automaticky rozpozná o co jde
+            </p>
           </div>
-          <div>
-            <Label htmlFor="buyerType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ kupce <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.buyerType as string || ''} onValueChange={(value) => handleInputChange('buyerType', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="S kým komunikujete" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="prvni_auto">První auto (začátečník)</SelectItem>
-                <SelectItem value="zkuseny_kupec">Zkušený kupec</SelectItem>
-                <SelectItem value="nadsenec">Automobilový nadšenec</SelectItem>
-                <SelectItem value="prakticky">Praktický kupec</SelectItem>
-                <SelectItem value="investor">Investor/obchodník</SelectItem>
-                <SelectItem value="firma">Firemní klient</SelectItem>
-                <SelectItem value="senior">Senior</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="responseInformation" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Klíčové informace pro odpověď
-            </Label>
-            <Textarea
-              id="responseInformation"
-              placeholder="Servis v ASO, nové pneumatiky, garáž, jeden majitel..."
-              value={formData.responseInformation as string || ''}
-              onChange={(e) => handleInputChange('responseInformation', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="responseStyle" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Styl komunikace
-            </Label>
-            <Select value={formData.responseStyle as string || ''} onValueChange={(value) => handleInputChange('responseStyle', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jakým způsobem odpovídat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="profesionalni">Profesionální</SelectItem>
-                <SelectItem value="pratelsky">Přátelský</SelectItem>
-                <SelectItem value="technicky">Technicky orientovaný</SelectItem>
-                <SelectItem value="strucny">Stručný a věcný</SelectItem>
-                <SelectItem value="detailni">Detailní vysvětlení</SelectItem>
-                <SelectItem value="obchodni">Obchodní</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      );
 
-    case 'service-communication':
-      return (
-        <div className="space-y-6">
+          {/* Vehicle Basics */}
           <div>
-            <Label htmlFor="communicationType" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Typ komunikace <span className="text-red-500">*</span>
-            </Label>
-            <Select value={formData.communicationType as string || ''} onValueChange={(value) => handleInputChange('communicationType', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jaký typ servisní komunikace" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="objednavka">Objednávka servisu</SelectItem>
-                <SelectItem value="diagnostika">Diagnostika problému</SelectItem>
-                <SelectItem value="cenova_nabidka">Cenová nabídka</SelectItem>
-                <SelectItem value="potvrzeni_opravy">Potvrzení opravy</SelectItem>
-                <SelectItem value="dokonceni">Dokončení servisu</SelectItem>
-                <SelectItem value="reklamace">Reklamace/stížnost</SelectItem>
-                <SelectItem value="pravidelny_servis">Pravidelný servis</SelectItem>
-                <SelectItem value="nuceny_servis">Nutný/nouzový servis</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="vehicleInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Informace o vozidle <span className="text-red-500">*</span>
-            </Label>
-            <Textarea
-              id="vehicleInfo"
-              placeholder="Volkswagen Golf VII 1.4 TSI, 2016, 95 000 km, SPZ: 1A2 3456"
-              value={formData.vehicleInfo as string || ''}
-              onChange={(e) => handleInputChange('vehicleInfo', e.target.value)}
-              rows={2}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="customerInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Informace o zákazníkovi
+            <Label htmlFor="vehicleBasics" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Rychlé info o vozidle <span className="text-red-500">*</span>
             </Label>
             <Input
-              id="customerInfo"
-              placeholder="Pan Novák, +420 123 456 789, staly_zakaznik@email.cz"
-              value={formData.customerInfo as string || ''}
-              onChange={(e) => handleInputChange('customerInfo', e.target.value)}
+              id="vehicleBasics"
+              placeholder="BMW 320d, 2019, 80 000 km, 450 000 Kč"
+              value={formData.vehicleBasics as string || ''}
+              onChange={(e) => handleInputChange('vehicleBasics', e.target.value)}
               className="mt-2"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Stačí základní údaje: značka, model, rok, km, cena
+            </p>
           </div>
+
+          {/* Response Style */}
           <div>
-            <Label htmlFor="serviceDetails" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Detaily servisu <span className="text-red-500">*</span>
+            <Label className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Styl odpovědi <span className="text-red-500">*</span>
             </Label>
-            <Textarea
-              id="serviceDetails"
-              placeholder="Výměna oleje a filtrů, kontrola brzd, diagnostika motoru..."
-              value={formData.serviceDetails as string || ''}
-              onChange={(e) => handleInputChange('serviceDetails', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="issueDescription" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Popis problému
-            </Label>
-            <Textarea
-              id="issueDescription"
-              placeholder="Vozidlo při startování dělá divné zvuky, nepravidelné otáčky..."
-              value={formData.issueDescription as string || ''}
-              onChange={(e) => handleInputChange('issueDescription', e.target.value)}
-              rows={3}
-              className="mt-2 resize-none"
-            />
-          </div>
-          <div>
-            <Label htmlFor="timeframe" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Časový rámec
-            </Label>
-            <Select value={formData.timeframe as string || ''} onValueChange={(value) => handleInputChange('timeframe', value)}>
+            <Select 
+              value={formData.responseStyle as string || ''} 
+              onValueChange={(value) => handleInputChange('responseStyle', value)}
+            >
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Kdy má být servis dokončen" />
+                <SelectValue placeholder="Jak chcete odpovídat" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="dnes">Dnes (urgentní)</SelectItem>
-                <SelectItem value="zitra">Zítra</SelectItem>
-                <SelectItem value="tyden">Do týdne</SelectItem>
-                <SelectItem value="flexibilni">Flexibilní termín</SelectItem>
-                <SelectItem value="dohodou">Dle dohody</SelectItem>
+                <SelectItem value="pratelsky">🤝 Přátelský a vstřícný</SelectItem>
+                <SelectItem value="profesionalni">💼 Profesionální obchodní</SelectItem>
+                <SelectItem value="strucny">⚡ Rychlý a stručný</SelectItem>
+                <SelectItem value="odborny">🔧 Odborný technický</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {/* Additional Info */}
           <div>
-            <Label htmlFor="communicationStyle" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
-              Styl komunikace
+            <Label htmlFor="additionalInfo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+              Doplňující informace (volitelné)
             </Label>
-            <Select value={formData.communicationStyle as string || ''} onValueChange={(value) => handleInputChange('communicationStyle', value)}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Jakým způsobem komunikovat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="profesionalni">Profesionální</SelectItem>
-                <SelectItem value="pratelsky">Přátelský</SelectItem>
-                <SelectItem value="technicky">Technický</SelectItem>
-                <SelectItem value="jednoduchy">Jednoduše srozumitelný</SelectItem>
-                <SelectItem value="detailni">Detailní vysvětlení</SelectItem>
-                <SelectItem value="strucny">Stručný a věcný</SelectItem>
-              </SelectContent>
-            </Select>
+            <Textarea
+              id="additionalInfo"
+              placeholder="Kompletní servis, garáž, nekuřák, k dispozici ihned, Praha 5..."
+              value={formData.additionalInfo as string || ''}
+              onChange={(e) => handleInputChange('additionalInfo', e.target.value)}
+              rows={3}
+              className="mt-2 resize-none"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Jakékoli další informace, které chcete do odpovědi zahrnout
+            </p>
           </div>
         </div>
       );
-
+    
     default:
       return null;
   }

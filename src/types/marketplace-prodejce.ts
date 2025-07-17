@@ -208,6 +208,13 @@ export type OutputFormat =
   | 'tiktok-video'
   | 'bazos-listing'
   | 'sbazar-listing'
+  | 'sauto-listing'
+  | 'tipcars-listing'
+  | 'auto-cz-listing'
+  | 'aaa-auto-listing'
+  | 'mobile-de-listing'
+  | 'motobazar-listing'
+  | 'facebook-marketplace-auto'
   | 'google-ads'
   | 'meta-ads'
   | 'email-marketing'
@@ -225,7 +232,7 @@ export interface OutputFormatConfig {
   id: OutputFormat;
   name: string;
   description: string;
-  category: 'social' | 'marketplace' | 'advertising' | 'content' | 'communication';
+  category: 'social' | 'marketplace' | 'advertising' | 'content' | 'communication' | 'automotive';
   icon: string;
   defaultEnabled: boolean;
 } 

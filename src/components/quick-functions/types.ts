@@ -29,7 +29,7 @@ export interface QuickFunction {
 
 export interface FormField {
   id: string;
-  type: 'text' | 'textarea' | 'select' | 'switch' | 'file' | 'url' | 'number';
+  type: 'text' | 'textarea' | 'select' | 'switch' | 'file' | 'url' | 'number' | 'checkbox';
   label: string;
   placeholder?: string;
   required?: boolean;
@@ -37,10 +37,13 @@ export interface FormField {
   description?: string;
   maxLength?: number;
   rows?: number;
+  multiple?: boolean; // Pro file inputs
+  accept?: string; // Pro file inputs
+  priority?: number; // Pro řazení polí
 }
 
 export interface FormData {
-  [key: string]: string | boolean | File | number;
+  [key: string]: string | boolean | File | FileList | File[] | number | Record<string, boolean>;
 }
 
 export interface QuickFunctionConfig {
