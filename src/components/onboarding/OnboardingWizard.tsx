@@ -47,6 +47,7 @@ interface OnboardingData {
   phoneNumber: string;
   aiPreference: string;
   aiSavviness: string;
+  userIndustry: string; // Nové pole pro obor
 }
 
 const useCaseOptions = [
@@ -56,6 +57,19 @@ const useCaseOptions = [
   { id: "automation", label: "Automatizace procesů", icon: <Zap className="h-4 w-4" /> },
   { id: "data-analysis", label: "Analýza dat", icon: <Building2 className="h-4 w-4" /> },
   { id: "other", label: "Jiné", icon: <Sparkles className="h-4 w-4" /> }
+];
+
+// Nové možnosti pro obor podnikání - odpovídají kategoriím rychlých funkcí
+const industryOptions = [
+  { id: "eshopaři", label: "🛒 E-shopař", description: "Provozuji e-shop nebo online obchod", icon: "🛒" },
+  { id: "bazaristi", label: "📦 Bazarista", description: "Prodávám na bazarech a tržištích", icon: "📦" },
+  { id: "markeťáci", label: "📈 Marketér", description: "Pracuji v marketingu a reklamě", icon: "📈" },
+  { id: "realiťáci", label: "🏠 Realiťák", description: "Jsem realitní makléř", icon: "🏠" },
+  { id: "auto-moto", label: "🚗 Auto/Moto", description: "Pracuji v automotive sektoru", icon: "🚗" },
+  { id: "freelanceři", label: "💼 Freelancer", description: "Jsem na volné noze (OSVČ)", icon: "💼" },
+  { id: "studenti", label: "🎓 Student", description: "Studuji nebo se vzdělávám", icon: "🎓" },
+  { id: "podnikatelé", label: "🏢 Podnikatel", description: "Mám vlastní firmu nebo startup", icon: "🏢" },
+  { id: "ai-tools", label: "✨ AI Enthusiast", description: "Zajímám se o AI nástroje obecně", icon: "✨" }
 ];
 
 const companyTypes = [
@@ -82,11 +96,12 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
     },
     phoneNumber: "",
     aiPreference: "",
-    aiSavviness: ""
+    aiSavviness: "",
+    userIndustry: "" // Inicializace nového pole
   });
   const { toast } = useToast();
 
-  const totalSteps = 3;
+  const totalSteps = 4; // Zvýšeno z 3 na 4
   const progress = (currentStep / totalSteps) * 100;
 
   const handleUseCaseToggle = (caseId: string) => {
@@ -95,6 +110,13 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
       useCases: prev.useCases.includes(caseId)
         ? prev.useCases.filter(id => id !== caseId)
         : [...prev.useCases, caseId]
+    }));
+  };
+
+  const handleIndustrySelect = (industryId: string) => {
+    setData(prev => ({
+      ...prev,
+      userIndustry: industryId
     }));
   };
 
@@ -129,6 +151,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
           phone_number: data.phoneNumber,
           ai_preference: data.aiPreference,
           ai_savviness: data.aiSavviness,
+          user_industry: data.userIndustry, // Přidání nového pole
           completed_at: new Date().toISOString()
         });
 
@@ -161,8 +184,9 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
   };
 
   const canProceedStep1 = data.useCases.length > 0;
-  const canProceedStep2 = data.aiPreference !== "" && data.aiSavviness !== "";
-  const canProceedStep3 = data.companyInfo.type && data.phoneNumber.trim().length > 8;
+  const canProceedStep2 = data.userIndustry !== ""; // Nová validace pro krok 2
+  const canProceedStep3 = data.aiPreference !== "" && data.aiSavviness !== "";
+  const canProceedStep4 = data.companyInfo.type && data.phoneNumber.trim().length > 8;
 
   if (isCompleting) {
     return (
@@ -281,6 +305,53 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
           )}
 
           {currentStep === 2 && (
+            <div className="space-y-6">
+              <div className="text-center">
+                <Users className={cn("h-10 w-10 mx-auto mb-3", themeColors.variants.icons.blue)} />
+                <h3 className={cn("text-lg font-semibold mb-2", commonThemeClasses.headingPrimary)}>V jakém oboru pracujete?</h3>
+                <p className={cn("text-sm", commonThemeClasses.textMuted)}>Přizpůsobíme rychlé funkce přímo pro váš obor</p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {industryOptions.map((option) => (
+                  <button
+                    key={option.id}
+                    onClick={() => handleIndustrySelect(option.id)}
+                    className={cn(
+                      "flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all text-sm text-center hover:scale-105",
+                      data.userIndustry === option.id
+                        ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 shadow-lg"
+                        : "border-border hover:border-accent-foreground/20 hover:bg-accent/50"
+                    )}
+                  >
+                    <div className={cn(
+                      "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 text-xl",
+                      data.userIndustry === option.id
+                        ? "bg-blue-100 dark:bg-blue-900/50"
+                        : "bg-muted"
+                    )}>
+                      {option.icon}
+                    </div>
+                    <h4 className={cn("font-semibold", commonThemeClasses.headingPrimary)}>{option.label.replace(/^[^\s]+\s/, '')}</h4>
+                    <p className={cn("text-xs", commonThemeClasses.textMuted)}>{option.description}</p>
+                    {data.userIndustry === option.id && (
+                      <Check className="h-4 w-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              {data.userIndustry && (
+                <div className={cn("p-3 rounded-lg", themeColors.variants.highlights.green)}>
+                  <p className={cn("font-medium text-sm", themeColors.variants.highlightTexts.green)}>
+                    Skvělé! Rychlé funkce budou přizpůsobené pro váš obor.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {currentStep === 3 && (
             <div className="space-y-6">
               <div className="text-center">
                 <Target className={cn("h-10 w-10 mx-auto mb-3", themeColors.variants.icons.blue)} />
@@ -436,7 +507,9 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
             </div>
           )}
 
-          {currentStep === 3 && (
+          
+
+          {currentStep === 4 && (
             <div className="space-y-4">
               <div className="text-center">
                 <Building2 className={cn("h-10 w-10 mx-auto mb-3", commonThemeClasses.textMuted)} />
@@ -493,7 +566,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                 </div>
               </div>
 
-              {canProceedStep3 && (
+              {canProceedStep4 && (
                 <div className={cn("p-3 rounded-lg", themeColors.variants.highlights.green)}>
                   <p className={cn("font-medium text-sm", themeColors.variants.highlightTexts.green)}>
                     Skvělé! Vše je připraveno pro spuštění.
@@ -534,7 +607,8 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
                 onClick={handleNext}
                 disabled={
                   (currentStep === 1 && !canProceedStep1) ||
-                  (currentStep === 2 && !canProceedStep2)
+                  (currentStep === 2 && !canProceedStep2) ||
+                  (currentStep === 3 && !canProceedStep3)
                 }
                 className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                 size="sm"
@@ -545,7 +619,7 @@ export const OnboardingWizard = ({ user, onComplete }: OnboardingWizardProps) =>
             ) : (
               <Button
                 onClick={handleComplete}
-                disabled={!canProceedStep3}
+                disabled={!canProceedStep4}
                 className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
                 size="sm"
               >

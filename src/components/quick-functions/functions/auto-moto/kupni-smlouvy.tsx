@@ -215,6 +215,7 @@ export const legalContractsFunction: QuickFunction = {
   title: 'Kupní smlouvy a právní dokumenty',
   description: 'Generuje kupní smlouvy, předávací protokoly, reklamační řády a další právní dokumenty pro auto/moto obchod',
   icon: <FileText className="w-4 h-4" />,
+  image: '/kupni-smlouva.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'Právní',

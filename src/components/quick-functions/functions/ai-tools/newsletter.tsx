@@ -64,7 +64,7 @@ export const newsletterFunction: QuickFunction = {
   title: 'Newsletter',
   description: 'Vytvoř newsletter, který si lidé skutečně přečtou.',
   icon: React.createElement(Mail, { className: "h-4 w-4" }),
-  image: '/newsletter.png',
+  image: '/email-newsletter.png',
   category: 'ai-tools',
   tier: 'high',
   badge: '📧 Newsletter',

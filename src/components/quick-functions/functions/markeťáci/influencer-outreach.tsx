@@ -102,7 +102,7 @@ export const influencerOutreachFunction: QuickFunction = {
   title: 'Influencer outreach',
   description: 'Oslovení, na které influenceři odpovídají.',
   icon: React.createElement(Users, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/influencer-outreach.png',
   category: 'markeťáci',
   tier: 'high',
   badge: '👥 Influencer',

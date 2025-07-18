@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -286,9 +286,9 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
     }
   };
 
-  const handleInputChange = (field: string, value: string | boolean | File) => {
+  const handleInputChange = useCallback((field: string, value: string | boolean | File) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-  };
+  }, []);
 
   const saveToHistory = async (content: string) => {
     try {
@@ -440,15 +440,15 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
     }
   };
 
-  const copyToClipboard = () => {
+  const copyToClipboard = useCallback(() => {
     navigator.clipboard.writeText(generatedContent);
     toast({
       title: "Zkopírováno!",
       description: "Obsah byl zkopírován do schránky",
     });
-  };
+  }, [generatedContent]);
 
-  const openInNewPage = () => {
+  const openInNewPage = useCallback(() => {
     const resultId = Date.now().toString();
     const params = new URLSearchParams({
       content: generatedContent,
@@ -459,7 +459,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
     
     navigate(`/quick-function-result/${resultId}?${params.toString()}`);
     onClose();
-  };
+  }, [generatedContent, title, type, navigate, onClose]);
 
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith('image/')) return <Image className="h-4 w-4" />;

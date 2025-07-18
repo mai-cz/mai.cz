@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -28,11 +28,22 @@ interface QuickFunctionsPageProps {
     problems_expectations: string;
     company_info: any;
     phone_number: string;
+    user_industry: string;
   } | null;
 }
 
 const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctionsPageProps) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  // Nastavení výchozí kategorie podle oboru uživatele
+  const getInitialCategory = () => {
+    if (userOnboardingData?.user_industry) {
+      // Najdeme odpovídající kategorii podle oboru uživatele
+      const userCategory = categories.find(cat => cat.id === userOnboardingData.user_industry);
+      return userCategory ? userOnboardingData.user_industry : 'all';
+    }
+    return 'all';
+  };
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(getInitialCategory());
   const [showAllFunctions, setShowAllFunctions] = useState<boolean>(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
@@ -42,6 +53,16 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
   const { showQuickFunctionsOnboarding, handleQuickFunctionsOnboardingComplete } = useQuickFunctionsOnboarding(user, true);
 
   const functions: QuickFunction[] = quickFunctionRegistry;
+
+  // Aktualizace kategorie při změně user_industry
+  useEffect(() => {
+    if (userOnboardingData?.user_industry && selectedCategory === 'all') {
+      const userCategory = categories.find(cat => cat.id === userOnboardingData.user_industry);
+      if (userCategory) {
+        setSelectedCategory(userOnboardingData.user_industry);
+      }
+    }
+  }, [userOnboardingData?.user_industry]);
 
   // Check for parameters and open specific function from URL
   useEffect(() => {
@@ -89,10 +110,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
     }
   }, [searchParams, setSearchParams, openSlidePanel, functions]);
 
-  // Personalized sorting with ROI
-  const getPersonalizedFunctions = () => {
+  // Memoized personalized sorting with ROI - optimalizace výkonu
+  const personalizedFunctions = useMemo(() => {
     if (!userOnboardingData?.use_cases?.length) {
-      return functions.sort((a, b) => {
+      return [...functions].sort((a, b) => {
         if (a.roiScore !== b.roiScore) {
           return (b.roiScore || 0) - (a.roiScore || 0);
         }
@@ -118,32 +139,73 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
       const tierOrder = { 'top': 0, 'high': 1, 'medium': 2 };
       return tierOrder[a.tier] - tierOrder[b.tier];
     });
-  };
-
-  const personalizedFunctions = getPersonalizedFunctions();
+  }, [functions, userOnboardingData?.use_cases]);
   
-  // Filter functions by category and search query
-  const filteredFunctions = personalizedFunctions.filter(func => {
-    const matchesCategory = selectedCategory === 'all' || func.category === selectedCategory;
-    const matchesSearch = searchQuery === '' || 
-      func.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      func.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      func.badge.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // Memoized filtered functions - optimalizace výkonu při filtrování
+  const filteredFunctions = useMemo(() => {
+    return personalizedFunctions.filter(func => {
+      const matchesCategory = selectedCategory === 'all' || func.category === selectedCategory;
+      const matchesSearch = searchQuery === '' || 
+        func.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        func.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        func.badge.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [personalizedFunctions, selectedCategory, searchQuery]);
 
-  const getDisplayLimit = () => {
-    if (showAllFunctions) return filteredFunctions.length;
-    switch (selectedCategory) {
-      case 'all': return 12;
-      default: return 8;
+  // Paging logika místo načítání všech prvků najednou - zlepší scroll performance
+  const itemsPerPage = 12;
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const { displayedFunctions, hasMoreFunctions, totalPages } = useMemo(() => {
+    if (showAllFunctions) {
+      return {
+        displayedFunctions: filteredFunctions,
+        hasMoreFunctions: false,
+        totalPages: 1
+      };
     }
-  };
+    
+    const totalItems = filteredFunctions.length;
+    const totalPagesCalc = Math.ceil(totalItems / itemsPerPage);
+    const startIndex = 0;
+    const endIndex = currentPage * itemsPerPage;
+    
+    return {
+      displayedFunctions: filteredFunctions.slice(startIndex, endIndex),
+      hasMoreFunctions: endIndex < totalItems,
+      totalPages: totalPagesCalc
+    };
+  }, [filteredFunctions, showAllFunctions, currentPage, itemsPerPage]);
 
-  const displayedFunctions = filteredFunctions.slice(0, getDisplayLimit());
-  const hasMoreFunctions = filteredFunctions.length > getDisplayLimit();
+  // Optimalizované callback funkce
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+    setCurrentPage(1); // Reset na první stránku při vymazání vyhledávání
+  }, []);
+  
+  const handleCategoryChange = useCallback((category: string) => {
+    setSelectedCategory(category);
+    setShowAllFunctions(false);
+    setCurrentPage(1); // Reset na první stránku při změně kategorie
+  }, []);
+  
+  const handleShowMore = useCallback(() => {
+    setCurrentPage(prev => prev + 1);
+  }, []);
+  
+  const handleShowAll = useCallback(() => {
+    setShowAllFunctions(true);
+  }, []);
 
-  const clearSearch = () => setSearchQuery('');
+  const handleFunctionClick = useCallback((func: any) => {
+    openSlidePanel(func.id, func.title, func.description, func.icon);
+  }, [openSlidePanel]);
+
+  // Reset stránky při změně vyhledávání
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
 
   return (
     <div className="min-h-screen bg-transparent dark:bg-transparent">
@@ -265,10 +327,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
               {categories.map((category) => (
                 <button
                   key={category.id}
-                  onClick={() => {
-                    setSelectedCategory(category.id);
-                    setShowAllFunctions(false);
-                  }}
+                  onClick={() => handleCategoryChange(category.id)}
                   className={`px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                     selectedCategory === category.id
                       ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-gray-600'
@@ -282,8 +341,8 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
           </div>
         </div>
 
-        {/* Results Section */}
-        <div className="space-y-6">
+        {/* Results Section - Optimalizováno pro scrollování */}
+        <div className="space-y-6" style={{ willChange: 'auto', containIntrinsicSize: 'auto' }}>
           {searchQuery && (
             <div className="text-center">
               <p className="text-gray-600 dark:text-gray-300 text-sm">
@@ -304,12 +363,12 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
           )}
 
           {/* Functions Grid - Clean & Minimalist */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 scroll-smooth">
             {displayedFunctions.map((func) => (
               <Card
                 key={func.id}
-                className="group cursor-pointer transition-all duration-500 ease-out hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-2 border border-gray-200/80 dark:border-gray-700/80 hover:border-primary/40 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transform-gpu"
-                onClick={() => openSlidePanel(func.id, func.title, func.description, func.icon)}
+                className="group cursor-pointer transition-all duration-200 ease-out hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1 border border-gray-200/80 dark:border-gray-700/80 hover:border-primary/40 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm will-change-transform"
+                onClick={() => handleFunctionClick(func)}
               >
                 {/* Preview Image Space */}
                 <div className="relative h-40 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center border-b border-gray-100 dark:border-gray-700 overflow-hidden">
@@ -318,16 +377,22 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       <img 
                         src={func.image} 
                         alt={func.title}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-102"
                         loading="lazy"
+                        decoding="async"
+                        onLoad={(e) => {
+                          // Fade in efekt po načtení
+                          e.currentTarget.style.opacity = '1';
+                        }}
+                        style={{ opacity: 0, transition: 'opacity 0.3s ease-in-out' }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/30 transition-all duration-300" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/30 transition-all duration-200" />
                       <div className="absolute top-2 right-2 p-1.5 bg-white/90 dark:bg-gray-800/90 text-gray-600 dark:text-gray-300 rounded-lg shadow-sm backdrop-blur-sm">
                         {func.icon}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-6xl opacity-70 transition-all duration-300 group-hover:scale-110">
+                    <div className="text-6xl opacity-70 transition-all duration-200 group-hover:scale-105">
                       {func.icon}
                     </div>
                   )}
@@ -358,8 +423,8 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       <span className="capitalize font-medium">{func.category}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1 w-8 bg-gradient-to-r from-primary/30 to-primary rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-primary group-hover:translate-x-1 transition-all duration-500" />
+                      <div className="h-1 w-8 bg-gradient-to-r from-primary/30 to-primary rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                      <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-primary transition-colors duration-200" />
                     </div>
                   </div>
                 </CardContent>
@@ -367,17 +432,26 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
             ))}
           </div>
 
-          {/* Show More Button */}
+          {/* Progressive Loading Buttons */}
           {hasMoreFunctions && (
-            <div className="text-center pt-4">
+            <div className="flex justify-center gap-3 pt-4">
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={() => setShowAllFunctions(true)}
-                className="gap-1 px-6 py-2 border-gray-200 hover:border-gray-300 text-sm"
+                onClick={handleShowMore}
+                className="gap-1 px-4 py-2 border-gray-200 hover:border-gray-300 text-sm"
               >
-                Zobrazit všech {filteredFunctions.length} funkcí
+                Zobrazit další ({displayedFunctions.length}/{filteredFunctions.length})
                 <ArrowRight className="h-3 w-3" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleShowAll}
+                className="gap-1 px-4 py-2 border-gray-200 hover:border-gray-300 text-sm"
+              >
+                Zobrazit všech {filteredFunctions.length}
+                <Sparkles className="h-3 w-3" />
               </Button>
             </div>
           )}

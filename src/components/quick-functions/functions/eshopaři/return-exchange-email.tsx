@@ -192,7 +192,7 @@ export const returnExchangeEmailFunction: QuickFunction = {
   title: 'Reklamační email',
   description: 'Profesionální komunikace při vracení zboží.',
   icon: React.createElement(RotateCcw, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1573497620053-ea5300f94f21?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/reklamace-zaruka.png',
   category: 'eshopaři',
   tier: 'high',
   badge: '🔄 Reklamace',

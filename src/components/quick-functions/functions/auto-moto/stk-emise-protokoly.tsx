@@ -232,6 +232,7 @@ export const safetyInspectionsFunction: QuickFunction = {
   title: 'STK/emisní kontroly a bezpečnostní protokoly',
   description: 'Generuje protokoly technických kontrol, přípravy na STK/emise a bezpečnostní prohlídky vozidel',
   icon: <Shield className="w-4 h-4" />,
+  image: '/stk-emise.png',
   category: 'auto-moto',
   tier: 'high',
   badge: 'STK',

@@ -166,7 +166,7 @@ export const eshopNewsletterFunction: QuickFunction = {
   title: 'E-shop newsletter',
   description: 'Napíšeme newsletter, který zákazníci otevřou.',
   icon: React.createElement(Mail, { className: "h-4 w-4" }),
-  image: '/newsletter.png',
+  image: '/email-newsletter.png',
   category: 'eshopaři',
   tier: 'high',
   badge: '📧 Newsletter',

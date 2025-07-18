@@ -63,6 +63,7 @@ export interface UserOnboardingData {
   phone_number: string;
   ai_preference: string;
   ai_savviness: string;
+  user_industry: string;
 }
 
 export interface SlidePanelState {

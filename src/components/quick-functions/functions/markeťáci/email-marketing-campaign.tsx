@@ -109,7 +109,7 @@ export const emailMarketingCampaignFunction: QuickFunction = {
   title: 'Email marketing kampaň',
   description: 'Kampaně s vysokým open rate a CTR.',
   icon: React.createElement(Mail, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/email-marketing-kampan.png',
   category: 'markeťáci',
   tier: 'high',
   badge: '📧 Email',

@@ -129,7 +129,7 @@ export const faqGeneratorFunction: QuickFunction = {
   title: 'FAQ generátor',
   description: 'Vytvořte kompletní FAQ sekci pro váš e-shop.',
   icon: React.createElement(HelpCircle, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/faq.png',
   category: 'eshopaři',
   tier: 'high',
   badge: '❓ FAQ',
