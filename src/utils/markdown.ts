@@ -20,20 +20,20 @@ renderer.heading = ({ text, depth }) => {
     6: 'text-sm font-bold mb-1 mt-2'
   };
   
-  return `<h${depth} class="${sizes[depth as keyof typeof sizes] || sizes[2]} text-gray-900">${text}</h${depth}>`;
+  return `<h${depth} class="${sizes[depth as keyof typeof sizes] || sizes[2]} text-gray-900 dark:text-gray-100">${text}</h${depth}>`;
 };
 
 // Override paragraph rendering
 renderer.paragraph = ({ text }) => {
-  return `<p class="mb-4 leading-relaxed text-gray-700">${text}</p>`;
+  return `<p class="mb-4 leading-relaxed text-gray-700 dark:text-gray-300">${text}</p>`;
 };
 
 // Override list rendering
 renderer.list = ({ ordered, items }) => {
   const tag = ordered ? 'ol' : 'ul';
   const classes = ordered 
-    ? 'list-decimal list-inside mb-4 space-y-2 text-gray-700' 
-    : 'list-disc list-inside mb-4 space-y-2 text-gray-700';
+    ? 'list-decimal list-inside mb-4 space-y-2 text-gray-700 dark:text-gray-300' 
+    : 'list-disc list-inside mb-4 space-y-2 text-gray-700 dark:text-gray-300';
   
   const itemsHtml = items.map(item => `<li class="leading-relaxed">${item.text}</li>`).join('');
   return `<${tag} class="${classes}">${itemsHtml}</${tag}>`;
@@ -41,33 +41,33 @@ renderer.list = ({ ordered, items }) => {
 
 // Override blockquote rendering
 renderer.blockquote = ({ text }) => {
-  return `<blockquote class="border-l-4 border-agent-purple bg-purple-50 p-4 my-6 italic rounded-r-lg">${text}</blockquote>`;
+  return `<blockquote class="border-l-4 border-agent-purple bg-purple-50 dark:bg-purple-950/20 p-4 my-6 italic rounded-r-lg text-gray-700 dark:text-gray-300">${text}</blockquote>`;
 };
 
 // Override code block rendering
 renderer.code = ({ text, lang }) => {
-  return `<pre class="bg-gray-100 rounded-lg p-4 mb-4 overflow-x-auto"><code class="text-sm text-gray-800">${text}</code></pre>`;
+  return `<pre class="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 mb-4 overflow-x-auto"><code class="text-sm text-gray-800 dark:text-gray-200">${text}</code></pre>`;
 };
 
 // Override inline code rendering
 renderer.codespan = ({ text }) => {
-  return `<code class="bg-gray-100 px-2 py-1 rounded text-sm text-gray-800">${text}</code>`;
+  return `<code class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-sm text-gray-800 dark:text-gray-200">${text}</code>`;
 };
 
 // Override link rendering
 renderer.link = ({ href, title, text }) => {
   const titleAttr = title ? ` title="${title}"` : '';
-  return `<a href="${href}"${titleAttr} class="text-agent-purple hover:text-agent-purple/80 underline transition-colors" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  return `<a href="${href}"${titleAttr} class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline transition-colors" target="_blank" rel="noopener noreferrer">${text}</a>`;
 };
 
 // Override strong/bold rendering
 renderer.strong = ({ text }) => {
-  return `<strong class="font-bold text-gray-900">${text}</strong>`;
+  return `<strong class="font-bold text-gray-900 dark:text-gray-100">${text}</strong>`;
 };
 
 // Override emphasis/italic rendering
 renderer.em = ({ text }) => {
-  return `<em class="italic text-gray-700">${text}</em>`;
+  return `<em class="italic text-gray-700 dark:text-gray-300">${text}</em>`;
 };
 
 // Override list item rendering

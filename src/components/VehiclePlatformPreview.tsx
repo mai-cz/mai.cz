@@ -51,7 +51,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // Sauto.cz preview
   const renderSautoPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-4xl">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-4xl">
       {/* Sauto Header */}
       <div className="bg-blue-600 text-white p-3">
         <div className="flex items-center justify-between">
@@ -108,25 +108,25 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
           
           {/* Details */}
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">
-              {vehicleInfo.brand} {vehicleInfo.model} {vehicleInfo.year}
-            </h1>
-            
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div>
-                <span className="text-sm text-gray-600">Cena:</span>
-                <p className="font-bold text-xl text-green-600">{vehicleInfo.price}</p>
-              </div>
-              <div>
-                <span className="text-sm text-gray-600">Stav:</span>
-                <p className="font-semibold">{vehicleInfo.condition}</p>
-              </div>
-            </div>
-            
-            <div 
-              className="prose prose-sm max-w-none text-gray-700"
-              dangerouslySetInnerHTML={{ __html: getContentHtml() }}
-            />
+                         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+               {vehicleInfo.brand} {vehicleInfo.model} {vehicleInfo.year}
+             </h1>
+             
+             <div className="grid grid-cols-2 gap-4 mb-6">
+               <div>
+                 <span className="text-sm text-gray-600 dark:text-gray-400">Cena:</span>
+                 <p className="font-bold text-xl text-green-600 dark:text-green-400">{vehicleInfo.price}</p>
+               </div>
+               <div>
+                 <span className="text-sm text-gray-600 dark:text-gray-400">Stav:</span>
+                 <p className="font-semibold text-gray-900 dark:text-gray-100">{vehicleInfo.condition}</p>
+               </div>
+             </div>
+             
+             <div 
+               className="prose prose-sm max-w-none text-gray-700 dark:text-gray-300 dark:prose-invert"
+               dangerouslySetInnerHTML={{ __html: getContentHtml() }}
+             />
             
             <div className="flex gap-3 mt-6">
               <Button className="bg-blue-600 hover:bg-blue-700">
@@ -146,7 +146,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // TipCars.cz preview
   const renderTipCarsPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-4xl">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-4xl">
       {/* TipCars Header */}
       <div className="bg-orange-500 text-white p-3">
         <div className="flex items-center justify-between">
@@ -202,19 +202,19 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
               <Badge variant="outline">Ověřeno</Badge>
             </div>
             
-            <h1 className="text-xl font-bold text-gray-900 mb-3">
-              {vehicleInfo.brand} {vehicleInfo.model} {vehicleInfo.year}
-            </h1>
-            
-            <div className="bg-orange-50 p-4 rounded-lg mb-4">
-              <div className="font-bold text-2xl text-orange-600 mb-1">{vehicleInfo.price}</div>
-              <div className="text-sm text-gray-600">Včetně DPH</div>
-            </div>
-            
-            <div 
-              className="prose prose-sm max-w-none text-gray-700 mb-4"
-              dangerouslySetInnerHTML={{ __html: getContentHtml() }}
-            />
+                         <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
+               {vehicleInfo.brand} {vehicleInfo.model} {vehicleInfo.year}
+             </h1>
+             
+             <div className="bg-orange-50 dark:bg-orange-950/20 p-4 rounded-lg mb-4">
+               <div className="font-bold text-2xl text-orange-600 dark:text-orange-400 mb-1">{vehicleInfo.price}</div>
+               <div className="text-sm text-gray-600 dark:text-gray-400">Včetně DPH</div>
+             </div>
+             
+             <div 
+               className="prose prose-sm max-w-none text-gray-700 dark:text-gray-300 dark:prose-invert mb-4"
+               dangerouslySetInnerHTML={{ __html: getContentHtml() }}
+             />
             
             <div className="flex gap-2">
               <Button className="bg-orange-500 hover:bg-orange-600 flex-1">
@@ -232,7 +232,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // Facebook Marketplace preview
   const renderFacebookPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-lg">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-lg">
       {/* Facebook header */}
       <div className="p-3 border-b">
         <div className="flex items-center gap-3">
@@ -323,7 +323,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // Bazoš.cz preview
   const renderBazosPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-5xl">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-5xl">
       {/* Bazoš Header */}
       <div className="bg-orange-500 text-white p-2 text-sm">
         <div className="flex items-center justify-between">
@@ -387,7 +387,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // Auto.cz preview
   const renderAutoCzPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-4xl">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-4xl">
       {/* Auto.cz Header */}
       <div className="bg-red-600 text-white p-3">
         <div className="flex items-center gap-3">
@@ -439,7 +439,7 @@ const VehiclePlatformPreview: React.FC<VehiclePlatformPreviewProps> = ({
 
   // Instagram preview
   const renderInstagramPreview = () => (
-    <div className="bg-white border rounded-lg overflow-hidden shadow-sm max-w-sm">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm max-w-sm">
       {/* Instagram header */}
       <div className="p-3 flex items-center justify-between border-b">
         <div className="flex items-center gap-3">

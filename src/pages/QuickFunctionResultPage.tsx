@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
-import { Copy, Check, Edit3, Share2, Download, ArrowLeft, Sparkles, Star } from 'lucide-react';
+import { Copy, Check, Edit3, Share2, Download, ArrowLeft, Sparkles, Star, X } from 'lucide-react';
 import { toast } from '../components/ui/use-toast';
 import { supabase } from '../integrations/supabase/client';
+import VehiclePlatformPreview from '../components/VehiclePlatformPreview';
 
 const QuickFunctionResultPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -15,6 +16,11 @@ const QuickFunctionResultPage: React.FC = () => {
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
   const [hasRated, setHasRated] = useState(false);
+  
+  // Vehicle preview modal state
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [selectedPreviewListing, setSelectedPreviewListing] = useState<any>(null);
+  const [previewVehicleInfo, setPreviewVehicleInfo] = useState<any>(null);
   
   // Get result data from URL params
   const content = searchParams.get('content') || '';
@@ -34,6 +40,8 @@ const QuickFunctionResultPage: React.FC = () => {
       navigate('/dashboard');
     }
   }, [content, navigate]);
+
+
 
   const stripHTML = (html: string) => {
     const tmp = document.createElement('div');
@@ -145,6 +153,82 @@ const QuickFunctionResultPage: React.FC = () => {
     }
   };
 
+  // Handle preview modal opening for vehicle listings
+  useEffect(() => {
+    if (type !== 'vehicle-listing') return;
+    
+    const handlePreviewClick = (event: Event) => {
+      const target = event.target as HTMLElement;
+      const previewButton = target.closest('.preview-button') as HTMLElement;
+      
+      if (previewButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        try {
+          const listingData = previewButton.getAttribute('data-listing');
+          const platform = previewButton.getAttribute('data-platform');
+          
+          if (listingData && platform) {
+            const listing = JSON.parse(listingData.replace(/&apos;/g, "'"));
+            
+            // Extract vehicle info from inputData
+            const vehicleBasics = (inputData as any).vehicleBasics as string || '';
+            const price = (inputData as any).price as string || '';
+            const condition = (inputData as any).vehicleCondition as string || '';
+            
+            // Simple parsing
+            const parts = vehicleBasics.split(/[\s,]+/);
+            const brand = parts[0] || 'Vozidlo';
+            const model = parts[1] || '';
+            const year = parts.find(part => /^\d{4}$/.test(part)) || '';
+            
+            const vehicleInfo = {
+              brand,
+              model,
+              year,
+              price,
+              condition,
+              vehicleType: 'osobní automobil'
+            };
+            
+            // Vehicle images are not available on result page (File objects can't be serialized)
+            const vehicleImages: string[] = [];
+            
+            setSelectedPreviewListing({...listing, vehicleImages});
+            setPreviewVehicleInfo(vehicleInfo);
+            setShowPreviewModal(true);
+          }
+        } catch (error) {
+          console.error('Error opening preview:', error);
+          toast({
+            title: "Chyba",
+            description: "Nepodařilo se otevřít náhled",
+            variant: "destructive",
+          });
+        }
+      }
+    };
+
+    // Add event listener to the document
+    document.addEventListener('click', handlePreviewClick);
+    
+    return () => {
+      document.removeEventListener('click', handlePreviewClick);
+    };
+  }, [type, inputData, toast]);
+
+  // Cleanup URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      if (selectedPreviewListing?.vehicleImages) {
+        selectedPreviewListing.vehicleImages.forEach((url: string) => {
+          URL.revokeObjectURL(url);
+        });
+      }
+    };
+  }, [selectedPreviewListing]);
+
   const renderStars = () => {
     return (
       <div className="flex items-center gap-1">
@@ -154,13 +238,13 @@ const QuickFunctionResultPage: React.FC = () => {
             className={`h-6 w-6 cursor-pointer transition-colors ${
               star <= rating
                 ? 'text-yellow-400 fill-yellow-400'
-                : 'text-gray-300 hover:text-yellow-300'
+                : 'text-gray-300 dark:text-gray-600 hover:text-yellow-300 dark:hover:text-yellow-400'
             }`}
             onClick={() => setRating(star)}
           />
         ))}
         {rating > 0 && (
-          <span className="text-sm text-gray-600 ml-2">
+          <span className="text-sm text-gray-600 dark:text-gray-400 ml-2">
             {rating} {rating === 1 ? 'hvězda' : rating < 5 ? 'hvězdy' : 'hvězd'}
           </span>
         )}
@@ -179,7 +263,7 @@ const QuickFunctionResultPage: React.FC = () => {
     if (isHTMLContent(text)) {
       return (
         <div 
-          className="prose prose-gray max-w-none"
+          className="prose prose-gray dark:prose-invert max-w-none"
           dangerouslySetInnerHTML={{ __html: text }}
         />
       );
@@ -191,22 +275,22 @@ const QuickFunctionResultPage: React.FC = () => {
       .map((line, index) => {
         // Handle headers (lines starting with #)
         if (line.startsWith('# ')) {
-          return <h2 key={index} className="text-xl font-bold text-gray-900 mt-6 mb-3">{line.substring(2)}</h2>;
+          return <h2 key={index} className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-6 mb-3">{line.substring(2)}</h2>;
         }
         if (line.startsWith('## ')) {
-          return <h3 key={index} className="text-lg font-semibold text-gray-800 mt-4 mb-2">{line.substring(3)}</h3>;
+          return <h3 key={index} className="text-lg font-semibold text-gray-800 dark:text-gray-200 mt-4 mb-2">{line.substring(3)}</h3>;
         }
         if (line.startsWith('### ')) {
-          return <h4 key={index} className="text-md font-medium text-gray-700 mt-3 mb-2">{line.substring(4)}</h4>;
+          return <h4 key={index} className="text-md font-medium text-gray-700 dark:text-gray-300 mt-3 mb-2">{line.substring(4)}</h4>;
         }
         
         // Handle bold text (**text**)
         if (line.includes('**')) {
           const parts = line.split('**');
           return (
-            <p key={index} className="mb-3 leading-relaxed">
+            <p key={index} className="mb-3 leading-relaxed text-gray-700 dark:text-gray-300">
               {parts.map((part, i) => 
-                i % 2 === 1 ? <strong key={i} className="font-semibold">{part}</strong> : part
+                i % 2 === 1 ? <strong key={i} className="font-semibold text-gray-900 dark:text-gray-100">{part}</strong> : part
               )}
             </p>
           );
@@ -215,7 +299,7 @@ const QuickFunctionResultPage: React.FC = () => {
         // Handle bullet points
         if (line.startsWith('- ') || line.startsWith('• ')) {
           return (
-            <li key={index} className="mb-1 ml-4">
+            <li key={index} className="mb-1 ml-4 text-gray-700 dark:text-gray-300">
               {line.substring(2)}
             </li>
           );
@@ -224,7 +308,7 @@ const QuickFunctionResultPage: React.FC = () => {
         // Handle numbered lists
         if (/^\d+\.\s/.test(line)) {
           return (
-            <li key={index} className="mb-1 ml-4 list-decimal">
+            <li key={index} className="mb-1 ml-4 list-decimal text-gray-700 dark:text-gray-300">
               {line.replace(/^\d+\.\s/, '')}
             </li>
           );
@@ -236,7 +320,7 @@ const QuickFunctionResultPage: React.FC = () => {
         }
         
         // Regular paragraph
-        return <p key={index} className="mb-3 leading-relaxed text-gray-700">{line}</p>;
+        return <p key={index} className="mb-3 leading-relaxed text-gray-700 dark:text-gray-300">{line}</p>;
       });
   };
 
@@ -265,40 +349,40 @@ const QuickFunctionResultPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-4xl mx-auto p-6">
         {/* Header */}
         <div className="mb-6">
           <Button
             variant="ghost"
             onClick={() => navigate('/dashboard/rychle-funkce')}
-            className="mb-4 text-gray-600 hover:text-gray-800"
+            className="mb-4 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Zpět na rychlé funkce
           </Button>
           
           <div className="flex items-center gap-3 mb-2">
-            <Sparkles className="h-8 w-8 text-blue-500" />
-            <h1 className="text-3xl font-bold text-gray-900">
+            <Sparkles className="h-8 w-8 text-blue-500 dark:text-blue-400" />
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
               {getTypeDisplayName(type)}
             </h1>
           </div>
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-400">
             Váš obsah byl úspěšně vygenerován pomocí AI a je připraven k použití
           </p>
         </div>
 
         {/* Success Banner */}
-        <Card className="mb-6 border-green-200 bg-green-50">
+        <Card className="mb-6 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20">
           <CardContent className="p-4">
             <div className="flex items-center gap-2">
-              <Check className="h-5 w-5 text-green-600" />
-              <span className="font-medium text-green-800">
+              <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
+              <span className="font-medium text-green-800 dark:text-green-200">
                 Obsah úspěšně vygenerován! 🎉
               </span>
             </div>
-            <p className="text-sm text-green-700 mt-1">
+            <p className="text-sm text-green-700 dark:text-green-300 mt-1">
               Můžete ho nyní zkopírovat, upravit nebo sdílet
             </p>
           </CardContent>
@@ -346,6 +430,27 @@ const QuickFunctionResultPage: React.FC = () => {
           </Button>
         </div>
 
+        {/* Vehicle Images Info - Show info about uploaded images for vehicle listings */}
+        {type === 'vehicle-listing' && (inputData as any).vehicleImagesCount && (
+          <Card className="mb-6 shadow-lg border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-lg text-white">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-medium text-blue-900 dark:text-blue-100">
+                    📸 Bylo nahráno {(inputData as any).vehicleImagesCount} fotografií vozidla
+                  </p>
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    Fotografie byly použity pro AI analýzu a optimalizaci inzerátů
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Content Display */}
         <Card className="shadow-lg">
           <CardHeader>
@@ -355,8 +460,8 @@ const QuickFunctionResultPage: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="bg-white border border-gray-200 rounded-lg p-6 min-h-[300px]">
-              <div className="text-gray-800 leading-relaxed">
+            <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 min-h-[300px]">
+              <div className="text-gray-800 dark:text-gray-200 leading-relaxed">
                 {formatContent(content)}
               </div>
             </div>
@@ -364,34 +469,34 @@ const QuickFunctionResultPage: React.FC = () => {
         </Card>
 
         {/* User Rating Section */}
-        <Card className="mt-8 border-blue-200 bg-blue-50">
+        <Card className="mt-8 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-blue-800">
-              <Star className="h-5 w-5 text-blue-600" />
+            <CardTitle className="flex items-center gap-2 text-blue-800 dark:text-blue-200">
+              <Star className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               Hodnocení kvality
             </CardTitle>
           </CardHeader>
           <CardContent>
             {hasRated ? (
               <div className="text-center py-4">
-                <div className="text-green-600 font-semibold mb-2">
+                <div className="text-green-600 dark:text-green-400 font-semibold mb-2">
                   ✓ Děkujeme za vaše hodnocení!
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Vaše zpětná vazba nám pomáhá kontinuálně zlepšovat naše AI funkce.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                     Jak jste spokojeni s kvalitou vygenerovaného obsahu?
                   </Label>
                   {renderStars()}
                 </div>
                 
                 <div>
-                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                     Volitelný komentář (pomůže nám zlepšit naše AI)
                   </Label>
                   <Textarea
@@ -450,11 +555,57 @@ const QuickFunctionResultPage: React.FC = () => {
             </Button>
           </div>
           
-          <p className="text-sm text-gray-500 mt-4">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
             Obsah vygenerován pomocí nejmodernějších AI modelů • Mai.cz
           </p>
         </div>
       </div>
+
+      {/* Vehicle Platform Preview Modal */}
+      {showPreviewModal && selectedPreviewListing && previewVehicleInfo && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setShowPreviewModal(false)}
+          />
+          
+          {/* Modal */}
+          <div className="relative w-full max-w-6xl max-h-[90vh] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-blue-600 rounded text-white flex items-center justify-center font-bold text-sm">
+                  {selectedPreviewListing.platform.charAt(0).toUpperCase()}
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Náhled na {selectedPreviewListing.platform}
+                </h2>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowPreviewModal(false)}
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+              <div className="flex justify-center">
+                <VehiclePlatformPreview 
+                  listing={selectedPreviewListing}
+                  vehicleInfo={previewVehicleInfo}
+                  vehicleImages={selectedPreviewListing?.vehicleImages || []}
+                  onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

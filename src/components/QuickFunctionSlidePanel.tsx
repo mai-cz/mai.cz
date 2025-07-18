@@ -550,7 +550,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </button>
             </div>
           </div>
-          <div class="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+          <div class="p-4 rounded border border-gray-200 dark:border-gray-700">
             <div class="prose prose-sm max-w-none dark:prose-invert text-slate-700 dark:text-slate-300">${markdownToHtml(listing.content)}</div>
           </div>
           <div class="mt-3 text-xs text-slate-500 dark:text-slate-400">
@@ -701,16 +701,31 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
   const openInNewPage = useCallback(() => {
     const resultId = Date.now().toString();
+    
+    // Prepare input data for result page - exclude File objects but include metadata
+    let sanitizedInputData: any = { ...formData };
+    
+    // For vehicle listings, replace File objects with count
+    if (type === 'vehicle-listing' && formData.vehicleImages) {
+      const imageFiles = formData.vehicleImages as unknown as FileList | null;
+      sanitizedInputData = {
+        ...formData,
+        vehicleImages: undefined, // Remove File objects
+        vehicleImagesCount: imageFiles ? imageFiles.length : 0
+      };
+    }
+    
     const params = new URLSearchParams({
       content: generatedContent,
       title: title,
       type: type,
-      id: resultId
+      id: resultId,
+      inputData: encodeURIComponent(JSON.stringify(sanitizedInputData))
     });
     
     navigate(`/quick-function-result/${resultId}?${params.toString()}`);
     onClose();
-  }, [generatedContent, title, type, navigate, onClose]);
+  }, [generatedContent, title, type, navigate, onClose, formData]);
 
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith('image/')) return <Image className="h-4 w-4" />;
