@@ -3,10 +3,12 @@ import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Card, CardContent } from './ui/card';
-import { Copy, Check, Edit, Download } from 'lucide-react';
+
+import { Copy, Check, Edit, Download, ArrowRight } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { Textarea } from './ui/textarea';
 import { supabase } from '@/lib/supabase';
+import { getFunctionById } from './quick-functions/registry';
 
 interface QuickFunctionDetailModalProps {
   isOpen: boolean;
@@ -124,14 +126,37 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
 
   if (!item) return null;
 
+  // Najdeme funkci v registry pro získání obrázku
+  const functionData = getFunctionById(item.function_type);
+  const functionImage = functionData?.image;
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[800px] p-0 overflow-hidden flex flex-col">
         <DialogHeader className="p-6 pb-4 border-b shrink-0">
-          <DialogTitle className="flex items-center gap-2 text-lg">
+          <DialogTitle className="flex items-center gap-3 text-lg">
+            <div className="h-8 w-8 rounded-full overflow-hidden bg-blue-500 flex items-center justify-center shrink-0">
+              {functionImage ? (
+                <img 
+                  src={functionImage} 
+                  alt={item.function_title}
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    // Fallback na ikonu pokud se obrázek nezačte
+                    const target = e.currentTarget as HTMLImageElement;
+                    const fallback = target.nextElementSibling as HTMLElement;
+                    target.style.display = 'none';
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
+                />
+              ) : null}
+              <div className={`text-xs text-white ${functionImage ? 'hidden' : 'flex'} items-center justify-center h-full w-full`}>
+                {functionData?.icon || item.function_title.charAt(0).toUpperCase()}
+              </div>
+            </div>
             {item.function_title}
           </DialogTitle>
-          <DialogDescription className="text-sm">
+          <DialogDescription className="text-sm ml-11">
             Vygenerováno: {new Date(item.created_at).toLocaleDateString('cs-CZ', {
               day: 'numeric',
               month: 'long',
@@ -144,10 +169,18 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
         
         <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
           {/* Input Data Column */}
-          <div className="lg:w-1/3 border-r border-border overflow-y-auto">
+          <div className="lg:w-1/3 border-r border-border overflow-y-auto bg-muted/20 dark:bg-muted/10 relative">
             <div className="p-4 space-y-3">
-              <h3 className="font-semibold text-base">Vstupní data</h3>
-              <Card className="border-0 shadow-none">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-500 text-white text-sm font-semibold">
+                  1
+                </div>
+                <div>
+                  <h3 className="font-semibold text-base text-foreground">Vstupní data</h3>
+                  <p className="text-xs text-muted-foreground">Data použitá pro generování</p>
+                </div>
+              </div>
+              <Card className="border-0 shadow-none bg-background/60 dark:bg-background/40">
                 <CardContent className="p-3">
                   <div className="space-y-2">
                     {Object.entries(item.input_data || {}).map(([key, value]) => {
@@ -199,12 +232,27 @@ export const QuickFunctionDetailModal: React.FC<QuickFunctionDetailModalProps> =
                 </CardContent>
               </Card>
             </div>
+            
+            {/* Animated Arrow - pouze na desktop */}
+            <div className="hidden lg:flex absolute -right-4 top-1/2 transform -translate-y-1/2 z-10">
+              <div className="flex items-center justify-center w-8 h-8 bg-blue-500 rounded-full shadow-lg">
+                <ArrowRight className="w-4 h-4 text-white animate-pulse" />
+              </div>
+            </div>
           </div>
 
           {/* Generated Content Column */}
-          <div className="lg:w-2/3 flex flex-col min-h-0">
+          <div className="lg:w-2/3 flex flex-col min-h-0 relative">
             <div className="flex items-center justify-between p-4 pb-3 border-b shrink-0">
-              <h3 className="font-semibold text-base">Vygenerovaný obsah</h3>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-500 text-white text-sm font-semibold">
+                  2
+                </div>
+                <div>
+                  <h3 className="font-semibold text-base">Vygenerovaný obsah</h3>
+                  <p className="text-xs text-muted-foreground">Výsledek AI generování</p>
+                </div>
+              </div>
               <div className="flex gap-1">
                 {!isEditing && (
                   <>

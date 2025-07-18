@@ -20,6 +20,9 @@ import { supabase } from '../lib/supabase';
 import { useErrorHandler } from '@/hooks/useErrorHandler';
 import { commonThemeClasses, themeColors, modalClasses, getStatusIconClass } from '@/lib/theme-colors';
 import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functions/form-fields';
+import { getFunctionById } from './quick-functions/registry';
+import { markdownToHtml } from '@/utils/markdown';
+import VehiclePlatformPreview from './VehiclePlatformPreview';
 
 // Professional loading animation component with auto/moto specific animation
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -223,6 +226,12 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   const [generatedContent, setGeneratedContent] = useState<string>('');
   const [hasGenerated, setHasGenerated] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  
+  // Vehicle platform preview state
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [selectedPreviewListing, setSelectedPreviewListing] = useState<any>(null);
+  const [previewVehicleInfo, setPreviewVehicleInfo] = useState<any>(null);
+  
   const navigate = useNavigate();
   const errorHandler = useErrorHandler();
 
@@ -346,6 +355,89 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
     }
   };
 
+  // Helper function to convert File objects to URLs
+  const getImageUrls = useCallback((files: FileList | File[] | null): string[] => {
+    if (!files) return [];
+    const fileArray = Array.isArray(files) ? files : Array.from(files);
+    return fileArray.map(file => URL.createObjectURL(file));
+  }, []);
+
+  // Cleanup URLs when component unmounts or modal closes
+  useEffect(() => {
+    return () => {
+      if (selectedPreviewListing?.vehicleImages) {
+        selectedPreviewListing.vehicleImages.forEach((url: string) => {
+          URL.revokeObjectURL(url);
+        });
+      }
+    };
+  }, [selectedPreviewListing]);
+
+  // Handle preview modal opening for vehicle listings
+  useEffect(() => {
+    if (type !== 'vehicle-listing') return;
+    
+    const handlePreviewClick = (event: Event) => {
+      const target = event.target as HTMLElement;
+      const previewButton = target.closest('.preview-button') as HTMLElement;
+      
+      if (previewButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        try {
+          const listingData = previewButton.getAttribute('data-listing');
+          const platform = previewButton.getAttribute('data-platform');
+          
+                     if (listingData && platform) {
+             const listing = JSON.parse(listingData.replace(/&apos;/g, "'"));
+             
+             // Extract vehicle info from form data
+             const vehicleBasics = formData.vehicleBasics as string || '';
+             const price = formData.price as string || '';
+             const condition = formData.vehicleCondition as string || '';
+             
+             // Simple parsing
+             const parts = vehicleBasics.split(/[\s,]+/);
+             const brand = parts[0] || 'Vozidlo';
+             const model = parts[1] || '';
+             const year = parts.find(part => /^\d{4}$/.test(part)) || '';
+             
+             const vehicleInfo = {
+               brand,
+               model,
+               year,
+               price,
+               condition,
+               vehicleType: 'osobní automobil'
+             };
+             
+             // Get vehicle images from form data
+             const vehicleImages = getImageUrls(formData.vehicleImages as unknown as FileList | null);
+             
+             setSelectedPreviewListing({...listing, vehicleImages});
+             setPreviewVehicleInfo(vehicleInfo);
+             setShowPreviewModal(true);
+          }
+        } catch (error) {
+          console.error('Error opening preview:', error);
+          toast({
+            title: "Chyba",
+            description: "Nepodařilo se otevřít náhled",
+            variant: "destructive",
+          });
+        }
+      }
+    };
+
+    // Add event listener to the document
+    document.addEventListener('click', handlePreviewClick);
+    
+    return () => {
+      document.removeEventListener('click', handlePreviewClick);
+    };
+     }, [type, formData, toast, getImageUrls]);
+
   const simulateLoadingSteps = () => {
     const steps = [0, 1, 2, 3, 4];
     const stepDuration = 800;
@@ -355,6 +447,135 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         setLoadingStep(step);
       }, index * stepDuration);
     });
+  };
+
+  // Format vehicle listing response into displayable content
+  const formatVehicleListingResponse = (result: any) => {
+    const { vehicleInfo, imageAnalysis, platformListings } = result;
+    
+    let html = `<div class="space-y-8">`;
+    
+    // Vehicle Overview Section
+    html += `
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
+        <h2 class="text-2xl font-bold mb-4 text-blue-900 dark:text-blue-100">🚗 Přehled vozidla</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Vozidlo</p>
+            <p class="font-semibold text-slate-900 dark:text-slate-100">${vehicleInfo.brand} ${vehicleInfo.model} ${vehicleInfo.year || ''}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Cena</p>
+            <p class="font-semibold text-green-600 dark:text-green-400">${vehicleInfo.price}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Stav</p>
+            <p class="font-semibold text-slate-900 dark:text-slate-100">${vehicleInfo.condition}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Typ</p>
+            <p class="font-semibold text-slate-900 dark:text-slate-100">${vehicleInfo.vehicleType}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // AI Analysis Section (if available)
+    if (imageAnalysis && imageAnalysis.confidence > 0) {
+      html += `
+        <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800">
+          <h2 class="text-xl font-bold mb-4 text-purple-900 dark:text-purple-100">🤖 AI Analýza fotografií</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Detekce</p>
+              <p class="font-semibold text-slate-900 dark:text-slate-100">${imageAnalysis.brand} ${imageAnalysis.model}</p>
+            </div>
+            <div>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Spolehlivost</p>
+              <p class="font-semibold text-blue-600 dark:text-blue-400">${imageAnalysis.confidence}%</p>
+            </div>
+          </div>
+          ${imageAnalysis.highlights?.length > 0 ? `
+            <div class="mt-4">
+              <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Pozitiva</p>
+              <div class="flex flex-wrap gap-2">
+                ${imageAnalysis.highlights.map(h => `<span class="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-1 rounded text-sm">${h}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${imageAnalysis.estimatedValue ? `
+            <div class="mt-4">
+              <p class="text-sm text-slate-600 dark:text-slate-400">AI odhad hodnoty</p>
+              <p class="font-semibold text-green-600 dark:text-green-400">${imageAnalysis.estimatedValue}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Platform Listings Section
+    html += `
+      <div class="space-y-6">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">📱 Inzeráty pro jednotlivé platformy</h2>
+    `;
+
+    Object.entries(platformListings).forEach(([platform, listing]: [string, any]) => {
+      const platformColors = {
+        'sauto': 'from-blue-50 to-cyan-50 border-blue-200 dark:from-blue-900/20 dark:to-cyan-900/20 dark:border-blue-800',
+        'tipcars': 'from-orange-50 to-red-50 border-orange-200 dark:from-orange-900/20 dark:to-red-900/20 dark:border-orange-800',
+        'facebook': 'from-indigo-50 to-blue-50 border-indigo-200 dark:from-indigo-900/20 dark:to-blue-900/20 dark:border-indigo-800',
+        'bazos': 'from-green-50 to-emerald-50 border-green-200 dark:from-green-900/20 dark:to-emerald-900/20 dark:border-green-800'
+      };
+      
+      const color = platformColors[platform] || 'from-gray-50 to-slate-50 border-gray-200 dark:from-gray-900/20 dark:to-slate-900/20 dark:border-gray-800';
+      
+      html += `
+        <div class="bg-gradient-to-r ${color} p-6 rounded-lg border" data-platform="${platform}">
+          <div class="flex justify-between items-start mb-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">${listing.platform}</h3>
+            <div class="flex items-center gap-3">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
+                ${listing.metadata.charCount}/${listing.metadata.maxChars} znaků
+              </div>
+              <button 
+                class="preview-button px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors flex items-center gap-1"
+                data-platform="${platform}"
+                data-listing='${JSON.stringify(listing).replace(/'/g, '&apos;')}'
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                Náhled
+              </button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+            <div class="prose prose-sm max-w-none dark:prose-invert text-slate-700 dark:text-slate-300">${markdownToHtml(listing.content)}</div>
+          </div>
+          <div class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            Cílová skupina: ${listing.metadata.audience} • Tón: ${listing.metadata.tone}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        </div>
+        <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-lg border border-emerald-200 dark:border-emerald-800">
+          <h3 class="text-lg font-semibold mb-3 text-emerald-900 dark:text-emerald-100">💡 Profesionální doporučení</h3>
+          <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            <li>✅ Použijte kvalitní fotografie z více úhlů</li>
+            <li>✅ Zveřejněte inzeráty v pracovní dny dopoledne</li>
+            <li>✅ Odpovídejte na dotazy rychle a profesionálně</li>
+            <li>✅ Buďte transparentní ohledně stavu vozidla</li>
+            <li>✅ Připravte si všechny dokumenty předem</li>
+          </ul>
+        </div>
+      </div>
+    `;
+
+    return html;
   };
 
   const generateContent = async (isRegenerate = false) => {
@@ -379,15 +600,33 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
       }
 
       // Add data context to form data
-      const enhancedFormData = {
+      let enhancedFormData = {
         ...formData,
         dataContext
       };
+
+      // Special processing for vehicle-listing function
+      if (type === 'vehicle-listing' && formData.targetPlatforms) {
+        // Convert checkbox object to array of selected platforms
+        const platformsObj = formData.targetPlatforms as unknown as Record<string, boolean>;
+        const selectedPlatforms = Object.entries(platformsObj)
+          .filter(([_, selected]) => selected)
+          .map(([platform, _]) => platform);
+        
+        enhancedFormData = {
+          ...enhancedFormData,
+          targetPlatforms: selectedPlatforms
+        } as any;
+        
+        console.log('Vehicle listing platforms:', selectedPlatforms);
+      }
 
       // Map function IDs to edge function names
       const functionIdToEdgeFunctionMap: Record<string, string> = {
         'buyer-inquiry-response': 'buyer-inquiry-responses',
         'technical-description': 'technical-descriptions',
+        'vehicle-listing': 'vehicle-listing',
+        'pricing-estimation': 'pricing-estimation',
         // Default mapping for other functions (function ID = edge function name)
       };
       
@@ -409,21 +648,33 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
       const result = await response.json();
       
-      if (result.success && result.content) {
-        setTimeout(() => {
-          setGeneratedContent(result.content);
-          setHasGenerated(true);
-          saveToHistory(result.content);
-          
-          if (onContentGenerated) {
-            onContentGenerated();
-          }
-          
-          toast({
-            title: "Úspěch! 🎉",
-            description: isRegenerate ? "Obsah byl aktualizován" : "Obsah byl úspěšně vygenerován",
-          });
-        }, 4000);
+      if (result.success) {
+        // Handle different response formats based on function type
+        let content = result.content;
+        
+        // Special handling for vehicle-listing function
+        if (type === 'vehicle-listing' && result.platformListings) {
+          content = formatVehicleListingResponse(result);
+        }
+        
+        if (content) {
+          setTimeout(() => {
+            setGeneratedContent(content);
+            setHasGenerated(true);
+            saveToHistory(content);
+            
+            if (onContentGenerated) {
+              onContentGenerated();
+            }
+            
+            toast({
+              title: "Úspěch! 🎉",
+              description: isRegenerate ? "Obsah byl aktualizován" : "Obsah byl úspěšně vygenerován",
+            });
+          }, 4000);
+        } else {
+          throw new Error('Nepodařilo se získat obsah z odpovědi');
+        }
       } else {
         throw new Error(result.error || 'Nepodařilo se vygenerovat obsah');
       }
@@ -1319,8 +1570,30 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         <div className={`${modalClasses.header} rounded-t-2xl border-b`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-muted/50 border-border rounded-xl shadow-sm border">
-                {icon}
+              <div className="h-16 w-16 rounded-xl overflow-hidden bg-muted/50 border-border shadow-sm border flex items-center justify-center shrink-0">
+                {(() => {
+                  const functionData = getFunctionById(type);
+                  const functionImage = functionData?.image;
+                  return functionImage ? (
+                    <img 
+                      src={functionImage} 
+                      alt={title}
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        const fallback = target.nextElementSibling as HTMLElement;
+                        target.style.display = 'none';
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
+                    />
+                  ) : null;
+                })()}
+                <div className={`text-muted-foreground ${(() => {
+                  const functionData = getFunctionById(type);
+                  return functionData?.image ? 'hidden' : 'flex';
+                })()} items-center justify-center h-full w-full`}>
+                  {icon}
+                </div>
               </div>
               <div>
                 <h2 className={modalClasses.headerTitle}>{title}</h2>
@@ -1351,17 +1624,20 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         {/* Split Content */}
         <div className="flex h-full max-h-[calc(90vh-8rem)]">
           {/* Left Side - Form (50%) */}
-          <div className="flex-1 flex flex-col border-r border-border">
+          <div className="flex-1 flex flex-col border-r border-border bg-muted/20 dark:bg-muted/10 relative">
             {/* Form Content - Scrollable */}
             <div className={`${modalClasses.content} overflow-y-auto flex-1`}>
               <div className="p-6 space-y-8">
                 {/* Form Fields */}
                 <div className={modalClasses.section}>
-                  <div className="flex items-center gap-2 mb-6">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <Edit3 className={`h-4 w-4 ${getStatusIconClass('info')}`} />
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-500 text-white text-sm font-semibold">
+                      1
                     </div>
-                    <h3 className={modalClasses.sectionTitle}>Nastavení obsahu</h3>
+                    <div>
+                      <h3 className={modalClasses.sectionTitle}>Nastavení obsahu</h3>
+                      <p className="text-xs text-muted-foreground">Vyplňte požadované údaje</p>
+                    </div>
                   </div>
                   <div className="space-y-6">
                     {renderFormFields()}
@@ -1559,6 +1835,13 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                 </Button>
               </div>
             </div>
+            
+            {/* Animated Arrow - pouze na desktop */}
+            <div className="hidden lg:flex absolute -right-4 top-1/2 transform -translate-y-1/2 z-10">
+              <div className="flex items-center justify-center w-8 h-8 bg-blue-500 rounded-full shadow-lg">
+                <ArrowRight className="w-4 h-4 text-white animate-pulse" />
+              </div>
+            </div>
           </div>
 
           {/* Right Side - Output (50%) */}
@@ -1566,10 +1849,19 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             {/* Output Header - Minimální výška */}
             <div className="bg-background/95 backdrop-blur-sm border-b border-border px-6 py-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-foreground/90 flex items-center gap-2">
-                  <Eye className="h-3 w-3 text-muted-foreground" />
-                  {hasGenerated ? 'Vygenerovaný obsah' : 'Náhled výsledku'}
-                </h3>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-500 text-white text-sm font-semibold">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-foreground/90">
+                      {hasGenerated ? 'Vygenerovaný obsah' : 'Náhled výsledku'}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {hasGenerated ? 'Hotový výstup k použití' : 'Výsledek se zobrazí zde'}
+                    </p>
+                  </div>
+                </div>
                 {hasGenerated && (
                   <div className="flex items-center gap-2">
                     <Button
@@ -1660,6 +1952,52 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
           </div>
         </div>
       </div>
+
+      {/* Vehicle Platform Preview Modal */}
+      {showPreviewModal && selectedPreviewListing && previewVehicleInfo && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setShowPreviewModal(false)}
+          />
+          
+          {/* Modal */}
+          <div className="relative w-full max-w-6xl max-h-[90vh] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-blue-600 rounded text-white flex items-center justify-center font-bold text-sm">
+                  {selectedPreviewListing.platform.charAt(0).toUpperCase()}
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Náhled na {selectedPreviewListing.platform}
+                </h2>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowPreviewModal(false)}
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                             <div className="flex justify-center">
+                 <VehiclePlatformPreview 
+                   listing={selectedPreviewListing}
+                   vehicleInfo={previewVehicleInfo}
+                   vehicleImages={selectedPreviewListing?.vehicleImages || []}
+                   onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                 />
+               </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }; 
