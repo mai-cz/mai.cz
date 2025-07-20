@@ -78,8 +78,8 @@ const AgentDetail = () => {
     averageRating: agent?.rating || null
   };
 
-  // Kontrola, zda má agent blurred obsah (všichni kromě Monstera Agenta)
-  const shouldBlurContent = agent?.slug !== 'monstera';
+  // Kontrola, zda má agent blurred obsah (všichni kromě Monstera Agenta a Reality & Auto Asistent)
+  const shouldBlurContent = agent?.slug !== 'monstera' && agent?.slug !== 'reality-auto-asistent';
 
   useEffect(() => {
     if (!slug) return;
@@ -228,11 +228,11 @@ const AgentDetail = () => {
       />
       
       <BlurOverlayWrapper isBlurred={shouldBlurContent}>
-        <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} />
+        <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} agent={agent} />
         
         <AgentFeatures agent={agent} />
         
-        <AgentStats agentStats={agentStats} />
+        <AgentStats agentStats={agentStats} agent={agent} />
         
         <AgentTargetAudience agent={agent} />
       </BlurOverlayWrapper>

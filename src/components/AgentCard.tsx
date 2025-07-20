@@ -126,7 +126,13 @@ const AgentCard = ({ agent }: AgentCardProps) => {
               <div className="flex items-center gap-3">
                 {/* Obrázek nebo ikona agenta */}
                 {agent.slug === 'monstera' ? (
-                  <img src="/monstera-agent-ilustrace.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                  <img src="/monstera-agent.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                ) : agent.slug === 'reality-auto-asistent' ? (
+                  <img src="/automoto-agent.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                ) : agent.slug === 'socialni-showman' ? (
+                  <img src="/socialni-showman.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                ) : agent.slug === 'eshop-copy-architect' ? (
+                  <img src="/eshop-mag.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : agent.image_url && agent.image_url !== "/placeholder.svg" ? (
                   <img src={agent.image_url} alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : (

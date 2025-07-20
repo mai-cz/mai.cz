@@ -63,11 +63,11 @@ const CreateAgentPage = () => {
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
     "Monstera Agent": { newName: "Monstera Agent", order: 1 },
     "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
-    "Sociální Showman": { newName: "Sociální showman", order: 2 },
-    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
-    "Reklamní Komando": { newName: "Reklamní komando", order: 4 },
-    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 5 },
-    "E-shop Copy Architect": { newName: "E-shop Auditor", order: 6 },
+    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 2 },
+    "Sociální Showman": { newName: "Sociální showman", order: 3 },
+    "E-shop Copy Architect": { newName: "E-shop Mág", order: 4 },
+    "Reklamní Komando": { newName: "Reklamní komando", order: 5 },
+    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 6 },
     "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 7 },
     "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 8 },
     "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 9 },
@@ -274,8 +274,26 @@ const CreateAgentPage = () => {
             )}>
               {agent.name === "Monstera Agent" ? (
                 <img 
-                  src="/monstera-agent-ilustrace.png" 
+                  src="/monstera-agent.png" 
                   alt="Monstera Agent" 
+                  className="w-full h-full object-cover"
+                />
+              ) : agent.name === "Reality a Auto Asistent" ? (
+                <img 
+                  src="/automoto-agent.png" 
+                  alt="Reality a Auto Asistent" 
+                  className="w-full h-full object-cover"
+                />
+              ) : agent.name === "Sociální showman" ? (
+                <img 
+                  src="/socialni-showman.png" 
+                  alt="Sociální showman" 
+                  className="w-full h-full object-cover"
+                />
+              ) : agent.name === "E-shop Mág" ? (
+                <img 
+                  src="/eshop-mag.png" 
+                  alt="E-shop Mág" 
                   className="w-full h-full object-cover"
                 />
               ) : (

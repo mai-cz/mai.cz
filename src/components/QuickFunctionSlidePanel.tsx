@@ -23,6 +23,14 @@ import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functi
 import { getFunctionById } from './quick-functions/registry';
 import { markdownToHtml } from '@/utils/markdown';
 import VehiclePlatformPreview from './VehiclePlatformPreview';
+import { 
+  createVehicleListing, 
+  updateVehicleListingContent, 
+  uploadVehicleImages,
+  extractVehicleInfo,
+  filesToBase64,
+  VehicleListing
+} from '../utils/vehicleListings';
 
 // Professional loading animation component with auto/moto specific animation
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -231,6 +239,10 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [selectedPreviewListing, setSelectedPreviewListing] = useState<any>(null);
   const [previewVehicleInfo, setPreviewVehicleInfo] = useState<any>(null);
+  
+  // Add state for vehicle listing persistence
+  const [currentListingId, setCurrentListingId] = useState<string | null>(null);
+  const [savedListing, setSavedListing] = useState<VehicleListing | null>(null);
   
   const navigate = useNavigate();
   const errorHandler = useErrorHandler();
@@ -606,7 +618,36 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
       };
 
       // Special processing for vehicle-listing function
-      if (type === 'vehicle-listing' && formData.targetPlatforms) {
+      if (type === 'vehicle-listing') {
+        // Handle image conversion and database persistence
+        let base64Images: string[] = [];
+        let listingId = currentListingId;
+
+        // Convert File objects to base64 for API
+        if (formData.vehicleImages) {
+          try {
+            const imageFiles = formData.vehicleImages as unknown as FileList;
+            base64Images = await filesToBase64(imageFiles);
+            
+            // Create or update vehicle listing in database first
+            if (!listingId) {
+              const vehicleData = extractVehicleInfo(formData);
+              const newListing = await createVehicleListing(vehicleData);
+              listingId = newListing.id;
+              setCurrentListingId(listingId);
+              setSavedListing(newListing);
+              
+              // Upload images to Supabase Storage
+              if (imageFiles.length > 0) {
+                const uploadedImages = await uploadVehicleImages(Array.from(imageFiles), listingId);
+                console.log(`Uploaded ${uploadedImages.length} images to storage`);
+              }
+            }
+          } catch (error) {
+            console.error('Error handling images:', error);
+          }
+        }
+
         // Convert checkbox object to array of selected platforms
         const platformsObj = formData.targetPlatforms as unknown as Record<string, boolean>;
         const selectedPlatforms = Object.entries(platformsObj)
@@ -615,10 +656,14 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         
         enhancedFormData = {
           ...enhancedFormData,
-          targetPlatforms: selectedPlatforms
+          targetPlatforms: selectedPlatforms,
+          productPhotos: base64Images, // Add base64 images for AI analysis
+          saveToDatabase: true, // Enable database persistence
+          listingId: listingId // Pass listing ID for updates
         } as any;
         
         console.log('Vehicle listing platforms:', selectedPlatforms);
+        console.log('Database listing ID:', listingId);
       }
 
       // Map function IDs to edge function names
@@ -655,6 +700,11 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         // Special handling for vehicle-listing function
         if (type === 'vehicle-listing' && result.platformListings) {
           content = formatVehicleListingResponse(result);
+          
+          // Update local state with returned listing ID
+          if (result.listingId) {
+            setCurrentListingId(result.listingId);
+          }
         }
         
         if (content) {
@@ -669,7 +719,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             
             toast({
               title: "Úspěch! 🎉",
-              description: isRegenerate ? "Obsah byl aktualizován" : "Obsah byl úspěšně vygenerován",
+              description: isRegenerate ? "Obsah byl aktualizován a uložen" : "Obsah byl úspěšně vygenerován a uložen",
             });
           }, 4000);
         } else {
@@ -700,18 +750,20 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   }, [generatedContent]);
 
   const openInNewPage = useCallback(() => {
-    const resultId = Date.now().toString();
+    const resultId = currentListingId || Date.now().toString();
     
     // Prepare input data for result page - exclude File objects but include metadata
     let sanitizedInputData: any = { ...formData };
     
-    // For vehicle listings, replace File objects with count
+    // For vehicle listings, replace File objects with count and add listing info
     if (type === 'vehicle-listing' && formData.vehicleImages) {
       const imageFiles = formData.vehicleImages as unknown as FileList | null;
       sanitizedInputData = {
         ...formData,
         vehicleImages: undefined, // Remove File objects
-        vehicleImagesCount: imageFiles ? imageFiles.length : 0
+        vehicleImagesCount: imageFiles ? imageFiles.length : 0,
+        listingId: currentListingId, // Add database listing ID
+        hasPersistentData: !!currentListingId
       };
     }
     
@@ -725,7 +777,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
     
     navigate(`/quick-function-result/${resultId}?${params.toString()}`);
     onClose();
-  }, [generatedContent, title, type, navigate, onClose, formData]);
+  }, [generatedContent, title, type, navigate, onClose, formData, currentListingId]);
 
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith('image/')) return <Image className="h-4 w-4" />;

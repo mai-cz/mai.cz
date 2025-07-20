@@ -37,18 +37,24 @@ const AgentHero = ({ agent, onTryAgent, totalUsers }: AgentHeroProps) => {
               {agent.category}
             </Badge>
 
-            {/* Agent avatar for Monstera Agent */}
-            {agent.slug === 'monstera' && (
+            {/* Agent avatar for specific agents */}
+            {(agent.slug === 'monstera' || agent.slug === 'reality-auto-asistent' || agent.slug === 'socialni-showman' || agent.slug === 'eshop-copy-architect') && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mb-8"
               >
-                <div className="w-32 h-32 mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-gray-800">
+                <div className="w-40 h-40 mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-gray-800">
                   <img 
-                    src="/monstera-agent-ilustrace.png" 
-                    alt="Monstera Agent" 
+                    src={
+                      agent.slug === 'monstera' ? "/monstera-agent.png" :
+                      agent.slug === 'reality-auto-asistent' ? "/automoto-agent.png" :
+                      agent.slug === 'socialni-showman' ? "/socialni-showman.png" :
+                      agent.slug === 'eshop-copy-architect' ? "/eshop-mag.png" :
+                      "/monstera-agent.png"
+                    }
+                    alt={agent.name} 
                     className="w-full h-full object-cover"
                   />
                 </div>

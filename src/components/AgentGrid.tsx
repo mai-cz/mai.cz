@@ -44,7 +44,9 @@ import {
   Linkedin,
   Megaphone,
   Brain,
-  Mic
+  Mic,
+  Car,
+  Target
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
@@ -83,55 +85,11 @@ const AgentGrid = () => {
       moneySavingsPerMonth: 15000,
       roi: 300,
       icon: ShoppingCart,
-      avatar: "/monstera-agent-ilustrace.png",
+      avatar: "/monstera-agent.png",
       rating: 4.9
     },
     {
       id: 2,
-      name: "Sociální showman",
-      description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
-      category: "marketing",
-      slug: "socialni-showman",
-      features: [
-        "Storytelling struktura",
-        "Viral hooks a engagement",
-        "Optimální časy pro publishing"
-      ],
-      outputs: [
-        "Připravené posty s CTA a hashtagy",
-        "Návrhy visual contentů",
-        "Časový plán publikování"
-      ],
-      timeSavingsPerMonth: 40,
-      moneySavingsPerMonth: 25000,
-      roi: 400,
-      icon: MessageSquare,
-      rating: 4.8
-    },
-    {
-      id: 3,
-      name: "E-shop Copy Architect",
-      description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
-      category: "e-commerce",
-      slug: "eshop-copy-architect",
-      features: [
-        "Popis produktu ve stylu značky",
-        "Konverzní optimalizace",
-        "A/B testování variant textů"
-      ],
-      outputs: [
-        "Optimalizované produktové stránky",
-        "SEO meta popisky",
-        "Konverzní doporučení"
-      ],
-      timeSavingsPerMonth: 25,
-      moneySavingsPerMonth: 35000,
-      roi: 450,
-      icon: FileText,
-      rating: 4.7
-    },
-    {
-      id: 4,
       name: "Reality & Auto Asistent",
       description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
       category: "reality",
@@ -150,67 +108,146 @@ const AgentGrid = () => {
       moneySavingsPerMonth: 18000,
       roi: 350,
       icon: Home,
+      avatar: "/automoto-agent.png",
       rating: 4.6
+    },
+    {
+      id: 3,
+      name: "Sociální showman",
+      description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
+      category: "marketing",
+      slug: "socialni-showman",
+      features: [
+        "Storytelling struktura",
+        "Viral hooks a engagement",
+        "Optimální časy pro publishing"
+      ],
+      outputs: [
+        "Připravené posty s CTA a hashtagy",
+        "Návrhy visual contentů",
+        "Časový plán publikování"
+      ],
+      timeSavingsPerMonth: 40,
+      moneySavingsPerMonth: 25000,
+      roi: 400,
+      icon: MessageSquare,
+      avatar: "/socialni-showman.png",
+      rating: 4.8
+    },
+    {
+      id: 4,
+      name: "E-shop Mág",
+      description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
+      category: "e-commerce",
+      slug: "eshop-copy-architect",
+      features: [
+        "Popis produktu ve stylu značky",
+        "Konverzní optimalizace",
+        "A/B testování variant textů"
+      ],
+      outputs: [
+        "Optimalizované produktové stránky",
+        "SEO meta popisky",
+        "Konverzní doporučení"
+      ],
+      timeSavingsPerMonth: 25,
+      moneySavingsPerMonth: 35000,
+      roi: 450,
+      icon: FileText,
+      avatar: "/eshop-mag.png",
+      rating: 4.7
     }
   ];
 
-  // Quick functions data
+  // Quick functions data with real illustrations
   const quickFunctions = [
     {
-      id: 'email',
-      title: 'Email odpověď',
-      description: 'Nemáte čas odpovídat na emaily? Napíšeme za vás.',
-      icon: <Mail className="h-4 w-4" />,
-      badge: '⚡ Nejrychlejší'
-    },
-    {
-      id: 'linkedin-post',
-      title: 'LinkedIn příspěvek',
-      description: 'Chcete vybudovat personal brand? Vytvoříme příspěvek.',
-      icon: <Linkedin className="h-4 w-4" />,
-      badge: '💼 Byznys'
-    },
-    {
-      id: 'ad-image-generator',
-      title: 'AI Reklamní obrázky',
-      description: 'Potřebujete vizuály k reklamě? Vygenerujeme je.',
-      icon: <Image className="h-4 w-4" />,
-      badge: '🎨 AI Design'
-    },
-    {
-      id: 'video-transcription',
-      title: 'Video → Text',
-      description: 'Máte hodiny videa k přepsání? Uděláme to za vás.',
-      icon: <Video className="h-4 w-4" />,
-      badge: '🎬 Transkripce'
-    },
-    {
-      id: 'product',
-      title: 'Popis produktu',
-      description: 'Nevíte jak popsat produkt v e-shopu? My ano.',
+      id: 'analzya-produktu',
+      title: 'Analýza produktu',
+      description: 'AI rozpozná produkt z fotky, vytvoří popis, navrhne cenu a doporučí prodejní strategii.',
       icon: <ShoppingCart className="h-4 w-4" />,
-      badge: '💰 Prodej'
+      badge: 'Eshopaři',
+      image: '/analzya-produktu.png',
+      category: 'E-commerce',
+      time: '15 sekund',
+      gradient: 'from-blue-500 to-cyan-500'
     },
     {
-      id: 'instagram',
-      title: 'Instagram obsah',
-      description: 'Chcete růst na Instagramu? Vytvoříme post i stories.',
-      icon: <Instagram className="h-4 w-4" />,
-      badge: '📸 Social'
+      id: 'cenove-odhady',
+      title: 'Cenové odhady',
+      description: 'Přesné tržní odhady vozidel z fotografií včetně doporučení investic a skrytých nákladů.',
+      icon: <Car className="h-4 w-4" />,
+      badge: 'Auto/Moto',
+      image: '/cenove-odhady.png',
+      category: 'Automotive',
+      time: '20 sekund',
+      gradient: 'from-orange-500 to-red-500'
     },
     {
-      id: 'facebook',
-      title: 'Facebook post',
-      description: 'Potřebujete poutavý Facebook post? Vytvoříme ho.',
-      icon: <Facebook className="h-4 w-4" />,
-      badge: '👥 Reach'
+      id: 'facebook-instagram',
+      title: 'Sociální sítě',
+      description: 'Poutavé posty pro Instagram, Facebook a LinkedIn s optimálními hashtags a timing.',
+      icon: <Users className="h-4 w-4" />,
+      badge: 'Markeťáci',
+      image: '/facebook-instagram.png',
+      category: 'Social Media',
+      time: '25 sekund',
+      gradient: 'from-purple-500 to-pink-500'
     },
     {
-      id: 'ads',
-      title: 'Reklamní kampaň',
-      description: 'Sestavíme celou PPC kampaň včetně textů a cílení.',
-      icon: <Megaphone className="h-4 w-4" />,
-      badge: '📊 PPC'
+      id: 'email-marketing-kampan',
+      title: 'Email kampaně',
+      description: 'Profesionální email marketing s personalizací, A/B testováním a optimalizací konverzí.',
+      icon: <Mail className="h-4 w-4" />,
+      badge: 'Markeťáci',
+      image: '/email-marketing-kampan.png',
+      category: 'Email Marketing',
+      time: '30 sekund',
+      gradient: 'from-green-500 to-teal-500'
+    },
+    {
+      id: 'kupni-smlouva',
+      title: 'Právní dokumenty',
+      description: 'Automatické generování kupních smluv, pojistných hlášení a dalších právních dokumentů.',
+      icon: <FileText className="h-4 w-4" />,
+      badge: 'Auto/Moto',
+      image: '/kupni-smlouva.png',
+      category: 'Legal',
+      time: '15 sekund',
+      gradient: 'from-indigo-500 to-purple-500'
+    },
+    {
+      id: 'bazar-bazos-sbazar',
+      title: 'Inzeráty tržišť',
+      description: 'Optimalizované inzeráty pro Bazoš, Sbazar, Facebook Marketplace přizpůsobené každé platformě.',
+      icon: <Package className="h-4 w-4" />,
+      badge: 'Bazaristi',
+      image: '/bazar-bazos-sbazar.png',
+      category: 'Marketplace',
+      time: '20 sekund',
+      gradient: 'from-yellow-500 to-orange-500'
+    },
+    {
+      id: 'google-ads',
+      title: 'Google reklamy',
+      description: 'Kompletní PPC kampaně včetně klíčových slov, textů reklam a cílení audiencí.',
+      icon: <Target className="h-4 w-4" />,
+      badge: 'Markeťáci',
+      image: '/google-ads.png',
+      category: 'PPC',
+      time: '25 sekund',
+      gradient: 'from-blue-600 to-indigo-600'
+    },
+    {
+      id: 'brand-messaging',
+      title: 'Brand messaging',
+      description: 'Konzistentní komunikace značky napříč všemi kanály s jednotným tónem a stylem.',
+      icon: <Star className="h-4 w-4" />,
+      badge: 'Markeťáci',
+      image: '/brand-messaging.png',
+      category: 'Branding',
+      time: '30 sekund',
+      gradient: 'from-emerald-500 to-blue-500'
     }
   ];
 
@@ -544,26 +581,18 @@ const AgentGrid = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section header */}
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 dark:bg-muted/90 backdrop-blur-sm shadow-lg mb-8 border border-slate-200 dark:border-border">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 flex items-center justify-center">
-                <Zap className="h-4 w-4 text-white" />
-              </div>
-              <span className="text-sm font-semibold text-gray-700 dark:text-muted-foreground">Rychlé AI funkce v platformě</span>
-            </div>
+            <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
+              <Zap className="h-4 w-4 mr-2" />
+              Rychlé funkce pro praxi
+            </Badge>
             
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              <span className="bg-gradient-to-r from-gray-900 to-gray-700 dark:from-foreground dark:to-muted-foreground bg-clip-text text-transparent">
-                Okamžitě dostupné
-              </span>
-              <br />
-              <span className="bg-gradient-to-r from-cyan-600 to-emerald-600 bg-clip-text text-transparent">
-                AI nástroje
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
+              Funkce šité <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">přímo pro vás</span>
             </h2>
             
-            <p className="text-xl text-gray-600 dark:text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed">
-              Kromě komplexních agentů nabízíme také rychlé AI funkce pro okamžité použití.<br/>
-              <span className="font-medium">Jednoduchý vstup, okamžitý výstup.</span>
+            <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl mx-auto mb-8">
+              Jednoduché AI nástroje vycházející z reálné praxe různých profesí. 
+              <strong>Vstup a výstup do 30 sekund</strong> - bez složitého učení.
             </p>
 
             {/* Process steps */}
@@ -585,58 +614,142 @@ const AgentGrid = () => {
             </div>
           </div>
 
-          {/* Quick Functions Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto mb-16">
-            {quickFunctions.map((func) => (
-              <Card 
-                key={func.id} 
-                className="group cursor-pointer hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-border hover:border-cyan-300 dark:hover:border-cyan-600 bg-white/80 dark:bg-card/80 backdrop-blur-sm"
-                onClick={() => handleTryQuickFunction(func.id)}
+          {/* Quick Functions Grid - Platform Style */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 max-w-7xl mx-auto mb-16">
+            {quickFunctions.map((func, index) => (
+              <motion.div
+                key={func.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.6 }}
+                className="group"
               >
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300 shadow-md">
-                      {func.icon}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-semibold text-gray-900 dark:text-foreground group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors duration-300">
-                          {func.title}
-                        </h3>
-                        <Badge variant="secondary" className="text-xs bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-700">
-                          {func.badge}
-                        </Badge>
+                <Card 
+                  className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden cursor-pointer"
+                  onClick={() => handleTryQuickFunction(func.id)}
+                >
+                  <div className="relative h-48 overflow-hidden">
+                    <img 
+                      src={func.image} 
+                      alt={func.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                    <div className="absolute bottom-3 left-3">
+                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-r ${func.gradient} flex items-center justify-center shadow-lg`}>
+                        {func.icon}
                       </div>
-                      <p className="text-sm text-gray-600 dark:text-muted-foreground leading-relaxed">
-                        {func.description}
-                      </p>
+                    </div>
+                    <div className="absolute top-3 right-3 bg-blue-500 text-white rounded-full px-3 py-1 shadow-lg">
+                      <span className="text-xs font-bold">{func.badge}</span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">{func.title}</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                      {func.description}
+                    </p>
+                    <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/30 dark:to-emerald-950/30 rounded-xl p-3 mb-4">
+                      <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                        <strong className="text-blue-600">⚡ {func.time}:</strong> {func.category}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-xs">
+                      <Clock className="h-3 w-3 mr-1" />
+                      Okamžitě
+                    </Badge>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
           </div>
 
-          {/* Call to action */}
-          <div className="text-center">
-            <Card className="max-w-2xl mx-auto bg-gradient-to-r from-cyan-50 to-emerald-50 dark:from-cyan-950/30 dark:to-emerald-950/30 border-cyan-200 dark:border-cyan-700 shadow-lg">
-              <CardContent className="p-8">
-                                  <h3 className="text-2xl font-bold text-gray-900 dark:text-foreground mb-4">
-                  Přístup ke všem nástrojům
+          {/* Professional Categories & CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
+            className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16 max-w-6xl mx-auto"
+          >
+            <div className="text-center mb-8">
+              <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                Pro různé profese, z reálné praxe
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed">
+                Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů. 
+                Žádné teoretické nástroje - jen to, co opravdu funguje v praxi.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+              <div className="text-center group">
+                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                  <ShoppingCart className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Eshopaři</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Analýza produktů, popisy, SEO</p>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>⚡ Příklad:</strong> Foto produktu → kompletní analýza za 15 sekund
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-center group">
+                <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                  <Car className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Auto/Moto</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Odhady, smlouvy, dokumenty</p>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>🎯 Příklad:</strong> 7-sekční cenový odhad s investičními radami
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-center group">
+                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                  <TrendingUp className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Markeťáci</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Kampaně, obsah, analytics</p>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>🚀 Příklad:</strong> Viral posty s engagement optimalizací
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="text-center">
+              <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-2xl max-w-4xl mx-auto">
+                <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-sm px-4 py-2">
+                  <Sparkles className="h-3 w-3 mr-1.5" />
+                  Vstup a výstup do 30 sekund
+                </Badge>
+                
+                <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                  Připraveni ušetřit hodiny práce?
                 </h3>
-                <p className="text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed">
-                  Zaregistrujte se a získejte okamžitý přístup ke všem rychlým funkcím včetně pokročilých možností a historie generování.
+                
+                <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed max-w-2xl mx-auto mb-8">
+                  Začněte používat AI nástroje, které skutečně rozumí vaší profesi. 
+                  Žádné složité nastavování - prostě to funguje.
                 </p>
+
                 <Button 
-                  className="bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-700 hover:to-emerald-700 text-white shadow-md"
+                  size="lg"
+                  className="bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white px-10 py-4 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105"
                   onClick={() => handleTryQuickFunction('all')}
                 >
-                  {user ? "Otevřít rychlé funkce" : "Vyzkoušet zdarma"}
-                  <ArrowRight className="h-4 w-4 ml-2" />
+                  <Zap className="h-5 w-5 mr-2.5" />
+                  {user ? "Otevřít rychlé funkce" : "Vyzkoušet rychlé funkce"}
                 </Button>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 

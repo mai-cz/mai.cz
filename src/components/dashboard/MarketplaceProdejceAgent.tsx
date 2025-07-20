@@ -888,7 +888,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
                 {/* Monstera illustration with growing animation */}
                 <div className="w-24 h-24 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 rounded-2xl animate-pulse flex items-center justify-center shadow-2xl border border-green-200/50 dark:border-green-700/30">
                   <img 
-                    src="/monstera-agent-ilustrace.png" 
+                    src="/monstera-agent.png" 
                     alt="Monstera Agent" 
                     className="w-16 h-16 object-cover rounded-xl animate-bounce"
                   />
@@ -928,7 +928,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
           <img 
-            src="/monstera-agent-ilustrace.png" 
+                          src="/monstera-agent.png" 
             alt="Monstera Agent" 
             className="w-16 h-16 object-cover rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
           />

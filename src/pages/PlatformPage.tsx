@@ -32,7 +32,11 @@ import {
   Globe,
   Mail,
   Lock,
-  Loader2
+  Loader2,
+  Car,
+  Package,
+  Star,
+  Briefcase
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
@@ -53,55 +57,62 @@ const useCases = [
   {
     icon: ShoppingCart,
     title: "Monstera Agent",
-    description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu či služby a vytvoří na míru obsah, příspěvky, posty a reklamy pro různé platformy",
+    description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu a vytvoří kompletní marketingový balíček pro všechny platformy",
     value: "32h/měsíc",
     savings: "15 000 Kč",
     example: "Nahrajete fotku produktu nebo vložíte URL - agent vytvoří posty pro Instagram, inzerát na Bazoš, Meta reklamu i blogový článek, vše přizpůsobené vaší značce a stylu komunikace.",
-    realistic: "Nemusíte znovu a znovu psát obsah pro různé platformy. Z jedné fotky dostanete kompletní marketingový balíček připravený k použití.",
+    realistic: "Nemusíte znovu a znovu psát obsah pro různé platformy. Z jedné fotky dostanete kompletní marketingový balíček připravený k použití za 2 minuty.",
     features: "AI analýza produktu z fotky nebo URL • Generování obsahu na míru platformě • Přizpůsobení vaší identitě a stylu • SEO optimalizace a cenové návrhy",
     outputs: "Hotové posty pro sociální sítě • Inzeráty pro tržiště (Bazoš, Sbazar) • Reklamní texty a Meta reklamy • Blogové články a newsletter obsah",
-    color: "from-blue-500 to-emerald-500",
-    screenshot: "/meta-img-agents.png",
-    avatar: "/monstera-agent-ilustrace.png"
+    color: "from-green-500 to-emerald-500",
+    screenshot: "/monstera-agent.png",
+    avatar: "/monstera-agent.png",
+    available: true
+  },
+  {
+    icon: Car,
+    title: "Reality & Auto Asistent",
+    description: "Specializovaný asistent pro automotive a realitní trh s AI analýzou cen a automatickými dokumenty",
+    value: "40h/měsíc", 
+    savings: "25 000 Kč",
+    example: "Nahrajete fotky vozidla nebo zadáte URL inzerátu - agent vytvoří cenový odhad, profesionální inzerát, kupní smlouvu a doporučí nejlepší platformy pro prodej.",
+    realistic: "Získáte přesné tržní odhady, právně ošetřené dokumenty a ušetříte desítky hodin měsíčně na administrativě a komunikaci se zákazníky.",
+    features: "AI cenové odhady z fotografií • Automatické odpovědi zájemcům • Kupní smlouvy a právní dokumenty • Servisní zprávy a protokoly",
+    outputs: "Cenová analýza trhu • Profesionální inzeráty • Právní dokumentace • Pojistná hlášení",
+    color: "from-blue-500 to-cyan-500",
+    screenshot: "/automoto-agent.png",
+    avatar: "/automoto-agent.png",
+    available: true
   },
   {
     icon: Users,
-    title: "Sociální showman",
-    description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s maximálním engagement potenciálem",
-    value: "40h/měsíc",
-    savings: "25 000 Kč",
+    title: "Sociální Showman",
+    description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s viral potenciálem",
+    value: "30h/měsíc",
+    savings: "20 000 Kč",
     example: "Popíšete svůj produkt nebo službu - agent vytvoří sérii postů pro Instagram, TikTok i LinkedIn s viral hooks, hashtagy a časovým plánem publikování.",
-    realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které fungují.",
-    features: "Storytelling struktura • Viral hooks a engagement • Optimální časy pro publishing",
-    outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování",
-    color: "from-emerald-500 to-blue-500",
-    screenshot: "/ai-platform-meta.png"
-  },
-  {
-    icon: DollarSign,
-    title: "Reality a Auto Asistent",
-    description: "Rychle vytvoří profesionální popis pro inzerci bytu, domu nebo vozidla s cenovou analýzou trhu",
-    value: "24h/měsíc",
-    savings: "18 000 Kč",
-    example: "Nahrajete fotky a základní info o nemovitosti/autě - agent vytvoří profesionální inzerát s tržní analýzou, právní kontrolou a doporučením platformy.",
-    realistic: "Inzeráty budou znít profesionálně a budou obsahovat všechny důležité informace. Ušetří vám čas s research tržních cen.",
-    features: "Kompletní popis nemovitosti/auta • Cenové rozpětí podle trhu • Právní kontrola inzerátu",
-    outputs: "Profesionální inzerát • Cenová analýza trhu • Doporučení platformy",
-    color: "from-blue-500 to-emerald-600",
-    screenshot: "/meta-img-agents.png"
+    realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které skutečně fungují a zvyšují engagement.",
+    features: "Viral storytelling struktura • Engagement optimization • Optimální časy pro publishing • Cross-platform adaptace",
+    outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování • Trendy hooks",
+    color: "from-purple-500 to-pink-500",
+    screenshot: "/socialni-showman.png",
+    avatar: "/socialni-showman.png",
+    available: false
   },
   {
     icon: PieChart,
-    title: "E-shop Auditor",
-    description: "Vygeneruje skvělé produktové popisky a kompletní analýzu vašeho e-shopu s doporučeními pro zvýšení konverzí",
-    value: "24h/měsíc",
+    title: "E-shop Mág",
+    description: "Vytvoří skvělé produktové popisky a kompletní analýzu e-shopu s konkrétními doporučeními pro vyšší konverze",
+    value: "28h/měsíc",
     savings: "35 000 Kč",
     example: "Zadáte URL vašeho e-shopu - agent prověří UX, rychlost načítání, SEO, produktové stránky a navrhne konkrétní zlepšení pro vyšší konverze.",
-    realistic: "Dostanete detailní analýzu s konkrétními kroky k zlepšení. Odhalí problémy, které sami nevidíte a navrhne řešení.",
-    features: "Popis produktu ve stylu značky • Konverzní optimalizace • A/B testování variant textů",
-    outputs: "Optimalizované produktové stránky • SEO meta popisky • Konverzní doporučení",
-    color: "from-emerald-600 to-blue-500",
-    screenshot: "/ai-platform-meta.png"
+    realistic: "Dostanete detailní analýzu s konkrétními kroky k zlepšení. Odhalí problémy, které sami nevidíte a navrhne řešení která skutečně zvyšují prodeje.",
+    features: "Popis produktu ve stylu značky • Konverzní optimalizace • A/B testování variant textů • Konkurenční analýza",
+    outputs: "Optimalizované produktové stránky • SEO meta popisky • Konverzní doporučení • Audit e-shopu",
+    color: "from-orange-500 to-red-500",
+    screenshot: "/eshop-mag.png",
+    avatar: "/eshop-mag.png",
+    available: false
   }
 ];
 
@@ -408,7 +419,7 @@ const PlatformPage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                   className="relative group cursor-pointer"
-                  onClick={() => handleImageClick('/platforma-agenti.png', 'MAI.cz platforma - AI agenti rozhraní')}
+                  onClick={() => handleImageClick('/platform-dashboard.png', 'MAI.cz platforma - Dashboard rozhraní')}
                 >
                   {/* Main container with sophisticated shadows */}
                   <div className="relative bg-white dark:bg-gray-900 rounded-3xl p-6 lg:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 border border-gray-100 dark:border-gray-700 group-hover:border-gray-200 dark:group-hover:border-gray-600">
@@ -432,8 +443,8 @@ const PlatformPage = () => {
                     {/* Main platform image */}
                     <div className="relative rounded-2xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-500">
                       <img 
-                        src="/platforma-agenti.png" 
-                        alt="MAI.cz platforma - AI agenti rozhraní"
+                        src="/platform-dashboard.png" 
+                        alt="MAI.cz platforma - Dashboard rozhraní"
                         className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                       
@@ -564,7 +575,7 @@ const PlatformPage = () => {
                             <img 
                               src={feature.screenshot} 
                               alt={`${feature.title} rozhraní`}
-                              className="w-full h-72 object-cover rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
+                              className="w-full aspect-[4/3] object-cover rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
                             />
                             {/* Overlay pro indikaci kliknutí */}
                             <div className="absolute inset-6 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
@@ -590,7 +601,7 @@ const PlatformPage = () => {
             </div>
           </section>
 
-          {/* Honest Benefits Section */}
+          {/* Quick Functions Showcase Section */}
           <section className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30 relative overflow-hidden">
             {/* Background decorations */}
             <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.08]">
@@ -610,91 +621,404 @@ const PlatformPage = () => {
                   className="text-center mb-16"
                 >
                   <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
-                    <Sparkles className="h-3 w-3 mr-1.5" />
-                    Proč zvolit MAI.cz
+                    <Zap className="h-3 w-3 mr-1.5" />
+                    Rychlé funkce pro praxi
                   </Badge>
                   
                   <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
-                    AI, které <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">skutečně pomáhá</span>
+                    Funkce šité <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">přímo pro vás</span>
                   </h2>
                   <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl mx-auto">
-                    Praktické výhody AI v každodenní práci. Žádné přehnané sliby, 
-                    <strong> jen skutečná úspora času</strong> a lepší výsledky.
+                    Jednoduché AI nástroje vycházející z reálné praxe různých profesí. 
+                    <strong>Vstup a výstup do 30 sekund</strong> - bez složitého učení.
                   </p>
                 </motion.div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-                  {realBenefits.map((benefit, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.15, duration: 0.6 }}
-                      className="group"
-                    >
-                      <Card className="text-center border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2">
-                        <CardContent className="p-6">
-                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-110">
-                            <benefit.icon className="h-7 w-7 text-white" />
+                {/* Quick Functions Grid - Professional Focus */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                  
+                  {/* E-shop Analytics */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/analzya-produktu.png" 
+                          alt="Analýza produktu"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg">
+                            <ShoppingCart className="h-6 w-6 text-white" />
                           </div>
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">
-                            {benefit.title}
-                          </h3>
-                          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-3 text-sm">
-                            {benefit.description}
+                        </div>
+                        <div className="absolute top-3 right-3 bg-blue-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Eshopaři</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Analýza produktu</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          AI rozpozná produkt z fotky, vytvoří popis, navrhne cenu a doporučí prodejní strategii.
+                        </p>
+                        <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-blue-600">⚡ 15 sekund:</strong> Foto → kompletní analýza
                           </p>
-                          <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-500/10 dark:to-blue-600/10 rounded-2xl p-3 mb-3">
-                            <p className="text-blue-700 dark:text-blue-400 font-semibold text-sm">
-                              {benefit.benefit}
-                            </p>
+                        </div>
+                        <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-xs">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Okamžitě
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Vehicle Pricing */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/cenove-odhady.png" 
+                          alt="Cenové odhady"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 flex items-center justify-center shadow-lg">
+                            <Car className="h-6 w-6 text-white" />
                           </div>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                            {benefit.detail}
+                        </div>
+                        <div className="absolute top-3 right-3 bg-orange-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Auto/Moto</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Cenové odhady</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Přesné tržní odhady vozidel z fotografií včetně doporučení investic a skrytých nákladů.
+                        </p>
+                        <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-950/30 dark:to-red-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-orange-600">🎯 Expert:</strong> 7-sekční analýza hodnoty
                           </p>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
+                        </div>
+                        <Badge variant="outline" className="text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/30 text-xs">
+                          <Star className="h-3 w-3 mr-1" />
+                          ROI 10/10
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Social Media Content */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/facebook-instagram.png" 
+                          alt="Facebook Instagram posty"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                            <Users className="h-6 w-6 text-white" />
+                          </div>
+                        </div>
+                        <div className="absolute top-3 right-3 bg-purple-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Markeťáci</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Sociální sítě</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Poutavé posty pro Instagram, Facebook a LinkedIn s optimálními hashtags a timing.
+                        </p>
+                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-purple-600">🚀 Viral:</strong> Engagement optimalizace
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-700 bg-purple-50 dark:bg-purple-950/30 text-xs">
+                          <TrendingUp className="h-3 w-3 mr-1" />
+                          High Impact
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Email Marketing */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/email-marketing-kampan.png" 
+                          alt="Email marketing kampaň"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center shadow-lg">
+                            <Mail className="h-6 w-6 text-white" />
+                          </div>
+                        </div>
+                        <div className="absolute top-3 right-3 bg-green-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Markeťáci</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Email kampaně</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Profesionální email marketing s personalizací, A/B testováním a optimalizací konverzí.
+                        </p>
+                        <div className="bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-950/30 dark:to-teal-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-green-600">📧 Smart:</strong> Auto personalizace
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-green-700 dark:text-green-400 border-green-200 dark:border-green-700 bg-green-50 dark:bg-green-950/30 text-xs">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Conversion+
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Legal Documents */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/kupni-smlouva.png" 
+                          alt="Kupní smlouva"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg">
+                            <FileText className="h-6 w-6 text-white" />
+                          </div>
+                        </div>
+                        <div className="absolute top-3 right-3 bg-indigo-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Auto/Moto</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Právní dokumenty</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Automatické generování kupních smluv, pojistných hlášení a dalších právních dokumentů.
+                        </p>
+                        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-indigo-600">⚖️ Legal:</strong> Právně ošetřené
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 text-xs">
+                          <Shield className="h-3 w-3 mr-1" />
+                          Ověřené
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Marketplace Ads */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/bazar-bazos-sbazar.png" 
+                          alt="Bazar Bazoš Sbazar"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute bottom-3 left-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg">
+                            <Package className="h-6 w-6 text-white" />
+                          </div>
+                        </div>
+                        <div className="absolute top-3 right-3 bg-yellow-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Bazaristi</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Inzeráty tržišť</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Optimalizované inzeráty pro Bazoš, Sbazar, Facebook Marketplace přizpůsobené každé platformě.
+                        </p>
+                        <div className="bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-950/30 dark:to-orange-950/30 rounded-xl p-3 mb-4">
+                          <p className="text-gray-700 dark:text-muted-foreground text-sm">
+                            <strong className="text-yellow-600">🎯 Multi:</strong> 15+ platforem najednou
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/30 text-xs">
+                          <Target className="h-3 w-3 mr-1" />
+                          Platform+
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 </div>
 
-                {/* Honest testimonial */}
+                {/* Professional Categories & Benefits */}
                 <motion.div
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                  className="relative group"
+                  transition={{ delay: 0.7, duration: 0.6 }}
+                  className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16"
                 >
-                  <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-3xl p-8 lg:p-10 border border-gray-100 dark:border-gray-700 shadow-2xl group-hover:shadow-3xl transition-all duration-500">
-                    <div className="text-center max-w-4xl mx-auto">
-                      <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                        <Quote className="h-7 w-7 text-white" />
+                  <div className="text-center mb-12">
+                    <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                      Pro různé profese, z reálné praxe
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed">
+                      Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů. 
+                      Žádné teoretické nástroje - jen to, co opravdu funguje v praxi.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                    <div className="text-center group">
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <ShoppingCart className="h-8 w-8 text-white" />
                       </div>
-                      <blockquote className="text-xl lg:text-2xl text-gray-700 dark:text-gray-300 mb-6 leading-relaxed font-medium">
-                        "{testimonial.text}"
-                      </blockquote>
-                      <div className="flex items-center justify-center gap-6">
-                        <div className="text-center">
-                          <div className="text-lg font-bold text-gray-900 dark:text-white">{testimonial.author}</div>
-                          <div className="text-gray-600 dark:text-gray-400 mb-2">{testimonial.company}</div>
-                          <Badge variant="outline" className="text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10">
-                            {testimonial.note}
-                          </Badge>
-                        </div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Eshopaři</h4>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">12 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                        <p className="text-sm text-gray-700 dark:text-gray-300">
+                          <strong>⚡ Příklad:</strong> Analýza produktu z fotky za 15 sekund včetně cenového návrhu a SEO optimalizace.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-center group">
+                      <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <Car className="h-8 w-8 text-white" />
+                      </div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Auto/Moto</h4>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">14 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                        <p className="text-sm text-gray-700 dark:text-gray-300">
+                          <strong>🎯 Příklad:</strong> 7-sekční cenový odhad vozidla s investičními doporučeními a skrytými náklady.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-center group">
+                      <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <TrendingUp className="h-8 w-8 text-white" />
+                      </div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Markeťáci</h4>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">8 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
+                        <p className="text-sm text-gray-700 dark:text-gray-300">
+                          <strong>🚀 Příklad:</strong> Viral posty pro sociální sítě s engagement optimalizací a ideálním timingem.
+                        </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Floating elements for visual interest */}
-                  <div className="absolute -top-6 -right-6 w-12 h-12 bg-gradient-to-r from-blue-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                    <Heart className="h-6 w-6 text-white" />
-                  </div>
-                  
-                  <div className="absolute -bottom-6 -left-6 w-10 h-10 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                    <TrendingUp className="h-5 w-5 text-white" />
-                  </div>
+                  {/* Key Benefits */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <Clock className="h-6 w-6 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Do 30 sekund</h5>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">Od zadání po hotový výstup. Žádné dlouhé čekání.</p>
+                    </div>
 
-                  {/* Subtle glow effect */}
-                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/10 via-emerald-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-all duration-500 -z-10 blur-xl"></div>
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <Heart className="h-6 w-6 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Z reálné praxe</h5>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">Navrženo podle skutečných potřeb profesionálů.</p>
+                    </div>
+
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <Zap className="h-6 w-6 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Jednoduché použití</h5>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">Intuitivní rozhraní bez složitého učení.</p>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* Call to Action */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.8, duration: 0.6 }}
+                  className="text-center"
+                >
+                  <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-3xl p-8 lg:p-10 border border-gray-100 dark:border-gray-700 shadow-2xl max-w-4xl mx-auto">
+                    <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-sm px-4 py-2">
+                      <Sparkles className="h-3 w-3 mr-1.5" />
+                      Vyzkoušet zdarma
+                    </Badge>
+                    
+                    <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6">
+                      Připraveni ušetřit desítky hodin měsíčně?
+                    </h3>
+                    
+                    <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed max-w-2xl mx-auto mb-8">
+                      Začněte používat AI nástroje, které skutečně rozumí vaší profesi. 
+                      Žádné složité nastavování - prostě to funguje.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                      <Button 
+                        size="lg"
+                        onClick={handleTryFree}
+                        className="bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white px-10 py-4 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105"
+                      >
+                        <Zap className="h-5 w-5 mr-2.5" />
+                        Vyzkoušet rychlé funkce
+                      </Button>
+                      
+                      <Button 
+                        size="lg"
+                        variant="outline"
+                        onClick={() => window.location.href = '/agenti'}
+                        className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 px-8 py-4 text-lg font-medium rounded-2xl shadow-sm hover:shadow-md transition-all duration-300"
+                      >
+                        <Users className="h-5 w-5 mr-2" />
+                        Prohlédnout AI agenty
+                      </Button>
+                    </div>
+                  </div>
                 </motion.div>
               </div>
             </div>
@@ -812,8 +1136,8 @@ const PlatformPage = () => {
             </div>
           </section>
 
-          {/* Realistic Use Cases - Simplified */}
-          <section id="use-cases" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 dark:from-blue-950/20 dark:via-background dark:to-emerald-950/20 relative overflow-hidden">
+          {/* Quick Functions Section - Clean & Professional */}
+          <section id="quick-functions" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 dark:from-blue-950/20 dark:via-background dark:to-emerald-950/20 relative overflow-hidden">
             {/* Background decorations */}
             <div className="absolute inset-0 opacity-[0.02]">
               <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_20%_200px,#10b981,transparent)]"></div>
@@ -832,89 +1156,172 @@ const PlatformPage = () => {
                   className="text-center mb-16"
                 >
                   <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
-                    <Target className="h-4 w-4 mr-2" />
-                    Praktické použití
+                    <Users className="h-4 w-4 mr-2" />
+                    AI Agenti
                   </Badge>
                   <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
-                    Jak vám AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">skutečně pomůže</span>
+                    Specializovaní <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">AI asistenti</span> pro vaši práci
                   </h2>
                   <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                    Konkrétní způsoby, jak AI zjednodušuje každodenní práci. <strong>Reálné příklady</strong>, bez nadsázek.
+                    Pokročilí AI agenti navržení pro konkrétní obory a profese. 
+                    <strong>Komplexní řešení, která skutečně rozumí vaší práci.</strong>
                   </p>
                 </motion.div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  {useCases.map((useCase, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.15, duration: 0.6 }}
-                      onMouseEnter={() => setHoveredUseCase(index)}
-                      onMouseLeave={() => setHoveredUseCase(null)}
-                      className="group"
-                    >
-                      <Card className="h-full border-0 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl group-hover:-translate-y-2">
-                        {/* Clean screenshot section */}
-                                                  <div className="relative h-40 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-muted/30 dark:to-muted/50 overflow-hidden">
-                          <img 
-                            src={useCase.screenshot} 
-                            alt={`${useCase.title} ukázka`}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-                          <div className={`absolute top-3 left-3 w-12 h-12 rounded-xl bg-gradient-to-r ${useCase.color} flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-500 overflow-hidden`}>
-                            {useCase.avatar ? (
-                              <img 
-                                src={useCase.avatar} 
-                                alt={`${useCase.title} avatar`} 
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <useCase.icon className="h-6 w-6 text-white" />
-                            )}
-                          </div>
-                          
-                          {/* Savings badge */}
-                          <div className="absolute top-3 right-3 bg-emerald-500 text-white rounded-full px-3 py-1 shadow-lg">
-                            <span className="text-xs font-bold">{useCase.savings}</span>
-                          </div>
+                {/* AI Agents Grid - Clean & Simple */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                  
+                  {/* Monstera Agent */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/monstera-agent.png" 
+                          alt="Monstera Agent"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute top-3 right-3 bg-green-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Dostupný</span>
                         </div>
-                        
-                        <CardContent className="p-5">
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">
-                            {useCase.title}
-                          </h3>
-                          <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
-                            {useCase.description}
-                          </p>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Monstera Agent</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Marketing specialist pro e-commerce. Z jedné fotky vytvoří posty, inzeráty i blog články.
+                        </p>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge variant="secondary" className="text-xs">E-commerce</Badge>
+                          <Badge variant="secondary" className="text-xs">Marketing</Badge>
+                          <Badge variant="secondary" className="text-xs">Content</Badge>
+                        </div>
+                        <Link to="/dashboard/monstera">
+                          <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                            <Users className="h-4 w-4 mr-2" />
+                            Spustit agenta
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
 
-                          {/* Single key benefit */}
-                                                      <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/30 dark:to-emerald-950/30 rounded-xl p-3 mb-4 border border-blue-100/50 dark:border-blue-700/30">
-                                                          <p className="text-gray-700 dark:text-muted-foreground leading-relaxed text-sm">
-                                <span className="font-bold text-blue-900 dark:text-blue-400">Výsledek:</span> {useCase.realistic}
-                            </p>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                            <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 text-xs font-medium">
-                              {useCase.value} ušetřeno
-                            </Badge>
-                            <Link to="/agenti">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                className="border-gray-300 dark:border-border hover:bg-gray-50 dark:hover:bg-accent hover:border-gray-400 dark:hover:border-muted-foreground text-gray-700 dark:text-foreground font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
-                              >
-                                Vyzkoušet
-                                <ArrowRight className={`h-4 w-4 ml-1 transition-transform duration-300 ${hoveredUseCase === index ? 'translate-x-1' : ''}`} />
-                              </Button>
-                            </Link>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
+                  {/* Reality & Auto Asistent */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/automoto-agent.png" 
+                          alt="Reality & Auto Asistent"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute top-3 right-3 bg-green-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Dostupný</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Reality & Auto Asistent</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Specialista na automotive a reality. Cenové odhady, právní dokumenty, komunikace.
+                        </p>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge variant="secondary" className="text-xs">Auto/Moto</Badge>
+                          <Badge variant="secondary" className="text-xs">Reality</Badge>
+                          <Badge variant="secondary" className="text-xs">Legal</Badge>
+                        </div>
+                        <Link to="/agenti/reality-auto-asistent">
+                          <Button className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                            <Car className="h-4 w-4 mr-2" />
+                            Spustit agenta
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* Sociální Showman */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/socialni-showman.png" 
+                          alt="Sociální Showman"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute top-3 right-3 bg-yellow-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Brzy</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Sociální Showman</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Expert na sociální sítě. Viral obsah, influencer spolupráce, community management.
+                        </p>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge variant="secondary" className="text-xs">Social Media</Badge>
+                          <Badge variant="secondary" className="text-xs">Influencer</Badge>
+                          <Badge variant="secondary" className="text-xs">Viral</Badge>
+                        </div>
+                        <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
+                          <Clock className="h-4 w-4 mr-2" />
+                          Připravujeme
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+
+                  {/* E-shop Mág */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4, duration: 0.6 }}
+                    className="group"
+                  >
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75">
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src="/eshop-mag.png" 
+                          alt="E-shop Mág"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                        <div className="absolute top-3 right-3 bg-yellow-500 text-white rounded-full px-3 py-1 shadow-lg">
+                          <span className="text-xs font-bold">Brzy</span>
+                        </div>
+                      </div>
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">E-shop Mág</h3>
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                          Komplexní e-shop management. Optimalizace konverzí, A/B testy, analytics insights.
+                        </p>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge variant="secondary" className="text-xs">E-commerce</Badge>
+                          <Badge variant="secondary" className="text-xs">Analytics</Badge>
+                          <Badge variant="secondary" className="text-xs">Optimization</Badge>
+                        </div>
+                        <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
+                          <Clock className="h-4 w-4 mr-2" />
+                          Připravujeme
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 </div>
 
                 <div className="text-center mt-12">
@@ -928,8 +1335,8 @@ const PlatformPage = () => {
                       onClick={handleTryFree}
                       className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:via-teal-700 hover:to-emerald-800 text-white px-10 py-3.5 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-1"
                     >
-                      <Play className="h-5 w-5 mr-2.5" />
-                      Prozkoumat všechny nástroje
+                      <Users className="h-5 w-5 mr-2.5" />
+                      Prohlédnout všechny agenty
                     </Button>
                     
                     <p className="text-gray-500 dark:text-muted-foreground mt-3 text-sm">
