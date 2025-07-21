@@ -305,7 +305,6 @@ function UserActivitiesCard({ userId }: { userId: string }) {
     try {
       setLoading(true);
       const activitiesData: UserActivity[] = [];
-
       // Načíst rychlé funkce
       const { data: quickFunctions } = await supabase
         .from('quick_function_history')
@@ -337,6 +336,8 @@ function UserActivitiesCard({ userId }: { userId: string }) {
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
           .limit(15);
+
+
 
         if (marketplaceAnalyses) {
           marketplaceAnalyses.forEach(analysis => {
@@ -505,7 +506,9 @@ function UserActivitiesCard({ userId }: { userId: string }) {
 
       // Seřadit podle času a vzít jen posledních 50 aktivit
       activitiesData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-      setActivities(activitiesData.slice(0, 50));
+      const finalActivities = activitiesData.slice(0, 50);
+      
+      setActivities(finalActivities);
 
     } catch (error) {
       console.error('Error fetching user activities:', error);
