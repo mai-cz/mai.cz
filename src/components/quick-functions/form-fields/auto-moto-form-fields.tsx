@@ -4,7 +4,9 @@ import { Textarea } from '../../ui/textarea';
 import { Label } from '../../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Checkbox } from '../../ui/checkbox';
+import { toast } from '../../ui/use-toast';
 import { Upload, X, Image as ImageIcon, Sparkles, Car } from 'lucide-react';
+import { validateImageLimits } from '../../../utils/imageUtils';
 
 interface FormData {
   [key: string]: string | boolean | File | FileList | Record<string, boolean>;
@@ -57,14 +59,27 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
   }, []);
 
   // Handle image upload
-  const handleImageUpload = useCallback((files: FileList | File[]) => {
+  const handleImageUpload = useCallback((files: FileList | File[], fieldId = 'vehicleImages') => {
     const fileArray = Array.from(files);
-    setUploadedImages(prev => [...prev, ...fileArray]);
+    const allImages = [...uploadedImages, ...fileArray];
+    
+    // Validate image limits
+    const validation = validateImageLimits(allImages);
+    if (!validation.valid) {
+      toast({
+        title: "Příliš mnoho obrázků",
+        description: validation.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setUploadedImages(allImages);
     
     // Convert to FileList for form data
     const dataTransfer = new DataTransfer();
-    [...uploadedImages, ...fileArray].forEach(file => dataTransfer.items.add(file));
-    handleInputChange('vehicleImages', dataTransfer.files);
+    allImages.forEach(file => dataTransfer.items.add(file));
+    handleInputChange(fieldId, dataTransfer.files);
   }, [uploadedImages, handleInputChange]);
 
   // Handle drag and drop
@@ -74,6 +89,16 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
     const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
     if (files.length > 0) {
       handleImageUpload(files);
+    }
+  }, [handleImageUpload]);
+
+  // Handle drag and drop for pricing estimation
+  const onDropPricingEstimation = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+    if (files.length > 0) {
+      handleImageUpload(files, 'productPhotos');
     }
   }, [handleImageUpload]);
 
@@ -88,13 +113,13 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
   }, []);
 
   // Remove image
-  const removeImage = useCallback((index: number) => {
+  const removeImage = useCallback((index: number, fieldId = 'vehicleImages') => {
     const newImages = uploadedImages.filter((_, i) => i !== index);
     setUploadedImages(newImages);
     
     const dataTransfer = new DataTransfer();
     newImages.forEach(file => dataTransfer.items.add(file));
-    handleInputChange('vehicleImages', dataTransfer.files);
+    handleInputChange(fieldId, dataTransfer.files);
   }, [uploadedImages, handleInputChange]);
 
   // Checkbox group component
@@ -386,7 +411,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                     ? 'border-primary bg-primary/5' 
                     : 'border-border hover:border-primary/50'
                 }`}
-                onDrop={onDrop}
+                onDrop={onDropPricingEstimation}
                 onDragOver={onDragOver}
                 onDragLeave={onDragLeave}
                 onClick={() => document.getElementById('productPhotos')?.click()}
@@ -398,6 +423,9 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                 <p className="text-xs text-muted-foreground/70">
                   AI analyzuje stav, značku, model a odhadne cenu z fotografií
                 </p>
+                <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">
+                  📏 Max 10 obrázků, max 10MB na obrázek
+                </p>
               </div>
               
               <Input
@@ -407,7 +435,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                 accept="image/*"
                 onChange={(e) => {
                   if (e.target.files && e.target.files.length > 0) {
-                    handleImageUpload(e.target.files);
+                    handleImageUpload(e.target.files, 'productPhotos');
                   }
                 }}
                 className="hidden"
@@ -428,7 +456,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          removeImage(index);
+                          removeImage(index, 'productPhotos');
                         }}
                         className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       >

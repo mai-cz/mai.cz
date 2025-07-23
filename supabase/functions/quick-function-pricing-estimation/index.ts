@@ -102,18 +102,6 @@ Deno.serve(async (req: Request) => {
       throw new Error('OpenRouter API klíč není nakonfigurován');
     }
 
-    // Build analysis input based on method
-    let analysisInput = '';
-    
-    if (analysisMethod === 'photos') {
-      analysisInput = 'FOTOGRAFIE: Uživatel nahrál fotografie pro AI analýzu. Analyzuj stav, značku, model, rok, vybavení a viditelné závady z obrázků.';
-    } else if (analysisMethod === 'url') {
-      analysisInput = `URL INZERÁTU: ${adUrl}
-Načti a analyzuj inzerát z této URL. Extrahuj všechny dostupné informace o vozidle.`;
-    } else {
-      analysisInput = `POPIS VOZIDLA: ${vehicleInfo}`;
-    }
-
     const goalText = {
       'koupit': 'CÍLEM je rozhodnout zda koupit - poskytni jasné doporučení ANO/NE s důvody',
       'prodat': 'CÍLEM je určit optimální prodejní cenu a strategii prodeje', 
@@ -124,13 +112,69 @@ Načti a analyzuj inzerát z této URL. Extrahuj všechny dostupné informace o 
 
     const currentGoal = goalText[analysisGoal as keyof typeof goalText];
 
-    const prompt = `Proveď KOMPLETNÍ HLOUBKOVOU AI ANALÝZU vozidla/produktu:
+    // Build analysis input based on method
+    let analysisInput = '';
+    let messages: any[] = [];
+    
+    if (analysisMethod === 'photos' && productPhotos && productPhotos.length > 0) {
+      analysisInput = 'FOTOGRAFIE: Proveď detailní AI analýzu nahraných fotografií vozidla/produktu. Analyzuj stav, značku, model, rok, vybavení a viditelné závady z obrázků.';
+      
+      // Prepare messages with images for vision model
+      const imageContents = productPhotos.map((base64Image: string) => ({
+        type: "image_url",
+        image_url: {
+          url: base64Image
+        }
+      }));
+      
+      messages = [
+        {
+          role: 'system',
+          content: 'Jsi expertní AI analytik pro oceňování vozidel a produktů v České republice. Specializuješ se na poskytování hloubkových analýz s praktickými doporučeními na základě vizuální analýzy fotografií.'
+        },
+        {
+          role: 'user',
+          content: [
+            {
+              type: "text",
+              text: `${analysisInput}\n\n${currentGoal}\n\n${budgetRange ? `ROZPOČET/OČEKÁVÁNÍ: ${budgetRange}` : ''}`
+            },
+            ...imageContents
+          ]
+        }
+      ];
+    } else if (analysisMethod === 'url') {
+      analysisInput = `URL INZERÁTU: ${adUrl}
+Načti a analyzuj inzerát z této URL. Extrahuj všechny dostupné informace o vozidle.`;
+      
+      messages = [
+        {
+          role: 'system',
+          content: 'Jsi expertní AI analytik pro oceňování vozidel a produktů v České republice. Specializuješ se na poskytování hloubkových analýz s praktickými doporučeními.'
+        },
+        {
+          role: 'user',
+          content: `${analysisInput}\n\n${currentGoal}\n\n${budgetRange ? `ROZPOČET/OČEKÁVÁNÍ: ${budgetRange}` : ''}`
+        }
+      ];
+    } else {
+      analysisInput = `POPIS VOZIDLA: ${vehicleInfo}`;
+      
+      messages = [
+        {
+          role: 'system',
+          content: 'Jsi expertní AI analytik pro oceňování vozidel a produktů v České republice. Specializuješ se na poskytování hloubkových analýz s praktickými doporučeními.'
+        },
+        {
+          role: 'user',
+          content: `${analysisInput}\n\n${currentGoal}\n\n${budgetRange ? `ROZPOČET/OČEKÁVÁNÍ: ${budgetRange}` : ''}`
+        }
+      ];
+    }
 
-${analysisInput}
-
-${currentGoal}
-
-${budgetRange ? `ROZPOČET/OČEKÁVÁNÍ: ${budgetRange}` : ''}
+    // Add comprehensive analysis requirements to messages if not using photos
+    if (analysisMethod !== 'photos') {
+      const analysisRequirements = `
 
 POŽADOVANÁ ANALÝZA - musí být KOMPLETNÍ a HLOUBKOVÁ:
 
@@ -180,35 +224,122 @@ Formát: Strukturovaný s jasným závěrem a akčními kroky
 Jazyk: Čeština
 Délka: 600-800 slov (kompletní analýza)`;
 
-    // Call Google Gemini 2.0 Flash
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://maigents.cz',
-        'X-Title': 'Mai.cz - AI Cenová analýza',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.0-flash-001',
-        messages: [
-          {
-            role: 'system',
-            content: 'Jsi expertní AI analytik pro oceňování vozidel a produktů v České republice. Specializuješ se na poskytování hloubkových analýz s praktickými doporučeními.'
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 2000,
-      }),
-    });
+      // Add analysis requirements to the user message
+      messages[messages.length - 1].content += analysisRequirements;
+    } else {
+      // For photos, add analysis requirements to the text part
+      const textContent = messages[messages.length - 1].content.find((c: any) => c.type === "text");
+      if (textContent) {
+        textContent.text += `
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
+POŽADOVANÁ ANALÝZA Z FOTOGRAFIÍ - musí být KOMPLETNÍ a HLOUBKOVÁ:
+
+🔍 **1. IDENTIFIKACE Z FOTEK**
+- Přesná identifikace vozidla/produktu (značka, model, rok)
+- Viditelné technické detaily a vybavení
+- Typ, barva, styl
+
+💰 **2. CENOVÁ ANALÝZA PODLE STAVU**
+- Odhad hodnoty podle vizuálního stavu
+- Porovnání s tržními cenami
+- Vliv opotřebení na cenu
+
+📊 **3. VIZUÁLNÍ HODNOCENÍ STAVU**
+- Detailní popis stavu z fotografií
+- Viditelné závady a poškození
+- Kvalita a péče o vozidlo/produkt
+- Odhad stavu (1-10)
+
+🎯 **4. DOPORUČENÍ PODLE FOTEK**
+- Jasné doporučení ANO/NE pro nákup
+- Co dělat s identifikovanými problémy
+- Doporučená další kontrola
+
+📈 **5. TRŽNÍ POZICE PODLE STAVU**
+- Je cena odpovídající stavu?
+- Rychlost prodeje v tomto stavu
+- Konkurenční výhody/nevýhody
+
+⚠️ **6. RIZIKA Z FOTEK**
+- Skryté problémy které foto neukáže
+- Doporučené kontroly před koupí
+- Náklady na opravu viditelných vad
+
+💡 **7. PRAKTICKÉ KROKY**
+- Co zkontrolovat osobně
+- Na co se ptát prodejce
+- Vyjednávací prostor
+
+Styl: Expertní analýza založená na vizuálním posouzení
+Formát: Strukturovaný s jasným závěrem
+Jazyk: Čeština
+Délka: 600-800 slov`;
+      }
+    }
+
+    // Call AI API with retry mechanism
+    let response;
+    let lastError;
+    const maxRetries = 3;
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        console.log(`API call attempt ${attempt}/${maxRetries}`);
+        
+        response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': 'https://maigents.cz',
+            'X-Title': 'Mai.cz - AI Cenová analýza',
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.0-flash-001',
+            messages: messages,
+            temperature: 0.7,
+            max_tokens: 3000, // Increased for more detailed analysis with more images
+          }),
+        });
+
+        if (response.ok) {
+          break; // Success, exit retry loop
+        }
+        
+        const errorText = await response.text();
+        lastError = `HTTP ${response.status}: ${errorText}`;
+        
+        // Check if it's a rate limit or temporary error
+        if (response.status === 503 || response.status === 429 || response.status === 502) {
+          if (attempt < maxRetries) {
+            const delay = Math.pow(2, attempt) * 1000; // Exponential backoff
+            console.log(`Temporary error (${response.status}), retrying in ${delay}ms...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            continue;
+          }
+        }
+        
+        // For other errors, don't retry
+        throw new Error(lastError);
+        
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : String(error);
+        
+        if (attempt < maxRetries && (lastError.includes('503') || lastError.includes('timeout') || lastError.includes('ECONNRESET'))) {
+          const delay = Math.pow(2, attempt) * 1000;
+          console.log(`Network error, retrying in ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+        
+        if (attempt === maxRetries) {
+          throw new Error(`API nedostupné po ${maxRetries} pokusech. Zkuste to později. Poslední chyba: ${lastError}`);
+        }
+      }
+    }
+
+    if (!response || !response.ok) {
+      throw new Error(`API nedostupné. Zkuste to za chvíli. ${lastError || ''}`);
     }
 
     const data = await response.json();

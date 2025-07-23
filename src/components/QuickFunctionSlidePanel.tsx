@@ -31,6 +31,10 @@ import {
   filesToBase64,
   VehicleListing
 } from '../utils/vehicleListings';
+import {
+  filesToBase64Compressed,
+  validateImageLimits
+} from '../utils/imageUtils';
 
 // Professional loading animation component with auto/moto specific animation
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -664,6 +668,45 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         
         console.log('Vehicle listing platforms:', selectedPlatforms);
         console.log('Database listing ID:', listingId);
+      }
+
+      // Special processing for pricing-estimation function with photos
+      if (type === 'pricing-estimation' && formData.analysisMethod === 'photos' && formData.productPhotos) {
+        try {
+          const imageFiles = formData.productPhotos as unknown as FileList | File[];
+          const fileArray = Array.from(imageFiles);
+          
+          // Validate image limits
+          const validation = validateImageLimits(fileArray);
+          if (!validation.valid) {
+            throw new Error(validation.message);
+          }
+          
+          // Compress and convert to base64
+          const base64Images = await filesToBase64Compressed(fileArray, {
+            maxWidth: 1920,
+            maxHeight: 1440,
+            quality: 0.8,
+            maxFileSize: 10 * 1024 * 1024 // 10MB per image
+          });
+          
+          enhancedFormData = {
+            ...enhancedFormData,
+            productPhotos: base64Images // Add compressed base64 images for AI vision analysis
+          } as any;
+          
+          console.log(`Pricing estimation: Compressed and converted ${base64Images.length} images to base64 for AI analysis`);
+        } catch (error) {
+          console.error('Error processing images for pricing estimation:', error);
+          toast({
+            title: "Chyba při zpracování obrázků",
+            description: error instanceof Error ? error.message : "Nepodařilo se zpracovat obrázky",
+            variant: "destructive",
+          });
+          setIsGenerating(false);
+          setIsRegenerating(false);
+          return;
+        }
       }
 
       // Map function IDs to edge function names
