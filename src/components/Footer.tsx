@@ -3,57 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AtSign, Heart, Sparkles, Send, Github, Twitter, Linkedin, Youtube, Facebook, Instagram } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { useEmailSubscription } from "@/hooks/useEmailSubscription";
 import Logo from "./Logo";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  
+  const { subscribe, isLoading } = useEmailSubscription({
+    onSuccess: () => setEmail("")
+  });
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!email || !email.includes('@')) {
-      toast.error("Zadejte prosím platnou e-mailovou adresu.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      // First check if email already exists
-      const { data: existingEmail, error: checkError } = await supabase
-        .from('newsletter_subscriptions')
-        .select('email')
-        .eq('email', email)
-        .maybeSingle();
-      
-      if (checkError && checkError.code !== 'PGRST116') {
-        throw checkError;
-      }
-      
-      if (existingEmail) {
-        toast.warning("Tento e-mail je již přihlášen k odběru novinek.");
-      } else {
-        // If email doesn't exist, add it
-        const { error: insertError } = await supabase
-          .from('newsletter_subscriptions')
-          .insert({ email });
-        
-        if (insertError) {
-          throw insertError;
-        }
-        
-        toast.success("Děkujeme za přihlášení k odběru novinek!");
-        setEmail("");
-      }
-    } catch (error) {
-      console.error("Subscription error:", error);
-      toast.error("Při přihlašování k odběru došlo k chybě. Zkuste to prosím znovu.");
-    } finally {
-      setIsLoading(false);
-    }
+    await subscribe(email, 'general', 'footer');
   };
 
   return (

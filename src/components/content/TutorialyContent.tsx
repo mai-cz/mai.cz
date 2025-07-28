@@ -3,13 +3,23 @@ import { BookOpen, Sparkles, Video, Download, FileText, Zap, CheckCircle, Loader
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { useEmailSubscription } from "@/hooks/useEmailSubscription";
 
 const TutorialyContent = () => {
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  const { subscribe, isLoading } = useEmailSubscription({
+    onSuccess: () => {
+      setIsSubmitted(true);
+      setEmail("");
+      setError("");
+    },
+    onError: (errorMessage) => {
+      setError(errorMessage);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,29 +28,8 @@ const TutorialyContent = () => {
       return;
     }
 
-    setIsSubmitting(true);
     setError("");
-
-    try {
-      const { error: supabaseError } = await supabase
-        .from('academy_newsletter')
-        .insert([{ email }]);
-
-      if (supabaseError) {
-        throw supabaseError;
-      }
-
-      setIsSubmitted(true);
-      setEmail("");
-    } catch (err: any) {
-      if (err.code === '23505') {
-        setError("Tento email už je zaregistrovaný");
-      } else {
-        setError("Nastala chyba, zkuste to prosím znovu");
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    await subscribe(email, 'education', 'tutorialy-content');
   };
 
   return (
@@ -154,15 +143,15 @@ const TutorialyContent = () => {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           className="w-full px-4 py-3 border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                          disabled={isSubmitting}
+                          disabled={isLoading}
                         />
                       </div>
                       <Button 
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                         className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-medium"
                       >
-                        {isSubmitting ? (
+                        {isLoading ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                             Registruji...

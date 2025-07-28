@@ -2,13 +2,23 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GraduationCap, Bell, CheckCircle, Loader2, BookOpen, Award, Users, Target } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useEmailSubscription } from "@/hooks/useEmailSubscription";
 
 const AcademySection = () => {
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  const { subscribe, isLoading } = useEmailSubscription({
+    onSuccess: () => {
+      setIsSubmitted(true);
+      setEmail("");
+      setError("");
+    },
+    onError: (errorMessage) => {
+      setError(errorMessage);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,29 +27,8 @@ const AcademySection = () => {
       return;
     }
 
-    setIsSubmitting(true);
     setError("");
-
-    try {
-      const { error: supabaseError } = await supabase
-        .from('academy_newsletter')
-        .insert([{ email }]);
-
-      if (supabaseError) {
-        throw supabaseError;
-      }
-
-      setIsSubmitted(true);
-      setEmail("");
-    } catch (err: any) {
-      if (err.code === '23505') {
-        setError("Tento email už je zaregistrovaný");
-      } else {
-        setError("Nastala chyba, zkuste to prosím znovu");
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    await subscribe(email, 'academy', 'academy-section');
   };
 
   return (
@@ -153,15 +142,15 @@ const AcademySection = () => {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           className="w-full px-6 py-3 border-2 border-violet-200 dark:border-violet-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 text-base bg-white/80 dark:bg-background/80 backdrop-blur-sm"
-                          disabled={isSubmitting}
+                          disabled={isLoading}
                         />
                       </div>
                       <Button 
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                         className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-semibold text-base h-auto disabled:opacity-50 shadow-lg hover:shadow-xl transition-all duration-300"
                       >
-                        {isSubmitting ? (
+                        {isLoading ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                             Registruji...

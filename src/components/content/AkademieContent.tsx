@@ -4,14 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/use-toast";
+import { useEmailSubscription } from "@/hooks/useEmailSubscription";
 
 const AkademieContent = () => {
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  const { subscribe, isLoading } = useEmailSubscription({
+    onSuccess: () => {
+      setIsSubmitted(true);
+      setEmail("");
+      setError("");
+    },
+    onError: (errorMessage) => {
+      setError(errorMessage);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,71 +37,8 @@ const AkademieContent = () => {
       return;
     }
 
-    setIsSubmitting(true);
     setError("");
-
-    try {
-      console.log('Attempting to insert email:', email.trim().toLowerCase());
-      
-      const { data, error: supabaseError } = await supabase
-        .from('academy_newsletter')
-        .insert([{ email: email.trim().toLowerCase() }])
-        .select();
-
-      console.log('Supabase response:', { data, error: supabaseError });
-
-      if (supabaseError) {
-        console.error('Supabase error details:', {
-          code: supabaseError.code,
-          message: supabaseError.message,
-          details: supabaseError.details,
-          hint: supabaseError.hint
-        });
-        
-        if (supabaseError.code === '23505') {
-          setError("Tento email už je zaregistrovaný pro akademii");
-          toast({
-            title: "Email už existuje",
-            description: "Tento email už je zaregistrovaný v našem seznamu čekatelů",
-            variant: "destructive"
-          });
-        } else if (supabaseError.code === '42501') {
-          setError("Chyba oprávnění. Kontaktujte prosím administrátora");
-          toast({
-            title: "Chyba oprávnění", 
-            description: "Nastala chyba s přístupovými právy. Kontaktujte prosím podporu",
-            variant: "destructive"
-          });
-        } else {
-          setError(`Chyba při registraci (${supabaseError.code}). Zkuste to prosím znovu za chvíli`);
-          toast({
-            title: "Chyba při registraci", 
-            description: `Nastala technická chyba: ${supabaseError.message}`,
-            variant: "destructive"
-          });
-        }
-        return;
-      }
-
-      console.log('Successfully inserted email:', data);
-      setIsSubmitted(true);
-      setEmail("");
-      toast({
-        title: "Úspěšně zaregistrováno!",
-        description: "Pošleme vám zprávu, jakmile bude AI Akademie spuštěna",
-      });
-      
-    } catch (err: any) {
-      console.error('Unexpected error:', err);
-      setError("Nastala neočekávaná chyba. Zkuste to prosím znovu");
-      toast({
-        title: "Neočekávaná chyba",
-        description: "Zkuste prosím obnovit stránku a zkusit znovu",
-        variant: "destructive"
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    await subscribe(email, 'academy', 'akademie-content');
   };
 
   return (
@@ -303,15 +249,15 @@ const AkademieContent = () => {
                             if (error) setError(""); // Clear error on typing
                           }}
                           className="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
-                          disabled={isSubmitting}
+                          disabled={isLoading}
                         />
                       </div>
                       <Button 
                         type="submit"
-                        disabled={isSubmitting || !email.trim()}
+                        disabled={isLoading || !email.trim()}
                         className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-2xl font-medium text-lg h-auto disabled:opacity-50 shadow-lg hover:shadow-xl transition-all duration-200"
                       >
-                        {isSubmitting ? (
+                        {isLoading ? (
                           <>
                             <Loader2 className="h-5 w-5 mr-2 animate-spin" />
                             Registruji...

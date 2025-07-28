@@ -31,6 +31,7 @@ import { CommunityTab } from "@/components/admin/CommunityTab";
 import { ChatbotTab } from "@/components/admin/ChatbotTab";
 import AdminMessagesManagement from "@/components/admin/AdminMessagesManagement";
 import RoadmapBacklogManagement from "@/components/admin/RoadmapBacklogManagement";
+import { EmailSubscriptionsManagement } from "@/components/admin/EmailSubscriptionsManagement";
 import { useAdminData } from "@/hooks/useAdminData";
 
 const AdminPage = () => {
@@ -249,6 +250,12 @@ const AdminPage = () => {
             {activeTab === 'messages' && (
               <div className="mb-16">
                 <AdminMessagesManagement />
+              </div>
+            )}
+
+            {activeTab === 'email-subscriptions' && (
+              <div className="mb-16">
+                <EmailSubscriptionsManagement />
               </div>
             )}
 

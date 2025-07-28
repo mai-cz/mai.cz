@@ -14,7 +14,8 @@ import {
   Bell, 
   Shield, 
   Settings,
-  Calendar
+  Calendar,
+  Mail
 } from "lucide-react";
 
 export type AdminTab = 
@@ -32,7 +33,8 @@ export type AdminTab =
   | 'automation' 
   | 'tests' 
   | 'chatbot' 
-  | 'dev-tools';
+  | 'dev-tools'
+  | 'email-subscriptions';
 
 interface AdminNavigationProps {
   activeTab: AdminTab;
@@ -49,6 +51,7 @@ const navigationButtons: NavButton[] = [
   { id: 'overview', label: 'Přehled', icon: BarChart3 },
   { id: 'users', label: 'Uživatelé', icon: Users },
   { id: 'messages', label: 'Zprávy', icon: MessageSquare },
+  { id: 'email-subscriptions', label: 'Email Subscriptions', icon: Mail },
   { id: 'quick-functions', label: 'Rychlé funkce', icon: Zap },
   { id: 'agents', label: 'AI Agenti', icon: Bot },
   { id: 'community', label: 'Komunita', icon: MessagesSquare },
