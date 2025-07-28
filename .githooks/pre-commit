@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Git hook pro automatické verzování před commitem
+echo "Updating version..."
+
+# Spustit script pro aktualizaci verze
+node scripts/update-version.js
+
+# Přidat package.json do commitu
+git add package.json
+
+echo "Version updated and added to commit" 

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggleMenuItem } from "@/components/ui/theme-toggle";
 import { SettingsModal } from "@/components/settings/SettingsModal";
+import { getAppVersion, formatVersion } from "@/utils/version";
 
 export interface UserData {
   email?: string | null;
@@ -180,6 +181,16 @@ const UserMenu = () => {
         )}
         
         <DropdownMenuSeparator />
+        
+        {/* Verze platformy - jemný, subtilní design */}
+        <div className="px-3 py-2 text-xs text-muted-foreground/70 select-none">
+          <div className="flex items-center justify-center">
+            <span className="font-mono tracking-wide opacity-60">
+              {formatVersion(getAppVersion())}
+            </span>
+          </div>
+        </div>
+        
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
           onClick={signOut}
