@@ -175,16 +175,16 @@ const SearchResults = () => {
   const totalResults = agents.length + functions.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950">
       <Navbar />
       
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-700 to-purple-700 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-700 to-purple-700 dark:from-gray-100 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent mb-4">
             Vyhledávání
           </h1>
-          <p className="text-gray-600 text-lg">
+          <p className="text-gray-600 dark:text-gray-300 text-lg">
             Najděte AI agenty a rychlé funkce
           </p>
         </div>
@@ -193,18 +193,18 @@ const SearchResults = () => {
         <div className="max-w-2xl mx-auto mb-8">
           <form onSubmit={handleSearch} className="flex gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 dark:text-gray-500" />
               <Input
                 type="text"
                 placeholder="Hledejte agenty a funkce..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-12 h-12 text-lg border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl shadow-sm bg-white/80 backdrop-blur-sm"
+                className="pl-12 h-12 text-lg border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/20 rounded-xl shadow-sm bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm dark:text-white"
               />
             </div>
             <Button 
               type="submit" 
-              className="h-12 px-8 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+              className="h-12 px-8 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-purple-500 dark:hover:from-blue-600 dark:hover:to-purple-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Hledat
             </Button>
@@ -214,20 +214,20 @@ const SearchResults = () => {
         {/* Loading */}
         {loading && (
           <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full shadow-lg mb-4">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-white dark:bg-gray-800 rounded-full shadow-lg mb-4">
+              <Loader2 className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400" />
             </div>
-            <p className="text-gray-600 font-medium">Vyhledávání...</p>
+            <p className="text-gray-600 dark:text-gray-300 font-medium">Vyhledávání...</p>
           </div>
         )}
 
         {/* Results Summary */}
         {!loading && initialQuery && (
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-lg border border-gray-100">
-              <Search className="h-4 w-4 text-blue-600" />
-              <p className="text-gray-700 font-medium">
-                Nalezeno <span className="text-blue-600 font-bold">{totalResults}</span> výsledků pro "{initialQuery}"
+            <div className="inline-flex items-center gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-lg border border-gray-100 dark:border-gray-700">
+              <Search className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <p className="text-gray-700 dark:text-gray-200 font-medium">
+                Nalezeno <span className="text-blue-600 dark:text-blue-400 font-bold">{totalResults}</span> výsledků pro "{initialQuery}"
               </p>
             </div>
           </div>
@@ -237,13 +237,13 @@ const SearchResults = () => {
         {!loading && initialQuery && totalResults === 0 && (
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <Search className="h-12 w-12 text-gray-400" />
+              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <Search className="h-12 w-12 text-gray-400 dark:text-gray-500" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-800 mb-3">
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-3">
                 Žádné výsledky
               </h3>
-              <p className="text-gray-600 mb-8 leading-relaxed">
+              <p className="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
                 Pro "{initialQuery}" nebyly nalezeny žádné výsledky. Zkuste jiné klíčové slovo.
               </p>
             </div>
@@ -276,7 +276,7 @@ const SearchResults = () => {
                     return (
                       <div
                         key={func.id || index}
-                        className="group bg-white rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden backdrop-blur-sm"
+                        className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden backdrop-blur-sm"
                         onClick={() => navigate(`/dashboard/rychle-funkce?funkce=${func.id}`)}
                       >
                         {/* Image Header */}
@@ -292,7 +292,7 @@ const SearchResults = () => {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                           <div className="absolute top-4 right-4">
-                            <span className="bg-white/90 backdrop-blur-sm text-blue-600 text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                            <span className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-blue-600 dark:text-blue-400 text-xs font-bold px-3 py-1 rounded-full shadow-lg">
                               {func.badge || 'Funkce'}
                             </span>
                           </div>
@@ -300,17 +300,17 @@ const SearchResults = () => {
                         
                         <div className="p-6">
                           <div className="flex items-start gap-4 mb-4">
-                            <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-                              <Zap className="h-6 w-6 text-blue-600" />
+                            <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                              <Zap className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-2 text-lg leading-tight">
+                              <h3 className="font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2 text-lg leading-tight">
                                 {func.title || 'Název funkce'}
                               </h3>
                             </div>
                           </div>
                           
-                          <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                          <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
                             {func.description ? 
                               (func.description.length > 120 ? 
                                 func.description.substring(0, 120) + '...' : 
@@ -321,12 +321,12 @@ const SearchResults = () => {
                           </p>
                           
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500 font-medium capitalize bg-gray-50 px-3 py-1 rounded-full">
+                            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium capitalize bg-gray-50 dark:bg-gray-700 px-3 py-1 rounded-full">
                               {func.category ? func.category.replace('-', ' ') : 'Kategorie'}
                             </span>
-                            <div className="flex items-center gap-2 text-blue-600 group-hover:gap-3 transition-all font-medium">
+                            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 group-hover:gap-3 transition-all font-medium">
                               <span className="text-sm">Vyzkoušet</span>
-                              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all">
+                              <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center group-hover:bg-blue-600 dark:group-hover:bg-blue-500 group-hover:text-white transition-all">
                                 <span className="text-xs">→</span>
                               </div>
                             </div>
@@ -343,14 +343,14 @@ const SearchResults = () => {
             {agents.length > 0 && (
               <div>
                 <div className="flex items-center gap-4 mb-8">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 dark:from-purple-400 dark:to-purple-500 rounded-xl flex items-center justify-center shadow-lg">
                     <Bot className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900">
+                    <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
                       AI Agenti
                     </h2>
-                    <p className="text-purple-600 font-medium">Nalezeno {agents.length} agentů</p>
+                    <p className="text-purple-600 dark:text-purple-400 font-medium">Nalezeno {agents.length} agentů</p>
                   </div>
                 </div>
                 
@@ -361,11 +361,11 @@ const SearchResults = () => {
                     return (
                       <div
                         key={agent.id || index}
-                        className="group bg-white rounded-2xl border border-gray-200 hover:border-purple-300 hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden backdrop-blur-sm"
+                        className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-purple-300 dark:hover:border-purple-500 hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden backdrop-blur-sm"
                         onClick={() => navigate(`/agenti/${agent.slug || agent.id}`)}
                       >
                         {/* Image Header */}
-                        <div className="h-48 overflow-hidden relative bg-gradient-to-br from-purple-50 to-blue-50">
+                        <div className="h-48 overflow-hidden relative bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950">
                           <img 
                             src={agentImage} 
                             alt={agent.name || 'Agent'}
@@ -378,7 +378,7 @@ const SearchResults = () => {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent"></div>
                           {agent.roi && (
                             <div className="absolute top-4 right-4">
-                              <span className="bg-white/90 backdrop-blur-sm text-green-600 text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                              <span className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-green-600 dark:text-green-400 text-xs font-bold px-3 py-1 rounded-full shadow-lg">
                                 ROI: {agent.roi}%
                               </span>
                             </div>
@@ -387,20 +387,20 @@ const SearchResults = () => {
                         
                         <div className="p-6">
                           <div className="flex items-start gap-4 mb-4">
-                            <div className="w-12 h-12 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-                              <Bot className="h-6 w-6 text-purple-600" />
+                            <div className="w-12 h-12 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900 dark:to-purple-800 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                              <Bot className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-gray-900 group-hover:text-purple-600 transition-colors mb-2 text-lg leading-tight">
+                              <h3 className="font-bold text-gray-900 dark:text-gray-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors mb-2 text-lg leading-tight">
                                 {agent.name || 'Agent'}
                               </h3>
-                              <span className="inline-block text-xs font-medium px-3 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-200">
+                              <span className="inline-block text-xs font-medium px-3 py-1 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 rounded-full border border-purple-200 dark:border-purple-800">
                                 {agent.category || 'Kategorie'}
                               </span>
                             </div>
                           </div>
                           
-                          <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                          <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
                             {agent.description ? 
                               (agent.description.length > 120 ? 
                                 agent.description.substring(0, 120) + '...' : 
@@ -412,13 +412,13 @@ const SearchResults = () => {
                           
                           <div className="flex items-center justify-between">
                             {agent.roi && (
-                              <div className="text-xs bg-green-50 text-green-700 px-3 py-1 rounded-full font-medium border border-green-200">
+                              <div className="text-xs bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-300 px-3 py-1 rounded-full font-medium border border-green-200 dark:border-green-800">
                                 ROI: {agent.roi}%
                               </div>
                             )}
-                            <div className="flex items-center gap-2 text-purple-600 group-hover:gap-3 transition-all font-medium ml-auto">
+                            <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 group-hover:gap-3 transition-all font-medium ml-auto">
                               <span className="text-sm">Detail</span>
-                              <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-all">
+                              <div className="w-6 h-6 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center group-hover:bg-purple-600 dark:group-hover:bg-purple-500 group-hover:text-white transition-all">
                                 <span className="text-xs">→</span>
                               </div>
                             </div>
@@ -438,20 +438,20 @@ const SearchResults = () => {
         {!loading && !initialQuery && (
           <div className="text-center py-16">
             <div className="max-w-lg mx-auto">
-              <div className="w-24 h-24 bg-gradient-to-br from-blue-100 via-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <Search className="h-12 w-12 text-blue-500" />
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-100 via-purple-100 to-blue-100 dark:from-blue-900 dark:via-purple-900 dark:to-blue-900 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <Search className="h-12 w-12 text-blue-500 dark:text-blue-400" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-800 mb-3">
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-3">
                 Začněte vyhledávat
               </h3>
-              <p className="text-gray-600 mb-8 text-lg leading-relaxed">
+              <p className="text-gray-600 dark:text-gray-300 mb-8 text-lg leading-relaxed">
                 Zadejte klíčové slovo pro vyhledání AI agentů a rychlých funkcí
               </p>
               <div className="flex gap-4 justify-center">
                 <Button 
                   variant="outline"
                   onClick={() => navigate('/agenti')}
-                  className="border-purple-200 text-purple-600 hover:bg-purple-50 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
+                  className="border-purple-200 dark:border-purple-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
                 >
                   <Bot className="h-5 w-5 mr-2" />
                   Všichni agenti
@@ -459,7 +459,7 @@ const SearchResults = () => {
                 <Button 
                   variant="outline"
                   onClick={() => navigate('/dashboard/rychle-funkce')}
-                  className="border-blue-200 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
+                  className="border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
                 >
                   <Zap className="h-5 w-5 mr-2" />
                   Rychlé funkce

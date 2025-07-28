@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { 
   Zap, 
@@ -36,7 +36,8 @@ import {
   Car,
   Package,
   Star,
-  Briefcase
+  Briefcase,
+  Home
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
@@ -228,6 +229,7 @@ const useModalHandlers = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState<{src: string, alt: string} | null>(null);
+  const [showVideoModal, setShowVideoModal] = useState(false);
   
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
@@ -279,11 +281,13 @@ const useModalHandlers = () => {
     isRegistering,
     showImageModal,
     selectedImage,
+    showVideoModal,
     setShowAuthModal,
     setShowRegistrationForm,
     setEmail,
     setPassword,
     setShowImageModal,
+    setShowVideoModal,
     handleTryFree,
     handleRegistration,
     handleGoogleAuth,
@@ -311,11 +315,13 @@ const PlatformPage = () => {
     isRegistering,
     showImageModal,
     selectedImage,
+    showVideoModal,
     setShowAuthModal,
     setShowRegistrationForm,
     setEmail,
     setPassword,
     setShowImageModal,
+    setShowVideoModal,
     handleTryFree,
     handleRegistration,
     handleGoogleAuth,
@@ -679,10 +685,14 @@ const PlatformPage = () => {
                             <strong className="text-blue-600">⚡ 15 sekund:</strong> Foto → kompletní analýza
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-xs">
-                          <Clock className="h-3 w-3 mr-1" />
-                          Okamžitě
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-blue-600/10 to-cyan-600/10 hover:from-blue-600/20 hover:to-cyan-600/20 border-blue-200 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -721,10 +731,14 @@ const PlatformPage = () => {
                             <strong className="text-orange-600">🎯 Expert:</strong> 7-sekční analýza hodnoty
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/30 text-xs">
-                          <Star className="h-3 w-3 mr-1" />
-                          ROI 10/10
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-orange-600/10 to-red-600/10 hover:from-orange-600/20 hover:to-red-600/20 border-orange-200 dark:border-orange-700 text-orange-700 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -763,10 +777,14 @@ const PlatformPage = () => {
                             <strong className="text-purple-600">🚀 Viral:</strong> Engagement optimalizace
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-700 bg-purple-50 dark:bg-purple-950/30 text-xs">
-                          <TrendingUp className="h-3 w-3 mr-1" />
-                          High Impact
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-purple-600/10 to-pink-600/10 hover:from-purple-600/20 hover:to-pink-600/20 border-purple-200 dark:border-purple-700 text-purple-700 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -805,10 +823,14 @@ const PlatformPage = () => {
                             <strong className="text-green-600">📧 Smart:</strong> Auto personalizace
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-green-700 dark:text-green-400 border-green-200 dark:border-green-700 bg-green-50 dark:bg-green-950/30 text-xs">
-                          <CheckCircle className="h-3 w-3 mr-1" />
-                          Conversion+
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-green-600/10 to-teal-600/10 hover:from-green-600/20 hover:to-teal-600/20 border-green-200 dark:border-green-700 text-green-700 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -847,10 +869,14 @@ const PlatformPage = () => {
                             <strong className="text-indigo-600">⚖️ Legal:</strong> Právně ošetřené
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 text-xs">
-                          <Shield className="h-3 w-3 mr-1" />
-                          Ověřené
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-indigo-600/10 to-purple-600/10 hover:from-indigo-600/20 hover:to-purple-600/20 border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -889,25 +915,29 @@ const PlatformPage = () => {
                             <strong className="text-yellow-600">🎯 Multi:</strong> 15+ platforem najednou
                           </p>
                         </div>
-                        <Badge variant="outline" className="text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/30 text-xs">
-                          <Target className="h-3 w-3 mr-1" />
-                          Platform+
-                        </Badge>
+                        <Button
+                          onClick={() => setShowVideoModal(true)}
+                          variant="outline"
+                          className="w-full bg-gradient-to-r from-yellow-600/10 to-orange-600/10 hover:from-yellow-600/20 hover:to-orange-600/20 border-yellow-200 dark:border-yellow-700 text-yellow-700 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-300"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Videoukázka
+                        </Button>
                       </CardContent>
                     </Card>
                   </motion.div>
                 </div>
 
-                {/* Professional Categories & Benefits */}
+                {/* Professional Categories & Benefits - Expanded */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.6 }}
-                  className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16"
+                  className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16 mt-16"
                 >
-                  <div className="text-center mb-12">
-                    <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-                      Pro různé profese, z reálné praxe
+                  <div className="text-center mb-16">
+                    <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6">
+                      Pro každou profesi, z reálné praxe
                     </h3>
                     <p className="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed">
                       Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů. 
@@ -915,71 +945,129 @@ const PlatformPage = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                    <div className="text-center group">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <ShoppingCart className="h-8 w-8 text-white" />
+                  {/* All Professional Categories */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-12">
+                    
+                    {/* Eshopaři */}
+                    <div className="text-center group hover:scale-105 transition-transform duration-300">
+                      <div className="w-20 h-20 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                        <ShoppingCart className="h-10 w-10 text-white" />
                       </div>
                       <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Eshopaři</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">12 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                        <p className="text-sm text-gray-700 dark:text-gray-300">
-                          <strong>⚡ Příklad:</strong> Analýza produktu z fotky za 15 sekund včetně cenového návrhu a SEO optimalizace.
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">9 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          <strong>⚡ Příklad:</strong> Analýza produktu z fotky za 15 sekund
                         </p>
+                        <div className="flex gap-1 flex-wrap">
+                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">Audit e-shopu</span>
+                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">AI Chatbot</span>
+                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">FAQ</span>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="text-center group">
-                      <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <Car className="h-8 w-8 text-white" />
+                    {/* Auto/Moto */}
+                    <div className="text-center group hover:scale-105 transition-transform duration-300">
+                      <div className="w-20 h-20 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                        <Car className="h-10 w-10 text-white" />
                       </div>
                       <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Auto/Moto</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">14 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                        <p className="text-sm text-gray-700 dark:text-gray-300">
-                          <strong>🎯 Příklad:</strong> 7-sekční cenový odhad vozidla s investičními doporučeními a skrytými náklady.
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">13 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          <strong>🎯 Příklad:</strong> 7-sekční cenový odhad s investičními doporučeními
                         </p>
+                        <div className="flex gap-1 flex-wrap">
+                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">Pojistná hlášení</span>
+                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">Smlouvy</span>
+                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">STK emise</span>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="text-center group">
-                      <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <TrendingUp className="h-8 w-8 text-white" />
+                    {/* Markeťáci */}
+                    <div className="text-center group hover:scale-105 transition-transform duration-300">
+                      <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                        <TrendingUp className="h-10 w-10 text-white" />
                       </div>
                       <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Markeťáci</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">8 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                        <p className="text-sm text-gray-700 dark:text-gray-300">
-                          <strong>🚀 Příklad:</strong> Viral posty pro sociální sítě s engagement optimalizací a ideálním timingem.
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">6 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          <strong>🚀 Příklad:</strong> Viral posty s engagement optimalizací
                         </p>
+                        <div className="flex gap-1 flex-wrap">
+                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Google Ads</span>
+                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Email kampaně</span>
+                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Brand messaging</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Realiťáci */}
+                    <div className="text-center group hover:scale-105 transition-transform duration-300">
+                      <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                        <Home className="h-10 w-10 text-white" />
+                      </div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Realiťáci</h4>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">6 specializovaných funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          <strong>🏠 Příklad:</strong> Atraktivní inzeráty nemovitostí s tržní analýzou
+                        </p>
+                        <div className="flex gap-1 flex-wrap">
+                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Prezentace</span>
+                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Komunikace</span>
+                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Follow-up</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Additional Categories */}
+                    <div className="text-center group hover:scale-105 transition-transform duration-300">
+                      <div className="w-20 h-20 bg-gradient-to-r from-gray-500 to-gray-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                        <Briefcase className="h-10 w-10 text-white" />
+                      </div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Ostatní</h4>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">20+ dalších funkcí</p>
+                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          <strong>✨ Příklad:</strong> Freelanceři, bazaristi, studenti, AI nástroje
+                        </p>
+                        <div className="flex gap-1 flex-wrap">
+                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Email</span>
+                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Transkripce</span>
+                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Překlad</span>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Key Benefits */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-                        <Clock className="h-6 w-6 text-white" />
+                      <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <Clock className="h-8 w-8 text-white" />
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Do 30 sekund</h5>
-                      <p className="text-sm text-gray-600 dark:text-gray-300">Od zadání po hotový výstup. Žádné dlouhé čekání.</p>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Do 30 sekund</h5>
+                      <p className="text-gray-600 dark:text-gray-300">Od zadání po hotový výstup. Žádné dlouhé čekání.</p>
                     </div>
 
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-                        <Heart className="h-6 w-6 text-white" />
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <Heart className="h-8 w-8 text-white" />
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Z reálné praxe</h5>
-                      <p className="text-sm text-gray-600 dark:text-gray-300">Navrženo podle skutečných potřeb profesionálů.</p>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Z reálné praxe</h5>
+                      <p className="text-gray-600 dark:text-gray-300">Navrženo podle skutečných potřeb profesionálů.</p>
                     </div>
 
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-                        <Zap className="h-6 w-6 text-white" />
+                      <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <Zap className="h-8 w-8 text-white" />
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-2">Jednoduché použití</h5>
-                      <p className="text-sm text-gray-600 dark:text-gray-300">Intuitivní rozhraní bez složitého učení.</p>
+                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Jednoduché použití</h5>
+                      <p className="text-gray-600 dark:text-gray-300">Intuitivní rozhraní bez složitého učení.</p>
                     </div>
                   </div>
                 </motion.div>
@@ -1020,7 +1108,7 @@ const PlatformPage = () => {
                         size="lg"
                         variant="outline"
                         onClick={() => window.location.href = '/agenti'}
-                        className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 px-8 py-4 text-lg font-medium rounded-2xl shadow-sm hover:shadow-md transition-all duration-300"
+                        className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800/80 px-8 py-3.5 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                       >
                         <Users className="h-5 w-5 mr-2" />
                         Prohlédnout AI agenty
@@ -1186,7 +1274,7 @@ const PlatformPage = () => {
                     transition={{ delay: 0.1, duration: 0.6 }}
                     className="group"
                   >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden flex flex-col">
                       <div className="relative h-48 overflow-hidden">
                         <img 
                           src="/monstera-agent.png" 
@@ -1198,17 +1286,17 @@ const PlatformPage = () => {
                           <span className="text-xs font-bold">Dostupný</span>
                         </div>
                       </div>
-                      <CardContent className="p-6">
+                      <CardContent className="p-6 flex flex-col flex-grow">
                         <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Monstera Agent</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
                           Marketing specialist pro e-commerce. Z jedné fotky vytvoří posty, inzeráty i blog články.
                         </p>
-                        <div className="flex flex-wrap gap-2 mb-4">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           <Badge variant="secondary" className="text-xs">E-commerce</Badge>
                           <Badge variant="secondary" className="text-xs">Marketing</Badge>
                           <Badge variant="secondary" className="text-xs">Content</Badge>
                         </div>
-                        <Link to="/dashboard/monstera">
+                        <Link to="/dashboard/monstera" className="mt-auto">
                           <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
                             <Users className="h-4 w-4 mr-2" />
                             Spustit agenta
@@ -1225,7 +1313,7 @@ const PlatformPage = () => {
                     transition={{ delay: 0.2, duration: 0.6 }}
                     className="group"
                   >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden">
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden flex flex-col">
                       <div className="relative h-48 overflow-hidden">
                         <img 
                           src="/automoto-agent.png" 
@@ -1237,17 +1325,17 @@ const PlatformPage = () => {
                           <span className="text-xs font-bold">Dostupný</span>
                         </div>
                       </div>
-                      <CardContent className="p-6">
+                      <CardContent className="p-6 flex flex-col flex-grow">
                         <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Reality & Auto Asistent</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
                           Specialista na automotive a reality. Cenové odhady, právní dokumenty, komunikace.
                         </p>
-                        <div className="flex flex-wrap gap-2 mb-4">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           <Badge variant="secondary" className="text-xs">Auto/Moto</Badge>
                           <Badge variant="secondary" className="text-xs">Reality</Badge>
                           <Badge variant="secondary" className="text-xs">Legal</Badge>
                         </div>
-                        <Link to="/agenti/reality-auto-asistent">
+                        <Link to="/agenti/reality-auto-asistent" className="mt-auto">
                           <Button className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
                             <Car className="h-4 w-4 mr-2" />
                             Spustit agenta
@@ -1264,7 +1352,7 @@ const PlatformPage = () => {
                     transition={{ delay: 0.3, duration: 0.6 }}
                     className="group"
                   >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75">
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75 flex flex-col">
                       <div className="relative h-48 overflow-hidden">
                         <img 
                           src="/socialni-showman.png" 
@@ -1276,20 +1364,22 @@ const PlatformPage = () => {
                           <span className="text-xs font-bold">Brzy</span>
                         </div>
                       </div>
-                      <CardContent className="p-6">
+                      <CardContent className="p-6 flex flex-col flex-grow">
                         <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Sociální Showman</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
                           Expert na sociální sítě. Viral obsah, influencer spolupráce, community management.
                         </p>
-                        <div className="flex flex-wrap gap-2 mb-4">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           <Badge variant="secondary" className="text-xs">Social Media</Badge>
                           <Badge variant="secondary" className="text-xs">Influencer</Badge>
                           <Badge variant="secondary" className="text-xs">Viral</Badge>
                         </div>
-                        <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
-                          <Clock className="h-4 w-4 mr-2" />
-                          Připravujeme
-                        </Button>
+                        <div className="mt-auto">
+                          <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
+                            <Clock className="h-4 w-4 mr-2" />
+                            Připravujeme
+                          </Button>
+                        </div>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -1301,7 +1391,7 @@ const PlatformPage = () => {
                     transition={{ delay: 0.4, duration: 0.6 }}
                     className="group"
                   >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75">
+                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75 flex flex-col">
                       <div className="relative h-48 overflow-hidden">
                         <img 
                           src="/eshop-mag.png" 
@@ -1313,20 +1403,22 @@ const PlatformPage = () => {
                           <span className="text-xs font-bold">Brzy</span>
                         </div>
                       </div>
-                      <CardContent className="p-6">
+                      <CardContent className="p-6 flex flex-col flex-grow">
                         <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">E-shop Mág</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
                           Komplexní e-shop management. Optimalizace konverzí, A/B testy, analytics insights.
                         </p>
-                        <div className="flex flex-wrap gap-2 mb-4">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           <Badge variant="secondary" className="text-xs">E-commerce</Badge>
                           <Badge variant="secondary" className="text-xs">Analytics</Badge>
                           <Badge variant="secondary" className="text-xs">Optimization</Badge>
                         </div>
-                        <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
-                          <Clock className="h-4 w-4 mr-2" />
-                          Připravujeme
-                        </Button>
+                        <div className="mt-auto">
+                          <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
+                            <Clock className="h-4 w-4 mr-2" />
+                            Připravujeme
+                          </Button>
+                        </div>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -1356,144 +1448,88 @@ const PlatformPage = () => {
             </div>
           </section>
 
-          {/* Combined: How it works + Final CTA - Single Screen */}
-          <section className="py-16 lg:py-20 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
-            {/* Background decorations */}
-            <div className="absolute inset-0 opacity-[0.02]">
-              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_50%_100px,#3b82f6,transparent)]"></div>
-            </div>
-            <div className="absolute inset-0 opacity-25">
-              <div className="absolute top-16 right-20 w-72 h-72 bg-gradient-to-br from-blue-100/50 to-purple-100/40 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-16 left-20 w-80 h-80 bg-gradient-to-tr from-purple-100/40 to-blue-100/30 rounded-full blur-3xl"></div>
+          {/* Simplified Final Section - Clean & Simple */}
+          <section className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
+            {/* Subtle background decoration */}
+            <div className="absolute inset-0 opacity-[0.03]">
+              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_400px_at_50%_100px,#3b82f6,transparent)]"></div>
             </div>
 
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="max-w-6xl mx-auto">
+              <div className="max-w-4xl mx-auto text-center">
                 
-                {/* How it works - Compact */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6 }}
-                  className="text-center mb-12"
                 >
-                  <Badge variant="outline" className="mb-4 text-blue-600 border-blue-200 bg-blue-50 text-sm px-4 py-2">
-                    <Rocket className="h-3 w-3 mr-1.5" />
-                    Jak začít
+                  <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-950/30 text-sm px-4 py-2">
+                    <Rocket className="h-4 w-4 mr-2" />
+                    Začněte dnes
                   </Badge>
                   
-                  <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-foreground mb-3 leading-tight">
-                    Tři kroky k <span className="text-blue-600">prvním výsledkům</span>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
+                    Zkuste to na <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-700">vlastní kůži</span>
                   </h2>
-                  <p className="text-lg text-gray-600 dark:text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8">
-                    Jednoduché kroky za <strong>pár minut</strong> k užitečným výsledkům
+                  
+                  <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed max-w-2xl mx-auto">
+                    Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
+                    <strong>Zdarma, bez závazků.</strong>
                   </p>
-                </motion.div>
 
-                {/* Compact steps */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                  {howItWorks.map((step, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1, duration: 0.5 }}
-                      className="text-center group"
-                    >
-                      <div className="relative mb-4">
-                        <div className="w-12 h-12 bg-blue-600 dark:bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold text-lg mx-auto shadow-lg">
-                          {step.step}
-                        </div>
-                        {index < howItWorks.length - 1 && (
-                          <div className="hidden md:block absolute top-6 left-full w-full h-0.5 bg-gray-200 dark:bg-border -z-10"></div>
-                        )}
+                  {/* Simple 3-step process */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
+                        1
                       </div>
-                      
-                                              <div className="bg-white dark:bg-card rounded-xl p-4 shadow-sm border border-gray-100 dark:border-border mb-3">
-                                                  <div className="w-10 h-10 bg-blue-50 dark:bg-blue-950/30 rounded-xl flex items-center justify-center mx-auto mb-3">
-                          <step.icon className="h-5 w-5 text-blue-600" />
-                        </div>
-                                                  <h3 className="text-base font-bold text-gray-900 dark:text-foreground mb-2">
-                          {step.title}
-                        </h3>
-                                                  <p className="text-gray-600 dark:text-muted-foreground leading-relaxed text-sm">
-                          {step.description}
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Call to Action */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.6 }}
-                  className="text-center"
-                >
-                  <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl p-8 border border-gray-100 dark:border-border shadow-2xl max-w-4xl mx-auto">
-                    <Badge variant="outline" className="mb-4 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-sm px-4 py-2">
-                      <Sparkles className="h-3 w-3 mr-1.5" />
-                      Začněte dnes
-                    </Badge>
-                    
-                    <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-foreground mb-3">
-                      Zkuste to na <span className="text-blue-600">vlastní kůži</span>
-                    </h3>
-                    <p className="text-lg text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed max-w-2xl mx-auto">
-                      Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
-                      <strong>Zdarma, bez závazků.</strong>
-                    </p>
-                    
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-                      <Button 
-                        size="lg"
-                        onClick={handleTryFree}
-                        className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-8 py-3 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                      >
-                        <Play className="h-5 w-5 mr-2" />
-                        Začít zdarma
-                      </Button>
-                      <Link to="/kontakt">
-                        <Button 
-                          variant="outline"
-                          size="lg"
-                          className="border-gray-300 dark:border-border text-gray-700 dark:text-foreground hover:bg-gray-50 dark:hover:bg-accent hover:border-gray-400 dark:hover:border-muted-foreground px-8 py-3 text-lg font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
-                        >
-                          <MessageSquare className="h-5 w-5 mr-2" />
-                          Máte otázky?
-                        </Button>
-                      </Link>
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Vyberte nástroj</h3>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">Agenta nebo rychlou funkci pro váš úkol</p>
                     </div>
-
-                    <div className="flex flex-wrap items-center justify-center gap-6 text-gray-500 dark:text-muted-foreground mb-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-full flex items-center justify-center">
-                          <Globe className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                        </div>
-                        <span className="font-medium text-sm">Vyvíjeno v ČR</span>
+                    
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
+                        2
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-blue-50 dark:bg-blue-950/30 rounded-full flex items-center justify-center">
-                          <Shield className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <span className="font-medium text-sm">GDPR compliant</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-full flex items-center justify-center">
-                          <Heart className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                        </div>
-                        <span className="font-medium text-sm">S péčí o detail</span>
-                      </div>
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Popište, co potřebujete</h3>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">Čím konkrétněji, tím lepší výsledek</p>
                     </div>
+                    
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
+                        3
+                      </div>
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Upravte výsledek</h3>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">AI vám dá základ, vy ho doladíte</p>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    size="lg"
+                    onClick={handleTryFree}
+                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white px-12 py-4 text-lg font-semibold rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                  >
+                    <Play className="h-5 w-5 mr-3" />
+                    Začít zdarma
+                  </Button>
+                  
+                  <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm">
+                    ✨ Bez registrace • Bez závazků • Okamžitě
+                  </p>
 
-                    {/* Compact disclaimer */}
-                    <div className="bg-gray-50/80 rounded-xl p-4 border border-gray-200/50">
-                      <p className="text-gray-600 leading-relaxed text-sm">
-                        <strong className="text-gray-900">Upřímně:</strong> AI vám pomůže rychleji připravit první verze textů a analýz. 
-                        Finální kvalita závisí na vašem popisu a úpravách. 
-                        <strong className="text-gray-900">Ale ušetří vám čas a frustraci.</strong>
-                      </p>
+                  {/* Simple features list */}
+                  <div className="flex flex-wrap items-center justify-center gap-6 mt-8 text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-2">
+                      <Globe className="h-4 w-4 text-emerald-500" />
+                      <span className="text-sm">Vyvíjeno v ČR</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-blue-500" />
+                      <span className="text-sm">GDPR compliant</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Heart className="h-4 w-4 text-red-500" />
+                      <span className="text-sm">S péčí o detail</span>
                     </div>
                   </div>
                 </motion.div>
@@ -1685,6 +1721,47 @@ const PlatformPage = () => {
                   />
                 </div>
               )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Video Modal */}
+        <Dialog open={showVideoModal} onOpenChange={setShowVideoModal}>
+          <DialogContent className="max-w-4xl w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                Rychlé funkce v akci
+              </DialogTitle>
+              <DialogDescription className="text-gray-600 dark:text-gray-300">
+                Podívejte se na praktickou ukázku používání rychlých funkcí platformy
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700">
+              {/* YouTube video placeholder - replace with actual video URL */}
+              <div className="w-full h-full flex items-center justify-center">
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mb-4 mx-auto">
+                    <Play className="h-10 w-10 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                    Video se připravuje
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Brzy zde bude dostupná videoukázka všech rychlých funkcí
+                  </p>
+                </div>
+              </div>
+              
+              {/* Uncomment when video is ready:
+              <iframe
+                src="https://www.youtube.com/embed/YOUR_VIDEO_ID"
+                title="Mai.cz - Rychlé funkce ukázka"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+              */}
             </div>
           </DialogContent>
         </Dialog>

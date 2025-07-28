@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Zap, ArrowRight, Sparkles, Mail, Lock, Loader2, MessageSquare, Linkedin, ShoppingBag, Video, Mic, Image, Copy, Check, Edit3, Brain, Eye, Star } from "lucide-react";
+import { Zap, ArrowRight, Sparkles, Mail, Lock, Loader2, MessageSquare, Linkedin, ShoppingBag, Video, Mic, Image, Copy, Check, Edit3, Brain, Eye, Star, Car, Building2, Package, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -616,78 +616,149 @@ const DemoRychleFunkceContent = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
-  const [selectedFunction, setSelectedFunction] = useState<any>(null);
   
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
 
-  // Demo rychlé funkce
+  // Demo rychlé funkce - aktualizováno podle současného stavu platformy
   const demoFunctions = [
+    // AI & Kreativní nástroje
     {
       id: 'email',
       title: 'Email odpověď',
-      description: 'Nemáte čas odpovídat na emaily? Napíšeme za vás.',
+      description: 'Profesionální odpovědi na emaily s personalizací a správným tonem.',
       icon: <Mail className="h-4 w-4" />,
-      category: 'communication',
-      badge: '⚡ Nejrychlejší'
-    },
-    {
-      id: 'linkedin-post',
-      title: 'LinkedIn příspěvek',
-      description: 'Chcete vybudovat personal brand? Vytvoříme příspěvek.',
-      icon: <Linkedin className="h-4 w-4" />,
-      category: 'social',
-      badge: '💼 Byznys'
-    },
-    {
-      id: 'product',
-      title: 'Popis produktu',
-      description: 'Nevíte jak popsat produkt v e-shopu? My ano.',
-      icon: <ShoppingBag className="h-4 w-4" />,
-      category: 'business',
-      badge: '💰 Prodej'
+      category: 'ai-tools',
+      badge: '⚡ Nejrychlejší',
+      image: '/email-odpoved.png'
     },
     {
       id: 'video-transcription',
       title: 'Video → Text',
-      description: 'Máte hodiny videa k přepsání? Uděláme to za vás.',
+      description: 'Automatický přepis videí s časovými značkami a detekcí mluvčích.',
       icon: <Video className="h-4 w-4" />,
       category: 'ai-tools',
-      badge: '🎬 Transkripce'
+      badge: '🎬 Transkripce',
+      image: '/placeholder.svg'
     },
     {
       id: 'audio-transcription',
       title: 'Audio → Text',
-      description: 'Máte nahrávky meetingů k přepsání? Hotovo.',
+      description: 'Přepis audio nahrávek, meetingů a hovorů do strukturovaného textu.',
       icon: <Mic className="h-4 w-4" />,
       category: 'ai-tools',
-      badge: '🎤 Voice'
+      badge: '🎤 Voice',
+      image: '/placeholder.svg'
+    },
+
+    // Eshopaři
+    {
+      id: 'analyza-produktu',
+      title: 'Analýza produktu',
+      description: 'AI rozpozná produkt z fotky a vytvoří kompletní popis včetně ceny.',
+      icon: <ShoppingBag className="h-4 w-4" />,
+      category: 'eshopaři',
+      badge: '🛒 TOP funkce',
+      image: '/analzya-produktu.png'
     },
     {
-      id: 'ad-image-generator',
-      title: 'AI Reklamní obrázky',
-      description: 'Potřebujete vizuály k reklamě? Vygenerujeme je.',
-      icon: <Image className="h-4 w-4" />,
-      category: 'ai-tools',
-      badge: '🎨 AI Design'
+      id: 'audit-eshop',
+      title: 'Audit E-shopu',
+      description: 'Komplexní analýza e-shopu s doporučeními pro zlepšení konverzí.',
+      icon: <ShoppingBag className="h-4 w-4" />,
+      category: 'eshopaři',
+      badge: '📊 Audit',
+      image: '/audit-eshopu.png'
+    },
+    {
+      id: 'ai-chatbot',
+      title: 'AI Chatbot',
+      description: 'Inteligentní chatbot pro zákaznickou podporu a prodej.',
+      icon: <MessageSquare className="h-4 w-4" />,
+      category: 'eshopaři',
+      badge: '🤖 AI Support',
+      image: '/ai-chatbot.png'
+    },
+
+    // Auto/Moto
+    {
+      id: 'pricing-estimation',
+      title: 'Cenové odhady',
+      description: 'Přesné tržní odhady vozidel z fotografií včetně investičních doporučení.',
+      icon: <Car className="h-4 w-4" />,
+      category: 'auto-moto',
+      badge: '🚗 Expertní',
+      image: '/cenove-odhady.png'
+    },
+    {
+      id: 'vehicle-listing',
+      title: 'Inzeráty vozidel',
+      description: 'Profesionální inzeráty pro prodej aut s optimalizací pro vyhledávače.',
+      icon: <Car className="h-4 w-4" />,
+      category: 'auto-moto',
+      badge: '📝 Prodej',
+      image: '/inzeraty-vozidel.png'
+    },
+
+    // Markeťáci
+    {
+      id: 'facebook-instagram',
+      title: 'Facebook & Instagram',
+      description: 'Poutavé posty pro sociální sítě s optimálními hashtags.',
+      icon: <Linkedin className="h-4 w-4" />,
+      category: 'markeťáci',
+      badge: '📱 Social',
+      image: '/facebook-instagram.png'
+    },
+    {
+      id: 'google-ads',
+      title: 'Google Ads',
+      description: 'Efektivní reklamní texty pro Google Ads s vysokou mírou konverze.',
+      icon: <Star className="h-4 w-4" />,
+      category: 'markeťáci',
+      badge: '🎯 Reklama',
+      image: '/google-ads.png'
+    },
+    {
+      id: 'email-marketing',
+      title: 'Email kampaně',
+      description: 'Profesionální email marketing s personalizací a A/B testováním.',
+      icon: <Mail className="h-4 w-4" />,
+      category: 'markeťáci',
+      badge: '📧 Kampaně',
+      image: '/email-marketing-kampan.png'
+    },
+
+    // Realiťáci
+    {
+      id: 'property-listing',
+      title: 'Inzeráty nemovitostí',
+      description: 'Atraktivní inzeráty nemovitostí s detailními popisy a výhodami.',
+      icon: <Building2 className="h-4 w-4" />,
+      category: 'realiťáci',
+      badge: '🏠 Reality',
+      image: '/inzeraty-nemovitosti.png'
+    },
+
+    // Bazaristi
+    {
+      id: 'bazos-ads',
+      title: 'Bazoš & Sbazar inzeráty',
+      description: 'Optimalizované inzeráty pro všechny hlavní bazary a tržiště.',
+      icon: <Package className="h-4 w-4" />,
+      category: 'bazaristi',
+      badge: '📦 Bazar',
+      image: '/bazar-bazos-sbazar.png'
     }
   ];
 
   const handleFunctionClick = (func: any) => {
-    setSelectedFunction(func);
-  };
-
-  const handleGenerateInModal = () => {
-    // Zavřít QuickFunctionModal
-    setSelectedFunction(null);
-    
     if (user) {
-      // Přesměrovat na rychlé funkce v platformě
+      // Pokud je uživatel přihlášen, jdi na rychlé funkce v platformě
       navigate('/dashboard/rychle-funkce');
     } else {
-      // Otevřít registrační modál
-      setShowAuthModal(true);
-      setShowRegistrationForm(false);
+      // Pokud není přihlášen, jdi na dashboard (který zobrazí přihlášení)
+      navigate('/dashboard');
     }
   };
 
@@ -756,29 +827,95 @@ const DemoRychleFunkceContent = () => {
             <Sparkles className="h-4 w-4 text-blue-600" />
             <span className="text-sm text-blue-700">Rychlé funkce uvnitř platformy</span>
           </div>
+
+          {/* Categories Overview */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center text-foreground mb-8">
+              Organizované podle profesí
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-4xl mx-auto">
+              <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-xl">
+                <Sparkles className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                <div className="text-sm font-medium text-blue-700 dark:text-blue-400">AI & Kreativní</div>
+                <div className="text-xs text-blue-600 dark:text-blue-500">3 funkce</div>
+              </div>
+              <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl">
+                <ShoppingBag className="h-8 w-8 mx-auto mb-2 text-emerald-600" />
+                <div className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Eshopaři</div>
+                <div className="text-xs text-emerald-600 dark:text-emerald-500">3 funkce</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-xl">
+                <Car className="h-8 w-8 mx-auto mb-2 text-orange-600" />
+                <div className="text-sm font-medium text-orange-700 dark:text-orange-400">Auto/Moto</div>
+                <div className="text-xs text-orange-600 dark:text-orange-500">2 funkce</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/30 rounded-xl">
+                <TrendingUp className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                <div className="text-sm font-medium text-purple-700 dark:text-purple-400">Markeťáci</div>
+                <div className="text-xs text-purple-600 dark:text-purple-500">3 funkce</div>
+              </div>
+              <div className="text-center p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-xl">
+                <Building2 className="h-8 w-8 mx-auto mb-2 text-indigo-600" />
+                <div className="text-sm font-medium text-indigo-700 dark:text-indigo-400">Realiťáci</div>
+                <div className="text-xs text-indigo-600 dark:text-indigo-500">1 funkce</div>
+              </div>
+              <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-xl">
+                <Package className="h-8 w-8 mx-auto mb-2 text-yellow-600" />
+                <div className="text-sm font-medium text-yellow-700 dark:text-yellow-400">Bazaristi</div>
+                <div className="text-xs text-yellow-600 dark:text-yellow-500">1 funkce</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Demo Quick Functions Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
           {demoFunctions.map((func) => (
-            <Card key={func.id} className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-border hover:border-blue-300">
-              <CardContent className="p-6" onClick={() => handleFunctionClick(func)}>
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
-                    {func.icon}
+            <Card key={func.id} className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-border hover:border-blue-300 overflow-hidden">
+              <CardContent className="p-0" onClick={() => handleFunctionClick(func)}>
+                {/* Image Header */}
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src={func.image || '/placeholder.svg'} 
+                    alt={func.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/placeholder.svg';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                  <div className="absolute top-3 right-3">
+                    <Badge variant="secondary" className="bg-white/90 backdrop-blur-sm text-gray-800 text-xs">
+                      {func.badge}
+                    </Badge>
                   </div>
-                  <div className="flex-1">
+                  <div className="absolute bottom-3 left-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                      {func.icon}
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Content */}
+                <div className="p-6">
+                  <div className="mb-4">
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="font-semibold text-foreground group-hover:text-blue-600 transition-colors duration-300">
                         {func.title}
                       </h3>
-                      <Badge variant="secondary" className="text-xs">
-                        {func.badge}
-                      </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {func.description}
                     </p>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="text-xs capitalize">
+                      {func.category.replace('-', ' ')}
+                    </Badge>
+                    <div className="text-blue-600 text-sm font-medium group-hover:underline">
+                      Vyzkoušet →
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -807,16 +944,6 @@ const DemoRychleFunkceContent = () => {
           </Card>
         </div>
       </div>
-
-      {/* Demo Quick Function Modal */}
-      {selectedFunction && (
-        <DemoQuickFunctionModal
-          func={selectedFunction}
-          isOpen={!!selectedFunction}
-          onClose={() => setSelectedFunction(null)}
-          onGenerate={handleGenerateInModal}
-        />
-      )}
 
       {/* Auth Modal */}
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
