@@ -42,5 +42,6 @@ export const aiChatbotFunction: QuickFunction = {
   useCaseRelevance: ['customer-service', 'automation'],
   formFields,
   generatePrompt,
-  roiScore: 8
+  roiScore: 8,
+  creditCost: 12 // 1.2 Kč - komplexní chatbot systém
 }; 

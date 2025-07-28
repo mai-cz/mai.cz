@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './use-auth';
+import { useCredits } from './use-credits';
 import { supabase } from '@/lib/supabase';
 import type { 
   UserBrandContext, 
@@ -11,6 +12,7 @@ import type {
 
 export function useBrandMemory() {
   const { user } = useAuth();
+  const { hasCredits, deductCredits } = useCredits();
   const [brandContext, setBrandContext] = useState<UserBrandContext | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,6 +117,12 @@ export function useBrandMemory() {
   const generateBrandProfile = async (forceReanalysis = false): Promise<BrandProfileGenerationResponse> => {
     if (!user?.id) throw new Error('Uživatel není přihlášen');
 
+    // Zkontroluj kredity (brand profil stojí 10 kreditů)
+    const creditCost = 10;
+    if (!hasCredits(creditCost)) {
+      throw new Error(`Nedostatek kreditů. Pro vytvoření brand profilu potřebujete ${creditCost} kreditů.`);
+    }
+
     setLoading(true);
     setError(null);
 
@@ -130,6 +138,12 @@ export function useBrandMemory() {
       
       if (!data.success) {
         throw new Error(data.error || 'Generování brand profilu selhalo');
+      }
+
+      // Odeči kredity po úspěšném generování
+      const deductResult = await deductCredits(creditCost, 'brand-profile', 'Generování brand profilu');
+      if (!deductResult.success) {
+        console.warn('Nepodařilo se odečíst kredity po generování brand profilu:', deductResult.error);
       }
 
       // Znovu načti aktualizovaný brand context
@@ -174,6 +188,12 @@ export function useBrandMemory() {
   const analyzeImage = useCallback(async (imageId: string, forceReanalysis: boolean = false) => {
     if (!user?.id) throw new Error('Uživatel není přihlášen');
 
+    // Zkontroluj kredity (analýza obrázku stojí 5 kreditů)
+    const creditCost = 5;
+    if (!hasCredits(creditCost)) {
+      throw new Error(`Nedostatek kreditů. Pro analýzu obrázku potřebujete ${creditCost} kreditů.`);
+    }
+
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('analyze-brand-image', {
@@ -187,6 +207,12 @@ export function useBrandMemory() {
       if (error) throw error;
       if (!data.success) throw new Error(data.error || 'Neznámá chyba při analýze obrázku');
 
+      // Odeči kredity po úspěšné analýze
+      const deductResult = await deductCredits(creditCost, 'image-analysis', 'Analýza obrázku pro brand');
+      if (!deductResult.success) {
+        console.warn('Nepodařilo se odečíst kredity po analýze obrázku:', deductResult.error);
+      }
+
       // Aktualizuj lokální stav
       await loadBrandContext();
       
@@ -198,7 +224,7 @@ export function useBrandMemory() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, loadBrandContext]);
+  }, [user?.id, hasCredits, deductCredits, loadBrandContext]);
 
   // Načti brand context při změně uživatele
   useEffect(() => {

@@ -30,6 +30,7 @@ export interface SubscriptionPlan {
   features: string[];
   max_agents?: number;
   max_storage_gb?: number;
+  monthly_credits?: number; // Měsíční kredity pro tento plán
   is_active: boolean;
 }
 
@@ -42,6 +43,7 @@ const freePlan: SubscriptionPlan = {
   features: ["3 AI agenti", "1 GB úložiště", "Základní podpora", "Rychlé funkce"],
   max_agents: 3,
   max_storage_gb: 1,
+  monthly_credits: 50, // 50 kreditů měsíčně pro free plán
   is_active: true
 };
 
@@ -229,6 +231,58 @@ export const useSubscription = () => {
     return maxAgents === -1 || currentAgentCount < maxAgents;
   };
 
+  // Získej měsíční kredity pro aktuální plán
+  const getMonthlyCredits = () => {
+    const currentPlan = getCurrentPlan();
+    
+    // Pokud má plán nastavené monthly_credits, použij je
+    if (currentPlan.monthly_credits) {
+      return currentPlan.monthly_credits;
+    }
+    
+    // Fallback podle plan ID
+    switch (currentPlan.id) {
+      case 'starter':
+        return 500;
+      case 'pro':
+        return 2000;
+      case 'business':
+        return 10000;
+      case 'free':
+      default:
+        return 50;
+    }
+  };
+
+  // Synchronizuj kredity s aktuálním předplatným
+  const syncCreditsWithSubscription = async () => {
+    if (!user) return;
+    
+    const monthlyCredits = getMonthlyCredits();
+    
+    try {
+      // Přímá aktualizace databáze
+      const { error } = await supabase
+        .from('user_credits')
+        .upsert({
+          user_id: user.id,
+          monthly_limit: monthlyCredits,
+          balance: monthlyCredits, // Reset balance na nový limit
+          monthly_used: 0, // Reset měsíčního použití
+          last_reset_date: new Date().toISOString().split('T')[0],
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) {
+        console.error('Error syncing credits with subscription:', error);
+      } else {
+        console.log(`Synced credits for plan: ${getCurrentPlan().name}, credits: ${monthlyCredits}`);
+      }
+    } catch (error) {
+      console.error('Error calling sync function:', error);
+    }
+  };
+
   useEffect(() => {
     loadSubscriptionPlans();
   }, []);
@@ -249,6 +303,8 @@ export const useSubscription = () => {
     hasPlan,
     getMaxAgents,
     canCreateAgent,
+    getMonthlyCredits,
+    syncCreditsWithSubscription,
     refreshSubscription: loadSubscription,
     refreshPlans: loadSubscriptionPlans
   };

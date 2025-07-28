@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
+import { useCredits } from '@/hooks/use-credits';
 import { useMarketplaceHistory } from '@/hooks/useMarketplaceHistory';
 import { supabase } from '@/lib/supabase';
 import { 
@@ -102,6 +103,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
 
   const { toast } = useToast();
   const { user } = useAuth();
+  const { hasCredits, deductCredits } = useCredits();
   const { 
     history: analysisHistory, 
     saveToHistory, 
@@ -342,6 +344,17 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       return;
     }
 
+    // Zkontroluj kredity (analýza obrázků stojí 8 kreditů)
+    const creditCost = 8;
+    if (!hasCredits(creditCost)) {
+      toast({
+        title: "Nedostatek kreditů",
+        description: `Pro analýzu obrázků potřebujete ${creditCost} kreditů. Upgradujte prosím svůj plán.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsGenerating(true);
     
     try {
@@ -441,6 +454,12 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
           soldInDays: Math.floor(Math.random() * 14) + 7
         }
       };
+
+      // Odeči kredity po úspěšné analýze
+      const deductResult = await deductCredits(creditCost, 'marketplace-image-analysis', 'Analýza obrázků - Marketplace agent');
+      if (!deductResult.success) {
+        console.warn('Nepodařilo se odečíst kredity po analýze obrázků:', deductResult.error);
+      }
 
       setAnalysisResults(realAnalysis);
       
@@ -607,6 +626,17 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       return;
     }
 
+    // Zkontroluj kredity (generování inzerátů stojí 12 kreditů)
+    const creditCost = 12;
+    if (!hasCredits(creditCost)) {
+      toast({
+        title: "Nedostatek kreditů",
+        description: `Pro generování inzerátů potřebujete ${creditCost} kreditů. Upgradujte prosím svůj plán.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsGeneratingContent(true);
     
     try {
@@ -725,6 +755,12 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         }
       );
       
+      // Odeči kredity po úspěšném generování
+      const deductResult = await deductCredits(creditCost, 'marketplace-ads-generation', 'Generování inzerátů - Marketplace agent');
+      if (!deductResult.success) {
+        console.warn('Nepodařilo se odečíst kredity po generování inzerátů:', deductResult.error);
+      }
+
       toast({
         title: "Úspěch",
         description: `Obsah vygenerován pro ${agentConfig.outputFormats.length} formátů a uložen do historie`

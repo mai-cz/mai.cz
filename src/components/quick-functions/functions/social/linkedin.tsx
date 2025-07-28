@@ -166,5 +166,6 @@ export const linkedinFunction: QuickFunction = {
   badge: '🚀 Virální',
   useCaseRelevance: ['marketing', 'personal-branding'],
   formFields,
-  generatePrompt
+  generatePrompt,
+  creditCost: 4 // 0.4 Kč - sociální sítě
 }; 

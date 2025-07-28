@@ -162,5 +162,6 @@ export const pricingEstimationFunction: QuickFunction = {
   formFields: pricingEstimationFields,
   generatePrompt: generatePricingEstimationPrompt,
   useCaseRelevance: ['ai_analyza', 'cenove_odhady', 'nakup_prodej'],
-  roiScore: 10
+  roiScore: 10,
+  creditCost: 8 // 0.8 Kč - pokročilá AI analýza s fotkami
 }; 

@@ -25,6 +25,7 @@ export interface QuickFunction {
   formFields: FormField[];
   generatePrompt: (data: FormData) => string;
   roiScore?: number; // 1-10, kde 10 = nejvyšší ROI
+  creditCost: number; // Cena v kreditech (např. 5 = 0.5 Kč pokud 1 kredit = 0.1 Kč)
 }
 
 export interface FormField {

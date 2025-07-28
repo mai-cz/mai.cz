@@ -72,6 +72,7 @@ import { useErrorHandler } from "@/hooks/useErrorHandler";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/navigation/UserMenu";
 import NotificationDropdown from "@/components/navigation/NotificationDropdown";
+import CreditsBalance from "@/components/credits/CreditsBalance";
 
 import { ChatWidget } from "@/components/chat/ChatWidget";
 
@@ -321,8 +322,13 @@ const DashboardPage = () => {
           
 
           
-          {/* Pravá část: Postavit Agenty tlačítko, notifikace, UserMenu */}
+          {/* Pravá část: Kredity, Postavit Agenty tlačítko, notifikace, UserMenu */}
           <div className="flex items-center gap-3">
+            <CreditsBalance 
+              variant="minimal" 
+              onClick={() => navigate("/dashboard/predplatne")}
+            />
+            
             <Button 
               className="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white font-medium px-6 py-2 shadow-md hover:shadow-lg transition-all duration-200"
               onClick={() => navigate("/dashboard/vytvorit-agenta")}

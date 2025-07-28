@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
+import CreditsBalance from "./credits/CreditsBalance";
 
 /**
  * Hlavní navigační lišta (Navbar)
@@ -46,8 +47,18 @@ const Navbar = () => {
           <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
         </div>
         
-        {/* Pravá část: Dashboard + Notifikace + UserMenu */}
-        <div className="flex items-center gap-3 w-[320px] justify-end">
+        {/* Pravá část: Credits + Dashboard + Notifikace + UserMenu */}
+        <div className="flex items-center gap-3 w-[380px] justify-end">
+          {/* Credits Balance (Desktop) - pouze pro přihlášené uživatele */}
+          {user && (
+            <div className="hidden md:block">
+              <CreditsBalance 
+                variant="minimal" 
+                onClick={() => navigate("/dashboard/predplatne")}
+              />
+            </div>
+          )}
+          
           {/* Dashboard Button (Desktop) - pouze pro přihlášené uživatele */}
           {user && (
             <div className="hidden md:block">
@@ -74,10 +85,15 @@ const Navbar = () => {
             <UserMenu />
           </div>
           
-          {/* Mobile Dashboard Button + Notifikace + User Menu or Login */}
+          {/* Mobile Credits + Dashboard Button + Notifikace + User Menu or Login */}
           <div className="md:hidden flex items-center gap-2">
             {user ? (
               <>
+                <CreditsBalance 
+                  variant="minimal" 
+                  className="mr-1"
+                  onClick={() => navigate("/dashboard/predplatne")}
+                />
                 <Button 
                   onClick={() => navigate("/dashboard")}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white scale-110"

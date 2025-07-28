@@ -15,6 +15,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { useCreateAgentOnboarding } from "@/hooks/useCreateAgentOnboarding";
+import { UnifiedOnboardingModal } from "@/components/onboarding/UnifiedOnboardingModal";
+import { UnifiedHelpModal } from "@/components/ui/unified-help-modal";
 
 interface Agent {
   id: string;
@@ -58,6 +62,10 @@ const CreateAgentPage = () => {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  
+  // Create agent onboarding logic
+  const { showCreateAgentOnboarding, handleCreateAgentOnboardingComplete } = useCreateAgentOnboarding(user, true);
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
@@ -396,6 +404,14 @@ const CreateAgentPage = () => {
 
   return (
     <div className="min-h-screen bg-transparent">
+      {/* Create Agent Onboarding Modal */}
+      {showCreateAgentOnboarding && user && (
+        <UnifiedOnboardingModal
+          user={user}
+          onComplete={handleCreateAgentOnboardingComplete}
+          type="create-agent"
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 space-y-6">
         
         {/* Premium Hero Section */}
@@ -438,97 +454,22 @@ const CreateAgentPage = () => {
                   Začít
                 </Button>
                 
-                <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      variant="outline"
-                      className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-6 py-2.5 font-semibold"
-                    >
-                      <HelpCircle className="w-4 h-4 mr-2" />
-                      Pomoc
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-3xl">
-                    <DialogHeader>
-                      <DialogTitle className="flex items-center gap-3 text-xl">
-                        <Sparkles className="w-6 h-6 text-primary" />
-                        Jak začít s AI agenty?
-                      </DialogTitle>
-                    </DialogHeader>
-                    
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">1</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Vyberte agenta</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">Prohlédněte si dostupné agenty a vyberte ten, který nejlépe vyřeší váš problém</p>
-                        </div>
-                        
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">2</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Nakonfigurujte</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">Přizpůsobte agenta vašim potřebám - nastavte prompt, chování a parametry</p>
-                        </div>
-                        
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">3</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Aktivujte</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">Otestujte agenta a poté ho nasaďte do vašich business procesů</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-transparent dark:bg-slate-800/20 rounded-2xl p-6 border border-border/30">
-                        <h4 className="font-bold text-foreground mb-4 flex items-center gap-2">
-                          <Play className="w-5 h-5" />
-                          Podívejte se, jak to funguje:
-                        </h4>
-                        
-                        <div className="relative bg-slate-900 rounded-xl overflow-hidden aspect-video mb-4">
-                          <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-primary/50 flex items-center justify-center">
-                            <div className="text-center text-white">
-                              <div 
-                                className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/30 transition-colors duration-200 backdrop-blur-sm" 
-                                onClick={toggleVideoPlayback}
-                              >
-                                {isVideoPlaying ? (
-                                  <Pause className="w-7 h-7" />
-                                ) : (
-                                  <Play className="w-7 h-7 ml-1" />
-                                )}
-                              </div>
-                              <p className="text-sm font-medium mb-1">
-                                {isVideoPlaying ? "Video se přehrává..." : "Klikněte pro přehrání"}
-                              </p>
-                              <p className="text-xs opacity-75">Ukázka práce s AI agenty (3:45)</p>
-                            </div>
-                          </div>
-                          
-                          {isVideoPlaying && (
-                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
-                              <div className="h-full bg-white/80 w-1/3 transition-all duration-300"></div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="text-center">
-                        <Button 
-                          onClick={() => setIsHelpDialogOpen(false)} 
-                          size="lg"
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                        >
-                          Rozumím, vyberu si agenta
-                        </Button>
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                <Button 
+                  variant="outline"
+                  className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-6 py-2.5 font-semibold"
+                  onClick={() => setIsHelpDialogOpen(true)}
+                >
+                  <HelpCircle className="w-4 h-4 mr-2" />
+                  Pomoc
+                </Button>
+                
+                <UnifiedHelpModal
+                  isOpen={isHelpDialogOpen}
+                  onOpenChange={setIsHelpDialogOpen}
+                  type="create-agent"
+                  onVideoPlay={toggleVideoPlayback}
+                  isVideoPlaying={isVideoPlaying}
+                />
               </div>
             </div>
           </div>

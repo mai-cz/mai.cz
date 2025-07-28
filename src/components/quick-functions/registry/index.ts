@@ -328,7 +328,14 @@ export { categories };
 
 // Utility funkce pro práci s registry
 export const getFunctionById = (id: string): QuickFunction | undefined => {
-  return quickFunctionRegistry.find(func => func.id === id);
+  const func = quickFunctionRegistry.find(func => func.id === id);
+  if (!func) return undefined;
+  
+  // Zajisti, že každá funkce má creditCost (defaultně 5 kreditů)
+  return {
+    ...func,
+    creditCost: func.creditCost || 5
+  };
 };
 
 export const getFunctionsByCategory = (categoryId: string): QuickFunction[] => {

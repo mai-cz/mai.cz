@@ -32,6 +32,7 @@ import { ChatbotTab } from "@/components/admin/ChatbotTab";
 import AdminMessagesManagement from "@/components/admin/AdminMessagesManagement";
 import RoadmapBacklogManagement from "@/components/admin/RoadmapBacklogManagement";
 import { EmailSubscriptionsManagement } from "@/components/admin/EmailSubscriptionsManagement";
+import { CreditsManagement } from "@/components/admin/CreditsManagement";
 import { useAdminData } from "@/hooks/useAdminData";
 
 const AdminPage = () => {
@@ -202,6 +203,12 @@ const AdminPage = () => {
                     <UserManagement />
                   </CardContent>
                 </Card>
+              </div>
+            )}
+
+            {activeTab === 'credits' && (
+              <div className="mb-16">
+                <CreditsManagement />
               </div>
             )}
 

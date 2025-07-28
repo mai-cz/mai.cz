@@ -153,47 +153,37 @@ export default function SubscriptionPlans() {
   }
 
   return (
-    <div className="space-y-12">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <h1 className={`text-4xl font-bold ${commonThemeClasses.headingPrimary}`}>
-          Vyberte si svůj plán
-        </h1>
-        <p className={`text-lg max-w-2xl mx-auto ${commonThemeClasses.textMuted}`}>
-          Začněte s plánem, který vám sedí. Můžete kdykoliv změnit nebo zrušit.
-        </p>
-        
-        {/* Billing toggle */}
-        <div className="flex items-center justify-center space-x-4 p-1 bg-stone-100 dark:bg-stone-800 rounded-lg w-fit mx-auto">
-          <button
-            onClick={() => setIsYearly(false)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              !isYearly 
-                ? "bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-stone-100" 
-                : "text-stone-600 dark:text-stone-400"
-            }`}
-          >
-            Měsíčně
-          </button>
-          <button
-            onClick={() => setIsYearly(true)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              isYearly 
-                ? "bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-stone-100" 
-                : "text-stone-600 dark:text-stone-400"
-            }`}
-          >
-            Ročně
-            <span className="ml-1 text-xs bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded">
-              ušetříte až 20%
-            </span>
-          </button>
-        </div>
+    <div className="space-y-8">
+      {/* Billing toggle */}
+      <div className="flex items-center justify-center space-x-1 p-1 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl w-fit mx-auto border border-gray-200/60 dark:border-gray-700/60 shadow-lg">
+        <button
+          onClick={() => setIsYearly(false)}
+          className={`px-6 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+            !isYearly 
+              ? "bg-white dark:bg-gray-700 shadow-lg text-gray-900 dark:text-white scale-105" 
+              : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+          }`}
+        >
+          Měsíčně
+        </button>
+        <button
+          onClick={() => setIsYearly(true)}
+          className={`px-6 py-3 rounded-xl text-sm font-medium transition-all duration-300 relative ${
+            isYearly 
+              ? "bg-white dark:bg-gray-700 shadow-lg text-gray-900 dark:text-white scale-105" 
+              : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+          }`}
+        >
+          Ročně
+          <span className="ml-2 text-xs bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-1 rounded-full">
+            -20%
+          </span>
+        </button>
       </div>
 
       {/* Current plan info */}
       {isCurrentlySubscribed && (
-        <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-center">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border border-blue-200/60 dark:border-blue-800/60 rounded-2xl p-4 text-center backdrop-blur-sm">
           <div className="flex items-center justify-center space-x-2">
             <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <span className="font-medium text-blue-900 dark:text-blue-100">
@@ -215,29 +205,29 @@ export default function SubscriptionPlans() {
           return (
             <Card 
               key={plan.id}
-              className={`relative transition-all duration-300 hover:shadow-lg flex flex-col ${
+              className={`relative transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2 flex flex-col backdrop-blur-sm ${
                 plan.popular 
-                  ? "border-2 border-blue-500 dark:border-blue-400 shadow-lg transform scale-105" 
-                  : "border border-stone-200 dark:border-stone-700"
+                  ? "border-2 border-blue-400/60 dark:border-blue-400/60 shadow-2xl shadow-blue-500/20 transform scale-105 bg-white/80 dark:bg-gray-900/80" 
+                  : "border border-gray-200/60 dark:border-gray-700/60 bg-white/60 dark:bg-gray-900/60"
               } ${
                 isCurrentPlan
-                  ? "ring-2 ring-green-500 dark:ring-green-400"
+                  ? "ring-2 ring-green-400/60 dark:ring-green-400/60 ring-offset-2 ring-offset-white/50 dark:ring-offset-gray-900/50"
                   : ""
               }`}
             >
               {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600 hover:bg-blue-700 text-white">
+                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white border-0 shadow-lg">
                   Nejoblíbenější
                 </Badge>
               )}
               
               {isCurrentPlan && (
-                <Badge className="absolute -top-3 right-4 bg-green-600 hover:bg-green-700 text-white">
+                <Badge className="absolute -top-3 right-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white border-0 shadow-lg">
                   Aktivní
                 </Badge>
               )}
 
-              <CardContent className="p-6 flex flex-col h-full">
+                              <CardContent className="p-8 flex flex-col h-full">
                 {/* Header */}
                 <div className="text-center space-y-2 mb-6">
                   <div className="flex items-center justify-center space-x-2">

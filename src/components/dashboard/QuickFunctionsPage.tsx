@@ -13,8 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { QuickFunctionsOnboardingModal } from "@/components/onboarding/QuickFunctionsOnboardingModal";
+
+import { UnifiedOnboardingModal } from "@/components/onboarding/UnifiedOnboardingModal";
+import { UnifiedHelpModal } from "@/components/ui/unified-help-modal";
 import { useQuickFunctionsOnboarding } from "@/hooks/useQuickFunctionsOnboarding";
 import { useAuth } from "@/hooks/use-auth";
 import { quickFunctionRegistry } from "@/components/quick-functions/registry";
@@ -210,9 +211,10 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
   return (
     <div className="min-h-screen bg-transparent dark:bg-transparent">
       {showQuickFunctionsOnboarding && user && (
-        <QuickFunctionsOnboardingModal
+        <UnifiedOnboardingModal
           user={user}
           onComplete={handleQuickFunctionsOnboardingComplete}
+          type="quick-functions"
         />
       )}
 
@@ -250,84 +252,20 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                   AI nástroje pro každý den
                 </div>
                 
-                <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      variant="outline"
-                      className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-4 md:px-6 py-2 md:py-2.5 font-semibold text-sm md:text-base"
-                    >
-                      <HelpCircle className="w-4 h-4 mr-2" />
-                      Jak to funguje?
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-3xl">
-                    <DialogHeader>
-                      <DialogTitle className="flex items-center gap-3 text-xl">
-                        <Sparkles className="w-6 h-6 text-primary" />
-                        Jak fungují rychlé funkce?
-                      </DialogTitle>
-                    </DialogHeader>
-                    
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">1</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Vyberte funkci</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">Klikněte na rychlou funkci podle vašich potřeb - email, obsah, analýzy a další</p>
-                        </div>
-                        
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">2</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Vyplňte formulář</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">Zadejte základní informace - téma, cílovou skupinu nebo požadavky</p>
-                        </div>
-                        
-                        <div className="text-center space-y-3">
-                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
-                            <span className="text-lg font-bold text-primary-foreground">3</span>
-                          </div>
-                          <h3 className="font-bold text-foreground">Získejte výsledek</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">AI vygeneruje perfektní obsah připravený k okamžitému použití</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-transparent dark:bg-slate-800/20 rounded-2xl p-6 border border-border/30">
-                        <h4 className="font-bold text-foreground mb-4 flex items-center gap-2">
-                          <Play className="w-5 h-5" />
-                          Podívejte se, jak to funguje:
-                        </h4>
-                        
-                        <div className="relative bg-slate-900 rounded-xl overflow-hidden aspect-video mb-4">
-                          <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-primary/50 flex items-center justify-center">
-                            <div className="text-center text-white">
-                              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/30 transition-colors duration-200 backdrop-blur-sm">
-                                <Play className="w-7 h-7 ml-1" />
-                              </div>
-                              <p className="text-sm font-medium mb-1">
-                                Klikněte pro přehrání
-                              </p>
-                              <p className="text-xs opacity-75">Ukázka rychlých funkcí (2:30)</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-center">
-                        <Button 
-                          onClick={() => setIsHelpDialogOpen(false)} 
-                          size="lg"
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                        >
-                          Rozumím, vyberu si funkci
-                        </Button>
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                <Button 
+                  variant="outline"
+                  className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-4 md:px-6 py-2 md:py-2.5 font-semibold text-sm md:text-base"
+                  onClick={() => setIsHelpDialogOpen(true)}
+                >
+                  <HelpCircle className="w-4 h-4 mr-2" />
+                  Jak to funguje?
+                </Button>
+                
+                <UnifiedHelpModal
+                  isOpen={isHelpDialogOpen}
+                  onOpenChange={setIsHelpDialogOpen}
+                  type="quick-functions"
+                />
               </div>
             </div>
           </div>

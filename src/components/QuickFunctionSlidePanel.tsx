@@ -13,7 +13,7 @@ import {
   Loader2, Copy, Check, Brain, Sparkles, MessageSquare, Eye, Zap, Edit3, 
   X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet,
   Upload, ArrowLeft, ArrowRight, Lightbulb, Calendar, Target, Trash2,
-  Play, RotateCcw, RefreshCw, Car
+  Play, RotateCcw, RefreshCw, Car, Coins
 } from 'lucide-react';
 import { toast } from './ui/use-toast';
 import { supabase } from '../lib/supabase';
@@ -35,6 +35,8 @@ import {
   filesToBase64Compressed,
   validateImageLimits
 } from '../utils/imageUtils';
+import { useCredits } from '@/hooks/use-credits';
+import { InsufficientCreditsModal } from './credits/InsufficientCreditsModal';
 
 // Professional loading animation component with auto/moto specific animation
 const AILoadingAnimation: React.FC<{ type: string; currentStep: number }> = ({ type, currentStep }) => {
@@ -246,6 +248,10 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   
   // Add state for vehicle listing persistence
   const [currentListingId, setCurrentListingId] = useState<string | null>(null);
+  
+  // Credits system
+  const { hasCredits, deductCredits, formatCreditsAsCurrency } = useCredits();
+  const [showInsufficientCreditsModal, setShowInsufficientCreditsModal] = useState(false);
   const [savedListing, setSavedListing] = useState<VehicleListing | null>(null);
   
   const navigate = useNavigate();
@@ -595,6 +601,16 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
   };
 
   const generateContent = async (isRegenerate = false) => {
+    // Získej informace o funkci pro kredity
+    const currentFunction = getFunctionById(type);
+    const requiredCredits = currentFunction?.creditCost || 5; // Defaultní cena 5 kreditů
+    
+    // Zkontroluj dostatek kreditů před spuštěním
+    if (!hasCredits(requiredCredits)) {
+      setShowInsufficientCreditsModal(true);
+      return;
+    }
+
     setIsGenerating(true);
     if (isRegenerate) {
       setIsRegenerating(true);
@@ -819,6 +835,18 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         }
         
         if (content) {
+          // Po úspěšném vygenerování odeči kredity
+          const creditResult = await deductCredits(
+            requiredCredits,
+            type,
+            `Použití funkce: ${title}`
+          );
+
+          if (!creditResult.success) {
+            console.warn('Nepodařilo se odečíst kredity:', creditResult.error);
+            // Pokračuj i když se nepodařilo odečíst kredity (už máme vygenerovaný obsah)
+          }
+
           setTimeout(() => {
             setGeneratedContent(content);
             setHasGenerated(true);
@@ -1785,6 +1813,18 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
                     <Zap className="h-3 w-3 text-green-600 dark:text-green-400" />
                     <span className="text-xs text-green-700 dark:text-green-300 font-medium">Rychlé</span>
                   </div>
+                  {(() => {
+                    const currentFunction = getFunctionById(type);
+                    const creditCost = currentFunction?.creditCost || 5;
+                    return (
+                      <div className="flex items-center gap-1 px-2 py-1 bg-amber-100 dark:bg-amber-900/50 rounded-md">
+                        <Coins className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                        <span className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                          {creditCost} kreditů
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -2230,6 +2270,14 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
           </div>
         </div>
       )}
+      
+      {/* Insufficient Credits Modal */}
+      <InsufficientCreditsModal
+        isOpen={showInsufficientCreditsModal}
+        onClose={() => setShowInsufficientCreditsModal(false)}
+        requiredCredits={getFunctionById(type)?.creditCost || 5}
+        functionName={title}
+      />
     </div>
   );
 }; 

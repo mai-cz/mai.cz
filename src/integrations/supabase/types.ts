@@ -1661,6 +1661,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_credits: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          monthly_limit: number
+          monthly_used: number
+          last_reset_date: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          monthly_limit?: number
+          monthly_used?: number
+          last_reset_date?: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          monthly_limit?: number
+          monthly_used?: number
+          last_reset_date?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       community_stats: {

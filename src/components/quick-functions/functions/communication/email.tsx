@@ -125,5 +125,6 @@ export const emailFunction: QuickFunction = {
   badge: '⚡ Nejrychlejší',
   useCaseRelevance: ['customer-service', 'marketing', 'automation'],
   formFields,
-  generatePrompt
+  generatePrompt,
+  creditCost: 3 // základní funkce
 }; 
