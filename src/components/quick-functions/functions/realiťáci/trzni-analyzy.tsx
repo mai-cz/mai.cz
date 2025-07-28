@@ -172,6 +172,7 @@ export const marketAnalysisFunction: QuickFunction = {
   title: 'Tržní analýzy',
   description: 'Komplexní analýzy realitního trhu, ocenění a investiční doporučení',
   icon: <TrendingUp className="w-4 h-4" />,
+  image: '/trzni-analyzy-reality.png',
   category: 'realiťáci',
   tier: 'high',
   badge: 'Analýzy',

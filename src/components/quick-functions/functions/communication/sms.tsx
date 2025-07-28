@@ -111,15 +111,16 @@ const generatePrompt = (data: any): string => {
 };
 
 export const smsFunction: QuickFunction = {
-  id: 'sms',
-  title: 'SMS zpráva',
-  description: 'Napíšeme SMS, kterou si zákazník přečte.',
+  id: 'sms-message',
+  title: 'SMS zprávy',
+  description: 'Krátké a výstižné SMS zprávy pro různé účely - marketing, pozvánky, připomínky',
   icon: React.createElement(MessageSquare, { className: "h-4 w-4" }),
-  image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=200&fit=crop&crop=entropy&auto=format&q=80',
+  image: '/email-odpoved.png', // Použiju existující obrázek pro komunikaci
   category: 'ai-tools',
   tier: 'high',
-  badge: '📱 SMS',
-  useCaseRelevance: ['customer-service', 'marketing'],
+  badge: 'SMS',
+  useCaseRelevance: ['sms-marketing', 'customer-communication'],
   formFields,
-  generatePrompt
+  generatePrompt,
+  roiScore: 7
 }; 

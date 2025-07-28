@@ -160,6 +160,7 @@ export const propertyPresentationFunction: QuickFunction = {
   title: 'Prezentace objektů',
   description: 'Kompletní prezentační materiály pro nemovitosti a investiční objekty',
   icon: <Presentation className="w-4 h-4" />,
+  image: '/prezentace-objektu.png',
   category: 'realiťáci',
   tier: 'high',
   badge: 'Prezentace',

@@ -260,30 +260,68 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       Jak to funguje?
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-3xl">
                     <DialogHeader>
-                      <DialogTitle>Jak fungují AI Funkce?</DialogTitle>
+                      <DialogTitle className="flex items-center gap-3 text-xl">
+                        <Sparkles className="w-6 h-6 text-primary" />
+                        Jak fungují rychlé funkce?
+                      </DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-8">
+                    
+                    <div className="space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="text-center p-6 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-                          <div className="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-lg">1</div>
-                          <h3 className="font-semibold mb-2">Klikni na funkci</h3>
-                          <p className="text-sm text-muted-foreground">Vyberte nástroj podle vašich potřeb</p>
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">1</span>
+                          </div>
+                          <h3 className="font-bold text-foreground">Vyberte funkci</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">Klikněte na rychlou funkci podle vašich potřeb - email, obsah, analýzy a další</p>
                         </div>
-                        <div className="text-center p-6 rounded-xl bg-green-50 dark:bg-green-900/20">
-                          <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-lg">2</div>
-                          <h3 className="font-semibold mb-2">Vyplň formulář</h3>
-                          <p className="text-sm text-muted-foreground">Zadejte základní informace</p>
+                        
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">2</span>
+                          </div>
+                          <h3 className="font-bold text-foreground">Vyplňte formulář</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">Zadejte základní informace - téma, cílovou skupinu nebo požadavky</p>
                         </div>
-                        <div className="text-center p-6 rounded-xl bg-purple-50 dark:bg-purple-900/20">
-                          <div className="w-12 h-12 bg-purple-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-lg">3</div>
-                          <h3 className="font-semibold mb-2">Stáhni výsledek</h3>
-                          <p className="text-sm text-muted-foreground">AI vytvoří perfektní obsah</p>
+                        
+                        <div className="text-center space-y-3">
+                          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center mx-auto">
+                            <span className="text-lg font-bold text-primary-foreground">3</span>
+                          </div>
+                          <h3 className="font-bold text-foreground">Získejte výsledek</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">AI vygeneruje perfektní obsah připravený k okamžitému použití</p>
                         </div>
                       </div>
+
+                      <div className="bg-transparent dark:bg-slate-800/20 rounded-2xl p-6 border border-border/30">
+                        <h4 className="font-bold text-foreground mb-4 flex items-center gap-2">
+                          <Play className="w-5 h-5" />
+                          Podívejte se, jak to funguje:
+                        </h4>
+                        
+                        <div className="relative bg-slate-900 rounded-xl overflow-hidden aspect-video mb-4">
+                          <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-primary/50 flex items-center justify-center">
+                            <div className="text-center text-white">
+                              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer hover:bg-white/30 transition-colors duration-200 backdrop-blur-sm">
+                                <Play className="w-7 h-7 ml-1" />
+                              </div>
+                              <p className="text-sm font-medium mb-1">
+                                Klikněte pro přehrání
+                              </p>
+                              <p className="text-xs opacity-75">Ukázka rychlých funkcí (2:30)</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="text-center">
-                        <Button onClick={() => setIsHelpDialogOpen(false)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                        <Button 
+                          onClick={() => setIsHelpDialogOpen(false)} 
+                          size="lg"
+                          className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                        >
                           Rozumím, vyberu si funkci
                         </Button>
                       </div>
@@ -377,23 +415,50 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       <img 
                         src={func.image} 
                         alt={func.title}
-                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-102"
+                        className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-102 ${
+                          func.badge.includes('Připravuje se') ? 'opacity-60 grayscale-[0.3]' : ''
+                        }`}
                         loading="lazy"
                         decoding="async"
                         onLoad={(e) => {
                           // Fade in efekt po načtení
-                          e.currentTarget.style.opacity = '1';
+                          e.currentTarget.style.opacity = func.badge.includes('Připravuje se') ? '0.6' : '1';
                         }}
-                        style={{ opacity: 0, transition: 'opacity 0.3s ease-in-out' }}
+                        style={{ 
+                          opacity: 0, 
+                          transition: 'opacity 0.3s ease-in-out',
+                          filter: func.badge.includes('Připravuje se') ? 'grayscale(0.3)' : 'none'
+                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/30 transition-all duration-200" />
+                      
+                      {/* Jemný "Připravuje se" tag */}
+                      {func.badge.includes('Připravuje se') && (
+                        <div className="absolute top-2 left-2 px-2 py-1 bg-amber-50/95 dark:bg-amber-900/90 text-amber-600 dark:text-amber-300 text-xs font-medium rounded-md shadow-sm backdrop-blur-sm border border-amber-200/50 dark:border-amber-700/50">
+                          <div className="flex items-center gap-1">
+                            <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>
+                            Připravuje se
+                          </div>
+                        </div>
+                      )}
+                      
                       <div className="absolute top-2 right-2 p-1.5 bg-white/90 dark:bg-gray-800/90 text-gray-600 dark:text-gray-300 rounded-lg shadow-sm backdrop-blur-sm">
                         {func.icon}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-6xl opacity-70 transition-all duration-200 group-hover:scale-105">
+                    <div className={`text-6xl transition-all duration-200 group-hover:scale-105 ${
+                      func.badge.includes('Připravuje se') ? 'opacity-50' : 'opacity-70'
+                    }`}>
                       {func.icon}
+                      {func.badge.includes('Připravuje se') && (
+                        <div className="absolute top-2 left-2 px-2 py-1 bg-amber-50/95 dark:bg-amber-900/90 text-amber-600 dark:text-amber-300 text-xs font-medium rounded-md shadow-sm backdrop-blur-sm border border-amber-200/50 dark:border-amber-700/50">
+                          <div className="flex items-center gap-1">
+                            <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>
+                            Připravuje se
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

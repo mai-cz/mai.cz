@@ -187,13 +187,13 @@ VYTVOŘEŠ NEJKOMPLEXNĚJŠÍ TECHNICKÝ POPIS - MUSÍ BÝT IMPOZANTNÍ!
 export const technicalDescriptionFunction: QuickFunction = {
   id: 'technical-description',
   title: 'Technické popisy',
-  description: 'Odborné technické popisy vozidel pro pojišťovny, znalce a autobazary',
+  description: 'Podrobné technické popisy vozidel pro inzeráty a produktové katalogy',
   icon: <Settings className="w-4 h-4" />,
   image: '/technicke-popisy.png',
   category: 'auto-moto',
-  tier: 'high',
-  badge: 'Technika',
+  tier: 'medium',
+  badge: 'Technické',
   formFields: technicalDescriptionFields,
   generatePrompt: generateTechnicalDescriptionPrompt,
-  useCaseRelevance: ['technicka_dokumentace', 'pojistne_udalosti', 'auto_expert']
+  useCaseRelevance: ['auto_dealer', 'prodej_vozidel', 'inzeraty_vozidel', 'technicke_specifikace']
 }; 

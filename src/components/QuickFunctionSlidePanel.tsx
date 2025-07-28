@@ -709,6 +709,74 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         }
       }
 
+      // List of functions that don't have edge implementations yet
+      const unimplementedFunctions = new Set([
+        'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
+        'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
+        'return-exchange-email', 'cross-sell-recommendations',
+        'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
+        'photo-description-guide', 'buyer-inquiry-responses',
+        'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
+        'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
+        'property-listing', 'property-presentation', 'realitaci-automatic-responses',
+        'client-communication', 'market-analysis', 'email-followup',
+        'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
+        'warranty-docs', 'safety-inspections', 'follow-up-communication',
+        'seasonal-campaigns', 'buyer-inquiry-response', 'technical-description',
+        'service-communication',
+        'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
+        'time-estimation', 'invoicing-communication', 'portfolio-presentation',
+        'business-plany', 'investor-pitche', 'financni-analyzy',
+        'marketing-strategie', 'team-komunikace',
+        'text-summary-notes', 'essay-academic-paper', 'academic-presentation', 'study-plan'
+      ]);
+
+      // Check if current function is unimplemented
+      console.log('Checking function:', type, 'Is unimplemented:', unimplementedFunctions.has(type));
+      if (unimplementedFunctions.has(type)) {
+        // Show "Připravujeme" message instead of trying to call edge function
+        setTimeout(() => {
+          setGeneratedContent(`
+            <div class="text-center p-8 bg-gradient-to-br from-primary/10 to-primary/20 rounded-2xl border border-border/30">
+              <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <svg class="w-8 h-8 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold text-foreground mb-4">
+                Připravujeme pro vás
+              </h3>
+              <p class="text-muted-foreground leading-relaxed mb-6">
+                Tato funkce je aktuálně ve vývoji. Brzy bude k dispozici s nejmodernějšími AI technologiemi pro nejlepší výsledky.
+              </p>
+              <div class="bg-white/50 dark:bg-white/5 rounded-xl p-4 border border-border/30">
+                <div class="flex items-center justify-center gap-2 text-primary">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span class="font-medium text-sm">
+                    Mezitím můžete využít naše ostatní rychlé funkce
+                  </span>
+                </div>
+              </div>
+            </div>
+          `);
+          setHasGenerated(true);
+          
+          toast({
+            title: "🚀 Připravujeme pro vás",
+            description: "Tato funkce bude brzy k dispozici",
+          });
+        }, 3000); // Show loading for 3 seconds to maintain UX consistency
+        
+        setTimeout(() => {
+          setIsGenerating(false);
+          setIsRegenerating(false);
+        }, 3200);
+        
+        return;
+      }
+
       // Map function IDs to edge function names
       const functionIdToEdgeFunctionMap: Record<string, string> = {
         'buyer-inquiry-response': 'buyer-inquiry-responses',
@@ -1673,7 +1741,7 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
       />
       
       {/* Main Modal */}
-      <div className={`relative w-full max-w-7xl max-h-[90vh] ${modalClasses.panel} transition-all duration-500 ease-in-out ${
+      <div className={`relative w-full max-w-5xl max-h-[90vh] ${modalClasses.panel} transition-all duration-500 ease-in-out ${
         isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
       }`}>
         {/* Header */}
@@ -1731,10 +1799,62 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
           </div>
         </div>
 
-        {/* Split Content */}
-        <div className="flex h-full max-h-[calc(90vh-8rem)]">
-          {/* Left Side - Form (50%) */}
-          <div className="flex-1 flex flex-col border-r border-border bg-muted/20 dark:bg-muted/10 relative">
+        {/* Content - Check for unimplemented functions first */}
+        {(() => {
+          const unimplementedFunctions = new Set([
+            'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
+            'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
+            'return-exchange-email', 'cross-sell-recommendations',
+            'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
+            'photo-description-guide', 'buyer-inquiry-responses',
+            'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
+            'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
+            'property-listing', 'property-presentation', 'realitaci-automatic-responses',
+            'client-communication', 'market-analysis', 'email-followup',
+            'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
+            'warranty-docs', 'safety-inspections', 'follow-up-communication',
+            'seasonal-campaigns', 'buyer-inquiry-response', 'technical-description',
+            'service-communication',
+            'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
+            'time-estimation', 'invoicing-communication', 'portfolio-presentation',
+            'business-plany', 'investor-pitche', 'financni-analyzy',
+            'marketing-strategie', 'team-komunikace',
+            'text-summary-notes', 'essay-academic-paper', 'academic-presentation', 'study-plan'
+          ]);
+
+          if (unimplementedFunctions.has(type)) {
+            return (
+              <div className="p-8 flex items-center justify-center min-h-[60vh]">
+                <div className="text-center max-w-lg mx-auto">
+                  <div className="bg-gradient-to-br from-primary/10 to-primary/20 dark:from-primary/20 dark:to-primary/30 rounded-2xl p-8 border border-border/30">
+                    <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                      <Sparkles className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-foreground mb-4">
+                      Připravujeme pro vás
+                    </h3>
+                    <p className="text-muted-foreground leading-relaxed mb-6">
+                      Tato funkce je aktuálně ve vývoji. Brzy bude k dispozici s nejmodernějšími AI technologiemi pro nejlepší výsledky.
+                    </p>
+                    <div className="bg-white/50 dark:bg-white/5 rounded-xl p-4 border border-border/30">
+                      <div className="flex items-center justify-center gap-2 text-primary">
+                        <Lightbulb className="w-4 h-4" />
+                        <span className="font-medium text-sm">
+                          Mezitím můžete využít naše ostatní rychlé funkce
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // Return normal form for implemented functions
+          return (
+            <div className="flex h-full max-h-[calc(90vh-8rem)]">
+              {/* Left Side - Form (50%) */}
+              <div className="flex-1 flex flex-col border-r border-border bg-muted/20 dark:bg-muted/10 relative">
             {/* Form Content - Scrollable */}
             <div className={`${modalClasses.content} overflow-y-auto flex-1`}>
               <div className="p-6 space-y-8">
@@ -2061,6 +2181,8 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
             )}
           </div>
         </div>
+          );
+        })()}
       </div>
 
       {/* Vehicle Platform Preview Modal */}
