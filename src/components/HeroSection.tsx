@@ -24,7 +24,7 @@ const HeroSection = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/hledat?q=${encodeURIComponent(searchQuery)}`);
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
   };
 
@@ -157,7 +157,7 @@ const HeroSection = () => {
           <div className="flex flex-wrap justify-center gap-4 mb-8">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-purple-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Zap className="h-4 w-4 text-agent-purple dark:text-blue-400" />
-              <span className="text-sm text-gray-700 dark:text-muted-foreground">100+ AI agentů</span>
+              <span className="text-sm text-gray-700 dark:text-muted-foreground">100+ AI Funkcí</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-blue-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Globe className="h-4 w-4 text-agent-blue dark:text-blue-400" />
@@ -165,7 +165,7 @@ const HeroSection = () => {
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-orange-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Users className="h-4 w-4 text-agent-orange dark:text-blue-400" />
-              <span className="text-sm text-gray-700 dark:text-muted-foreground">1000+ uživatelů</span>
+              <span className="text-sm text-gray-700 dark:text-muted-foreground">AI Komunita</span>
             </div>
           </div>
           

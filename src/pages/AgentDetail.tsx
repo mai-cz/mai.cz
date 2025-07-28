@@ -227,9 +227,10 @@ const AgentDetail = () => {
         totalUsers={agentStats.totalUsers}
       />
       
-      <BlurOverlayWrapper isBlurred={shouldBlurContent}>
-        <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} agent={agent} />
-        
+      {/* Video section - always visible */}
+      <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} agent={agent} />
+      
+      <BlurOverlayWrapper isBlurred={shouldBlurContent}>        
         <AgentFeatures agent={agent} />
         
         <AgentStats agentStats={agentStats} agent={agent} />

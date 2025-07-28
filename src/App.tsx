@@ -105,6 +105,7 @@ function App() {
               <Route path="/agenti" element={<AgentsPage />} />
               <Route path="/agenti/:slug" element={<AgentDetail />} />
               <Route path="/hledat" element={<SearchResults />} />
+              <Route path="/search" element={<SearchResults />} />
               <Route path="/ucet" element={<AuthPage />} />
               <Route path="/prihlaseni" element={<AuthPage />} />
               <Route path="/registrace" element={<AuthPage />} />
