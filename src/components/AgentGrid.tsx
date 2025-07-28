@@ -46,7 +46,8 @@ import {
   Brain,
   Mic,
   Car,
-  Target
+  Target,
+  Play
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
@@ -531,6 +532,38 @@ const AgentGrid = () => {
               Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to.<br/>
               <span className="font-semibold">Zdarma, bez závazků, bez kreditní karty.</span>
             </p>
+            
+            {/* Video preview platformy */}
+            <div className="max-w-2xl mx-auto mb-8">
+              <div className="relative rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500 group">
+                <video 
+                  src="/preview-fast.mp4"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  style={{ aspectRatio: '16/9' }}
+                >
+                  {/* Fallback pro prohlížeče, které nepodporují video */}
+                  <img 
+                    src="/platform-dashboard.png" 
+                    alt="MAI.cz platforma - Dashboard rozhraní"
+                    className="w-full h-auto object-cover"
+                  />
+                </video>
+                
+                {/* Hover overlay s play indikací */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-black/0 opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-center justify-center">
+                  <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-full p-4 transform scale-75 group-hover:scale-100 transition-all duration-300 shadow-lg">
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <Play className="h-5 w-5" />
+                      <span className="text-sm font-medium">Sledujte ukázku</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
               <Button 
