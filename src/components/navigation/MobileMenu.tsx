@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Bot } from "lucide-react";
+import { Menu, Home, FileText, MessagesSquare, Settings, Shield, Bot, CreditCard } from "lucide-react";
 import UserMenu from "./UserMenu";
 // import PlatformSearch from "./PlatformSearch";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/agenti", label: "Agenti", icon: <Bot className="h-5 w-5" /> },
     { path: "/obsah", label: "Demo", icon: <FileText className="h-5 w-5" /> },
+    { path: "/cenik", label: "Ceník", icon: <CreditCard className="h-5 w-5" /> },
     { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 

@@ -6,7 +6,7 @@ import NotificationDropdown from "./navigation/NotificationDropdown";
 // import PlatformSearch from "./navigation/PlatformSearch";
 import Logo from "./Logo";
 
-import { Home, Settings, FileText, MessagesSquare, LayoutDashboard, Bot } from "lucide-react";
+import { Home, Settings, FileText, MessagesSquare, LayoutDashboard, Bot, CreditCard } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Button } from "./ui/button";
@@ -31,6 +31,7 @@ const Navbar = () => {
     { path: "/platforma", label: "Platforma", icon: <Settings className="h-5 w-5" /> },
     { path: "/agenti", label: "Agenti", icon: <Bot className="h-5 w-5" /> },
     { path: "/obsah", label: "Demo", icon: <FileText className="h-5 w-5" /> },
+    { path: "/cenik", label: "Ceník", icon: <CreditCard className="h-5 w-5" /> },
     { path: user ? "/dashboard/komunita" : "/komunita", label: "Komunita", icon: <MessagesSquare className="h-5 w-5" /> },
   ];
 
