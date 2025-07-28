@@ -33,6 +33,7 @@ export const CreditsManagement: React.FC = () => {
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [creditAmount, setCreditAmount] = useState<number>(10);
   const [isAddingCredits, setIsAddingCredits] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   
   const { addCredits, formatCreditsAsCurrency } = useCredits();
   const { toast } = useToast();
@@ -46,10 +47,11 @@ export const CreditsManagement: React.FC = () => {
       const { data: adminUsers, error: adminError } = await supabase.functions.invoke('admin-users');
       if (adminError) throw adminError;
 
-      // Získej kreditové zůstatky
+      // Získej kreditové zůstatky s aktuálními daty
       const { data: creditsData, error: creditsError } = await supabase
         .from('user_credits')
-        .select('user_id, balance, updated_at');
+        .select('user_id, balance, updated_at')
+        .order('updated_at', { ascending: false });
 
       if (creditsError) throw creditsError;
 
@@ -67,6 +69,7 @@ export const CreditsManagement: React.FC = () => {
       });
 
       setUsers(usersWithCredits);
+      setLastRefresh(new Date());
     } catch (error) {
       console.error('Error fetching users with credits:', error);
       toast({
@@ -104,10 +107,35 @@ export const CreditsManagement: React.FC = () => {
           description: `Přidáno ${formatCreditsAsCurrency(creditAmount)} uživateli`,
         });
         
-        // Resetuj formulář a obnov data
+        // Ulož userId před resetem
+        const userIdToUpdate = selectedUserId;
+        const creditsToAdd = creditAmount;
+        
+        // Resetuj formulář
         setSelectedUserId('');
         setCreditAmount(10);
-        fetchUsersWithCredits();
+        
+        // Aktualizuj lokálně data pro okamžitou odezvu
+        setUsers(prevUsers => 
+          prevUsers.map(user => {
+            if (user.id === userIdToUpdate) {
+              const currentBalance = user.credits?.balance || 0;
+              return {
+                ...user,
+                credits: {
+                  balance: currentBalance + creditsToAdd,
+                  updated_at: new Date().toISOString()
+                }
+              };
+            }
+            return user;
+          })
+        );
+        
+        // Po krátké chvíli obnov data z databáze pro konzistenci
+        setTimeout(async () => {
+          await fetchUsersWithCredits();
+        }, 1500);
       } else {
         throw new Error(result.error);
       }
@@ -248,13 +276,39 @@ export const CreditsManagement: React.FC = () => {
       {/* Seznam uživatelů */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
-            Správa uživatelských kreditů
-          </CardTitle>
-          <CardDescription>
-            Přehled kreditových zůstatků všech uživatelů
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Správa uživatelských kreditů
+              </CardTitle>
+              <CardDescription>
+                Přehled kreditových zůstatků všech uživatelů
+                {lastRefresh && (
+                  <span className="block text-xs text-muted-foreground mt-1">
+                    Poslední obnovení: {lastRefresh.toLocaleTimeString('cs-CZ')}
+                  </span>
+                )}
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchUsersWithCredits}
+              disabled={loading}
+            >
+              {loading ? (
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Obnovit
+                </>
+              )}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Vyhledávání */}
