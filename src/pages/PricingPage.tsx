@@ -1,16 +1,62 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Sparkles, Zap, Crown, Building2, Star, Coins, Loader2, Rocket, ArrowRight } from 'lucide-react';
-import { useSubscription } from '@/hooks/useSubscription';
+import { CheckCircle, Sparkles, Zap, Crown, Building2, Star, Coins, Rocket, ArrowRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Helmet } from 'react-helmet';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate } from 'react-router-dom';
 
+// Statická data převzatá z databáze
+const STATIC_SUBSCRIPTION_PLANS = [
+  {
+    id: "free",
+    name: "Zdarma",
+    description: "Začněte zdarma s rychlými funkcemi",
+    price_monthly: 0,
+    price_yearly: 0,
+    features: ["50 kreditů měsíčně", "Rychlé funkce", "AI komunita"],
+    max_agents: 0,
+    max_storage_gb: 1,
+    is_active: true
+  },
+  {
+    id: "starter",
+    name: "Starter",
+    description: "Ideální pro začátečníky a jednotlivce",
+    price_monthly: 490,
+    price_yearly: 4900,
+    features: ["500 kreditů měsíčně", "Neomezeně rychlých funkcí", "1 AI agent", "Základní podpora", "AI komunita"],
+    max_agents: 1,
+    max_storage_gb: 10,
+    is_active: true
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    description: "Pro pokročilé uživatele a malé týmy",
+    price_monthly: 1490,
+    price_yearly: 14900,
+    features: ["2000 kreditů měsíčně", "Neomezeně rychlých funkcí", "3 AI agenti", "Základní podpora", "AI komunita", "Analýzy a reporty"],
+    max_agents: 3,
+    max_storage_gb: 100,
+    is_active: true
+  },
+  {
+    id: "business",
+    name: "Business",
+    description: "Pro větší týmy a pokročilé projekty",
+    price_monthly: 4990,
+    price_yearly: 49900,
+    features: ["10000 kreditů měsíčně", "Neomezeně rychlých funkcí", "Neomezeně AI agentů", "Analýzy a reporty", "Prioritní podpora", "1 funkce na míru měsíčně"],
+    max_agents: -1,
+    max_storage_gb: 100,
+    is_active: true
+  }
+];
+
 const PricingPage = () => {
-  const { subscriptionPlans, loading: subscriptionLoading, getMonthlyCredits } = useSubscription();
   const navigate = useNavigate();
 
   const creditExamples = [
@@ -41,89 +87,43 @@ const PricingPage = () => {
     }
   ];
 
-  if (subscriptionLoading) {
-    return (
-      <>
-        <Helmet>
-          <title>Ceník - MAI.cz | AI Agenti pro váš byznys</title>
-          <meta name="description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb - od Free plánu po Enterprise řešení. Nevyužité kredity se přenášejí." />
-        </Helmet>
-        <div className="min-h-screen bg-gray-50">
-          <Navbar />
-          <div className="flex items-center justify-center pt-32">
-            <Loader2 className="h-8 w-8 animate-spin" />
-          </div>
-          <Footer />
-        </div>
-      </>
-    );
-  }
+  // Převod statických dat na formát očekávaný komponentou
+  const plans = STATIC_SUBSCRIPTION_PLANS.map((plan) => {
+    // Získej kredity z features
+    const creditsFeature = plan.features.find(f => f.includes('kreditů měsíčně'));
+    const credits = creditsFeature ? parseInt(creditsFeature.split(' ')[0]) : 0;
 
-  // Převeď plány z databáze na display formát
-  const plans = subscriptionPlans.map(plan => {
-    let icon;
+    // Určí badge a styling podle plánu
     let badge = null;
+    let icon = Coins;
     let color = 'text-gray-600';
-    let bgColor = 'bg-gray-50';
+    let bgColor = 'bg-gray-100';
     let borderColor = 'border-gray-200';
 
-    switch (plan.id) {
-      case 'free':
-        icon = Star;
-        color = 'text-gray-600';
-        bgColor = 'bg-gray-50';
-        borderColor = 'border-gray-200';
-        break;
-      case 'starter':
-        icon = Zap;
-        badge = 'Nejpopulárnější';
-        color = 'text-blue-600';
-        bgColor = 'bg-blue-50';
-        borderColor = 'border-blue-200';
-        break;
-      case 'pro':
-        icon = Rocket;
-        badge = 'Doporučujeme';
-        color = 'text-purple-600';
-        bgColor = 'bg-purple-50';
-        borderColor = 'border-purple-200';
-        break;
-      case 'business':
-        icon = Building2;
-        badge = 'Enterprise';
-        color = 'text-emerald-600';
-        bgColor = 'bg-emerald-50';
-        borderColor = 'border-emerald-200';
-        break;
-      default:
-        icon = Star;
-    }
-
-    // Získej kredity pro daný plán - správné množství podle plánu
-    let credits;
-    switch (plan.id) {
-      case 'free':
-        credits = 50;
-        break;
-      case 'starter':
-        credits = 500;
-        break;
-      case 'pro':
-        credits = 2000;
-        break;
-      case 'business':
-        credits = 10000;
-        break;
-      default:
-        credits = plan.monthly_credits || getMonthlyCredits();
+    if (plan.id === 'starter') {
+      badge = 'Nejoblíbenější';
+      icon = Zap;
+      color = 'text-blue-600';
+      bgColor = 'bg-blue-100';
+      borderColor = 'border-blue-300';
+    } else if (plan.id === 'pro') {
+      badge = 'Nejlepší hodnota';
+      icon = Star;
+      color = 'text-purple-600';
+      bgColor = 'bg-purple-100';
+      borderColor = 'border-purple-300';
+    } else if (plan.id === 'business') {
+      badge = 'Enterprise';
+      icon = Crown;
+      color = 'text-orange-600';
+      bgColor = 'bg-orange-100';
+      borderColor = 'border-orange-300';
     }
 
     return {
       id: plan.id,
       name: plan.name,
-      description: plan.description || (plan.id === 'free' ? 'Pro začátečníky' : 
-                   plan.id === 'starter' ? 'Pro jednotlivce' : 
-                   plan.id === 'pro' ? 'Pro profesionály' : 'Pro týmy a firmy'),
+      description: plan.description,
       price: plan.price_monthly,
       period: plan.price_monthly === 0 ? 'navždy' : 'měsíčně',
       credits,
@@ -133,40 +133,7 @@ const PricingPage = () => {
       color,
       bgColor,
       borderColor,
-      features: plan.features.length > 0 ? plan.features : (
-        plan.id === 'free' ? [
-          `${credits} kreditů měsíčně`,
-          'Základní rychlé funkce',
-          'Komunitní přístup',
-          'Email podpora'
-        ] : plan.id === 'starter' ? [
-          `${credits} kreditů měsíčně`,
-          'Všechny rychlé funkce',
-          'AI agenti (Monstera)',
-          'Moje značka profil',
-          'Prioritní podpora',
-          'Nevyužité kredity se přenášejí'
-        ] : plan.id === 'pro' ? [
-          `${credits} kreditů měsíčně`,
-          'Všechny funkce Starter',
-          'Pokročilé AI analýzy',
-          'Bulk operace',
-          'API přístup',
-          'Vlastní brand nastavení',
-          'Týmová spolupráce (až 3 uživatelé)',
-          'Nevyužité kredity se přenášejí'
-        ] : [
-          `${credits} kreditů měsíčně`,
-          'Všechny funkce Pro',
-          'Neomezený počet uživatelů',
-          'Dedikovaný account manager',
-          'SLA 99.9% uptime',
-          'Vlastní integrace',
-          'White-label možnosti',
-          'Pokročilé reporty a analytiky',
-          'Nevyužité kredity se přenášejí'
-        ]
-      )
+      features: plan.features
     };
   });
 
@@ -206,8 +173,8 @@ const PricingPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
               {plans.map((plan) => {
                 const IconComponent = plan.icon;
-                const isPopular = plan.badge === 'Nejpopulárnější';
-                const isRecommended = plan.badge === 'Doporučujeme';
+                const isPopular = plan.badge === 'Nejoblíbenější';
+                const isRecommended = plan.badge === 'Nejlepší hodnota';
                 
                 return (
                   <Card 
@@ -305,7 +272,7 @@ const PricingPage = () => {
             {/* CTA tlačítko pod kartami */}
             <div className="text-center mt-12">
               <Button 
-                onClick={() => navigate('/ucet')}
+                onClick={() => navigate('/registrace')}
                 size="lg"
                 className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-10 py-4 text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 rounded-xl"
               >
@@ -319,117 +286,186 @@ const PricingPage = () => {
           </div>
         </div>
 
-        {/* Jak fungují kredity */}
-        <div className="bg-gray-50 border-t border-gray-100">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-yellow-50 px-4 py-2 rounded-full text-sm font-medium text-yellow-700 mb-6">
-                <Coins className="h-4 w-4" />
-                Kreditový systém
+        {/* Jak fungují kredity - více prostoru a hloubky */}
+        <div className="bg-gradient-to-br from-blue-50/20 via-white to-purple-50/20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full text-sm font-medium text-blue-700 mb-6 shadow-sm border border-blue-100/50">
+                <Coins className="h-5 w-5" />
+                Systém kreditů
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
                 Jak fungují kredity?
               </h2>
-              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                Jednoduché a transparentní. Každá AI funkce má jasně stanovenou cenu v kreditech.
+              <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                Každá AI funkce spotřebuje určitý počet kreditů podle složitosti úkolu. 
+                U placených plánů se nevyužité kredity přenášejí do dalšího měsíce.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              {/* Levý sloupec - vysvětlení */}
-              <div className="space-y-8">
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+              {creditExamples.map((example, index) => (
+                <Card key={index} className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-blue-200/50 transition-all duration-500 hover:-translate-y-2 group">
+                  <CardContent className="p-8">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-gray-900 text-lg group-hover:text-blue-700 transition-colors">{example.action}</h3>
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-700 text-sm px-3 py-1.5 font-semibold">
+                        {example.credits} kreditů
+                      </Badge>
+                    </div>
+                    <p className="text-gray-600 text-sm leading-relaxed">{example.description}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Vysvětlení systému */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+              <Card className="bg-gradient-to-br from-blue-50 to-blue-100/50 border border-blue-200/50">
+                <CardContent className="p-8">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                      <Star className="h-6 w-6 text-blue-600" />
+                    <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+                      <Star className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Free plán</h3>
-                      <p className="text-sm text-gray-600">50 kreditů každý měsíc</p>
+                      <h3 className="font-bold text-gray-900 text-lg">Free plán</h3>
+                      <p className="text-blue-700 font-medium">50 kreditů měsíčně</p>
                     </div>
                   </div>
-                  <p className="text-gray-700 text-sm">
+                  <p className="text-gray-700 leading-relaxed">
                     Kredity se resetují na začátku každého měsíce. Nevyužité kredity se neukládají.
+                    Ideální pro vyzkoušení platformy.
                   </p>
-                </div>
+                </CardContent>
+              </Card>
 
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <Card className="bg-gradient-to-br from-purple-50 to-purple-100/50 border border-purple-200/50">
+                <CardContent className="p-8">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                      <Crown className="h-6 w-6 text-purple-600" />
+                    <div className="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center">
+                      <Crown className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Placené plány</h3>
-                      <p className="text-sm text-gray-600">Kredity se přenášejí</p>
+                      <h3 className="font-bold text-gray-900 text-lg">Placené plány</h3>
+                      <p className="text-purple-700 font-medium">Kredity se přenášejí</p>
                     </div>
                   </div>
-                  <p className="text-gray-700 text-sm">
+                  <p className="text-gray-700 leading-relaxed">
                     Každý měsíc dostanete nové kredity + nevyužité z předchozího měsíce se přenesou.
+                    Nikdy nepřijdete o zaplacené kredity.
                   </p>
-                </div>
+                </CardContent>
+              </Card>
+            </div>
 
-                <div className="bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl p-6 border border-emerald-200">
-                  <h4 className="font-semibold text-gray-900 mb-3">Příklad (Starter plán):</h4>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Měsíc 1:</span>
-                      <span className="font-medium">500 kreditů</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Využijete:</span>
-                      <span className="text-red-600">-200 kreditů</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Zůstane:</span>
-                      <span className="font-medium">300 kreditů</span>
-                    </div>
-                    <hr className="my-2 border-emerald-200" />
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Měsíc 2:</span>
-                      <span className="font-medium">300 + 500 = 800 kreditů</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Pravý sloupec - příklady cen */}
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-6">
-                  Příklady cen funkcí
-                </h3>
-                <div className="space-y-4">
-                  {creditExamples.map((example, index) => (
-                    <div key={index} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-medium text-gray-900">
-                          {example.action}
-                        </h4>
-                        <div className="flex items-center gap-1">
-                          <Coins className="h-4 w-4 text-yellow-600" />
-                          <span className="font-bold text-gray-900">
-                            {example.credits}
-                          </span>
-                          <span className="text-gray-600 text-sm">kr</span>
-                        </div>
-                      </div>
-                      <p className="text-gray-600 text-sm">
-                        {example.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
-                  <p className="text-sm text-center text-gray-700">
-                    <strong>Tip:</strong> Starter plán pokryje cca 125 emailů nebo 62 LinkedIn postů měsíčně
-                  </p>
-                </div>
-              </div>
+            <div className="text-center">
+              <Button 
+                onClick={() => navigate('/registrace')}
+                size="lg"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-4 text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 rounded-xl"
+              >
+                Vyzkoušet zdarma
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+              <p className="text-gray-600 text-sm mt-4">
+                Začněte s 50 kredity zdarma, bez závazků
+              </p>
             </div>
           </div>
         </div>
 
-        {/* CTA sekce */}
+        {/* FAQ sekce - více prostoru a hloubky */}
+        <div className="bg-gradient-to-br from-gray-50/50 to-white border-t border-gray-100">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+                Často kladené otázky
+              </h2>
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Odpovědi na nejčastější dotazy o našem ceníku a systému kreditů
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-blue-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-blue-700 transition-colors">
+                    Přenášejí se nevyužité kredity?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Ano, u všech placených plánů se nevyužité kredity přenášejí do dalšího měsíce. 
+                    U free plánu se kredity resetují každý měsíc na 50 kreditů.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-purple-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-purple-700 transition-colors">
+                    Můžu změnit plán kdykoli?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Ano, plán můžete změnit kdykoli. Upgrade je okamžitý, downgrade se projeví 
+                    na začátku dalšího fakturačního cyklu.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-green-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-green-700 transition-colors">
+                    Jak se počítají kredity?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Každá AI funkce má přesně stanovenou spotřebu kreditů podle složitosti. 
+                    Jednoduché funkce stojí 3-5 kreditů, komplexní až 15 kreditů.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-orange-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-orange-700 transition-colors">
+                    Nabízíte slevy na roční platbu?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Ano, při roční platbě získáte 2 měsíce zdarma. To znamená úsporu 16,7% 
+                    oproti měsíční platbě.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Dodatečné otázky pro lepší pokrytí */}
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-blue-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-blue-700 transition-colors">
+                    Co když mi dojdou kredity?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Můžete upgradovat na vyšší plán nebo si dokoupit další kredity. 
+                    Platforma vás upozorní, když se blížíte k limitu.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:shadow-xl hover:border-purple-200/50 transition-all duration-500 group">
+                <CardContent className="p-8">
+                  <h3 className="font-bold text-gray-900 text-xl mb-4 group-hover:text-purple-700 transition-colors">
+                    Jak mohu zrušit předplatné?
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Předplatné můžete zrušit kdykoli v nastavení účtu. Zrušení se projeví 
+                    na konci aktuálního fakturačního období.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+
+        {/* Krásné čisté CTA na konci stránky */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -441,11 +477,11 @@ const PricingPage = () => {
             
             <div className="mb-8">
               <Button 
-                onClick={() => navigate('/ucet')}
+                onClick={() => navigate('/registrace')}
                 size="lg"
                 className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 py-4 text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
               >
-                Vyzkoušet zdarma
+                Vstoupit do platformy
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </div>
@@ -462,7 +498,7 @@ const PricingPage = () => {
             </div>
           </div>
         </div>
-        
+
         <Footer />
       </div>
     </>

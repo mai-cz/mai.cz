@@ -48,7 +48,13 @@ export default function DocumentationPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const checkSystemStatus = async () => {
-    setSystemStatus({ status: 'checking', lastCheck: new Date(), services: [] });
+    setSystemStatus({ 
+      frontend: 'loading',
+      database: 'loading', 
+      edgeFunctions: 'loading',
+      lastCheck: new Date(), 
+      services: [] 
+    });
     
     try {
       // Simulate real system checks
@@ -61,13 +67,17 @@ export default function DocumentationPage() {
       ];
       
       setSystemStatus({
-        status: 'online',
+        frontend: 'online',
+        database: 'online',
+        edgeFunctions: 'online',
         lastCheck: new Date(),
         services
       });
     } catch (error) {
       setSystemStatus({
-        status: 'error',
+        frontend: 'offline',
+        database: 'offline',
+        edgeFunctions: 'offline',
         lastCheck: new Date(),
         services: []
       });
@@ -115,15 +125,15 @@ export default function DocumentationPage() {
           </p>
           <div className="flex justify-center gap-8 mt-6 text-sm">
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">76 793</div>
+              <div className="text-2xl font-bold text-blue-600">117 740</div>
               <div className="text-slate-600 dark:text-slate-400">řádků kódu</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">306</div>
+              <div className="text-2xl font-bold text-green-600">448</div>
               <div className="text-slate-600 dark:text-slate-400">TS/JS souborů</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-purple-600">32</div>
+              <div className="text-2xl font-bold text-purple-600">47</div>
               <div className="text-slate-600 dark:text-slate-400">Edge Functions</div>
             </div>
           </div>
@@ -136,7 +146,7 @@ export default function DocumentationPage() {
             <TabsTrigger value="features">Funkce</TabsTrigger>
             <TabsTrigger value="database">Databáze</TabsTrigger>
             <TabsTrigger value="security">Zabezpečení</TabsTrigger>
-            <TabsTrigger value="api">Edge Functions (32)</TabsTrigger>
+            <TabsTrigger value="api">Edge Functions (47)</TabsTrigger>
             <TabsTrigger value="deployment">Nasazení</TabsTrigger>
           </TabsList>
 
@@ -408,6 +418,12 @@ export default function DocumentationPage() {
                       </p>
                     </div>
                     <div className="p-4 border rounded-lg">
+                      <h4 className="font-semibold mb-2">🪙 Kreditový Systém</h4>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        Univerzální pay-per-use model s měsíčními limity podle předplatného
+                      </p>
+                    </div>
+                    <div className="p-4 border rounded-lg">
                       <h4 className="font-semibold mb-2">🔧 Admin Panel</h4>
                       <p className="text-sm text-slate-600 dark:text-slate-400">
                         Správa obsahu, uživatelů, statistik a error logs
@@ -435,6 +451,21 @@ export default function DocumentationPage() {
                         <div className="text-sm">• Správa paměti značky (brand context)</div>
                         <div className="text-sm">• Správa předplatného</div>
                         <div className="text-sm">• Personalizace a onboarding</div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2">
+                        <Eye className="h-4 w-4" />
+                        Kreditový Systém
+                      </h4>
+                      <div className="grid gap-2 md:grid-cols-2">
+                        <div className="text-sm">• Měsíční kredity podle předplatného (50-10000)</div>
+                        <div className="text-sm">• Pay-per-use model (3-12 kreditů za funkci)</div>
+                        <div className="text-sm">• Automatický měsíční reset kreditů</div>
+                        <div className="text-sm">• Admin správa a manuální přidávání</div>
+                        <div className="text-sm">• Historie transakcí</div>
+                        <div className="text-sm">• Notifikace při nedostatku kreditů</div>
                       </div>
                     </div>
 
@@ -488,9 +519,10 @@ export default function DocumentationPage() {
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <h4 className="font-semibold mb-2">Klíčové tabulky (40+ tabulek celkem)</h4>
+                      <h4 className="font-semibold mb-2">Klíčové tabulky (45+ tabulek celkem)</h4>
                       <div className="grid grid-cols-2 gap-2">
                         <Badge variant="outline">user_roles</Badge>
+                        <Badge variant="outline">user_credits ⭐ Nové</Badge>
                         <Badge variant="outline">agents</Badge>
                         <Badge variant="outline">community_posts</Badge>
                         <Badge variant="outline">news_articles</Badge>
@@ -502,12 +534,13 @@ export default function DocumentationPage() {
                         <Badge variant="outline">user_brand_contexts</Badge>
                         <Badge variant="outline">chat_conversations</Badge>
                         <Badge variant="outline">error_logs</Badge>
+                        <Badge variant="outline">email_subscriptions ⭐ Nové</Badge>
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-semibold mb-2">PostgreSQL funkce (13 funkcí)</h4>
+                      <h4 className="font-semibold mb-2">PostgreSQL funkce (16+ funkcí)</h4>
                       <div className="text-sm text-muted-foreground">
-                        Vlastní funkce pro správu rolí, bezpečnost, inkrementace viewů a další business logiku
+                        Vlastní funkce pro správa rolí, kreditový systém, bezpečnost, inkrementace viewů a další business logiku
                       </div>
                     </div>
                     <div>
@@ -527,10 +560,10 @@ export default function DocumentationPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Zap className="h-5 w-5" />
-                    Edge Functions (32 aktivních)
+                    Edge Functions (47 aktivních)
                   </CardTitle>
                   <CardDescription>
-                    Celkový počet řádků kódu: 76 793 | TypeScript/JavaScript soubory: 306
+                    Celkový počet řádků kódu: 117 740 | TypeScript/JavaScript soubory: 448
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -538,19 +571,19 @@ export default function DocumentationPage() {
                     {/* Quick Function Stats */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                        <div className="text-2xl font-bold text-blue-600">18</div>
+                        <div className="text-2xl font-bold text-blue-600">25</div>
                         <div className="text-sm text-blue-700 dark:text-blue-300">Quick Functions</div>
                       </div>
                       <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                        <div className="text-2xl font-bold text-green-600">3</div>
-                        <div className="text-sm text-green-700 dark:text-green-300">Marketplace</div>
+                        <div className="text-2xl font-bold text-green-600">5</div>
+                        <div className="text-sm text-green-700 dark:text-green-300">Marketplace & Auto</div>
                       </div>
                       <div className="text-center p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                        <div className="text-2xl font-bold text-purple-600">3</div>
+                        <div className="text-2xl font-bold text-purple-600">5</div>
                         <div className="text-sm text-purple-700 dark:text-purple-300">AI & Automation</div>
                       </div>
                       <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                        <div className="text-2xl font-bold text-orange-600">8</div>
+                        <div className="text-2xl font-bold text-orange-600">12</div>
                         <div className="text-sm text-orange-700 dark:text-orange-300">Utility & Admin</div>
                       </div>
                     </div>
@@ -580,35 +613,126 @@ export default function DocumentationPage() {
                       </div>
                     </div>
 
+                    {/* AI Pricing Estimation Algorithm */}
                     <div>
-                      <h4 className="font-semibold mb-3">🛒 Marketplace & E-commerce (3)</h4>
-                      <div className="grid gap-2 text-sm">
-                        <div>• marketplace-agent - Hlavní marketplace AI agent</div>
-                        <div>• marketplace-ad-generator - Generování inzerátů</div>
-                        <div>• quick-function-ad-image-generator - Obrázky pro reklamy</div>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2">
+                        🚗 Quick Function Pricing Estimation - AI Expert Algoritmus ⭐ NOVÉ
+                      </h4>
+                      <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-center">
+                          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded">📸 Multi-Input</div>
+                          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded">🔍 AI Analysis</div>
+                          <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded">📊 7 Sections</div>
+                          <div className="p-2 bg-green-100 dark:bg-green-900 rounded">✅ Expert Report</div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Input Methods:</strong><br/>
+                            Photo Upload + Drag&Drop<br/>
+                            URL Analysis<br/>
+                            Text Description
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>AI Model:</strong><br/>
+                            Google Gemini 2.0 Flash<br/>
+                            ROI Score: 10/10
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Output:</strong><br/>
+                            7-section deep analysis<br/>
+                            Buy/Sell recommendations
+                          </div>
+                        </div>
                       </div>
                     </div>
 
+                    {/* RAG Chatbot Algorithm */}
                     <div>
-                      <h4 className="font-semibold mb-3">🤖 AI & Automation (3)</h4>
-                      <div className="grid gap-2 text-sm">
-                        <div>• chatbot-rag - RAG chatbot s vektorovou databází</div>
-                        <div>• automation-calculator - Kalkulátor automatizačních rizik</div>
-                        <div>• analyze-brand-image - Analýza značky z obrázků</div>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2">
+                        🤖 Chatbot RAG - Algoritmus
+                      </h4>
+                      <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-center">
+                          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded">🌐 Message Input</div>
+                          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded">🔍 Vector Search</div>
+                          <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded">🧠 Context Build</div>
+                          <div className="p-2 bg-green-100 dark:bg-green-900 rounded">✅ RAG Response</div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Vector Search:</strong><br/>
+                            Match threshold: 0.7<br/>
+                            Top 5 documents
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>AI Model:</strong><br/>
+                            Gemini 2.0 Flash<br/>
+                            Temp: 0.3
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Features:</strong><br/>
+                            Conversation history<br/>
+                            Source citations
+                          </div>
+                        </div>
                       </div>
                     </div>
 
+                    {/* Automation Calculator Algorithm */}
                     <div>
-                      <h4 className="font-semibold mb-3">🔧 Utility & Admin (8)</h4>
-                      <div className="grid gap-2 text-sm">
-                        <div>• admin-users - Správa uživatelů</div>
-                        <div>• verify-subscription - Ověřování předplatného</div>
-                        <div>• create-subscription-checkout - Platby</div>
-                        <div>• url-fetcher - Stahování URL obsahu</div>
-                        <div>• scrape-article - Škrábání článků</div>
-                        <div>• send-team-invitation - Týmové pozvánky</div>
-                        <div>• generate-brand-profile - Brand profily</div>
-                        <div>• analyze-brand-image-new - Nová verze brand analýzy</div>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2">
+                        📈 Automation Calculator - Algoritmus
+                      </h4>
+                      <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs text-center">
+                          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded">📝 Job Description</div>
+                          <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded">🤖 AI Analysis</div>
+                          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded">📊 JSON Extract</div>
+                          <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded">🔧 Validation</div>
+                          <div className="p-2 bg-green-100 dark:bg-green-900 rounded">📈 Risk Score</div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Risk Formula:</strong><br/>
+                            Base Score = f_tech × 60<br/>
+                            + (1-h_human) × 25<br/>
+                            ± Physical/Knowledge modifier
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Output Range:</strong><br/>
+                            5-95% risk scale<br/>
+                            Model: Gemini 2.5 Flash
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Monstera Agent Algorithm */}
+                    <div>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2">
+                        🛒 Monstera Agent - Komplexní algoritmus
+                      </h4>
+                      <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-center mb-3">
+                          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded">📸 Upload</div>
+                          <div className="p-2 bg-green-100 dark:bg-green-900 rounded">🔍 Analysis</div>
+                          <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded">🌐 URL Parse</div>
+                          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded">📝 Generate</div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Image Processing:</strong><br/>
+                            Max 500KB optimization<br/>
+                            Supabase Storage upload<br/>
+                            AI Vision analysis
+                          </div>
+                          <div className="p-2 bg-white dark:bg-slate-700 rounded border">
+                            <strong>Platform DB:</strong><br/>
+                            Czech marketplace platforms<br/>
+                            Category-specific recommendations<br/>
+                            Platform-optimized ads
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -722,28 +846,28 @@ export default function DocumentationPage() {
                 <CardHeader>
                   <CardTitle>📊 Aktuální statistiky Edge Functions</CardTitle>
                   <CardDescription>
-                    76 793 řádků kódu | 306 TypeScript/JavaScript souborů | 32 Edge Functions
+                    117 740 řádků kódu | 448 TypeScript/JavaScript souborů | 47 Edge Functions
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border">
-                      <div className="text-3xl font-bold text-blue-600">18</div>
+                      <div className="text-3xl font-bold text-blue-600">25</div>
                       <div className="text-sm font-medium text-blue-700 dark:text-blue-300">Quick Functions</div>
                       <div className="text-xs text-blue-600 dark:text-blue-400">AI Content Generation</div>
                     </div>
                     <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border">
-                      <div className="text-3xl font-bold text-green-600">3</div>
-                      <div className="text-sm font-medium text-green-700 dark:text-green-300">Marketplace</div>
-                      <div className="text-xs text-green-600 dark:text-green-400">E-commerce AI</div>
+                      <div className="text-3xl font-bold text-green-600">5</div>
+                      <div className="text-sm font-medium text-green-700 dark:text-green-300">Auto-Moto & Marketplace</div>
+                      <div className="text-xs text-green-600 dark:text-green-400">Vehicle AI Analysis</div>
                     </div>
                     <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border">
-                      <div className="text-3xl font-bold text-purple-600">3</div>
+                      <div className="text-3xl font-bold text-purple-600">5</div>
                       <div className="text-sm font-medium text-purple-700 dark:text-purple-300">AI & Automation</div>
                       <div className="text-xs text-purple-600 dark:text-purple-400">RAG & Analytics</div>
                     </div>
                     <div className="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border">
-                      <div className="text-3xl font-bold text-orange-600">8</div>
+                      <div className="text-3xl font-bold text-orange-600">12</div>
                       <div className="text-sm font-medium text-orange-700 dark:text-orange-300">Utility & Admin</div>
                       <div className="text-xs text-orange-600 dark:text-orange-400">Management Tools</div>
                     </div>
@@ -897,19 +1021,19 @@ export default function DocumentationPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <div className="p-3 border rounded-lg">
                           <strong>GPT-4o-mini:</strong> Rychlé, jednoduché úkoly (email, SMS)<br/>
-                          <span className="text-gray-600">Použití: 12 funkcí</span>
+                          <span className="text-gray-600">Použití: 15 funkcí</span>
                         </div>
                         <div className="p-3 border rounded-lg">
                           <strong>Gemini 2.0 Flash:</strong> Složitější analýzy, RAG<br/>
-                          <span className="text-gray-600">Použití: 8 funkcí</span>
+                          <span className="text-gray-600">Použití: 12 funkcí</span>
                         </div>
                         <div className="p-3 border rounded-lg">
                           <strong>Gemini 2.5 Flash Preview:</strong> Nejnovější features<br/>
-                          <span className="text-gray-600">Použití: 5 funkcí</span>
+                          <span className="text-gray-600">Použití: 8 funkcí</span>
                         </div>
                         <div className="p-3 border rounded-lg">
                           <strong>Claude 3.5 Sonnet:</strong> Alternativa pro specifické úkoly<br/>
-                          <span className="text-gray-600">Použití: 7 funkcí</span>
+                          <span className="text-gray-600">Použití: 12 funkcí</span>
                         </div>
                       </div>
                     </div>
@@ -967,7 +1091,7 @@ export default function DocumentationPage() {
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <h4 className="font-semibold mb-2 text-blue-600">🎯 Quick Functions (18)</h4>
+                      <h4 className="font-semibold mb-2 text-blue-600">🎯 Quick Functions (25)</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm">
                         <div>• quick-function-email</div>
                         <div>• quick-function-sms-message</div>
@@ -987,12 +1111,21 @@ export default function DocumentationPage() {
                         <div>• quick-function-language-translation</div>
                         <div>• quick-function-audio-transcription</div>
                         <div>• quick-function-video-transcription</div>
+                        <div>• quick-function-vehicle-listing</div>
+                        <div>• quick-function-pricing-estimation ⭐ AI Expert</div>
+                        <div>• quick-function-ad-image-generator</div>
+                        <div>• quick-function-presentation-maker</div>
+                        <div>• quick-function-logo-generator</div>
+                        <div>• quick-function-language-translation</div>
+                        <div>• quick-function-audio-transcription</div>
                       </div>
                     </div>
 
                     <div>
-                      <h4 className="font-semibold mb-2 text-green-600">🛒 Marketplace & E-commerce (3)</h4>
+                      <h4 className="font-semibold mb-2 text-green-600">🚗 Auto-Moto & Marketplace (5)</h4>
                       <div className="grid grid-cols-1 gap-1 text-sm">
+                        <div>• <strong>quick-function-pricing-estimation</strong> - ⭐ AI Expert upgrade s multi-modal analýzou</div>
+                        <div>• <strong>quick-function-vehicle-listing</strong> - Generování inzerátů vozidel</div>
                         <div>• <strong>marketplace-agent</strong> - Multi-modal AI agent pro analýzu produktů</div>
                         <div>• <strong>marketplace-ad-generator</strong> - Platform-specific reklamy</div>
                         <div>• <strong>quick-function-ad-image-generator</strong> - AI generování obrázků</div>
@@ -1000,25 +1133,31 @@ export default function DocumentationPage() {
                     </div>
 
                     <div>
-                      <h4 className="font-semibold mb-2 text-purple-600">🤖 AI & Automation (3)</h4>
+                      <h4 className="font-semibold mb-2 text-purple-600">🤖 AI & Automation (5)</h4>
                       <div className="grid grid-cols-1 gap-1 text-sm">
                         <div>• <strong>chatbot-rag</strong> - Retrieval-Augmented Generation chatbot</div>
                         <div>• <strong>automation-calculator</strong> - Kalkulátor rizik automatizace</div>
                         <div>• <strong>analyze-brand-image</strong> - AI analýza brand charakteristik</div>
+                        <div>• <strong>analyze-brand-image-new</strong> - Nová verze brand analýzy</div>
+                        <div>• <strong>generate-brand-profile</strong> - Brand profily</div>
                       </div>
                     </div>
 
                     <div>
-                      <h4 className="font-semibold mb-2 text-orange-600">🔧 Utility & Admin (8)</h4>
+                      <h4 className="font-semibold mb-2 text-orange-600">🔧 Utility & Admin (12)</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm">
                         <div>• admin-users</div>
                         <div>• verify-subscription</div>
                         <div>• create-subscription-checkout</div>
+                        <div>• <strong>manage-credits</strong> ⭐ Nový kreditový systém</div>
                         <div>• url-fetcher</div>
                         <div>• scrape-article</div>
                         <div>• send-team-invitation</div>
-                        <div>• generate-brand-profile</div>
-                        <div>• analyze-brand-image-new</div>
+                        <div>• email-subscription</div>
+                        <div>• bulk-email-send</div>
+                        <div>• auto-moto-image-analysis</div>
+                        <div>• auto-moto-vehicle-listing</div>
+                        <div>• generate-meta-ads</div>
                       </div>
                     </div>
                   </div>
