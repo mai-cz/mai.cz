@@ -84,6 +84,11 @@ const PricingPage = () => {
       action: 'Generování inzerátů',
       credits: 12,
       description: 'Vytváření inzerátů pro marketplace'
+    },
+    {
+      action: 'Video přepis',
+      credits: 6,
+      description: 'Transkripce videí s časovými značkami'
     }
   ];
 
@@ -465,18 +470,18 @@ const PricingPage = () => {
           </div>
         </div>
 
-        {/* Subtilní čisté CTA na konci stránky */}
-        <div className="bg-gradient-to-b from-gray-50/80 to-white border-t border-gray-100">
+        {/* Vyvážené CTA na konci stránky */}
+        <div className="bg-gradient-to-r from-blue-50 via-white to-purple-50 border-t border-blue-100">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-            <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-6 shadow-sm border border-gray-200">
-              <Sparkles className="h-4 w-4 text-blue-600" />
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-medium mb-6 shadow-lg">
+              <Sparkles className="h-4 w-4" />
               Připraveni začít?
             </div>
             
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               Vstupte do platformy ještě dnes
             </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
               Zaregistrujte se a získejte 50 kreditů zdarma. Můžete začít hned a upgrade provést kdykoliv.
             </p>
             
@@ -484,25 +489,25 @@ const PricingPage = () => {
               <Button 
                 onClick={() => navigate('/registrace')}
                 size="lg"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-10 py-5 text-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 rounded-full"
               >
                 Vstoupit do platformy
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <ArrowRight className="ml-2 h-6 w-6" />
               </Button>
             </div>
             
-            <div className="flex items-center justify-center gap-6 text-sm text-gray-500">
+            <div className="flex items-center justify-center gap-8 text-blue-700">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Bez závazků</span>
+                <CheckCircle className="h-5 w-5" />
+                <span className="font-medium">Bez závazků</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Zrušte kdykoliv</span>
+                <CheckCircle className="h-5 w-5" />
+                <span className="font-medium">Zrušte kdykoliv</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>Bez skrytých poplatků</span>
+                <CheckCircle className="h-5 w-5" />
+                <span className="font-medium">Bez skrytých poplatků</span>
               </div>
             </div>
           </div>

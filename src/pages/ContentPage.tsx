@@ -211,7 +211,7 @@ const ContentPage = () => {
       icon: <Wrench className="h-5 w-5" />,
       color: "blue",
       gradient: "from-blue-500 to-cyan-600",
-      count: "6",
+      count: "68",
       countLabel: "funkcí"
     },
     {

@@ -928,146 +928,186 @@ const PlatformPage = () => {
                   </motion.div>
                 </div>
 
-                {/* Professional Categories & Benefits - Expanded */}
+                {/* Professional Categories & Benefits - Cleaner Design */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.6 }}
-                  className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16 mt-16"
+                  className="py-24 mb-16 mt-16"
                 >
-                  <div className="text-center mb-16">
-                    <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6">
+                  {/* Header Section */}
+                  <div className="text-center mb-20">
+                    <h3 className="text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-8">
                       Pro každou profesi, z reálné praxe
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed">
+                    <p className="text-xl text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
                       Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů. 
                       Žádné teoretické nástroje - jen to, co opravdu funguje v praxi.
                     </p>
                   </div>
 
-                  {/* All Professional Categories */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-12">
+                  {/* Professional Categories - Simplified Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-20 max-w-7xl mx-auto">
                     
                     {/* Eshopaři */}
-                    <div className="text-center group hover:scale-105 transition-transform duration-300">
-                      <div className="w-20 h-20 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                        <ShoppingCart className="h-10 w-10 text-white" />
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <ShoppingCart className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Eshopaři</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">9 specializovaných funkcí</p>
                       </div>
-                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Eshopaři</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">9 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          <strong>⚡ Příklad:</strong> Analýza produktu z fotky za 15 sekund
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-emerald-600">Příklad:</span> Analýza produktu z fotky za 15 sekund
                         </p>
-                        <div className="flex gap-1 flex-wrap">
-                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">Audit e-shopu</span>
-                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">AI Chatbot</span>
-                          <span className="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded">FAQ</span>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">Audit e-shopu</span>
+                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">AI Chatbot</span>
+                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">FAQ</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Auto/Moto */}
-                    <div className="text-center group hover:scale-105 transition-transform duration-300">
-                      <div className="w-20 h-20 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                        <Car className="h-10 w-10 text-white" />
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-orange-400 to-red-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <Car className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Auto/Moto</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">13 specializovaných funkcí</p>
                       </div>
-                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Auto/Moto</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">13 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          <strong>🎯 Příklad:</strong> 7-sekční cenový odhad s investičními doporučeními
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-orange-600">Příklad:</span> 7-sekční cenový odhad s investičními doporučeními
                         </p>
-                        <div className="flex gap-1 flex-wrap">
-                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">Pojistná hlášení</span>
-                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">Smlouvy</span>
-                          <span className="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">STK emise</span>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">Pojistná hlášení</span>
+                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">STK & emise</span>
+                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">Smlouvy</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Markeťáci */}
-                    <div className="text-center group hover:scale-105 transition-transform duration-300">
-                      <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                        <TrendingUp className="h-10 w-10 text-white" />
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <TrendingUp className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Markeťáci</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
                       </div>
-                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Markeťáci</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">6 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          <strong>🚀 Příklad:</strong> Viral posty s engagement optimalizací
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-purple-600">Příklad:</span> Viral posty s engagement optimalizací
                         </p>
-                        <div className="flex gap-1 flex-wrap">
-                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Google Ads</span>
-                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Email kampaně</span>
-                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">Brand messaging</span>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Google Ads</span>
+                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Email kampaně</span>
+                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Brand messaging</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Realiťáci */}
-                    <div className="text-center group hover:scale-105 transition-transform duration-300">
-                      <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                        <Home className="h-10 w-10 text-white" />
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <Home className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Realiťáci</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
                       </div>
-                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Realiťáci</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">6 specializovaných funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          <strong>🏠 Příklad:</strong> Atraktivní inzeráty nemovitostí s tržní analýzou
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-blue-600">Příklad:</span> Atraktivní inzeráty nemovitostí s tržní analýzou
                         </p>
-                        <div className="flex gap-1 flex-wrap">
-                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Prezentace</span>
-                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Komunikace</span>
-                          <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">Follow-up</span>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Prezentace</span>
+                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Komunikace</span>
+                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Follow-up</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Additional Categories */}
-                    <div className="text-center group hover:scale-105 transition-transform duration-300">
-                      <div className="w-20 h-20 bg-gradient-to-r from-gray-500 to-gray-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                        <Briefcase className="h-10 w-10 text-white" />
+                    {/* Freelanceři */}
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <Users className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Freelanceři</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
                       </div>
-                      <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Ostatní</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">20+ dalších funkcí</p>
-                      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left shadow-md">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          <strong>✨ Příklad:</strong> Freelanceři, bazaristi, studenti, AI nástroje
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-teal-600">Příklad:</span> Winning proposals pro freelance projekty
                         </p>
-                        <div className="flex gap-1 flex-wrap">
-                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Email</span>
-                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Transkripce</span>
-                          <span className="text-xs bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">Překlad</span>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Časové odhady</span>
+                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Fakturace</span>
+                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Portfolio</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* AI Nástroje & Ostatní */}
+                    <div className="group text-center">
+                      <div className="mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-gray-400 to-slate-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                          <Briefcase className="h-12 w-12 text-white" />
+                        </div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">AI Nástroje & Ostatní</h4>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg">28+ univerzálních funkcí</p>
+                      </div>
+                      
+                      <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                          <span className="font-semibold text-gray-600">Příklad:</span> Podnikatelé, bazaristi, studenti a univerzální AI nástroje
+                        </p>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Email odpovědi</span>
+                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Překlady</span>
+                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Business plány</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Key Benefits */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                        <Clock className="h-8 w-8 text-white" />
+                  {/* Key Benefits - Simplified */}
+                  <div className="text-center">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-16 max-w-4xl mx-auto">
+                      <div>
+                        <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                          <Clock className="h-10 w-10 text-white" />
+                        </div>
+                        <h5 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Do 30 sekund</h5>
+                        <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">Od zadání po hotový výstup. Žádné dlouhé čekání.</p>
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Do 30 sekund</h5>
-                      <p className="text-gray-600 dark:text-gray-300">Od zadání po hotový výstup. Žádné dlouhé čekání.</p>
-                    </div>
 
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                        <Heart className="h-8 w-8 text-white" />
+                      <div>
+                        <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                          <Heart className="h-10 w-10 text-white" />
+                        </div>
+                        <h5 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Z reálné praxe</h5>
+                        <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">Navrženo podle skutečných potřeb profesionálů.</p>
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Z reálné praxe</h5>
-                      <p className="text-gray-600 dark:text-gray-300">Navrženo podle skutečných potřeb profesionálů.</p>
-                    </div>
 
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                        <Zap className="h-8 w-8 text-white" />
+                      <div>
+                        <div className="w-20 h-20 bg-gradient-to-br from-indigo-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                          <Zap className="h-10 w-10 text-white" />
+                        </div>
+                        <h5 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Jednoduché použití</h5>
+                        <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">Intuitivní rozhraní bez složitého učení.</p>
                       </div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-lg">Jednoduché použití</h5>
-                      <p className="text-gray-600 dark:text-gray-300">Intuitivní rozhraní bez složitého učení.</p>
                     </div>
                   </div>
                 </motion.div>
