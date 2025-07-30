@@ -39,10 +39,10 @@ const PrivacyPage = () => {
                     <strong>Správce:</strong> Mai.cz, s.r.o.<br />
                     <strong>IČO:</strong> [doplnit]<br />
                     <strong>Sídlo:</strong> Praha, Česká republika<br />
-                    <strong>Kontakt:</strong> ai@mai.cz, +420 771 110 568
+                    <strong>Kontakt:</strong> agent@mai.cz, +420 771 110 568
                   </p>
                   <p>
-                    <strong>Pověřenec pro ochranu osobních údajů:</strong> ai@mai.cz
+                    <strong>Pověřenec pro ochranu osobních údajů:</strong> agent@mai.cz
                   </p>
                   <p>
                     Toto prohlášení se vztahuje na zpracování osobních údajů v rámci platformy Mai.cz a souvisejících služeb umělé inteligence.
@@ -190,7 +190,7 @@ const PrivacyPage = () => {
                   
                   <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
                     <p className="text-sm text-green-800">
-                      <strong>Jak uplatnit práva:</strong> Kontaktujte nás na ai@mai.cz nebo přímo v nastavení účtu.
+                      <strong>Jak uplatnit práva:</strong> Kontaktujte nás na agent@mai.cz nebo přímo v nastavení účtu.
                       Odpovíme do 30 dnů.
                     </p>
                   </div>
@@ -249,7 +249,7 @@ const PrivacyPage = () => {
                   </p>
                   <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                     <p className="text-sm text-blue-800">
-                      <strong>E-mail:</strong> ai@mai.cz<br />
+                      <strong>E-mail:</strong> agent@mai.cz<br />
                       <strong>Telefon:</strong> +420 771 110 568<br />
                       <strong>Poštovní adresa:</strong> Mai.cz, s.r.o., Praha, Česká republika
                     </p>

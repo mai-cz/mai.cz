@@ -111,7 +111,7 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                    <p className="text-gray-600">ai@mai.cz</p>
+                    <p className="text-gray-600">agent@mai.cz</p>
                   </div>
                 </div>
               </CardContent>

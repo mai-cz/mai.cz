@@ -77,7 +77,6 @@ const Footer = () => {
               <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">O nás</Link></li>
               <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Podpora</Link></li>
               <li><a href="mailto:agent@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">agent@mai.cz</a></li>
-              <li><a href="tel:+420771110568" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">+420 771 110 568</a></li>
             </ul>
           </div>
         </div>

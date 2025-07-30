@@ -76,7 +76,7 @@ const TermsPage = () => {
                     <strong>2.3 Bezpečnost:</strong> Implementujeme přiměřená technická a organizační opatření k ochraně vašich dat v souladu s GDPR.
                   </p>
                   <p>
-                    <strong>2.4 Vaše práva:</strong> Máte právo na přístup, opravu, výmaz či přenositelnost svých dat. Kontaktujte nás na ai@mai.cz.
+                    <strong>2.4 Vaše práva:</strong> Máte právo na přístup, opravu, výmaz či přenositelnost svých dat. Kontaktujte nás na agent@mai.cz.
                   </p>
                 </div>
               </CardContent>
@@ -158,7 +158,7 @@ const TermsPage = () => {
                     <strong>5.4 Řešení sporů:</strong> Spory budou řešeny smírnou cestou, případně u věcně příslušného soudu v Praze.
                   </p>
                   <p>
-                    <strong>5.5 Kontakt:</strong> Pro otázky kontaktujte ai@mai.cz nebo +420 771 110 568.
+                    <strong>5.5 Kontakt:</strong> Pro otázky kontaktujte agent@mai.cz nebo +420 771 110 568.
                   </p>
                 </div>
 

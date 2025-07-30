@@ -54,6 +54,7 @@ function ScrollToTop() {
       pathname === "/komunita" ||
       pathname === "/kontakt" ||
       pathname === "/o-nas" ||
+      pathname === "/cenik" ||
       pathname.startsWith("/akademie") ||
       pathname.startsWith("/novinky") ||
       pathname === "*" // 404 page

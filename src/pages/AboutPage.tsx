@@ -17,77 +17,93 @@ const AboutPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
-      <div className="min-h-screen flex flex-col bg-gray-50">
+      <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
         <Navbar />
         
         <main className="flex-grow">
-          {/* Hero Section - cleaned up */}
-          <div className="bg-white py-20 md:py-32">
-            <div className="container mx-auto px-6 max-w-4xl">
-              <div className="text-center space-y-12">
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-200">
-                  <Sparkles className="h-4 w-4 text-gray-600" />
-                  <span className="text-sm font-medium text-gray-700">Manifest budoucnosti AI</span>
-                </div>
-                
-                {/* Title */}
-                <div className="space-y-6">
-                  <h1 className="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
-                    Manifest <span className="text-agent-purple">MAI</span>
-                  </h1>
+          {/* Hero Section - moderní a čistý */}
+          <div className="relative overflow-hidden">
+            {/* Background pattern */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white via-blue-50/20 to-purple-50/10"></div>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.05),transparent_50%)]"></div>
+            
+            <div className="relative py-20 md:py-32">
+              <div className="container mx-auto px-6 max-w-5xl">
+                <div className="text-center space-y-12">
+                  {/* Badge */}
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-blue-100 shadow-sm">
+                    <Sparkles className="h-4 w-4 text-blue-600" />
+                    <span className="text-sm font-medium text-blue-700">Manifest budoucnosti AI</span>
+                  </div>
                   
-                  {/* Main Quote */}
-                  <div className="bg-white border border-gray-200 p-8 md:p-12 rounded-2xl shadow-sm max-w-3xl mx-auto">
-                    <p className="text-2xl md:text-3xl text-gray-800 leading-relaxed">
-                      „Nepotřebuješ víc nástrojů.<br />
-                      <span className="font-semibold text-gray-900">Potřebuješ systém, který myslí jako ty.</span>"
+                  {/* Title */}
+                  <div className="space-y-8">
+                    <h1 className="text-4xl md:text-6xl font-bold text-gray-900 leading-tight">
+                      Manifest <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">MAI</span>
+                    </h1>
+                    
+                    {/* Main Quote */}
+                    <div className="relative">
+                      <div className="bg-white/80 backdrop-blur-sm border border-gray-200/50 p-8 md:p-12 rounded-3xl shadow-lg max-w-4xl mx-auto">
+                        <div className="absolute -top-2 -left-2 w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full opacity-20"></div>
+                        <div className="absolute -bottom-2 -right-2 w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full opacity-30"></div>
+                        
+                        <p className="text-xl md:text-3xl text-gray-800 leading-relaxed">
+                          „Nepotřebuješ víc nástrojů.<br />
+                          <span className="font-semibold bg-gradient-to-r from-gray-900 to-blue-900 bg-clip-text text-transparent">Potřebuješ systém, který myslí jako ty.</span>"
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Intro Text */}
+                  <div className="space-y-6 max-w-3xl mx-auto text-lg text-gray-700 leading-relaxed">
+                    <p>Věříme, že umělá inteligence není náhradou člověka.</p>
+                    <p>Je to <span className="font-semibold text-gray-900">rozšíření jeho pozornosti, energie a záměru.</span></p>
+                    <p className="text-gray-600">
+                      Proto jsme vytvořili MAI — prostor, kde si každý může sestavit vlastní tým AI agentů, 
+                      kteří tvoří, komunikují a rozhodují v jeho stylu.
                     </p>
                   </div>
-                </div>
-
-                {/* Intro Text */}
-                <div className="space-y-6 max-w-2xl mx-auto text-lg text-gray-700 leading-relaxed">
-                  <p>Věříme, že umělá inteligence není náhradou člověka.</p>
-                  <p>Je to <span className="font-semibold text-gray-900">rozšíření jeho pozornosti, energie a záměru.</span></p>
-                  <p className="text-gray-600">
-                    Proto jsme vytvořili MAI — prostor, kde si každý může sestavit vlastní tým AI agentů, 
-                    kteří tvoří, komunikují a rozhodují v jeho stylu.
-                  </p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Content Sections */}
-          <div className="container mx-auto px-6 py-16 max-w-6xl space-y-24">
+          <div className="container mx-auto px-6 py-20 max-w-6xl space-y-32">
             
             {/* Proč MAI vzniká */}
-            <section className="bg-white rounded-2xl p-8 md:p-12 shadow-sm border border-gray-200">
-              <div className="grid lg:grid-cols-3 gap-12">
-                <div className="lg:col-span-1">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-agent-red rounded-xl flex items-center justify-center">
-                      <Target className="h-5 w-5 text-white" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-gray-900">Proč MAI vzniká</h2>
+            <section className="relative">
+              <div className="grid lg:grid-cols-2 gap-16 items-center">
+                <div className="space-y-8">
+                  <div className="inline-flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-50 to-purple-50 rounded-full border border-blue-100">
+                    <Target className="h-5 w-5 text-blue-600" />
+                    <span className="text-sm font-medium text-blue-700">Proč MAI vzniká</span>
                   </div>
+                  
+                  <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
+                    Svět potřebuje <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">nový přístup</span>
+                  </h2>
                 </div>
                 
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="border-l-4 border-agent-red pl-6">
-                    <p className="text-lg text-gray-700 leading-relaxed mb-4">
+                <div className="space-y-8">
+                  <div className="group p-6 bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
+                    <div className="w-3 h-3 bg-red-500 rounded-full mb-4"></div>
+                    <p className="text-lg text-gray-700 leading-relaxed">
                       Protože svět je <span className="font-semibold text-gray-900">přehlcený informacemi</span>, ale prázdný na smysl.
                     </p>
                   </div>
                   
-                  <div className="border-l-4 border-agent-orange pl-6">
-                    <p className="text-lg text-gray-700 leading-relaxed mb-4">
+                  <div className="group p-6 bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
+                    <div className="w-3 h-3 bg-orange-500 rounded-full mb-4"></div>
+                    <p className="text-lg text-gray-700 leading-relaxed">
                       Protože tvůrci a podnikatelé tráví čas u <span className="font-semibold text-gray-900">hasičských emailů</span> místo budování vize.
                     </p>
                   </div>
                   
-                  <div className="border-l-4 border-agent-purple pl-6">
+                  <div className="group p-6 bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
+                    <div className="w-3 h-3 bg-purple-500 rounded-full mb-4"></div>
                     <p className="text-lg text-gray-700 leading-relaxed">
                       Protože AI může být hluk… anebo může být <span className="font-semibold text-gray-900">filter reality laděný na tvé vlastní vědomí.</span>
                     </p>

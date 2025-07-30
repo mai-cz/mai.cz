@@ -180,6 +180,11 @@ export const useSubscription = () => {
       // Znovu načti předplatné
       await loadSubscription();
       
+      // Synchronizuj kredity s novým plánem
+      if (data?.success) {
+        await syncCreditsWithSubscription();
+      }
+      
       toast({
         title: "Úspěch!",
         description: "Vaše předplatné bylo úspěšně aktivováno",
@@ -261,17 +266,11 @@ export const useSubscription = () => {
     const monthlyCredits = getMonthlyCredits();
     
     try {
-      // Přímá aktualizace databáze
-      const { error } = await supabase
-        .from('user_credits')
-        .upsert({
-          user_id: user.id,
-          monthly_limit: monthlyCredits,
-          balance: monthlyCredits, // Reset balance na nový limit
-          monthly_used: 0, // Reset měsíčního použití
-          last_reset_date: new Date().toISOString().split('T')[0],
-          updated_at: new Date().toISOString()
-        });
+      // Použij databázovou funkci pro správnou synchronizaci s přenosem kreditů
+      const { error } = await (supabase as any).rpc('sync_user_credits_with_subscription', {
+        p_user_id: user.id,
+        p_monthly_credits: monthlyCredits
+      });
 
       if (error) {
         console.error('Error syncing credits with subscription:', error);

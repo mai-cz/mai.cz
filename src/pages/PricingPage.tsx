@@ -465,13 +465,18 @@ const PricingPage = () => {
           </div>
         </div>
 
-        {/* Krásné čisté CTA na konci stránky */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600">
+        {/* Subtilní čisté CTA na konci stránky */}
+        <div className="bg-gradient-to-b from-gray-50/80 to-white border-t border-gray-100">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-6 shadow-sm border border-gray-200">
+              <Sparkles className="h-4 w-4 text-blue-600" />
               Připraveni začít?
+            </div>
+            
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+              Vstupte do platformy ještě dnes
             </h2>
-            <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
               Zaregistrujte se a získejte 50 kreditů zdarma. Můžete začít hned a upgrade provést kdykoliv.
             </p>
             
@@ -479,22 +484,26 @@ const PricingPage = () => {
               <Button 
                 onClick={() => navigate('/registrace')}
                 size="lg"
-                className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 py-4 text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 Vstoupit do platformy
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </div>
             
-            <div className="flex items-center justify-center gap-4 text-blue-100">
-              <CheckCircle className="h-5 w-5" />
-              <span>Bez závazků</span>
-              <span className="text-blue-300">•</span>
-              <CheckCircle className="h-5 w-5" />
-              <span>Zrušte kdykoliv</span>
-              <span className="text-blue-300">•</span>
-              <CheckCircle className="h-5 w-5" />
-              <span>Bez skrytých poplatků</span>
+            <div className="flex items-center justify-center gap-6 text-sm text-gray-500">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-600" />
+                <span>Bez závazků</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-600" />
+                <span>Zrušte kdykoliv</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-600" />
+                <span>Bez skrytých poplatků</span>
+              </div>
             </div>
           </div>
         </div>

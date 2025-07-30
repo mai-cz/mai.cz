@@ -129,7 +129,8 @@ Deno.serve(async (req: Request) => {
             price,
             currency,
             billing_interval,
-            features
+            features,
+            monthly_credits
           )
         `)
         .eq('user_id', user_id)
@@ -138,6 +139,23 @@ Deno.serve(async (req: Request) => {
 
       if (updatedSub) {
         userSubscription = updatedSub;
+        
+        // Synchronizuj kredity s novým plánem při úspěšném upgradu
+        if (updatedSub.status === 'active' && updatedSub.subscription_plans?.monthly_credits) {
+          const monthlyCredits = updatedSub.subscription_plans.monthly_credits;
+          
+          try {
+            // Zavolej funkci pro synchronizaci kreditů s přenosem nevyužitých kreditů
+            await supabase.rpc('sync_user_credits_with_subscription', {
+              p_user_id: user_id,
+              p_monthly_credits: monthlyCredits
+            });
+            
+            console.log(`Credits synchronized for user ${user_id}: ${monthlyCredits} monthly credits`);
+          } catch (creditError) {
+            console.error('Error synchronizing credits:', creditError);
+          }
+        }
       }
     }
 

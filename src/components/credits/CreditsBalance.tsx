@@ -41,8 +41,9 @@ export const CreditsBalance: React.FC<CreditsBalanceProps> = ({
   }
 
   const currentBalance = credits.balance || 0;
-  const isLowBalance = currentBalance < 50; // Méně než 50 kreditů
-  const isCriticalBalance = currentBalance < 20; // Méně než 20 kreditů
+  // Pro free plán s 50 kredity nezobrazuj varování, pro ostatní < 50
+  const isLowBalance = currentBalance < 30; // Méně než 30 kreditů
+  const isCriticalBalance = currentBalance < 10; // Méně než 10 kreditů
 
   const balanceColor = isCriticalBalance 
     ? 'text-destructive' 

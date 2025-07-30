@@ -74,11 +74,11 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm">
                 <a 
-                  href="mailto:ai@mai.cz" 
+                  href="mailto:agent@mai.cz" 
                   className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-300"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  ai@mai.cz
+                  agent@mai.cz
                 </a>
                 <a 
                   href="tel:+420771110568" 

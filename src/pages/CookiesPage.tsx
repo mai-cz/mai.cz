@@ -271,7 +271,7 @@ const CookiesPage = () => {
                 <div className="space-y-4 text-gray-700">
                   <p>
                     <strong>Otázky ohledně cookies:</strong> Pokud máte jakékoliv dotazy k našemu používání cookies, 
-                    kontaktujte nás na ai@mai.cz nebo +420 771 110 568.
+                    kontaktujte nás na agent@mai.cz nebo +420 771 110 568.
                   </p>
                   
                   <p>
