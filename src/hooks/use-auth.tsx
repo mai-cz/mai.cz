@@ -4,6 +4,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Provider, User } from "@supabase/supabase-js";
 import { validatePassword, validateEmail, checkRateLimit, getRateLimitResetTime, sanitizeInput } from "@/utils/security";
+import { createInitialCreditsForUser, ensureUserHasCredits } from "@/utils/credit-utils";
 
 export type AuthFormType = "signin" | "signup";
 
@@ -30,6 +31,12 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       const { data, error } = await supabase.auth.getUser();
       if (!error && data?.user) {
         setUser(data.user);
+        
+        // Ensure user has credits
+        const creditsResult = await ensureUserHasCredits(data.user.id);
+        if (!creditsResult.success) {
+          console.error('Failed to ensure user has credits:', creditsResult.error);
+        }
       }
     };
     
@@ -37,8 +44,16 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
     
     // Listen for auth changes
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         setUser(session?.user ?? null);
+        
+        // Ensure user has credits when they sign in
+        if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
+          const creditsResult = await ensureUserHasCredits(session.user.id);
+          if (!creditsResult.success) {
+            console.error('Failed to ensure user has credits:', creditsResult.error);
+          }
+        }
       }
     );
 
@@ -212,6 +227,13 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       // For new registrations when already confirmed (e.g., development)
       if (data.user && data.session) {
         setUser(data.user);
+        
+        // Create initial credits for new user
+        const creditsResult = await createInitialCreditsForUser(data.user.id);
+        if (!creditsResult.success) {
+          console.error('Failed to create initial credits:', creditsResult.error);
+        }
+        
         toast({
           title: "Registrace úspěšná",
           description: "Vítejte! Můžete začít používat platformu.",

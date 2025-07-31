@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { createInitialCreditsForUser } from "@/utils/credit-utils";
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -36,7 +37,15 @@ const AuthCallback = () => {
         }
 
         if (data?.session) {
-          // Successfully authenticated
+          // Successfully authenticated - check if this is a new user and create credits
+          const user = data.session.user;
+          if (user) {
+            const creditsResult = await createInitialCreditsForUser(user.id);
+            if (!creditsResult.success) {
+              console.error('Failed to create initial credits:', creditsResult.error);
+            }
+          }
+          
           navigate('/dashboard');
         } else {
           // No session found

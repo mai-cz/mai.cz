@@ -270,7 +270,7 @@ export const useSubscription = () => {
       const { error } = await (supabase as any).rpc('sync_user_credits_with_subscription', {
         p_user_id: user.id,
         p_monthly_credits: monthlyCredits
-      });
+        });
 
       if (error) {
         console.error('Error syncing credits with subscription:', error);
