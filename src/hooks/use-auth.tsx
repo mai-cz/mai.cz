@@ -31,7 +31,12 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       const { data, error } = await supabase.auth.getUser();
       if (!error && data?.user) {
         setUser(data.user);
-        // Note: Credits are ensured only on SIGNED_IN event, not on initial load
+        
+        // Ensure user has credits
+        const creditsResult = await ensureUserHasCredits(data.user.id);
+        if (!creditsResult.success) {
+          console.error('Failed to ensure user has credits:', creditsResult.error);
+        }
       }
     };
     
@@ -42,8 +47,8 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       async (event, session) => {
         setUser(session?.user ?? null);
         
-        // Ensure user has credits ONLY on first sign in, not on token refresh
-        if (session?.user && event === 'SIGNED_IN') {
+        // Ensure user has credits when they sign in
+        if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
           const creditsResult = await ensureUserHasCredits(session.user.id);
           if (!creditsResult.success) {
             console.error('Failed to ensure user has credits:', creditsResult.error);

@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './use-auth';
 import { useToast } from './use-toast';
 import { useSubscription } from './useSubscription';
 import { Database } from '@/integrations/supabase/types';
-import { creditsCache } from '@/utils/performance-utils';
 
 export type UserCredits = Database['public']['Tables']['user_credits']['Row'];
 
@@ -27,18 +26,9 @@ export const useCredits = () => {
   const { hasActiveSubscription, getMonthlyCredits, getCurrentPlan } = useSubscription();
 
   // Načti aktuální zůstatek kreditů
-  const loadCredits = useCallback(async () => {
+  const loadCredits = async () => {
     if (!user) {
       setCredits(null);
-      setLoading(false);
-      return;
-    }
-
-    // Check cache first
-    const cacheKey = `credits_${user.id}`;
-    const cachedCredits = creditsCache.get(cacheKey);
-    if (cachedCredits) {
-      setCredits(cachedCredits);
       setLoading(false);
       return;
     }
@@ -52,11 +42,31 @@ export const useCredits = () => {
         .single();
 
       if (error && error.code === 'PGRST116') {
-        // Kredity neexistují - this should be handled by useAuth hook
-        // For now, set empty state and let useAuth create credits
-        console.log('No credits found for user - credits should be created by auth system');
-        setCredits(null);
-        setError('Kredity se právě vytvářejí...');
+        // Kredity neexistují, vytvoř počáteční zůstatek podle aktuálního plánu
+        console.log('Creating initial credits for new user:', user.id);
+        const initialCredits = getMonthlyCredits();
+        
+        const { data: newCredits, error: createError } = await supabase
+          .from('user_credits')
+          .insert([
+            {
+              user_id: user.id,
+              balance: initialCredits,
+              monthly_limit: initialCredits,
+              monthly_used: 0,
+              last_reset_date: new Date().toISOString().split('T')[0], // Pouze datum
+            },
+          ])
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Error creating initial credits:', createError);
+          throw createError;
+        }
+
+        console.log('Initial credits created successfully:', newCredits);
+        setCredits(newCredits as UserCredits);
       } else if (error) {
         throw error;
       } else {
@@ -93,7 +103,6 @@ export const useCredits = () => {
             } else {
               console.log('Monthly credits reset successfully:', updatedCredits);
               setCredits(updatedCredits as UserCredits);
-              creditsCache.set(cacheKey, updatedCredits as UserCredits);
             }
           } else {
             // Placené plány: přenést nevyužité kredity + přidat nové
@@ -120,12 +129,10 @@ export const useCredits = () => {
             } else {
               console.log(`Monthly credits reset with rollover: ${remainingCredits} + ${planCredits} = ${newBalance}`);
               setCredits(updatedCredits as UserCredits);
-              creditsCache.set(cacheKey, updatedCredits as UserCredits);
             }
           }
         } else {
           setCredits(existingCredits);
-          creditsCache.set(cacheKey, existingCredits);
         }
       }
     } catch (err) {
@@ -134,7 +141,7 @@ export const useCredits = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, getCurrentPlan, getMonthlyCredits]);
+  };
 
   // Zkontroluj jestli má uživatel dostatek kreditů
   const hasCredits = (requiredAmount: number): boolean => {
@@ -183,10 +190,7 @@ export const useCredits = () => {
 
         // Aktualizuj lokální stav
         if (credits) {
-          const updatedCredits = { ...credits, balance: data.newBalance };
-          setCredits(updatedCredits);
-          // Invalidate cache after credit deduction
-          creditsCache.set(`credits_${user.id}`, updatedCredits);
+          setCredits(prev => prev ? { ...prev, balance: data.newBalance } : null);
         }
 
         return { success: true, newBalance: data.newBalance };
@@ -212,8 +216,6 @@ export const useCredits = () => {
 
         // Aktualizuj lokální stav
         setCredits(updatedCredits as UserCredits);
-        // Update cache after fallback credit deduction
-        creditsCache.set(`credits_${user.id}`, updatedCredits as UserCredits);
 
         return { success: true, newBalance: newBalance };
       }
@@ -432,17 +434,10 @@ export const useCredits = () => {
     }
   };
 
-  // Cache user ID to avoid unnecessary reloads
-  const [lastUserId, setLastUserId] = useState<string | null>(null);
-  
-  // Načti kredity pouze když se změní user ID, ne při každé změně user objektu
+  // Načti kredity při prvním načtení nebo změně uživatele
   useEffect(() => {
-    const currentUserId = user?.id || null;
-    if (currentUserId !== lastUserId) {
-      setLastUserId(currentUserId);
-      loadCredits();
-    }
-  }, [user?.id, lastUserId, loadCredits]);
+    loadCredits();
+  }, [user]);
 
   return {
     credits,
