@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
-import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare, Activity, FileText, Code, Users as UsersIcon, Copy, Download, ShoppingCart, Package, TrendingUp, Home, Car, Briefcase, GraduationCap, Sparkles } from "lucide-react";
+import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare, Activity, FileText, Code, Users as UsersIcon, Copy, Download, ShoppingCart, Package, TrendingUp, Home, Car, Briefcase, GraduationCap, Sparkles, Coins } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -59,6 +59,9 @@ interface UserData {
   user_industry?: string; // Přidáno pole pro obor/profesi
   is_active?: boolean;
   is_blocked?: boolean;
+  credits_balance?: number;
+  credits_monthly_used?: number;
+  credits_monthly_limit?: number;
 }
 
 interface UserActivity {
@@ -756,6 +759,26 @@ function UserActivitiesCard({ userId }: { userId: string }) {
   );
 }
 
+// Funkce pro překlad use cases
+const translateUseCase = (useCase: string): string => {
+  const translations: Record<string, string> = {
+    'content': 'Tvorba obsahu',
+    'marketing': 'Marketing',
+    'customer-service': 'Zákaznický servis',
+    'automation': 'Automatizace',
+    'data-analysis': 'Analýza dat',
+    'sales': 'Prodej',
+    'ecommerce': 'E-commerce',
+    'real-estate': 'Nemovitosti',
+    'automotive': 'Automotive',
+    'freelance': 'Freelancing',
+    'student': 'Studium',
+    'business': 'Podnikání',
+    'other': 'Ostatní'
+  };
+  return translations[useCase] || useCase;
+};
+
 // Komponenta pro detail uživatele
 function UserDetailModal({ user, isOpen, onClose }: { 
   user: UserData | null; 
@@ -788,7 +811,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
             {/* Hlavní info - avatar, jméno, email */}
             <div className="flex items-center gap-3">
               {user.avatar_url ? (
-                <Avatar className="h-12 w-12 border border-border">
+                <Avatar className="h-16 w-16 border border-border">
                   <AvatarImage 
                     src={user.avatar_url} 
                     alt={`${user.name} avatar`}
@@ -798,12 +821,12 @@ function UserDetailModal({ user, isOpen, onClose }: {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-800 dark:to-blue-900 text-blue-700 dark:text-blue-300 text-lg font-medium">
+                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-800 dark:to-blue-900 text-blue-700 dark:text-blue-300 text-xl font-medium">
                     {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="h-12 w-12 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center text-lg font-medium text-foreground border border-border">
+                <div className="h-16 w-16 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center text-xl font-medium text-foreground border border-border">
                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                 </div>
               )}
@@ -854,11 +877,11 @@ function UserDetailModal({ user, isOpen, onClose }: {
                 </Badge>
               )}
               
-              {/* Phone verified tag */}
+              {/* Phone direct display - bez ověření */}
               {(user.phone || user.onboarding_phone) && (
                 <Badge variant="outline" className="text-xs h-6">
                   <Phone className="h-3 w-3 mr-1" />
-                  {user.phone_verified ? '✓ Ověřeno' : 'Neověřeno'}
+                  {user.phone || user.onboarding_phone}
                 </Badge>
               )}
               
@@ -988,22 +1011,22 @@ function UserDetailModal({ user, isOpen, onClose }: {
                 {user.ai_preference && (
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">AI Preference</label>
-                    <p className="text-sm">{user.ai_preference}</p>
+                    <p className="text-sm">{user.ai_preference === 'creative' ? 'Kreativní' : user.ai_preference === 'balanced' ? 'Vyvážené' : user.ai_preference === 'analytical' ? 'Analytické' : user.ai_preference}</p>
                   </div>
                 )}
                 {user.ai_savviness && (
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">AI Zkušenosti</label>
-                    <p className="text-sm">{user.ai_savviness}</p>
+                    <p className="text-sm">{user.ai_savviness === 'beginner' ? 'Začátečník' : user.ai_savviness === 'intermediate' ? 'Pokročilý' : user.ai_savviness === 'advanced' ? 'Expert' : user.ai_savviness}</p>
                   </div>
                 )}
                 {formatUseCases(user.onboarding_use_cases).length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-muted-foreground">Use Cases</label>
+                    <label className="text-sm font-medium text-muted-foreground">Případy použití</label>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {formatUseCases(user.onboarding_use_cases).map((useCase, index) => (
                         <Badge key={index} variant="secondary" className="text-xs">
-                          {useCase}
+                          {translateUseCase(useCase)}
                         </Badge>
                       ))}
                     </div>
@@ -1165,6 +1188,9 @@ export function UserManagement() {
         ai_savviness: user.experience_level,
         problems_expectations: user.problems_expectations,
         user_industry: user.user_industry || '', // Přidání oboru/profese
+        credits_balance: user.credits_balance || 0,
+        credits_monthly_used: user.credits_monthly_used || 0,
+        credits_monthly_limit: user.credits_monthly_limit || 0,
         onboarding_completed: !!user.onboarding_completed,
         onboarding_phone: user.onboarding_phone,
         onboarding_use_cases: user.goals || [],
@@ -1230,11 +1256,16 @@ export function UserManagement() {
         .from('community_profiles')
         .select('user_id, name, avatar_url, company, bio, specialization');
 
+      const { data: creditsData } = await supabase
+        .from('user_credits')
+        .select('user_id, balance, monthly_used, monthly_limit');
+
       // Vytvoříme mapy
       const authMap = new Map();
       const onboardingMap = new Map();
       const subscriptionsMap = new Map();
       const profilesMap = new Map();
+      const creditsMap = new Map();
       
       authUsers?.forEach(user => {
         authMap.set(user.id, user);
@@ -1252,12 +1283,17 @@ export function UserManagement() {
         profilesMap.set(profile.user_id, profile);
       });
 
+      creditsData?.forEach(credit => {
+        creditsMap.set(credit.user_id, credit);
+      });
+
       // Zpracujeme každého uživatele
       const userData = userRoles.map((userRole) => {
         const authUser = authMap.get(userRole.user_id);
         const onboarding = onboardingMap.get(userRole.user_id);
         const subscription = subscriptionsMap.get(userRole.user_id);
         const profile = profilesMap.get(userRole.user_id);
+        const credit = creditsMap.get(userRole.user_id);
 
         // Extrakce company_info z JSON a user meta
         const companyInfo = onboarding?.company_info || {};
@@ -1310,7 +1346,10 @@ export function UserManagement() {
         onboarding_company_info: companyInfo,
         onboarding_completed: !!onboarding?.completed_at,
         is_active: true,
-        is_blocked: userRole.is_blocked || false
+        is_blocked: userRole.is_blocked || false,
+        credits_balance: credit?.balance || 0,
+        credits_monthly_used: credit?.monthly_used || 0,
+        credits_monthly_limit: credit?.monthly_limit || 0
       } as UserData;
       });
 
@@ -1640,6 +1679,14 @@ export function UserManagement() {
                       <TableCell className="px-3 py-3">
                         <div className="space-y-1">
                           {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+                          
+                          {/* Kredity */}
+                          <div className="flex items-center space-x-1">
+                            <Coins className="h-3 w-3 text-amber-500" />
+                            <span className="text-xs text-muted-foreground">
+                              {user.credits_balance || 0} / {user.credits_monthly_limit || 0}
+                            </span>
+                          </div>
                           
                           {user.is_blocked && (
                             <div className="flex items-center space-x-1">

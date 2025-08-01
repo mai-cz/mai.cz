@@ -73,4 +73,44 @@ export interface SlidePanelState {
   description: string;
   icon: React.ReactNode;
   preFilledData?: any;
+}
+
+export interface UserData {
+  id: string;
+  email: string;
+  name: string;
+  first_name?: string;
+  last_name?: string;
+  avatar_url?: string;
+  phone?: string;
+  website?: string;
+  company?: string;
+  created_at: string;
+  last_sign_in_at?: string;
+  email_confirmed_at?: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  role: string;
+  subscription_type: string;
+  subscription_status: string;
+  subscription_expires_at?: string;
+  company_name?: string;
+  industry?: string;
+  company_size?: string;
+  goals: string[];
+  experience_level?: string;
+  ai_preference?: string;
+  work_style?: string;
+  ai_savviness?: string;
+  problems_expectations?: string;
+  user_industry?: string;
+  credits_balance?: number;
+  credits_monthly_used?: number;
+  credits_monthly_limit?: number;
+  onboarding_completed: boolean;
+  onboarding_phone?: string;
+  onboarding_use_cases: string[];
+  onboarding_company_info?: any;
+  is_active: boolean;
+  is_blocked: boolean;
 } 
