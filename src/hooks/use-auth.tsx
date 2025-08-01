@@ -42,13 +42,8 @@ export function useAuth({ redirectTo = "/" }: UseAuthProps = {}) {
       async (event, session) => {
         setUser(session?.user ?? null);
         
-        // Ensure user has credits ONLY on first sign in, not on token refresh
-        if (session?.user && event === 'SIGNED_IN') {
-          const creditsResult = await ensureUserHasCredits(session.user.id);
-          if (!creditsResult.success) {
-            console.error('Failed to ensure user has credits:', creditsResult.error);
-          }
-        }
+        // Credits will be handled separately by dashboard/credit system
+        // No blocking credit operations during auth to ensure smooth UX
       }
     );
 
