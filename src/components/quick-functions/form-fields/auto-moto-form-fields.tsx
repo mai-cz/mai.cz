@@ -183,7 +183,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                 Přetáhněte fotografie sem nebo klikněte pro výběr
               </p>
               <p className="text-xs text-muted-foreground/70">
-                Více fotek = více zájemců! Podporované: JPG, PNG, GIF
+                Více fotek = více zájemců! Max 30 fotek • Podporované: JPG, PNG, GIF • Max velikost: 10MB
               </p>
             </div>
             
@@ -424,7 +424,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                   AI analyzuje stav, značku, model a odhadne cenu z fotografií
                 </p>
                 <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">
-                  📏 Max 10 obrázků, max 10MB na obrázek
+                  📏 Max 30 obrázků, max 10MB na obrázek
                 </p>
               </div>
               
@@ -597,7 +597,7 @@ export const AutoMotoFormFields: React.FC<AutoMotoFormFieldsProps> = ({
                   Přetáhněte fotografie sem nebo klikněte pro výběr
                 </p>
                 <p className="text-xs text-muted-foreground/70">
-                  AI vytvoří detailní technický popis z fotografií
+                  AI vytvoří detailní technický popis z fotografií • Max 30 fotek • Max velikost: 10MB
                 </p>
               </div>
               
