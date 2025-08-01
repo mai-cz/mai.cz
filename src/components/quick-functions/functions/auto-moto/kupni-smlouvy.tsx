@@ -218,7 +218,7 @@ export const legalContractsFunction: QuickFunction = {
   image: '/kupni-smlouva.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Právní',
+  badge: '⚖️ Právní',
   formFields: legalContractsFields,
   generatePrompt: generateLegalContractsPrompt,
   useCaseRelevance: ['kupni_smlouvy', 'pravni_dokumenty', 'prodej_aut']

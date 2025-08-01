@@ -9,7 +9,7 @@ export const businessPlanyFunction: QuickFunction = {
   image: '/business-plan.png',
   category: 'podnikatelé',
   tier: 'top',
-  badge: 'Podnikání',
+  badge: '💼 Podnikání',
   useCaseRelevance: ['startup', 'podnikatel', 'investor', 'business_plan'],
   formFields: [
     {

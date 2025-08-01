@@ -181,7 +181,7 @@ export const insuranceClaimsFunction: QuickFunction = {
   image: '/pojistna-hlaseni.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Pojištění',
+  badge: '🛡️ Pojištění',
   formFields: insuranceClaimsFields,
   generatePrompt: generateInsuranceClaimsPrompt,
   useCaseRelevance: ['pojistne_udalosti', 'dopravni_nehody', 'administrativa']

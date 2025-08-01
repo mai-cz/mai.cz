@@ -191,7 +191,7 @@ export const serviceReportsFunction: QuickFunction = {
   image: '/servisni-zpravy.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Servis',
+  badge: '🔧 Servis',
   formFields: serviceReportsFields,
   generatePrompt: generateServiceReportsPrompt,
   useCaseRelevance: ['autoservisy', 'mechanici', 'servisni_dokumentace']

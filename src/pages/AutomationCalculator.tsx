@@ -173,7 +173,7 @@ const AutomationCalculator = () => {
       
       toast.success("Email úspěšně uložen!");
       setShowEmailOverlay(false);
-      navigate(`/nahradi-te/vysledek/${analysisId}`);
+      navigate(`/ai-hrozi/vysledek/${analysisId}`);
     } catch (error) {
       console.error('Error saving email:', error);
       toast.error("Chyba při ukládání emailu. Zkuste to prosím znovu.");
@@ -185,23 +185,23 @@ const AutomationCalculator = () => {
   if (isLoading) {
     return (
       <>
-        <Helmet>
-          <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
-          <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          
-          {/* Open Graph */}
-          <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-          <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta property="og:image" content={`/meta-img-nahradite.png`} />
-          <meta property="og:url" content={window.location.href} />
-          <meta property="og:type" content="website" />
-          <meta property="og:site_name" content="MAI.cz" />
-          
-          {/* Twitter Card */}
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-          <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-          <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
+              <Helmet>
+        <title>AI Hrozí? | Kalkulačka automatizace práce - MAI.cz</title>
+        <meta name="description" content="🚨 Zjisti okamžitě, jestli AI nahradí tvou práci! Pokročilá analýza risku automatizace + konkrétní doporučení. ⚡ Výsledek za 30 sekund!" />
+        
+        {/* Open Graph */}
+        <meta property="og:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
+        <meta property="og:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
+        <meta property="og:image" content={`/meta-img-ai-hrozi.png`} />
+        <meta property="og:url" content={window.location.href} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="MAI.cz" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
+        <meta name="twitter:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
+        <meta name="twitter:image" content={`/meta-img-ai-hrozi.png`} />
           
           {/* Additional meta tags */}
           <meta name="author" content="MAI.cz" />
@@ -281,22 +281,22 @@ const AutomationCalculator = () => {
   return (
     <>
       <Helmet>
-        <title>Nahradí tě AI? | AI Kalkulačka automatizace - MAI.cz</title>
-        <meta name="description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
+        <title>AI Hrozí? | Kalkulačka automatizace práce - MAI.cz</title>
+        <meta name="description" content="🚨 Zjisti okamžitě, jestli AI nahradí tvou práci! Pokročilá analýza risku automatizace + konkrétní doporučení. ⚡ Výsledek za 30 sekund!" />
         
         {/* Open Graph */}
-        <meta property="og:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-        <meta property="og:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta property="og:image" content={`/meta-img-nahradite.png`} />
+        <meta property="og:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
+        <meta property="og:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
+        <meta property="og:image" content={`/meta-img-ai-hrozi.png`} />
         <meta property="og:url" content={window.location.href} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="MAI.cz" />
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Nahradí tě AI? | AI Kalkulačka automatizace" />
-        <meta name="twitter:description" content="Zjisti, jak je tvoje práce ohrožená automatizací pomocí naší pokročilé AI kalkulačky. Získej analýzu risku automatizace a konkrétní doporučení." />
-        <meta name="twitter:image" content={`/meta-img-nahradite.png`} />
+        <meta name="twitter:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
+        <meta name="twitter:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
+        <meta name="twitter:image" content={`/meta-img-ai-hrozi.png`} />
         
         {/* Additional meta tags */}
         <meta name="author" content="MAI.cz" />
@@ -305,40 +305,57 @@ const AutomationCalculator = () => {
       </Helmet>
       
       <Navbar />
-      <div className="min-h-screen bg-white relative overflow-hidden">
-        {/* Minimalistické pozadí s jemnými tvary */}
+      <div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50/50 relative overflow-hidden">
+        {/* Moderní pozadí s hloubkou */}
         <div className="absolute inset-0 -z-10">
+          {/* Hlavní gradient bubliny */}
           <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.6 }}
-            transition={{ duration: 2, ease: "easeOut" }}
-            className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-gradient-to-br from-purple-50/50 to-blue-50/30 rounded-full blur-3xl"
+            initial={{ scale: 0.8, opacity: 0, x: 100 }}
+            animate={{ scale: 1, opacity: 0.4, x: 0 }}
+            transition={{ duration: 3, ease: "easeOut" }}
+            className="absolute top-20 right-10 w-[40rem] h-[40rem] bg-gradient-to-br from-red-100/60 via-orange-100/40 to-yellow-100/30 rounded-full blur-3xl"
           />
           <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.5 }}
-            transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
-            className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-blue-50/40 to-purple-50/20 rounded-full blur-3xl"
+            initial={{ scale: 0.8, opacity: 0, x: -100 }}
+            animate={{ scale: 1, opacity: 0.3, x: 0 }}
+            transition={{ duration: 3, delay: 0.5, ease: "easeOut" }}
+            className="absolute bottom-20 left-10 w-[35rem] h-[35rem] bg-gradient-to-tr from-purple-100/50 to-pink-100/30 rounded-full blur-3xl"
           />
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDUgTCAyMCA1IE0gNSAwIEwgNSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIG9wYWNpdHk9IjAuMSIgc3Ryb2tlLXdpZHRoPSIwLjMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')] opacity-5"></div>
+          
+          {/* Jemné geometrické tvary */}
+          <motion.div
+            initial={{ opacity: 0, rotate: -45 }}
+            animate={{ opacity: 0.1, rotate: 0 }}
+            transition={{ duration: 4, delay: 1 }}
+            className="absolute top-1/4 left-1/3 w-32 h-32 border border-orange-200 rounded-lg transform rotate-12"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 0.08, scale: 1 }}
+            transition={{ duration: 3, delay: 1.5 }}
+            className="absolute bottom-1/3 right-1/4 w-24 h-24 bg-gradient-to-r from-red-200/30 to-orange-200/30 rounded-full"
+          />
+          
+          {/* Jemný grid pattern */}
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgb3BhY2l0eT0iMC4wMyIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiIC8+PC9zdmc+')] opacity-50"></div>
         </div>
 
-        <div className="container mx-auto px-4 py-16 lg:py-24 relative z-10">
+        <div className="container mx-auto px-6 py-20 lg:py-32 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             {/* Badge */}
             <motion.div 
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 bg-white border border-purple-100 px-4 py-2 rounded-full text-sm font-medium mb-8 shadow-sm hover:shadow-md transition-shadow"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 px-6 py-3 rounded-full text-sm font-semibold mb-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
             >
               <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                animate={{ rotate: [0, 15, -15, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               >
-                <Sparkles className="h-4 w-4 text-purple-600" />
+                <AlertTriangle className="h-4 w-4 text-red-600" />
               </motion.div>
-              <span className="text-gray-700">AI Kalkulačka automatizace</span>
+              <span className="text-red-700">⚡ AI Analyzátor rizik</span>
             </motion.div>
             
             {/* Hlavní nadpis */}
@@ -346,10 +363,10 @@ const AutomationCalculator = () => {
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-5xl lg:text-6xl font-bold mb-6 text-gray-900"
+              className="text-5xl lg:text-7xl font-bold mb-8 text-gray-900 tracking-tight"
             >
-              <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                Nahradí tě AI?
+              <span className="bg-gradient-to-r from-red-500 via-orange-500 to-purple-600 bg-clip-text text-transparent drop-shadow-sm">
+                AI Hrozí?
               </span>
             </motion.h1>
             
@@ -357,10 +374,19 @@ const AutomationCalculator = () => {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
+              className="text-2xl text-gray-700 mb-4 max-w-4xl mx-auto leading-relaxed font-medium"
             >
-              Zjisti, jak je tvoje práce ohrožená automatizací a co s tím můžeš udělat. 
-              Naše pokročilá analýza vyhodnotí tvou pozici a navrhne konkrétní kroky.
+              Zjisti <span className="text-red-600 font-semibold">okamžitě</span>, jestli AI nahradí tvou práci
+            </motion.p>
+            
+            <motion.p 
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="text-lg text-gray-600 mb-16 max-w-3xl mx-auto leading-relaxed"
+            >
+              ⚡ Pokročilá analýza risku automatizace + konkrétní kroky co dělat. <br/>
+              <span className="font-semibold text-orange-600">Výsledek za 30 sekund!</span>
             </motion.p>
 
             {/* Hlavní karta formuláře */}
@@ -369,42 +395,46 @@ const AutomationCalculator = () => {
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              <Card className="max-w-2xl mx-auto mb-16 border-0 shadow-xl bg-white hover:shadow-2xl transition-shadow duration-500">
-                <CardHeader className="text-center pb-6">
-                  <CardTitle className="text-2xl text-gray-900 mb-2">
-                    Popište svou práci
+              <Card className="max-w-3xl mx-auto mb-20 border-0 shadow-2xl bg-white/95 backdrop-blur-sm hover:shadow-3xl transition-all duration-700 hover:scale-[1.02]">
+                <CardHeader className="text-center pb-8 pt-10">
+                  <CardTitle className="text-3xl text-gray-900 mb-4 font-bold">
+                    🎯 Popište svou práci
                   </CardTitle>
-                  <CardDescription className="text-gray-600 text-base">
-                    Zadejte co nejpodrobnější popis vaší práce, úkolů a odpovědností
+                  <CardDescription className="text-gray-600 text-lg leading-relaxed max-w-2xl mx-auto">
+                    Zadejte co nejpodrobnější popis vaší práce, úkolů a odpovědností. 
+                    <br/>Čím více detailů, tím přesnější bude analýza.
                   </CardDescription>
                 </CardHeader>
                 
-                <CardContent className="pt-0">
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                <CardContent className="px-10 pb-10">
+                  <form onSubmit={handleSubmit} className="space-y-8">
                     <motion.div
-                      whileFocus={{ scale: 1.02 }}
-                      transition={{ duration: 0.2 }}
+                      whileFocus={{ scale: 1.01 }}
+                      transition={{ duration: 0.3 }}
+                      className="relative"
                     >
                       <Textarea
                         placeholder="Např. 'Jsem účetní v malém e-shopu. Starám se o vedení účetnictví, fakturaci, daňové přiznání a komunikaci s dodavateli. Denně zpracovávám asi 50 faktur a připravujem měsíční reporty pro vedení.'"
                         value={jobDescription}
                         onChange={(e) => setJobDescription(e.target.value)}
-                        className="min-h-[140px] text-base border-gray-200 focus:border-purple-300 focus:ring-purple-100 transition-all duration-300"
+                        className="min-h-[160px] text-lg border-2 border-gray-200 focus:border-red-400 focus:ring-red-100 transition-all duration-500 rounded-xl px-6 py-4 bg-gray-50/50 backdrop-blur-sm"
                         disabled={isLoading}
                       />
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-red-400 to-orange-400 rounded-full animate-pulse"></div>
                     </motion.div>
                     
                     <motion.div
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                     >
                       <Button 
                         type="submit" 
-                        className="w-full py-3 text-lg bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
+                        className="w-full py-6 text-xl font-bold bg-gradient-to-r from-red-500 via-orange-500 to-red-600 hover:from-red-600 hover:via-orange-600 hover:to-red-700 text-white border-0 shadow-2xl hover:shadow-3xl transition-all duration-500 rounded-xl relative overflow-hidden group"
                         disabled={isLoading || !jobDescription.trim()}
                       >
-                        <Brain className="mr-2 h-5 w-5" />
-                        Spustit analýzu
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                        <AlertTriangle className="mr-3 h-6 w-6" />
+                        🚨 Spustit analýzu rizika
                       </Button>
                     </motion.div>
                     
@@ -545,8 +575,8 @@ const AutomationCalculator = () => {
       </div>
 
       {showEmailOverlay && (
-        <Dialog open={showEmailOverlay} onOpenChange={setShowEmailOverlay}>
-          <DialogContent className="sm:max-w-md mx-auto">
+        <Dialog open={showEmailOverlay} onOpenChange={() => {}}>
+          <DialogContent className="sm:max-w-md mx-auto" onPointerDownOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
             <div className="absolute inset-0 bg-black/20 backdrop-blur-sm -z-10" />
             <div className="bg-white rounded-2xl p-8 shadow-2xl">
               <DialogHeader className="text-center mb-6">

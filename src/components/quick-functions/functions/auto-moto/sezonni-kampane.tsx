@@ -182,7 +182,7 @@ export const seasonalCampaignsFunction: QuickFunction = {
   icon: <Calendar className="w-4 h-4" />,
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Marketing',
+  badge: '📈 Marketing',
   formFields: seasonalCampaignsFields,
   generatePrompt: generateSeasonalCampaignsPrompt,
   useCaseRelevance: ['sezonni_marketing', 'pneumatiky', 'autoservisy']

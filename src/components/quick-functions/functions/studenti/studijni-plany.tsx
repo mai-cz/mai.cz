@@ -245,7 +245,7 @@ export const studyPlanFunction: QuickFunction = {
   icon: <Calendar className="w-4 h-4" />,
   category: 'studenti',
   tier: 'medium',
-  badge: 'Plánování',
+  badge: '📚 Plánování',
   formFields: studyPlanFields,
   generatePrompt: generateStudyPlanPrompt,
   useCaseRelevance: ['student', 'time_management', 'studijni_plany', 'organizace_studia']

@@ -196,7 +196,7 @@ export const serviceCommunicationFunction: QuickFunction = {
   icon: <Wrench className="w-4 h-4" />,
   category: 'auto-moto',
   tier: 'medium',
-  badge: 'Autoservis',
+  badge: '🔧 Autoservis',
   formFields: serviceCommunicationFields,
   generatePrompt: generateServiceCommunicationPrompt,
   useCaseRelevance: ['autoservis', 'zakaznicka_komunikace', 'technicka_podpora']

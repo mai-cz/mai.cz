@@ -245,7 +245,7 @@ export const presentationFunction: QuickFunction = {
   icon: <Monitor className="w-4 h-4" />,
   category: 'studenti',
   tier: 'high',
-  badge: 'Prezentace',
+  badge: '🎯 Prezentace',
   formFields: presentationFields,
   generatePrompt: generatePresentationPrompt,
   useCaseRelevance: ['student', 'prezentace', 'akademicke_vystupy', 'obhajoby']

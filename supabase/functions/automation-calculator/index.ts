@@ -115,16 +115,12 @@ Deno.serve(async (req)=>{
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const supabase = createClient(supabaseUrl, supabaseKey);
-    // Call OpenRouter API for analysis
-    const openrouterApiKey = Deno.env.get('OPENROUTER_API_KEY');
-    if (!openrouterApiKey) {
-      throw new Error('OpenRouter API key not configured');
+    // Call Google API for analysis
+    const googleApiKey = 'AIzaSyCuc4js2hXEYRlfgozdRe5cA6yvqkYYMY0';
+    if (!googleApiKey) {
+      throw new Error('Google API key not configured');
     }
-    // Model lze změnit zde - defaultně Claude 3.5 Sonnet
-    // Alternativy: 'google/gemini-2.0-flash-001', 'openai/gpt-4o', 'openai/gpt-4o-mini', 'google/gemini-2.5-flash-preview-05-20'
-    //const selectedModel = 'google/gemini-2.0-flash-lite-001';
-    //const selectedModel = 'openai/gpt-4.1-mini';
-    const selectedModel = 'google/gemini-2.5-flash-preview-05-20';
+    const selectedModel = 'gemini-2.5-flash-lite';
     const prompt = `
 Jsi expert na analýzu pracovních pozic a automatizaci. Proveď detailní analýzu automatizačního potenciálu pro následující popis práce:
 
@@ -150,37 +146,38 @@ MUSÍŠ vrátit POUZE validní JSON objekt s těmito klíči (bez dalšího text
 Vrať POUZE tento JSON objekt, nic jiného.
 `;
     console.log(`Using model: ${selectedModel}`);
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${googleApiKey}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openrouterApiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://mai.cz',
-        'X-Title': 'Mai.cz AI Calculator'
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: selectedModel,
-        messages: [
+        contents: [
           {
-            role: 'user',
-            content: prompt
+            parts: [
+              {
+                text: prompt
+              }
+            ]
           }
         ],
-        temperature: 0.1,
-        max_tokens: 2000
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 2000
+        }
       })
     });
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`OpenRouter API error (${response.status}):`, errorText);
-      throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
+      console.error(`Google API error (${response.status}):`, errorText);
+      throw new Error(`Google API error: ${response.status} - ${errorText}`);
     }
     const aiResponse = await response.json();
     console.log('AI Response:', JSON.stringify(aiResponse, null, 2));
-    if (!aiResponse.choices || !aiResponse.choices[0] || !aiResponse.choices[0].message) {
+    if (!aiResponse.candidates || !aiResponse.candidates[0] || !aiResponse.candidates[0].content || !aiResponse.candidates[0].content.parts || !aiResponse.candidates[0].content.parts[0]) {
       throw new Error('Neplatná struktura odpovědi z AI');
     }
-    const content = aiResponse.choices[0].message.content;
+    const content = aiResponse.candidates[0].content.parts[0].text;
     console.log('AI Content:', content);
     let analysisData;
     try {

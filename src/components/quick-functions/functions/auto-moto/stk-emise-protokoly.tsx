@@ -235,7 +235,7 @@ export const safetyInspectionsFunction: QuickFunction = {
   image: '/stk-emise.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'STK',
+  badge: '🔍 STK',
   formFields: safetyInspectionsFields,
   generatePrompt: generateSafetyInspectionsPrompt,
   useCaseRelevance: ['stk_kontroly', 'technicke_prohlidky', 'bezpecnost']

@@ -93,7 +93,7 @@ export const automaticResponsesFunction: QuickFunction = {
   image: '/odpovedi-zajemcum.png',
   category: 'realiťáci',
   tier: 'top',
-  badge: 'Automatické',
+  badge: '🤖 Automatické',
   formFields: automaticResponsesFields,
   generatePrompt: generateAutomaticResponsesPrompt,
   useCaseRelevance: ['realitni_komunikace', 'zakaznicka_komunikace', 'prodej_nemovitosti']

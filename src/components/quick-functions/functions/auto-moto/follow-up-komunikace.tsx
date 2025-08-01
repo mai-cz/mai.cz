@@ -213,7 +213,7 @@ export const followUpCommunicationFunction: QuickFunction = {
   icon: <MessageCircle className="w-4 h-4" />,
   category: 'auto-moto',
   tier: 'high',
-  badge: 'CRM',
+  badge: '📊 CRM',
   formFields: followUpCommunicationFields,
   generatePrompt: generateFollowUpCommunicationPrompt,
   useCaseRelevance: ['zakaznicke_vztahy', 'follow_up', 'crm']

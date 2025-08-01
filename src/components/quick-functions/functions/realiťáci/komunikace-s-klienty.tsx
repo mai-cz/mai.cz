@@ -165,7 +165,7 @@ export const clientCommunicationFunction: QuickFunction = {
   icon: <MessageSquare className="w-4 h-4" />,
   category: 'realiťáci',
   tier: 'top',
-  badge: 'Komunikace',
+  badge: '💬 Komunikace',
   formFields: clientCommunicationFields,
   generatePrompt: generateClientCommunicationPrompt,
   useCaseRelevance: ['realitni_makler', 'zakaznicka_komunikace']

@@ -192,7 +192,7 @@ export const technicalDescriptionFunction: QuickFunction = {
   image: '/technicke-popisy.png',
   category: 'auto-moto',
   tier: 'medium',
-  badge: 'Technické',
+  badge: '🔧 Technické',
   formFields: technicalDescriptionFields,
   generatePrompt: generateTechnicalDescriptionPrompt,
   useCaseRelevance: ['auto_dealer', 'prodej_vozidel', 'inzeraty_vozidel', 'technicke_specifikace']

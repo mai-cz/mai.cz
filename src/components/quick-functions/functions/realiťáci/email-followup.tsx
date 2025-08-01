@@ -177,7 +177,7 @@ export const emailFollowUpFunction: QuickFunction = {
   icon: <Mail className="w-4 h-4" />,
   category: 'realiťáci',
   tier: 'top',
-  badge: 'Follow-up',
+  badge: '📧 Follow-up',
   formFields: emailFollowUpFields,
   generatePrompt: generateEmailFollowUpPrompt,
   useCaseRelevance: ['realitni_makler', 'zakaznicka_komunikace', 'email_marketing']

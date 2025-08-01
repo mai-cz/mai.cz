@@ -167,7 +167,7 @@ export const propertyListingFunction: QuickFunction = {
   image: '/inzeraty-nemovitosti.png',
   category: 'realiťáci',
   tier: 'high',
-  badge: 'Realitní marketing',
+  badge: '🏠 Realitní marketing',
   formFields: propertyListingFields,
   generatePrompt: generatePropertyListingPrompt,
   useCaseRelevance: ['realitni_makler', 'developer', 'investor_nemovitosti']

@@ -122,8 +122,8 @@ function App() {
               <Route path="/mujprofil" element={<ProfilePage />} />
               <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/o-nas" element={<AboutPage />} />
-              <Route path="/nahradi-te" element={<AutomationCalculator />} />
-              <Route path="/nahradi-te/vysledek/:id" element={<AutomationResult />} />
+              <Route path="/ai-hrozi" element={<AutomationCalculator />} />
+              <Route path="/ai-hrozi/vysledek/:id" element={<AutomationResult />} />
               <Route path="/administrace" element={<AdminPage />} />
               <Route path="/administrace/agent/:slug" element={<AgentDetailAdmin />} />
               <Route path="/admin/chatbot-config" element={<ChatbotConfig />} />

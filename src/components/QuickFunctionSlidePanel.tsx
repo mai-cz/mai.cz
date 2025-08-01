@@ -727,24 +727,43 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
 
       // List of functions that don't have edge implementations yet
       const unimplementedFunctions = new Set([
+        // AI nástroje bez implementace
+        'logo-generator', 'language-translation', 'audio-transcription', 
+        'presentation-maker', 'video-transcription',
+        
+        // E-shopař funkce bez implementace  
         'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
         'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
         'return-exchange-email', 'cross-sell-recommendations',
+        
+        // Bazaristi funkce bez implementace
         'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
         'photo-description-guide', 'buyer-inquiry-responses',
+        
+        // Markeťáci funkce bez implementace
         'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
         'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
-        'property-listing', 'property-presentation', 'realitaci-automatic-responses',
-        'client-communication', 'market-analysis', 'email-followup',
+        
+        // Realiťáci funkce bez implementace  
+        'property-listing', 'property-presentation', 'automatic-responses',
+        'client-communication', 'market-analysis', 'email-follow-up',
+        
+        // Auto-moto funkce bez implementace
         'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
         'warranty-docs', 'safety-inspections', 'follow-up-communication',
-        'seasonal-campaigns', 'buyer-inquiry-response', 'technical-description',
+        'seasonal-campaigns', 'buyer-inquiry', 'technical-description',
         'service-communication',
+        
+        // Freelanceři funkce bez implementace
         'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
-        'time-estimation', 'invoicing-communication', 'portfolio-presentation',
+        'time-estimation', 'invoicing', 'portfolio-presentation',
+        
+        // Podnikatelé funkce bez implementace
         'business-plany', 'investor-pitche', 'financni-analyzy',
         'marketing-strategie', 'team-komunikace',
-        'text-summary-notes', 'essay-academic-paper', 'academic-presentation', 'study-plan'
+        
+        // Studenti funkce bez implementace
+        'text-summary', 'essay-paper', 'presentation', 'study-plan'
       ]);
 
       // Check if current function is unimplemented
@@ -767,10 +786,8 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
               </p>
               <div class="bg-white/50 dark:bg-white/5 rounded-xl p-4 border border-border/30">
                 <div class="flex items-center justify-center gap-2 text-primary">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                  <span class="font-medium text-sm">
+                  <Lightbulb className="w-4 h-4" />
+                  <span className="font-medium text-sm">
                     Mezitím můžete využít naše ostatní rychlé funkce
                   </span>
                 </div>
@@ -1742,14 +1759,6 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         return formData.product_name;
       case 'video-transcription':
         return formData.video_url;
-      case 'audio-transcription':
-        return formData.audio_url;
-      case 'language-translation':
-        return formData.source_text && formData.target_language;
-      case 'presentation-maker':
-        return formData.presentation_topic;
-      case 'logo-generator':
-        return formData.company_name;
       case 'vehicle-listing':
         return formData.vehicleBasics && formData.price && formData.vehicleCondition;
 
@@ -1842,24 +1851,43 @@ export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = (
         {/* Content - Check for unimplemented functions first */}
         {(() => {
           const unimplementedFunctions = new Set([
+            // AI nástroje bez implementace
+            'logo-generator', 'language-translation', 'audio-transcription', 
+            'presentation-maker', 'video-transcription',
+            
+            // E-shopař funkce bez implementace  
             'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
             'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
             'return-exchange-email', 'cross-sell-recommendations',
+            
+            // Bazaristi funkce bez implementace
             'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
             'photo-description-guide', 'buyer-inquiry-responses',
+            
+            // Markeťáci funkce bez implementace
             'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
             'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
-            'property-listing', 'property-presentation', 'realitaci-automatic-responses',
-            'client-communication', 'market-analysis', 'email-followup',
+            
+            // Realiťáci funkce bez implementace  
+            'property-listing', 'property-presentation', 'automatic-responses',
+            'client-communication', 'market-analysis', 'email-follow-up',
+            
+            // Auto-moto funkce bez implementace
             'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
             'warranty-docs', 'safety-inspections', 'follow-up-communication',
-            'seasonal-campaigns', 'buyer-inquiry-response', 'technical-description',
+            'seasonal-campaigns', 'buyer-inquiry', 'technical-description',
             'service-communication',
+            
+            // Freelanceři funkce bez implementace
             'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
-            'time-estimation', 'invoicing-communication', 'portfolio-presentation',
+            'time-estimation', 'invoicing', 'portfolio-presentation',
+            
+            // Podnikatelé funkce bez implementace
             'business-plany', 'investor-pitche', 'financni-analyzy',
             'marketing-strategie', 'team-komunikace',
-            'text-summary-notes', 'essay-academic-paper', 'academic-presentation', 'study-plan'
+            
+            // Studenti funkce bez implementace
+            'text-summary', 'essay-paper', 'presentation', 'study-plan'
           ]);
 
           if (unimplementedFunctions.has(type)) {

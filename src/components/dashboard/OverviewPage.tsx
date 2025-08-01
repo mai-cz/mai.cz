@@ -216,6 +216,13 @@ const OverviewPage = ({
   // Quick start recommendations
   const quickStartItems = [
     {
+      title: 'Představte se v komunitě',
+      description: 'Sdílejte svou zkušenost s ostatními členy',
+      icon: <Globe className="h-5 w-5" />,
+      color: 'text-emerald-600',
+      action: () => navigate('/dashboard/komunita')
+    },
+    {
       title: 'Vyzkoušejte Monstera agenta',
       description: 'AI asistent pro tvorbu inzerátů z fotek',
       icon: <Brain className="h-5 w-5" />,
@@ -235,13 +242,6 @@ const OverviewPage = ({
       icon: <Upload className="h-5 w-5" />,
       color: 'text-indigo-600',
       action: () => navigate('/dashboard/moje-data')
-    },
-    {
-      title: 'Objevte komunitu',
-      description: 'Podívejte se, co tvoří ostatní',
-      icon: <Globe className="h-5 w-5" />,
-      color: 'text-emerald-600',
-      action: () => navigate('/dashboard/komunita')
     }
   ];
 

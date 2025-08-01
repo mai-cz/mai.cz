@@ -93,7 +93,7 @@ export const eshopAutomaticResponsesFunction: QuickFunction = {
   image: '/odpovedi-zajemcum.png',
   category: 'eshopaři',
   tier: 'top',
-  badge: 'Automatické',
+  badge: '🤖 Automatické',
   formFields: automaticResponsesFields,
   generatePrompt: generateAutomaticResponsesPrompt,
   useCaseRelevance: ['eshop_komunikace', 'zakaznicka_komunikace', 'prodej_online']

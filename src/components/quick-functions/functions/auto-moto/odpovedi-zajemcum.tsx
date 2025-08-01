@@ -91,7 +91,7 @@ export const buyerInquiryFunction: QuickFunction = {
   image: '/odpovedi-zajemcum.png',
   category: 'auto-moto',
   tier: 'top',
-  badge: 'Automatické',
+  badge: '🤖 Automatické',
   formFields: buyerInquiryFields,
   generatePrompt: generateBuyerInquiryPrompt,
   useCaseRelevance: ['prodej_vozidel', 'zakaznicka_komunikace', 'auto_bazar']

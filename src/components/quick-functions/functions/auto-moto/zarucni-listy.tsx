@@ -197,7 +197,7 @@ export const warrantyDocsFunction: QuickFunction = {
   icon: <FileCheck className="w-4 h-4" />,
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Záruka',
+  badge: '✅ Záruka',
   formFields: warrantyDocsFields,
   generatePrompt: generateWarrantyDocsPrompt,
   useCaseRelevance: ['zarucni_listy', 'reklamace', 'pravni_dokumenty']

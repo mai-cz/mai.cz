@@ -209,7 +209,7 @@ export const freelancerCommunicationFunction: QuickFunction = {
   icon: <MessageSquare className="w-4 h-4" />,
   category: 'freelanceři',
   tier: 'top',
-  badge: 'Komunikace',
+  badge: '💬 Komunikace',
   formFields: freelancerCommunicationFields,
   generatePrompt: generateFreelancerCommunicationPrompt,
   useCaseRelevance: ['freelancer', 'zakaznicka_komunikace', 'projektovy_management']

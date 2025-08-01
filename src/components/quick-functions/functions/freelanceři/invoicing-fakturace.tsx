@@ -215,7 +215,7 @@ export const invoicingFunction: QuickFunction = {
   icon: <Receipt className="w-4 h-4" />,
   category: 'freelanceři',
   tier: 'high',
-  badge: 'Fakturace',
+  badge: '💰 Fakturace',
   formFields: invoicingFields,
   generatePrompt: generateInvoicingPrompt,
   useCaseRelevance: ['freelancer', 'fakturace', 'platby', 'uctovnictvi']

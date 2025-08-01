@@ -208,7 +208,7 @@ export const financeOffersFunction: QuickFunction = {
   image: '/financovani-leasingu.png',
   category: 'auto-moto',
   tier: 'high',
-  badge: 'Finance',
+  badge: '💰 Finance',
   formFields: financeOffersFields,
   generatePrompt: generateFinanceOffersPrompt,
   useCaseRelevance: ['financovani_aut', 'leasing', 'prodej_vozidel']

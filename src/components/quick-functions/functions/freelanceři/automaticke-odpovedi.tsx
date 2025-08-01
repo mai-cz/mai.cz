@@ -93,7 +93,7 @@ export const freelancerAutomaticResponsesFunction: QuickFunction = {
   image: '/odpovedi-zajemcum.png',
   category: 'freelanceři',
   tier: 'top',
-  badge: 'Automatické',
+  badge: '🤖 Automatické',
   formFields: automaticResponsesFields,
   generatePrompt: generateAutomaticResponsesPrompt,
   useCaseRelevance: ['freelance_komunikace', 'zakaznicka_komunikace', 'ziskavani_klientu']

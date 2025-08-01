@@ -93,7 +93,7 @@ export const marketerAutomaticResponsesFunction: QuickFunction = {
   image: '/odpovedi-zajemcum.png',
   category: 'markeťáci',
   tier: 'top',
-  badge: 'Automatické',
+  badge: '🤖 Automatické',
   formFields: automaticResponsesFields,
   generatePrompt: generateAutomaticResponsesPrompt,
   useCaseRelevance: ['marketing_komunikace', 'zakaznicka_komunikace', 'ziskavani_klientu']
