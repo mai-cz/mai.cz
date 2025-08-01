@@ -173,7 +173,7 @@ const AutomationCalculator = () => {
       
       toast.success("Email úspěšně uložen!");
       setShowEmailOverlay(false);
-      navigate(`/ai-hrozi/vysledek/${analysisId}`);
+      navigate(`/riziko/vysledek/${analysisId}`);
     } catch (error) {
       console.error('Error saving email:', error);
       toast.error("Chyba při ukládání emailu. Zkuste to prosím znovu.");

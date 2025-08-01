@@ -38,7 +38,7 @@ const AutomationResult = () => {
     const fetchAnalysis = async () => {
       if (!id) {
         toast.error("Neplatné ID analýzy");
-        navigate("/ai-hrozi");
+        navigate("/riziko");
         return;
       }
 
@@ -61,7 +61,7 @@ const AutomationResult = () => {
       } catch (error) {
         console.error('Error fetching analysis:', error);
         toast.error("Analýza nebyla nalezena");
-        navigate("/ai-hrozi");
+        navigate("/riziko");
       } finally {
         setIsLoading(false);
       }
@@ -365,7 +365,7 @@ const AutomationResult = () => {
         <div className="container mx-auto px-6 py-12 relative z-10">
           <Button 
             variant="ghost" 
-            onClick={() => navigate("/ai-hrozi")}
+            onClick={() => navigate("/riziko")}
             className="mb-12 text-gray-600 hover:text-gray-900 hover:bg-gray-50/80 transition-all duration-300 backdrop-blur-sm"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -634,7 +634,7 @@ const AutomationResult = () => {
             {/* Action Buttons - Enhanced */}
             <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12">
               <Button 
-                onClick={() => navigate("/ai-hrozi")}
+                onClick={() => navigate("/riziko")}
                 variant="outline"
                 size="lg"
                 className="border-2 border-gray-300 hover:border-gray-400 px-8 py-4 text-lg font-semibold hover:bg-gray-50 transition-all duration-300 hover:scale-105"
