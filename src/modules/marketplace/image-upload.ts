@@ -37,7 +37,7 @@ export interface UploadedImage {
 export class MarketplaceImageUploader {
   private progressCallback?: (progress: ImageUploadProgress) => void;
   private maxFileSize = 10 * 1024 * 1024; // 10MB
-  private maxImages = 10;
+  private maxImages = 30;
   private supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
   private targetFileSize = 500 * 1024; // 500KB target
 

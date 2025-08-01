@@ -114,7 +114,7 @@ export async function filesToBase64Compressed(
   const fileArray = Array.from(files);
   
   // Limit number of images
-  const maxImages = 10;
+  const maxImages = 30;
   if (fileArray.length > maxImages) {
     throw new Error(`Maximálně ${maxImages} obrázků najednou. Nahrali jste ${fileArray.length}.`);
   }
@@ -154,8 +154,8 @@ export function estimateBase64Size(files: File[]): number {
  * Check if images are within memory limits
  */
 export function validateImageLimits(files: File[]): { valid: boolean; message?: string } {
-  const maxTotalSize = 100 * 1024 * 1024; // 100MB total
-  const maxFiles = 10;
+  const maxTotalSize = 300 * 1024 * 1024; // 300MB total (30 fotek x 10MB)
+  const maxFiles = 30;
   const maxFileSize = 10 * 1024 * 1024; // 10MB per file
   
   if (files.length > maxFiles) {
