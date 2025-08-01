@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/hooks/useUserRoles";
-import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare, Activity, FileText, Code, Users as UsersIcon, Copy, Download } from "lucide-react";
+import { Users, Shield, User, Eye, Building2, Target, Brain, Zap, Phone, Globe, Calendar, Mail, Crown, Award, Search, UserCheck, UserX, RefreshCw, CheckCircle, Clock, MoreVertical, Trash2, Ban, Send, MessageSquare, Activity, FileText, Code, Users as UsersIcon, Copy, Download, ShoppingCart, Package, TrendingUp, Home, Car, Briefcase, GraduationCap, Sparkles } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -56,6 +56,7 @@ interface UserData {
   onboarding_phone?: string;
   onboarding_use_cases?: string[];
   onboarding_company_info?: any;
+  user_industry?: string; // Přidáno pole pro obor/profesi
   is_active?: boolean;
   is_blocked?: boolean;
 }
@@ -98,6 +99,65 @@ const getRoleIcon = (role: UserRole) => {
     default:
       return <User className="h-4 w-4" />;
   }
+};
+
+// Funkce pro mapování industry/profese na název a ikonu
+const getIndustryDisplay = (industry: string | undefined) => {
+  if (!industry) return { name: 'Nezadáno', icon: <User className="h-3 w-3" />, color: 'text-gray-500' };
+  
+  const industryMap: { [key: string]: { name: string; icon: React.ReactNode; color: string } } = {
+    'eshopaři': { 
+      name: 'Eshopaři', 
+      icon: <ShoppingCart className="h-3 w-3" />, 
+      color: 'text-emerald-600 dark:text-emerald-400' 
+    },
+    'bazaristi': { 
+      name: 'Bazaristi', 
+      icon: <Package className="h-3 w-3" />, 
+      color: 'text-orange-600 dark:text-orange-400' 
+    },
+    'markeťáci': { 
+      name: 'Markeťáci', 
+      icon: <TrendingUp className="h-3 w-3" />, 
+      color: 'text-blue-600 dark:text-blue-400' 
+    },
+    'realiťáci': { 
+      name: 'Realiťáci', 
+      icon: <Home className="h-3 w-3" />, 
+      color: 'text-purple-600 dark:text-purple-400' 
+    },
+    'auto-moto': { 
+      name: 'Auto/Moto', 
+      icon: <Car className="h-3 w-3" />, 
+      color: 'text-red-600 dark:text-red-400' 
+    },
+    'freelanceři': { 
+      name: 'Freelanceři', 
+      icon: <Briefcase className="h-3 w-3" />, 
+      color: 'text-indigo-600 dark:text-indigo-400' 
+    },
+    'studenti': { 
+      name: 'Studenti', 
+      icon: <GraduationCap className="h-3 w-3" />, 
+      color: 'text-green-600 dark:text-green-400' 
+    },
+    'podnikatelé': { 
+      name: 'Podnikatelé', 
+      icon: <Building2 className="h-3 w-3" />, 
+      color: 'text-slate-600 dark:text-slate-400' 
+    },
+    'ai-tools': { 
+      name: 'AI nástroje', 
+      icon: <Sparkles className="h-3 w-3" />, 
+      color: 'text-yellow-600 dark:text-yellow-400' 
+    }
+  };
+  
+  return industryMap[industry] || { 
+    name: industry, 
+    icon: <User className="h-3 w-3" />, 
+    color: 'text-gray-600 dark:text-gray-400' 
+  };
 };
 
 const getSubscriptionBadge = (type?: string, status?: string, expiresAt?: string) => {
@@ -724,7 +784,8 @@ function UserDetailModal({ user, isOpen, onClose }: {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-3">
+          <DialogTitle className="flex flex-col gap-4">
+            {/* Hlavní info - avatar, jméno, email */}
             <div className="flex items-center gap-3">
               {user.avatar_url ? (
                 <Avatar className="h-12 w-12 border border-border">
@@ -737,7 +798,7 @@ function UserDetailModal({ user, isOpen, onClose }: {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 text-lg font-medium">
+                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-800 dark:to-blue-900 text-blue-700 dark:text-blue-300 text-lg font-medium">
                     {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -746,249 +807,270 @@ function UserDetailModal({ user, isOpen, onClose }: {
                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                 </div>
               )}
-              <div>
-                <h3 className="text-xl font-semibold">{user.name}</h3>
+              <div className="flex-1">
+                <h3 className="text-xl font-semibold text-foreground">{user.name}</h3>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
+              <div className="flex gap-2">
+                <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                  {getRoleIcon(user.role as UserRole)}
+                  {user.role === 'admin' ? 'Admin' : 'Uživatel'}
+                </Badge>
+                {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+              </div>
             </div>
-            <div className="ml-auto flex gap-2">
-              <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                {getRoleIcon(user.role as UserRole)}
-                {user.role === 'admin' ? 'Admin' : 'Uživatel'}
-              </Badge>
-              {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+            
+            {/* Quick tags/attributes */}
+            <div className="flex flex-wrap gap-2">
+              {/* Obor/Profese tag */}
+              {(() => {
+                const industry = getIndustryDisplay(user.user_industry);
+                return (
+                  <Badge variant="outline" className="text-xs h-6">
+                    <span className={industry.color}>{industry.icon}</span>
+                    <span className={`ml-1 ${industry.color}`}>{industry.name}</span>
+                  </Badge>
+                );
+              })()}
+              
+              {/* Onboarding status tag */}
+              {user.onboarding_completed ? (
+                <Badge variant="outline" className="text-xs h-6 border-green-200 text-green-700 dark:border-green-800 dark:text-green-400">
+                  <CheckCircle className="h-3 w-3 mr-1" />
+                  Onboarding dokončen
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs h-6 border-orange-200 text-orange-700 dark:border-orange-800 dark:text-orange-400">
+                  <Clock className="h-3 w-3 mr-1" />
+                  Čeká onboarding
+                </Badge>
+              )}
+              
+              {/* Company tag */}
+              {user.company_name && (
+                <Badge variant="outline" className="text-xs h-6">
+                  <Building2 className="h-3 w-3 mr-1" />
+                  {user.company_name}
+                </Badge>
+              )}
+              
+              {/* Phone verified tag */}
+              {(user.phone || user.onboarding_phone) && (
+                <Badge variant="outline" className="text-xs h-6">
+                  <Phone className="h-3 w-3 mr-1" />
+                  {user.phone_verified ? '✓ Ověřeno' : 'Neověřeno'}
+                </Badge>
+              )}
+              
+              {/* Blocked status */}
+              {user.is_blocked && (
+                <Badge variant="destructive" className="text-xs h-6">
+                  <Ban className="h-3 w-3 mr-1" />
+                  Zablokován
+                </Badge>
+              )}
             </div>
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
-          {/* Aktivity uživatele - Full width na začátku */}
-          <UserActivitiesCard userId={user.id} />
-          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Základní informace */}
+            {/* Osobní & Kontaktní informace */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <User className="h-5 w-5" />
-                  Základní informace
+                  Osobní & Kontaktní údaje
                 </CardTitle>
               </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Jméno</label>
-                  <p className="text-sm">{user.first_name || 'N/A'}</p>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Jméno</label>
+                    <p className="text-sm">{user.first_name || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Příjmení</label>
+                    <p className="text-sm">{user.last_name || 'N/A'}</p>
+                  </div>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Příjmení</label>
-                  <p className="text-sm">{user.last_name || 'N/A'}</p>
-                </div>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Email</label>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm">{user.email}</p>
-                  {user.email_verified && <Shield className="h-4 w-4 text-green-500" />}
-                </div>
-              </div>
-              {(user.phone || user.onboarding_phone) && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Telefon</label>
+                  <label className="text-sm font-medium text-muted-foreground">Email</label>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm">{user.phone || user.onboarding_phone}</p>
-                    {user.phone_verified && <Shield className="h-4 w-4 text-green-500" />}
-                    {!user.phone && user.onboarding_phone && (
-                      <span className="text-xs text-muted-foreground">(onboarding)</span>
+                    <p className="text-sm">{user.email}</p>
+                    {user.email_verified && <Shield className="h-4 w-4 text-green-500" />}
+                  </div>
+                </div>
+                {(user.phone || user.onboarding_phone) && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Telefon</label>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm">{user.phone || user.onboarding_phone}</p>
+                      {user.phone_verified && <Shield className="h-4 w-4 text-green-500" />}
+                      {!user.phone && user.onboarding_phone && (
+                        <span className="text-xs text-muted-foreground">(onboarding)</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Registrace</label>
+                  <p className="text-sm">{formatDate(user.created_at)}</p>
+                </div>
+                {user.last_sign_in_at && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Poslední přihlášení</label>
+                    <p className="text-sm">{formatDate(user.last_sign_in_at)}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Profesní profil */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Briefcase className="h-5 w-5" />
+                  Profesní profil
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Obor/Profese</label>
+                  {(() => {
+                    const industry = getIndustryDisplay(user.user_industry);
+                    return (
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className={industry.color}>{industry.icon}</span>
+                        <span className={`text-sm ${industry.color}`}>{industry.name}</span>
+                      </div>
+                    );
+                  })()}
+                </div>
+                {user.company_name && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Společnost</label>
+                    <p className="text-sm">{user.company_name}</p>
+                  </div>
+                )}
+                {user.industry && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Odvětví</label>
+                    <p className="text-sm">{user.industry}</p>
+                  </div>
+                )}
+                {user.company_size && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Velikost společnosti</label>
+                    <p className="text-sm">{user.company_size}</p>
+                  </div>
+                )}
+                {user.website && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Web</label>
+                    <p className="text-sm break-all">{user.website}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* AI Preference & Goals */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Brain className="h-5 w-5" />
+                  AI Preference & Cíle
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {user.ai_preference && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">AI Preference</label>
+                    <p className="text-sm">{user.ai_preference}</p>
+                  </div>
+                )}
+                {user.ai_savviness && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">AI Zkušenosti</label>
+                    <p className="text-sm">{user.ai_savviness}</p>
+                  </div>
+                )}
+                {formatUseCases(user.onboarding_use_cases).length > 0 && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Use Cases</label>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {formatUseCases(user.onboarding_use_cases).map((useCase, index) => (
+                        <Badge key={index} variant="secondary" className="text-xs">
+                          {useCase}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {user.problems_expectations && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Problémy & Očekávání</label>
+                    <p className="text-sm text-muted-foreground">{user.problems_expectations}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Účet & Předplatné */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Crown className="h-5 w-5" />
+                  Účet & Předplatné
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Role</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    {getRoleIcon(user.role as UserRole)}
+                    <span className="text-sm">{user.role === 'admin' ? 'Administrátor' : 'Uživatel'}</span>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Předplatné</label>
+                  <div className="mt-1">
+                    {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Status účtu</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className={`h-2 w-2 rounded-full ${user.is_blocked ? 'bg-red-400' : user.is_active ? 'bg-green-400' : 'bg-muted-foreground'}`} />
+                    <span className="text-sm">
+                      {user.is_blocked ? 'Zablokován' : user.is_active ? 'Aktivní' : 'Neaktivní'}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Onboarding</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    {user.onboarding_completed ? (
+                      <>
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                        <span className="text-sm text-green-600">Dokončen</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="h-4 w-4 text-orange-500" />
+                        <span className="text-sm text-orange-600">Čeká na dokončení</span>
+                      </>
                     )}
                   </div>
                 </div>
-              )}
-              {user.website && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Webová stránka</label>
-                  <a href={user.website.startsWith('http') ? user.website : `https://${user.website}`} 
-                     target="_blank" rel="noopener noreferrer"
-                     className="text-sm text-blue-600 hover:underline">
-                    {user.website}
-                  </a>
-                </div>
-              )}
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Registrován</label>
-                <p className="text-sm">{formatDate(user.created_at)}</p>
-              </div>
-              {user.last_sign_in_at && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Poslední přihlášení</label>
-                  <p className="text-sm">{formatDate(user.last_sign_in_at)}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Informace o společnosti */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5" />
-                Společnost
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {user.company_name && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Název společnosti</label>
-                  <p className="text-sm">{user.company_name}</p>
-                </div>
-              )}
-              {user.company && user.company !== user.company_name && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Společnost (alt.)</label>
-                  <p className="text-sm">{user.company}</p>
-                </div>
-              )}
-              {user.industry && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Odvětví</label>
-                  <p className="text-sm">{user.industry}</p>
-                </div>
-              )}
-              {user.company_size && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Velikost společnosti</label>
-                  <p className="text-sm">{user.company_size}</p>
-                </div>
-              )}
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Status</label>
-                <div className="flex items-center gap-2">
-                  <div className={`h-2 w-2 rounded-full ${user.is_active ? 'bg-green-400' : 'bg-gray-400'}`} />
-                  <span className="text-sm">{user.is_active ? 'Aktivní' : 'Neaktivní'}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Onboarding a AI Preference */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                AI & Onboarding
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Onboarding status</label>
-                <div className="flex items-center gap-2">
-                  {user.onboarding_completed ? (
-                    <>
-                      <CheckCircle className="h-4 w-4 text-green-500" />
-                      <span className="text-sm text-green-600">Dokončen</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="h-4 w-4 text-yellow-500" />
-                      <span className="text-sm text-yellow-600">Nedokončen</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              {user.experience_level && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Úroveň zkušeností</label>
-                  <p className="text-sm">{user.experience_level}</p>
-                </div>
-              )}
-              {user.ai_preference && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">AI Preference</label>
-                  <p className="text-sm">{user.ai_preference}</p>
-                </div>
-              )}
-              {user.ai_savviness && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">AI Znalosti</label>
-                  <p className="text-sm">{user.ai_savviness}</p>
-                </div>
-              )}
-              {user.work_style && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Pracovní styl</label>
-                  <p className="text-sm">{user.work_style}</p>
-                </div>
-              )}
-              {user.problems_expectations && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Problémy a očekávání</label>
-                  <p className="text-sm">{user.problems_expectations}</p>
-                </div>
-              )}
-              {user.onboarding_phone && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Telefon z onboardingu</label>
-                  <p className="text-sm">{user.onboarding_phone}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Cíle a Předplatné */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Target className="h-5 w-5" />
-                Cíle & Předplatné
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {user.goals && user.goals.length > 0 && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Cíle</label>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {formatUseCases(user.goals).map((goal: string, index: number) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {goal}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {user.onboarding_use_cases && user.onboarding_use_cases.length > 0 && 
-               JSON.stringify(user.onboarding_use_cases) !== JSON.stringify(user.goals) && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Use Cases (Onboarding)</label>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {formatUseCases(user.onboarding_use_cases).map((useCase: string, index: number) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {useCase}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Typ předplatného</label>
-                <div className="mt-1">
-                  {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
-                </div>
-              </div>
-              {user.subscription_status && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Status předplatného</label>
-                  <p className="text-sm">{user.subscription_status}</p>
-                </div>
-              )}
-              {user.subscription_expires_at && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Platnost do</label>
-                  <p className="text-sm">{formatDate(user.subscription_expires_at)}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
           </div>
+
+          {/* Aktivity uživatele - přesunuto dolů */}
+          <UserActivitiesCard userId={user.id} />
         </div>
 
         <div className="flex justify-end gap-2 mt-6 pt-4 border-t">
@@ -1037,7 +1119,7 @@ export function UserManagement() {
       const { data: usersData, error: usersError } = await supabase.rpc('get_admin_users_data');
       
       if (usersError) {
-        console.error('❌ RPC Error fetching users data:', usersError);
+        console.error('RPC Error fetching users data:', usersError);
         toast({
           title: "Upozornění",
           description: "RPC selhal, používám záložní metodu načítání dat",
@@ -1049,21 +1131,11 @@ export function UserManagement() {
 
       // Pokud RPC funkce neexistuje, použijeme legacy způsob
       if (!usersData) {
-        console.log('⚠️ No data from RPC, falling back to legacy method');
         await fetchUsersLegacy();
         return;
       }
 
-      console.log('✅ Successfully fetched', usersData.length, 'users from RPC');
-      // Debug: Zkontrolujeme první uživatele
-      if (usersData.length > 0) {
-        const sampleUser = usersData[0];
-        console.log('📸 Sample user avatar_url:', sampleUser.avatar_url);
-        console.log('📞 Sample user phone:', sampleUser.phone || sampleUser.onboarding_phone);
-        console.log('👤 Sample user name:', sampleUser.name);
-      }
-
-      // Zpracujeme data z RPC funkce - KOMPLETNÍ MAPOVÁNÍ VŠECH POLÍ
+      // Převedeme data na náš UserData formát
       const userData = usersData.map((user: any) => ({
         id: user.user_id,
         email: user.email || `user-${user.user_id.slice(0, 8)}@unknown.com`,
@@ -1092,6 +1164,7 @@ export function UserManagement() {
         work_style: user.work_style,
         ai_savviness: user.experience_level,
         problems_expectations: user.problems_expectations,
+        user_industry: user.user_industry || '', // Přidání oboru/profese
         onboarding_completed: !!user.onboarding_completed,
         onboarding_phone: user.onboarding_phone,
         onboarding_use_cases: user.goals || [],
@@ -1233,11 +1306,12 @@ export function UserManagement() {
           ai_preference: onboarding?.ai_preference || '',
           ai_savviness: onboarding?.ai_savviness || '',
           work_style: onboarding?.work_style || '',
-          onboarding_company_info: companyInfo,
-          onboarding_completed: !!onboarding?.completed_at,
-          is_active: true,
-          is_blocked: userRole.is_blocked || false
-        } as UserData;
+                  user_industry: onboarding?.user_industry || '', // Přidání oboru/profese
+        onboarding_company_info: companyInfo,
+        onboarding_completed: !!onboarding?.completed_at,
+        is_active: true,
+        is_blocked: userRole.is_blocked || false
+      } as UserData;
       });
 
       // Aplikujeme filtry
@@ -1411,196 +1485,229 @@ export function UserManagement() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b">
-                    <TableHead className="w-[280px] px-6 py-3">Uživatel</TableHead>
-                    <TableHead className="w-[200px] px-4 py-3">Kontakt</TableHead>
-                    <TableHead className="w-[140px] px-4 py-3">Role & Status</TableHead>
-                    <TableHead className="w-[180px] px-4 py-3">Společnost</TableHead>
-                    <TableHead className="w-[160px] px-4 py-3">AI & Cíle</TableHead>
-                    <TableHead className="w-[130px] px-4 py-3">Předplatné</TableHead>
-                    <TableHead className="w-[120px] px-4 py-3">Akce</TableHead>
+                  <TableRow className="border-b border-border/50">
+                    <TableHead className="w-[300px] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Uživatel</TableHead>
+                    <TableHead className="w-[200px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kontakt & Ověření</TableHead>
+                    <TableHead className="w-[100px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role</TableHead>
+                    <TableHead className="w-[140px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Obor/Profese</TableHead>
+                    <TableHead className="w-[180px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Společnost & AI</TableHead>
+                    <TableHead className="w-[120px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status & Předplatné</TableHead>
+                    <TableHead className="w-[100px] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground text-right">Akce</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map((user) => (
-                    <TableRow key={user.id} className="hover:bg-accent/50 border-b">
-                      {/* Uživatel - Avatar, jméno, základní info */}
-                      <TableCell className="px-6 py-3">
+                    <TableRow key={user.id} className="hover:bg-accent/30 border-b border-border/30 transition-colors">
+                      {/* Uživatel - Avatar, jméno, registrace */}
+                      <TableCell className="px-4 py-3">
                         <div className="flex items-center space-x-3">
                           <div className="flex-shrink-0">
                             {user.avatar_url ? (
-                              <Avatar className="h-10 w-10 border border-border">
+                              <Avatar className="h-9 w-9 border border-border/50">
                                 <AvatarImage 
                                   src={user.avatar_url} 
                                   alt={`${user.name} avatar`}
                                   className="object-cover"
                                   onError={(e) => {
-                                    console.log('❌ Avatar failed to load for user:', user.name, 'URL:', user.avatar_url);
                                     e.currentTarget.style.display = 'none';
                                   }}
                                 />
-                                <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/50 dark:to-blue-800/50 text-blue-700 dark:text-blue-300 text-sm font-medium">
+                                <AvatarFallback className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/40 dark:to-blue-800/40 text-blue-700 dark:text-blue-300 text-xs font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center border border-border">
-                                <span className="text-foreground text-sm font-medium">
+                              <div className="h-9 w-9 rounded-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center border border-border/50">
+                                <span className="text-foreground text-xs font-medium">
                                   {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </span>
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="font-medium text-foreground truncate text-sm">{user.name}</div>
-                            <div className="flex items-center text-xs text-muted-foreground mt-0.5">
-                              <Calendar className="h-3 w-3 mr-1" />
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {user.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {user.email}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
                               {formatDate(user.created_at)}
-                            </div>
-                            {user.last_sign_in_at && (
-                              <div className="flex items-center text-xs text-muted-foreground">
-                                <Clock className="h-3 w-3 mr-1" />
-                                {formatDate(user.last_sign_in_at)}
-                              </div>
-                            )}
+                            </p>
                           </div>
                         </div>
                       </TableCell>
 
-                      {/* Kontakt */}
-                      <TableCell className="px-4 py-3">
+                      {/* Kontakt & Ověření */}
+                      <TableCell className="px-3 py-3">
                         <div className="space-y-1">
-                          <div className="flex items-center text-sm">
-                            <Mail className="h-3 w-3 mr-1 text-muted-foreground" />
-                            <span className="truncate text-xs text-foreground">{user.email}</span>
+                          <div className="flex items-center text-xs">
+                            <Mail className="h-3 w-3 mr-1 text-muted-foreground flex-shrink-0" />
+                            <span className="truncate flex-1">{user.email}</span>
                             {user.email_verified && (
-                              <Shield className="h-3 w-3 ml-1 text-green-500" />
+                              <Shield className="h-3 w-3 ml-1 text-green-500 flex-shrink-0" />
                             )}
                           </div>
                           {(user.phone || user.onboarding_phone) && (
-                            <div className="flex items-center text-xs text-muted-foreground">
-                              <Phone className="h-3 w-3 mr-1 text-muted-foreground" />
-                              <span className="truncate">{user.phone || user.onboarding_phone}</span>
+                            <div className="flex items-center text-xs">
+                              <Phone className="h-3 w-3 mr-1 text-muted-foreground flex-shrink-0" />
+                              <span className="truncate flex-1">{user.phone || user.onboarding_phone}</span>
                               {user.phone_verified && (
-                                <Shield className="h-3 w-3 ml-1 text-green-500" />
+                                <Shield className="h-3 w-3 ml-1 text-green-500 flex-shrink-0" />
                               )}
+                            </div>
+                          )}
+                          {user.last_sign_in_at && (
+                            <div className="flex items-center text-xs text-muted-foreground">
+                              <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
+                              <span className="truncate">Naposledy: {formatDate(user.last_sign_in_at)}</span>
                             </div>
                           )}
                         </div>
                       </TableCell>
 
-                      {/* Role & Status */}
-                      <TableCell className="px-4 py-3">
-                        <div className="space-y-1">
+                      {/* Role */}
+                      <TableCell className="px-3 py-3">
+                        <div className="space-y-2">
                           <Badge 
                             variant={user.role === 'admin' ? 'default' : 'secondary'} 
-                            className="text-xs h-5"
+                            className="text-xs h-5 w-full justify-center"
                           >
                             {getRoleIcon(user.role as UserRole)}
                             <span className="ml-1">{user.role === 'admin' ? 'Admin' : 'User'}</span>
                           </Badge>
-                          <div className="flex items-center space-x-1">
+                          <div className="flex items-center justify-center space-x-1">
                             <div className={`h-2 w-2 rounded-full ${user.is_blocked ? 'bg-red-400' : user.is_active ? 'bg-green-400' : 'bg-muted-foreground'}`} />
                             <span className="text-xs text-muted-foreground">
-                              {user.is_blocked ? 'Zablokován' : user.is_active ? 'Aktivní' : 'Neaktivní'}
+                              {user.is_blocked ? 'Blokován' : user.is_active ? 'Aktivní' : 'Neaktivní'}
                             </span>
                           </div>
+                        </div>
+                      </TableCell>
+
+                      {/* Obor/Profese */}
+                      <TableCell className="px-3 py-3">
+                        {(() => {
+                          const industry = getIndustryDisplay(user.user_industry);
+                          return (
+                            <div className="space-y-1">
+                              <div className="flex items-center space-x-1">
+                                <span className={industry.color}>{industry.icon}</span>
+                                <span className={`text-xs font-medium truncate ${industry.color}`}>
+                                  {industry.name}
+                                </span>
+                              </div>
+                              {user.onboarding_completed && (
+                                <div className="flex items-center space-x-1">
+                                  <CheckCircle className="h-3 w-3 text-green-500" />
+                                  <span className="text-xs text-green-600">Onboarding ✓</span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </TableCell>
+
+                      {/* Společnost & AI */}
+                      <TableCell className="px-3 py-3">
+                        <div className="space-y-1">
+                          {user.company_name && (
+                            <div className="flex items-center text-xs">
+                              <Building2 className="h-3 w-3 mr-1 text-muted-foreground flex-shrink-0" />
+                              <span className="font-medium truncate">{user.company_name}</span>
+                            </div>
+                          )}
+                          {user.industry && (
+                            <div className="text-xs text-muted-foreground truncate">
+                              📋 {user.industry}
+                            </div>
+                          )}
+                          {user.ai_preference && (
+                            <div className="flex items-center text-xs">
+                              <Brain className="h-3 w-3 mr-1 text-muted-foreground flex-shrink-0" />
+                              <span className="truncate">{user.ai_preference}</span>
+                            </div>
+                          )}
+                          {user.onboarding_use_cases && user.onboarding_use_cases.length > 0 && (
+                            <div className="text-xs text-muted-foreground">
+                              🎯 {user.onboarding_use_cases.length} cílů
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Status & Předplatné */}
+                      <TableCell className="px-3 py-3">
+                        <div className="space-y-1">
+                          {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
+                          
                           {user.is_blocked && (
                             <div className="flex items-center space-x-1">
                               <Ban className="h-3 w-3 text-red-500" />
                               <span className="text-xs text-red-600">Blokován</span>
                             </div>
                           )}
-                          {user.onboarding_completed && (
+                          
+                          {!user.onboarding_completed && (
                             <div className="flex items-center space-x-1">
-                              <CheckCircle className="h-3 w-3 text-green-500" />
-                              <span className="text-xs text-green-600">Onboarding ✓</span>
-                            </div>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      {/* Společnost */}
-                      <TableCell className="px-4 py-3">
-                        <div className="space-y-1">
-                          {user.company_name && (
-                            <div className="font-medium text-sm truncate">{user.company_name}</div>
-                          )}
-                          {user.industry && (
-                            <div className="flex items-center text-xs text-muted-foreground">
-                              <Building2 className="h-3 w-3 mr-1" />
-                              <span className="truncate">{user.industry}</span>
-                            </div>
-                          )}
-                          {user.company_size && (
-                            <div className="text-xs text-muted-foreground truncate">{user.company_size}</div>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      {/* AI & Cíle */}
-                      <TableCell className="px-4 py-3">
-                        <div className="space-y-1">
-                          {user.ai_preference && (
-                            <div className="text-xs text-muted-foreground truncate">
-                              {user.ai_preference}
-                            </div>
-                          )}
-                          {user.ai_savviness && (
-                            <div className="text-xs text-purple-600 truncate">
-                              {user.ai_savviness}
-                            </div>
-                          )}
-                          {user.goals && user.goals.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {user.goals.slice(0, 2).map((goal: string, index: number) => (
-                                <Badge key={index} variant="outline" className="text-xs px-1 py-0 h-4">
-                                  {goal.length > 10 ? goal.substring(0, 10) + '...' : goal}
-                                </Badge>
-                              ))}
-                              {user.goals.length > 2 && (
-                                <Badge variant="outline" className="text-xs px-1 py-0 h-4">
-                                  +{user.goals.length - 2}
-                                </Badge>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      {/* Předplatné */}
-                      <TableCell className="px-4 py-3">
-                        <div className="space-y-1">
-                          {getSubscriptionBadge(user.subscription_type, user.subscription_status, user.subscription_expires_at)}
-                          {user.subscription_expires_at && (
-                            <div className="text-xs text-muted-foreground">
-                              Do: {formatDate(user.subscription_expires_at)}
+                              <Clock className="h-3 w-3 text-orange-500" />
+                              <span className="text-xs text-orange-600">Čeká onboarding</span>
                             </div>
                           )}
                         </div>
                       </TableCell>
 
                       {/* Akce */}
-                      <TableCell className="px-4 py-3">
-                        <div className="flex space-x-1">
-                          <Button 
-                            variant="ghost" 
+                      <TableCell className="px-3 py-3">
+                        <div className="flex justify-end space-x-1">
+                          <Button
+                            variant="ghost"
                             size="sm"
+                            className="h-7 w-7 p-0 hover:bg-accent"
                             onClick={() => {
                               setSelectedUser(user);
                               setIsDetailModalOpen(true);
                             }}
-                            className="h-7 w-7 p-0"
                           >
                             <Eye className="h-3 w-3" />
                           </Button>
+                          
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-accent">
                                 <MoreVertical className="h-3 w-3" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedUser(user);
+                                  setIsDetailModalOpen(true);
+                                }}
+                              >
+                                <Eye className="h-4 w-4 mr-2" />
+                                Zobrazit detail
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setBlockingUserId(user.id);
+                                  setIsBlockDialogOpen(true);
+                                }}
+                                className={user.is_blocked ? "text-green-600" : "text-red-600"}
+                              >
+                                {user.is_blocked ? (
+                                  <>
+                                    <UserCheck className="h-4 w-4 mr-2" />
+                                    Odblokovat uživatele
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserX className="h-4 w-4 mr-2" />
+                                    Zablokovat uživatele
+                                  </>
+                                )}
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => {
                                   setSelectedUser(user);
@@ -1609,39 +1716,6 @@ export function UserManagement() {
                               >
                                 <Send className="h-4 w-4 mr-2" />
                                 Poslat zprávu
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Mail className="h-4 w-4 mr-2" />
-                                Napsat email
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              {user.is_blocked ? (
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    setBlockingUserId(user.id);
-                                    setIsBlockDialogOpen(true);
-                                  }}
-                                  className="text-green-600"
-                                >
-                                  <UserCheck className="h-4 w-4 mr-2" />
-                                  Odblokovat uživatele
-                                </DropdownMenuItem>
-                              ) : (
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    setBlockingUserId(user.id);
-                                    setIsBlockDialogOpen(true);
-                                  }}
-                                  className="text-orange-600"
-                                >
-                                  <Ban className="h-4 w-4 mr-2" />
-                                  Zablokovat uživatele
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="text-red-600">
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Smazat
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

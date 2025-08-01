@@ -16,8 +16,6 @@ import { useNavigate } from "react-router-dom";
 import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
-import { useCreateAgentOnboarding } from "@/hooks/useCreateAgentOnboarding";
-import { UnifiedOnboardingModal } from "@/components/onboarding/UnifiedOnboardingModal";
 import { UnifiedHelpModal } from "@/components/ui/unified-help-modal";
 
 interface Agent {
@@ -64,8 +62,12 @@ const CreateAgentPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   
-  // Create agent onboarding logic
-  const { showCreateAgentOnboarding, handleCreateAgentOnboardingComplete } = useCreateAgentOnboarding(user, true);
+  // Create agent onboarding logic - odstraněno, používáme pouze UnifiedHelpModal
+  
+  // Handler pro kliknutí na tlačítko Pomoc
+  const handleHelpClick = () => {
+    setIsHelpDialogOpen(true);
+  };
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
@@ -404,14 +406,6 @@ const CreateAgentPage = () => {
 
   return (
     <div className="min-h-screen bg-transparent">
-      {/* Create Agent Onboarding Modal */}
-      {showCreateAgentOnboarding && user && (
-        <UnifiedOnboardingModal
-          user={user}
-          onComplete={handleCreateAgentOnboardingComplete}
-          type="create-agent"
-        />
-      )}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 space-y-6">
         
         {/* Premium Hero Section */}
@@ -457,7 +451,7 @@ const CreateAgentPage = () => {
                 <Button 
                   variant="outline"
                   className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-6 py-2.5 font-semibold"
-                  onClick={() => setIsHelpDialogOpen(true)}
+                  onClick={handleHelpClick}
                 >
                   <HelpCircle className="w-4 h-4 mr-2" />
                   Pomoc

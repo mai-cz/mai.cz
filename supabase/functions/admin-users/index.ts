@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     // Get onboarding data for all users
     const { data: onboardingData } = await supabaseClient
       .from('user_onboarding')
-      .select('user_id, use_cases, problems_expectations, company_info, phone_number, completed_at');
+      .select('user_id, use_cases, problems_expectations, company_info, phone_number, completed_at, user_industry, ai_preference, ai_savviness');
 
     // Combine all data
     const enrichedUsers = authUsers.map(authUser => {
@@ -97,6 +97,9 @@ Deno.serve(async (req: Request) => {
         company_info: onboarding?.company_info,
         onboarding_phone: onboarding?.phone_number,
         onboarding_completed_at: onboarding?.completed_at,
+        user_industry: onboarding?.user_industry,
+        ai_preference: onboarding?.ai_preference,
+        ai_savviness: onboarding?.ai_savviness,
       };
     });
 

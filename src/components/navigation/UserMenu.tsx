@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, LogOut, Sparkles, Bookmark, Shield, Palette, Settings } from "lucide-react";
@@ -34,38 +34,9 @@ export interface UserData {
 
 const UserMenu = () => {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { isAdmin, isLoading: rolesLoading } = useUserRoles();
-  const [user, setUser] = useState<UserData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
-  useEffect(() => {
-    const checkUser = async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (data?.user) {
-        setUser(data.user);
-      }
-      setIsLoading(false);
-    };
-    
-    checkUser();
-
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (session?.user) {
-          setUser(session.user);
-        } else {
-          setUser(null);
-        }
-        setIsLoading(false);
-      }
-    );
-
-    return () => {
-      authListener?.subscription.unsubscribe();
-    };
-  }, []);
 
   const getUserInitials = () => {
     if (!user) return "U";
@@ -89,17 +60,8 @@ const UserMenu = () => {
     return user?.user_metadata?.avatar_url || null;
   };
 
-  // Show loading skeleton while checking user
-  if (isLoading) {
-    return (
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-full bg-gray-100 animate-pulse" />
-      </div>
-    );
-  }
-
   // Show login/register buttons if user is not logged in
-  if (!isLoading && !user) {
+  if (!user) {
     return (
       <div className="flex items-center gap-3">
         <Button 

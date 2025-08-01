@@ -14,9 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-import { UnifiedOnboardingModal } from "@/components/onboarding/UnifiedOnboardingModal";
 import { UnifiedHelpModal } from "@/components/ui/unified-help-modal";
-import { useQuickFunctionsOnboarding } from "@/hooks/useQuickFunctionsOnboarding";
 import { useAuth } from "@/hooks/use-auth";
 import { quickFunctionRegistry } from "@/components/quick-functions/registry";
 import { categories } from "@/components/quick-functions/config/categories";
@@ -51,7 +49,12 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
   const [searchQuery, setSearchQuery] = useState('');
   
   const { user } = useAuth();
-  const { showQuickFunctionsOnboarding, handleQuickFunctionsOnboardingComplete } = useQuickFunctionsOnboarding(user, true);
+  // Quick functions onboarding logic - odstraněno, používáme pouze UnifiedHelpModal
+  
+  // Handler pro kliknutí na tlačítko Pomoc
+  const handleHelpClick = () => {
+    setIsHelpDialogOpen(true);
+  };
 
   const functions: QuickFunction[] = quickFunctionRegistry;
 
@@ -210,14 +213,6 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
 
   return (
     <div className="min-h-screen bg-transparent dark:bg-transparent">
-      {showQuickFunctionsOnboarding && user && (
-        <UnifiedOnboardingModal
-          user={user}
-          onComplete={handleQuickFunctionsOnboardingComplete}
-          type="quick-functions"
-        />
-      )}
-
       <div className="container mx-auto px-6 py-8 space-y-8">
         {/* Horizontal Hero Section */}
         <div className="relative overflow-hidden">
@@ -255,7 +250,7 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                 <Button 
                   variant="outline"
                   className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-4 md:px-6 py-2 md:py-2.5 font-semibold text-sm md:text-base"
-                  onClick={() => setIsHelpDialogOpen(true)}
+                  onClick={handleHelpClick}
                 >
                   <HelpCircle className="w-4 h-4 mr-2" />
                   Jak to funguje?

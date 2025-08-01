@@ -1473,8 +1473,8 @@ export type Database = {
           updated_at: string | null
           use_cases: string[] | null
           user_id: string
-          visual_analysis: Json | null
-          work_style: string | null
+                      visual_analysis: Json | null
+            work_style: string | null
         }
         Insert: {
           ai_preference?: string | null
@@ -1494,8 +1494,8 @@ export type Database = {
           updated_at?: string | null
           use_cases?: string[] | null
           user_id: string
-          visual_analysis?: Json | null
-          work_style?: string | null
+                      visual_analysis?: Json | null
+            work_style?: string | null
         }
         Update: {
           ai_preference?: string | null
@@ -1515,8 +1515,8 @@ export type Database = {
           updated_at?: string | null
           use_cases?: string[] | null
           user_id?: string
-          visual_analysis?: Json | null
-          work_style?: string | null
+                      visual_analysis?: Json | null
+            work_style?: string | null
         }
         Relationships: []
       }
