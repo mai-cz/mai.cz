@@ -22,8 +22,10 @@ export const formatFileSize = (bytes: number): string => {
 
 /**
  * Returns appropriate icon for file type
+ * @deprecated Use FileIcon component from @/utils/fileIconHelpers for enhanced functionality
  */
 export const getFileIcon = (fileType: string) => {
+  // Legacy implementation maintained for backward compatibility
   if (fileType.startsWith('image/')) return <Image className="h-4 w-4" />;
   if (fileType.includes('pdf')) return <FileText className="h-4 w-4" />;
   if (fileType.includes('sheet') || fileType.includes('excel')) return <FileSpreadsheet className="h-4 w-4" />;

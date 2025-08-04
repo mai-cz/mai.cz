@@ -34,34 +34,184 @@ interface GenerationConfig {
   outputFormats: string[];
 }
 
-// Mapping výstupních formátů na edge funkce
+// Mapping výstupních formátů na edge funkce - přesně podle frontend definic
 const OUTPUT_FORMAT_MAPPINGS = {
+  // Social Media - ID přesně podle frontendu
+  'facebook-post': 'quick-function-facebook',
+  'instagram-post': 'quick-function-instagram', 
+  'linkedin-post': 'quick-function-linkedin-post',
+  'tiktok-video': 'quick-function-tiktok',
+  'pinterest-pin': 'generate-marketplace-content',
+  'twitter-post': 'quick-function-twitter',
+  'youtube-description': 'quick-function-youtube',
+  
+  // Marketplace - ID přesně podle frontendu
   'bazos-listing': 'generate-bazos-output',
-  'facebook-post': 'generate-facebook-post',
-  'instagram-post': 'generate-facebook-post', // Použije stejnou logiku jako Facebook
+  'sbazar-listing': 'generate-sbazar-output',
+  
+  // Automotive - ID přesně podle frontendu
+  'sauto-listing': 'generate-sauto-listing',
+  'tipcars-listing': 'generate-marketplace-content',
+  'auto-cz-listing': 'generate-marketplace-content',
+  'aaa-auto-listing': 'generate-marketplace-content',
+  'mobile-de-listing': 'generate-marketplace-content',
+  'motobazar-listing': 'generate-marketplace-content',
+  'facebook-marketplace-auto': 'generate-marketplace-content',
+  
+  // Advertising - ID přesně podle frontendu
+  'google-ads': 'generate-marketplace-content',
   'meta-ads': 'generate-meta-ads',
-  'google-ads': 'generate-google-ads',
-  'linkedin-post': 'generate-linkedin-post',
-  'tiktok-video': 'generate-tiktok-content',
-  'pinterest-pin': 'generate-pinterest-content',
-  'twitter-post': 'generate-twitter-content',
-  'youtube-description': 'generate-youtube-content',
-  'sbazar-listing': 'generate-bazos-output', // Použije podobnou logiku jako Bazoš
-  'blog-post': 'generate-blog-content',
-  'newsletter': 'generate-email-content',
-  'product-description': 'generate-product-description',
-  'video-script': 'generate-video-script',
-  'press-release': 'generate-press-release',
-  'email-marketing': 'generate-email-content',
-  'sms-message': 'generate-sms-content'
+  
+  // Content - ID přesně podle frontendu
+  'blog-post': 'quick-function-blog',
+  'newsletter': 'quick-function-newsletter',
+  'product-description': 'quick-function-product',
+  'video-script': 'generate-marketplace-content',
+  'press-release': 'generate-marketplace-content',
+  
+  // Communication - ID přesně podle frontendu
+  'email-marketing': 'quick-function-email',
+  'sms-message': 'quick-function-sms-message'
 };
 
 // Dostupné generátory (implementované)
 const AVAILABLE_GENERATORS = new Set([
+  // Marketplace funkce
   'generate-bazos-output',
-  'generate-facebook-post',
-  'generate-meta-ads'
+  'generate-sbazar-output',
+  'generate-sauto-listing',
+  'generate-meta-ads',
+  'generate-marketplace-content',
+  
+  // Quick functions - social media
+  'quick-function-facebook',
+  'quick-function-instagram',
+  'quick-function-linkedin-post',
+  'quick-function-tiktok',
+  'quick-function-twitter',
+  'quick-function-youtube',
+  
+  // Quick functions - content
+  'quick-function-blog',
+  'quick-function-newsletter',
+  'quick-function-product',
+  
+  // Quick functions - communication
+  'quick-function-email',
+  'quick-function-sms-message'
 ]);
+
+// Funkcke pro transformaci parametrů podle typu generátoru
+function transformParametersForGenerator(generatorFunction: string, productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig) {
+  const isQuickFunction = generatorFunction.startsWith('quick-function-');
+  
+  if (isQuickFunction) {
+    // Quick functions očekávají jiný formát parametrů
+    const baseParams = {
+      topic: productData.title,
+      description: productData.description,
+      tone: config.tone || 'professional',
+      target_audience: 'zákazníci hledající ' + (productData.category || 'produkty'),
+      include_hashtags: true
+    };
+
+    // Specifické parametry pro různé quick functions
+    switch (generatorFunction) {
+      case 'quick-function-facebook':
+        return baseParams;
+      
+      case 'quick-function-instagram':
+        return {
+          ...baseParams,
+          style: 'moderní a estetický'
+        };
+      
+      case 'quick-function-linkedin-post':
+        return {
+          ...baseParams,
+          tone: 'professional',
+          target_audience: 'business community'
+        };
+      
+      case 'quick-function-blog':
+        return {
+          topic: productData.title,
+          keywords: [productData.category, productData.brand || ''].filter(Boolean).join(', '),
+          article_length: '1500-2000 slov',
+          target_audience: baseParams.target_audience,
+          seo_focus: config.seoOptimization ? 'high' : 'medium'
+        };
+      
+      case 'quick-function-email':
+        return {
+          subject: `${productData.title} - exkluzivní nabídka`,
+          content: productData.description,
+          tone: config.tone || 'persuasive',
+          include_cta: true
+        };
+      
+      case 'quick-function-product':
+        return {
+          product_name: productData.title,
+          product_features: imageAnalysis.features?.join(', ') || productData.description,
+          target_audience: baseParams.target_audience,
+          price_range: productData.price ? `${productData.price} Kč` : 'střední',
+          unique_selling_points: `${productData.brand || 'Kvalitní'} ${productData.category}`
+        };
+      
+      case 'quick-function-tiktok':
+        return {
+          ...baseParams,
+          style: 'trendy a zábavný',
+          target_audience: 'mladá generace'
+        };
+      
+      case 'quick-function-youtube':
+        return {
+          ...baseParams,
+          video_length: 'střední',
+          seo_optimized: config.seoOptimization || true
+        };
+      
+      case 'quick-function-twitter':
+        return {
+          ...baseParams,
+          max_length: 280
+        };
+      
+      case 'quick-function-newsletter':
+        return {
+          topic: productData.title,
+          key_content: productData.description,
+          audience_type: 'customers',
+          call_to_action: 'Získat více informací',
+          include_personalization: false
+        };
+      
+      case 'quick-function-sms-message':
+        return {
+          message_purpose: `prodej produktu ${productData.title}`,
+          context: productData.description,
+          tone: config.tone || 'casual'
+        };
+      
+      default:
+        return baseParams;
+    }
+  } else {
+    // Marketplace funkce používají původní formát
+    return {
+      productData,
+      imageAnalysis,
+      config: {
+        language: config.language,
+        tone: config.tone,
+        seoOptimization: config.seoOptimization,
+        includeContact: config.includeContact
+      }
+    };
+  }
+}
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -170,16 +320,7 @@ Deno.serve(async (req: Request) => {
       try {
         console.log(`Generuji obsah pro formát: ${format} pomocí ${generatorFunction}`);
         
-        const requestBody = {
-          productData,
-          imageAnalysis,
-          config: {
-            language: config.language,
-            tone: config.tone,
-            seoOptimization: config.seoOptimization,
-            includeContact: config.includeContact
-          }
-        };
+        const requestBody = transformParametersForGenerator(generatorFunction, productData, imageAnalysis, config);
         
         console.log(`Request body for ${generatorFunction}:`, JSON.stringify(requestBody, null, 2));
         console.log(`Calling URL: ${baseUrl}/functions/v1/${generatorFunction}`);
@@ -232,13 +373,37 @@ Deno.serve(async (req: Request) => {
           throw new Error(`Neplatná JSON odpověď z ${generatorFunction}`);
         }
         
-        return {
-          format,
-          success: result.success,
-          content: result.content,
-          metadata: result.metadata,
-          error: result.error
-        };
+        // Normalizace odpovědi podle typu funkce
+        const isQuickFunction = generatorFunction.startsWith('quick-function-');
+        
+        if (isQuickFunction) {
+          // Quick functions mají jiný formát odpovědi
+          const isSuccessful = result.success !== false && (result.content || result.response);
+          return {
+            format,
+            success: isSuccessful,
+            content: result.content || result.response || result,
+            metadata: {
+              generatedAt: new Date().toISOString(),
+              generator: generatorFunction,
+              format: format
+            },
+            error: isSuccessful ? null : (result.error || 'Neznámá chyba v quick function')
+          };
+        } else {
+          // Marketplace funkce používají strukturovanou odpověď
+          return {
+            format,
+            success: result.success !== false,
+            content: result.content,
+            metadata: result.metadata || {
+              generatedAt: new Date().toISOString(),
+              generator: generatorFunction,
+              format: format
+            },
+            error: result.error
+          };
+        }
 
       } catch (error) {
         console.error(`Error generating ${format}:`, error);

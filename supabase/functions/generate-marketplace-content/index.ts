@@ -343,6 +343,525 @@ Cena: ${price}`;
   return await callOpenRouter(prompt, systemPrompt);
 }
 
+// Generate Video Script
+async function generateVideoScript(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř scénář pro propagační video v češtině.
+  
+Požadavky:
+- Doba trvání: 30-60 sekund
+- Hook v prvních 3 sekundách
+- Jasná struktura: Hook → Problem → Solution → CTA
+- Emocionální connection s produktem
+- Vizuální instrukce pro každou scénu
+- Cena: ${price} Kč
+
+Formát:
+SCÉNA 1 (0-3s): [Hook]
+SCÉNA 2 (4-15s): [Problem/Context]
+SCÉNA 3 (16-45s): [Product showcase]
+SCÉNA 4 (46-60s): [CTA]
+
+Pro každou scénu uveď:
+- Text/dialog
+- Vizuální instrukce
+- Timing`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Press Release
+async function generatePressRelease(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř profesionální tiskovou zprávu v češtině.
+  
+Požadavky:
+- Nadpis: Newsworthy a poutavý
+- Datum a místo
+- Lead paragraph s 5W+H
+- Supporting paragraphs s detaily
+- Quotes od majitele/experta
+- Firemní informace na konci
+- Cena: ${price} Kč
+
+Struktura:
+[NADPIS]
+[Město, datum] – [Lead paragraph]
+[Supporting details]
+[Expert quote]
+[Dodatečné informace]
+[Kontaktní informace]`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate TipCars.cz listing
+async function generateTipCarsListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř prémiový inzerát pro TipCars.cz v češtině.
+  
+Požadavky:
+- Luxusní a profesionální tón
+- Důraz na kvalitu a prestíž
+- Technické specifikace
+- Historie vozidla
+- Servisní záznamy
+- Cena: ${price} Kč
+- Prémiové positioning
+
+TipCars specifika:
+- Ověřené vozy
+- Prémiové značky
+- Detailní popis stavu
+- Investiční potenciál`;
+
+  const prompt = `Vozidlo: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Auto.cz listing
+async function generateAutoCzListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř inzerát pro Auto.cz portál v češtině.
+  
+Požadavky:
+- Strukturovaný a přehledný formát
+- Technické parametry na začátku
+- Popis stavu a historie
+- Výbava a extras
+- Financování možnosti
+- Cena: ${price} Kč
+
+Auto.cz specifika:
+- Bullet points pro vlastnosti
+- STK/EV informace
+- Kilometráž a rok výroby
+- Lokace a dostupnost`;
+
+  const prompt = `Vozidlo: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate AAA Auto listing
+async function generateAAAAutoListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř inzerát pro AAA Auto v češtině.
+  
+Požadavky:
+- Důraz na ověření a záruku
+- Transparentní informace o stavu
+- Historie vozidla
+- Certifikace a kontroly
+- Záruka a servis
+- Cena: ${price} Kč
+
+AAA Auto specifika:
+- Ověřené vozy s garancí
+- Podrobná kontrola stavu
+- Servisní historie
+- Financování na místě`;
+
+  const prompt = `Vozidlo: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Mobile.de listing
+async function generateMobileDeListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř inzerát pro Mobile.de (německý trh) v němčině/češtině.
+  
+Požadavky:
+- Německé standardy kvality
+- Podrobné technické údaje
+- Export/import informace
+- EU certifikace
+- Mezinárodní shipping
+- Cena: ${price} EUR
+
+Mobile.de specifika:
+- Německy mluvící zákazníci
+- Vysoké standardy kvality
+- Podrobná dokumentace
+- Export procedury`;
+
+  const prompt = `Fahrzeug: ${productData.title}
+Beschreibung: ${productData.description}
+Eigenschaften: ${imageAnalysis.features.join(', ')}
+Zustand: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Motobazar listing
+async function generateMotobazarListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř specializovaný inzerát pro motocykly na Motobazar.cz v češtině.
+  
+Požadavky:
+- Motocyklová terminologie
+- Výkon a technické specs
+- Úpravy a modifikace
+- Servisní historie
+- Bezpečnostní výbava
+- Cena: ${price} Kč
+
+Motobazar specifika:
+- Motocyklová komunita
+- Technické detaily
+- Performance údaje
+- Bezpečnost na prvním místě`;
+
+  const prompt = `Motocykl: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Facebook Marketplace Auto listing
+async function generateFacebookMarketplaceAuto(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř auto inzerát pro Facebook Marketplace v češtině.
+  
+Požadavky:
+- Neformální ale důvěryhodný tón
+- Emojis pro lepší vizuál
+- Lokální komunita focus
+- Rychlá prodejnost
+- Personal touch
+- Cena: ${price} Kč
+
+Facebook Marketplace specifika:
+- Lokální kupci
+- Rychlá komunikace
+- Osobní kontakt
+- Community feel`;
+
+  const prompt = `Auto: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Blog Post
+async function generateBlogPost(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Napiš SEO optimalizovaný blogový článek v češtině.
+  
+Požadavky:
+- Délka: 1500-2000 slov
+- Cílová skupina: zákazníci hledající ${productData.category}
+- Hlavní klíčová slova: ${productData.category}, ${productData.brand || ''}
+- SEO fokus: vysoký
+- Cena: ${price} Kč
+
+Pokyny pro SEO:
+- Použij klíčová slova přirozeně v textu
+- Strukturuj s H1, H2, H3 nadpisy
+- Zahrň meta description
+- Optimalizuj pro featured snippets
+- Přidej FAQ sekci
+- Zahrň call-to-action
+
+Formát odpovědi:
+- SEO titulek (60 znaků max)
+- Meta description (160 znaků max)
+- Kompletní článek po sekcích
+- FAQ sekce (5 otázek)
+- Call-to-action`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Newsletter
+async function generateNewsletter(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř newsletter v češtině pro zákazníky.
+  
+Požadavky:
+- Téma: ${productData.title}
+- Cílová skupina: zákazníci
+- Call-to-action: Získat více informací
+- Personalizace: ne
+- Cena: ${price} Kč
+
+Struktura:
+- Předmět emailu
+- Úvodní pozdrav
+- Hlavní obsah s benefity
+- Produktové informace
+- Call-to-action
+- Závěr s kontakty
+
+Styl: ${config.tone === 'professional' ? 'profesionální' : config.tone === 'casual' ? 'přátelský' : config.tone === 'enthusiastic' ? 'nadšený' : 'přesvědčivý'}`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate TikTok Video description
+async function generateTikTokVideo(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř trendy TikTok video popis v češtině.
+  
+Požadavky:
+- Styl: trendy a zábavný
+- Cílová skupina: mladá generace
+- Hashtags: relevantní a trendy
+- Max délka: 2200 znaků
+- Emojis: ano
+- Viral potenciál
+- Cena: ${price} Kč
+
+TikTok specifika:
+- Hook v prvních vteřinách
+- Trendy hashtags
+- Community engagement
+- Music sync tips
+- Dance/trend suggestions
+
+Formát:
+- Popis videa
+- Hashtags (#)
+- Music suggestions
+- Trend ideas`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate YouTube description
+async function generateYouTubeDescription(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř YouTube video popis v češtině.
+  
+Požadavky:
+- Délka videa: střední (10-15 minut)
+- SEO optimalizace: ${config.seoOptimization ? 'ano' : 'ne'}
+- Cílová skupina: zákazníci hledající ${productData.category}
+- Timestamps: ano
+- Cena: ${price} Kč
+
+YouTube specifika:
+- SEO optimalizovaný title
+- Kompletní popis s chapters
+- Relevantní tags
+- Links v popisu
+- Subscribe reminder
+- Social media links
+
+Struktura:
+- Title (60 znaků)
+- Description s timestamps
+- Tags
+- Call-to-action`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Product Description
+async function generateProductDescription(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř přesvědčivý popis produktu pro e-shop v češtině.
+  
+Požadavky:
+- Cílová skupina: zákazníci hledající ${productData.category}
+- Cenová kategorie: ${price} Kč
+- Unique selling points: kvalita a spolehlivost
+- Conversion optimalizace
+- Cena: ${price} Kč
+
+Pokyny pro popis:
+- Zaměř se na výhody, ne jen vlastnosti  
+- Použij emotionální triggery
+- Zahrň social proof elementy
+- Vytvoř urgency a scarcity
+- Optimalizuj pro konverze
+- Použij persuasive copywriting techniky
+
+Struktura:
+- Hlavní headline
+- Bullet points s benefity
+- Detailní popis
+- Technické specifikace
+- Důvody ke koupi
+- Call-to-action`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}
+Značka: ${productData.brand || ''}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Email Marketing
+async function generateEmailMarketing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř propagační email v češtině.
+  
+Požadavky:
+- Předmět: exkluzivní nabídka
+- Obsah: ${productData.description}
+- Tón: ${config.tone || 'persuasive'}
+- Call-to-action: ano
+- Cena: ${price} Kč
+
+Email marketing specifika:
+- Attention-grabbing subject line
+- Personalized greeting
+- Value proposition
+- Product benefits
+- Social proof
+- Urgency/scarcity
+- Clear CTA button
+- Footer with unsubscribe
+
+Struktura:
+- Subject line
+- Header
+- Main content
+- Product showcase
+- Special offer
+- CTA
+- Footer`;
+
+  const prompt = `Produkt: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Kategorie: ${productData.category}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate SMS Message
+async function generateSMSMessage(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř SMS zprávu pro marketing v češtině.
+  
+Požadavky:
+- Účel: prodej produktu ${productData.title}
+- Kontext: ${productData.description}
+- Tón: ${config.tone || 'casual'}
+- Max délka: 160 znaků
+- Cena: ${price} Kč
+
+SMS specifika:
+- Velmi krátké
+- Clear CTA
+- Urgency
+- Personal touch
+- Easy response
+- No spam feeling
+
+Formát:
+- Hlavní zpráva (max 160 znaků)
+- Alternativní verze (kratší)`;
+
+  const prompt = `Produkt: ${productData.title}
+Kategorie: ${productData.category}
+Cena: ${price} Kč`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
+// Generate Sauto listing
+async function generateSautoListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
+  const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
+  
+  const systemPrompt = `Vytvoř profesionální inzerát pro Sauto.cz v češtině.
+  
+Požadavky:
+- Největší český autobazar
+- Profesionální prezentace
+- Technické údaje na začátku
+- Historie a servis
+- Financování možnosti
+- Cena: ${price} Kč
+
+Sauto.cz specifika:
+- Premium positioning
+- Detailní výbava
+- Servisní kniha
+- STK/Emise platnost
+- Záruka možná
+- Financování na místě
+
+Struktura:
+- Základní údaje (rok, km, motor)
+- Výbava a extras
+- Stav vozidla
+- Servisní historie
+- Financování
+- Kontakt`;
+
+  const prompt = `Vozidlo: ${productData.title}
+Popis: ${productData.description}
+Vlastnosti: ${imageAnalysis.features.join(', ')}
+Stav: ${productData.condition}`;
+
+  return await callOpenRouter(prompt, systemPrompt);
+}
+
 Deno.serve(async (req: Request) => {
   // Handle CORS
   if (req.method === 'OPTIONS') {
@@ -477,6 +996,54 @@ Deno.serve(async (req: Request) => {
             break;
           case 'google-ads':
             content = await generateGoogleAds(productData, imageAnalysis, config);
+            break;
+          case 'video-script':
+            content = await generateVideoScript(productData, imageAnalysis, config);
+            break;
+          case 'press-release':
+            content = await generatePressRelease(productData, imageAnalysis, config);
+            break;
+          case 'tipcars-listing':
+            content = await generateTipCarsListing(productData, imageAnalysis, config);
+            break;
+          case 'auto-cz-listing':
+            content = await generateAutoCzListing(productData, imageAnalysis, config);
+            break;
+          case 'aaa-auto-listing':
+            content = await generateAAAAutoListing(productData, imageAnalysis, config);
+            break;
+          case 'mobile-de-listing':
+            content = await generateMobileDeListing(productData, imageAnalysis, config);
+            break;
+          case 'motobazar-listing':
+            content = await generateMotobazarListing(productData, imageAnalysis, config);
+            break;
+          case 'facebook-marketplace-auto':
+            content = await generateFacebookMarketplaceAuto(productData, imageAnalysis, config);
+            break;
+          case 'blog-post':
+            content = await generateBlogPost(productData, imageAnalysis, config);
+            break;
+          case 'newsletter':
+            content = await generateNewsletter(productData, imageAnalysis, config);
+            break;
+          case 'tiktok-video':
+            content = await generateTikTokVideo(productData, imageAnalysis, config);
+            break;
+          case 'youtube-description':
+            content = await generateYouTubeDescription(productData, imageAnalysis, config);
+            break;
+          case 'product-description':
+            content = await generateProductDescription(productData, imageAnalysis, config);
+            break;
+          case 'email-marketing':
+            content = await generateEmailMarketing(productData, imageAnalysis, config);
+            break;
+          case 'sms-message':
+            content = await generateSMSMessage(productData, imageAnalysis, config);
+            break;
+          case 'sauto-listing':
+            content = await generateSautoListing(productData, imageAnalysis, config);
             break;
           default:
             throw new Error(`Nepodporovaný formát: ${format}`);

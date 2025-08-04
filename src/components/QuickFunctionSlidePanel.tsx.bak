@@ -1,0 +1,1667 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Switch } from './ui/switch';
+import { Badge } from './ui/badge';
+import { Separator } from './ui/separator';
+import { 
+  Loader2, Copy, Check, Eye, Sparkles, Zap,
+  X, Database, File, LinkIcon, Type, Plus, FileText, Image, FileSpreadsheet,
+  Upload, ArrowLeft, ArrowRight, Lightbulb, Calendar, Target, Trash2,
+  Play, RotateCcw, RefreshCw, Coins
+} from 'lucide-react';
+import { toast } from './ui/use-toast';
+import { supabase } from '../lib/supabase';
+import { useErrorHandler } from '@/hooks/useErrorHandler';
+import { commonThemeClasses, themeColors, modalClasses, getStatusIconClass } from '@/lib/theme-colors';
+import { renderFormFieldsByType, validateFormFieldsByType } from './quick-functions/form-fields';
+import { getFunctionById } from './quick-functions/registry';
+import VehiclePlatformPreview from './VehiclePlatformPreview';
+import { 
+  createVehicleListing, 
+  updateVehicleListingContent, 
+  uploadVehicleImages,
+  extractVehicleInfo,
+  filesToBase64,
+  VehicleListing
+} from '../utils/vehicleListings';
+import {
+  filesToBase64Compressed,
+  validateImageLimits
+} from '../utils/imageUtils';
+import { useCredits } from '@/hooks/use-credits';
+import { InsufficientCreditsModal } from './credits/InsufficientCreditsModal';
+
+// Import refactored components and utilities
+import { AILoadingAnimation } from './quick-functions/components/AILoadingAnimation';
+import { formatVehicleListingResponse } from './quick-functions/utils/vehicle-formatting';
+import { useQuickFunctionData } from './quick-functions/hooks/useQuickFunctionData';
+import { QuickFunctionSlidePanelProps } from './quick-functions/types/panel-types';
+import { QuickFunctionForm } from './quick-functions/components/form/QuickFunctionForm';
+
+
+
+
+
+
+export const QuickFunctionSlidePanel: React.FC<QuickFunctionSlidePanelProps> = ({
+  type,
+  title,
+  description,
+  icon,
+  isOpen,
+  onClose,
+  onContentGenerated,
+  preFilledData
+}) => {
+  // Use the extracted hook for data management
+  const {
+    userFiles,
+    userUrls,
+    userTexts,
+    formData,
+    selectedData,
+    showDataSelector,
+    generatedContent,
+    hasGenerated,
+    isGenerating,
+    isRegenerating,
+    loadingStep,
+    showPreviewModal,
+    selectedPreviewListing,
+    previewVehicleInfo,
+    currentListingId,
+    setFormData,
+    setSelectedData,
+    setShowDataSelector,
+    setGeneratedContent,
+    setHasGenerated,
+    setIsGenerating,
+    setIsRegenerating,
+    setLoadingStep,
+    setShowPreviewModal,
+    setSelectedPreviewListing,
+    setPreviewVehicleInfo,
+    setCurrentListingId,
+    handleInputChange,
+    saveToHistory,
+    simulateLoadingSteps,
+    getImageUrls
+  } = useQuickFunctionData(isOpen, preFilledData);
+  
+  // Credits system
+  const { hasCredits, deductCredits, formatCreditsAsCurrency } = useCredits();
+  const [showInsufficientCreditsModal, setShowInsufficientCreditsModal] = useState(false);
+  const [savedListing, setSavedListing] = useState<VehicleListing | null>(null);
+  
+  const navigate = useNavigate();
+  const errorHandler = useErrorHandler();
+
+
+
+  // Cleanup URLs when component unmounts or modal closes
+  useEffect(() => {
+    return () => {
+      if (selectedPreviewListing?.vehicleImages) {
+        selectedPreviewListing.vehicleImages.forEach((url: string) => {
+          URL.revokeObjectURL(url);
+        });
+      }
+    };
+  }, [selectedPreviewListing]);
+
+  // Handle preview modal opening for vehicle listings
+  useEffect(() => {
+    if (type !== 'vehicle-listing') return;
+    
+    const handlePreviewClick = (event: Event) => {
+      const target = event.target as HTMLElement;
+      const previewButton = target.closest('.preview-button') as HTMLElement;
+      
+      if (previewButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        try {
+          const listingData = previewButton.getAttribute('data-listing');
+          const platform = previewButton.getAttribute('data-platform');
+          
+                     if (listingData && platform) {
+             const listing = JSON.parse(listingData.replace(/&apos;/g, "'"));
+             
+             // Extract vehicle info from form data
+             const vehicleBasics = formData.vehicleBasics as string || '';
+             const price = formData.price as string || '';
+             const condition = formData.vehicleCondition as string || '';
+             
+             // Simple parsing
+             const parts = vehicleBasics.split(/[\s,]+/);
+             const brand = parts[0] || 'Vozidlo';
+             const model = parts[1] || '';
+             const year = parts.find(part => /^\d{4}$/.test(part)) || '';
+             
+             const vehicleInfo = {
+               brand,
+               model,
+               year,
+               price,
+               condition,
+               vehicleType: 'osobní automobil'
+             };
+             
+             // Get vehicle images from form data
+             const vehicleImages = getImageUrls(formData.vehicleImages as unknown as FileList | null);
+             
+             setSelectedPreviewListing({...listing, vehicleImages});
+             setPreviewVehicleInfo(vehicleInfo);
+             setShowPreviewModal(true);
+          }
+        } catch (error) {
+          console.error('Error opening preview:', error);
+          toast({
+            title: "Chyba",
+            description: "Nepodařilo se otevřít náhled",
+            variant: "destructive",
+          });
+        }
+      }
+    };
+
+    // Add event listener to the document
+    document.addEventListener('click', handlePreviewClick);
+    
+    return () => {
+      document.removeEventListener('click', handlePreviewClick);
+    };
+     }, [type, formData, toast, getImageUrls]);
+
+
+
+
+
+  const generateContent = async (isRegenerate = false) => {
+    // Získej informace o funkci pro kredity
+    const currentFunction = getFunctionById(type);
+    const requiredCredits = currentFunction?.creditCost || 5; // Defaultní cena 5 kreditů
+    
+    // Zkontroluj dostatek kreditů před spuštěním
+    if (!hasCredits(requiredCredits)) {
+      setShowInsufficientCreditsModal(true);
+      return;
+    }
+
+    setIsGenerating(true);
+    if (isRegenerate) {
+      setIsRegenerating(true);
+    }
+    setLoadingStep(0);
+
+    simulateLoadingSteps();
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Uživatel není přihlášen');
+      }
+
+      // Prepare context from selected data
+      let dataContext = '';
+      if (selectedData.length > 0) {
+        dataContext = `\n\nKontext z vybraných dat uživatele:\n${selectedData.join('\n')}`;
+      }
+
+      // Add data context to form data
+      let enhancedFormData = {
+        ...formData,
+        dataContext
+      };
+
+      // Special processing for vehicle-listing function
+      if (type === 'vehicle-listing') {
+        // Handle image conversion and database persistence
+        let base64Images: string[] = [];
+        let listingId = currentListingId;
+
+        // Convert File objects to base64 for API
+        if (formData.vehicleImages) {
+          try {
+            const imageFiles = formData.vehicleImages as unknown as FileList;
+            base64Images = await filesToBase64(imageFiles);
+            
+            // Create or update vehicle listing in database first
+            if (!listingId) {
+              const vehicleData = extractVehicleInfo(formData);
+              const newListing = await createVehicleListing(vehicleData);
+              listingId = newListing.id;
+              setCurrentListingId(listingId);
+              setSavedListing(newListing);
+              
+              // Upload images to Supabase Storage
+              if (imageFiles.length > 0) {
+                const uploadedImages = await uploadVehicleImages(Array.from(imageFiles), listingId);
+                console.log(`Uploaded ${uploadedImages.length} images to storage`);
+              }
+            }
+          } catch (error) {
+            console.error('Error handling images:', error);
+          }
+        }
+
+        // Convert checkbox object to array of selected platforms
+        const platformsObj = formData.targetPlatforms as unknown as Record<string, boolean>;
+        const selectedPlatforms = Object.entries(platformsObj)
+          .filter(([_, selected]) => selected)
+          .map(([platform, _]) => platform);
+        
+        enhancedFormData = {
+          ...enhancedFormData,
+          targetPlatforms: selectedPlatforms,
+          productPhotos: base64Images, // Add base64 images for AI analysis
+          saveToDatabase: true, // Enable database persistence
+          listingId: listingId // Pass listing ID for updates
+        } as any;
+        
+        console.log('Vehicle listing platforms:', selectedPlatforms);
+        console.log('Database listing ID:', listingId);
+      }
+
+      // Special processing for pricing-estimation function with photos
+      if (type === 'pricing-estimation' && formData.analysisMethod === 'photos' && formData.productPhotos) {
+        try {
+          const imageFiles = formData.productPhotos as unknown as FileList | File[];
+          const fileArray = Array.from(imageFiles);
+          
+          // Validate image limits
+          const validation = validateImageLimits(fileArray);
+          if (!validation.valid) {
+            throw new Error(validation.message);
+          }
+          
+          // Compress and convert to base64
+          const base64Images = await filesToBase64Compressed(fileArray, {
+            maxWidth: 1920,
+            maxHeight: 1440,
+            quality: 0.8,
+            maxFileSize: 10 * 1024 * 1024 // 10MB per image
+          });
+          
+          enhancedFormData = {
+            ...enhancedFormData,
+            productPhotos: base64Images // Add compressed base64 images for AI vision analysis
+          } as any;
+          
+          console.log(`Pricing estimation: Compressed and converted ${base64Images.length} images to base64 for AI analysis`);
+        } catch (error) {
+          console.error('Error processing images for pricing estimation:', error);
+          toast({
+            title: "Chyba při zpracování obrázků",
+            description: error instanceof Error ? error.message : "Nepodařilo se zpracovat obrázky",
+            variant: "destructive",
+          });
+          setIsGenerating(false);
+          setIsRegenerating(false);
+          return;
+        }
+      }
+
+      // List of functions that don't have edge implementations yet
+      const unimplementedFunctions = new Set([
+        // AI nástroje bez implementace
+        'logo-generator', 'language-translation', 'audio-transcription', 
+        'presentation-maker', 'video-transcription',
+        
+        // E-shopař funkce bez implementace  
+        'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
+        'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
+        'return-exchange-email', 'cross-sell-recommendations',
+        
+        // Bazaristi funkce bez implementace
+        'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
+        'photo-description-guide', 'buyer-inquiry-responses',
+        
+        // Markeťáci funkce bez implementace
+        'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
+        'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
+        
+        // Realiťáci funkce bez implementace  
+        'property-listing', 'property-presentation', 'automatic-responses',
+        'client-communication', 'market-analysis', 'email-follow-up',
+        
+        // Auto-moto funkce bez implementace
+        'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
+        'warranty-docs', 'safety-inspections', 'follow-up-communication',
+        'seasonal-campaigns', 'buyer-inquiry', 'technical-description',
+        'service-communication',
+        
+        // Freelanceři funkce bez implementace
+        'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
+        'time-estimation', 'invoicing', 'portfolio-presentation',
+        
+        // Podnikatelé funkce bez implementace
+        'business-plany', 'investor-pitche', 'financni-analyzy',
+        'marketing-strategie', 'team-komunikace',
+        
+        // Studenti funkce bez implementace
+        'text-summary', 'essay-paper', 'presentation', 'study-plan'
+      ]);
+
+      // Check if current function is unimplemented
+      console.log('Checking function:', type, 'Is unimplemented:', unimplementedFunctions.has(type));
+      if (unimplementedFunctions.has(type)) {
+        // Show "Připravujeme" message instead of trying to call edge function
+        setTimeout(() => {
+          setGeneratedContent(`
+            <div class="text-center p-8 bg-gradient-to-br from-primary/10 to-primary/20 rounded-2xl border border-border/30">
+              <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <svg class="w-8 h-8 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold text-foreground mb-4">
+                Připravujeme pro vás
+              </h3>
+              <p class="text-muted-foreground leading-relaxed mb-6">
+                Tato funkce je aktuálně ve vývoji. Brzy bude k dispozici s nejmodernějšími AI technologiemi pro nejlepší výsledky.
+              </p>
+              <div class="bg-white/50 dark:bg-white/5 rounded-xl p-4 border border-border/30">
+                <div class="flex items-center justify-center gap-2 text-primary">
+                  <Lightbulb className="w-4 h-4" />
+                  <span className="font-medium text-sm">
+                    Mezitím můžete využít naše ostatní rychlé funkce
+                  </span>
+                </div>
+              </div>
+            </div>
+          `);
+          setHasGenerated(true);
+          
+          toast({
+            title: "🚀 Připravujeme pro vás",
+            description: "Tato funkce bude brzy k dispozici",
+          });
+        }, 3000); // Show loading for 3 seconds to maintain UX consistency
+        
+        setTimeout(() => {
+          setIsGenerating(false);
+          setIsRegenerating(false);
+        }, 3200);
+        
+        return;
+      }
+
+      // Map function IDs to edge function names
+      const functionIdToEdgeFunctionMap: Record<string, string> = {
+        'buyer-inquiry-response': 'buyer-inquiry-responses',
+        'technical-description': 'technical-descriptions',
+        'vehicle-listing': 'vehicle-listing',
+        'pricing-estimation': 'pricing-estimation',
+        // Default mapping for other functions (function ID = edge function name)
+      };
+      
+      const edgeFunctionName = functionIdToEdgeFunctionMap[type] || type;
+      
+      const response = await fetch(`https://rfqtmyzhzfibmtxuzgpl.supabase.co/functions/v1/quick-function-${edgeFunctionName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(enhancedFormData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success) {
+        // Handle different response formats based on function type
+        let content = result.content;
+        
+        // Special handling for vehicle-listing function
+        if (type === 'vehicle-listing' && result.platformListings) {
+          content = formatVehicleListingResponse(result);
+          
+          // Update local state with returned listing ID
+          if (result.listingId) {
+            setCurrentListingId(result.listingId);
+          }
+        }
+        
+        if (content) {
+          // Po úspěšném vygenerování odeči kredity
+          const creditResult = await deductCredits(
+            requiredCredits,
+            type,
+            `Použití funkce: ${title}`
+          );
+
+          if (!creditResult.success) {
+            console.warn('Nepodařilo se odečíst kredity:', creditResult.error);
+            // Pokračuj i když se nepodařilo odečíst kredity (už máme vygenerovaný obsah)
+          }
+
+          setTimeout(() => {
+            setGeneratedContent(content);
+            setHasGenerated(true);
+            saveToHistory(content, type, title);
+            
+            if (onContentGenerated) {
+              onContentGenerated();
+            }
+            
+            toast({
+              title: "Úspěch! 🎉",
+              description: isRegenerate ? "Obsah byl aktualizován a uložen" : "Obsah byl úspěšně vygenerován a uložen",
+            });
+          }, 4000);
+        } else {
+          throw new Error('Nepodařilo se získat obsah z odpovědi');
+        }
+      } else {
+        throw new Error(result.error || 'Nepodařilo se vygenerovat obsah');
+      }
+    } catch (error) {
+      errorHandler.handleError(error, { 
+        context: 'generate_content',
+        customTitle: 'Chyba při generování obsahu'
+      });
+    } finally {
+      setTimeout(() => {
+        setIsGenerating(false);
+        setIsRegenerating(false);
+      }, 4200);
+    }
+  };
+
+  const copyToClipboard = useCallback(() => {
+    navigator.clipboard.writeText(generatedContent);
+    toast({
+      title: "Zkopírováno!",
+      description: "Obsah byl zkopírován do schránky",
+    });
+  }, [generatedContent]);
+
+  const openInNewPage = useCallback(() => {
+    const resultId = currentListingId || Date.now().toString();
+    
+    // Prepare input data for result page - exclude File objects but include metadata
+    let sanitizedInputData: any = { ...formData };
+    
+    // For vehicle listings, replace File objects with count and add listing info
+    if (type === 'vehicle-listing' && formData.vehicleImages) {
+      const imageFiles = formData.vehicleImages as unknown as FileList | null;
+      sanitizedInputData = {
+        ...formData,
+        vehicleImages: undefined, // Remove File objects
+        vehicleImagesCount: imageFiles ? imageFiles.length : 0,
+        listingId: currentListingId, // Add database listing ID
+        hasPersistentData: !!currentListingId
+      };
+    }
+    
+    const params = new URLSearchParams({
+      content: generatedContent,
+      title: title,
+      type: type,
+      id: resultId,
+      inputData: encodeURIComponent(JSON.stringify(sanitizedInputData))
+    });
+    
+    navigate(`/quick-function-result/${resultId}?${params.toString()}`);
+    onClose();
+  }, [generatedContent, title, type, navigate, onClose, formData, currentListingId]);
+
+
+
+  const renderFormFields = () => {
+    // Nejprve zkusíme nový modularizovaný systém
+    const modularFormFields = renderFormFieldsByType(type, formData, handleInputChange);
+    if (modularFormFields) {
+      return modularFormFields;
+    }
+    
+    // Fallback na původní switch pro funkce, které ještě nejsou refactorovány
+    switch (type) {
+      case 'facebook':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Téma příspěvku <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. nový produkt, událost, tip..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="tone" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Ton komunikace</Label>
+              <Select value={formData.tone as string || ''} onValueChange={(value) => handleInputChange('tone', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte ton" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="friendly">Přátelský</SelectItem>
+                  <SelectItem value="professional">Profesionální</SelectItem>
+                  <SelectItem value="casual">Neformální</SelectItem>
+                  <SelectItem value="humorous">Humorný</SelectItem>
+                  <SelectItem value="inspirational">Inspirativní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladí lidé, rodiče, profesionálové..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Zahrnout hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'instagram':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Téma postu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. lifestyle, móda, jídlo, cestování..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl</Label>
+              <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="aesthetic">Estetický</SelectItem>
+                  <SelectItem value="minimal">Minimalistický</SelectItem>
+                  <SelectItem value="vibrant">Živý a barevný</SelectItem>
+                  <SelectItem value="storytelling">Storytelling</SelectItem>
+                  <SelectItem value="motivational">Motivační</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladá generace 18-35, ženy 25-40..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Zahrnout populární hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'newsletter':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Hlavní téma newsletteru <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. měsíční update, produktové novinky..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="key_content" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčový obsah</Label>
+              <Textarea
+                id="key_content"
+                placeholder="Hlavní body, které chcete zahrnout..."
+                value={formData.key_content as string || ''}
+                onChange={(e) => handleInputChange('key_content', e.target.value)}
+                rows={4}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="audience_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ publika</Label>
+              <Select value={formData.audience_type as string || ''} onValueChange={(value) => handleInputChange('audience_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="customers">Zákazníci</SelectItem>
+                  <SelectItem value="subscribers">Subscribers</SelectItem>
+                  <SelectItem value="employees">Zaměstnanci</SelectItem>
+                  <SelectItem value="partners">Partneři</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="call_to_action" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Call-to-action</Label>
+              <Input
+                id="call_to_action"
+                placeholder="Např. navštivte web, koupit produkt, registrovat se..."
+                value={formData.call_to_action as string || ''}
+                onChange={(e) => handleInputChange('call_to_action', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_personalization"
+                checked={formData.include_personalization as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_personalization', checked)}
+              />
+              <Label htmlFor="include_personalization" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Personalizované oslovení
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'product':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="product_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Název produktu <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="product_name"
+                placeholder="Např. iPhone 15 Pro, Nike Air Max..."
+                value={formData.product_name as string || ''}
+                onChange={(e) => handleInputChange('product_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="product_features" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčové vlastnosti</Label>
+              <Textarea
+                id="product_features"
+                placeholder="Hlavní vlastnosti a benefity produktu..."
+                value={formData.product_features as string || ''}
+                onChange={(e) => handleInputChange('product_features', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Např. mladí profesionálové, rodiče, sportovci..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_seo"
+                checked={formData.include_seo as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
+              />
+              <Label htmlFor="include_seo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                SEO optimalizace
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'ads':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="campaign_goal" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Cíl kampaně <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.campaign_goal as string || ''} onValueChange={(value) => handleInputChange('campaign_goal', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte cíl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="awareness">Povědomí o značce</SelectItem>
+                  <SelectItem value="traffic">Návštěvnost</SelectItem>
+                  <SelectItem value="leads">Generování leadů</SelectItem>
+                  <SelectItem value="sales">Prodeje</SelectItem>
+                  <SelectItem value="app_install">Instalace aplikace</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="product_service" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Produkt/služba</Label>
+              <Input
+                id="product_service"
+                placeholder="Co inzerujete..."
+                value={formData.product_service as string || ''}
+                onChange={(e) => handleInputChange('product_service', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Demografie, zájmy, chování..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ad_platform" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Platforma</Label>
+              <Select value={formData.ad_platform as string || ''} onValueChange={(value) => handleInputChange('ad_platform', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte platformu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google">Google Ads</SelectItem>
+                  <SelectItem value="facebook">Facebook Ads</SelectItem>
+                  <SelectItem value="instagram">Instagram Ads</SelectItem>
+                  <SelectItem value="linkedin">LinkedIn Ads</SelectItem>
+                  <SelectItem value="universal">Univerzální</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'blog':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Téma článku <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Např. AI v marketingu, tipy pro produktivitu..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="keywords" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Klíčová slova</Label>
+              <Input
+                id="keywords"
+                placeholder="Klíčová slova oddělená čárkami..."
+                value={formData.keywords as string || ''}
+                onChange={(e) => handleInputChange('keywords', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="article_length" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Délka článku</Label>
+              <Select value={formData.article_length as string || ''} onValueChange={(value) => handleInputChange('article_length', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte délku" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="short">Krátký (500-800 slov)</SelectItem>
+                  <SelectItem value="medium">Střední (800-1500 slov)</SelectItem>
+                  <SelectItem value="long">Dlouhý (1500+ slov)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Pro koho článek píšete..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_seo"
+                checked={formData.include_seo as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_seo', checked)}
+              />
+              <Label htmlFor="include_seo" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                SEO optimalizace
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'youtube':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Téma videa <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="video_topic"
+                placeholder="Např. tutorial, recenze, vlog..."
+                value={formData.video_topic as string || ''}
+                onChange={(e) => handleInputChange('video_topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="video_length" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Délka videa</Label>
+              <Select value={formData.video_length as string || ''} onValueChange={(value) => handleInputChange('video_length', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte délku" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="short">Krátké (pod 5 minut)</SelectItem>
+                  <SelectItem value="medium">Střední (5-15 minut)</SelectItem>
+                  <SelectItem value="long">Dlouhé (15+ minut)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Věková skupina, zájmy..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="key_points" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní body</Label>
+              <Textarea
+                id="key_points"
+                placeholder="Klíčové body, které chcete ve videu pokrýt..."
+                value={formData.key_points as string || ''}
+                onChange={(e) => handleInputChange('key_points', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_hooks"
+                checked={formData.include_hooks as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hooks', checked)}
+              />
+              <Label htmlFor="include_hooks" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Poutavé hooky a CTA
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'tiktok':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_concept" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Koncept videa <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.video_concept as string || ''} onValueChange={(value) => handleInputChange('video_concept', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte koncept" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dance">Tanec</SelectItem>
+                  <SelectItem value="comedy">Komedie</SelectItem>
+                  <SelectItem value="tutorial">Tutorial</SelectItem>
+                  <SelectItem value="transition">Přechod</SelectItem>
+                  <SelectItem value="storytelling">Příběh</SelectItem>
+                  <SelectItem value="trending">Aktuální trend</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="niche" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Niche/téma</Label>
+              <Input
+                id="niche"
+                placeholder="Např. fitness, móda, tech, vaření..."
+                value={formData.niche as string || ''}
+                onChange={(e) => handleInputChange('niche', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Gen Z, mileniálové, teenageři..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="mood" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Nálada videa</Label>
+              <Select value={formData.mood as string || ''} onValueChange={(value) => handleInputChange('mood', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte náladu" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="energetic">Energické</SelectItem>
+                  <SelectItem value="chill">Klidné</SelectItem>
+                  <SelectItem value="funny">Vtipné</SelectItem>
+                  <SelectItem value="inspiring">Inspirativní</SelectItem>
+                  <SelectItem value="trendy">Trendy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className={`flex items-center space-x-3 p-4 ${commonThemeClasses.highlightBlue} rounded-lg`}>
+              <Switch
+                id="include_hashtags"
+                checked={formData.include_hashtags as boolean || false}
+                onCheckedChange={(checked) => handleInputChange('include_hashtags', checked)}
+              />
+              <Label htmlFor="include_hashtags" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Trendy hashtags
+              </Label>
+            </div>
+          </div>
+        );
+
+      case 'content-ideas':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="industry" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Odvětví/obor <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="industry"
+                placeholder="Např. technologie, zdraví, finance..."
+                value={formData.industry as string || ''}
+                onChange={(e) => handleInputChange('industry', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="content_type" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Typ obsahu</Label>
+              <Select value={formData.content_type as string || ''} onValueChange={(value) => handleInputChange('content_type', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte typ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="social_media">Sociální sítě</SelectItem>
+                  <SelectItem value="blog">Blog články</SelectItem>
+                  <SelectItem value="video">Video obsah</SelectItem>
+                  <SelectItem value="email">Email marketing</SelectItem>
+                  <SelectItem value="mixed">Smíšený obsah</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Demografické údaje, zájmy..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="goals" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cíle obsahu</Label>
+              <Textarea
+                id="goals"
+                placeholder="Co chcete dosáhnout? Engagement, prodeje, povědomí..."
+                value={formData.goals as string || ''}
+                onChange={(e) => handleInputChange('goals', e.target.value)}
+                rows={3}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="ideas_count" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Počet nápadů</Label>
+              <Select value={formData.ideas_count as string || ''} onValueChange={(value) => handleInputChange('ideas_count', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Kolik nápadů?" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10 nápadů</SelectItem>
+                  <SelectItem value="20">20 nápadů</SelectItem>
+                  <SelectItem value="30">30 nápadů (měsíc)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'ad-image-generator':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="product_name" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Produkt/Služba <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="product_name"
+                placeholder="Např. online kurz, aplikace, služby..."
+                value={formData.product_name as string || ''}
+                onChange={(e) => handleInputChange('product_name', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="style" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Styl obrázku</Label>
+              <Select value={formData.style as string || ''} onValueChange={(value) => handleInputChange('style', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte styl" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="moderní a přitažlivý">Moderní a přitažlivý</SelectItem>
+                  <SelectItem value="profesionální">Profesionální</SelectItem>
+                  <SelectItem value="minimalistický">Minimalistický</SelectItem>
+                  <SelectItem value="kreativní a barevný">Kreativní a barevný</SelectItem>
+                  <SelectItem value="elegantní">Elegantní</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="target_audience" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Cílová skupina</Label>
+              <Input
+                id="target_audience"
+                placeholder="Věk, zájmy, demografika..."
+                value={formData.target_audience as string || ''}
+                onChange={(e) => handleInputChange('target_audience', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="image_format" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Formát obrázku</Label>
+              <Select value={formData.image_format as string || ''} onValueChange={(value) => handleInputChange('image_format', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Vyberte formát" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="landscape">Landscape (1344x768)</SelectItem>
+                  <SelectItem value="square">Square (1024x1024)</SelectItem>
+                  <SelectItem value="portrait">Portrait (768x1344)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="primary_color" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní barva</Label>
+              <Input
+                id="primary_color"
+                placeholder="Např. modrá, červená, #FF5733..."
+                value={formData.primary_color as string || ''}
+                onChange={(e) => handleInputChange('primary_color', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="call_to_action" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Call-to-action text</Label>
+              <Input
+                id="call_to_action"
+                placeholder="Např. Koupit nyní, Zjistit více..."
+                value={formData.call_to_action as string || ''}
+                onChange={(e) => handleInputChange('call_to_action', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="primary_message" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Hlavní zpráva</Label>
+              <Textarea
+                id="primary_message"
+                placeholder="Hlavní text, který má být na obrázku..."
+                value={formData.primary_message as string || ''}
+                onChange={(e) => handleInputChange('primary_message', e.target.value)}
+                rows={2}
+                className="mt-2 resize-none"
+              />
+            </div>
+            <div>
+              <Label htmlFor="color_scheme" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Barevné schéma</Label>
+              <Select value={formData.color_scheme as string || ''} onValueChange={(value) => handleInputChange('color_scheme', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Preferované barvy" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="blue_white">Modrá & bílá</SelectItem>
+                  <SelectItem value="red_black">Červená & černá</SelectItem>
+                  <SelectItem value="green_white">Zelená & bílá</SelectItem>
+                  <SelectItem value="purple_gold">Fialová & zlatá</SelectItem>
+                  <SelectItem value="brand_colors">Barvy mé značky</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+
+      case 'video-transcription':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="video_url" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                URL videa <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="video_url"
+                placeholder="https://youtube.com/watch?v=... nebo https://vimeo.com/..."
+                value={formData.video_url as string || ''}
+                onChange={(e) => handleInputChange('video_url', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="language" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>Jazyk videa</Label>
+              <Select value={formData.language as string || ''} onValueChange={(value) => handleInputChange('language', value)}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Jazyk mluvené řeči" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cs">Čeština</SelectItem>
+                  <SelectItem value="en">Angličtina</SelectItem>
+                  <SelectItem value="de">Němčina</SelectItem>
+                  <SelectItem value="fr">Francouzština</SelectItem>
+                  <SelectItem value="auto">Automatická detekce</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="include_timestamps"
+                  checked={formData.include_timestamps as boolean || false}
+                  onChange={(e) => handleInputChange('include_timestamps', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="include_timestamps">Zahrnout časové značky</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="speaker_labels"
+                  checked={formData.speaker_labels as boolean || false}
+                  onChange={(e) => handleInputChange('speaker_labels', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="speaker_labels">Rozlišovat řečníky</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="generate_summary"
+                  checked={formData.generate_summary as boolean || false}
+                  onChange={(e) => handleInputChange('generate_summary', e.target.checked)}
+                  className="rounded"
+                />
+                <Label htmlFor="generate_summary">Generovat shrnutí</Label>
+              </div>
+            </div>
+          </div>
+        );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      default:
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="topic" className={`text-sm font-medium ${commonThemeClasses.headingPrimary}`}>
+                Téma <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="topic"
+                placeholder="Zadejte téma..."
+                value={formData.topic as string || ''}
+                onChange={(e) => handleInputChange('topic', e.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        );
+    }
+  };
+
+    const hasRequiredFields = () => {
+    // Nejprve zkusíme nový modularizovaný validační systém
+    const modularValidation = validateFormFieldsByType(type, formData);
+    if (modularValidation !== false) {
+      return modularValidation;
+    }
+    
+    // Fallback na původní validace pro funkce, které ještě nejsou refactorovány
+    switch (type) {
+      case 'facebook':
+      case 'instagram':
+      case 'newsletter':
+      case 'blog':
+        return formData.topic;
+      case 'product':
+        return formData.product_name;
+      case 'ads':
+        return formData.campaign_goal;
+      case 'youtube':
+        return formData.video_topic;
+      case 'tiktok':
+        return formData.video_concept;
+      case 'content-ideas':
+        return formData.industry;
+      case 'ad-image-generator':
+        return formData.product_name;
+      case 'video-transcription':
+        return formData.video_url;
+      case 'vehicle-listing':
+        return formData.vehicleBasics && formData.price && formData.vehicleCondition;
+
+      default:
+        return formData.topic;
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${isOpen ? '' : 'pointer-events-none'}`}>
+      {/* Backdrop */}
+      <div 
+        className={`fixed inset-0 bg-black/50 transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        onClick={onClose}
+      />
+      
+      {/* Main Modal */}
+      <div className={`relative w-full max-w-5xl max-h-[90vh] ${modalClasses.panel} transition-all duration-500 ease-in-out ${
+        isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+      }`}>
+        {/* Header */}
+        <div className={`${modalClasses.header} rounded-t-2xl border-b`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-16 w-16 rounded-xl overflow-hidden bg-muted/50 border-border shadow-sm border flex items-center justify-center shrink-0">
+                {(() => {
+                  const functionData = getFunctionById(type);
+                  const functionImage = functionData?.image;
+                  return functionImage ? (
+                    <img 
+                      src={functionImage} 
+                      alt={title}
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        const fallback = target.nextElementSibling as HTMLElement;
+                        target.style.display = 'none';
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
+                    />
+                  ) : null;
+                })()}
+                <div className={`text-muted-foreground ${(() => {
+                  const functionData = getFunctionById(type);
+                  return functionData?.image ? 'hidden' : 'flex';
+                })()} items-center justify-center h-full w-full`}>
+                  {icon}
+                </div>
+              </div>
+              <div>
+                <h2 className={modalClasses.headerTitle}>{title}</h2>
+                <p className={modalClasses.headerSubtitle}>{description}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/50 rounded-md">
+                    <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                    <span className={`text-xs text-blue-700 dark:text-blue-300 font-medium`}>AI Powered</span>
+                  </div>
+                  <div className="flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/50 rounded-md">
+                    <Zap className="h-3 w-3 text-green-600 dark:text-green-400" />
+                    <span className="text-xs text-green-700 dark:text-green-300 font-medium">Rychlé</span>
+                  </div>
+                  {(() => {
+                    const currentFunction = getFunctionById(type);
+                    const creditCost = currentFunction?.creditCost || 5;
+                    return (
+                      <div className="flex items-center gap-1 px-2 py-1 bg-amber-100 dark:bg-amber-900/50 rounded-md">
+                        <Coins className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                        <span className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                          {creditCost} kreditů
+                        </span>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className={`${modalClasses.headerClose} h-9 w-9`}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Content - Check for unimplemented functions first */}
+        {(() => {
+          const unimplementedFunctions = new Set([
+            // AI nástroje bez implementace
+            'logo-generator', 'language-translation', 'audio-transcription', 
+            'presentation-maker', 'video-transcription',
+            
+            // E-shopař funkce bez implementace  
+            'audit-eshop', 'analyza-produktu', 'ai-chatbot', 'eshop-automatic-responses',
+            'eshop-newsletter', 'faq-generator', 'product-reviews-response', 
+            'return-exchange-email', 'cross-sell-recommendations',
+            
+            // Bazaristi funkce bez implementace
+            'bazos-sbazar-ad', 'facebook-marketplace', 'pricing-negotiation',
+            'photo-description-guide', 'buyer-inquiry-responses',
+            
+            // Markeťáci funkce bez implementace
+            'facebook-instagram-ads', 'google-ads-copy', 'email-marketing-campaign',
+            'marketer-automatic-responses', 'influencer-outreach', 'brand-messaging',
+            
+            // Realiťáci funkce bez implementace  
+            'property-listing', 'property-presentation', 'automatic-responses',
+            'client-communication', 'market-analysis', 'email-follow-up',
+            
+            // Auto-moto funkce bez implementace
+            'insurance-claims', 'finance-offers', 'service-reports', 'legal-contracts',
+            'warranty-docs', 'safety-inspections', 'follow-up-communication',
+            'seasonal-campaigns', 'buyer-inquiry', 'technical-description',
+            'service-communication',
+            
+            // Freelanceři funkce bez implementace
+            'project-proposal', 'freelancer-automatic-responses', 'freelancer-communication',
+            'time-estimation', 'invoicing', 'portfolio-presentation',
+            
+            // Podnikatelé funkce bez implementace
+            'business-plany', 'investor-pitche', 'financni-analyzy',
+            'marketing-strategie', 'team-komunikace',
+            
+            // Studenti funkce bez implementace
+            'text-summary', 'essay-paper', 'presentation', 'study-plan'
+          ]);
+
+          if (unimplementedFunctions.has(type)) {
+            return (
+              <div className="p-8 flex items-center justify-center min-h-[60vh]">
+                <div className="text-center max-w-lg mx-auto">
+                  <div className="bg-gradient-to-br from-primary/10 to-primary/20 dark:from-primary/20 dark:to-primary/30 rounded-2xl p-8 border border-border/30">
+                    <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                      <Sparkles className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-foreground mb-4">
+                      Připravujeme pro vás
+                    </h3>
+                    <p className="text-muted-foreground leading-relaxed mb-6">
+                      Tato funkce je aktuálně ve vývoji. Brzy bude k dispozici s nejmodernějšími AI technologiemi pro nejlepší výsledky.
+                    </p>
+                    <div className="bg-white/50 dark:bg-white/5 rounded-xl p-4 border border-border/30">
+                      <div className="flex items-center justify-center gap-2 text-primary">
+                        <Lightbulb className="w-4 h-4" />
+                        <span className="font-medium text-sm">
+                          Mezitím můžete využít naše ostatní rychlé funkce
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // Return normal form for implemented functions
+          return (
+            <div className="flex h-full max-h-[calc(90vh-8rem)]">
+              {/* Left Side - Form (50%) */}
+              <QuickFunctionForm
+                type={type}
+                formData={formData}
+                userFiles={userFiles}
+                userUrls={userUrls}
+                userTexts={userTexts}
+                selectedData={selectedData}
+                showDataSelector={showDataSelector}
+                isGenerating={isGenerating}
+                isRegenerating={isRegenerating}
+                hasGenerated={hasGenerated}
+                hasCredits={hasCredits}
+                requiredCredits={getFunctionById(type)?.creditCost || 5}
+                onInputChange={handleInputChange}
+                onToggleDataSelector={() => setShowDataSelector(!showDataSelector)}
+                onSetSelectedData={setSelectedData}
+                onGenerate={generateContent}
+              />
+          {/* Right Side - Output (50%) */}
+          <div className="flex-1 flex flex-col">
+            {/* Output Header - Minimální výška */}
+            <div className="bg-background/95 backdrop-blur-sm border-b border-border px-6 py-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-500 text-white text-sm font-semibold">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-foreground/90">
+                      {hasGenerated ? 'Vygenerovaný obsah' : 'Náhled výsledku'}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {hasGenerated ? 'Hotový výstup k použití' : 'Výsledek se zobrazí zde'}
+                    </p>
+                  </div>
+                </div>
+                {hasGenerated && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => generateContent(true)}
+                      disabled={isGenerating || !hasRequiredFields()}
+                      className={`${modalClasses.buttonSecondary} flex items-center gap-2 h-8 px-3`}
+                    >
+                      {isRegenerating ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <RefreshCw className="h-3 w-3" />
+                      )}
+                      Aktualizovat
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={copyToClipboard}
+                      className={`${modalClasses.buttonSecondary} flex items-center gap-2 h-8 px-3`}
+                    >
+                      <Copy className="h-3 w-3" />
+                      Kopírovat
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Output Content */}
+            <div className="flex-1 overflow-y-auto">
+              {isGenerating ? (
+                <div className="h-full">
+                  <AILoadingAnimation type={type} currentStep={loadingStep} />
+                </div>
+              ) : hasGenerated ? (
+                                  <div className="p-6">
+                  <div className={`${modalClasses.section} h-full`}>
+                    <div className="prose prose-sm max-w-none dark:prose-invert">
+                      <div 
+                        className="break-words"
+                        dangerouslySetInnerHTML={{ __html: generatedContent }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full p-6">
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto">
+                      <Eye className={`h-6 w-6 ${modalClasses.contentMuted}`} />
+                    </div>
+                    <div>
+                      <h4 className={`text-lg font-semibold ${modalClasses.contentText} mb-2`}>
+                        Vyplňte formulář a vygenerujte obsah
+                      </h4>
+                      <p className={`text-sm ${modalClasses.contentMuted} max-w-sm mx-auto leading-relaxed`}>
+                        Výsledek se zobrazí zde hned po kliknutí na "Vygenerovat obsah". 
+                        Můžete pak formulář upravit a obsah aktualizovat.
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-center gap-2 pt-2">
+                      <div className="w-2 h-2 bg-primary/30 rounded-full animate-pulse"></div>
+                      <div className="w-2 h-2 bg-primary/50 rounded-full animate-pulse delay-100"></div>
+                      <div className="w-2 h-2 bg-primary/70 rounded-full animate-pulse delay-200"></div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Output Footer */}
+            {hasGenerated && (
+              <div className={`${modalClasses.footer} border-t`}>
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={openInNewPage}
+                    className="flex-1 h-12 flex items-center gap-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 transition-all duration-200 font-medium"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                    Přejít do detailu
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+          );
+        })()}
+      </div>
+
+      {/* Vehicle Platform Preview Modal */}
+      {showPreviewModal && selectedPreviewListing && previewVehicleInfo && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setShowPreviewModal(false)}
+          />
+          
+          {/* Modal */}
+          <div className="relative w-full max-w-6xl max-h-[90vh] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-blue-600 rounded text-white flex items-center justify-center font-bold text-sm">
+                  {selectedPreviewListing.platform.charAt(0).toUpperCase()}
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Náhled na {selectedPreviewListing.platform}
+                </h2>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowPreviewModal(false)}
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                             <div className="flex justify-center">
+                 <VehiclePlatformPreview 
+                   listing={selectedPreviewListing}
+                   vehicleInfo={previewVehicleInfo}
+                   vehicleImages={selectedPreviewListing?.vehicleImages || []}
+                   onImageClick={(imageUrl) => window.open(imageUrl, '_blank')}
+                 />
+               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Insufficient Credits Modal */}
+      <InsufficientCreditsModal
+        isOpen={showInsufficientCreditsModal}
+        onClose={() => setShowInsufficientCreditsModal(false)}
+        requiredCredits={getFunctionById(type)?.creditCost || 5}
+        functionName={title}
+      />
+    </div>
+  );
+}; 

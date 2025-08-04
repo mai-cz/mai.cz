@@ -791,7 +791,7 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
         condition: item.analysis?.productAnalysis?.condition || item.productAnalysis?.condition || 'used',
         features: item.analysis?.productAnalysis?.features || item.productAnalysis?.features || [],
         specifications: item.analysis?.productAnalysis?.specifications || item.productAnalysis?.specifications || {},
-        images: item.uploadedImages || item.analysis?.productAnalysis?.images || [],
+        images: item.uploaded_images || item.uploadedImages || item.analysis?.productAnalysis?.images || [],
         brand: item.analysis?.productAnalysis?.brand || item.productAnalysis?.brand,
         marketValue: item.analysis?.productAnalysis?.marketValue || item.productAnalysis?.marketValue
       };
@@ -857,14 +857,23 @@ const MarketplaceProdejceAgent: React.FC<MarketplaceProdejceAgentProps> = ({ age
       setAnalysisResults(analysis);
       
       // Restore uploaded images to state for proper display
-      if (item.uploaded_images && item.uploaded_images.length > 0) {
-        const restoredImages = item.uploaded_images.map((url: string, index: number) => ({
+      const imageUrls = item.uploaded_images || item.uploadedImages || [];
+      console.log('Loading history item - image restoration:', {
+        item_uploaded_images: item.uploaded_images,
+        item_uploadedImages: item.uploadedImages,
+        final_imageUrls: imageUrls,
+        analysis_images: analysis.productAnalysis.images
+      });
+      
+      if (imageUrls && imageUrls.length > 0) {
+        const restoredImages = imageUrls.map((url: string, index: number) => ({
           url: url,
           filename: `image-${index + 1}.jpg`,
           uploaded: true,
           uploading: false
         }));
         setUploadedImages(restoredImages);
+        console.log('Restored images to uploadedImages state:', restoredImages);
       }
       
       // Navigate to analysis tab to show the loaded data
