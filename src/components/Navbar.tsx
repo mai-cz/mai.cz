@@ -40,7 +40,7 @@ const Navbar = () => {
       <div className="container flex items-center justify-between">
         {/* Logo vlevo */}
         <div className="flex items-center gap-2">
-          <Logo size="md" showBeta={true} />
+          <Logo size="md" />
         </div>
         
         {/* Desktop menu uprostřed (bez vyhledávání) */}

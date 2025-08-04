@@ -7,7 +7,7 @@
 /* THANKS */
 
     AI Community: Za inspiraci a zpětnou vazbu
-    Beta testeři: Za neocenitelnou pomoc při testování
+    Testeři: Za neocenitelnou pomoc při testování
     Open Source komunita: Za skvělé nástroje a knihovny
 
 /* SITE */

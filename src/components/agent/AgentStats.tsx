@@ -496,7 +496,7 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
   const sectionTitle = hasRealData ? "Ověřené výsledky" : "Očekávané benefity";
   const sectionDescription = hasRealData 
     ? "Reálná data od našich uživatelů - žádné odhady, jen ověřené výsledky"
-    : "Na základě analýzy podobných nástrojů a zpětné vazby beta uživatelů";
+    : "Na základě analýzy podobných nástrojů a zpětné vazby uživatelů";
 
   // Default stats when no real data is available
   const defaultStats = [
@@ -522,7 +522,7 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
       icon: Star,
       value: "4.8/5",
       label: "spokojenost",
-      description: "Hodnocení beta uživatelů"
+      description: "Hodnocení uživatelů"
     }
   ];
 

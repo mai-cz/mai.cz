@@ -6,13 +6,19 @@ interface LogoProps {
   showBeta?: boolean;
 }
 
-const Logo = ({ size = "md", showBeta = true }: LogoProps) => {
+const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
   const { user } = useAuth();
   const location = useLocation();
-  const sizeClasses = {
-    sm: "h-7 w-7",
-    md: "h-9 w-9",
-    lg: "h-12 w-12"
+  const iconSizeClasses = {
+    sm: "h-6 w-6",
+    md: "h-8 w-8",
+    lg: "h-10 w-10"
+  };
+  
+  const textSizeClasses = {
+    sm: "text-xl",
+    md: "text-3xl",
+    lg: "text-4xl"
   };
 
   // Always redirect to landing page when on main page, otherwise to dashboard if logged in
@@ -21,7 +27,12 @@ const Logo = ({ size = "md", showBeta = true }: LogoProps) => {
 
   return (
     <Link to={linkTo} className="flex items-center gap-2">
-      <span className="font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent text-3xl">MAI</span>
+      <img 
+        src="/logo.png" 
+        alt="MAI Logo" 
+        className={`${iconSizeClasses[size]} object-contain`}
+      />
+      <span className={`font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent ${textSizeClasses[size]}`}>MAI</span>
       {showBeta && (
         <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full">Beta</span>
       )}

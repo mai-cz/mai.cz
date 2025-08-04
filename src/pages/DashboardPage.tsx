@@ -322,7 +322,7 @@ const DashboardPage = () => {
         <div className="flex items-center justify-between px-6">
           {/* Logo vlevo - zarovnané s levým menu */}
           <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
-            <Logo size="md" showBeta={true} />
+            <Logo size="md" />
           </div>
           
 
