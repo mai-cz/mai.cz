@@ -319,16 +319,34 @@ const DashboardPage = () => {
       )}
       {/* Custom navbar for dashboard */}
       <nav className="py-4 border-b border-border bg-white dark:bg-background sticky top-0 z-40" role="navigation" aria-label="Dashboard navigace">
-        <div className="flex items-center justify-between px-6">
+        <div className="flex items-center justify-between">
           {/* Logo vlevo - zarovnané s levým menu */}
-          <div className="flex items-center gap-2" style={{ paddingLeft: "1.5rem" }}>
-            <Logo size="md" />
+          <div className="flex items-center gap-2" style={{ paddingLeft: "32px" }}>
+            <div className="flex items-center gap-2">
+              <img 
+                src="/faviconnew.png" 
+                alt="MAI Logo" 
+                className="object-contain"
+                style={{ width: "28px", height: "28px" }}
+              />
+              <span 
+                className="font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', 
+                  fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
+                  letterSpacing: '-0.02em',
+                  fontSize: "1.375rem"
+                }}
+              >
+                MAI
+              </span>
+            </div>
           </div>
           
 
           
           {/* Pravá část: Kredity, Postavit Agenty tlačítko, notifikace, UserMenu */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 pr-6">
             <CreditsBalance 
               variant="minimal" 
               onClick={() => navigate("/dashboard/predplatne")}
