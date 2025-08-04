@@ -59,6 +59,7 @@ import { useUserActivities } from "@/hooks/useUserActivities";
 import { useSlidePanel } from "@/hooks/useSlidePanel";
 import { useAuthOnboarding } from "@/hooks/useAuthOnboarding";
 import { useUserData } from "@/hooks/useUserData";
+import { useWelcomeModal } from "@/hooks/useWelcomeModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -75,6 +76,7 @@ import NotificationDropdown from "@/components/navigation/NotificationDropdown";
 import CreditsBalance from "@/components/credits/CreditsBalance";
 
 import { ChatWidget } from "@/components/chat/ChatWidget";
+import { WelcomeModal } from "@/components/onboarding/WelcomeModal";
 
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
 import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
@@ -150,6 +152,9 @@ const DashboardPage = () => {
 
   // Extract slide panel functionality to custom hook
   const { slidePanel, openSlidePanel, closeSlidePanel } = useSlidePanel();
+
+  // Extract welcome modal functionality to custom hook
+  const { showWelcomeModal, handleWelcomeModalClose } = useWelcomeModal(user, userOnboardingData);
 
   const [selectedHistoryItem, setSelectedHistoryItem] = useState<QuickFunctionHistory | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -524,6 +529,14 @@ const DashboardPage = () => {
         onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
         preFilledData={slidePanel.preFilledData}
       />
+
+      {/* Welcome Modal */}
+      {showWelcomeModal && (
+        <WelcomeModal
+          user={user}
+          onClose={handleWelcomeModalClose}
+        />
+      )}
     </div>
   );
 };

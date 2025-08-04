@@ -16,7 +16,7 @@ export const useAuthOnboarding = () => {
     try {
       const { data, error } = await supabase
         .from('user_onboarding')
-        .select('use_cases, problems_expectations, company_info, phone_number, ai_preference, ai_savviness, user_industry')
+        .select('use_cases, problems_expectations, company_info, phone_number, ai_preference, ai_savviness, user_industry, completed_at')
         .eq('user_id', userId)
         .single();
 

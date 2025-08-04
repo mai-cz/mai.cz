@@ -64,6 +64,7 @@ export interface UserOnboardingData {
   ai_preference: string;
   ai_savviness: string;
   user_industry: string;
+  completed_at?: string;
 }
 
 export interface SlidePanelState {

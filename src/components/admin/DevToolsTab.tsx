@@ -1,13 +1,54 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Settings, Users, Brain, BarChart3, TestTube } from "lucide-react";
+import { Settings, Users, Brain, BarChart3, TestTube, Play } from "lucide-react";
+import { WelcomeModal } from "@/components/onboarding/WelcomeModal";
 
 interface DevToolsTabProps {
   onResetOnboarding: () => void;
 }
 
 export const DevToolsTab: React.FC<DevToolsTabProps> = ({ onResetOnboarding }) => {
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+
+  // Mock user pro testování welcome modal
+  const mockUser = {
+    id: 'admin-test-user',
+    email: 'admin@test.com'
+  };
+
+  const handleOpenWelcomeModal = () => {
+    setShowWelcomeModal(true);
+  };
+
+  const handleCloseWelcomeModal = () => {
+    setShowWelcomeModal(false);
+  };
+
+  const resetWelcomeModalState = () => {
+    // Reset localStorage pro různé uživatele
+    const testUserIds = ['admin-test-user', 'test-user', 'demo-user'];
+    testUserIds.forEach(userId => {
+      localStorage.removeItem(`welcome_modal_shown_${userId}`);
+    });
+    
+    // Reset pro aktuálního uživatele pokud existuje
+    const authData = localStorage.getItem('sb-kgpqhilboyjtgqhayvcr-auth-token');
+    if (authData) {
+      try {
+        const parsed = JSON.parse(authData);
+        const currentUserId = parsed?.user?.id;
+        if (currentUserId) {
+          localStorage.removeItem(`welcome_modal_shown_${currentUserId}`);
+        }
+      } catch (e) {
+        console.log('Could not parse auth data for welcome modal reset');
+      }
+    }
+    
+    console.log('Welcome modal state reset for testing');
+  };
+
   return (
     <div className="mb-16">
       <Card className="rounded-2xl shadow border">
@@ -48,10 +89,42 @@ export const DevToolsTab: React.FC<DevToolsTabProps> = ({ onResetOnboarding }) =
                   Spustit test Quick Functions onboardingu
                 </Button>
               </div>
+
+              <div className="p-4 border rounded-lg bg-muted/50">
+                <h4 className="font-medium mb-2 text-foreground">Welcome Modal Test</h4>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Otestujte welcome modal, který se zobrazuje po dokončení onboardingu. Otevře se v aktuálním theme (light/dark).
+                </p>
+                <div className="space-y-2">
+                  <Button 
+                    onClick={handleOpenWelcomeModal}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    Otevřít Welcome Modal
+                  </Button>
+                  <Button 
+                    onClick={resetWelcomeModalState}
+                    variant="outline"
+                    className="w-full border-orange-300 text-orange-700 hover:bg-orange-50 dark:border-orange-600 dark:text-orange-400 dark:hover:bg-orange-900/20"
+                  >
+                    <Settings className="w-4 h-4 mr-2" />
+                    Reset Welcome Modal stavu
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Welcome Modal for testing */}
+      {showWelcomeModal && (
+        <WelcomeModal
+          user={mockUser}
+          onClose={handleCloseWelcomeModal}
+        />
+      )}
     </div>
   );
 }; 

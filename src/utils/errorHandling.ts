@@ -87,6 +87,11 @@ const ERROR_MESSAGES: Record<string, ErrorMessageConfig> = {
     adminMessage: 'Not Found (404)',
     showTechnicalDetails: true
   },
+  '406': {
+    userMessage: 'Neplatný formát požadavku',
+    adminMessage: 'Not Acceptable (406)',
+    showTechnicalDetails: true
+  },
   '429': {
     userMessage: 'Příliš mnoho požadavků. Zkuste to prosím za chvíli.',
     adminMessage: 'Rate limit exceeded (429)',
