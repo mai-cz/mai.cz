@@ -32,7 +32,7 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
         alt="MAI Logo" 
         className={`${iconSizeClasses[size]} object-contain`}
       />
-      <span className={`font-bold bg-gradient-to-r from-agent-purple to-agent-blue bg-clip-text text-transparent ${textSizeClasses[size]}`}>MAI</span>
+      <span className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]}`} style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}>MAI</span>
       {showBeta && (
         <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full">Beta</span>
       )}
