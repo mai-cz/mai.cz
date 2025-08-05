@@ -337,30 +337,34 @@ const DashboardPage = () => {
                 className="object-contain hidden dark:block"
                 style={{ width: "28px", height: "28px" }}
               />
-              {/* Light mode text */}
-              <span 
-                className="font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent dark:hidden"
-                style={{
-                  backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', 
-                  fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
-                  letterSpacing: '-0.02em',
-                  fontSize: "1.375rem"
-                }}
-              >
-                MAI
-              </span>
-              {/* Dark mode text */}
-              <span 
-                className="font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent hidden dark:block"
-                style={{
-                  backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', 
-                  fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
-                  letterSpacing: '-0.02em',
-                  fontSize: "1.375rem"
-                }}
-              >
-                MAI
-              </span>
+              <div className="relative">
+                {/* Light mode text */}
+                <span 
+                  className="font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent dark:hidden"
+                  style={{
+                    backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', 
+                    fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
+                    letterSpacing: '-0.02em',
+                    fontSize: "1.375rem"
+                  }}
+                >
+                  MAI
+                </span>
+                {/* Dark mode text */}
+                <span 
+                  className="font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent hidden dark:block"
+                  style={{
+                    backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', 
+                    fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
+                    letterSpacing: '-0.02em',
+                    fontSize: "1.375rem"
+                  }}
+                >
+                  MAI
+                </span>
+                {/* Czech flag as superscript */}
+                <span className="absolute -top-0.5 -right-5 text-xs opacity-80 hover:opacity-100 transition-all duration-300 transform hover:scale-110" title="Český produkt">🇨🇿</span>
+              </div>
             </div>
           </div>
           

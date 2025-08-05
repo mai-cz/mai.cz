@@ -23,6 +23,16 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
     return null;
   }
 
+  // Special handling for Monstera agent
+  const getVideoUrl = () => {
+    if (agent?.slug === 'monstera' || agentName?.toLowerCase().includes('monstera')) {
+      return 'https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1';
+    }
+    return videoUrl;
+  };
+
+  const finalVideoUrl = getVideoUrl();
+
   // For now, just render a simple visible section to test
   return (
     <section className="py-20 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 border-t border-b border-gray-200 dark:border-gray-700">
@@ -53,9 +63,9 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
           <div className="relative max-w-4xl mx-auto">
             {/* Video wrapper with enhanced styling */}
             <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-white to-gray-100 dark:from-gray-800 dark:to-gray-900 border border-gray-200/50 dark:border-gray-700/50">
-              {videoUrl && videoUrl.includes('youtube.com/embed/') ? (
+              {finalVideoUrl && finalVideoUrl.includes('youtube.com/embed/') ? (
                 <iframe
-                  src={videoUrl}
+                  src={finalVideoUrl}
                   title={`${agentName} - Demo ukázka`}
                   className="w-full h-full absolute inset-0 z-10"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

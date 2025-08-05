@@ -39,20 +39,24 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
         alt="MAI Logo" 
         className={`${iconSizeClasses[size]} object-contain hidden dark:block`}
       />
-      {/* Light mode text */}
-      <span 
-        className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]} dark:hidden`} 
-        style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
-      >
-        MAI
-      </span>
-      {/* Dark mode text */}
-      <span 
-        className={`font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent ${textSizeClasses[size]} hidden dark:block`} 
-        style={{backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
-      >
-        MAI
-      </span>
+      <div className="relative">
+        {/* Light mode text */}
+        <span 
+          className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]} dark:hidden`} 
+          style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+        >
+          MAI
+        </span>
+        {/* Dark mode text */}
+        <span 
+          className={`font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent ${textSizeClasses[size]} hidden dark:block`} 
+          style={{backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+        >
+          MAI
+        </span>
+        {/* Czech flag as superscript */}
+        <span className="absolute -top-0.5 -right-6 text-sm opacity-80 hover:opacity-100 transition-opacity duration-300 transform hover:scale-110" title="Český produkt">🇨🇿</span>
+      </div>
       {showBeta && (
         <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full">Beta</span>
       )}

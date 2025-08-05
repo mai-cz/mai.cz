@@ -154,7 +154,7 @@ const HeroSection = () => {
           </div>
           
           {/* Feature badges */}
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
+          <div className="flex flex-wrap justify-center gap-4 mb-6">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-purple-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Zap className="h-4 w-4 text-agent-purple dark:text-blue-400" />
               <span className="text-sm text-gray-700 dark:text-muted-foreground">100+ AI Funkcí</span>
@@ -162,10 +162,24 @@ const HeroSection = () => {
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-blue-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Globe className="h-4 w-4 text-agent-blue dark:text-blue-400" />
               <span className="text-sm text-gray-700 dark:text-muted-foreground">Čeština</span>
+              <span className="text-xs opacity-80" title="Český produkt">🇨🇿</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-blue-100 dark:border-blue-700/50 rounded-full shadow-sm">
+              <Globe className="h-4 w-4 text-agent-blue dark:text-blue-400" />
+              <span className="text-sm text-gray-700 dark:text-muted-foreground">Slovenčina</span>
+              <span className="text-xs opacity-80" title="Slovenský produkt">🇸🇰</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-orange-100 dark:border-blue-700/50 rounded-full shadow-sm">
               <Users className="h-4 w-4 text-agent-orange dark:text-blue-400" />
               <span className="text-sm text-gray-700 dark:text-muted-foreground">AI Komunita</span>
+            </div>
+          </div>
+          
+          {/* Main value proposition badge - centered */}
+          <div className="flex justify-center mb-8">
+            <div className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-emerald-900/20 dark:to-blue-900/20 backdrop-blur-sm border border-emerald-200 dark:border-emerald-700/50 rounded-full shadow-lg">
+              <Sparkles className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-base font-medium text-gray-800 dark:text-gray-200">Všechno AI na jednom místě</span>
             </div>
           </div>
           
