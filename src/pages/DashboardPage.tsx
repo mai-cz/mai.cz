@@ -324,7 +324,7 @@ const DashboardPage = () => {
           <div className="flex items-center gap-2" style={{ paddingLeft: "32px" }}>
             <div className="flex items-center gap-2">
               <img 
-                src="/faviconnew.png" 
+                src="/logoblue.png" 
                 alt="MAI Logo" 
                 className="object-contain"
                 style={{ width: "28px", height: "28px" }}

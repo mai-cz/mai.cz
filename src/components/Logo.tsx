@@ -28,7 +28,7 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
   return (
     <Link to={linkTo} className="flex items-center gap-2">
       <img 
-        src="/faviconnew.png" 
+        src="/logoblue.png" 
         alt="MAI Logo" 
         className={`${iconSizeClasses[size]} object-contain`}
       />
