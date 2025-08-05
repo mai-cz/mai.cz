@@ -27,12 +27,32 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
 
   return (
     <Link to={linkTo} className="flex items-center gap-2">
+      {/* Light mode logo */}
       <img 
-        src="/logoblue.png" 
+        src="/favicon.png" 
         alt="MAI Logo" 
-        className={`${iconSizeClasses[size]} object-contain`}
+        className={`${iconSizeClasses[size]} object-contain dark:hidden`}
       />
-      <span className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]}`} style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}>MAI</span>
+      {/* Dark mode logo */}
+      <img 
+        src="/logoblack.png" 
+        alt="MAI Logo" 
+        className={`${iconSizeClasses[size]} object-contain hidden dark:block`}
+      />
+      {/* Light mode text */}
+      <span 
+        className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]} dark:hidden`} 
+        style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+      >
+        MAI
+      </span>
+      {/* Dark mode text */}
+      <span 
+        className={`font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent ${textSizeClasses[size]} hidden dark:block`} 
+        style={{backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+      >
+        MAI
+      </span>
       {showBeta && (
         <span className="bg-gradient-to-br from-agent-purple/20 to-agent-blue/20 text-xs font-medium px-2 py-0.5 rounded-full">Beta</span>
       )}

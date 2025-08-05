@@ -323,16 +323,37 @@ const DashboardPage = () => {
           {/* Logo vlevo - zarovnané s levým menu */}
           <div className="flex items-center gap-2" style={{ paddingLeft: "32px" }}>
             <div className="flex items-center gap-2">
+              {/* Light mode logo */}
               <img 
-                src="/logoblue.png" 
+                src="/favicon.png" 
                 alt="MAI Logo" 
-                className="object-contain"
+                className="object-contain dark:hidden"
                 style={{ width: "28px", height: "28px" }}
               />
+              {/* Dark mode logo */}
+              <img 
+                src="/logoblack.png" 
+                alt="MAI Logo" 
+                className="object-contain hidden dark:block"
+                style={{ width: "28px", height: "28px" }}
+              />
+              {/* Light mode text */}
               <span 
-                className="font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent"
+                className="font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent dark:hidden"
                 style={{
                   backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', 
+                  fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
+                  letterSpacing: '-0.02em',
+                  fontSize: "1.375rem"
+                }}
+              >
+                MAI
+              </span>
+              {/* Dark mode text */}
+              <span 
+                className="font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent hidden dark:block"
+                style={{
+                  backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', 
                   fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', 
                   letterSpacing: '-0.02em',
                   fontSize: "1.375rem"
