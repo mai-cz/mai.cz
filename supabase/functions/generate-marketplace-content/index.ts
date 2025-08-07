@@ -78,30 +78,50 @@ async function callOpenRouter(prompt: string, systemPrompt: string = '') {
 async function generateBazosListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
   
-  const systemPrompt = `Jsi expert na vytváření inzerátů pro Bazoš.cz. Vytvoř přesný inzerát v češtině pro následující produkt.
-  
-Požadavky:
-- Přitažlivý nadpis (max 50 znaků)
-- Jasný popis produktu
-- Zdůrazni klíčové vlastnosti a výhody
-- Uveď stav produktu
-- Cena: ${price} Kč
-- Kategorie: ${productData.category}
-- Stav: ${productData.condition === 'new' ? 'nový' : productData.condition === 'used' ? 'použitý' : 'repasovaný'}
-- Kontaktní informace na konci
+  const systemPrompt = `Jsi expert na vytváření inzerátů pro Bazoš.cz se specialitou na maximalizaci prodejnosti. Vytvoř přesný a přesvědčivý inzerát v češtině, který zaujme české kupce.
 
-Formát odpovědi:
-NADPIS: [nadpis inzerátu]
-POPIS: [detailní popis]
-KONTAKT: Volejte nebo pište, rychlé jednání možné!`;
+🎯 BAZOŠ SPECIFIKA:
+- Bazoš uživatelé hledají výhodné nákupy a rychlé jednání
+- Důraz na hodnotu za peníze a důvěryhodnost prodejce
+- Přímočarý, ale přátelský tón
+- Konkrétní detaily zvyšují důvěru
 
-  const prompt = `Produkt: ${productData.title}
+📋 POVINNÉ ELEMENTY:
+- Poutavý nadpis (max 50 znaků) s klíčovým slovem a stavem
+- Detailní popis využívající VŠECHNY informace z analýzy obrázku
+- Konkrétní stav s detaily (opotřebení, funkčnost, vady)
+- Důvod prodeje (buduje důvěru)
+- Jasné cenové zdůvodnění
+- Call-to-action s urgency
+
+💡 PRODEJNÍ PSYCHOLOGIE:
+- Zdůrazni unikátní vlastnosti produktu
+- Používej konkrétní čísla a rozměry
+- Vytvoř pocit výhodného nákupu
+- Buduj důvěru konkrétními detaily
+
+Cena: ${price} Kč | Kategorie: ${productData.category} | Stav: ${productData.condition === 'new' ? 'nový' : productData.condition === 'used' ? 'použitý' : 'repasovaný'}
+
+FORMÁT:
+NADPIS: [max 50 znaků, obsahuje značku a klíčové slovo]
+POPIS: [200+ slov s využitím všech detailů z analýzy]
+KONTAKT: [profesionální ale přátelský závěr]`;
+
+  const prompt = `ZÁKLADNÍ INFO:
+Produkt: ${productData.title}
 Popis: ${productData.description}
 Značka: ${productData.brand || 'neuvedeno'}
-Vlastnosti: ${imageAnalysis.features.join(', ')}
-Barva: ${imageAnalysis.color || 'neuvedeno'}
-Materiál: ${imageAnalysis.material || 'neuvedeno'}
-Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
+Specifikace: ${Object.entries(productData.specifications || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+
+DETAILNÍ ANALÝZA Z OBRÁZKU (využij vše!):
+- Identifikované vlastnosti: ${imageAnalysis.features.join(', ')}
+- Barva a design: ${imageAnalysis.color || 'neuvedeno'}
+- Materiál a kvalita: ${imageAnalysis.material || 'neuvedeno'}
+- Rozměry/velikost: ${imageAnalysis.size || 'neuvedeno'}
+- Hodnocení stavu: ${imageAnalysis.condition || productData.condition}
+- Odhadovaná hodnota: ${imageAnalysis.estimatedValue ? `${imageAnalysis.estimatedValue.min}-${imageAnalysis.estimatedValue.max} Kč` : 'neurčena'}
+
+ÚKOL: Vytvoř inzerát, který využije VŠECHNY dostupné detaily z analýzy obrázku. Buď konkrétní v popisu stavu, rozměrů, materiálů a všech viditelných prvků. Zákazník by si měl po přečtení představit produkt, jako by ho viděl na vlastní oči!`;
 
   return await callOpenRouter(prompt, systemPrompt);
 }
@@ -110,33 +130,50 @@ Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
 async function generateSbazarListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
   
-  const systemPrompt = `Jsi expert na vytváření inzerátů pro Sbazar.cz (slovenský marketplace). Vytvoř profesionální inzerát v slovenštině/češtině pro následující produkt.
-  
-Požadavky:
-- Výstižný nadpis (max 60 znaků)
-- Strukturovaný popis s bullet points
-- Zdůrazni kvalitu a stav produktu
-- Klíčová slova pro lepší vyhledávání
-- Cena: ${price} Kč
-- Kategorie: ${productData.category}
-- Stav: ${productData.condition === 'new' ? 'nový' : productData.condition === 'used' ? 'použitý' : 'repasovaný'}
-- Profesionální ale přístupný tón
+  const systemPrompt = `Jsi expert na vytváření prémiových inzerátů pro Sbazar.cz se zaměřením na maximalizaci prodejnosti. Vytvoř profesionální a strukturovaný inzerát v češtině.
 
-Struktura:
-- Hlavní nadpis
-- Úvodní věta s benefitem
-- Odrážkové body s vlastnostmi
-- Popis stavu a kvality
-- Cenové informace
-- Call-to-action`;
+🎯 SBAZAR SPECIFIKA:
+- Sbazar uživatelé preferují strukturované a přehledné inzeráty
+- Důraz na kvalitu, profesionalitu a kompletní informace
+- Bullet points pro snadné čtení
+- Technické detaily jsou oceňovány
+- Více prostoru pro detailní popis
 
-  const prompt = `Produkt: ${productData.title}
-Popis: ${productData.description}
+📋 STRUKTURA INZERÁTU:
+1. Přitažlivý nadpis (max 60 znaků) s brand a model
+2. Úvodní věta zvýrazňující hlavní benefit/USP
+3. Bullet points s klíčovými vlastnostmi
+4. Detailní popis stavu s konkrétními pozorováními
+5. Technické specifikace (pokud relevantní)
+6. Cenové zdůvodnění a srovnání s trhem
+7. Urgentní call-to-action
+
+💡 PRODEJNÍ STRATEGIE:
+- Používej konkrétní rozměry a technické údaje
+- Zdůrazni investiční potenciál nebo úspory
+- Porovnej s novou cenou nebo konkurencí
+- Vytvoř důvěru detailním popisem stavu
+- Použij profesionální terminologii
+
+Cena: ${price} Kč | Kategorie: ${productData.category} | Stav: ${productData.condition === 'new' ? 'nový' : productData.condition === 'used' ? 'použitý' : 'repasovaný'}
+
+VÝSLEDEK MUSÍ BÝT: Strukturovaný inzerát s bullet points, který využije každý detail z analýzy obrázku!`;
+
+  const prompt = `PRODUKT K ANALÝZE:
+Název: ${productData.title}
+Základní popis: ${productData.description}
 Značka: ${productData.brand || 'neuvedeno'}
-Vlastnosti: ${imageAnalysis.features.join(', ')}
-Barva: ${imageAnalysis.color || 'neuvedeno'}
-Materiál: ${imageAnalysis.material || 'neuvedeno'}
-Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
+Technické specs: ${Object.entries(productData.specifications || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+
+KOMPLETNÍ ANALÝZA Z OBRÁZKU (využij každý detail!):
+✓ Všechny identifikované funkce: ${imageAnalysis.features.join(', ')}
+✓ Detailní popis barev a designu: ${imageAnalysis.color || 'neuvedeno'}
+✓ Materiály a kvalita zpracování: ${imageAnalysis.material || 'neuvedeno'}
+✓ Přesné rozměry/velikosti: ${imageAnalysis.size || 'neuvedeno'}
+✓ Aktuální stav a opotřebení: ${imageAnalysis.condition || productData.condition}
+✓ Tržní hodnota: ${imageAnalysis.estimatedValue ? `${imageAnalysis.estimatedValue.min}-${imageAnalysis.estimatedValue.max} Kč` : 'neurčena'}
+
+INSTRUKCE: Vytvoř strukturovaný Sbazar inzerát s bullet points, který obsahuje VŠECHNY detaily z analýzy. Buď maximálně specifický - uvedí konkrétní rozměry, materiály, stav každé části produktu, funkčnost, kvalitu zpracování. Zákazník musí mít po přečtení pocit, že zná produkt do detailu!`;
 
   return await callOpenRouter(prompt, systemPrompt);
 }
@@ -145,24 +182,53 @@ Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
 async function generateSocialPost(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig, platform: 'facebook' | 'instagram'): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
   
-  const systemPrompt = `Vytvoř přitažlivý ${platform} post v češtině pro prodej produktu.
-  
-Požadavky:
-- Zapojující úvodní věta
-- Emojis pro lepší vizuál
-- Hashtags relevantní pro český trh
-- Call-to-action
-- Cena: ${price} Kč
-- ${platform === 'instagram' ? 'Max 2200 znaků' : 'Optimální délka'}
+  const systemPrompt = `Jsi expert na virální ${platform} content pro prodej produktů se specializací na češký trh. Vytvoř engaging post, který zaujme a prodá.
 
-Styl: ${config.tone === 'professional' ? 'profesionální' : config.tone === 'casual' ? 'neformální' : config.tone === 'enthusiastic' ? 'nadšený' : 'přesvědčivý'}`;
+📱 ${platform.toUpperCase()} SPECIFIKA:
+${platform === 'instagram' ? `- Visual-first platforma, důraz na lifestyle a estetiku
+- Hashtags jsou klíčové (#czechrepublic #prodám #bazár)
+- Stories formát pro urgency
+- Influencer style language
+- Max 2200 znaků` : `- Community-oriented, lokální prodej
+- Sharing a komentáře jsou důležité
+- Marketplace integrace
+- Rodinné/přátelské publikum
+- Delší posty jsou v pořádku`}
 
-  const prompt = `Produkt: ${productData.title}
-Popis: ${productData.description}
-Značka: ${productData.brand || 'neuvedeno'}
-Vlastnosti: ${imageAnalysis.features.join(', ')}
-Kategorie: ${productData.category}
-Stav: ${productData.condition}`;
+🎯 PRODEJNÍ PSYCHOLOGIE:
+- Hook v prvních 5 slovech (scroll-stopping)
+- FOMO a urgency techniky
+- Social proof elementy
+- Konkrétní benefity místo vlastností
+- Emojis pro lepší engagement
+- Lokální relevance (město, doprava)
+
+📋 STRUKTURA:
+1. 🪝 HOOK (zastaví scrollování)
+2. 📸 Popis produktu s ALL detaily z analýzy
+3. 💎 Unique value proposition
+4. 💰 Cenová strategie/srovnání
+5. ⏰ Urgency/scarcity element
+6. 📞 Call-to-action s easy contact
+7. 🏷️ Relevantní hashtags (8-12)
+
+Cena: ${price} Kč | Styl: ${config.tone === 'professional' ? 'profesionální ale personální' : config.tone === 'casual' ? 'neformální a přátelský' : config.tone === 'enthusiastic' ? 'nadšený a energický' : 'přesvědčivý a urgentní'}`;
+
+  const prompt = `PRODUKT PRO ${platform.toUpperCase()}:
+🏷️ ${productData.title}
+📝 ${productData.description}
+🏭 ${productData.brand || 'neuvedeno'}
+⚙️ ${Object.entries(productData.specifications || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+
+VYUŽIJ KAŽDÝ DETAIL Z ANALÝZY:
+🔍 Viditelné prvky: ${imageAnalysis.features.join(', ')}
+🎨 Barvy/design: ${imageAnalysis.color || 'neuvedeno'}
+🧱 Materiály: ${imageAnalysis.material || 'neuvedeno'}
+📏 Rozměry: ${imageAnalysis.size || 'neuvedeno'}
+⭐ Stav: ${imageAnalysis.condition || productData.condition}
+💵 Hodnota: ${imageAnalysis.estimatedValue ? `${imageAnalysis.estimatedValue.min}-${imageAnalysis.estimatedValue.max} Kč` : 'neurčena'}
+
+ÚKOL: Vytvoř ${platform} post, který využije VŠECHNY detaily z analýzy obrázku! Buď konkrétní v popisu - materiály, rozměry, stav, funkčnost. Přidej lifestyle context proč by to zákazník chtěl. Vytvoř urgency a social proof. Použij relevantní emojis a hashtags pro český trh!`;
 
   return await callOpenRouter(prompt, systemPrompt);
 }
@@ -171,24 +237,60 @@ Stav: ${productData.condition}`;
 async function generateMetaAds(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
   
-  const systemPrompt = `Vytvoř obsah pro Meta Ads (Facebook/Instagram reklamy) v češtině.
-  
-Požadavky:
-- NADPIS: Krátký, výstižný (max 40 znaků)
-- PRIMÁRNÍ TEXT: Přesvědčivý popis (max 125 znaků)
-- POPIS: Detailní informace
-- CTA: Call-to-action tlačítko
-- Cena: ${price} Kč
+  const systemPrompt = `Jsi expert na vysoce konvertující Meta Ads se specializací na český e-commerce trh. Vytvoř reklamu optimalizovanou pro maximální CTR a konverze.
 
-Cílová skupina: Čeští zákazníci hledající ${productData.category.toLowerCase()}
-Optimalizace: ${config.seoOptimization ? 'SEO optimalizováno' : 'standardní'}`;
+🎯 META ADS SPECIFIKA:
+- Auctions jsou kompetitivní - každé slovo se počítá
+- Mobile-first audience (90%+ na mobilech)
+- Attention span 2-3 sekundy
+- Důraz na value proposition a social proof
+- A/B testing friendly (varianty)
 
-  const prompt = `Produkt: ${productData.title}
-Popis: ${productData.description}
-Značka: ${productData.brand || 'neuvedeno'}
-Vlastnosti: ${imageAnalysis.features.join(', ')}
-Kategorie: ${productData.category}
-Stav: ${productData.condition}`;
+📊 OPTIMALIZACE PRO KONVERZE:
+- Headline testuje benefit vs features
+- Primary text řeší pain point
+- Description obsahuje všechny detaily z analýzy
+- CTA matches user intent
+- Price anchoring a value perception
+
+📋 POVINNÉ KOMPONENTY:
+HEADLINE: 40 znaků max - benefit nebo hook
+PRIMARY TEXT: 125 znaků - pain point + solution
+DESCRIPTION: 155 znaků - detaily z analýzy obrázku
+CTA BUTTON: Learn More / Shop Now / Contact Us
+AUDIENCE: Český zákazníci ${productData.category.toLowerCase()}
+
+💡 CONVERSION HACKS:
+- Čísla a procenta zvyšují důvěryhodnost
+- Urgency (omezené množství, akce)
+- Social proof (bestseller, popular choice)
+- Risk reversal (záruka, vratka)
+- Local relevance (česká pošta, platba kartou)
+
+Cena: ${price} Kč | ${config.seoOptimization ? 'SEO keywords zahrnuty' : 'Performance focus'}`;
+
+  const prompt = `PRODUKT PRO META REKLAMU:
+${productData.title} | ${productData.brand || 'Bez značky'} | ${price} Kč
+
+ZÁKLADNÍ INFO:
+${productData.description}
+Specifikace: ${Object.entries(productData.specifications || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+
+DETAILNÍ ANALÝZA PRO KOPÍROVÁNÍ (využij vše!):
+🔍 Klíčové vlastnosti: ${imageAnalysis.features.join(', ')}
+🎨 Barva/vzhled: ${imageAnalysis.color || 'neuvedeno'}
+🧱 Materiál/kvalita: ${imageAnalysis.material || 'neuvedeno'}  
+📐 Velikost/rozměry: ${imageAnalysis.size || 'neuvedeno'}
+⚡ Stav/funkčnost: ${imageAnalysis.condition || productData.condition}
+💰 Tržní pozice: ${imageAnalysis.estimatedValue ? `${imageAnalysis.estimatedValue.min}-${imageAnalysis.estimatedValue.max} Kč` : 'premium'}
+
+ÚKOL: Vytvoř Meta Ads set (headline, primary text, description), který využije VŠECHNY detaily z analýzy. Buď konkrétní v benefitech - proč si zákazník koupí právě tento kus? Jaké problémy řeší? Co dostane za své peníze? Použij čísla, rozměry, materiály ze analýzy pro budování důvěry!
+
+FORMÁT ODPOVĚDI:
+HEADLINE: [40 znaků]
+PRIMARY TEXT: [125 znaků]  
+DESCRIPTION: [detailní popis s analýzou]
+CTA: [doporučené tlačítko]`;
 
   return await callOpenRouter(prompt, systemPrompt);
 }
@@ -828,36 +930,58 @@ Cena: ${price} Kč`;
 async function generateSautoListing(productData: ProductData, imageAnalysis: ImageAnalysis, config: GenerationConfig): Promise<string> {
   const price = productData.price || imageAnalysis.estimatedValue?.min || 0;
   
-  const systemPrompt = `Vytvoř profesionální inzerát pro Sauto.cz v češtině.
-  
-Požadavky:
-- Největší český autobazar
-- Profesionální prezentace
-- Technické údaje na začátku
-- Historie a servis
-- Financování možnosti
-- Cena: ${price} Kč
+  const systemPrompt = `Jsi expert na vysoce konvertující inzeráty pro Sauto.cz - největší český autobazar. Specializuješ se na prémiové prezentace vozidel, které prodávají rychle za dobrou cenu.
 
-Sauto.cz specifika:
-- Premium positioning
-- Detailní výbava
-- Servisní kniha
-- STK/Emise platnost
-- Záruka možná
-- Financování na místě
+🚗 SAUTO.CZ SPECIFIKA:
+- #1 auto platforma v ČR s vážnými kupci
+- Uživatelé porovnávají detailně - technické specs jsou klíčové
+- Financování a záruka zvyšují důvěru
+- Profesionální prezentace = vyšší cena
+- SEO optimalizace pro vyhledávání
 
-Struktura:
-- Základní údaje (rok, km, motor)
-- Výbava a extras
-- Stav vozidla
-- Servisní historie
-- Financování
-- Kontakt`;
+🏆 PREMIUM POSITIONING:
+- Použij profesionální auto terminologii
+- Zdůrazni investiční hodnotu vozidla
+- Porovnej s konkurencí na trhu
+- Vytvoř pocit exkluzivity a kvality
+- Technické detaily = expert credibility
 
-  const prompt = `Vozidlo: ${productData.title}
-Popis: ${productData.description}
-Vlastnosti: ${imageAnalysis.features.join(', ')}
-Stav: ${productData.condition}`;
+📋 POVINNÁ STRUKTURA:
+1. Atraktivní nadpis s rokem, značkou, modelem
+2. Základní údaje (rok, km, motor, převodovka)
+3. Kompletní výbava a extras (využij analýzu obrázku)
+4. Detailní stav vozidla (karoserie, interiér, motor)
+5. Servisní historie a dokumentace
+6. Financování a záruka možnosti
+7. Kontakt s urgency
+
+💰 PRICING STRATEGY:
+Cena: ${price} Kč - pozicionuj jako value for money nebo premium podle kategorie
+
+VÝSLEDEK: Detailní, profesionální inzerát využívající VŠECHNY informace z analýzy obrázku!`;
+
+  const prompt = `VOZIDLO PRO SAUTO.CZ:
+${productData.title}
+${productData.description}
+Specifikace: ${Object.entries(productData.specifications || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+
+KOMPLETNÍ ANALÝZA Z OBRÁZKŮ (využij každý detail!):
+🔧 Technické prvky: ${imageAnalysis.features.join(', ')}
+🎨 Barva a lak: ${imageAnalysis.color || 'neuvedeno'}
+🛞 Materiály/povrch: ${imageAnalysis.material || 'neuvedeno'}
+📐 Rozměry/typ: ${imageAnalysis.size || 'neuvedeno'}
+⭐ Celkový stav: ${imageAnalysis.condition || productData.condition}
+💎 Odhadovaná hodnota: ${imageAnalysis.estimatedValue ? `${imageAnalysis.estimatedValue.min}-${imageAnalysis.estimatedValue.max} Kč` : 'premium segment'}
+
+ÚKOL: Vytvoř Sauto.cz inzerát, který využije VŠECHNY viditelné detaily z analýzy obrázku! Buď maximálně konkrétní:
+- Stav laku, čalounění, disků
+- Viditelné prvky výbavy
+- Známky opotřebení nebo naopak péče
+- Technické detaily co jsou vidět
+- Kvalita zpracování materiálů
+- Funkční prvky (světla, kování, atd.)
+
+Zákazník si musí po přečtení udělat jasnou představu o vozidle, jako by si ho prohlédl osobně!`;
 
   return await callOpenRouter(prompt, systemPrompt);
 }

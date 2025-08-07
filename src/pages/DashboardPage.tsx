@@ -96,13 +96,9 @@ const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionP
 const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
 
 // **OPTIMALIZACE**: Lazy load těžkých komponent s delayem pro méně používané stránky
-const MarketplaceProdejceAgent = lazy(() => 
-  new Promise(resolve => {
-    setTimeout(() => {
-      resolve(import("@/components/dashboard/MarketplaceProdejceAgent"));
-    }, 100); // 100ms delay pro méně kritické komponenty
-  }).then((module: any) => ({ default: module.default }))
-);
+const MarketplaceProdejceAgent = lazy(() => import("@/components/dashboard/MarketplaceProdejceAgent"));
+
+
 
 // **OPTIMALIZACE**: Rychlé skeleton loading komponenty
 const QuickSkeleton = () => (
@@ -539,12 +535,7 @@ const DashboardPage = () => {
                     <CommunityPage />
                   </Suspense>
                 } />
-                {/* **OPTIMALIZACE**: Monstera agent pouze při potřebě */}
-                <Route path="monstera" element={
-                  <Suspense fallback={<PageSuspenseLoading message="Načítám Monstera..." />}>
-                    <MarketplaceProdejceAgent agentSlug="monstera" onBack={() => navigate("/dashboard")} />
-                  </Suspense>
-                } />
+
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
           </div>

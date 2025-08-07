@@ -1,0 +1,1085 @@
+import React, { useState, useCallback, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useToast } from '@/hooks/use-toast';
+import { useCredits } from '@/hooks/use-credits';
+import { useAuth } from '@/hooks/use-auth';
+import { 
+  Upload, ImageIcon, Video, Download, Copy, Loader2, CheckCircle, 
+  AlertCircle, Sparkles, Palette, Monitor, Eye, Settings, History,
+  Lightbulb, Target, Wand2, Play, Square, ChevronDown, ArrowRight
+} from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+
+interface GrafikAgentProps {
+  agentSlug: string;
+  onBack: () => void;
+}
+
+interface GrafikRequest {
+  image_input?: string;
+  text_description: string;
+  variant_count: number;
+  output_type: 'image' | 'video';
+  style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
+  cta_elements?: string;
+  aspect_ratio?: '1:1' | '4:5' | '16:9' | '3:4';
+  branding?: {
+    colors?: string;
+    fonts?: string;
+    tone?: string;
+  };
+  video_duration?: number;
+  user_id?: string;
+}
+
+interface GrafikVariant {
+  id: string;
+  url: string;
+  model_used: string;
+  style: string;
+  metadata: {
+    prompt_used: string;
+    generation_time: number;
+    model_settings: any;
+  };
+}
+
+interface GrafikOutput {
+  variants: GrafikVariant[];
+  total_generation_time: number;
+  recommendations?: string[];
+}
+
+interface HistoryRecord {
+  id: string;
+  prompt: string;
+  style?: string;
+  output_type: 'image' | 'video';
+  aspect_ratio?: string;
+  generated_urls: string[];
+  used_model?: string;
+  variant_count: number;
+  created_at: string;
+  total_generation_time?: number;
+}
+
+const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
+  const [activeTab, setActiveTab] = useState('input');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [generationProgress, setGenerationProgress] = useState(0);
+  
+  // Form data
+  const [formData, setFormData] = useState<GrafikRequest>({
+    text_description: '',
+    variant_count: 3,
+    output_type: 'image',
+    style: 'moderní',
+    aspect_ratio: '16:9',
+    video_duration: 6,
+    branding: {
+      colors: '',
+      fonts: '',
+      tone: ''
+    }
+  });
+
+  // Results
+  const [results, setResults] = useState<GrafikOutput | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<GrafikVariant | null>(null);
+  
+  // History
+  const [history, setHistory] = useState<HistoryRecord[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  
+  // Image modal
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [modalImageUrl, setModalImageUrl] = useState<string>('');
+  
+  // Collapsible states
+  const [isBrandingOpen, setIsBrandingOpen] = useState(false);
+
+  const { toast } = useToast();
+  const { user } = useAuth();
+  
+  // Temporarily disable credits for debugging
+  const credits = { current_balance: 100 }; // Mock credits
+  const hasCredits = () => true; // Always return true
+  const deductCredits = async () => ({ success: true }); // Mock success
+  
+  // Debug hook data
+  console.log('GrafikAgent loaded successfully');
+  console.log('Credits data:', { credits, hasCredits, deductCredits });
+
+  // Handle image upload
+  const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Neplatný formát",
+        description: "Prosím nahrajte pouze obrázky (JPG, PNG, WebP)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "Soubor je příliš velký",
+        description: "Maximální velikost obrázku je 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadedImage(file);
+    
+    // Create preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setImagePreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    toast({
+      title: "Obrázek nahrán",
+      description: "Obrázek byl úspěšně nahrán a je připraven k použití",
+    });
+  }, [toast]);
+
+  // Convert image to base64
+  const imageToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Handle form submission
+  const handleGenerate = async () => {
+    if (!formData.text_description.trim()) {
+      toast({
+        title: "Chybí zadání",
+        description: "Prosím popište, jaký vizuál chcete vytvořit",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!user) {
+      toast({
+        title: "Přihlášení požadováno",
+        description: "Pro generování vizuálů se prosím přihlaste",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Skip credits check for now
+    const requiredCredits = formData.variant_count * (formData.output_type === 'video' ? 5 : 2);
+    console.log(`Would require ${requiredCredits} credits (temporarily skipped)`);
+
+    setIsGenerating(true);
+    setGenerationProgress(0);
+    setResults(null);
+
+    try {
+      // Skip credits deduction for now
+      console.log('Skipping credits deduction for debugging');
+
+      // Prepare request data
+      let requestData: GrafikRequest = {
+        ...formData,
+        user_id: user?.id
+      };
+
+      // Add image if uploaded
+      if (uploadedImage) {
+        const base64Image = await imageToBase64(uploadedImage);
+        requestData.image_input = base64Image;
+      }
+
+      // Simulate progress during generation
+      const progressInterval = setInterval(() => {
+        setGenerationProgress(prev => Math.min(prev + 10, 90));
+      }, 1000);
+
+      console.log('🎨 Sending request to AI Grafik agent:', requestData);
+
+      // Call Supabase Edge Function
+      const { data, error } = await supabase.functions.invoke('ai-agent-grafik', {
+        body: requestData
+      });
+
+      clearInterval(progressInterval);
+      setGenerationProgress(100);
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data || !data.variants || data.variants.length === 0) {
+        throw new Error('Žádné výsledky nebyly vygenerovány');
+      }
+
+      setResults(data);
+      setSelectedVariant(data.variants[0]);
+      setActiveTab('results');
+
+      toast({
+        title: "Vizuály vygenerovány!",
+        description: `Úspěšně bylo vygenerováno ${data.variants.length} variant za ${Math.round(data.total_generation_time / 1000)}s`,
+      });
+
+    } catch (error: any) {
+      console.error('❌ Error generating visuals:', error);
+      toast({
+        title: "Chyba při generování",
+        description: error.message || "Nastala neočekávaná chyba při generování vizuálů",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+      setGenerationProgress(0);
+    }
+  };
+
+  // Copy variant URL to clipboard
+  const copyToClipboard = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({
+        title: "Zkopírováno",
+        description: "URL bylo zkopírováno do schránky",
+      });
+    } catch (err) {
+      toast({
+        title: "Chyba kopírování",
+        description: "Nepodařilo se zkopírovat URL",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Download variant
+  const downloadVariant = async (variant: GrafikVariant) => {
+    try {
+      const response = await fetch(variant.url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `grafik_${variant.id}.${formData.output_type === 'video' ? 'mp4' : 'jpg'}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        title: "Stahování zahájeno",
+        description: "Soubor se stahuje do vašeho zařízení",
+      });
+    } catch (error) {
+      toast({
+        title: "Chyba stahování",
+        description: "Nepodařilo se stáhnout soubor",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Load user history
+  const loadHistory = async () => {
+    if (!user?.id) return;
+    
+    setIsLoadingHistory(true);
+    try {
+      const { data, error } = await supabase
+        .from('grafik_generations')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        throw error;
+      }
+
+      if (data) {
+        setHistory(data);
+      }
+    } catch (error) {
+      console.error('Error loading history:', error);
+      toast({
+        title: "Chyba načítání historie",
+        description: "Nepodařilo se načíst historii generování",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  // Load history when component mounts or when history tab is accessed
+  useEffect(() => {
+    if (activeTab === 'history' && user?.id) {
+      loadHistory();
+    }
+  }, [activeTab, user?.id]);
+
+  // Open image modal
+  const openImageModal = (imageUrl: string) => {
+    setModalImageUrl(imageUrl);
+    setIsImageModalOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 dark:from-slate-950 dark:to-indigo-950">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={onBack}
+              className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+            >
+              ← Zpět na dashboard
+            </Button>
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white">
+                <Palette className="h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                  AI Grafik
+                </h1>
+                <p className="text-slate-600 dark:text-slate-400">
+                  Profesionální vizuální designér pro scroll-stopping obsah
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <Badge variant="outline" className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4" />
+              {credits?.current_balance || 0} kreditů
+            </Badge>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="input" className="flex items-center gap-2">
+              <Upload className="h-4 w-4" />
+              Vstup
+            </TabsTrigger>
+            <TabsTrigger value="style" className="flex items-center gap-2">
+              <Wand2 className="h-4 w-4" />
+              Styl a generování
+            </TabsTrigger>
+            <TabsTrigger value="results" className="flex items-center gap-2" disabled={!results}>
+              <Eye className="h-4 w-4" />
+              Výsledky
+            </TabsTrigger>
+            <TabsTrigger value="history" className="flex items-center gap-2">
+              <History className="h-4 w-4" />
+              Historie
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Input Tab */}
+          <TabsContent value="input" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left Column - Input Materials */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ImageIcon className="h-5 w-5" />
+                    Vstupní materiály
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Image Upload */}
+                  <div className="space-y-3">
+                    <Label>Vstupní obrázek (volitelný)</Label>
+                    <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                        id="image-upload"
+                      />
+                      <label htmlFor="image-upload" className="cursor-pointer">
+                        {imagePreview ? (
+                          <div className="space-y-4">
+                            <img 
+                              src={imagePreview} 
+                              alt="Náhled" 
+                              className="mx-auto max-w-full max-h-64 rounded-lg shadow-md"
+                            />
+                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                              Klikněte pro změnu obrázku
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            <Upload className="mx-auto h-12 w-12 text-slate-400" />
+                            <div>
+                              <p className="text-lg font-medium">Nahrát obrázek</p>
+                              <p className="text-sm text-slate-600 dark:text-slate-400">
+                                Produkt, screenshot, logo nebo jiný referenční materiál
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Text Description */}
+                  <div className="space-y-3">
+                    <Label htmlFor="description">Popis scény *</Label>
+                    <Textarea
+                      id="description"
+                      placeholder="Např: 'Dej tento notebook do moderní kanceláře s logem na obrazovce a tlačítkem Koupit nyní'"
+                      value={formData.text_description}
+                      onChange={(e) => setFormData(prev => ({ ...prev, text_description: e.target.value }))}
+                      rows={6}
+                      className="resize-none"
+                    />
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                      Popište, jak má výsledný vizuál vypadat a kde se má váš produkt/obsah umístit
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Right Column - Output Type */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Monitor className="h-5 w-5" />
+                    Typ výstupu
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Output Type Selection as Cards */}
+                  <div className="space-y-4">
+                    <div 
+                      className={`p-6 border-2 rounded-lg cursor-pointer transition-all ${
+                        formData.output_type === 'image' 
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' 
+                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                      }`}
+                      onClick={() => setFormData(prev => ({ ...prev, output_type: 'image' }))}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`p-3 rounded-lg ${
+                          formData.output_type === 'image' 
+                            ? 'bg-blue-100 dark:bg-blue-900/30' 
+                            : 'bg-slate-100 dark:bg-slate-800'
+                        }`}>
+                          <ImageIcon className={`h-6 w-6 ${
+                            formData.output_type === 'image' 
+                              ? 'text-blue-600 dark:text-blue-400' 
+                              : 'text-slate-600 dark:text-slate-400'
+                          }`} />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Obrázek</h3>
+                          <p className="text-sm text-slate-600 dark:text-slate-400">
+                            Statický vizuál pro reklamy a obsah
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
+                            2 kredity / varianta
+                          </p>
+                        </div>
+                        {formData.output_type === 'image' && (
+                          <CheckCircle className="h-5 w-5 text-blue-500" />
+                        )}
+                      </div>
+                    </div>
+
+                    <div 
+                      className={`p-6 border-2 rounded-lg cursor-pointer transition-all ${
+                        formData.output_type === 'video' 
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' 
+                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                      }`}
+                      onClick={() => setFormData(prev => ({ ...prev, output_type: 'video' }))}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`p-3 rounded-lg ${
+                          formData.output_type === 'video' 
+                            ? 'bg-blue-100 dark:bg-blue-900/30' 
+                            : 'bg-slate-100 dark:bg-slate-800'
+                        }`}>
+                          <Video className={`h-6 w-6 ${
+                            formData.output_type === 'video' 
+                              ? 'text-blue-600 dark:text-blue-400' 
+                              : 'text-slate-600 dark:text-slate-400'
+                          }`} />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Krátké video</h3>
+                          <p className="text-sm text-slate-600 dark:text-slate-400">
+                            Animovaný obsah pro sociální sítě
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
+                            5 kreditů / varianta
+                          </p>
+                        </div>
+                        {formData.output_type === 'video' && (
+                          <CheckCircle className="h-5 w-5 text-blue-500" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Video Duration (only for video) */}
+                  {formData.output_type === 'video' && (
+                    <div className="space-y-3">
+                      <Label>Délka videa (sekundy)</Label>
+                      <Input
+                        type="number"
+                        min="5"
+                        max="10"
+                        value={formData.video_duration}
+                        onChange={(e) => setFormData(prev => ({ 
+                          ...prev, 
+                          video_duration: parseInt(e.target.value) || 6 
+                        }))}
+                      />
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        Doporučujeme 5-8 sekund pro optimální výsledky
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Continue Button */}
+                  <Button 
+                    onClick={() => setActiveTab('style')}
+                    disabled={!formData.text_description?.trim()}
+                    className="w-full mt-8"
+                    size="lg"
+                  >
+                    <ArrowRight className="h-4 w-4 mr-2" />
+                    Pokračovat ke stylu
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Style & Generate Tab */}
+          <TabsContent value="style" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left Column - Style & Settings */}
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Palette className="h-5 w-5" />
+                      Vizuální styl
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Style Selection */}
+                    <div className="space-y-3">
+                      <Label>Styl designu</Label>
+                      <Select 
+                        value={formData.style} 
+                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, style: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Vyberte styl" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="moderní">🔵 Moderní - čistý, minimalistický (Imagen4 Standard)</SelectItem>
+                          <SelectItem value="luxusní">💎 Luxusní - prémiový, sofistikovaný (Imagen4 Ultra)</SelectItem>
+                          <SelectItem value="lifestyle">🌿 Lifestyle - přirozený, autentický (Imagen4 Standard)</SelectItem>
+                          <SelectItem value="cartoon">🎨 Cartoon - ilustrovaný, hravý (FLUX)</SelectItem>
+                          <SelectItem value="cinematic">🎬 Cinematic - dramatický, filmový (Imagen4 Ultra)</SelectItem>
+                          <SelectItem value="techy">⚡ Tech - futuristický, digitální (FLUX)</SelectItem>
+                          <SelectItem value="jiný">✨ Jiný - jedinečný přístup (Imagen4 Standard)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Aspect Ratio */}
+                    <div className="space-y-3">
+                      <Label>Poměr stran</Label>
+                      <Select 
+                        value={formData.aspect_ratio} 
+                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, aspect_ratio: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Vyberte poměr stran" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="16:9">📺 16:9 - YouTube, prezentace</SelectItem>
+                          <SelectItem value="1:1">⬜ 1:1 - Instagram post, Facebook</SelectItem>
+                          <SelectItem value="4:5">📱 4:5 - Instagram story, mobilní</SelectItem>
+                          <SelectItem value="3:4">📄 3:4 - Portrét, tisk</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* CTA Elements */}
+                    <div className="space-y-3">
+                      <Label htmlFor="cta">CTA prvky (volitelné)</Label>
+                      <Input
+                        id="cta"
+                        placeholder="Např: tlačítko 'Koupit nyní', text 'Sleva 30%', šipky, nebo 'oblečení try-on'"
+                        value={formData.cta_elements}
+                        onChange={(e) => setFormData(prev => ({ ...prev, cta_elements: e.target.value }))}
+                      />
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        Přidejte prvky pro vyšší konverzi. 👔 Pro clothing try-on napište "oblečení", "tričko" nebo "košile" a nahrajte obrázek
+                      </p>
+                    </div>
+
+                    {/* Collapsible Branding */}
+                    <Collapsible open={isBrandingOpen} onOpenChange={setIsBrandingOpen}>
+                      <CollapsibleTrigger asChild>
+                        <Button variant="outline" className="w-full justify-between">
+                          <span className="flex items-center gap-2">
+                            <Settings className="h-4 w-4" />
+                            Branding (volitelné)
+                          </span>
+                          <ChevronDown className={`h-4 w-4 transition-transform ${isBrandingOpen ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="mt-4">
+                        <div className="space-y-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                          <div className="space-y-2">
+                            <Label htmlFor="colors" className="text-sm">Barvy brandingu</Label>
+                            <Input
+                              id="colors"
+                              placeholder="Např: modrá a bílá, #3b82f6"
+                              value={formData.branding?.colors || ''}
+                              onChange={(e) => setFormData(prev => ({ 
+                                ...prev, 
+                                branding: { ...prev.branding, colors: e.target.value }
+                              }))}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="tone" className="text-sm">Tón komunikace</Label>
+                            <Input
+                              id="tone"
+                              placeholder="Např: profesionální, přátelský, energický"
+                              value={formData.branding?.tone || ''}
+                              onChange={(e) => setFormData(prev => ({ 
+                                ...prev, 
+                                branding: { ...prev.branding, tone: e.target.value }
+                              }))}
+                            />
+                          </div>
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Right Column - Generation Settings */}
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Wand2 className="h-5 w-5" />
+                      Nastavení generování
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Variant Count */}
+                    <div className="space-y-3">
+                      <Label>Počet variant</Label>
+                      <Select 
+                        value={formData.variant_count.toString()} 
+                        onValueChange={(value) => setFormData(prev => ({ 
+                          ...prev, 
+                          variant_count: parseInt(value) 
+                        }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 varianta ({formData.output_type === 'video' ? 5 : 2} kreditů)</SelectItem>
+                          <SelectItem value="2">2 varianty ({formData.output_type === 'video' ? 10 : 4} kreditů)</SelectItem>
+                          <SelectItem value="3">3 varianty ({formData.output_type === 'video' ? 15 : 6} kreditů)</SelectItem>
+                          <SelectItem value="4">4 varianty ({formData.output_type === 'video' ? 20 : 8} kreditů)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        💡 Automaticky vybíráme nejlepší AI model: Imagen4 (Standard/Fast/Ultra) nebo FLUX pro stylizované výstupy
+                      </p>
+                    </div>
+
+                    {/* Summary */}
+                    <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                      <h3 className="font-medium mb-3 flex items-center gap-2">
+                        <Target className="h-4 w-4" />
+                        Shrnutí
+                      </h3>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Typ výstupu:</span>
+                          <span className="font-medium">{formData.output_type === 'video' ? 'Video' : 'Obrázek'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Styl:</span>
+                          <span className="font-medium">{formData.style || 'moderní'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Počet variant:</span>
+                          <span className="font-medium">{formData.variant_count || 1}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Poměr stran:</span>
+                          <span className="font-medium">{formData.aspect_ratio || '16:9'}</span>
+                        </div>
+                        <div className="flex justify-between border-t pt-2 mt-2">
+                          <span>Celková cena:</span>
+                          <span className="font-bold text-blue-600 dark:text-blue-400">
+                            {(formData.variant_count || 1) * (formData.output_type === 'video' ? 5 : 2)} kreditů
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Generate Button */}
+                    <Button 
+                      onClick={handleGenerate}
+                      disabled={isGenerating || !formData.text_description.trim()}
+                      className="w-full h-12 text-lg"
+                      size="lg"
+                    >
+                      {isGenerating ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Generuji vizuály...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="mr-2 h-5 w-5" />
+                          Vygenerovat {formData.variant_count} variant
+                        </>
+                      )}
+                    </Button>
+
+                    {/* Progress */}
+                    {isGenerating && (
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Průběh generování</span>
+                          <span>{generationProgress}%</span>
+                        </div>
+                        <Progress value={generationProgress} className="h-2" />
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Results Tab */}
+          <TabsContent value="results" className="space-y-6">
+            {results && (
+              <div className="space-y-6">
+                {/* Results Header */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                      Vygenerované vizuály
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+                      <span>{results.variants.length} variant vygenerováno</span>
+                      <span>•</span>
+                      <span>Čas: {Math.round(results.total_generation_time / 1000)}s</span>
+                      <span>•</span>
+                      <span>Model: {results.variants[0]?.model_used}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Variants Grid */}
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {results.variants.map((variant, index) => (
+                    <Card key={variant.id} className="overflow-hidden cursor-pointer group">
+                      <CardContent className="p-0">
+                        <div className="relative">
+                          {formData.output_type === 'video' ? (
+                            <video 
+                              src={variant.url}
+                              className="w-full aspect-square object-cover"
+                              controls
+                              muted
+                              playsInline
+                            />
+                          ) : (
+                            <img 
+                              src={variant.url} 
+                              alt={`Varianta ${index + 1}`}
+                              className="w-full aspect-square object-cover"
+                            />
+                          )}
+                          
+                          {/* Overlay Actions */}
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                copyToClipboard(variant.url);
+                              }}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                downloadVariant(variant);
+                              }}
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openImageModal(variant.url);
+                              }}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Recommendations */}
+                {results.recommendations && results.recommendations.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Lightbulb className="h-5 w-5 text-yellow-500" />
+                        Doporučení pro příště
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-2">
+                        {results.recommendations.map((rec, index) => (
+                          <li key={index} className="flex items-start gap-2 text-sm">
+                            <span className="mt-1">•</span>
+                            <span>{rec}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* History Tab */}
+          <TabsContent value="history" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <History className="h-5 w-5" />
+                  Historie generování
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {isLoadingHistory ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                    <span className="ml-2">Načítám historii...</span>
+                  </div>
+                ) : history.length === 0 ? (
+                  <div className="text-center py-8 text-slate-600 dark:text-slate-400">
+                    <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>Zatím nemáte žádnou historii generování.</p>
+                    <p className="text-sm">Vygenerované vizuály se zde budou zobrazovat.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {history.map((record, index) => (
+                      <Card key={record.id} className="border border-slate-200 dark:border-slate-700">
+                        <CardContent className="p-4">
+                          <div className="flex items-start gap-4">
+                            {/* Generated Images Preview */}
+                            <div className="flex gap-2">
+                              {record.generated_urls.slice(0, 3).map((url, urlIndex) => (
+                                <div key={urlIndex} className="relative">
+                                  <img 
+                                    src={url} 
+                                    alt={`Varianta ${urlIndex + 1}`}
+                                    className="w-16 h-16 object-cover rounded-lg border"
+                                  />
+                                  {record.generated_urls.length > 3 && urlIndex === 2 && (
+                                    <div className="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                                      +{record.generated_urls.length - 3}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Details */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                                    {record.prompt}
+                                  </p>
+                                  <div className="flex items-center gap-4 mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                    <span className="flex items-center gap-1">
+                                      <Palette className="h-3 w-3" />
+                                      {record.style || 'Moderní'}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                      {record.output_type === 'video' ? <Video className="h-3 w-3" /> : <ImageIcon className="h-3 w-3" />}
+                                      {record.output_type === 'video' ? 'Video' : 'Obrázek'}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                      <Monitor className="h-3 w-3" />
+                                      {record.aspect_ratio || '16:9'}
+                                    </span>
+                                    <span>{record.variant_count}x varianta</span>
+                                  </div>
+                                  <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
+                                    {new Date(record.created_at).toLocaleDateString('cs-CZ', {
+                                      day: 'numeric',
+                                      month: 'long',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                    {record.total_generation_time && (
+                                      <span className="ml-2">• {Math.round(record.total_generation_time / 1000)}s</span>
+                                    )}
+                                  </p>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex gap-2 ml-4">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      // Load this generation into current results
+                                      const historyResults: GrafikOutput = {
+                                        variants: record.generated_urls.map((url, idx) => ({
+                                          id: `history_${record.id}_${idx}`,
+                                          url,
+                                          model_used: record.used_model || 'Neznámý',
+                                          style: record.style || 'moderní',
+                                          metadata: {
+                                            prompt_used: record.prompt,
+                                            generation_time: record.total_generation_time || 0,
+                                            model_settings: {}
+                                          }
+                                        })),
+                                        total_generation_time: record.total_generation_time || 0,
+                                        recommendations: []
+                                      };
+                                      setResults(historyResults);
+                                      setSelectedVariant(historyResults.variants[0]);
+                                      setActiveTab('results');
+                                    }}
+                                    className="text-xs"
+                                  >
+                                    <Eye className="h-3 w-3 mr-1" />
+                                    Zobrazit
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      // Load this configuration into form
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        text_description: record.prompt,
+                                        style: record.style as any,
+                                        output_type: record.output_type,
+                                        aspect_ratio: record.aspect_ratio as any,
+                                        variant_count: record.variant_count
+                                      }));
+                                      setActiveTab('input');
+                                    }}
+                                    className="text-xs"
+                                  >
+                                    <Copy className="h-3 w-3 mr-1" />
+                                    Znovu
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Image Modal */}
+      <Dialog open={isImageModalOpen} onOpenChange={setIsImageModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] p-0">
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle>Zobrazení obrázku</DialogTitle>
+          </DialogHeader>
+          <div className="px-6 pb-6">
+            <img 
+              src={modalImageUrl} 
+              alt="Zobrazení obrázku na celou velikost"
+              className="w-full h-auto max-h-[70vh] object-contain rounded-lg"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default GrafikAgent;

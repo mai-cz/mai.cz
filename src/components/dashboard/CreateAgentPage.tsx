@@ -73,15 +73,16 @@ const CreateAgentPage = () => {
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
     "Monstera Agent": { newName: "Monstera Agent", order: 1 },
     "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
-    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 2 },
-    "Sociální Showman": { newName: "Sociální showman", order: 3 },
-    "E-shop Copy Architect": { newName: "E-shop Mág", order: 4 },
-    "Reklamní Komando": { newName: "Reklamní komando", order: 5 },
-    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 6 },
-    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 7 },
-    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 8 },
-    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 9 },
-    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 10 }
+    "Grafik": { newName: "AI Grafik", order: 2 },
+    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
+    "Sociální Showman": { newName: "Sociální showman", order: 4 },
+    "E-shop Copy Architect": { newName: "E-shop Mág", order: 5 },
+    "Reklamní Komando": { newName: "Reklamní komando", order: 6 },
+    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 7 },
+    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 8 },
+    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 9 },
+    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 10 },
+    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 11 }
   };
 
   // Categories with full transparency in light mode
@@ -214,9 +215,12 @@ const CreateAgentPage = () => {
     return ["Připravený obsah pro použití"];
   };
 
-  // Check if agent is available (only Monstera Agent is available for now)
+  // Check if agent is available 
   const isAgentAvailable = (agent: Agent) => {
-    return agent.name === "Monstera Agent";
+    return agent.name === "Monstera Agent" || 
+           agent.name === "Grafik" || 
+           agent.name === "AI Grafik" ||
+           agent.slug === "grafik";
   };
 
   // Spotify-style Agent Tile Card
@@ -225,7 +229,12 @@ const CreateAgentPage = () => {
     
     const handleUseAgent = () => {
       if (isAvailable) {
-        navigate(`/dashboard/agent/${agent.slug}`);
+        // Speciální handling pro Grafik agenta
+        if (agent.name === "Grafik" || agent.name === "AI Grafik" || agent.slug === "grafik") {
+          navigate(`/dashboard/agent/grafik`);
+        } else {
+          navigate(`/dashboard/agent/${agent.slug}`);
+        }
       } else {
         toast({
           title: "Agent v přípravě",
