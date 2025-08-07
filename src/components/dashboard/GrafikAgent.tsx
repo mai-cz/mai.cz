@@ -17,7 +17,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { 
   Upload, ImageIcon, Video, Download, Copy, Loader2, CheckCircle, 
   AlertCircle, Sparkles, Palette, Monitor, Eye, Settings, History,
-  Lightbulb, Target, Wand2, Play, Square, ChevronDown, ArrowRight
+  Lightbulb, Target, Wand2, Play, Square, ChevronDown, ArrowRight, X
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -28,6 +28,10 @@ interface GrafikAgentProps {
 
 interface GrafikRequest {
   image_input?: string;
+  // Clothing try-on specific inputs
+  model_image?: string; // Image of the person/model
+  garment_image?: string; // Image of the clothing item
+  is_clothing_tryon?: boolean; // Flag to indicate clothing try-on mode
   text_description: string;
   variant_count: number;
   output_type: 'image' | 'video';
@@ -79,6 +83,13 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  
+  // Clothing try-on specific states
+  const [modelImage, setModelImage] = useState<File | null>(null);
+  const [modelImagePreview, setModelImagePreview] = useState<string | null>(null);
+  const [garmentImage, setGarmentImage] = useState<File | null>(null);
+  const [garmentImagePreview, setGarmentImagePreview] = useState<string | null>(null);
+  const [isClothingTryOn, setIsClothingTryOn] = useState(false);
   const [generationProgress, setGenerationProgress] = useState(0);
   
   // Form data
@@ -89,6 +100,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     style: 'moderní',
     aspect_ratio: '16:9',
     video_duration: 6,
+    is_clothing_tryon: false,
     branding: {
       colors: '',
       fonts: '',
@@ -163,6 +175,86 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     });
   }, [toast]);
 
+  // Handle model image upload for clothing try-on
+  const handleModelImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Neplatný typ souboru",
+        description: "Prosím nahrajte pouze obrázky (JPG, PNG, WebP)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "Soubor je příliš velký",
+        description: "Maximální velikost obrázku je 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setModelImage(file);
+    
+    // Create preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setModelImagePreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    toast({
+      title: "Obrázek modelu nahrán",
+      description: "Obrázek osoby byl úspěšně nahrán",
+    });
+  }, [toast]);
+
+  // Handle garment image upload for clothing try-on
+  const handleGarmentImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Neplatný typ souboru",
+        description: "Prosím nahrajte pouze obrázky (JPG, PNG, WebP)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "Soubor je příliš velký",
+        description: "Maximální velikost obrázku je 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setGarmentImage(file);
+    
+    // Create preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setGarmentImagePreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    toast({
+      title: "Obrázek oblečení nahrán",
+      description: "Obrázek oblečení byl úspěšně nahrán",
+    });
+  }, [toast]);
+
   // Convert image to base64
   const imageToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -175,13 +267,25 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
   // Handle form submission
   const handleGenerate = async () => {
-    if (!formData.text_description.trim()) {
-      toast({
-        title: "Chybí zadání",
-        description: "Prosím popište, jaký vizuál chcete vytvořit",
-        variant: "destructive",
-      });
-      return;
+    // Validation for clothing try-on
+    if (isClothingTryOn) {
+      if (!modelImage || !garmentImage) {
+        toast({
+          title: "Chybí obrázky pro clothing try-on",
+          description: "Pro clothing try-on musíte nahrát jak obrázek osoby, tak i obrázek oblečení",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else {
+      if (!formData.text_description.trim()) {
+        toast({
+          title: "Chybí zadání",
+          description: "Prosím popište, jaký vizuál chcete vytvořit",
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     if (!user) {
@@ -208,13 +312,25 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       // Prepare request data
       let requestData: GrafikRequest = {
         ...formData,
-        user_id: user?.id
+        user_id: user?.id,
+        is_clothing_tryon: isClothingTryOn
       };
 
-      // Add image if uploaded
-      if (uploadedImage) {
-        const base64Image = await imageToBase64(uploadedImage);
-        requestData.image_input = base64Image;
+      // Add images based on mode
+      if (isClothingTryOn) {
+        // Clothing try-on mode: add model and garment images
+        if (modelImage && garmentImage) {
+          const base64ModelImage = await imageToBase64(modelImage);
+          const base64GarmentImage = await imageToBase64(garmentImage);
+          requestData.model_image = base64ModelImage;
+          requestData.garment_image = base64GarmentImage;
+        }
+      } else {
+        // Regular mode: add single image if uploaded
+        if (uploadedImage) {
+          const base64Image = await imageToBase64(uploadedImage);
+          requestData.image_input = base64Image;
+        }
       }
 
       // Simulate progress during generation
@@ -352,7 +468,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 dark:from-slate-950 dark:to-indigo-950">
+    <div className="min-h-screen">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -419,57 +535,227 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Image Upload */}
+                  {/* Clothing Try-On Toggle */}
                   <div className="space-y-3">
-                    <Label>Vstupní obrázek (volitelný)</Label>
-                    <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center">
+                    <div className="flex items-center gap-2">
                       <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        className="hidden"
-                        id="image-upload"
+                        type="checkbox"
+                        id="clothing-tryon"
+                        checked={isClothingTryOn}
+                        onChange={(e) => {
+                          setIsClothingTryOn(e.target.checked);
+                          setFormData(prev => ({ ...prev, is_clothing_tryon: e.target.checked }));
+                          // Clear existing images when switching modes
+                          if (e.target.checked) {
+                            setUploadedImage(null);
+                            setImagePreview(null);
+                          } else {
+                            setModelImage(null);
+                            setModelImagePreview(null);
+                            setGarmentImage(null);
+                            setGarmentImagePreview(null);
+                          }
+                        }}
+                        className="rounded"
                       />
-                      <label htmlFor="image-upload" className="cursor-pointer">
-                        {imagePreview ? (
-                          <div className="space-y-4">
-                            <img 
-                              src={imagePreview} 
-                              alt="Náhled" 
-                              className="mx-auto max-w-full max-h-64 rounded-lg shadow-md"
-                            />
-                            <p className="text-sm text-slate-600 dark:text-slate-400">
-                              Klikněte pro změnu obrázku
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <Upload className="mx-auto h-12 w-12 text-slate-400" />
-                            <div>
-                              <p className="text-lg font-medium">Nahrát obrázek</p>
+                      <Label htmlFor="clothing-tryon" className="text-sm font-medium">
+                        👔 Clothing Try-On (virtuální zkouška oblečení)
+                      </Label>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      Aktivujte pro vyzkoušení oblečení na osobě - vyžaduje 2 obrázky
+                    </p>
+                  </div>
+                  {/* Conditional Image Upload based on mode */}
+                  {isClothingTryOn ? (
+                    /* Clothing Try-On Mode: Two images required */
+                    <div className="space-y-6">
+                      {/* Model Image Upload */}
+                      <div className="space-y-3">
+                        <Label className="flex items-center gap-2">
+                          👤 Obrázek osoby/modelu <span className="text-red-500">*</span>
+                        </Label>
+                        <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-4 text-center">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleModelImageUpload}
+                            className="hidden"
+                            id="model-image-upload"
+                          />
+                          <label htmlFor="model-image-upload" className="cursor-pointer">
+                            {modelImagePreview ? (
+                              <div className="space-y-2 relative">
+                                <div className="relative inline-block">
+                                  <img 
+                                    src={modelImagePreview} 
+                                    alt="Model" 
+                                    className="mx-auto max-w-full max-h-48 rounded-lg shadow-md"
+                                  />
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setModelImage(null);
+                                      setModelImagePreview(null);
+                                    }}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                                <p className="text-xs text-slate-600 dark:text-slate-400">
+                                  Klikněte pro změnu
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="space-y-2">
+                                <Upload className="mx-auto h-8 w-8 text-slate-400" />
+                                <div>
+                                  <p className="font-medium">Nahrát obrázek osoby</p>
+                                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                                    Osoba na kterou chcete vyzkoušet oblečení
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Garment Image Upload */}
+                      <div className="space-y-3">
+                        <Label className="flex items-center gap-2">
+                          👕 Obrázek oblečení <span className="text-red-500">*</span>
+                        </Label>
+                        <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-4 text-center">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleGarmentImageUpload}
+                            className="hidden"
+                            id="garment-image-upload"
+                          />
+                          <label htmlFor="garment-image-upload" className="cursor-pointer">
+                            {garmentImagePreview ? (
+                              <div className="space-y-2 relative">
+                                <div className="relative inline-block">
+                                  <img 
+                                    src={garmentImagePreview} 
+                                    alt="Oblečení" 
+                                    className="mx-auto max-w-full max-h-48 rounded-lg shadow-md"
+                                  />
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setGarmentImage(null);
+                                      setGarmentImagePreview(null);
+                                    }}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                                <p className="text-xs text-slate-600 dark:text-slate-400">
+                                  Klikněte pro změnu
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="space-y-2">
+                                <Upload className="mx-auto h-8 w-8 text-slate-400" />
+                                <div>
+                                  <p className="font-medium">Nahrát obrázek oblečení</p>
+                                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                                    Kus oblečení který chcete vyzkoušet
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Regular Mode: Single image upload */
+                    <div className="space-y-3">
+                      <Label>Vstupní obrázek (volitelný)</Label>
+                      <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                          id="image-upload"
+                        />
+                        <label htmlFor="image-upload" className="cursor-pointer">
+                          {imagePreview ? (
+                            <div className="space-y-4 relative">
+                              <div className="relative inline-block">
+                                <img 
+                                  src={imagePreview} 
+                                  alt="Náhled" 
+                                  className="mx-auto max-w-full max-h-64 rounded-lg shadow-md"
+                                />
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setUploadedImage(null);
+                                    setImagePreview(null);
+                                  }}
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </div>
                               <p className="text-sm text-slate-600 dark:text-slate-400">
-                                Produkt, screenshot, logo nebo jiný referenční materiál
+                                Klikněte pro změnu obrázku
                               </p>
                             </div>
-                          </div>
-                        )}
-                      </label>
+                          ) : (
+                            <div className="space-y-4">
+                              <Upload className="mx-auto h-12 w-12 text-slate-400" />
+                              <div>
+                                <p className="text-lg font-medium">Nahrát obrázek</p>
+                                <p className="text-sm text-slate-600 dark:text-slate-400">
+                                  Produkt, screenshot, logo nebo jiný referenční materiál
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </label>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Text Description */}
+                  {/* Text Description - conditional for clothing try-on */}
                   <div className="space-y-3">
-                    <Label htmlFor="description">Popis scény *</Label>
+                    <Label htmlFor="description">
+                      {isClothingTryOn ? 'Dodatečné pokyny (volitelné)' : 'Popis scény *'}
+                    </Label>
                     <Textarea
                       id="description"
-                      placeholder="Např: 'Dej tento notebook do moderní kanceláře s logem na obrazovce a tlačítkem Koupit nyní'"
+                      placeholder={isClothingTryOn 
+                        ? "Volitelné: 'Přidej pozadí obchodu s oblečením' nebo 'Změň pózu modelu'"
+                        : "Např: 'Dej tento notebook do moderní kanceláře s logem na obrazovce a tlačítkem Koupit nyní'"
+                      }
                       value={formData.text_description}
                       onChange={(e) => setFormData(prev => ({ ...prev, text_description: e.target.value }))}
-                      rows={6}
+                      rows={isClothingTryOn ? 4 : 6}
                       className="resize-none"
                     />
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Popište, jak má výsledný vizuál vypadat a kde se má váš produkt/obsah umístit
+                      {isClothingTryOn 
+                        ? 'Pro clothing try-on jsou hlavní 2 obrázky. Zde můžete specifikovat dodatečné úpravy nebo pozadí.'
+                        : 'Popište, jak má výsledný vizuál vypadat a kde se má váš produkt/obsah umístit'
+                      }
                     </p>
                   </div>
                 </CardContent>
@@ -483,75 +769,79 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     Typ výstupu
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent>
                   {/* Output Type Selection as Cards */}
-                  <div className="space-y-4">
+                  <div className="grid gap-4">
                     <div 
-                      className={`p-6 border-2 rounded-lg cursor-pointer transition-all ${
+                      className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
                         formData.output_type === 'image' 
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' 
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 shadow-md' 
+                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-sm'
                       }`}
                       onClick={() => setFormData(prev => ({ ...prev, output_type: 'image' }))}
                     >
-                      <div className="flex items-center gap-4">
-                        <div className={`p-3 rounded-lg ${
-                          formData.output_type === 'image' 
-                            ? 'bg-blue-100 dark:bg-blue-900/30' 
-                            : 'bg-slate-100 dark:bg-slate-800'
-                        }`}>
-                          <ImageIcon className={`h-6 w-6 ${
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-lg ${
                             formData.output_type === 'image' 
-                              ? 'text-blue-600 dark:text-blue-400' 
-                              : 'text-slate-600 dark:text-slate-400'
-                          }`} />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-semibold">Obrázek</h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-400">
-                            Statický vizuál pro reklamy a obsah
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
-                            2 kredity / varianta
-                          </p>
+                              ? 'bg-blue-100 dark:bg-blue-900/30' 
+                              : 'bg-slate-100 dark:bg-slate-800'
+                          }`}>
+                            <ImageIcon className={`h-5 w-5 ${
+                              formData.output_type === 'image' 
+                                ? 'text-blue-600 dark:text-blue-400' 
+                                : 'text-slate-600 dark:text-slate-400'
+                            }`} />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold">Obrázek</h3>
+                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                              Statický vizuál pro reklamy a obsah
+                            </p>
+                            <Badge variant="outline" className="text-xs mt-1">
+                              2 kredity / varianta
+                            </Badge>
+                          </div>
                         </div>
                         {formData.output_type === 'image' && (
-                          <CheckCircle className="h-5 w-5 text-blue-500" />
+                          <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                         )}
                       </div>
                     </div>
 
                     <div 
-                      className={`p-6 border-2 rounded-lg cursor-pointer transition-all ${
+                      className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
                         formData.output_type === 'video' 
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' 
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 shadow-md' 
+                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-sm'
                       }`}
                       onClick={() => setFormData(prev => ({ ...prev, output_type: 'video' }))}
                     >
-                      <div className="flex items-center gap-4">
-                        <div className={`p-3 rounded-lg ${
-                          formData.output_type === 'video' 
-                            ? 'bg-blue-100 dark:bg-blue-900/30' 
-                            : 'bg-slate-100 dark:bg-slate-800'
-                        }`}>
-                          <Video className={`h-6 w-6 ${
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-lg ${
                             formData.output_type === 'video' 
-                              ? 'text-blue-600 dark:text-blue-400' 
-                              : 'text-slate-600 dark:text-slate-400'
-                          }`} />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-semibold">Krátké video</h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-400">
-                            Animovaný obsah pro sociální sítě
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
-                            5 kreditů / varianta
-                          </p>
+                              ? 'bg-blue-100 dark:bg-blue-900/30' 
+                              : 'bg-slate-100 dark:bg-slate-800'
+                          }`}>
+                            <Video className={`h-5 w-5 ${
+                              formData.output_type === 'video' 
+                                ? 'text-blue-600 dark:text-blue-400' 
+                                : 'text-slate-600 dark:text-slate-400'
+                            }`} />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold">Krátké video</h3>
+                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                              Animovaný obsah pro sociální sítě
+                            </p>
+                            <Badge variant="outline" className="text-xs mt-1">
+                              5 kreditů / varianta
+                            </Badge>
+                          </div>
                         </div>
                         {formData.output_type === 'video' && (
-                          <CheckCircle className="h-5 w-5 text-blue-500" />
+                          <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                         )}
                       </div>
                     </div>
@@ -578,15 +868,16 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   )}
 
                   {/* Continue Button */}
-                  <Button 
-                    onClick={() => setActiveTab('style')}
-                    disabled={!formData.text_description?.trim()}
-                    className="w-full mt-8"
-                    size="lg"
-                  >
-                    <ArrowRight className="h-4 w-4 mr-2" />
-                    Pokračovat ke stylu
-                  </Button>
+                  <div className="mt-6">
+                    <Button 
+                      onClick={() => setActiveTab('style')}
+                      disabled={!formData.text_description?.trim()}
+                      className="w-full py-3"
+                    >
+                      Pokračovat ke stylu
+                      <ArrowRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -830,8 +1121,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   </CardContent>
                 </Card>
 
-                {/* Variants Grid */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {/* Variants Grid - Compact Layout */}
+                <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
                   {results.variants.map((variant, index) => (
                     <Card key={variant.id} className="overflow-hidden cursor-pointer group">
                       <CardContent className="p-0">

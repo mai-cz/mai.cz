@@ -35,7 +35,11 @@ const FAL_API_MODELS = {
 
 interface GrafikRequest {
   image_input?: string; // Base64 encoded image nebo URL
-  text_description: string; // Textové zadání scény
+  // Clothing try-on specific inputs
+  model_image?: string; // Base64 obrázek osoby/modelu
+  garment_image?: string; // Base64 obrázek oblečení
+  is_clothing_tryon?: boolean; // Flag pro clothing try-on mód
+  text_description: string; // Textové zadání scény (volitelné pro clothing try-on)
   variant_count: number; // 1-4 varianty
   output_type: 'image' | 'video'; // Obrázek nebo video
   style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
@@ -87,14 +91,28 @@ Deno.serve(async (req: Request) => {
     const requestData: GrafikRequest = await req.json();
 
     // Validace vstupních dat
-    if (!requestData.text_description?.trim()) {
-      return new Response(JSON.stringify({ 
-        success: false, 
-        error: 'Textové zadání scény je povinné' 
-      }), {
-        status: 400,
-        headers: corsHeaders
-      });
+    if (requestData.is_clothing_tryon) {
+      // Pro clothing try-on jsou povinné 2 obrázky
+      if (!requestData.model_image || !requestData.garment_image) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Pro clothing try-on jsou povinné oba obrázky: model_image a garment_image' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+    } else {
+      // Pro běžný režim je povinný text_description
+      if (!requestData.text_description?.trim()) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Textové zadání scény je povinné' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
     }
 
     if (!requestData.variant_count || requestData.variant_count < 1 || requestData.variant_count > 4) {
@@ -121,6 +139,7 @@ Deno.serve(async (req: Request) => {
     console.log(`🎨 AI Grafik: Generating ${requestData.variant_count} ${requestData.output_type} variants`);
     console.log(`📝 Description: ${requestData.text_description}`);
     console.log(`🎭 Style: ${requestData.style || 'moderní'}`);
+    console.log(`👔 Clothing try-on: ${requestData.is_clothing_tryon ? 'Yes' : 'No'}`);
 
     const startTime = Date.now();
     const results: GrafikOutput = {
@@ -185,18 +204,23 @@ Deno.serve(async (req: Request) => {
 
 // Výběr optimálního AI modelu podle zadání
 function selectOptimalModel(request: GrafikRequest): string {
-  const { style, output_type, text_description, image_input } = request;
+  const { style, output_type, text_description, is_clothing_tryon, model_image, garment_image } = request;
   
   // Pro videa
   if (output_type === 'video') {
-    if (text_description.includes('cinematic') || text_description.includes('professional')) {
+    if (text_description?.includes('cinematic') || text_description?.includes('professional')) {
       return FAL_API_MODELS.video_advanced;
     }
     return FAL_API_MODELS.video_short;
   }
 
-  // Pro clothing try-on (pokud je v zadání oblečení a máme vstupní obrázek)
-  if (image_input && (text_description.includes('oblečení') || 
+  // Pro clothing try-on (explicitní režim nebo detekce klíčových slov)
+  if (is_clothing_tryon && model_image && garment_image) {
+    return FAL_API_MODELS.tryon;
+  }
+  
+  // Fallback detekce clothing try-on pro zpětnou kompatibilitu
+  if (text_description && (text_description.includes('oblečení') || 
                       text_description.includes('tričko') || 
                       text_description.includes('košile') ||
                       text_description.includes('dress') ||
@@ -253,18 +277,37 @@ async function generateVariant(
   apiKey: string
 ): Promise<any | null> {
   try {
-    const prompt = buildOptimizedPrompt(request, variantIndex);
-    
-    console.log(`🎨 Generating variant ${variantIndex} with prompt: ${prompt.substring(0, 100)}...`);
-
     const startTime = Date.now();
+    
+    // Pro clothing try-on nepotřebujeme prompt
+    if (model === FAL_API_MODELS.tryon && request.is_clothing_tryon) {
+      console.log(`👔 Generating clothing try-on variant ${variantIndex} using 2 images`);
+    } else {
+      const prompt = buildOptimizedPrompt(request, variantIndex);
+      console.log(`🎨 Generating variant ${variantIndex} with prompt: ${prompt.substring(0, 100)}...`);
+    }
 
     // Konfigurace pro FAL.ai API
-    const requestBody = {
-      prompt: prompt,
-      negative_prompt: buildNegativePrompt(request),
-      ...getModelSpecificSettings(model, request)
-    };
+    let requestBody: any;
+    
+    if (model === FAL_API_MODELS.tryon && request.is_clothing_tryon) {
+      // Clothing try-on mode: POUZE 2 obrázky podle Fashn API specifikace
+      requestBody = {
+        model_image: request.model_image, // Base64 data URI osoby/modelu
+        garment_image: request.garment_image, // Base64 data URI oblečení
+        ...getModelSpecificSettings(model, request)
+      };
+      
+      console.log(`👔 Clothing try-on mode: Using model_image and garment_image parameters`);
+    } else {
+      // Regular text-to-image mode
+      const prompt = buildOptimizedPrompt(request, variantIndex);
+      requestBody = {
+        prompt: prompt,
+        negative_prompt: buildNegativePrompt(request),
+        ...getModelSpecificSettings(model, request)
+      };
+    }
 
     const response = await fetch(`https://fal.run/${model}`, {
       method: 'POST',
@@ -286,7 +329,17 @@ async function generateVariant(
 
     // Extrakce URL z odpovědi (může se lišit podle modelu)
     let outputUrl: string;
-    if (result.images && Array.isArray(result.images)) {
+    
+    if (model === FAL_API_MODELS.tryon) {
+      // Fashn Try-On API response format: { images: [{ url: "...", ... }] }
+      if (result.images && Array.isArray(result.images) && result.images[0]?.url) {
+        outputUrl = result.images[0].url;
+        console.log(`✅ Fashn Try-On URL extracted: ${outputUrl}`);
+      } else {
+        console.error('❌ Unexpected Fashn Try-On response format:', result);
+        return null;
+      }
+    } else if (result.images && Array.isArray(result.images)) {
       outputUrl = result.images[0].url || result.images[0];
     } else if (result.video) {
       outputUrl = result.video.url || result.video;
@@ -303,7 +356,9 @@ async function generateVariant(
       model_used: model,
       style: request.style || 'moderní',
       metadata: {
-        prompt_used: prompt,
+        prompt_used: model === FAL_API_MODELS.tryon && request.is_clothing_tryon 
+          ? 'Clothing try-on (image-based)' 
+          : (requestBody.prompt || 'No prompt'),
         generation_time: generationTime,
         model_settings: requestBody
       }
@@ -322,8 +377,14 @@ function buildOptimizedPrompt(request: GrafikRequest, variantIndex: number): str
     style = 'moderní', 
     cta_elements, 
     branding,
-    image_input 
+    is_clothing_tryon 
   } = request;
+
+  // Pro clothing try-on nepoužíváme text prompt, ale obrázky
+  if (is_clothing_tryon) {
+    // Clothing try-on models obvykle nepotřebují text prompt, používají jen obrázky
+    return text_description || 'Virtual clothing try-on';
+  }
 
   let prompt = `Professional scroll-stopping visual design: ${text_description}`;
 
@@ -428,7 +489,9 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
       .from('grafik_generations')
       .insert({
         user_id: request.user_id,
-        prompt: request.text_description,
+        prompt: request.is_clothing_tryon 
+          ? 'Clothing try-on (image-based)' 
+          : (request.text_description || 'No description'),
         style: request.style,
         output_type: request.output_type,
         aspect_ratio: request.aspect_ratio,
@@ -438,7 +501,8 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
         used_model: results.variants[0]?.model_used,
         total_generation_time: results.total_generation_time,
         variant_count: request.variant_count,
-        visual_keywords: extractVisualKeywords(request.text_description, request.style)
+        visual_keywords: extractVisualKeywords(request.text_description, request.style),
+        is_clothing_tryon: request.is_clothing_tryon || false
       });
 
   } catch (error) {
