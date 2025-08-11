@@ -486,22 +486,25 @@ async function generateVariant(
       const formData = new FormData();
       
       if (request.image_inputs && request.image_inputs.length > 1) {
-        // Multiple Images mixing mode - zatím jen první obrázek (OpenAI nepodporuje multiple images v jednom requestu)
+        // Multiple Images mixing mode - podporuje až 16 obrázků podle dokumentace
         apiUrl = 'https://api.openai.com/v1/images/edits';
-        console.log(`🎨 OpenAI GPT Image-1: Using first of ${request.image_inputs?.length || 0} images (API limitation)`);
+        const imageCount = Math.min(request.image_inputs.length, 16); // Max 16 obrázků
+        console.log(`🎨 OpenAI GPT Image-1: Using ${imageCount} of ${request.image_inputs.length} images for mixing`);
         
-        // Konverze Base64 na Blob
-        const base64Data = request.image_inputs[0].split(',')[1]; // Remove data:image/...;base64, prefix
-        const binaryData = atob(base64Data);
-        const bytes = new Uint8Array(binaryData.length);
-        for (let i = 0; i < binaryData.length; i++) {
-          bytes[i] = binaryData.charCodeAt(i);
+        // Přidání všech obrázků do FormData s array syntax
+        for (let i = 0; i < imageCount; i++) {
+          const base64Data = request.image_inputs[i].split(',')[1]; // Remove data:image/...;base64, prefix
+          const binaryData = atob(base64Data);
+          const bytes = new Uint8Array(binaryData.length);
+          for (let j = 0; j < binaryData.length; j++) {
+            bytes[j] = binaryData.charCodeAt(j);
+          }
+          const imageBlob = new Blob([bytes], { type: 'image/png' });
+          formData.append('image[]', imageBlob, `image_${i}.png`); // Array syntax
         }
-        const imageBlob = new Blob([bytes], { type: 'image/png' });
         
         formData.append('model', 'gpt-image-1');
-        formData.append('image', imageBlob, 'image.png');
-        formData.append('prompt', `${enhancedPrompt}. Mix and combine elements from multiple source images into one cohesive design.`);
+        formData.append('prompt', `${enhancedPrompt}. Mix and combine elements from all ${imageCount} source images into one cohesive design.`);
         formData.append('n', '1');
         formData.append('size', size);
         formData.append('quality', request.quality || 'medium');
@@ -897,7 +900,11 @@ function generateRecommendations(request: GrafikRequest, selectedModel: string):
 
   if (selectedModel.includes('gpt-image-1')) {
     if (request.image_inputs && request.image_inputs.length > 1) {
-      recommendations.push(`🎨 OpenAI GPT Image-1 mixing ${request.image_inputs.length} obrázků! Popište jak je zkombinovat: 'spojit elementy', 'mix stylů', 'vytvoř koláž'`);
+      const imageCount = Math.min(request.image_inputs.length, 16);
+      recommendations.push(`🎨 OpenAI GPT Image-1 mixing ${imageCount} obrázků! Popište jak je zkombinovat: 'spojit elementy z všech obrázků', 'vytvořit koláž', 'mix stylů a kompozic'`);
+      if (request.image_inputs.length > 16) {
+        recommendations.push(`⚠️ Poznámka: OpenAI podporuje max 16 obrázků, použiji prvních ${imageCount} z ${request.image_inputs.length}`);
+      }
     } else if (request.image_input || (request.image_inputs && request.image_inputs.length === 1)) {
       recommendations.push("🤖 OpenAI GPT Image-1 image-to-image! Popište změny: 'změň pozadí na tmavé', 'přidej světelné efekty', 'upravit styl na vintage'");
     } else {
