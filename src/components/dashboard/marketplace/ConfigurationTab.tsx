@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sparkles, Grid, Check } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Sparkles, Grid, Check, MessageSquare } from 'lucide-react';
 import { MarketplaceAgentConfig, OutputFormat } from '@/types/marketplace-prodejce';
 import { OUTPUT_FORMATS } from '@/modules/marketplace/agent-config';
 
@@ -86,6 +87,26 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({
               <option value="enthusiastic">Entuziastický</option>
               <option value="persuasive">Přesvědčivý</option>
             </select>
+          </div>
+
+          {/* Custom Prompt Section */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-primary" />
+              <Label className="text-base font-medium">Vlastní specifikace výstupů</Label>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Zadejte dodatečné instrukce pro personalizaci výstupů podle vašich potřeb
+            </p>
+            <Textarea
+              value={agentConfig.customPrompt || ''}
+              onChange={(e) => handleFieldChange('customPrompt', e.target.value)}
+              placeholder="Například: 'Zdůrazni ekologické aspekty produktu', 'Používej humor ve všech textech', 'Zaměř se na mladou cílovou skupinu', apod."
+              className="min-h-[100px] resize-none"
+            />
+            <div className="text-xs text-muted-foreground">
+              💡 Tip: Buďte konkrétní v instrukci. Agent přidá vaši specifikaci k základním promptům pro všechny platformy.
+            </div>
           </div>
 
           {/* Output Formats Selection */}

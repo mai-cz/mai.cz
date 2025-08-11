@@ -333,7 +333,8 @@ export class MarketplaceAgentService {
         tone: config.tone || 'professional',
         seoOptimization: config.autoSeoOptimization || true,
         includeContact: true,
-        outputFormats: config.outputFormats || []
+        outputFormats: config.outputFormats || [],
+        customPrompt: config.customPrompt || ''
       };
 
       const requestBody = {

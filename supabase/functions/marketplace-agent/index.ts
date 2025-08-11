@@ -696,12 +696,16 @@ async function handleImageAnalysis(data, userId) {
       tone: 'professional',
       autoSeoOptimization: true,
       priceAnalysisEnabled: true,
-      marketResearchEnabled: true
+      marketResearchEnabled: true,
+      customPrompt: ''
     };
     
-    // Ensure outputFormats exists in the config if it was passed
+    // Ensure outputFormats and customPrompt exists in the config if it was passed
     if (data.agentConfig && data.agentConfig.outputFormats) {
       agentConfig.outputFormats = data.agentConfig.outputFormats;
+    }
+    if (data.agentConfig && data.agentConfig.customPrompt) {
+      agentConfig.customPrompt = data.agentConfig.customPrompt;
     }
     
     // Save analysis to database with complete structure

@@ -14,27 +14,83 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-// FAL.ai API endpoint pro různé modely
-const FAL_API_MODELS = {
-  // Imagen4 modely pro generování obrázků pouze z textu
+// Helper function to upload base64 image to Supabase Storage and get public URL
+async function uploadImageToStorage(base64Image: string, fileName: string): Promise<string | null> {
+  try {
+    // Convert base64 to binary
+    const base64Data = base64Image.split(',')[1]; // Remove data:image/...;base64, prefix
+    const binaryData = atob(base64Data);
+    const bytes = new Uint8Array(binaryData.length);
+    for (let i = 0; i < binaryData.length; i++) {
+      bytes[i] = binaryData.charCodeAt(i);
+    }
+    
+    // Generate unique filename
+    const timestamp = Date.now();
+    const uniqueFileName = `ai-grafik/${timestamp}_${fileName}`;
+    
+    // Upload to Supabase Storage
+    const { data, error } = await supabase.storage
+      .from('public-images')
+      .upload(uniqueFileName, bytes, {
+        contentType: 'image/png',
+        cacheControl: '3600'
+      });
+    
+    if (error) {
+      console.error('❌ Supabase Storage upload error:', error);
+      return null;
+    }
+    
+    // Get public URL
+    const { data: urlData } = supabase.storage
+      .from('public-images')
+      .getPublicUrl(uniqueFileName);
+    
+    if (!urlData?.publicUrl) {
+      console.error('❌ Failed to get public URL');
+      return null;
+    }
+    
+    console.log(`✅ Image uploaded to Storage: ${urlData.publicUrl}`);
+    return urlData.publicUrl;
+    
+  } catch (error) {
+    console.error('❌ Error uploading image to storage:', error);
+    return null;
+  }
+}
+
+// AI API modely - FAL.ai a OpenRouter
+const AI_MODELS = {
+  // Imagen4 modely pro generování obrázků pouze z textu (FAL.ai)
   standard: 'fal-ai/imagen4/preview',        // $0.05 per image - Balanced quality and performance
   fast: 'fal-ai/imagen4/preview/fast',       // $0.04 per image - Cost-effective option with best quality per dollar
   ultra: 'fal-ai/imagen4/preview/ultra',     // $0.06 per image - Highest quality for professional needs
   
-  // Clothing try-on model
+  // OpenAI modely přes přímé OpenAI API
+  openai_gpt_image_1: 'gpt-image-1',  // GPT Image 1 pro generování obrázků
+  
+  // Clothing try-on model (FAL.ai)
   tryon: 'fal-ai/fashn/tryon/v1.6',          // Pro clothing try-on aplikace
   
-  // FLUX modely pro stylizované výstupy
+  // FLUX modely pro stylizované výstupy (FAL.ai)
   realistic: 'fal-ai/flux-pro/v1.1-ultra',   // Pro realistické produktové scény
   stylized: 'fal-ai/flux/dev',               // Pro stylizované, retro nebo cartoon výstupy
+  context: 'fal-ai/flux-pro/kontext',        // Pro kontextové generování s vyšší kvalitou
   
-  // Video modely
+  // Ideogram model pro charaktery a texty (FAL.ai)
+  character: 'fal-ai/ideogram/character',     // Pro generování charakterů, postav a textových prvků
+  
+  // Video modely (FAL.ai)
   video_short: 'fal-ai/kling-video/v2.1/master/text-to-video',
   video_advanced: 'fal-ai/veo3'
 };
 
 interface GrafikRequest {
   image_input?: string; // Base64 encoded image nebo URL
+  // Multiple images for OpenAI GPT Image-1 mixing
+  image_inputs?: string[]; // Array of base64 images for mixing
   // Clothing try-on specific inputs
   model_image?: string; // Base64 obrázek osoby/modelu
   garment_image?: string; // Base64 obrázek oblečení
@@ -43,8 +99,10 @@ interface GrafikRequest {
   variant_count: number; // 1-4 varianty
   output_type: 'image' | 'video'; // Obrázek nebo video
   style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
+  selected_model?: string; // Explicitní výběr AI modelu (volitelné)
   cta_elements?: string; // CTA prvky jako text
   aspect_ratio?: '1:1' | '4:5' | '16:9' | '3:4'; // Poměr stran
+  quality?: 'low' | 'medium' | 'high' | 'auto'; // Kvalita pro OpenAI GPT Image-1
   branding?: {
     colors?: string;
     fonts?: string;
@@ -204,19 +262,28 @@ Deno.serve(async (req: Request) => {
 
 // Výběr optimálního AI modelu podle zadání
 function selectOptimalModel(request: GrafikRequest): string {
-  const { style, output_type, text_description, is_clothing_tryon, model_image, garment_image } = request;
+  const { style, output_type, text_description, is_clothing_tryon, model_image, garment_image, selected_model } = request;
+  
+  // Explicitní výběr modelu má nejvyšší prioritu
+  if (selected_model && selected_model.trim() !== '') {
+    console.log(`🎯 Using explicitly selected model: ${selected_model}`);
+    return selected_model;
+  }
+  
+  // Pokud není explicitní model vybrán, použij automatickou logiku
+  console.log(`🤖 Using automatic model selection based on content and style`);
   
   // Pro videa
   if (output_type === 'video') {
     if (text_description?.includes('cinematic') || text_description?.includes('professional')) {
-      return FAL_API_MODELS.video_advanced;
+      return AI_MODELS.video_advanced;
     }
-    return FAL_API_MODELS.video_short;
+    return AI_MODELS.video_short;
   }
 
   // Pro clothing try-on (explicitní režim nebo detekce klíčových slov)
   if (is_clothing_tryon && model_image && garment_image) {
-    return FAL_API_MODELS.tryon;
+    return AI_MODELS.tryon;
   }
   
   // Fallback detekce clothing try-on pro zpětnou kompatibilitu
@@ -225,7 +292,7 @@ function selectOptimalModel(request: GrafikRequest): string {
                       text_description.includes('košile') ||
                       text_description.includes('dress') ||
                       text_description.includes('outfit'))) {
-    return FAL_API_MODELS.tryon;
+    return AI_MODELS.tryon;
   }
 
   // Pro obrázky - preferujeme nové Imagen4 modely
@@ -244,29 +311,53 @@ function selectOptimalModel(request: GrafikRequest): string {
                          text_description.includes('prostředí') ||
                          text_description.includes('reklam');
 
+  const isContextualScene = text_description.includes('kontext') ||
+                           text_description.includes('scéna') ||
+                           text_description.includes('prostředí') ||
+                           text_description.includes('situace') ||
+                           text_description.includes('background');
+
+  const isCharacterFocused = text_description.includes('postava') ||
+                            text_description.includes('charakter') ||
+                            text_description.includes('osoba') ||
+                            text_description.includes('člověk') ||
+                            text_description.includes('text') ||
+                            text_description.includes('nápis') ||
+                            text_description.includes('logo') ||
+                            text_description.includes('typografie') ||
+                            style === 'cartoon';
+
   const isFastGeneration = text_description.includes('rychl') ||
                           text_description.includes('levn') ||
                           text_description.includes('draft');
 
   // Hierarchie výběru modelů - preferujeme Imagen4
   if (isPremiumRequest) {
-    return FAL_API_MODELS.ultra; // Imagen4 Ultra pro nejvyšší kvalitu ($0.06)
+    return AI_MODELS.ultra; // Imagen4 Ultra pro nejvyšší kvalitu ($0.06)
   }
   
-  if (isFastGeneration) {
-    return FAL_API_MODELS.fast; // Imagen4 Fast pro cost-effective ($0.04)
+    if (isFastGeneration) {
+    return AI_MODELS.fast; // Imagen4 Fast pro cost-effective ($0.04)
+  }
+
+  if (isCharacterFocused) {
+    return AI_MODELS.character; // Ideogram Character pro postavy a texty
+  }
+
+  if (isContextualScene) {
+    return AI_MODELS.context; // FLUX Pro Kontext pro kontextové scény
   }
 
   if (isStylized) {
-    return FAL_API_MODELS.stylized; // FLUX dev pro stylizované
+    return AI_MODELS.stylized; // FLUX dev pro stylizované
   }
 
   if (isProductScene) {
-    return FAL_API_MODELS.realistic; // FLUX Pro pro realistické produktové scény
+    return AI_MODELS.realistic; // FLUX Pro pro realistické produktové scény
   }
 
   // Defaultní volba - Imagen4 Standard pro balanced quality
-  return FAL_API_MODELS.standard;
+  return AI_MODELS.standard;
 }
 
 // Generování jedné varianty
@@ -280,7 +371,7 @@ async function generateVariant(
     const startTime = Date.now();
     
     // Pro clothing try-on nepotřebujeme prompt
-    if (model === FAL_API_MODELS.tryon && request.is_clothing_tryon) {
+    if (model === AI_MODELS.tryon && request.is_clothing_tryon) {
       console.log(`👔 Generating clothing try-on variant ${variantIndex} using 2 images`);
     } else {
       const prompt = buildOptimizedPrompt(request, variantIndex);
@@ -290,7 +381,7 @@ async function generateVariant(
     // Konfigurace pro FAL.ai API
     let requestBody: any;
     
-    if (model === FAL_API_MODELS.tryon && request.is_clothing_tryon) {
+    if (model === AI_MODELS.tryon && request.is_clothing_tryon) {
       // Clothing try-on mode: POUZE 2 obrázky podle Fashn API specifikace
       requestBody = {
         model_image: request.model_image, // Base64 data URI osoby/modelu
@@ -301,26 +392,181 @@ async function generateVariant(
       console.log(`👔 Clothing try-on mode: Using model_image and garment_image parameters`);
     } else {
       // Regular text-to-image mode
-      const prompt = buildOptimizedPrompt(request, variantIndex);
-      requestBody = {
-        prompt: prompt,
-        negative_prompt: buildNegativePrompt(request),
-        ...getModelSpecificSettings(model, request)
+      let prompt = buildOptimizedPrompt(request, variantIndex);
+      let modelSettings = getModelSpecificSettings(model, request);
+      
+      // Kontrola pro FLUX Pro Kontext - pokud nemá image_url, použij FLUX Dev
+      if (model === AI_MODELS.context && !modelSettings.image_url) {
+        console.log('⚠️ FLUX Pro Kontext fallback to FLUX Dev (no reference image)');
+        model = AI_MODELS.stylized; // Změníme model na FLUX Dev
+        modelSettings = getModelSpecificSettings(model, request); // Získej nová nastavení
+      }
+      
+      // Kontrola pro Ideogram Character - pokud nemá reference_image_urls, použij Imagen4
+      if (model === AI_MODELS.character && !modelSettings.reference_image_urls) {
+        console.log('⚠️ Ideogram Character fallback to Imagen4 (no input image)');
+        model = AI_MODELS.standard; // Změníme model na Imagen4 Standard
+        modelSettings = getModelSpecificSettings(model, request); // Získej nová nastavení
+      }
+      
+      // Speciální handling pro různé API formáty s nahráním obrázků do Storage
+      if (model === AI_MODELS.character && modelSettings.reference_image_urls) {
+        // Ideogram Character: Nahrát obrázky do Storage a získat URL
+        console.log('🔄 Uploading images to Supabase Storage for Ideogram Character...');
+        
+        const uploadedUrls: string[] = [];
+        for (let i = 0; i < modelSettings.reference_image_urls.length; i++) {
+          const imageUrl = await uploadImageToStorage(modelSettings.reference_image_urls[i], `ideogram_${variantIndex}_${i}.png`);
+          if (!imageUrl) {
+            console.error(`❌ Failed to upload image ${i} to Storage for Ideogram Character`);
+            return null;
+          }
+          uploadedUrls.push(imageUrl);
+        }
+        
+        requestBody = {
+          prompt: prompt,
+          reference_image_urls: uploadedUrls,
+          guidance_scale: modelSettings.guidance_scale,
+          num_images: modelSettings.num_images,
+          safety_tolerance: modelSettings.safety_tolerance,
+          output_format: modelSettings.output_format,
+          aspect_ratio: modelSettings.aspect_ratio
+        };
+        
+      } else if (model === AI_MODELS.context && modelSettings.image_url) {
+        // FLUX Pro Kontext: Nahrát obrázek do Storage a získat URL
+        console.log('🔄 Uploading image to Supabase Storage for FLUX Pro Kontext...');
+        const imageUrl = await uploadImageToStorage(modelSettings.image_url, `flux_kontext_${variantIndex}.png`);
+        
+        if (!imageUrl) {
+          console.error('❌ Failed to upload image to Storage for FLUX Pro Kontext');
+          return null;
+        }
+        
+        requestBody = {
+          prompt: prompt,
+          image_url: imageUrl,
+          guidance_scale: modelSettings.guidance_scale,
+          num_images: modelSettings.num_images,
+          safety_tolerance: modelSettings.safety_tolerance,
+          output_format: modelSettings.output_format,
+          aspect_ratio: modelSettings.aspect_ratio
+        };
+        
+      } else {
+        // Ostatní modely: standardní prompt + negative_prompt
+        requestBody = {
+          prompt: prompt,
+          negative_prompt: buildNegativePrompt(request),
+          ...modelSettings
+        };
+      }
+    }
+
+    // Určení API URL a headers podle modelu
+    let apiUrl: string;
+    let headers: Record<string, string>;
+    
+    if (model === AI_MODELS.openai_gpt_image_1) {
+      // Přímé OpenAI API pro gpt-image-1 model
+      const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
+      if (!OPENAI_API_KEY) {
+        console.error('❌ OpenAI API key not configured');
+        return null;
+      }
+      
+      const basePrompt = buildOptimizedPrompt(request, variantIndex);
+      const enhancedPrompt = `${basePrompt}. Style: ${request.style || 'modern'}. Create an engaging, scroll-stopping visual for advertising.`;
+      const size = request.aspect_ratio === '1:1' ? '1024x1024' : 
+                   request.aspect_ratio === '4:5' ? '1536x1024' :
+                   request.aspect_ratio === '3:4' ? '1024x1536' : '1536x1024';
+      
+      // Příprava FormData pro multipart/form-data
+      const formData = new FormData();
+      
+      if (request.image_inputs && request.image_inputs.length > 1) {
+        // Multiple Images mixing mode - zatím jen první obrázek (OpenAI nepodporuje multiple images v jednom requestu)
+        apiUrl = 'https://api.openai.com/v1/images/edits';
+        console.log(`🎨 OpenAI GPT Image-1: Using first of ${request.image_inputs?.length || 0} images (API limitation)`);
+        
+        // Konverze Base64 na Blob
+        const base64Data = request.image_inputs[0].split(',')[1]; // Remove data:image/...;base64, prefix
+        const binaryData = atob(base64Data);
+        const bytes = new Uint8Array(binaryData.length);
+        for (let i = 0; i < binaryData.length; i++) {
+          bytes[i] = binaryData.charCodeAt(i);
+        }
+        const imageBlob = new Blob([bytes], { type: 'image/png' });
+        
+        formData.append('model', 'gpt-image-1');
+        formData.append('image', imageBlob, 'image.png');
+        formData.append('prompt', `${enhancedPrompt}. Mix and combine elements from multiple source images into one cohesive design.`);
+        formData.append('n', '1');
+        formData.append('size', size);
+        formData.append('quality', request.quality || 'medium');
+        
+      } else if (request.image_input || (request.image_inputs && request.image_inputs.length === 1)) {
+        // Single Image-to-Image editing mode
+        apiUrl = 'https://api.openai.com/v1/images/edits';
+        console.log('📷 OpenAI GPT Image-1: Single image-to-image mode with prompt');
+        
+        const singleImageBase64 = request.image_input || request.image_inputs[0];
+        
+        // Konverze Base64 na Blob
+        const base64Data = singleImageBase64.split(',')[1]; // Remove data:image/...;base64, prefix
+        const binaryData = atob(base64Data);
+        const bytes = new Uint8Array(binaryData.length);
+        for (let i = 0; i < binaryData.length; i++) {
+          bytes[i] = binaryData.charCodeAt(i);
+        }
+        const imageBlob = new Blob([bytes], { type: 'image/png' });
+        
+        formData.append('model', 'gpt-image-1');
+        formData.append('image', imageBlob, 'image.png');
+        formData.append('prompt', enhancedPrompt);
+        formData.append('n', '1');
+        formData.append('size', size);
+        formData.append('quality', request.quality || 'medium');
+        
+      } else {
+        // Text-to-Image generation mode
+        apiUrl = 'https://api.openai.com/v1/images/generations';
+        console.log('🎨 OpenAI GPT Image-1: Text-to-image mode');
+        
+        formData.append('model', 'gpt-image-1');
+        formData.append('prompt', enhancedPrompt);
+        formData.append('n', '1');
+        formData.append('size', size);
+        formData.append('quality', request.quality || 'medium');
+      }
+      
+      // Headers pro multipart/form-data (bez Content-Type - browser ho nastaví automaticky)
+      headers = {
+        'Authorization': `Bearer ${OPENAI_API_KEY}`
+      };
+      
+      // requestBody je nyní FormData místo JSON objektu
+      requestBody = formData;
+    } else {
+      // FAL.ai API pro ostatní modely
+      apiUrl = `https://fal.run/${model}`;
+      headers = {
+        'Authorization': `Key ${apiKey}`,
+        'Content-Type': 'application/json',
       };
     }
 
-    const response = await fetch(`https://fal.run/${model}`, {
+    const response = await fetch(apiUrl, {
       method: 'POST',
-      headers: {
-        'Authorization': `Key ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
+      headers,
+      body: model === AI_MODELS.openai_gpt_image_1 ? requestBody : JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`❌ FAL.ai API error for variant ${variantIndex}:`, response.status, errorText);
+      const providerName = model === AI_MODELS.openai_gpt_image_1 ? 'OpenAI' : 'FAL.ai';
+      console.error(`❌ ${providerName} API error for variant ${variantIndex}:`, response.status, errorText);
       return null;
     }
 
@@ -330,7 +576,26 @@ async function generateVariant(
     // Extrakce URL z odpovědi (může se lišit podle modelu)
     let outputUrl: string;
     
-    if (model === FAL_API_MODELS.tryon) {
+    if (model === AI_MODELS.openai_gpt_image_1) {
+      // OpenAI Image Generation API response format: { data: [{ url: "..." | b64_json: "..." }] }
+      if (result.data && Array.isArray(result.data) && result.data[0]) {
+        const imageData = result.data[0];
+        if (imageData.url) {
+          outputUrl = imageData.url;
+          console.log(`✅ OpenAI gpt-image-1 URL extracted: ${outputUrl}`);
+        } else if (imageData.b64_json) {
+          // Convert base64 to data URI
+          outputUrl = `data:image/png;base64,${imageData.b64_json}`;
+          console.log(`✅ OpenAI gpt-image-1 base64 converted to data URI`);
+        } else {
+          console.error('❌ No URL or b64_json in OpenAI response:', imageData);
+          return null;
+        }
+      } else {
+        console.error('❌ Unexpected OpenAI Image Generation response format:', result);
+        return null;
+      }
+    } else if (model === AI_MODELS.tryon) {
       // Fashn Try-On API response format: { images: [{ url: "...", ... }] }
       if (result.images && Array.isArray(result.images) && result.images[0]?.url) {
         outputUrl = result.images[0].url;
@@ -346,7 +611,7 @@ async function generateVariant(
     } else if (result.url) {
       outputUrl = result.url;
     } else {
-      console.error('❌ Unexpected FAL.ai response format:', result);
+      console.error('❌ Unexpected API response format:', result);
       return null;
     }
 
@@ -356,7 +621,7 @@ async function generateVariant(
       model_used: model,
       style: request.style || 'moderní',
       metadata: {
-        prompt_used: model === FAL_API_MODELS.tryon && request.is_clothing_tryon 
+        prompt_used: model === AI_MODELS.tryon && request.is_clothing_tryon 
           ? 'Clothing try-on (image-based)' 
           : (requestBody.prompt || 'No prompt'),
         generation_time: generationTime,
@@ -458,7 +723,49 @@ function getModelSpecificSettings(model: string, request: GrafikRequest): any {
     };
   }
 
-  // Pro obrázky
+  // Speciální nastavení pro FLUX Pro Kontext - vyžaduje image_url (podle dokumentace)
+  if (model === AI_MODELS.context) {
+    const settings: any = {
+      guidance_scale: 3.5,
+      num_images: 1,
+      safety_tolerance: "2",
+      output_format: "jpeg",
+      aspect_ratio: request.aspect_ratio || "1:1"
+    };
+    
+    // FLUX Pro Kontext vyžaduje image_url parametr (ne reference_image_urls)
+    if (request.image_input) {
+      settings.image_url = request.image_input;  // Bude nahrazeno URL ze Storage
+    } else if (request.image_inputs && request.image_inputs.length > 0) {
+      settings.image_url = request.image_inputs[0];  // Bude nahrazeno URL ze Storage
+    }
+    // Jinak necháme settings.image_url undefined pro fallback detekci
+    
+    return settings;
+  }
+
+  // Speciální nastavení pro Ideogram Character - vyžaduje reference_image_urls (podle chyby 422)
+  if (model === AI_MODELS.character) {
+    const settings: any = {
+      guidance_scale: 3.5,
+      num_images: 1,
+      safety_tolerance: "2",
+      output_format: "jpeg",
+      aspect_ratio: request.aspect_ratio || "1:1"
+    };
+    
+    // Ideogram Character vyžaduje reference_image_urls parametr (pole URL)
+    if (request.image_input) {
+      settings.reference_image_urls = [request.image_input];  // Bude nahrazeno URL ze Storage
+    } else if (request.image_inputs && request.image_inputs.length > 0) {
+      settings.reference_image_urls = request.image_inputs;  // Bude nahrazeno URL ze Storage
+    }
+    // Jinak necháme settings.reference_image_urls undefined pro fallback detekci
+    
+    return settings;
+  }
+
+  // Pro ostatní obrázky
   return {
     ...dimensions,
     num_inference_steps: model.includes('lightning') ? 8 : 25,
@@ -570,10 +877,32 @@ function generateRecommendations(request: GrafikRequest, selectedModel: string):
     recommendations.push("⚡ Imagen4 Fast použit - pro ještě lepší výsledky zkuste klíčová slova 'premium', 'professional', 'detailed'");
   } else if (selectedModel.includes('flux/dev')) {
     recommendations.push("🎨 FLUX model pro stylizované výsledky - experimentujte s 'artistic style', 'creative lighting', 'unique perspective'");
+  } else if (selectedModel.includes('flux-pro/kontext')) {
+    if (!request.image_input && (!request.image_inputs || request.image_inputs.length === 0)) {
+      recommendations.push("⚠️ FLUX Pro Kontext vyžaduje vstupní obrázek! Nahrajte obrázek pro kontextové úpravy a transformace");
+    } else {
+      recommendations.push("🏞️ FLUX Pro Kontext aktivní! Provádí kontextové úpravy na základě vašeho vstupního obrázku. Obrázek byl nahrán do úložiště.");
+    }
+  } else if (selectedModel.includes('ideogram/character')) {
+    if (!request.image_input && (!request.image_inputs || request.image_inputs.length === 0)) {
+      recommendations.push("⚠️ Ideogram Character vyžaduje vstupní obrázek postavy! Nahrajte obrázek pro konzistentní generování charakterů");
+    } else {
+      recommendations.push("👤 Ideogram Character aktivní! Generuje konzistentní postavy na základě vašeho referenčního obrázku. Obrázek byl nahrán do úložiště.");
+    }
   }
 
   if (selectedModel.includes('fashn/tryon')) {
     recommendations.push("👔 Clothing Try-On aktivní! Popište přesně: 'červené polo tričko', 'tmavě modré džíny', 'bílé tenisky'");
+  }
+
+  if (selectedModel.includes('gpt-image-1')) {
+    if (request.image_inputs && request.image_inputs.length > 1) {
+      recommendations.push(`🎨 OpenAI GPT Image-1 mixing ${request.image_inputs.length} obrázků! Popište jak je zkombinovat: 'spojit elementy', 'mix stylů', 'vytvoř koláž'`);
+    } else if (request.image_input || (request.image_inputs && request.image_inputs.length === 1)) {
+      recommendations.push("🤖 OpenAI GPT Image-1 image-to-image! Popište změny: 'změň pozadí na tmavé', 'přidej světelné efekty', 'upravit styl na vintage'");
+    } else {
+      recommendations.push("🤖 OpenAI GPT Image-1 text-to-image! Využijte popisná slova jako 'photorealistic', 'detailed texture', 'studio quality' pro nejlepší výsledky");
+    }
   }
 
   // Praktické tipy podle typu obsahu

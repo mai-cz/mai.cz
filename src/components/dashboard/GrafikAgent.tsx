@@ -28,6 +28,8 @@ interface GrafikAgentProps {
 
 interface GrafikRequest {
   image_input?: string;
+  // Multiple images for OpenAI GPT Image-1 mixing
+  image_inputs?: string[]; // Array of base64 images for mixing
   // Clothing try-on specific inputs
   model_image?: string; // Image of the person/model
   garment_image?: string; // Image of the clothing item
@@ -38,6 +40,7 @@ interface GrafikRequest {
   style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
   cta_elements?: string;
   aspect_ratio?: '1:1' | '4:5' | '16:9' | '3:4';
+  quality?: 'low' | 'medium' | 'high' | 'auto'; // Quality for OpenAI GPT Image-1
   branding?: {
     colors?: string;
     fonts?: string;
@@ -45,6 +48,7 @@ interface GrafikRequest {
   };
   video_duration?: number;
   user_id?: string;
+  selected_model?: string; // Specific model selection
 }
 
 interface GrafikVariant {
@@ -84,6 +88,10 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   
+  // Multiple images for OpenAI mixing
+  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  
   // Clothing try-on specific states
   const [modelImage, setModelImage] = useState<File | null>(null);
   const [modelImagePreview, setModelImagePreview] = useState<string | null>(null);
@@ -99,6 +107,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     output_type: 'image',
     style: 'moderní',
     aspect_ratio: '16:9',
+    quality: 'medium',
     video_duration: 6,
     is_clothing_tryon: false,
     branding: {
@@ -112,9 +121,11 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const [results, setResults] = useState<GrafikOutput | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<GrafikVariant | null>(null);
   
-  // History
+  // History with caching
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [historyLastLoaded, setHistoryLastLoaded] = useState<number | null>(null);
+  const [historyCache, setHistoryCache] = useState<HistoryRecord[]>([]);
   
   // Image modal
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -130,10 +141,6 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const credits = { current_balance: 100 }; // Mock credits
   const hasCredits = () => true; // Always return true
   const deductCredits = async () => ({ success: true }); // Mock success
-  
-  // Debug hook data
-  console.log('GrafikAgent loaded successfully');
-  console.log('Credits data:', { credits, hasCredits, deductCredits });
 
   // Handle image upload
   const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -255,6 +262,67 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     });
   }, [toast]);
 
+  // Handle multiple images upload for OpenAI mixing
+  const handleMultipleImagesUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    // Validate file types and sizes
+    const validFiles = files.filter(file => {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Neplatný typ souboru",
+          description: `Soubor ${file.name} není obrázek`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "Soubor je příliš velký",
+          description: `Soubor ${file.name} překračuje limit 10MB`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) return;
+
+    // Limit to max 10 images (OpenAI limit)
+    const limitedFiles = validFiles.slice(0, 10);
+    if (validFiles.length > 10) {
+      toast({
+        title: "Příliš mnoho obrázků",
+        description: "Maximum je 10 obrázků. Vybráno bylo prvních 10.",
+        variant: "destructive",
+      });
+    }
+
+    setUploadedImages(prev => [...prev, ...limitedFiles]);
+
+    // Create previews for all new files
+    limitedFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreviews(prev => [...prev, e.target?.result as string]);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    toast({
+      title: "Obrázky nahrány",
+      description: `Úspěšně nahráno ${limitedFiles.length} obrázků pro mixing`,
+    });
+  }, [toast]);
+
+  // Remove single image from multiple images
+  const removeImageFromMultiple = useCallback((index: number) => {
+    setUploadedImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  }, []);
+
   // Convert image to base64
   const imageToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -299,7 +367,6 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
     // Skip credits check for now
     const requiredCredits = formData.variant_count * (formData.output_type === 'video' ? 5 : 2);
-    console.log(`Would require ${requiredCredits} credits (temporarily skipped)`);
 
     setIsGenerating(true);
     setGenerationProgress(0);
@@ -307,7 +374,6 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
     try {
       // Skip credits deduction for now
-      console.log('Skipping credits deduction for debugging');
 
       // Prepare request data
       let requestData: GrafikRequest = {
@@ -326,8 +392,19 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           requestData.garment_image = base64GarmentImage;
         }
       } else {
-        // Regular mode: add single image if uploaded
-        if (uploadedImage) {
+        // Regular mode: handle multiple images for OpenAI or single image for others
+        if ((formData.selected_model === 'gpt-image-1' || !formData.selected_model) && uploadedImages.length > 1) {
+          // Multiple images for OpenAI mixing
+          const base64Images = await Promise.all(
+            uploadedImages.map(file => imageToBase64(file))
+          );
+          requestData.image_inputs = base64Images;
+        } else if (uploadedImages.length === 1) {
+          // Single image (new array-based approach)
+          const base64Image = await imageToBase64(uploadedImages[0]);
+          requestData.image_input = base64Image;
+        } else if (uploadedImage) {
+          // Fallback for legacy single image upload
           const base64Image = await imageToBase64(uploadedImage);
           requestData.image_input = base64Image;
         }
@@ -337,8 +414,6 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       const progressInterval = setInterval(() => {
         setGenerationProgress(prev => Math.min(prev + 10, 90));
       }, 1000);
-
-      console.log('🎨 Sending request to AI Grafik agent:', requestData);
 
       // Call Supabase Edge Function
       const { data, error } = await supabase.functions.invoke('ai-agent-grafik', {
@@ -359,6 +434,10 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       setResults(data);
       setSelectedVariant(data.variants[0]);
       setActiveTab('results');
+
+      // Invalidovat history cache po úspěšném generování
+      setHistoryLastLoaded(null);
+      setHistoryCache([]);
 
       toast({
         title: "Vizuály vygenerovány!",
@@ -422,12 +501,23 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
-  // Load user history
-  const loadHistory = async () => {
+  // Load user history with intelligent caching
+  const loadHistory = useCallback(async (forceRefresh = false) => {
     if (!user?.id) return;
+    
+    const now = Date.now();
+    const CACHE_DURATION = 5 * 60 * 1000; // 5 minut cache
+    
+    // Použij cache pokud je mladší než 5 minut a není force refresh
+    if (!forceRefresh && historyLastLoaded && (now - historyLastLoaded) < CACHE_DURATION && historyCache.length > 0) {
+      console.log('📋 Using cached history data');
+      setHistory(historyCache);
+      return;
+    }
     
     setIsLoadingHistory(true);
     try {
+      console.log('🔄 Loading fresh history data from database');
       const { data, error } = await supabase
         .from('grafik_generations')
         .select('*')
@@ -441,6 +531,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
       if (data) {
         setHistory(data);
+        setHistoryCache(data); // Uložit do cache
+        setHistoryLastLoaded(now); // Nastavit timestamp
       }
     } catch (error) {
       console.error('Error loading history:', error);
@@ -452,14 +544,14 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     } finally {
       setIsLoadingHistory(false);
     }
-  };
+  }, [user?.id, toast, historyLastLoaded, historyCache]);
 
   // Load history when component mounts or when history tab is accessed
   useEffect(() => {
     if (activeTab === 'history' && user?.id) {
       loadHistory();
     }
-  }, [activeTab, user?.id]);
+  }, [activeTab, user?.id, loadHistory]);
 
   // Open image modal
   const openImageModal = (imageUrl: string) => {
@@ -681,55 +773,98 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       </div>
                     </div>
                   ) : (
-                    /* Regular Mode: Single image upload */
+                    /* Regular Mode: Single or Multiple image upload */
                     <div className="space-y-3">
-                      <Label>Vstupní obrázek (volitelný)</Label>
+                      <Label>
+                        Vstupní obrázky (volitelný)
+                        {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && (
+                          <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">
+                            Max 10 obrázků pro mixing (OpenAI)
+                          </span>
+                        )}
+                      </Label>
+                      
+                      {/* Multiple images grid for uploaded images */}
+                      {imagePreviews.length > 0 && (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                          {imagePreviews.map((preview, index) => (
+                            <div key={index} className="relative">
+                              <img 
+                                src={preview} 
+                                alt={`Obrázek ${index + 1}`} 
+                                className="w-full h-24 object-cover rounded-lg shadow-md"
+                              />
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  removeImageFromMultiple(index);
+                                }}
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {/* Legacy single image preview (fallback) */}
+                      {imagePreview && imagePreviews.length === 0 && (
+                        <div className="space-y-4 relative mb-4">
+                          <div className="relative inline-block">
+                            <img 
+                              src={imagePreview} 
+                              alt="Náhled" 
+                              className="mx-auto max-w-full max-h-64 rounded-lg shadow-md"
+                            />
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setUploadedImage(null);
+                                setImagePreview(null);
+                              }}
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Upload area */}
                       <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center">
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={handleImageUpload}
+                          multiple={formData.selected_model === 'gpt-image-1' || !formData.selected_model}
+                          onChange={(formData.selected_model === 'gpt-image-1' || !formData.selected_model) ? handleMultipleImagesUpload : handleImageUpload}
                           className="hidden"
                           id="image-upload"
                         />
                         <label htmlFor="image-upload" className="cursor-pointer">
-                          {imagePreview ? (
-                            <div className="space-y-4 relative">
-                              <div className="relative inline-block">
-                                <img 
-                                  src={imagePreview} 
-                                  alt="Náhled" 
-                                  className="mx-auto max-w-full max-h-64 rounded-lg shadow-md"
-                                />
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setUploadedImage(null);
-                                    setImagePreview(null);
-                                  }}
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
-                              </div>
+                          <div className="space-y-4">
+                            <Upload className="mx-auto h-12 w-12 text-slate-400" />
+                            <div>
+                              <p className="text-lg font-medium">
+                                {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) ? 
+                                  (imagePreviews.length > 0 ? 'Přidat další obrázky' : 'Nahrát obrázky (1-10)') :
+                                  'Nahrát obrázek'
+                                }
+                              </p>
                               <p className="text-sm text-slate-600 dark:text-slate-400">
-                                Klikněte pro změnu obrázku
+                                {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) ?
+                                  'OpenAI GPT Image-1 umí kombinovat více obrázků do jednoho výsledku' :
+                                  'Produkt, screenshot, logo nebo jiný referenční materiál'
+                                }
                               </p>
                             </div>
-                          ) : (
-                            <div className="space-y-4">
-                              <Upload className="mx-auto h-12 w-12 text-slate-400" />
-                              <div>
-                                <p className="text-lg font-medium">Nahrát obrázek</p>
-                                <p className="text-sm text-slate-600 dark:text-slate-400">
-                                  Produkt, screenshot, logo nebo jiný referenční materiál
-                                </p>
-                              </div>
-                            </div>
-                          )}
+                          </div>
                         </label>
                       </div>
                     </div>
@@ -896,6 +1031,48 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    {/* AI Model Selection */}
+                    <div className="space-y-3">
+                      <Label>AI Model</Label>
+                      <Select 
+                        value={formData.selected_model || 'auto'} 
+                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value === 'auto' ? undefined : value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Automatický výběr (doporučeno)" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="auto">🤖 Automatický výběr (doporučeno)</SelectItem>
+                          
+                          {/* Imagen4 Models - FAL.ai */}
+                          <SelectItem value="fal-ai/imagen4/preview">🔵 Imagen4 Standard - $0.05 (balanced quality)</SelectItem>
+                          <SelectItem value="fal-ai/imagen4/preview/fast">⚡ Imagen4 Fast - $0.04 (cost-effective)</SelectItem>
+                          <SelectItem value="fal-ai/imagen4/preview/ultra">💎 Imagen4 Ultra - $0.06 (highest quality)</SelectItem>
+                          
+                          {/* FLUX Models - FAL.ai */}
+                          <SelectItem value="fal-ai/flux-pro/v1.1-ultra">🎯 FLUX Pro Ultra - realistické scény</SelectItem>
+                          <SelectItem value="fal-ai/flux/dev">🎨 FLUX Dev - stylizované výstupy</SelectItem>
+                          <SelectItem value="fal-ai/flux-pro/kontext">🏞️ FLUX Pro Kontext - kontextové scény</SelectItem>
+                          
+                          {/* Ideogram Models - FAL.ai */}
+                          <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - postavy a texty</SelectItem>
+                          
+                          {/* OpenAI Model */}
+                          <SelectItem value="gpt-image-1">🤖 OpenAI GPT Image-1 - image mixing</SelectItem>
+                          
+                          {/* Clothing Try-On */}
+                          <SelectItem value="fal-ai/fashn/tryon/v1.6">👔 Fashn Try-On v1.6 - clothing try-on</SelectItem>
+                          
+                          {/* Video Models */}
+                          <SelectItem value="fal-ai/kling-video/v2.1/master/text-to-video">🎬 Kling Video v2.1 - krátká videa</SelectItem>
+                          <SelectItem value="fal-ai/veo3">🎥 Veo3 - pokročilá videa</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        💡 Automatický výběr využívá AI logiku pro optimální model podle vašeho zadání a stylu
+                      </p>
+                    </div>
+
                     {/* Style Selection */}
                     <div className="space-y-3">
                       <Label>Styl designu</Label>
@@ -907,13 +1084,13 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           <SelectValue placeholder="Vyberte styl" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="moderní">🔵 Moderní - čistý, minimalistický (Imagen4 Standard)</SelectItem>
-                          <SelectItem value="luxusní">💎 Luxusní - prémiový, sofistikovaný (Imagen4 Ultra)</SelectItem>
-                          <SelectItem value="lifestyle">🌿 Lifestyle - přirozený, autentický (Imagen4 Standard)</SelectItem>
-                          <SelectItem value="cartoon">🎨 Cartoon - ilustrovaný, hravý (FLUX)</SelectItem>
-                          <SelectItem value="cinematic">🎬 Cinematic - dramatický, filmový (Imagen4 Ultra)</SelectItem>
-                          <SelectItem value="techy">⚡ Tech - futuristický, digitální (FLUX)</SelectItem>
-                          <SelectItem value="jiný">✨ Jiný - jedinečný přístup (Imagen4 Standard)</SelectItem>
+                          <SelectItem value="moderní">🔵 Moderní - čistý, minimalistický</SelectItem>
+                          <SelectItem value="luxusní">💎 Luxusní - prémiový, sofistikovaný</SelectItem>
+                          <SelectItem value="lifestyle">🌿 Lifestyle - přirozený, autentický</SelectItem>
+                          <SelectItem value="cartoon">🎨 Cartoon - ilustrovaný, hravý</SelectItem>
+                          <SelectItem value="cinematic">🎬 Cinematic - dramatický, filmový</SelectItem>
+                          <SelectItem value="techy">⚡ Tech - futuristický, digitální</SelectItem>
+                          <SelectItem value="jiný">✨ Jiný - jedinečný přístup</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -936,6 +1113,30 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {/* Quality Selection - only for OpenAI GPT Image-1 */}
+                    {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && (
+                      <div className="space-y-3">
+                        <Label>Kvalita (OpenAI GPT Image-1)</Label>
+                        <Select 
+                          value={formData.quality || 'medium'} 
+                          onValueChange={(value: any) => setFormData(prev => ({ ...prev, quality: value }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Vyberte kvalitu" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="auto">🤖 Auto - automatická optimalizace</SelectItem>
+                            <SelectItem value="low">⚡ Low - nejrychlejší generování</SelectItem>
+                            <SelectItem value="medium">📷 Medium - vyvážená kvalita (default)</SelectItem>
+                            <SelectItem value="high">💎 High - nejvyšší kvalita, pomalejší</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                          High kvalita vytváří detailnější obrázky, ale trvá déle. Auto automaticky optimalizuje podle obsahu.
+                        </p>
+                      </div>
+                    )}
 
                     {/* CTA Elements */}
                     <div className="space-y-3">
@@ -1046,6 +1247,15 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           <span className="font-medium">{formData.style || 'moderní'}</span>
                         </div>
                         <div className="flex justify-between">
+                          <span>AI Model:</span>
+                          <span className="font-medium text-xs">
+                            {formData.selected_model ? 
+                              formData.selected_model.replace('fal-ai/', '').replace('preview/', '') : 
+                              'Automatický výběr'
+                            }
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
                           <span>Počet variant:</span>
                           <span className="font-medium">{formData.variant_count || 1}</span>
                         </div>
@@ -1053,6 +1263,16 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           <span>Poměr stran:</span>
                           <span className="font-medium">{formData.aspect_ratio || '16:9'}</span>
                         </div>
+                        {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && (
+                          <div className="flex justify-between">
+                            <span>Kvalita:</span>
+                            <span className="font-medium">
+                              {formData.quality === 'high' ? 'High' : 
+                               formData.quality === 'low' ? 'Low' : 
+                               formData.quality === 'auto' ? 'Auto' : 'Medium'}
+                            </span>
+                          </div>
+                        )}
                         <div className="flex justify-between border-t pt-2 mt-2">
                           <span>Celková cena:</span>
                           <span className="font-bold text-blue-600 dark:text-blue-400">
@@ -1211,16 +1431,38 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           <TabsContent value="history" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <History className="h-5 w-5" />
-                  Historie generování
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <History className="h-5 w-5" />
+                    Historie generování
+                  </CardTitle>
+                  <div className="flex items-center gap-2">
+                    {historyLastLoaded && (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        Načteno: {new Date(historyLastLoaded).toLocaleTimeString('cs-CZ')}
+                      </span>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => loadHistory(true)}
+                      disabled={isLoadingHistory}
+                      className="text-xs"
+                    >
+                      {isLoadingHistory ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        "🔄 Obnovit"
+                      )}
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 {isLoadingHistory ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="h-8 w-8 animate-spin" />
-                    <span className="ml-2">Načítám historii...</span>
+                    <span className="ml-2">Načítám historii z databáze...</span>
                   </div>
                 ) : history.length === 0 ? (
                   <div className="text-center py-8 text-slate-600 dark:text-slate-400">
@@ -1255,8 +1497,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                             {/* Details */}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between">
-                                <div className="flex-1">
-                                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 line-clamp-2 break-words">
                                     {record.prompt}
                                   </p>
                                   <div className="flex items-center gap-4 mt-2 text-xs text-slate-600 dark:text-slate-400">
@@ -1273,6 +1515,11 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                                       {record.aspect_ratio || '16:9'}
                                     </span>
                                     <span>{record.variant_count}x varianta</span>
+                                    {record.used_model && (
+                                      <span className="flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded text-xs">
+                                        🤖 {record.used_model.replace('fal-ai/', '').replace('preview/', '')}
+                                      </span>
+                                    )}
                                   </div>
                                   <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
                                     {new Date(record.created_at).toLocaleDateString('cs-CZ', {

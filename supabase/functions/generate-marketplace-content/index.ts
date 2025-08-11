@@ -32,6 +32,21 @@ interface GenerationConfig {
   seoOptimization: boolean;
   includeContact: boolean;
   outputFormats: string[];
+  customPrompt?: string;
+}
+
+// Helper function to enhance system prompt with custom user prompt
+function enhanceSystemPrompt(baseSystemPrompt: string, customPrompt?: string): string {
+  if (!customPrompt || customPrompt.trim() === '') {
+    return baseSystemPrompt;
+  }
+  
+  return `${baseSystemPrompt}
+
+🎯 DODATEČNÉ POŽADAVKY OD UŽIVATELE:
+${customPrompt.trim()}
+
+⚠️ DŮLEŽITÉ: Zahrň všechny uživatelské požadavky do výstupu, aniž by to ovlivnilo strukturu nebo kvalitu základního obsahu.`;
 }
 
 // Function to call OpenRouter API
@@ -123,7 +138,7 @@ DETAILNÍ ANALÝZA Z OBRÁZKU (využij vše!):
 
 ÚKOL: Vytvoř inzerát, který využije VŠECHNY dostupné detaily z analýzy obrázku. Buď konkrétní v popisu stavu, rozměrů, materiálů a všech viditelných prvků. Zákazník by si měl po přečtení představit produkt, jako by ho viděl na vlastní oči!`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Sbazar.cz listing
@@ -175,7 +190,7 @@ KOMPLETNÍ ANALÝZA Z OBRÁZKU (využij každý detail!):
 
 INSTRUKCE: Vytvoř strukturovaný Sbazar inzerát s bullet points, který obsahuje VŠECHNY detaily z analýzy. Buď maximálně specifický - uvedí konkrétní rozměry, materiály, stav každé části produktu, funkčnost, kvalitu zpracování. Zákazník musí mít po přečtení pocit, že zná produkt do detailu!`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Facebook/Instagram post
@@ -230,7 +245,7 @@ VYUŽIJ KAŽDÝ DETAIL Z ANALÝZY:
 
 ÚKOL: Vytvoř ${platform} post, který využije VŠECHNY detaily z analýzy obrázku! Buď konkrétní v popisu - materiály, rozměry, stav, funkčnost. Přidej lifestyle context proč by to zákazník chtěl. Vytvoř urgency a social proof. Použij relevantní emojis a hashtags pro český trh!`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Meta Ads content
@@ -292,7 +307,7 @@ PRIMARY TEXT: [125 znaků]
 DESCRIPTION: [detailní popis s analýzou]
 CTA: [doporučené tlačítko]`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate LinkedIn post
@@ -329,7 +344,7 @@ Stav: ${productData.condition}
 Barva: ${imageAnalysis.color || 'neuvedeno'}
 Materiál: ${imageAnalysis.material || 'neuvedeno'}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Pinterest pin
@@ -366,7 +381,7 @@ Stav: ${productData.condition}
 Barva: ${imageAnalysis.color || 'neuvedeno'}
 Velikost: ${imageAnalysis.size || 'neuvedeno'}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Twitter post
@@ -399,7 +414,7 @@ Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Google Ads content
@@ -442,7 +457,7 @@ Kategorie: ${productData.category}
 Stav: ${productData.condition}
 Cena: ${price}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Video Script
@@ -475,7 +490,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Press Release
@@ -506,7 +521,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate TipCars.cz listing
@@ -535,7 +550,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Auto.cz listing
@@ -563,7 +578,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate AAA Auto listing
@@ -591,7 +606,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Mobile.de listing
@@ -619,7 +634,7 @@ Beschreibung: ${productData.description}
 Eigenschaften: ${imageAnalysis.features.join(', ')}
 Zustand: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Motobazar listing
@@ -647,7 +662,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Facebook Marketplace Auto listing
@@ -675,7 +690,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Stav: ${productData.condition}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Blog Post
@@ -711,7 +726,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Newsletter
@@ -742,7 +757,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate TikTok Video description
@@ -778,7 +793,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate YouTube description
@@ -813,7 +828,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Product Description
@@ -851,7 +866,7 @@ Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}
 Značka: ${productData.brand || ''}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Email Marketing
@@ -891,7 +906,7 @@ Popis: ${productData.description}
 Vlastnosti: ${imageAnalysis.features.join(', ')}
 Kategorie: ${productData.category}`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate SMS Message
@@ -923,7 +938,7 @@ Formát:
 Kategorie: ${productData.category}
 Cena: ${price} Kč`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 // Generate Sauto listing
@@ -983,7 +998,7 @@ KOMPLETNÍ ANALÝZA Z OBRÁZKŮ (využij každý detail!):
 
 Zákazník si musí po přečtení udělat jasnou představu o vozidle, jako by si ho prohlédl osobně!`;
 
-  return await callOpenRouter(prompt, systemPrompt);
+  return await callOpenRouter(prompt, enhanceSystemPrompt(systemPrompt, config.customPrompt));
 }
 
 Deno.serve(async (req: Request) => {

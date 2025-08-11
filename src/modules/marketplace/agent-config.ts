@@ -276,7 +276,8 @@ export class MarketplaceAgentConfigManager {
       tone: 'professional',
       autoSeoOptimization: true,
       priceAnalysisEnabled: true,
-      marketResearchEnabled: false
+      marketResearchEnabled: false,
+      customPrompt: ''
     };
   }
 
@@ -506,7 +507,8 @@ export class MarketplaceAgentConfigManager {
           tone: 'professional',
           autoSeoOptimization: true,
           priceAnalysisEnabled: true,
-          marketResearchEnabled: true
+          marketResearchEnabled: true,
+          customPrompt: ''
         };
 
       case 'casual':
@@ -517,7 +519,8 @@ export class MarketplaceAgentConfigManager {
           tone: 'casual',
           autoSeoOptimization: true,
           priceAnalysisEnabled: false,
-          marketResearchEnabled: false
+          marketResearchEnabled: false,
+          customPrompt: ''
         };
 
       case 'premium':
@@ -528,7 +531,8 @@ export class MarketplaceAgentConfigManager {
           tone: 'professional',
           autoSeoOptimization: true,
           priceAnalysisEnabled: true,
-          marketResearchEnabled: true
+          marketResearchEnabled: true,
+          customPrompt: ''
         };
 
       default: // 'general'

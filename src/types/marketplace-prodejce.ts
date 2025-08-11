@@ -199,6 +199,7 @@ export interface MarketplaceAgentConfig {
   language: 'cs' | 'sk' | 'en';
   tone: 'professional' | 'casual' | 'enthusiastic' | 'persuasive' | 'custom';
   customTone?: string;
+  customPrompt?: string;
 }
 
 export type OutputFormat = 
