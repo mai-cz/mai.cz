@@ -12,15 +12,16 @@ export interface RoadmapStats {
   completedItems: number;
   inProgressItems: number;
   plannedItems: number;
+  agentCount: number;
   featureCount: number;
-  backendCount: number;
-  uiuxCount: number;
-  bugfixCount: number;
-  marketingCount: number;
+  webCount: number;
+  videoLongCount: number;
+  videoShortCount: number;
+  distributionCount: number;
+  collaborationCount: number;
   salesCount: number;
-  supportCount: number;
-  internalCount: number;
-  otherCount: number;
+  adminCount: number;
+  devopsCount: number;
   criticalPriorityCount: number;
   highPriorityCount: number;
 }
@@ -34,15 +35,16 @@ export const useRoadmapBacklog = () => {
     completedItems: 0,
     inProgressItems: 0,
     plannedItems: 0,
+    agentCount: 0,
     featureCount: 0,
-    backendCount: 0,
-    uiuxCount: 0,
-    bugfixCount: 0,
-    marketingCount: 0,
+    webCount: 0,
+    videoLongCount: 0,
+    videoShortCount: 0,
+    distributionCount: 0,
+    collaborationCount: 0,
     salesCount: 0,
-    supportCount: 0,
-    internalCount: 0,
-    otherCount: 0,
+    adminCount: 0,
+    devopsCount: 0,
     criticalPriorityCount: 0,
     highPriorityCount: 0,
   });
@@ -67,15 +69,16 @@ export const useRoadmapBacklog = () => {
         completedItems: roadmapItems.filter(item => item.status === 'completed').length,
         inProgressItems: roadmapItems.filter(item => item.status === 'in_progress').length,
         plannedItems: roadmapItems.filter(item => item.status === 'planned').length,
+        agentCount: roadmapItems.filter(item => item.type === 'agent').length,
         featureCount: roadmapItems.filter(item => item.type === 'feature').length,
-        backendCount: roadmapItems.filter(item => item.type === 'backend').length,
-        uiuxCount: roadmapItems.filter(item => item.type === 'uiux').length,
-        bugfixCount: roadmapItems.filter(item => item.type === 'bugfix').length,
-        marketingCount: roadmapItems.filter(item => item.type === 'marketing').length,
+        webCount: roadmapItems.filter(item => item.type === 'web').length,
+        videoLongCount: roadmapItems.filter(item => item.type === 'video-long').length,
+        videoShortCount: roadmapItems.filter(item => item.type === 'video-short').length,
+        distributionCount: roadmapItems.filter(item => item.type === 'distribution').length,
+        collaborationCount: roadmapItems.filter(item => item.type === 'collaboration').length,
         salesCount: roadmapItems.filter(item => item.type === 'sales').length,
-        supportCount: roadmapItems.filter(item => item.type === 'support').length,
-        internalCount: roadmapItems.filter(item => item.type === 'internal').length,
-        otherCount: roadmapItems.filter(item => item.type === 'other').length,
+        adminCount: roadmapItems.filter(item => item.type === 'admin').length,
+        devopsCount: roadmapItems.filter(item => item.type === 'devops').length,
         criticalPriorityCount: roadmapItems.filter(item => item.priority === 'critical').length,
         highPriorityCount: roadmapItems.filter(item => item.priority === 'high').length,
       };

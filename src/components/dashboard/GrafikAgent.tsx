@@ -17,7 +17,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { 
   Upload, ImageIcon, Video, Download, Copy, Loader2, CheckCircle, 
   AlertCircle, Sparkles, Palette, Monitor, Eye, Settings, History,
-  Lightbulb, Target, Wand2, Play, Square, ChevronDown, ArrowRight, X
+  Lightbulb, Target, Wand2, Play, Square, ChevronDown, ArrowRight, X,
+  Lock, Shield, Zap
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -83,6 +84,12 @@ interface HistoryRecord {
 }
 
 const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
+  // Password protection
+  const [isPasswordVerified, setIsPasswordVerified] = useState(false);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [showPasswordAttempt, setShowPasswordAttempt] = useState(false);
+
   const [activeTab, setActiveTab] = useState('input');
   const [isGenerating, setIsGenerating] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
@@ -108,7 +115,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     style: 'moderní',
     aspect_ratio: '16:9',
     quality: 'medium',
-    video_duration: 6,
+    video_duration: 5,
     is_clothing_tryon: false,
     branding: {
       colors: '',
@@ -141,6 +148,30 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const credits = { current_balance: 100 }; // Mock credits
   const hasCredits = () => true; // Always return true
   const deductCredits = async () => ({ success: true }); // Mock success
+
+  // Password verification function
+  const handlePasswordSubmit = () => {
+    const correctPassword = 'bomby';
+    
+    if (passwordInput === correctPassword) {
+      setIsPasswordVerified(true);
+      setPasswordError('');
+      toast({
+        title: "✅ Přístup povolen!",
+        description: "Vítejte v AI Grafik beta verzi",
+      });
+    } else {
+      setPasswordError('Nesprávné heslo. Zkuste to znovu.');
+      setShowPasswordAttempt(true);
+      setPasswordInput('');
+      
+      toast({
+        title: "❌ Nesprávné heslo",
+        description: "Zkuste to znovu s správným heslem",
+        variant: "destructive"
+      });
+    }
+  };
 
   // Handle image upload
   const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -558,6 +589,111 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     setModalImageUrl(imageUrl);
     setIsImageModalOpen(true);
   };
+
+  // If password not verified, show password prompt
+  if (!isPasswordVerified) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+        <div className="container mx-auto px-4 py-8">
+          {/* Header with back button */}
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                onClick={onBack}
+                className="flex items-center gap-2 hover:bg-slate-200 dark:hover:bg-slate-700"
+              >
+                <ArrowRight className="h-4 w-4 rotate-180" />
+                Zpět
+              </Button>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+                  <Shield className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-slate-900 dark:text-white">AI Grafik Agent</h1>
+                  <p className="text-slate-600 dark:text-slate-400">Beta verze - vyžaduje přístupové heslo</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Password prompt card */}
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <Card className="w-full max-w-md mx-auto shadow-xl border-0 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm">
+              <CardHeader className="text-center pb-4">
+                <div className="mx-auto mb-4 p-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full w-fit">
+                  <Lock className="h-8 w-8 text-white" />
+                </div>
+                <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                  Přístup k Beta Verzi
+                </CardTitle>
+                <p className="text-slate-600 dark:text-slate-400">
+                  AI Grafik Agent je v beta testování.<br />
+                  Zadejte přístupové heslo pro pokračování.
+                </p>
+              </CardHeader>
+              
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-slate-700 dark:text-slate-300">
+                    Přístupové heslo
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Zadejte heslo..."
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      setPasswordError('');
+                      setShowPasswordAttempt(false);
+                    }}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        handlePasswordSubmit();
+                      }
+                    }}
+                    className={`${passwordError ? 'border-red-500 focus:border-red-500' : ''}`}
+                  />
+                  
+                  {passwordError && (
+                    <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm mt-2">
+                      <AlertCircle className="h-4 w-4" />
+                      {passwordError}
+                    </div>
+                  )}
+                  
+                  {showPasswordAttempt && (
+                    <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 mt-3">
+                      <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-200 text-sm">
+                        <Zap className="h-4 w-4" />
+                        <span>Tip: Heslo souvisí s výbušninami 💣</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <Button 
+                  onClick={handlePasswordSubmit}
+                  disabled={!passwordInput.trim()}
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium py-3"
+                >
+                  <Shield className="h-4 w-4 mr-2" />
+                  Vstoupit do Beta Verze
+                </Button>
+
+                <div className="text-center text-sm text-slate-500 dark:text-slate-400">
+                  <p>🚀 Generování obrázků a videí pomocí AI</p>
+                  <p>✨ Pokročilé modely: Imagen4, FLUX, OpenAI, Kling</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -985,19 +1121,24 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   {/* Video Duration (only for video) */}
                   {formData.output_type === 'video' && (
                     <div className="space-y-3">
-                      <Label>Délka videa (sekundy)</Label>
-                      <Input
-                        type="number"
-                        min="5"
-                        max="10"
-                        value={formData.video_duration}
-                        onChange={(e) => setFormData(prev => ({ 
+                      <Label>Délka videa</Label>
+                      <Select
+                        value={formData.video_duration?.toString() || "5"}
+                        onValueChange={(value) => setFormData(prev => ({ 
                           ...prev, 
-                          video_duration: parseInt(e.target.value) || 6 
+                          video_duration: parseInt(value) 
                         }))}
-                      />
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Vyberte délku videa" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="5">⚡ 5 sekund - Rychlý preview</SelectItem>
+                          <SelectItem value="10">🎬 10 sekund - Detailní video</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <p className="text-sm text-slate-600 dark:text-slate-400">
-                        Doporučujeme 5-8 sekund pro optimální výsledky
+                        AI video model podporuje pouze 5 nebo 10 sekund
                       </p>
                     </div>
                   )}

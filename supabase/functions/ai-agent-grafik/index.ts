@@ -83,7 +83,7 @@ const AI_MODELS = {
   character: 'fal-ai/ideogram/character',     // Pro generování charakterů, postav a textových prvků
   
   // Video modely (FAL.ai)
-  video_short: 'fal-ai/kling-video/v2.1/master/text-to-video',
+  video_short: 'fal-ai/kling-video/v2.1/pro/image-to-video',
   video_advanced: 'fal-ai/veo3'
 };
 
@@ -210,7 +210,66 @@ Deno.serve(async (req: Request) => {
     const selectedModel = selectOptimalModel(requestData);
     console.log(`🤖 Selected AI model: ${selectedModel}`);
 
-    // Generování všech variant paralelně
+    // Speciální handling pro video generování
+    if (requestData.output_type === 'video') {
+      // Pro video používáme asynchronní zpracování
+      if (!requestData.user_id) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Pro generování videa je vyžadováno přihlášení' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+
+      // Validace vstupního obrázku pro image-to-video
+      if (!requestData.image_input && (!requestData.image_inputs || requestData.image_inputs.length === 0)) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Pro generování videa je vyžadován vstupní obrázek' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+
+      try {
+        // Spustíme video generování asynchronně
+        const jobPromises = Array.from({ length: requestData.variant_count }, (_, index) => 
+          generateVideoAsync(requestData, selectedModel, index + 1, FAL_API_KEY, requestData.user_id!)
+        );
+
+        const jobIds = await Promise.all(jobPromises);
+
+        // Vrátíme úspěšnou odpověď s job IDs
+        return new Response(JSON.stringify({
+          success: true,
+          video_jobs: jobIds.map((jobId, index) => ({
+            job_id: jobId,
+            variant_index: index + 1,
+            status: 'processing'
+          })),
+          message: 'Video generování bylo spuštěno na pozadí. Výsledky budou dostupné za chvíli.',
+          estimated_time: '2-3 minuty'
+        }), {
+          status: 200,
+          headers: corsHeaders,
+        });
+
+      } catch (error) {
+        console.error('❌ Error submitting video jobs:', error);
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Chyba při spouštění video generování' 
+        }), {
+          status: 500,
+          headers: corsHeaders
+        });
+      }
+    }
+
+    // Pro obrázky používáme synchronní zpracování
     const generationPromises = Array.from({ length: requestData.variant_count }, (_, index) => 
       generateVariant(requestData, selectedModel, index + 1, FAL_API_KEY)
     );
@@ -358,6 +417,79 @@ function selectOptimalModel(request: GrafikRequest): string {
 
   // Defaultní volba - Imagen4 Standard pro balanced quality
   return AI_MODELS.standard;
+}
+
+// Asynchronní video generování s webhook
+async function generateVideoAsync(
+  request: GrafikRequest,
+  model: string,
+  variantIndex: number,
+  apiKey: string,
+  userId: string
+): Promise<string> {
+  try {
+    const prompt = buildOptimizedPrompt(request, variantIndex);
+    const modelSettings = getModelSpecificSettings(model, request);
+    
+    let requestBody: any = {
+      prompt: prompt,
+      ...modelSettings
+    };
+
+    // Pro image-to-video model musíme nahrát vstupní obrázek
+    if (request.image_input) {
+      const imageUrl = await uploadImageToStorage(request.image_input, `video_input_${variantIndex}.png`);
+      if (!imageUrl) {
+        throw new Error('Failed to upload input image for video generation');
+      }
+      requestBody.image_url = imageUrl;
+    } else if (request.image_inputs && request.image_inputs.length > 0) {
+      const imageUrl = await uploadImageToStorage(request.image_inputs[0], `video_input_${variantIndex}.png`);
+      if (!imageUrl) {
+        throw new Error('Failed to upload input image for video generation');
+      }
+      requestBody.image_url = imageUrl;
+    } else {
+      throw new Error('Image-to-video model requires an input image');
+    }
+
+    // Submit async job to FAL.ai
+    const response = await fetch(`https://queue.fal.run/${model}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      throw new Error(`FAL.ai queue error: ${response.status}`);
+    }
+
+    const queueResult = await response.json();
+    const requestId = queueResult.request_id;
+
+    // Uložíme job ID do databáze pro polling
+    await supabase
+      .from('video_generation_jobs')
+      .insert({
+        job_id: requestId,
+        user_id: userId,
+        model_used: model,
+        prompt: prompt,
+        variant_index: variantIndex,
+        status: 'processing',
+        created_at: new Date().toISOString()
+      });
+
+    console.log(`📹 Video generation job ${requestId} submitted for variant ${variantIndex}`);
+    return requestId;
+
+  } catch (error) {
+    console.error(`❌ Error submitting video job for variant ${variantIndex}:`, error);
+    throw error;
+  }
 }
 
 // Generování jedné varianty
@@ -718,8 +850,10 @@ function getModelSpecificSettings(model: string, request: GrafikRequest): any {
   const dimensions = aspectRatioMap[request.aspect_ratio || '16:9'];
 
   if (model.includes('video')) {
+    // Kling video podporuje pouze 5 nebo 10 sekund
+    const validDuration = request.video_duration === 10 ? 10 : 5; // Default 5s
     return {
-      duration: request.video_duration || 6,
+      duration: validDuration,
       fps: 24,
       motion_strength: 0.8,
       ...dimensions

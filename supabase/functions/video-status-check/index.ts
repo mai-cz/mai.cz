@@ -1,0 +1,192 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+// CORS headers
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Content-Type': 'application/json',
+};
+
+// Initialize Supabase client
+const supabaseUrl = Deno.env.get('SUPABASE_URL');
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+Deno.serve(async (req: Request) => {
+  // Handle CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: 'Only GET and POST methods are allowed' 
+    }), {
+      status: 405,
+      headers: corsHeaders
+    });
+  }
+
+  try {
+    const FAL_API_KEY = Deno.env.get('FAL_API_KEY');
+    if (!FAL_API_KEY) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'FAL.ai API klíč není nakonfigurován' 
+      }), {
+        status: 500,
+        headers: corsHeaders
+      });
+    }
+
+    if (req.method === 'GET') {
+      // Get user's video jobs status
+      const url = new URL(req.url);
+      const userId = url.searchParams.get('user_id');
+
+      if (!userId) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'user_id je povinný' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+
+      // Fetch user's processing/completed video jobs
+      const { data: jobs, error } = await supabase
+        .from('video_generation_jobs')
+        .select('*')
+        .eq('user_id', userId)
+        .in('status', ['processing', 'completed', 'failed'])
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error('❌ Database error:', error);
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'Chyba při načítání job statusu' 
+        }), {
+          status: 500,
+          headers: corsHeaders
+        });
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        jobs: jobs || []
+      }), {
+        status: 200,
+        headers: corsHeaders,
+      });
+    }
+
+    if (req.method === 'POST') {
+      // Check and update specific job status
+      const { job_ids } = await req.json();
+
+      if (!job_ids || !Array.isArray(job_ids)) {
+        return new Response(JSON.stringify({ 
+          success: false, 
+          error: 'job_ids array je povinný' 
+        }), {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+
+      const updatedJobs = [];
+
+      for (const jobId of job_ids) {
+        try {
+          // Check job status on FAL.ai
+          const response = await fetch(`https://queue.fal.run/requests/${jobId}/status`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Key ${FAL_API_KEY}`,
+            },
+          });
+
+          if (!response.ok) {
+            console.error(`❌ FAL.ai status check failed for job ${jobId}:`, response.status);
+            continue;
+          }
+
+          const statusResult = await response.json();
+          
+          // Update job in database based on status
+          let updateData: any = {
+            status: statusResult.status,
+            updated_at: new Date().toISOString()
+          };
+
+          if (statusResult.status === 'COMPLETED' && statusResult.response_url) {
+            // Fetch the result
+            const resultResponse = await fetch(statusResult.response_url, {
+              headers: {
+                'Authorization': `Key ${FAL_API_KEY}`,
+              },
+            });
+
+            if (resultResponse.ok) {
+              const result = await resultResponse.json();
+              
+              let videoUrl = null;
+              if (result.video) {
+                videoUrl = result.video.url || result.video;
+              } else if (result.url) {
+                videoUrl = result.url;
+              }
+
+              if (videoUrl) {
+                updateData.result_url = videoUrl;
+                updateData.status = 'completed';
+              }
+            }
+          } else if (statusResult.status === 'FAILED') {
+            updateData.status = 'failed';
+            updateData.error_message = statusResult.error || 'Unknown error';
+          }
+
+          // Update database
+          const { data: updatedJob, error: updateError } = await supabase
+            .from('video_generation_jobs')
+            .update(updateData)
+            .eq('job_id', jobId)
+            .select()
+            .single();
+
+          if (!updateError && updatedJob) {
+            updatedJobs.push(updatedJob);
+          }
+
+        } catch (error) {
+          console.error(`❌ Error checking job ${jobId}:`, error);
+        }
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        updated_jobs: updatedJobs
+      }), {
+        status: 200,
+        headers: corsHeaders,
+      });
+    }
+
+  } catch (error) {
+    console.error('❌ Video status check error:', error);
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: 'Neočekávaná chyba při kontrole statusu' 
+    }), {
+      status: 500,
+      headers: corsHeaders
+    });
+  }
+});

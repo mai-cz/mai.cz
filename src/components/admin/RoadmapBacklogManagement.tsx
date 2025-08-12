@@ -20,7 +20,15 @@ import {
   MoreHorizontal,
   GripVertical,
   Code,
-  DollarSign
+  DollarSign,
+  Bot,
+  Globe,
+  Video,
+  Play,
+  Share2,
+  Handshake,
+  UserPlus,
+  Settings
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoadmapBacklog, type RoadmapItem } from "@/hooks/useRoadmapBacklog";
@@ -177,9 +185,21 @@ const SortableKanbanCard: React.FC<SortableItemProps> = ({
       )}
       
       <div className="mt-2 pt-2 border-t border-border dark:border-border">
-        <span className="text-xs text-gray-500 dark:text-muted-foreground">
-          Vytvořeno: {getUserEmail(item.created_by || '')}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${categoryColors[item.type]} text-white`}>
+            {categoryIcons[item.type]}
+            {item.type === 'agent' ? 'Agent' :
+             item.type === 'feature' ? 'Funkce' :
+             item.type === 'web' ? 'Web' :
+             item.type === 'video-long' ? 'Video Long' :
+             item.type === 'video-short' ? 'Video Short' :
+             item.type === 'distribution' ? 'Distribuce' :
+             item.type === 'collaboration' ? 'Spolupráce' :
+             item.type === 'sales' ? 'Sales' :
+             item.type === 'admin' ? 'Admin' :
+             item.type === 'devops' ? 'DevOPS' : item.type}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -332,27 +352,29 @@ const RoadmapBacklogManagement = () => {
   );
 
   const categoryIcons = {
+    agent: <Bot className="h-3 w-3" />,
     feature: <Target className="h-3 w-3" />,
-    backend: <Code className="h-3 w-3" />,
-    uiux: <Palette className="h-3 w-3" />,
-    bugfix: <Bug className="h-3 w-3" />,
-    marketing: <TrendingUp className="h-3 w-3" />,
+    web: <Globe className="h-3 w-3" />,
+    'video-long': <Video className="h-3 w-3" />,
+    'video-short': <Play className="h-3 w-3" />,
+    distribution: <Share2 className="h-3 w-3" />,
+    collaboration: <Handshake className="h-3 w-3" />,
     sales: <DollarSign className="h-3 w-3" />,
-    support: <Users className="h-3 w-3" />,
-    internal: <Building className="h-3 w-3" />,
-    other: <MoreHorizontal className="h-3 w-3" />,
+    admin: <Settings className="h-3 w-3" />,
+    devops: <Code className="h-3 w-3" />,
   };
 
   const categoryColors = {
+    agent: 'bg-purple-500',
     feature: 'bg-blue-500',
-    backend: 'bg-green-500',
-    uiux: 'bg-purple-500',
-    bugfix: 'bg-red-500',
-    marketing: 'bg-orange-500',
+    web: 'bg-green-500',
+    'video-long': 'bg-red-500',
+    'video-short': 'bg-pink-500',
+    distribution: 'bg-orange-500',
+    collaboration: 'bg-cyan-500',
     sales: 'bg-yellow-500',
-    support: 'bg-cyan-500',
-    internal: 'bg-gray-500',
-    other: 'bg-pink-500',
+    admin: 'bg-gray-500',
+    devops: 'bg-indigo-500',
   };
 
   const priorityColors = {
@@ -611,15 +633,16 @@ const RoadmapBacklogManagement = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Všechny kategorie</SelectItem>
-                  <SelectItem value="feature">Feature</SelectItem>
-                  <SelectItem value="backend">Backend</SelectItem>
-                  <SelectItem value="uiux">UI/UX</SelectItem>
-                  <SelectItem value="bugfix">Bug/Fix</SelectItem>
-                  <SelectItem value="marketing">Marketing</SelectItem>
-                  <SelectItem value="sales">Sales</SelectItem>
-                  <SelectItem value="support">Support/Komunita</SelectItem>
-                  <SelectItem value="internal">Interní</SelectItem>
-                  <SelectItem value="other">Jiné</SelectItem>
+                  <SelectItem value="agent">Agent</SelectItem>
+                  <SelectItem value="feature">Funkce / Feature</SelectItem>
+                  <SelectItem value="web">Web</SelectItem>
+                  <SelectItem value="video-long">Video: Youtube Long</SelectItem>
+                  <SelectItem value="video-short">Video: Youtube Short</SelectItem>
+                  <SelectItem value="distribution">Distribuce / Business Dev</SelectItem>
+                  <SelectItem value="collaboration">Spolupráce / Collab</SelectItem>
+                  <SelectItem value="sales">Sales / Affiliate</SelectItem>
+                  <SelectItem value="admin">Ostatní / Admin</SelectItem>
+                  <SelectItem value="devops">DevOPS</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -770,15 +793,16 @@ const RoadmapBacklogManagement = () => {
                         <SelectValue placeholder="Vyberte kategorii" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="feature">Feature</SelectItem>
-                        <SelectItem value="backend">Backend</SelectItem>
-                        <SelectItem value="uiux">UI/UX</SelectItem>
-                        <SelectItem value="bugfix">Bug/Fix</SelectItem>
-                        <SelectItem value="marketing">Marketing</SelectItem>
-                        <SelectItem value="sales">Sales</SelectItem>
-                        <SelectItem value="support">Support/Komunita</SelectItem>
-                        <SelectItem value="internal">Interní</SelectItem>
-                        <SelectItem value="other">Jiné</SelectItem>
+                        <SelectItem value="agent">Agent</SelectItem>
+                        <SelectItem value="feature">Funkce / Feature</SelectItem>
+                        <SelectItem value="web">Web</SelectItem>
+                        <SelectItem value="video-long">Video: Youtube Long</SelectItem>
+                        <SelectItem value="video-short">Video: Youtube Short</SelectItem>
+                        <SelectItem value="distribution">Distribuce / Business Dev</SelectItem>
+                        <SelectItem value="collaboration">Spolupráce / Collab</SelectItem>
+                        <SelectItem value="sales">Sales / Affiliate</SelectItem>
+                        <SelectItem value="admin">Ostatní / Admin</SelectItem>
+                        <SelectItem value="devops">DevOPS</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
