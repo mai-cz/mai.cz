@@ -223,11 +223,11 @@ const OverviewPage = ({
       action: () => navigate('/dashboard/komunita')
     },
     {
-      title: 'Vyzkoušejte Monstera agenta',
-      description: 'AI asistent pro tvorbu inzerátů z fotek',
+      title: 'Vyzkoušejte AI Grafik',
+      description: 'Profesionální vizuální designér s 12 use-casy',
       icon: <Brain className="h-5 w-5" />,
       color: 'text-emerald-600',
-      action: () => navigate('/dashboard/agent/monstera')
+      action: () => navigate('/dashboard/agent/ai-grafik')
     },
     {
       title: 'Vyzkoušejte LinkedIn Post',

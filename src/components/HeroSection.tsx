@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
 import { heroColorSchemes, combineThemeClasses } from "@/lib/hero-themes";
 import { logErrorToDatabase } from "@/utils/errorLogging";
+import Spline from '@splinetool/react-spline';
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -150,6 +151,19 @@ const HeroSection = () => {
               >
                 Proč to funguje
               </Button>
+            </div>
+          </div>
+          
+          {/* Spline 3D Scene */}
+          <div className="max-w-4xl mx-auto mb-12 h-[320px] md:h-[400px] relative overflow-hidden">
+            <div className="w-full h-[400px] md:h-[500px] relative -mb-[80px] md:-mb-[100px]">
+              <Spline
+                scene="https://prod.spline.design/NDBk5SljZMIKBRKO/scene.splinecode"
+                style={{ 
+                  width: '100%', 
+                  height: '100%'
+                }}
+              />
             </div>
           </div>
           

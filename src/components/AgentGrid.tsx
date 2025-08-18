@@ -65,6 +65,31 @@ const AgentGrid = () => {
   // Featured agents with clean, professional data structure
   const featuredAgents = [
     {
+      id: 5,
+      name: "AI Grafik",
+      description: "Profesionální AI vizuální designér pro scroll-stopping obsah s 12 specializovanými use-casy. Vytváří hyperrealistické produktové fotky, sociální reklamy, krátká videa a pokročilé editace pro maximální engagement.",
+      category: "AI nástroje",
+      slug: "ai-grafik",
+      features: [
+        "12 specializovaných use-casů (try-on, interiéry, reklamy, videa)",
+        "Hyperrealistické produktové fotky a lifestyle scény",
+        "Facebook/Instagram ad creative s CTA elementy",
+        "Krátká produktová videa (5–10 s) a editace fotek"
+      ],
+      outputs: [
+        "Scroll-stopping vizuály pro sociální sítě",
+        "Profesionální produktové fotky a infografiky",
+        "Clickbaitové thumbnaily a luxusní reklamy",
+        "Produktová videa s hudbou a textem"
+      ],
+      timeSavingsPerMonth: 25,
+      moneySavingsPerMonth: 20000,
+      roi: 380,
+      icon: Palette,
+      avatar: "/ai-chatbot.png",
+      rating: 4.8
+    },
+    {
       id: 1,
       name: "Monstera Agent",
       description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu či služby a vytvoří na míru obsah, příspěvky, posty a reklamy pro různé platformy - sociální sítě, inzertní portály, tržiště i blogové články.",

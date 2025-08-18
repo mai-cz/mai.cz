@@ -38,7 +38,7 @@ const AgentHero = ({ agent, onTryAgent, totalUsers }: AgentHeroProps) => {
             </Badge>
 
             {/* Agent avatar for specific agents */}
-            {(agent.slug === 'monstera' || agent.slug === 'reality-auto-asistent' || agent.slug === 'socialni-showman' || agent.slug === 'eshop-copy-architect') && (
+            {(agent.slug === 'monstera' || agent.slug === 'reality-auto-asistent' || agent.slug === 'socialni-showman' || agent.slug === 'eshop-copy-architect' || agent.slug === 'ai-grafik') && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -52,6 +52,7 @@ const AgentHero = ({ agent, onTryAgent, totalUsers }: AgentHeroProps) => {
                       agent.slug === 'reality-auto-asistent' ? "/automoto-agent.png" :
                       agent.slug === 'socialni-showman' ? "/socialni-showman.png" :
                       agent.slug === 'eshop-copy-architect' ? "/eshop-mag.png" :
+                      agent.slug === 'ai-grafik' ? "/ai-chatbot.png" :
                       "/monstera-agent.png"
                     }
                     alt={agent.name} 

@@ -290,7 +290,7 @@ const ConfigureAgentPage = () => {
   }
 
   // Speciální handling pro Grafik Agenta
-  if (agent && agent.slug === 'grafik') {
+  if (agent && (agent.slug === 'grafik' || agent.slug === 'ai-grafik')) {
     return (
       <GrafikAgent 
         agentSlug={agent.slug}

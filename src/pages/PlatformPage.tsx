@@ -37,6 +37,7 @@ import {
   Package,
   Star,
   Briefcase,
+  Palette,
   Home
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -86,19 +87,19 @@ const useCases = [
     available: true
   },
   {
-    icon: Users,
-    title: "Sociální Showman",
-    description: "Promění jakýkoli produkt, službu nebo nápad na poutavý obsah pro sociální sítě s viral potenciálem",
-    value: "30h/měsíc",
+    icon: Palette,
+    title: "AI Grafik",
+    description: "Profesionální AI vizuální designér pro scroll-stopping obsah s 12 specializovanými use-casy",
+    value: "25h/měsíc",
     savings: "20 000 Kč",
-    example: "Popíšete svůj produkt nebo službu - agent vytvoří sérii postů pro Instagram, TikTok i LinkedIn s viral hooks, hashtagy a časovým plánem publikování.",
-    realistic: "Nemusíte vymýšlet co napsat každý den. Agent vám připraví obsah ve vašem stylu a navrhne trendy, které skutečně fungují a zvyšují engagement.",
-    features: "Viral storytelling struktura • Engagement optimization • Optimální časy pro publishing • Cross-platform adaptace",
-    outputs: "Připravené posty s CTA a hashtagy • Návrhy visual contentů • Časový plán publikování • Trendy hooks",
+    example: "Vyberte use-case (try-on, produktové fotky, sociální reklamy, videa), nahrajte materiály a popište co potřebujete - AI vytvoří přesně to, co potřebujete od hyperrealistických interiérů po clickbaitové thumbnaily.",
+    realistic: "Profesionální vizuály za zlomek ceny designéra. Z jedné fotky nebo nápadu dostanete scroll-stopping obsah připravený k použití za minuty.",
+    features: "12 specializovaných use-casů (try-on, interiéry, reklamy, videa) • Hyperrealistické produktové fotky a lifestyle scény • Facebook/Instagram ad creative s CTA elementy • Krátká produktová videa (5–10 s) a editace fotek",
+    outputs: "Scroll-stopping vizuály pro sociální sítě • Profesionální produktové fotky a infografiky • Clickbaitové thumbnaily a luxusní reklamy • Produktová videa s hudbou a textem",
     color: "from-purple-500 to-pink-500",
-    screenshot: "/socialni-showman.png",
-    avatar: "/socialni-showman.png",
-    available: false
+    screenshot: "/ai-chatbot.png",
+    avatar: "/ai-chatbot.png",
+    available: true
   },
   {
     icon: PieChart,
@@ -154,7 +155,7 @@ const platformFeatures = [
     icon: Bot,
     title: "AI Agenti",
     description: "Specializovaní asistenti pro různé úkoly",
-    detail: "Každý agent je navržený pro konkrétní typ práce - marketing, podporu, analýzy. Nemusíte se učit složité prompty, prostě popíšete co potřebujete.",
+    detail: "Každý agent je navržený pro konkrétní typ práce - marketing, podporu, analýzy. Nemusíte se učit složité prompty, prostě popíšete co potřebujete. Příklady: Monstera Agent, AI Grafik.",
     color: "from-blue-500 to-purple-500",
     link: "/agenti",
     screenshot: "/platforma-agenti.png"

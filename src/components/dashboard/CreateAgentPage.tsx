@@ -71,9 +71,9 @@ const CreateAgentPage = () => {
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
-    "Monstera Agent": { newName: "Monstera Agent", order: 1 },
-    "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
-    "Grafik": { newName: "AI Grafik", order: 2 },
+    "AI Grafik": { newName: "AI Grafik", order: 1 },
+    "Monstera Agent": { newName: "Monstera Agent", order: 2 },
+    "Marketplace Prodejce": { newName: "Monstera Agent", order: 2 },
     "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
     "Sociální Showman": { newName: "Sociální showman", order: 4 },
     "E-shop Copy Architect": { newName: "E-shop Mág", order: 5 },
@@ -218,9 +218,8 @@ const CreateAgentPage = () => {
   // Check if agent is available 
   const isAgentAvailable = (agent: Agent) => {
     return agent.name === "Monstera Agent" || 
-           agent.name === "Grafik" || 
            agent.name === "AI Grafik" ||
-           agent.slug === "grafik";
+           agent.slug === "ai-grafik";
   };
 
   // Spotify-style Agent Tile Card
@@ -229,9 +228,9 @@ const CreateAgentPage = () => {
     
     const handleUseAgent = () => {
       if (isAvailable) {
-        // Speciální handling pro Grafik agenta
-        if (agent.name === "Grafik" || agent.name === "AI Grafik" || agent.slug === "grafik") {
-          navigate(`/dashboard/agent/grafik`);
+        // Speciální handling pro AI Grafik agenta
+        if (agent.name === "AI Grafik" || agent.slug === "ai-grafik") {
+          navigate(`/dashboard/agent/ai-grafik`);
         } else {
           navigate(`/dashboard/agent/${agent.slug}`);
         }
@@ -291,7 +290,13 @@ const CreateAgentPage = () => {
               "group-hover:scale-110 transition-transform duration-300",
               "overflow-hidden"
             )}>
-              {agent.name === "Monstera Agent" ? (
+              {agent.name === "AI Grafik" ? (
+                <img 
+                  src="/ai-chatbot.png" 
+                  alt="AI Grafik" 
+                  className="w-full h-full object-cover"
+                />
+              ) : agent.name === "Monstera Agent" ? (
                 <img 
                   src="/monstera-agent.png" 
                   alt="Monstera Agent" 
@@ -333,7 +338,7 @@ const CreateAgentPage = () => {
                 {agent.description}
               </p>
               
-              {/* Key Features - only for Monstera Agent */}
+              {/* Key Features - for Monstera Agent and AI Grafik */}
               {agent.name === "Monstera Agent" && (
                 <div className="mb-4">
                   <div className="grid grid-cols-1 gap-2">
@@ -348,6 +353,25 @@ const CreateAgentPage = () => {
                     <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                       <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
                       Přizpůsobení vaší identitě a stylu
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {agent.name === "AI Grafik" && (
+                <div className="mb-4">
+                  <div className="grid grid-cols-1 gap-2">
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
+                      12 specializovaných use-casů
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
+                      Hyperrealistické produktové fotky
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
+                      Krátká produktová videa (5-10s)
                     </div>
                   </div>
                 </div>

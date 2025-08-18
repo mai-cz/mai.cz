@@ -36,17 +36,18 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
 
   // Agent name mappings according to required order and renames
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
-    "Monstera Agent": { newName: "Monstera Agent", order: 1 },
-    "Marketplace Prodejce": { newName: "Monstera Agent", order: 1 },
-    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 2 },
-    "Sociální Showman": { newName: "Sociální showman", order: 3 },
-    "E-shop Copy Architect": { newName: "E-shop Mág", order: 4 },
-    "Reklamní Komando": { newName: "Reklamní komando", order: 5 },
-    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 6 },
-    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 7 },
-    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 8 },
-    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 9 },
-    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 10 }
+    "AI Grafik": { newName: "AI Grafik", order: 1 },
+    "Monstera Agent": { newName: "Monstera Agent", order: 2 },
+    "Marketplace Prodejce": { newName: "Monstera Agent", order: 2 },
+    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
+    "Sociální Showman": { newName: "Sociální showman", order: 4 },
+    "E-shop Copy Architect": { newName: "E-shop Mág", order: 5 },
+    "Reklamní Komando": { newName: "Reklamní komando", order: 6 },
+    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 7 },
+    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 8 },
+    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 9 },
+    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 10 },
+    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 11 }
   };
 
   // Get real agent data functions
@@ -248,10 +249,11 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                 </div>
                 
                 <div className="flex items-center gap-3 mb-4">
-                  {(agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
+                  {(agent.name === "AI Grafik" || agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
                     <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg">
                       <img 
                         src={
+                          agent.name === "AI Grafik" ? "/ai-chatbot.png" :
                           agent.name === "Monstera Agent" ? "/monstera-agent.png" :
                           agent.name === "Reality a Auto Asistent" ? "/automoto-agent.png" :
                           agent.name === "Sociální showman" ? "/socialni-showman.png" :

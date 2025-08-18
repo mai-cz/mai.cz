@@ -95,6 +95,20 @@ interface GrafikRequest {
   model_image?: string; // Base64 obrázek osoby/modelu
   garment_image?: string; // Base64 obrázek oblečení
   is_clothing_tryon?: boolean; // Flag pro clothing try-on mód
+  // Nově: konkrétní use-case (řídí model i prompt)
+    use_case?:
+    | 'try_on'
+    | 'interior_photos'
+    | 'product_photos' 
+    | 'product_video'
+    | 'social_ad'
+    | 'luxury_brand_ad'
+    | 'billboard_product'
+    | 'product_infographic'
+    | 'banners_flyers'
+    | 'photo_edit_inpainting'
+    | 'youtube_tiktok_thumbnail'
+    | 'collage_story';
   text_description: string; // Textové zadání scény (volitelné pro clothing try-on)
   variant_count: number; // 1-4 varianty
   output_type: 'image' | 'video'; // Obrázek nebo video
@@ -128,6 +142,76 @@ interface GrafikOutput {
   recommendations?: string[];
 }
 
+// Mapování use-case -> doporučený model a typ výstupu + prompt builder
+const USE_CASES: Record<string, { model: string; output_type: 'image' | 'video'; buildPrompt: (r: GrafikRequest) => string; requiresImage?: boolean; setTryOn?: boolean; } > = {
+  try_on: {
+    model: AI_MODELS.tryon,
+    output_type: 'image',
+    setTryOn: true,
+    requiresImage: true,
+    buildPrompt: (r) => r.text_description || 'Virtual clothing try-on'
+  },
+  interior_photos: {
+    model: AI_MODELS.realistic,
+    output_type: 'image',
+    buildPrompt: (r) => `Hyperrealistic interior photograph with furniture: ${r.text_description}. Studio lighting, commercial photography, natural textures, high-end materials, photorealistic.`
+  },
+  product_photos: {
+    model: AI_MODELS.realistic,
+    output_type: 'image',
+    buildPrompt: (r) => `Photorealistic product photo in various environments: ${r.text_description}. Professional product photography, crisp focus, soft shadows, realistic reflections.`
+  },
+  product_video: {
+    model: AI_MODELS.video_short,
+    output_type: 'video',
+    requiresImage: true,
+    buildPrompt: (r) => `Create a short product video with music and dynamic captions: ${r.text_description}. Smooth camera motion, high contrast, engaging composition, add concise overlay text and upbeat background music.`
+  },
+  social_ad: {
+    model: AI_MODELS.ultra,
+    output_type: 'image',
+    buildPrompt: (r) => `Facebook/Instagram ad creative: product, bold headline text and clear CTA button. ${r.text_description}. High contrast, scroll-stopping, conversion-optimized layout.`
+  },
+  luxury_brand_ad: {
+    model: AI_MODELS.ultra,
+    output_type: 'image',
+    buildPrompt: (r) => `Luxury brand style advertisement: minimalism, premium look, refined typography, subtle lighting. ${r.text_description}. Elegant negative space, sophisticated color palette.`
+  },
+  billboard_product: {
+    model: AI_MODELS.context,
+    output_type: 'image',
+    requiresImage: true,
+    buildPrompt: (r) => `Photorealistic billboard/poster placement in a real street: ${r.text_description}. Realistic perspective, lighting match, natural surroundings.`
+  },
+  product_infographic: {
+    model: AI_MODELS.stylized,
+    output_type: 'image',
+    buildPrompt: (r) => `Product infographic: show product with highlighted key benefits, clean icons and labeled callouts. ${r.text_description}. Clear hierarchy, legible typography, high contrast.`
+  },
+  banners_flyers: {
+    model: AI_MODELS.standard,
+    output_type: 'image',
+    buildPrompt: (r) => `Banner/flyer graphic: ${r.text_description}. Clean layout, readable typography, strong focal point, balanced whitespace.`
+  },
+  photo_edit_inpainting: {
+    model: AI_MODELS.context,
+    output_type: 'image',
+    requiresImage: true,
+    buildPrompt: (r) => `Photo editing: ${r.text_description}. Remove background or unwanted objects, seamless inpainting with natural lighting and textures.`
+  },
+  youtube_tiktok_thumbnail: {
+    model: AI_MODELS.ultra,
+    output_type: 'image',
+    buildPrompt: (r) => `YouTube/TikTok thumbnail in clickbait style: ${r.text_description}. Bold title text, expressive facial/emotional cues if people present, high contrast, vivid colors, thick outlines, strong subject isolation.`
+  },
+  collage_story: {
+    model: AI_MODELS.openai_gpt_image_1,
+    output_type: 'image',
+    requiresImage: true,
+    buildPrompt: (r) => `Create a visual story or collage by mixing and combining multiple images: ${r.text_description}. Seamless integration, coherent narrative flow, creative composition that tells a story or shows progression.`
+  }
+};
+
 Deno.serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -147,6 +231,16 @@ Deno.serve(async (req: Request) => {
 
   try {
     const requestData: GrafikRequest = await req.json();
+
+    // Aplikace use-case (odvodíme model a typ výstupu a případně upravíme flagy)
+    const uc = requestData.use_case && USE_CASES[requestData.use_case];
+    const resolvedOutputType: 'image' | 'video' = (requestData.output_type as any) || uc?.output_type || 'image';
+    const resolvedSelectedModel = requestData.selected_model || uc?.model;
+    const resolvedIsTryOn = requestData.use_case === 'try_on' || uc?.setTryOn || false;
+
+    // Propagate resolved flags back to request object for downstream helpers
+    requestData.output_type = resolvedOutputType;
+    requestData.is_clothing_tryon = resolvedIsTryOn;
 
     // Validace vstupních dat
     if (requestData.is_clothing_tryon) {
@@ -194,10 +288,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    console.log(`🎨 AI Grafik: Generating ${requestData.variant_count} ${requestData.output_type} variants`);
+    console.log(`🎨 AI Grafik: Generating ${requestData.variant_count} ${resolvedOutputType} variants`);
     console.log(`📝 Description: ${requestData.text_description}`);
     console.log(`🎭 Style: ${requestData.style || 'moderní'}`);
-    console.log(`👔 Clothing try-on: ${requestData.is_clothing_tryon ? 'Yes' : 'No'}`);
+    console.log(`👔 Clothing try-on: ${resolvedIsTryOn ? 'Yes' : 'No'}`);
 
     const startTime = Date.now();
     const results: GrafikOutput = {
@@ -206,12 +300,12 @@ Deno.serve(async (req: Request) => {
       recommendations: []
     };
 
-    // Výběr nejlepšího modelu podle účelu
-    const selectedModel = selectOptimalModel(requestData);
+    // Výběr nejlepšího modelu podle účelu / use-case
+    const selectedModel = resolvedSelectedModel || selectOptimalModel(requestData);
     console.log(`🤖 Selected AI model: ${selectedModel}`);
 
     // Speciální handling pro video generování
-    if (requestData.output_type === 'video') {
+    if (resolvedOutputType === 'video') {
       // Pro video používáme asynchronní zpracování
       if (!requestData.user_id) {
         return new Response(JSON.stringify({ 
@@ -322,6 +416,10 @@ Deno.serve(async (req: Request) => {
 // Výběr optimálního AI modelu podle zadání
 function selectOptimalModel(request: GrafikRequest): string {
   const { style, output_type, text_description, is_clothing_tryon, model_image, garment_image, selected_model } = request;
+  // Use-case explicit mapping has priority just below explicit selected_model
+  if (request.use_case && USE_CASES[request.use_case]) {
+    return USE_CASES[request.use_case].model;
+  }
   
   // Explicitní výběr modelu má nejvyšší prioritu
   if (selected_model && selected_model.trim() !== '') {
@@ -340,8 +438,8 @@ function selectOptimalModel(request: GrafikRequest): string {
     return AI_MODELS.video_short;
   }
 
-  // Pro clothing try-on (explicitní režim nebo detekce klíčových slov)
-  if (is_clothing_tryon && model_image && garment_image) {
+  // Pro clothing try-on (pouze pro use-case try_on)
+  if (request.use_case === 'try_on' && model_image && garment_image) {
     return AI_MODELS.tryon;
   }
   
@@ -503,7 +601,7 @@ async function generateVariant(
     const startTime = Date.now();
     
     // Pro clothing try-on nepotřebujeme prompt
-    if (model === AI_MODELS.tryon && request.is_clothing_tryon) {
+    if (model === AI_MODELS.tryon && request.use_case === 'try_on') {
       console.log(`👔 Generating clothing try-on variant ${variantIndex} using 2 images`);
     } else {
       const prompt = buildOptimizedPrompt(request, variantIndex);
@@ -513,7 +611,7 @@ async function generateVariant(
     // Konfigurace pro FAL.ai API
     let requestBody: any;
     
-    if (model === AI_MODELS.tryon && request.is_clothing_tryon) {
+    if (model === AI_MODELS.tryon && request.use_case === 'try_on') {
       // Clothing try-on mode: POUZE 2 obrázky podle Fashn API specifikace
       requestBody = {
         model_image: request.model_image, // Base64 data URI osoby/modelu
@@ -756,7 +854,7 @@ async function generateVariant(
       model_used: model,
       style: request.style || 'moderní',
       metadata: {
-        prompt_used: model === AI_MODELS.tryon && request.is_clothing_tryon 
+        prompt_used: model === AI_MODELS.tryon && request.use_case === 'try_on'
           ? 'Clothing try-on (image-based)' 
           : (requestBody.prompt || 'No prompt'),
         generation_time: generationTime,
@@ -780,8 +878,17 @@ function buildOptimizedPrompt(request: GrafikRequest, variantIndex: number): str
     is_clothing_tryon 
   } = request;
 
+  // If a use-case is provided, use its specialized prompt builder
+  if (request.use_case && USE_CASES[request.use_case]) {
+    try {
+      return USE_CASES[request.use_case].buildPrompt(request);
+    } catch (_e) {
+      // Fallback to default flow if anything fails
+    }
+  }
+
   // Pro clothing try-on nepoužíváme text prompt, ale obrázky
-  if (is_clothing_tryon) {
+  if (request.use_case === 'try_on') {
     // Clothing try-on models obvykle nepotřebují text prompt, používají jen obrázky
     return text_description || 'Virtual clothing try-on';
   }
@@ -933,7 +1040,7 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
       .from('grafik_generations')
       .insert({
         user_id: request.user_id,
-        prompt: request.is_clothing_tryon 
+        prompt: request.use_case === 'try_on'
           ? 'Clothing try-on (image-based)' 
           : (request.text_description || 'No description'),
         style: request.style,
@@ -946,7 +1053,7 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
         total_generation_time: results.total_generation_time,
         variant_count: request.variant_count,
         visual_keywords: extractVisualKeywords(request.text_description, request.style),
-        is_clothing_tryon: request.is_clothing_tryon || false
+        is_clothing_tryon: request.use_case === 'try_on' || false
       });
 
   } catch (error) {

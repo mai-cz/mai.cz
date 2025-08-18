@@ -18,11 +18,22 @@ import {
   Users,
   TrendingUp,
   ShoppingCart,
-  Star
+  Star,
+  Camera,
+  Video,
+  Edit,
+  Eye,
+  Palette,
+  Megaphone,
+  BarChart3,
+  Target,
+  Sparkles,
+  Play
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 interface AgentFeaturesProps {
   agent: Tables<"agents">;
@@ -30,6 +41,230 @@ interface AgentFeaturesProps {
 
 const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
   const navigate = useNavigate();
+
+  // Specialized UI for AI Grafik
+  if (agent.slug === 'ai-grafik') {
+    const grafikFunctions = [
+      {
+        id: 'product-photos',
+        title: 'Produktové fotky',
+        description: 'Z jedné fotky vytvoří hyperrealistické produktové fotky v různých prostředích a scénách. Lifestyle fotky pro e-shopy.',
+        icon: Camera,
+        image: '/ai-chatbot.png',
+        badge: 'AI Expert',
+        tier: 'top',
+        roiScore: 10,
+        color: 'from-purple-500 to-pink-500'
+      },
+      {
+        id: 'social-ads',
+        title: 'Sociální reklamy',
+        description: 'Scroll-stopping reklamy pro Facebook, Instagram a LinkedIn s CTA elementy a profesionálním designem.',
+        icon: Megaphone,
+        image: '/ai-chatbot.png',
+        badge: 'Marketing',
+        tier: 'top',
+        color: 'from-blue-500 to-cyan-500'
+      },
+      {
+        id: 'video-content',
+        title: 'Produktová videa',
+        description: 'Krátká produktová videa (5-10s) s hudbou a textem pro sociální sítě a prezentace.',
+        icon: Video,
+        image: '/ai-chatbot.png',
+        badge: 'Video',
+        tier: 'high',
+        color: 'from-red-500 to-orange-500'
+      },
+      {
+        id: 'photo-editing',
+        title: 'Editace fotek',
+        description: 'Odstranění pozadí, retuše, úpravy barev a přidání CTA prvků. Profesionální editace jedním kliknutím.',
+        icon: Edit,
+        image: '/ai-chatbot.png',
+        badge: 'Editace',
+        tier: 'high',
+        color: 'from-green-500 to-emerald-500'
+      },
+      {
+        id: 'infographics',
+        title: 'Infografiky',
+        description: 'Přehledné infografiky a bannery pro prezentace, web a tiskové materiály s vaším brandingem.',
+        icon: BarChart3,
+        image: '/ai-chatbot.png',
+        badge: 'Design',
+        tier: 'medium',
+        color: 'from-indigo-500 to-purple-500'
+      },
+      {
+        id: 'thumbnails',
+        title: 'Clickbaitové thumbnaily',
+        description: 'Poutavé náhledové obrázky pro YouTube, blogy a sociální sítě s vysokou click-through rate.',
+        icon: Eye,
+        image: '/ai-chatbot.png',
+        badge: 'Thumbnail',
+        tier: 'medium',
+        color: 'from-orange-500 to-red-500'
+      }
+    ];
+
+    const handleTryFunction = () => {
+      navigate(`/dashboard/agent/ai-grafik`);
+    };
+
+    return (
+      <section className="py-20 bg-gradient-to-br from-purple-50 via-white to-pink-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-purple-950/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              viewport={{ once: true }}
+              className="text-center mb-16"
+            >
+              <Badge variant="outline" className="mb-6 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 px-4 py-2">
+                <Palette className="h-4 w-4 mr-2" />
+                Vizuální Design Specialista
+              </Badge>
+              
+              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                Od nápadu k{" "}
+                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                  vizuálům
+                </span>
+              </h2>
+              
+              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                AI Grafik vytvoří profesionální vizuály z jedné fotky nebo popisu. 
+                Produktové fotky, reklamy, videa i infografiky - vše v barvách vaší značky.
+              </p>
+            </motion.div>
+
+            {/* Key Benefits */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              viewport={{ once: true }}
+              className="grid md:grid-cols-3 gap-8 mb-20"
+            >
+              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Zap className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Ultra rychlé</h3>
+                <p className="text-gray-600 dark:text-gray-300">Vizuály připravené za minuty, ne hodiny</p>
+              </div>
+              
+              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Target className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">12 use-casů</h3>
+                <p className="text-gray-600 dark:text-gray-300">Specializované nástroje pro každou potřebu</p>
+              </div>
+              
+              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
+                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Sparkles className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Profesionální</h3>
+                <p className="text-gray-600 dark:text-gray-300">Kvalita na úrovni designérských studií</p>
+              </div>
+            </motion.div>
+
+            {/* Functions Grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {grafikFunctions.map((func, index) => (
+                <motion.div
+                  key={func.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  className="group cursor-pointer"
+                  onClick={handleTryFunction}
+                >
+                  <Card className="h-full transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-1 border-0 bg-white/70 dark:bg-white/5 backdrop-blur-sm">
+                    <CardContent className="p-8">
+                      {/* Badge and Tier Indicator */}
+                      <div className="flex items-center justify-between mb-6">
+                        <Badge 
+                          variant="outline" 
+                          className={cn(
+                            "text-xs font-semibold px-3 py-1",
+                            func.tier === 'top' && "border-green-200 text-green-700 dark:border-green-800 dark:text-green-400 bg-green-50 dark:bg-green-900/20",
+                            func.tier === 'high' && "border-blue-200 text-blue-700 dark:border-blue-800 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20",
+                            func.tier === 'medium' && "border-orange-200 text-orange-700 dark:border-orange-800 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20"
+                          )}
+                        >
+                          {func.badge}
+                        </Badge>
+                        {func.roiScore && (
+                          <div className="flex items-center gap-1">
+                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <span className="text-sm font-bold text-gray-900 dark:text-white">{func.roiScore}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Icon */}
+                      <div className={cn(
+                        "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-gradient-to-br",
+                        func.color
+                      )}>
+                        <func.icon className="h-8 w-8 text-white" />
+                      </div>
+
+                      {/* Content */}
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                        {func.title}
+                      </h3>
+                      
+                      <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+                        {func.description}
+                      </p>
+
+                      {/* CTA */}
+                      <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-semibold group-hover:gap-3 transition-all">
+                        <span>Vyzkoušet</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Bottom CTA */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              viewport={{ once: true }}
+              className="text-center mt-16"
+            >
+              <Button 
+                size="lg" 
+                onClick={handleTryFunction}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 text-lg font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300"
+              >
+                <Play className="h-5 w-5 mr-2" />
+                Začít vytvářet vizuály
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Button>
+              
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
+                Zdarma • Bez registrace • Okamžité výsledky
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // Specialized UI for Monstera Agent
   if (agent.slug === 'monstera') {

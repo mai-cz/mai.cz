@@ -78,8 +78,8 @@ const AgentDetail = () => {
     averageRating: agent?.rating || null
   };
 
-  // Kontrola, zda má agent blurred obsah (všichni kromě Monstera Agenta a Reality & Auto Asistent)
-  const shouldBlurContent = agent?.slug !== 'monstera' && agent?.slug !== 'reality-auto-asistent';
+  // Kontrola, zda má agent blurred obsah (všichni kromě Monstera Agenta, Reality & Auto Asistent a AI Grafik)
+  const shouldBlurContent = agent?.slug !== 'monstera' && agent?.slug !== 'reality-auto-asistent' && agent?.slug !== 'grafik' && agent?.slug !== 'ai-grafik';
 
   useEffect(() => {
     if (!slug) return;
