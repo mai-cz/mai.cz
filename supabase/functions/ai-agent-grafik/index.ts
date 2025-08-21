@@ -71,8 +71,7 @@ const AI_MODELS = {
   // OpenAI modely přes přímé OpenAI API
   openai_gpt_image_1: 'gpt-image-1',  // GPT Image 1 pro generování obrázků
   
-  // Clothing try-on model (FAL.ai)
-  tryon: 'fal-ai/fashn/tryon/v1.6',          // Pro clothing try-on aplikace
+
   
   // FLUX modely pro stylizované výstupy (FAL.ai)
   realistic: 'fal-ai/flux-pro/v1.1-ultra',   // Pro realistické produktové scény
@@ -91,14 +90,9 @@ interface GrafikRequest {
   image_input?: string; // Base64 encoded image nebo URL
   // Multiple images for OpenAI GPT Image-1 mixing
   image_inputs?: string[]; // Array of base64 images for mixing
-  // Clothing try-on specific inputs
-  model_image?: string; // Base64 obrázek osoby/modelu
-  garment_image?: string; // Base64 obrázek oblečení
-  is_clothing_tryon?: boolean; // Flag pro clothing try-on mód
+
   // Nově: konkrétní use-case (řídí model i prompt)
     use_case?:
-    | 'try_on'
-    | 'interior_photos'
     | 'product_photos' 
     | 'product_video'
     | 'social_ad'
@@ -109,7 +103,7 @@ interface GrafikRequest {
     | 'photo_edit_inpainting'
     | 'youtube_tiktok_thumbnail'
     | 'collage_story';
-  text_description: string; // Textové zadání scény (volitelné pro clothing try-on)
+  text_description: string; // Textové zadání scény
   variant_count: number; // 1-4 varianty
   output_type: 'image' | 'video'; // Obrázek nebo video
   style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
@@ -144,18 +138,6 @@ interface GrafikOutput {
 
 // Mapování use-case -> doporučený model a typ výstupu + prompt builder
 const USE_CASES: Record<string, { model: string; output_type: 'image' | 'video'; buildPrompt: (r: GrafikRequest) => string; requiresImage?: boolean; setTryOn?: boolean; } > = {
-  try_on: {
-    model: AI_MODELS.tryon,
-    output_type: 'image',
-    setTryOn: true,
-    requiresImage: true,
-    buildPrompt: (r) => r.text_description || 'Virtual clothing try-on'
-  },
-  interior_photos: {
-    model: AI_MODELS.realistic,
-    output_type: 'image',
-    buildPrompt: (r) => `Hyperrealistic interior photograph with furniture: ${r.text_description}. Studio lighting, commercial photography, natural textures, high-end materials, photorealistic.`
-  },
   product_photos: {
     model: AI_MODELS.realistic,
     output_type: 'image',
@@ -232,39 +214,23 @@ Deno.serve(async (req: Request) => {
   try {
     const requestData: GrafikRequest = await req.json();
 
-    // Aplikace use-case (odvodíme model a typ výstupu a případně upravíme flagy)
+    // Aplikace use-case (odvodíme model a typ výstupu)
     const uc = requestData.use_case && USE_CASES[requestData.use_case];
     const resolvedOutputType: 'image' | 'video' = (requestData.output_type as any) || uc?.output_type || 'image';
     const resolvedSelectedModel = requestData.selected_model || uc?.model;
-    const resolvedIsTryOn = requestData.use_case === 'try_on' || uc?.setTryOn || false;
 
-    // Propagate resolved flags back to request object for downstream helpers
+    // Propagate resolved output type back to request object
     requestData.output_type = resolvedOutputType;
-    requestData.is_clothing_tryon = resolvedIsTryOn;
 
-    // Validace vstupních dat
-    if (requestData.is_clothing_tryon) {
-      // Pro clothing try-on jsou povinné 2 obrázky
-      if (!requestData.model_image || !requestData.garment_image) {
-        return new Response(JSON.stringify({ 
-          success: false, 
-          error: 'Pro clothing try-on jsou povinné oba obrázky: model_image a garment_image' 
-        }), {
-          status: 400,
-          headers: corsHeaders
-        });
-      }
-    } else {
-      // Pro běžný režim je povinný text_description
-      if (!requestData.text_description?.trim()) {
-        return new Response(JSON.stringify({ 
-          success: false, 
-          error: 'Textové zadání scény je povinné' 
-        }), {
-          status: 400,
-          headers: corsHeaders
-        });
-      }
+    // Validace vstupních dat - text_description je vždy povinný
+    if (!requestData.text_description?.trim()) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Textové zadání scény je povinné' 
+      }), {
+        status: 400,
+        headers: corsHeaders
+      });
     }
 
     if (!requestData.variant_count || requestData.variant_count < 1 || requestData.variant_count > 4) {
@@ -291,7 +257,7 @@ Deno.serve(async (req: Request) => {
     console.log(`🎨 AI Grafik: Generating ${requestData.variant_count} ${resolvedOutputType} variants`);
     console.log(`📝 Description: ${requestData.text_description}`);
     console.log(`🎭 Style: ${requestData.style || 'moderní'}`);
-    console.log(`👔 Clothing try-on: ${resolvedIsTryOn ? 'Yes' : 'No'}`);
+
 
     const startTime = Date.now();
     const results: GrafikOutput = {
@@ -415,16 +381,18 @@ Deno.serve(async (req: Request) => {
 
 // Výběr optimálního AI modelu podle zadání
 function selectOptimalModel(request: GrafikRequest): string {
-  const { style, output_type, text_description, is_clothing_tryon, model_image, garment_image, selected_model } = request;
-  // Use-case explicit mapping has priority just below explicit selected_model
-  if (request.use_case && USE_CASES[request.use_case]) {
-    return USE_CASES[request.use_case].model;
-  }
+  const { style, output_type, text_description, selected_model } = request;
   
-  // Explicitní výběr modelu má nejvyšší prioritu
-  if (selected_model && selected_model.trim() !== '') {
+  // Explicitní výběr modelu má ABSOLUTNÍ nejvyšší prioritu
+  if (selected_model && selected_model.trim() !== '' && selected_model !== 'auto') {
     console.log(`🎯 Using explicitly selected model: ${selected_model}`);
     return selected_model;
+  }
+  
+  // Use-case explicit mapping má prioritu pouze pokud není explicitně vybrán model
+  if (request.use_case && USE_CASES[request.use_case]) {
+    console.log(`🔧 Using use-case model: ${USE_CASES[request.use_case].model} for ${request.use_case}`);
+    return USE_CASES[request.use_case].model;
   }
   
   // Pokud není explicitní model vybrán, použij automatickou logiku
@@ -438,19 +406,7 @@ function selectOptimalModel(request: GrafikRequest): string {
     return AI_MODELS.video_short;
   }
 
-  // Pro clothing try-on (pouze pro use-case try_on)
-  if (request.use_case === 'try_on' && model_image && garment_image) {
-    return AI_MODELS.tryon;
-  }
-  
-  // Fallback detekce clothing try-on pro zpětnou kompatibilitu
-  if (text_description && (text_description.includes('oblečení') || 
-                      text_description.includes('tričko') || 
-                      text_description.includes('košile') ||
-                      text_description.includes('dress') ||
-                      text_description.includes('outfit'))) {
-    return AI_MODELS.tryon;
-  }
+
 
   // Pro obrázky - preferujeme nové Imagen4 modely
   const isPremiumRequest = text_description.includes('high-end') || 
@@ -600,30 +556,14 @@ async function generateVariant(
   try {
     const startTime = Date.now();
     
-    // Pro clothing try-on nepotřebujeme prompt
-    if (model === AI_MODELS.tryon && request.use_case === 'try_on') {
-      console.log(`👔 Generating clothing try-on variant ${variantIndex} using 2 images`);
-    } else {
-      const prompt = buildOptimizedPrompt(request, variantIndex);
-      console.log(`🎨 Generating variant ${variantIndex} with prompt: ${prompt.substring(0, 100)}...`);
-    }
+    const prompt = buildOptimizedPrompt(request, variantIndex);
+    console.log(`🎨 Generating variant ${variantIndex} with prompt: ${prompt.substring(0, 100)}...`);
 
     // Konfigurace pro FAL.ai API
     let requestBody: any;
     
-    if (model === AI_MODELS.tryon && request.use_case === 'try_on') {
-      // Clothing try-on mode: POUZE 2 obrázky podle Fashn API specifikace
-      requestBody = {
-        model_image: request.model_image, // Base64 data URI osoby/modelu
-        garment_image: request.garment_image, // Base64 data URI oblečení
-        ...getModelSpecificSettings(model, request)
-      };
-      
-      console.log(`👔 Clothing try-on mode: Using model_image and garment_image parameters`);
-    } else {
-      // Regular text-to-image mode
-      let prompt = buildOptimizedPrompt(request, variantIndex);
-      let modelSettings = getModelSpecificSettings(model, request);
+    // Regular text-to-image mode
+    let modelSettings = getModelSpecificSettings(model, request);
       
       // Kontrola pro FLUX Pro Kontext - pokud nemá image_url, použij FLUX Dev
       if (model === AI_MODELS.context && !modelSettings.image_url) {
@@ -692,7 +632,6 @@ async function generateVariant(
           ...modelSettings
         };
       }
-    }
 
     // Určení API URL a headers podle modelu
     let apiUrl: string;
@@ -744,7 +683,7 @@ async function generateVariant(
         apiUrl = 'https://api.openai.com/v1/images/edits';
         console.log('📷 OpenAI GPT Image-1: Single image-to-image mode with prompt');
         
-        const singleImageBase64 = request.image_input || request.image_inputs[0];
+        const singleImageBase64 = request.image_input || request.image_inputs?.[0];
         
         // Konverze Base64 na Blob
         const base64Data = singleImageBase64.split(',')[1]; // Remove data:image/...;base64, prefix
@@ -828,15 +767,7 @@ async function generateVariant(
         console.error('❌ Unexpected OpenAI Image Generation response format:', result);
         return null;
       }
-    } else if (model === AI_MODELS.tryon) {
-      // Fashn Try-On API response format: { images: [{ url: "...", ... }] }
-      if (result.images && Array.isArray(result.images) && result.images[0]?.url) {
-        outputUrl = result.images[0].url;
-        console.log(`✅ Fashn Try-On URL extracted: ${outputUrl}`);
-      } else {
-        console.error('❌ Unexpected Fashn Try-On response format:', result);
-        return null;
-      }
+
     } else if (result.images && Array.isArray(result.images)) {
       outputUrl = result.images[0].url || result.images[0];
     } else if (result.video) {
@@ -848,16 +779,21 @@ async function generateVariant(
       return null;
     }
 
+    // Upload generated image to our storage for long-term persistence
+    const storedUrl = await uploadImageToStorage(outputUrl, `variant_${variantIndex}.png`);
+    if (storedUrl) {
+      outputUrl = storedUrl;
+      console.log(`✅ Variant ${variantIndex} stored in Supabase Storage: ${outputUrl}`);
+    }
+
     return {
       id: `variant_${variantIndex}_${Date.now()}`,
       url: outputUrl,
       model_used: model,
       style: request.style || 'moderní',
       metadata: {
-        prompt_used: model === AI_MODELS.tryon && request.use_case === 'try_on'
-          ? 'Clothing try-on (image-based)' 
-          : (requestBody.prompt || 'No prompt'),
-        generation_time: generationTime,
+        prompt_used: requestBody.prompt || 'No prompt',
+        generation_time: Date.now() - startTime,
         model_settings: requestBody
       }
     };
@@ -874,8 +810,7 @@ function buildOptimizedPrompt(request: GrafikRequest, variantIndex: number): str
     text_description, 
     style = 'moderní', 
     cta_elements, 
-    branding,
-    is_clothing_tryon 
+    branding
   } = request;
 
   // If a use-case is provided, use its specialized prompt builder
@@ -887,11 +822,7 @@ function buildOptimizedPrompt(request: GrafikRequest, variantIndex: number): str
     }
   }
 
-  // Pro clothing try-on nepoužíváme text prompt, ale obrázky
-  if (request.use_case === 'try_on') {
-    // Clothing try-on models obvykle nepotřebují text prompt, používají jen obrázky
-    return text_description || 'Virtual clothing try-on';
-  }
+
 
   let prompt = `Professional scroll-stopping visual design: ${text_description}`;
 
@@ -1040,9 +971,7 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
       .from('grafik_generations')
       .insert({
         user_id: request.user_id,
-        prompt: request.use_case === 'try_on'
-          ? 'Clothing try-on (image-based)' 
-          : (request.text_description || 'No description'),
+        prompt: request.text_description || 'No description',
         style: request.style,
         output_type: request.output_type,
         aspect_ratio: request.aspect_ratio,
@@ -1053,7 +982,7 @@ async function saveGenerationMetadata(request: GrafikRequest, results: GrafikOut
         total_generation_time: results.total_generation_time,
         variant_count: request.variant_count,
         visual_keywords: extractVisualKeywords(request.text_description, request.style),
-        is_clothing_tryon: request.use_case === 'try_on' || false
+        is_clothing_tryon: false
       });
 
   } catch (error) {
@@ -1135,9 +1064,7 @@ function generateRecommendations(request: GrafikRequest, selectedModel: string):
     }
   }
 
-  if (selectedModel.includes('fashn/tryon')) {
-    recommendations.push("👔 Clothing Try-On aktivní! Popište přesně: 'červené polo tričko', 'tmavě modré džíny', 'bílé tenisky'");
-  }
+
 
   if (selectedModel.includes('gpt-image-1')) {
     if (request.image_inputs && request.image_inputs.length > 1) {
