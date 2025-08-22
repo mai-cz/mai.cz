@@ -14,7 +14,7 @@ interface DataCache {
 const CACHE_TTL = {
   USER_DATA: 5 * 60 * 1000,      // 5 minut
   ACTIVITIES: 2 * 60 * 1000,     // 2 minuty 
-  HISTORY: 5 * 60 * 1000,        // 5 minut
+  HISTORY: 60 * 60 * 1000,       // 60 minut - prodlouženo pro globální cache historie AI grafik
   FILES: 10 * 60 * 1000,         // 10 minut
   URLS: 10 * 60 * 1000,          // 10 minut
   TEXTS: 10 * 60 * 1000,         // 10 minut
@@ -110,6 +110,10 @@ export const useDataCache = () => {
     quickFunctionHistory: (userId: string, fetchFn: () => Promise<any>) => 
       getCachedData(`history_${userId}`, fetchFn, CACHE_TTL.HISTORY),
     
+    // **NOVĚ**: Speciální cache pro AI grafik historii s 60min TTL
+    grafikHistory: (userId: string, page: number, fetchFn: () => Promise<any>) => 
+      getCachedData(`grafik_history_${userId}_page_${page}`, fetchFn, CACHE_TTL.HISTORY),
+    
     userFiles: (userId: string, fetchFn: () => Promise<any>) => 
       getCachedData(`files_${userId}`, fetchFn, CACHE_TTL.FILES),
     
@@ -125,6 +129,13 @@ export const useDataCache = () => {
     // **OPTIMALIZACE**: Invalidace helpers
     invalidateUserActivities: (userId: string) => invalidateCache(`activities_${userId}`),
     invalidateQuickFunctionHistory: (userId: string) => invalidateCache(`history_${userId}`),
+    invalidateGrafikHistory: (userId: string) => {
+      // Invalidace všech stránek grafik historie
+      const keysToDelete = Object.keys(cache.current).filter(key => 
+        key.startsWith(`grafik_history_${userId}_page_`)
+      );
+      keysToDelete.forEach(key => invalidateCache(key));
+    },
     invalidateUserFiles: (userId: string) => invalidateCache(`files_${userId}`),
     invalidateUserUrls: (userId: string) => invalidateCache(`urls_${userId}`),
     invalidateUserTexts: (userId: string) => invalidateCache(`texts_${userId}`),

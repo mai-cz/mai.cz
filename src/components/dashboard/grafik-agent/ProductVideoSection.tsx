@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Upload, X, Play, Clock, Zap } from 'lucide-react';
+import { Upload, X, Clock, Zap } from 'lucide-react';
 import { useProductVideoLogic } from '@/hooks/useProductVideoLogic';
 import { 
   PRODUCT_VIDEO_STYLES, 
@@ -24,10 +24,20 @@ interface ProductVideoSectionProps {
     isReadyToGenerate: boolean;
     costEstimate: number;
   }) => void;
+  // External data for remix functionality
+  externalData?: {
+    description?: string;
+    sourceImage?: File | null;
+    videoDuration?: number;
+    style?: string;
+    aspectRatio?: string;
+    variantCount?: number;
+  };
 }
 
 export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({ 
-  onProductVideoStateChange 
+  onProductVideoStateChange,
+  externalData 
 }) => {
   const {
     description,
@@ -48,8 +58,14 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
     getPlaceholder,
     getCostEstimate,
     getEstimatedTime,
-    getModelInfo,
-  } = useProductVideoLogic();
+  } = useProductVideoLogic({
+    initialDescription: externalData?.description,
+    initialSourceImage: externalData?.sourceImage,
+    initialVideoDuration: externalData?.videoDuration,
+    initialStyle: externalData?.style as any,
+    initialAspectRatio: externalData?.aspectRatio as any,
+    initialVariantCount: externalData?.variantCount,
+  });
 
   // Handle file upload
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,8 +77,7 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
     event.target.value = '';
   };
 
-  // Get model info
-  const modelInfo = getModelInfo();
+
 
   // Notify parent component about state changes
   React.useEffect(() => {
@@ -79,9 +94,11 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
   }, [description, sourceImage, videoDuration, style, aspectRatio, variantCount, isReadyToGenerate, getCostEstimate, onProductVideoStateChange]);
 
   return (
-    <div className="space-y-6">
-      {/* Source Image Upload */}
-      <div className="space-y-3">
+    <div className="grid md:grid-cols-2 gap-6 max-h-[85vh] overflow-y-auto">
+      {/* Left Column - Image & Description */}
+      <div className="space-y-6">
+        {/* Source Image Upload */}
+        <div className="space-y-3">
         <Label>Zdrojový obrázek produktu <span className="text-red-500">*</span></Label>
         
         {sourceImagePreview ? (
@@ -130,48 +147,49 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Nahrajte jeden kvalitní obrázek produktu, ze kterého se vygeneruje video
         </p>
+        </div>
+
+        {/* Video Description */}
+        <div className="space-y-3">
+          <Label htmlFor="video-description">
+            Popis videa <span className="text-red-500">*</span>
+          </Label>
+          <Textarea
+            id="video-description"
+            placeholder={getPlaceholder()}
+            value={description}
+            onChange={(e) => onDescriptionChange(e.target.value)}
+            rows={8}
+            className="resize-none"
+          />
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Popište, jak má výsledné video vypadat - pohyb, efekty, atmosféra, hudba
+          </p>
+        </div>
       </div>
 
-      {/* Video Description */}
-      <div className="space-y-3">
-        <Label htmlFor="video-description">
-          Popis videa <span className="text-red-500">*</span>
-        </Label>
-        <Textarea
-          id="video-description"
-          placeholder={getPlaceholder()}
-          value={description}
-          onChange={(e) => onDescriptionChange(e.target.value)}
-          rows={6}
-          className="resize-none"
-        />
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Popište, jak má výsledné video vypadat - pohyb, efekty, atmosféra, hudba
-        </p>
-      </div>
-
-      {/* Video Duration */}
-      <div className="space-y-3">
-        <Label>Délka videa</Label>
-        <Select 
-          value={videoDuration.toString()} 
-          onValueChange={(value) => onVideoDurationChange(parseInt(value))}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+      {/* Right Column - Settings */}
+      <div className="space-y-4">
+        {/* Video Duration */}
+        <div className="space-y-2">
+          <Label>Délka videa</Label>
+          <div className="grid grid-cols-2 gap-2">
             {PRODUCT_VIDEO_DURATIONS.map((duration) => (
-              <SelectItem key={duration.value} value={duration.value.toString()}>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  {duration.label} - {duration.description}
-                </div>
-              </SelectItem>
+              <Button
+                key={duration.value}
+                variant={videoDuration === duration.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => onVideoDurationChange(duration.value)}
+                className="justify-start h-9"
+              >
+                <span className="font-medium">{duration.label}</span>
+              </Button>
             ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            {PRODUCT_VIDEO_DURATIONS.find(d => d.value === videoDuration)?.description}
+          </p>
+        </div>
 
       {/* Style Selection */}
       <div className="space-y-3">
@@ -235,17 +253,6 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
         </div>
       </div>
 
-      {/* Model Info */}
-      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-        <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 mb-2">
-          <Play className="h-5 w-5" />
-          <span className="font-medium">AI Model: {modelInfo.model}</span>
-        </div>
-        <p className="text-sm text-blue-600 dark:text-blue-400">
-          {modelInfo.description}
-        </p>
-      </div>
-
       {/* Recommendations */}
       <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
         <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 mb-2">
@@ -260,6 +267,7 @@ export const ProductVideoSection: React.FC<ProductVideoSectionProps> = ({
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </div>
   );

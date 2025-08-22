@@ -341,6 +341,12 @@ Deno.serve(async (req: Request) => {
       total_cost: totalCost
     };
 
+    // Save generation metadata to database for history
+    await saveGenerationMetadata(requestData, {
+      variants: finalVariants,
+      total_generation_time: totalGenerationTime
+    });
+
     return new Response(JSON.stringify(response), {
       status: 200,
       headers: corsHeaders
@@ -357,6 +363,41 @@ Deno.serve(async (req: Request) => {
     });
   }
 });
+
+// Save generation metadata to database for history
+async function saveGenerationMetadata(request: ProductPhotoRequest, results: { variants: any[]; total_generation_time: number }): Promise<void> {
+  try {
+    if (!request.user_id) {
+      console.log('⚠️ No user_id provided, skipping database save');
+      return;
+    }
+
+    console.log('💾 Saving Product Photos metadata to database...');
+    await supabase
+      .from('grafik_generations')
+      .insert({
+        user_id: request.user_id,
+        prompt: request.scene_description,
+        style: request.style,
+        output_type: 'image',
+        aspect_ratio: request.aspect_ratio || '16:9',
+        cta_elements: '',
+        branding_preference: null,
+        generated_urls: results.variants.map(v => v.url),
+        used_model: results.variants[0]?.model_used,
+        total_generation_time: results.total_generation_time,
+        variant_count: request.variant_count,
+        visual_keywords: ['product', 'photography', 'professional', 'commercial'],
+        is_clothing_tryon: false,
+        created_at: new Date().toISOString()
+      });
+
+    console.log('✅ Generation metadata saved to database');
+  } catch (error) {
+    console.error('❌ Error saving generation metadata:', error);
+    // Don't throw error, it's just logging
+  }
+}
 
 // Select model based on user choice
 function selectModelFromChoice(choice: string): string {

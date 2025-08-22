@@ -70,8 +70,7 @@ export const PRODUCT_VIDEO_ASPECT_RATIOS = [
 // Available video durations
 export const PRODUCT_VIDEO_DURATIONS = [
   { value: 5, label: '5 sekund', description: 'Ideální pro Instagram Stories' },
-  { value: 10, label: '10 sekund', description: 'Vyvážené pro většinu platforem' },
-  { value: 15, label: '15 sekund', description: 'Delší obsah pro YouTube Shorts' }
+  { value: 10, label: '10 sekund', description: 'Vyvážené pro většinu platforem' }
 ] as const;
 
 // Placeholder texts for different styles

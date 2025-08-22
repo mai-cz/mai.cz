@@ -888,13 +888,12 @@ function getModelSpecificSettings(model: string, request: GrafikRequest): any {
   const dimensions = aspectRatioMap[request.aspect_ratio || '16:9'];
 
   if (model.includes('video')) {
-    // Kling video podporuje pouze 5 nebo 10 sekund
-    const validDuration = request.video_duration === 10 ? 10 : 5; // Default 5s
+    // Kling video podle dokumentace: duration jako string, cfg_scale, negative_prompt
+    const validDuration = request.video_duration === 10 ? "10" : "5"; // Default "5"
     return {
       duration: validDuration,
-      fps: 24,
-      motion_strength: 0.8,
-      ...dimensions
+      negative_prompt: "blur, distort, and low quality",
+      cfg_scale: 0.5
     };
   }
 

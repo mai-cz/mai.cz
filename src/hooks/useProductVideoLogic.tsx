@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ProductVideoState, 
@@ -21,17 +21,26 @@ export interface UseProductVideoLogicReturn extends ProductVideoState, ProductVi
   getModelInfo: () => { model: string; description: string };
 }
 
-export const useProductVideoLogic = (): UseProductVideoLogicReturn => {
+interface UseProductVideoLogicOptions {
+  initialDescription?: string;
+  initialSourceImage?: File | null;
+  initialVideoDuration?: number;
+  initialStyle?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
+  initialAspectRatio?: '1:1' | '4:5' | '16:9' | '3:4';
+  initialVariantCount?: number;
+}
+
+export const useProductVideoLogic = (options: UseProductVideoLogicOptions = {}): UseProductVideoLogicReturn => {
   const { toast } = useToast();
 
-  // Product video specific states
-  const [description, setDescription] = useState<string>('');
-  const [sourceImage, setSourceImage] = useState<File | null>(null);
+  // Product video specific states with optional initial values
+  const [description, setDescription] = useState<string>(options.initialDescription || '');
+  const [sourceImage, setSourceImage] = useState<File | null>(options.initialSourceImage || null);
   const [sourceImagePreview, setSourceImagePreview] = useState<string | null>(null);
-  const [videoDuration, setVideoDuration] = useState<number>(10);
-  const [style, setStyle] = useState<'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný'>('moderní');
-  const [aspectRatio, setAspectRatio] = useState<'1:1' | '4:5' | '16:9' | '3:4'>('16:9');
-  const [variantCount, setVariantCount] = useState<number>(2);
+  const [videoDuration, setVideoDuration] = useState<number>(options.initialVideoDuration || 5);
+  const [style, setStyle] = useState<'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný'>(options.initialStyle || 'moderní');
+  const [aspectRatio, setAspectRatio] = useState<'1:1' | '4:5' | '16:9' | '3:4'>(options.initialAspectRatio || '16:9');
+  const [variantCount, setVariantCount] = useState<number>(options.initialVariantCount || 2);
 
   // Callbacks
   const onDescriptionChange = useCallback((newDescription: string) => {
@@ -87,7 +96,7 @@ export const useProductVideoLogic = (): UseProductVideoLogicReturn => {
   }, [toast]);
 
   const onVideoDurationChange = useCallback((duration: number) => {
-    if (duration >= 5 && duration <= 15) {
+    if (duration >= 5 && duration <= 10) {
       setVideoDuration(duration);
       const durationInfo = PRODUCT_VIDEO_DURATIONS.find(d => d.value === duration);
       toast({
@@ -124,6 +133,17 @@ export const useProductVideoLogic = (): UseProductVideoLogicReturn => {
       });
     }
   }, [toast]);
+
+  // Handle initial source image if provided
+  useEffect(() => {
+    if (options.initialSourceImage) {
+      setSourceImage(options.initialSourceImage);
+      // Generate preview for initial image
+      ProductVideoService.imageToBase64(options.initialSourceImage)
+        .then(preview => setSourceImagePreview(preview))
+        .catch(err => console.warn('Failed to generate preview for initial image:', err));
+    }
+  }, [options.initialSourceImage]);
 
   // Check if ready to generate
   const isReadyToGenerate = useCallback(() => {

@@ -146,6 +146,42 @@ Deno.serve(async (req: Request) => {
               if (videoUrl) {
                 updateData.result_url = videoUrl;
                 updateData.status = 'completed';
+                
+                // Při dokončení video job, přidáme ho do historie (grafik_generations)
+                try {
+                  // Nejprve získáme job data z databáze
+                  const { data: jobData } = await supabase
+                    .from('video_generation_jobs')
+                    .select('*')
+                    .eq('job_id', jobId)
+                    .single();
+                    
+                  if (jobData) {
+                    // Uložíme video do historie
+                    await supabase
+                      .from('grafik_generations')
+                      .insert({
+                        user_id: jobData.user_id,
+                        prompt: jobData.prompt,
+                        style: 'video', // Pro video vždy 'video'
+                        output_type: 'video',
+                        aspect_ratio: '16:9', // Default pro video
+                        cta_elements: '',
+                        branding_preference: null,
+                        generated_urls: [videoUrl],
+                        used_model: jobData.model_used,
+                        total_generation_time: 0, // Není známo pro async
+                        variant_count: 1,
+                        visual_keywords: ['video', 'product', 'animation'],
+                        is_clothing_tryon: false,
+                        created_at: new Date().toISOString()
+                      });
+                    console.log(`✅ Video ${jobId} saved to history`);
+                  }
+                } catch (historyError) {
+                  console.error(`❌ Error saving video to history:`, historyError);
+                  // Nepřerušujeme flow, jen logujeme chybu
+                }
               }
             }
           } else if (statusResult.status === 'FAILED') {

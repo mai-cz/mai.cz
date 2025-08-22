@@ -13,11 +13,16 @@ export class ProductVideoService {
    */
   static async generateProductVideo(request: ProductVideoRequest): Promise<ProductVideoServiceResponse> {
     try {
-      console.log('🔄 Calling ai-agent-grafik for product video use case');
+      console.log('🔄 Calling ai-agent-grafik for product video use case', {
+        request,
+        url: 'supabase/functions/ai-agent-grafik'
+      });
       
       const response = await supabase.functions.invoke('ai-agent-grafik', {
         body: request
       });
+      
+      console.log('📥 Edge function response:', response);
 
       if (response.error) {
         console.error('❌ Product video generation failed:', response.error);

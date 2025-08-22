@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useToast } from '@/hooks/use-toast';
 import { useCredits } from '@/hooks/use-credits';
 import { useAuth } from '@/hooks/use-auth';
+import { useDataCache } from '@/hooks/useDataCache';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import { 
   Upload, ImageIcon, Video, Download, Copy, Loader2, CheckCircle, 
   AlertCircle, Sparkles, Palette, Monitor, Eye, Settings, History,
@@ -33,6 +35,7 @@ import { ProductVideoSection } from './grafik-agent/ProductVideoSection';
 import { ProductVideoService } from '@/services/productVideoService';
 import { MarketingAdsSection } from './grafik-agent/MarketingAdsSection';
 import { MarketingAdsService } from '@/services/marketingAdsService';
+import { useVideoJobPolling } from '@/hooks/useVideoJobPolling';
 import { 
   GrafikAgentProps, 
   GrafikRequest, 
@@ -52,6 +55,9 @@ import {
 // Predefined models for try-on are now imported from types/try-on.ts
 
 const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
+  // User roles
+  const { isAdmin } = useUserRoles();
+  
   // Password protection
   const [isPasswordVerified, setIsPasswordVerified] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -60,12 +66,26 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
   const [activeTab, setActiveTab] = useState('input');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [hasVideoGeneratingInBackground, setHasVideoGeneratingInBackground] = useState(false);
   const [selectedUseCase, setSelectedUseCase] = useState<string | null>(null);
+  
+  // Use-casy označené jako "V přípravě"
+  const comingSoonUseCases = [
+    'billboard_product',
+    'product_infographic', 
+    'banners_flyers',
+    'photo_edit_inpainting',
+    'youtube_tiktok_thumbnail',
+    'collage_story'
+  ];
+  
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   
   // Multiple images for OpenAI mixing
+  // Uploaded images with persistence
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [savedImageData, setSavedImageData] = useState<string[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   
   // Try-on state is now managed by TryOnSection component
@@ -104,11 +124,10 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   });
 
   // Product video state is now managed by ProductVideoSection component
-  const [isProductVideo, setIsProductVideo] = useState(false);
   const [productVideoData, setProductVideoData] = useState<ProductVideoData>({
     description: '',
     sourceImage: null,
-    videoDuration: 10,
+    videoDuration: 5,
     style: 'moderní',
     aspectRatio: '16:9',
     variantCount: 2,
@@ -136,8 +155,36 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const [generationProgress, setGenerationProgress] = useState(0);
   const [isUseCasePanelCollapsed, setIsUseCasePanelCollapsed] = useState(false);
   
-  // Form data
-  const [formData, setFormData] = useState<GrafikRequest>({
+  // Form data with localStorage persistence
+  const [formData, setFormData] = useState<GrafikRequest>(() => {
+    // Try to load from localStorage
+    try {
+      const saved = localStorage.getItem('grafikAgent_formData');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          text_description: parsed.text_description || '',
+          variant_count: parsed.variant_count || 3,
+          output_type: parsed.output_type || 'image',
+          style: parsed.style || 'moderní',
+          aspect_ratio: parsed.aspect_ratio || '16:9',
+          quality: parsed.quality || 'medium',
+          video_duration: parsed.video_duration || 5,
+          is_clothing_tryon: parsed.is_clothing_tryon || false,
+          selected_model: parsed.selected_model || 'gpt-image-1',
+          branding: {
+            colors: parsed.branding?.colors || '',
+            fonts: parsed.branding?.fonts || '',
+            tone: parsed.branding?.tone || ''
+          }
+        };
+      }
+    } catch (error) {
+      console.warn('Failed to load form data from localStorage:', error);
+    }
+    
+    // Default values
+    return {
     text_description: '',
     variant_count: 3,
     output_type: 'image',
@@ -146,22 +193,50 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     quality: 'medium',
     video_duration: 5,
     is_clothing_tryon: false,
+      selected_model: 'gpt-image-1',
     branding: {
       colors: '',
       fonts: '',
       tone: ''
     }
+    };
   });
 
   // Results
   const [results, setResults] = useState<GrafikOutput | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<GrafikVariant | null>(null);
   
-  // History with caching
+  // History with infinite scroll and global caching
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [historyLastLoaded, setHistoryLastLoaded] = useState<number | null>(null);
-  const [historyCache, setHistoryCache] = useState<HistoryRecord[]>([]);
+  const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [hasMoreHistory, setHasMoreHistory] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  
+  // Global cache initialization
+  const { cacheHelpers } = useDataCache();
+  
+  // Video job polling for background processing
+  useVideoJobPolling();
+
+  // Handler pro coming soon use-casy
+  const handleComingSoonClick = (useCaseKey: string, label: string) => {
+    const comingSoonMessages = {
+      'billboard_product': 'Billboard kampaně budou dostupné brzy! 🪧',
+      'product_infographic': 'Infografiky jsou ve vývoji! 🧭', 
+      'banners_flyers': 'Bannery a letáky připravujeme! 📰',
+      'photo_edit_inpainting': 'Editace fotek bude brzy k dispozici! 🪄',
+      'youtube_tiktok_thumbnail': 'Thumbnaily jsou na cestě! 🔥',
+      'collage_story': 'Koláže a Stories připravujeme! 🎭'
+    };
+
+    toast({
+      title: "🚀 Brzy k dispozici",
+      description: comingSoonMessages[useCaseKey as keyof typeof comingSoonMessages] || `${label} bude brzy k dispozici!`,
+      duration: 4000,
+    });
+  };
   
   // Image modal
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -170,6 +245,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   
   // Collapsible states
   const [isBrandingOpen, setIsBrandingOpen] = useState(false);
+  const [isAdvancedSettingsOpen, setIsAdvancedSettingsOpen] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -179,13 +255,12 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const hasCredits = () => true; // Always return true
   const deductCredits = async () => ({ success: true }); // Mock success
 
-  // Keep isClothingTryOn, isHyperrealistic, isProductPhotos, isProductVideo and output_type in sync with selected use-case
+  // Keep isClothingTryOn, isHyperrealistic, isProductPhotos, isMarketingAds and output_type in sync with selected use-case
   useEffect(() => {
     if (selectedUseCase === 'try_on') {
       setIsClothingTryOn(true);
       setIsHyperrealistic(false);
       setIsProductPhotos(false);
-      setIsProductVideo(false);
       setIsMarketingAds(false);
       // Pro try-on vždy nastavíme 1 variantu
       setFormData(prev => ({ ...prev, variant_count: 1 }));
@@ -193,8 +268,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       setIsClothingTryOn(false);
       setIsHyperrealistic(true);
       setIsProductPhotos(false);
-      setIsProductVideo(false);
       setIsMarketingAds(false);
+      
       // Pro hyperrealistic použijeme data z componenty
       setFormData(prev => ({ 
         ...prev, 
@@ -204,12 +279,22 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         quality: hyperrealisticData.quality as any,
         text_description: hyperrealisticData.description
       }));
+      
+      // Pokud máme remix obrázek, předáme ho do Hyperrealistic komponenty
+      if (uploadedImage || uploadedImages.length > 0) {
+        setHyperrealisticData(prev => ({
+          ...prev,
+          sourceImages: uploadedImage ? [uploadedImage] : uploadedImages,
+          description: formData.text_description || prev.description,
+          isReadyToGenerate: true
+        }));
+      }
     } else if (selectedUseCase === 'product_photos') {
       setIsClothingTryOn(false);
       setIsHyperrealistic(false);
       setIsProductPhotos(true);
-      setIsProductVideo(false);
       setIsMarketingAds(false);
+      
       // Pro product photos použijeme data z componenty
       setFormData(prev => ({ 
         ...prev, 
@@ -220,12 +305,22 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         text_description: productPhotosData.sceneDescription,
         selected_model: productPhotosData.selectedAiModel
       }));
+      
+      // Pokud máme remix obrázek, předáme ho do ProductPhotos komponenty
+      if (uploadedImage || uploadedImages.length > 0) {
+        setProductPhotosData(prev => ({
+          ...prev,
+          productImages: uploadedImage ? [uploadedImage] : uploadedImages,
+          sceneDescription: formData.text_description || prev.sceneDescription,
+          isReadyToGenerate: true
+        }));
+      }
     } else if (selectedUseCase === 'product_video') {
       setIsClothingTryOn(false);
       setIsHyperrealistic(false);
       setIsProductPhotos(false);
-      setIsProductVideo(true);
       setIsMarketingAds(false);
+      
       // Pro product video použijeme data z componenty
       setFormData(prev => ({ 
         ...prev, 
@@ -236,17 +331,28 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         video_duration: productVideoData.videoDuration,
         output_type: 'video'
       }));
+      
+      // Pokud máme remix obrázek, předáme ho do ProductVideo komponenty
+      if (uploadedImage) {
+        setProductVideoData(prev => ({
+          ...prev,
+          sourceImage: uploadedImage,
+          description: formData.text_description || prev.description,
+          isReadyToGenerate: true
+        }));
+      }
     } else if (selectedUseCase === 'social_ad' || selectedUseCase === 'luxury_brand_ad') {
       setIsClothingTryOn(false);
       setIsHyperrealistic(false);
       setIsProductPhotos(false);
-      setIsProductVideo(false);
       setIsMarketingAds(true);
+      
       // Nastavíme adType podle selectedUseCase
       setMarketingAdsData(prev => ({ 
         ...prev, 
         adType: selectedUseCase as 'social_ad' | 'luxury_brand_ad'
       }));
+      
       // Pro marketing ads použijeme data z componenty
       setFormData(prev => ({ 
         ...prev, 
@@ -261,11 +367,20 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           tone: marketingAdsData.brandTone,
         }
       }));
+      
+      // Pokud máme remix obrázek, předáme ho do MarketingAds komponenty
+      if (uploadedImage) {
+        setMarketingAdsData(prev => ({
+          ...prev,
+          sourceImage: uploadedImage,
+          description: formData.text_description || prev.description,
+          isReadyToGenerate: true
+        }));
+      }
     } else {
       setIsClothingTryOn(false);
       setIsHyperrealistic(false);
       setIsProductPhotos(false);
-      setIsProductVideo(false);
       setIsMarketingAds(false);
     }
     if (selectedUseCase === 'product_video') {
@@ -273,7 +388,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     } else if (selectedUseCase) {
       setFormData(prev => ({ ...prev, output_type: 'image' }));
     }
-  }, [selectedUseCase, hyperrealisticData, productPhotosData, productVideoData, marketingAdsData]);
+  }, [selectedUseCase, hyperrealisticData, productPhotosData, productVideoData, marketingAdsData, uploadedImage, uploadedImages, formData.text_description]);
 
   const hasAnyImage = () => imagePreviews.length > 0 || !!imagePreview || uploadedImages.length > 0 || !!uploadedImage;
 
@@ -302,7 +417,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
   const isReadyToGenerate = () => {
     if (!selectedUseCase) return false;
-    const promptOk = isClothingTryOn || isHyperrealistic || isProductPhotos || isProductVideo || isMarketingAds ? true : !!formData.text_description?.trim();
+    const promptOk = isClothingTryOn || isHyperrealistic || isProductPhotos || isMarketingAds ? true : !!formData.text_description?.trim();
     switch (selectedUseCase) {
       case 'try_on':
         return tryOnData.isReadyToGenerate;
@@ -607,17 +722,9 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         });
         return;
       }
-    } else if (isProductVideo) {
-      if (!ProductVideoService.validateProductVideoInputs(productVideoData.description, productVideoData.sourceImage)) {
-        toast({
-          title: "Chybí vstupní data",
-          description: "Pro produktové video musíte nahrát obrázek a vyplnit popis",
-          variant: "destructive",
-        });
-        return;
-      }
+
     } else if (isMarketingAds) {
-      if (!MarketingAdsService.validateMarketingAdsInputs(marketingAdsData.description)) {
+      if (!MarketingAdsService.validateMarketingAdInputs(marketingAdsData.description)) {
         toast({
           title: "Chybí popis reklamy",
           description: "Pro marketing ads musíte vyplnit popis reklamy",
@@ -688,18 +795,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         };
       }
 
-      // Update request data for product video
-      if (isProductVideo) {
-        requestData = {
-          ...requestData,
-          text_description: productVideoData.description,
-          variant_count: productVideoData.variantCount,
-          style: productVideoData.style as any,
-          aspect_ratio: productVideoData.aspectRatio as any,
-          video_duration: productVideoData.videoDuration,
-          output_type: 'video'
-        };
-      }
+
 
       // Update request data for marketing ads
       if (isMarketingAds) {
@@ -733,12 +829,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           const base64Images = await ProductPhotosService.processProductImages(productPhotosData.productImages);
           requestData.image_inputs = base64Images;
         }
-      } else if (isProductVideo) {
-        // Product video mode: add source image
-        if (productVideoData.sourceImage) {
-          const base64Image = await ProductVideoService.imageToBase64(productVideoData.sourceImage);
-          requestData.image_input = base64Image;
-        }
+
       } else if (isMarketingAds) {
         // Marketing ads mode: add source image if provided
         if (marketingAdsData.sourceImage) {
@@ -789,7 +880,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           error = null;
         } else {
           data = null;
-          error = response.error;
+        error = response.error;
         }
       } else if (useCase === 'hyperrealistic_scene' || useCase === 'interior_photos') {
         // Use HyperrealisticService for hyperrealistic functionality
@@ -810,7 +901,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           error = null;
         } else {
           data = null;
-          error = response.error;
+        error = response.error;
         }
       } else if (useCase === 'product_photos') {
         // Use ProductPhotosService for product photos functionality
@@ -835,7 +926,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           error = response.error;
         }
       } else if (useCase === 'product_video') {
-        // Use ProductVideoService for product video functionality
+        // Video generování je asynchronní - jiný workflow
         const productVideoRequest = await ProductVideoService.buildProductVideoRequest(
           productVideoData.description,
           productVideoData.sourceImage,
@@ -846,20 +937,50 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           requestData.user_id
         );
         
+        console.log('🎬 Spouštím generování videa...', {
+          productVideoRequest,
+          user: user?.id
+        });
         const response = await ProductVideoService.generateProductVideo(productVideoRequest);
+        console.log('🎬 Video generation response:', response);
         
         if (response.success) {
-          data = response.data;
-          error = null;
+          // Pro video je response.data jiný - obsahuje job IDs
+          clearInterval(progressInterval);
+          setIsGenerating(false);
+          setGenerationProgress(0);
+          setHasVideoGeneratingInBackground(true);
+          
+          // Invalidovat history cache, aby se video zobrazilo až bude hotové
+          if (user?.id) {
+            cacheHelpers.invalidateGrafikHistory(user.id);
+            setHistory([]);
+            setHistoryPage(0);
+            setHasMoreHistory(true);
+          }
+          
+          toast({
+            title: "🎬 Video generování spuštěno!",
+            description: `Vytváříme ${productVideoData.variantCount} video variant. Výsledky budou za ~2-3 minuty v historii.`,
+            duration: 6000,
+          });
+          
+          // Nastavit timeout pro reset background stavu (5 minut)
+          setTimeout(() => {
+            setHasVideoGeneratingInBackground(false);
+          }, 5 * 60 * 1000);
+          
+          // Zůstat na vstupním tabu - video se objeví v historii
+          return;
         } else {
           data = null;
           error = response.error;
         }
       } else if (useCase === 'social_ad' || useCase === 'luxury_brand_ad') {
         // Use MarketingAdsService for marketing ads functionality
-        const marketingAdsRequest = MarketingAdsService.buildMarketingAdsRequest(
-          marketingAdsData.description,
+        const marketingAdsRequest = await MarketingAdsService.buildMarketingAdRequest(
           marketingAdsData.adType,
+          marketingAdsData.description,
           marketingAdsData.sourceImage,
           marketingAdsData.style,
           marketingAdsData.aspectRatio,
@@ -871,14 +992,14 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           requestData.user_id
         );
         
-        const response = await MarketingAdsService.generateMarketingAds(marketingAdsRequest);
+        const response = await MarketingAdsService.generateMarketingAd(marketingAdsRequest);
         
         if (response.success) {
-          data = response.data;
+        data = response.data;
           error = null;
         } else {
           data = null;
-          error = response.error;
+        error = response.error;
         }
       } else {
         // Use general AI Grafik endpoint for all other use cases
@@ -905,9 +1026,13 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       setSelectedVariant(data.variants[0]);
       setActiveTab('results');
 
-      // Invalidovat history cache po úspěšném generování
-      setHistoryLastLoaded(null);
-      setHistoryCache([]);
+      // Invalidovat history cache po úspěšném generování nového obsahu
+      if (user?.id) {
+        cacheHelpers.invalidateGrafikHistory(user.id);
+        setHistory([]);
+        setHistoryPage(0);
+        setHasMoreHistory(true);
+      }
 
       toast({
         title: "Vizuály vygenerovány!",
@@ -1013,9 +1138,18 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           setUploadedImages([]);
           setImagePreviews([]);
           
+          // Převezmeme prompt z vygenerovaného obrázku
+          const originalPrompt = variant.metadata?.prompt_used || variant.prompt || '';
+          if (originalPrompt) {
+            setFormData(prev => ({ 
+              ...prev, 
+              text_description: originalPrompt
+            }));
+          }
+          
           toast({
             title: "🎨 Remix připraven",
-            description: "Obrázek byl nastaven jako vstupní materiál. Upravte popis a vygenerujte novou variantu!",
+            description: "Obrázek a prompt nastaveny jako vstupní materiál. Upravte dle potřeby a vygenerujte!",
           });
         }
       };
@@ -1031,24 +1165,30 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
-  // Optimized history loading with lazy loading and pagination
-  const loadHistory = useCallback(async (forceRefresh = false) => {
+  // Load history page with global caching and infinite scroll
+  const loadHistoryPage = useCallback(async (page: number = 0, append: boolean = false) => {
     if (!user?.id) return;
     
-    const now = Date.now();
-    const CACHE_DURATION = 3 * 60 * 1000; // Shorter cache: 3 minutes
+    const ITEMS_PER_PAGE = 20;
+    const startRange = page * ITEMS_PER_PAGE;
+    const endRange = startRange + ITEMS_PER_PAGE - 1;
     
-    // Use cache if fresh enough and not force refresh
-    if (!forceRefresh && historyLastLoaded && (now - historyLastLoaded) < CACHE_DURATION && historyCache.length > 0) {
-      console.log('📋 Using cached history data');
-      setHistory(historyCache);
-      return;
+    if (append) {
+      setIsLoadingMoreHistory(true);
+    } else {
+      // Only show loading overlay if we don't have any history (prevents flicker on refresh)
+      if (history.length === 0) {
+        setIsLoadingHistory(true);
+        setHistory([]);
+      }
+      setHistoryPage(0);
+      setHasMoreHistory(true);
     }
-    
-    setIsLoadingHistory(true);
+
     try {
-      console.log('🔄 Loading optimized history data from database');
-      // Only select essential fields for performance
+      // Use global cache with 60min TTL
+      const data = await cacheHelpers.grafikHistory(user.id, page, async () => {
+        console.log(`🔄 Loading grafik history page ${page} from database`);
       const { data, error } = await supabase
         .from('grafik_generations')
         .select(`
@@ -1060,24 +1200,33 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           total_generation_time,
           is_clothing_tryon,
           output_type,
-          variant_count
+            variant_count,
+            style,
+            aspect_ratio
         `)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(20) // Reduced from 50 to 20 for faster loading
-        .range(0, 19); // Explicit range for pagination
+          .range(startRange, endRange);
 
-      if (error) {
-        throw error;
-      }
+        if (error) throw error;
+        return data || [];
+      });
 
       if (data) {
+        if (append) {
+          setHistory(prev => [...prev, ...data]);
+        } else {
         setHistory(data);
-        setHistoryCache(data); // Cache the optimized data
-        setHistoryLastLoaded(now);
+        }
+        
+        // Update pagination state
+        setHistoryPage(page);
+        setHasMoreHistory(data.length === ITEMS_PER_PAGE);
+        
+        console.log(`📋 Loaded ${data.length} history items for page ${page}${append ? ' (appended)' : ''}`);
       }
     } catch (error) {
-      console.error('Error loading history:', error);
+      console.error('Error loading history page:', error);
       toast({
         title: "Chyba načítání historie",
         description: "Nepodařilo se načíst historii generování",
@@ -1085,15 +1234,142 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       });
     } finally {
       setIsLoadingHistory(false);
+      setIsLoadingMoreHistory(false);
     }
-  }, [user?.id, toast, historyLastLoaded, historyCache]);
+  }, [user?.id, toast, cacheHelpers]);
+
+  // Load next page of history with debouncing
+  const loadMoreHistory = useCallback(() => {
+    // Check all conditions to prevent unnecessary calls
+    if (!user?.id || isLoadingMoreHistory || isLoadingHistory || !hasMoreHistory) {
+      console.log('🚫 loadMoreHistory blocked:', {
+        hasUser: !!user?.id,
+        isLoadingMore: isLoadingMoreHistory,
+        isLoadingHistory: isLoadingHistory,
+        hasMore: hasMoreHistory
+      });
+      return;
+    }
+    
+    console.log('✅ loadMoreHistory proceeding - current page:', historyPage);
+    const nextPage = historyPage + 1;
+    loadHistoryPage(nextPage, true);
+  }, [isLoadingMoreHistory, isLoadingHistory, hasMoreHistory, historyPage, user?.id, loadHistoryPage]);
+
+  // Save formData to localStorage when it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem('grafikAgent_formData', JSON.stringify(formData));
+    } catch (error) {
+      console.warn('Failed to save form data to localStorage:', error);
+    }
+  }, [formData]);
+
+  // Save uploaded images to localStorage as base64 when they change
+  useEffect(() => {
+    if (uploadedImages.length === 0) {
+      localStorage.removeItem('grafikAgent_uploadedImages');
+      setSavedImageData([]);
+      return;
+    }
+
+    const convertAndSaveImages = async () => {
+      try {
+        const base64Images = await Promise.all(
+          uploadedImages.map(async (file) => {
+            const base64 = await imageToBase64(file);
+            return {
+              data: base64,
+              name: file.name,
+              type: file.type,
+              size: file.size
+            };
+          })
+        );
+        localStorage.setItem('grafikAgent_uploadedImages', JSON.stringify(base64Images));
+        setSavedImageData(base64Images.map(img => img.data));
+      } catch (error) {
+        console.warn('Failed to save images to localStorage:', error);
+      }
+    };
+
+    convertAndSaveImages();
+  }, [uploadedImages]);
+
+  // Load saved images on component mount
+  useEffect(() => {
+    try {
+      const savedImages = localStorage.getItem('grafikAgent_uploadedImages');
+      if (savedImages) {
+        const parsed = JSON.parse(savedImages);
+        setSavedImageData(parsed.map((img: any) => img.data));
+        setImagePreviews(parsed.map((img: any) => img.data));
+        
+        // Convert back to File objects (for form compatibility)
+        const files = parsed.map((img: any) => {
+          const byteCharacters = atob(img.data.split(',')[1]);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          return new File([byteArray], img.name, { type: img.type });
+        });
+        setUploadedImages(files);
+      }
+    } catch (error) {
+      console.warn('Failed to load images from localStorage:', error);
+    }
+  }, []);
 
   // Load history when component mounts or when history tab is accessed
   useEffect(() => {
-    if (activeTab === 'history' && user?.id) {
-      loadHistory();
+    if (activeTab === 'history' && user?.id && history.length === 0) {
+      loadHistoryPage(0, false);
     }
-  }, [activeTab, user?.id, loadHistory]);
+  }, [activeTab, user?.id, history.length, loadHistoryPage]);
+
+  // Intersection Observer for infinite scroll - stable implementation with throttling
+  useEffect(() => {
+    if (!sentinelRef.current || activeTab !== 'history') return;
+
+    const currentSentinel = sentinelRef.current;
+    let lastTriggerTime = 0;
+    const THROTTLE_DELAY = 1000; // 1 second throttle
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        
+        if (entry.isIntersecting) {
+          const now = Date.now();
+          if (now - lastTriggerTime < THROTTLE_DELAY) {
+            console.log('🚫 Sentinel throttled - too soon since last trigger');
+            return;
+          }
+          
+          lastTriggerTime = now;
+          console.log('🔄 Sentinel triggered - checking if can load more');
+          
+          // Add small delay to ensure UI is stable
+          setTimeout(() => {
+            loadMoreHistory();
+          }, 100);
+        }
+      },
+      {
+        root: null,
+        rootMargin: '20px', // Further reduced to make it less aggressive
+        threshold: 0.1,
+      }
+    );
+
+    observer.observe(currentSentinel);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [activeTab, user?.id, loadMoreHistory]); // Include loadMoreHistory for latest state
 
   // Open image modal
   const openImageModal = (imageUrl: string, prompt?: string) => {
@@ -1303,7 +1579,20 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           { key: 'collage_story', emoji: '🎭' },
                         ].find(uc => uc.key === selectedUseCase)?.emoji}
                       </div>
-                      <Badge variant="default" className="text-xs mb-1">vybráno</Badge>
+                      <div className="flex flex-col items-center gap-1">
+                        {comingSoonUseCases.includes(selectedUseCase || '') ? (
+                          <Badge variant="outline" className="text-xs bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600">
+                            V přípravě
+                          </Badge>
+                        ) : (
+                          <Badge variant="default" className="text-xs">vybráno</Badge>
+                        )}
+                        {hasVideoGeneratingInBackground && selectedUseCase === 'product_video' && (
+                          <Badge variant="secondary" className="text-xs animate-pulse">
+                            🎬 Generování...
+                          </Badge>
+                        )}
+                      </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 text-center leading-tight opacity-60 group-hover:opacity-100 transition-opacity duration-200">
                         Klikněte pro<br/>rozbalení všech
                       </div>
@@ -1328,26 +1617,61 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       { key: 'collage_story', emoji: '🎭', label: 'Koláže a Story', desc: 'Mix více fotek do příběhu' },
                     ].map((uc) => {
                       const active = selectedUseCase === uc.key;
+                      const isComingSoon = comingSoonUseCases.includes(uc.key);
+                      
                       return (
                         <button
                           key={uc.key}
-                          className={`text-left p-4 rounded-xl border transition-all hover:shadow-sm ${active ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' : 'border-slate-200 dark:border-slate-700'}`}
+                          className={`text-left p-4 rounded-xl border transition-all duration-200 relative ${
+                            isComingSoon 
+                              ? 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50 opacity-75 hover:opacity-90 hover:shadow-sm' 
+                              : active 
+                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 hover:shadow-sm' 
+                                : 'border-slate-200 dark:border-slate-700 hover:shadow-sm'
+                          }`}
                           onClick={() => {
+                            if (isComingSoon) {
+                              handleComingSoonClick(uc.key, uc.label);
+                            } else {
                             setSelectedUseCase(uc.key);
                             // Auto-collapse panel po výběru use-case
                             setIsUseCasePanelCollapsed(true);
+                            }
                           }}
                         >
                           <div className="flex items-start gap-3">
-                            <div className={`text-xl ${active ? 'opacity-100' : 'opacity-90'}`}>{uc.emoji}</div>
-                            <div className="space-y-1">
+                            <div className={`text-xl ${active ? 'opacity-100' : isComingSoon ? 'opacity-75' : 'opacity-90'}`}>
+                              {uc.emoji}
+                            </div>
+                            <div className="space-y-1 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold">{uc.label}</span>
-                                {active && <Badge className="text-xs">vybráno</Badge>}
+                                <span className={`font-semibold ${isComingSoon ? 'text-slate-500 dark:text-slate-400' : ''}`}>
+                                  {uc.label}
+                                </span>
+                                {active && !isComingSoon && <Badge className="text-xs">vybráno</Badge>}
+                                {isComingSoon && (
+                                  <Badge variant="outline" className="text-xs bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600">
+                                    V přípravě
+                                  </Badge>
+                                )}
+                                {hasVideoGeneratingInBackground && uc.key === 'product_video' && (
+                                  <Badge variant="secondary" className="text-xs animate-pulse">
+                                    🎬 Generování...
+                                  </Badge>
+                                )}
                               </div>
-                              <p className="text-sm text-slate-600 dark:text-slate-400">{uc.desc}</p>
+                              <p className={`text-sm ${isComingSoon ? 'text-slate-500 dark:text-slate-400' : 'text-slate-600 dark:text-slate-400'}`}>
+                                {uc.desc}
+                              </p>
                             </div>
                           </div>
+                          
+                          {/* Coming soon indicator */}
+                          {isComingSoon && (
+                            <div className="absolute top-2 right-2 text-slate-400 dark:text-slate-500">
+                              ⏱️
+                            </div>
+                          )}
                         </button>
                       );
                     })}
@@ -1367,12 +1691,40 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-
-                  {/* Conditional Image Upload based on mode */}
-                  <div style={{ display: isClothingTryOn ? 'block' : 'none' }}>
-                    <TryOnSection onTryOnStateChange={setTryOnData} />
-                  </div>
-                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds ? (
+                  {/* Show coming soon message for V přípravě use-cases */}
+                  {selectedUseCase && comingSoonUseCases.includes(selectedUseCase) ? (
+                    <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
+                      <div className="text-6xl animate-bounce">
+                        {[
+                          { key: 'billboard_product', emoji: '🪧' },
+                          { key: 'product_infographic', emoji: '🧭' },
+                          { key: 'banners_flyers', emoji: '📰' },
+                          { key: 'photo_edit_inpainting', emoji: '🪄' },
+                          { key: 'youtube_tiktok_thumbnail', emoji: '🔥' },
+                          { key: 'collage_story', emoji: '🎭' },
+                        ].find(uc => uc.key === selectedUseCase)?.emoji}
+                          </div>
+                              <div className="space-y-2">
+                        <h3 className="text-2xl font-bold text-slate-700 dark:text-slate-300">
+                          Brzy k dispozici
+                        </h3>
+                        <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                          Tento use-case právě připravujeme. Brzy bude k dispozici s plnou funkcionalitou!
+                        </p>
+                        <div className="flex items-center justify-center gap-2 pt-4">
+                          <Badge variant="outline" className="bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600">
+                            V přípravě ⏱️
+                          </Badge>
+                                </div>
+                              </div>
+                              </div>
+                            ) : (
+                    <>
+                      {/* Conditional Image Upload based on mode */}
+                      <div style={{ display: isClothingTryOn ? 'block' : 'none' }}>
+                        <TryOnSection onTryOnStateChange={setTryOnData} />
+                                </div>
+                      {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && selectedUseCase && !comingSoonUseCases.includes(selectedUseCase) ? (
                     /* Regular Mode: Single or Multiple image upload */
                     <div className="space-y-3">
                       <Label>
@@ -1475,10 +1827,19 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     <HyperrealisticSection onHyperrealisticStateChange={setHyperrealisticData} />
                   </div>
                   <div style={{ display: isProductPhotos ? 'block' : 'none' }}>
-                    <ProductPhotosSection onProductPhotosStateChange={setProductPhotosData} />
+                    <ProductPhotosSection onProductPhotosStateChange={(state) => {
+                      setProductPhotosData(prev => ({
+                        ...prev,
+                        ...state,
+                        productImagePreviews: [] // Preserve required field
+                      }));
+                    }} />
                   </div>
-                  <div style={{ display: isProductVideo ? 'block' : 'none' }}>
-                    <ProductVideoSection onProductVideoStateChange={setProductVideoData} />
+                  <div style={{ display: selectedUseCase === 'product_video' ? 'block' : 'none' }}>
+                    <ProductVideoSection 
+                      onProductVideoStateChange={setProductVideoData}
+                      externalData={productVideoData} 
+                    />
                   </div>
                   <div style={{ display: isMarketingAds ? 'block' : 'none' }}>
                     <MarketingAdsSection 
@@ -1486,7 +1847,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       onMarketingAdsStateChange={setMarketingAdsData} 
                     />
                   </div>
-                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
+                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && (
                     /* Regular Mode: Text Description */
                     <div className="space-y-3">
                       <Label htmlFor="description">
@@ -1507,7 +1868,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                   )}
 
                     {/* Počet variant - jen pro non-try-on, non-hyperrealistic, non-product-photos a non-product-video */}
-                    {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
+                    {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && (
                       <div className="space-y-3 mt-6">
                         <Label>Počet variant</Label>
                         <Select 
@@ -1530,24 +1891,45 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       </div>
                     )}
 
-                    {/* AI Model Selection - skryto pro interior_photos/hyperrealistic (vždy GPT Image-1), try-on (vždy Fashn Try-On), product-photos (vlastní výběr) a product-video (vlastní model) */}
-                    {!isHyperrealistic && !isClothingTryOn && !isProductPhotos && !isProductVideo && !isMarketingAds && (
-                      <div className="space-y-3 mt-4">
+                    {/* Advanced Settings - Collapsible */}
+                    {!isHyperrealistic && !isClothingTryOn && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && (
+                      <div className="mt-6">
+                        <Collapsible open={isAdvancedSettingsOpen} onOpenChange={setIsAdvancedSettingsOpen}>
+                          <CollapsibleTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              className="flex w-full justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
+                            >
+                              <div className="flex items-center gap-2">
+                                <Settings className="h-4 w-4" />
+                                <span className="font-medium">Další nastavení</span>
+                                <Badge variant="secondary" className="text-xs">
+                                  {formData.selected_model === 'auto' ? 'Auto' : 
+                                   !formData.selected_model || formData.selected_model === 'gpt-image-1' ? 'GPT Image-1' : 
+                                   formData.selected_model.replace('fal-ai/', '').replace('preview/', '')}
+                                </Badge>
+                              </div>
+                              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isAdvancedSettingsOpen ? 'rotate-180' : ''}`} />
+                            </Button>
+                          </CollapsibleTrigger>
+                          <CollapsibleContent className="space-y-4 pt-4">
+                            {/* AI Model Selection */}
+                            <div className="space-y-3">
                         <Label>AI Model</Label>
                         <Select 
-                          value={formData.selected_model || 'auto'} 
-                          onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value === 'auto' ? undefined : value }))}
+                                value={formData.selected_model || 'gpt-image-1'} 
+                                onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value }))}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Automatický výběr (doporučeno)" />
+                                  <SelectValue placeholder="GPT Image-1 (doporučeno)" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="auto">🤖 Automatický výběr (doporučeno)</SelectItem>
+                                  <SelectItem value="gpt-image-1">🤖 GPT Image-1 - OpenAI (doporučeno)</SelectItem>
+                                  <SelectItem value="auto">🤖 Automatický výběr</SelectItem>
                             
                             {selectedUseCase === 'product_photos' ? (
                               // Only 4 selected models for product photos
                               <>
-                                <SelectItem value="gpt-image-1">🤖 GPT Image-1 - OpenAI multi-image mixing</SelectItem>
                                 <SelectItem value="fal-ai/imagen4/preview">🔵 Imagen4 Standard - Fal AI balanced quality</SelectItem>
                                 <SelectItem value="fal-ai/flux-pro/kontext">🏞️ FLUX Pro Context - Fal AI context aware</SelectItem>
                                 <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - Fal AI character focus</SelectItem>
@@ -1568,9 +1950,6 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                                 {/* Ideogram Models - FAL.ai */}
                                 <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - postavy a texty</SelectItem>
                                 
-                                {/* OpenAI Model */}
-                                <SelectItem value="gpt-image-1">🤖 OpenAI GPT Image-1 - image mixing</SelectItem>
-                                
                                 {/* Clothing Try-On */}
                                 <SelectItem value="fal-ai/fashn/tryon/v1.6">👔 Fashn Try-On v1.6 - clothing try-on</SelectItem>
                                 
@@ -1582,16 +1961,13 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           </SelectContent>
                         </Select>
                         <p className="text-sm text-slate-600 dark:text-slate-400">
-                          💡 Automatický výběr vybírá nejlepší model podle vašeho obsahu a use-case
+                                💡 GPT Image-1 je doporučený model pro nejlepší kvalitu výstupů
                         </p>
                       </div>
-                    )}
-                    
-                    {/* Info pro interior_photos je nyní součástí HyperrealisticSection */}
 
-                    {/* Quality Selection - only for OpenAI GPT Image-1, not for try-on, hyperrealistic, product-photos or product-video (handled in components) */}
-                    {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && !isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
-                      <div className="space-y-3 mt-4">
+                            {/* Quality Selection - only for OpenAI GPT Image-1 */}
+                            {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && (
+                              <div className="space-y-3">
                         <Label>Kvalita (OpenAI GPT Image-1)</Label>
                         <Select 
                           value={formData.quality || 'medium'} 
@@ -1607,6 +1983,51 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                             <SelectItem value="high">💎 High - nejlepší kvalita</SelectItem>
                           </SelectContent>
                         </Select>
+                              </div>
+                            )}
+
+                            {/* Aspect Ratio */}
+                            <div className="space-y-3">
+                              <Label>Poměr stran</Label>
+                              <Select 
+                                value={formData.aspect_ratio || '1:1'} 
+                                onValueChange={(value: any) => setFormData(prev => ({ ...prev, aspect_ratio: value }))}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Vyberte poměr stran" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="1:1">1:1 (Instagram post, profilové fotky)</SelectItem>
+                                  <SelectItem value="4:5">4:5 (Instagram story, mobilní obsah)</SelectItem>
+                                  <SelectItem value="16:9">16:9 (YouTube, prezentace, bannery)</SelectItem>
+                                  <SelectItem value="3:4">3:4 (Pinterest, tiskové materiály)</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            {/* Style */}
+                            <div className="space-y-3">
+                              <Label>Styl designu</Label>
+                              <Select 
+                                value={formData.style || 'moderní'} 
+                                onValueChange={(value: any) => setFormData(prev => ({ ...prev, style: value }))}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Vyberte styl" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="moderní">🔵 Moderní (clean, minimalistický)</SelectItem>
+                                  <SelectItem value="luxusní">💎 Luxusní (prémiový, elegantní)</SelectItem>
+                                  <SelectItem value="lifestyle">🌿 Lifestyle (autentický, přírodní)</SelectItem>
+                                  <SelectItem value="cartoon">🎨 Cartoon (hravý, výrazné barvy)</SelectItem>
+                                  <SelectItem value="cinematic">🎬 Cinematic (dramatický, filmový)</SelectItem>
+                                  <SelectItem value="techy">⚡ Tech (futuristický, digitální)</SelectItem>
+                                  <SelectItem value="jiný">✨ Jiný (kreativní interpretace)</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </CollapsibleContent>
+                        </Collapsible>
                       </div>
                     )}
 
@@ -1665,7 +2086,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     </div>
                   )}
 
-
+                    </>
+                  )}
                 </CardContent>
               </Card>
               </div>
@@ -1777,8 +2199,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     <div className="space-y-3">
                       <Label>AI Model</Label>
                       <Select 
-                        value={formData.selected_model || 'auto'} 
-                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value === 'auto' ? undefined : value }))}
+                        value={formData.selected_model || 'gpt-image-1'} 
+                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Automatický výběr (doporučeno)" />
@@ -1977,8 +2399,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       <div className="space-y-3">
                         <Label>AI Model</Label>
                       <Select 
-                        value={formData.selected_model || 'auto'} 
-                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value === 'auto' ? undefined : value }))}
+                        value={formData.selected_model || 'gpt-image-1'} 
+                        onValueChange={(value: any) => setFormData(prev => ({ ...prev, selected_model: value }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Automatický výběr (doporučeno)" />
@@ -2328,16 +2750,22 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     Historie generování
                   </CardTitle>
                   <div className="flex items-center gap-2">
-                    {historyLastLoaded && (
                       <span className="text-xs text-slate-500 dark:text-slate-400">
-                        Načteno: {new Date(historyLastLoaded).toLocaleTimeString('cs-CZ')}
+                      {history.length > 0 && `${history.length} záznamů`}
                       </span>
-                    )}
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => loadHistory(true)}
-                      disabled={isLoadingHistory}
+                      onClick={() => {
+                        if (user?.id) {
+                          cacheHelpers.invalidateGrafikHistory(user.id);
+                          setHistory([]);
+                          setHistoryPage(0);
+                          setHasMoreHistory(true);
+                          loadHistoryPage(0, false);
+                        }
+                      }}
+                      disabled={isLoadingHistory || isLoadingMoreHistory}
                       className="text-xs"
                     >
                       {isLoadingHistory ? (
@@ -2367,12 +2795,12 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       <Card key={record.id} className="border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
                         <CardContent className="p-3">
                           <div className="flex items-start gap-3">
-                            {/* Optimized Images Preview - smaller and faster */}
-                            <div className="flex gap-1">
+                            {/* Enhanced Images Preview - larger and more prominent */}
+                            <div className="flex gap-2">
                               {record.generated_urls?.slice(0, 2).map((url, urlIndex) => (
                                 <div 
                                   key={urlIndex}
-                                  className="w-12 h-12 rounded-md overflow-hidden border border-slate-200 dark:border-slate-600 cursor-pointer hover:scale-105 transition-transform"
+                                  className="w-24 h-24 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 cursor-pointer hover:scale-105 transition-transform shadow-sm hover:shadow-md"
                                   onClick={() => openImageModal(url, record.prompt)}
                                 >
                                   <img 
@@ -2384,8 +2812,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                                 </div>
                               ))}
                               {record.generated_urls?.length > 2 && (
-                                <div className="w-12 h-12 rounded-md border border-slate-200 dark:border-slate-600 flex items-center justify-center bg-slate-50 dark:bg-slate-800">
-                                  <span className="text-xs text-slate-600 dark:text-slate-400">
+                                <div className="w-24 h-24 rounded-lg border border-slate-200 dark:border-slate-600 flex items-center justify-center bg-slate-50 dark:bg-slate-800 shadow-sm">
+                                  <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
                                     +{record.generated_urls.length - 2}
                                   </span>
                                 </div>
@@ -2396,30 +2824,33 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between">
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 line-clamp-2 break-words">
+                                  {/* Prominent prompt display */}
+                                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 line-clamp-3 break-words leading-relaxed mb-3">
                                     {record.prompt}
-                                  </p>
-                                  <div className="flex items-center gap-4 mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                  </h3>
+                                  
+                                  {/* Compact metadata in a single row */}
+                                  <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-2">
                                     <span className="flex items-center gap-1">
                                       <Palette className="h-3 w-3" />
                                       {record.style || 'Moderní'}
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                      {record.output_type === 'video' ? <Video className="h-3 w-3" /> : <ImageIcon className="h-3 w-3" />}
-                                      {record.output_type === 'video' ? 'Video' : 'Obrázek'}
-                                    </span>
-                                    <span className="flex items-center gap-1">
-                                      <Monitor className="h-3 w-3" />
-                                      {record.aspect_ratio || '16:9'}
-                                    </span>
+                                    <span>•</span>
+                                    <span>{record.aspect_ratio || '16:9'}</span>
+                                    <span>•</span>
                                     <span>{record.variant_count}x varianta</span>
-                                    {record.used_model && (
-                                      <span className="flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded text-xs">
-                                        🤖 {record.used_model.replace('fal-ai/', '').replace('preview/', '')}
+                                    {record.used_model && isAdmin && (
+                                      <>
+                                        <span>•</span>
+                                        <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">
+                                          {record.used_model.replace('fal-ai/', '').replace('preview/', '')}
                                       </span>
+                                      </>
                                     )}
                                   </div>
-                                  <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
+                                  
+                                  {/* Date and time */}
+                                  <p className="text-xs text-slate-400 dark:text-slate-500">
                                     {new Date(record.created_at).toLocaleDateString('cs-CZ', {
                                       day: 'numeric',
                                       month: 'long',
@@ -2491,6 +2922,33 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                         </CardContent>
                       </Card>
                     ))}
+                    
+                    {/* Infinite scroll sentinel - always present to avoid flickering */}
+                    <div className="py-6">
+                      <div 
+                        ref={sentinelRef}
+                        className="flex items-center justify-center min-h-[40px]"
+                      >
+                        {hasMoreHistory ? (
+                          <div className={`transition-opacity duration-300 ${isLoadingMoreHistory ? 'opacity-100' : 'opacity-60'}`}>
+                            {isLoadingMoreHistory ? (
+                              <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span className="text-sm">Načítám další obrázky...</span>
+                              </div>
+                            ) : (
+                              <div className="text-xs text-slate-400 dark:text-slate-500 text-center">
+                                Scrollujte dolů pro načtení dalších
+                              </div>
+                            )}
+                          </div>
+                        ) : history.length > 0 ? (
+                          <div className="text-center text-slate-400 dark:text-slate-500 text-sm border-t border-slate-200 dark:border-slate-700 pt-4 w-full">
+                            🎉 To je vše! Zobrazili jste všechny vygenerované obrázky.
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
                 )}
               </CardContent>
