@@ -18,52 +18,56 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="bg-gray-50 dark:bg-gray-900 rounded-3xl p-12 text-center"
+            className="bg-gradient-to-br from-white via-purple-50/30 to-pink-100/40 dark:from-gray-900 dark:via-purple-950/20 dark:to-pink-900/30 rounded-3xl p-12 text-center backdrop-blur-xl border border-purple-200/30 dark:border-purple-800/30 shadow-2xl"
           >
-            <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
-              Připraveni začít s {agent.name}?
+            <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <PlayCircle className="h-10 w-10 text-white" />
+            </div>
+            
+            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
+              Připraveni začít vytvářet s {agent.name}?
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-              Vyzkoušejte si našeho agenta zdarma a přesvědčte se o jeho schopnostech na vlastní kůži. 
-              Žádné závazky, žádné skryté poplatky.
+            <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
+              Vyzkoušejte si našeho AI agenta zdarma a přesvědčte se o jeho schopnostech na vlastní kůži. 
+              Bez závazků, bez skrytých poplatků. Stačí kliknout a začít.
             </p>
 
             {/* Primary CTA */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
               <Button 
                 onClick={onTryAgent}
                 size="lg"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-10 py-5 text-xl font-semibold rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1"
               >
-                <PlayCircle className="h-5 w-5 mr-2" />
-                Vyzkoušet zdarma
-                <ArrowRight className="h-5 w-5 ml-2" />
+                <PlayCircle className="h-6 w-6 mr-3" />
+                Začít vytvářet teď
+                <ArrowRight className="h-6 w-6 ml-3" />
               </Button>
               
               <Button 
                 variant="outline"
                 size="lg"
-                className="border-2 border-blue-200 dark:border-blue-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 px-8 py-4 text-lg font-semibold rounded-xl transition-all duration-300"
+                className="border-2 border-blue-300/50 text-blue-700 hover:bg-blue-50 dark:border-blue-600/50 dark:text-blue-300 dark:hover:bg-blue-900/20 px-10 py-5 text-xl font-semibold rounded-2xl backdrop-blur-sm transition-all duration-500 hover:-translate-y-1"
                 onClick={() => window.location.href = '/kontakt'}
               >
-                <MessageCircle className="h-5 w-5 mr-2" />
+                <MessageCircle className="h-6 w-6 mr-3" />
                 Konzultace zdarma
               </Button>
             </div>
 
             {/* Trust indicators */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-sm text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full"></div>
-                <span>Bez závazků</span>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-base text-gray-600 dark:text-gray-300">
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
+                <span className="font-medium">Bez závazků</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full"></div>
-                <span>Okamžité spuštění</span>
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
+                <span className="font-medium">Okamžité spuštění</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full"></div>
-                <span>Český support</span>
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
+                <span className="font-medium">Český support</span>
               </div>
             </div>
 
@@ -72,20 +76,13 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
               <p className="text-gray-600 dark:text-gray-400 mb-4">
                 Máte otázky? Rádi vám pomůžeme!
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm">
+              <div className="flex items-center justify-center text-sm">
                 <a 
                   href="mailto:agent@mai.cz" 
                   className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-300"
                 >
                   <MessageCircle className="h-4 w-4" />
                   agent@mai.cz
-                </a>
-                <a 
-                  href="tel:+420771110568" 
-                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-300"
-                >
-                  <Phone className="h-4 w-4" />
-                  +420 771 110 568
                 </a>
               </div>
             </div>

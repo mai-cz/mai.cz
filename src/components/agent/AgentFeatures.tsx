@@ -108,8 +108,14 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
       }
     ];
 
-    const handleTryFunction = () => {
-      navigate(`/dashboard/agent/ai-grafik`);
+    const handleTryFunction = (functionId?: string) => {
+      if (functionId === 'product-photos') {
+        // Redirect to new product photo quick function
+        navigate('/dashboard/rychle-funkce?kategorie=ai-tools&openFunction=product-photo');
+      } else {
+        // Default to AI Grafik agent for other functions
+        navigate(`/dashboard/agent/ai-grafik`);
+      }
     };
 
     return (
@@ -185,7 +191,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
                   className="group cursor-pointer"
-                  onClick={handleTryFunction}
+                  onClick={() => handleTryFunction(func.id)}
                 >
                   <Card className="h-full transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-1 border-0 bg-white/70 dark:bg-white/5 backdrop-blur-sm">
                     <CardContent className="p-8">
@@ -238,28 +244,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
               ))}
             </div>
 
-            {/* Bottom CTA */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="text-center mt-16"
-            >
-              <Button 
-                size="lg" 
-                onClick={handleTryFunction}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 text-lg font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300"
-              >
-                <Play className="h-5 w-5 mr-2" />
-                Začít vytvářet vizuály
-                <ArrowRight className="h-5 w-5 ml-2" />
-              </Button>
-              
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
-                Zdarma • Bez registrace • Okamžité výsledky
-              </p>
-            </motion.div>
+
           </div>
         </div>
       </section>

@@ -42,8 +42,8 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
           "Reklamní bannery a infografiky",
           "Variace produktů v různých prostředích"
         ],
-        color: "from-purple-500 to-pink-500",
-        bgColor: "bg-purple-50 dark:bg-purple-900/20",
+        color: "bg-gradient-to-br from-blue-500 to-blue-600",
+        bgColor: "bg-white/70 dark:bg-white/5",
         stats: "25+ hodin ušetřeno měsíčně"
       },
       {
@@ -56,8 +56,8 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
           "A/B testování variant designu",
           "Rychlé prototypování kampaní"
         ],
-        color: "from-blue-500 to-cyan-500",
-        bgColor: "bg-blue-50 dark:bg-blue-900/20",
+        color: "bg-gradient-to-br from-blue-500 to-blue-600",
+        bgColor: "bg-white/70 dark:bg-white/5",
         stats: "20 000 Kč úspora měsíčně"
       },
       {
@@ -70,8 +70,8 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
           "Branded vizuály pro osobní brand",
           "Krátká produktová videa"
         ],
-        color: "from-red-500 to-orange-500",
-        bgColor: "bg-red-50 dark:bg-red-900/20",
+        color: "bg-gradient-to-br from-blue-500 to-blue-600",
+        bgColor: "bg-white/70 dark:bg-white/5",
         stats: "15+ hodin týdně"
       },
       {
@@ -84,8 +84,8 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
           "Úspora za externí designéry",
           "Rychlé vizuální komunikace"
         ],
-        color: "from-green-500 to-emerald-500",
-        bgColor: "bg-green-50 dark:bg-green-900/20",
+        color: "bg-gradient-to-br from-blue-500 to-blue-600",
+        bgColor: "bg-white/70 dark:bg-white/5",
         stats: "Designér za zlomek ceny"
       }
     ];
@@ -129,14 +129,14 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
                   className={cn(
-                    "p-8 rounded-3xl border border-gray-100 dark:border-gray-800",
+                    "p-8 rounded-3xl border border-gray-200/30 dark:border-gray-700/30 backdrop-blur-xl shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1",
                     audience.bgColor
                   )}
                 >
                   {/* Icon and Title */}
                   <div className="flex items-start gap-4 mb-6">
                     <div className={cn(
-                      "w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br flex-shrink-0",
+                      "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
                       audience.color
                     )}>
                       <audience.icon className="h-8 w-8 text-white" />
@@ -156,7 +156,7 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   <div className="space-y-3 mb-6">
                     {audience.benefits.map((benefit, idx) => (
                       <div key={idx} className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm">
                           <CheckCircle className="h-3 w-3 text-white" />
                         </div>
                         <span className="text-gray-700 dark:text-gray-300">{benefit}</span>
@@ -168,55 +168,14 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   <div className="pt-6 border-t border-gray-200 dark:border-gray-700">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-500 dark:text-gray-400">Typická úspora:</span>
-                      <span className="font-bold text-purple-600 dark:text-purple-400">{audience.stats}</span>
+                      <span className="font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
                     </div>
                   </div>
                 </motion.div>
               ))}
             </div>
 
-            {/* Bottom CTA */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 rounded-3xl p-8 border border-purple-100 dark:border-purple-900/30">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                  Připraveni začít vytvářet?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
-                  Vyzkoušejte AI Grafik zdarma a přesvědčte se, jak rychle dokáže změnit vaši vizuální komunikaci.
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button 
-                    size="lg"
-                    onClick={() => navigate('/dashboard/agent/ai-grafik')}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 text-lg font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300"
-                  >
-                    <Video className="h-5 w-5 mr-2" />
-                    Začít vytvářet
-                    <ArrowRight className="h-5 w-5 ml-2" />
-                  </Button>
-                  
-                  <Button 
-                    variant="outline"
-                    size="lg"
-                    onClick={() => navigate('/agenti')}
-                    className="border-purple-200 text-purple-600 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-400 dark:hover:bg-purple-950/20 px-8 py-4 text-lg font-semibold transition-all duration-300"
-                  >
-                    Prohlédnout další agenty
-                  </Button>
-                </div>
-                
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-6">
-                  ✓ Zdarma vyzkoušení • ✓ Bez registrace • ✓ Okamžité výsledky
-                </p>
-              </div>
-            </motion.div>
+
           </div>
         </div>
       </section>

@@ -21,7 +21,8 @@ import {
   logoGeneratorFunction,
   languageTranslationFunction,
   audioTranscriptionFunction,
-  presentationMakerFunction
+  presentationMakerFunction,
+  productPhotoFunction
 } from "../functions/ai-tools";
 
 // Import funkcí pro eshopaře
@@ -134,6 +135,7 @@ const addROIScores = (functions: QuickFunction[]): QuickFunction[] => {
       'presentation-maker': 6,
       'logo-generator': 6,
       'video-transcription': 8,
+      'product-photo': 9,
       
       // Eshopaři (vysoký ROI pro e-commerce)
       'audit-eshop': 10,
@@ -248,6 +250,7 @@ const baseFunctions: QuickFunction[] = [
   languageTranslationFunction,
   audioTranscriptionFunction,
   presentationMakerFunction,
+  productPhotoFunction,
 
   // Funkce pro eshopaře (seřazeno podle požadovaného pořadí)
   auditEshopFunction,           // 1. Audit E-shopu - první místo

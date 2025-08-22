@@ -22,4 +22,5 @@ export { adsFunction } from './ads';
 export { logoGeneratorFunction } from './logo-generator';
 export { languageTranslationFunction } from './language-translation';
 export { audioTranscriptionFunction } from './audio-transcription';
-export { presentationMakerFunction } from './presentation-maker'; 
+export { presentationMakerFunction } from './presentation-maker';
+export { productPhotoFunction } from './product-photo'; 

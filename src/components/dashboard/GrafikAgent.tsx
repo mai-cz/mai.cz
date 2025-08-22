@@ -22,116 +22,34 @@ import {
   Lock, Shield, Zap, Shuffle, Check, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { TryOnSection } from './grafik-agent/TryOnSection';
+import { TryOnService } from '@/services/tryOnService';
+import { PREDEFINED_MODELS } from '@/types/try-on';
+import { HyperrealisticSection } from './grafik-agent/HyperrealisticSection';
+import { HyperrealisticService } from '@/services/hyperrealisticService';
+import { ProductPhotosSection } from './grafik-agent/ProductPhotosSection';
+import { ProductPhotosService } from '@/services/productPhotosService';
+import { ProductVideoSection } from './grafik-agent/ProductVideoSection';
+import { ProductVideoService } from '@/services/productVideoService';
+import { MarketingAdsSection } from './grafik-agent/MarketingAdsSection';
+import { MarketingAdsService } from '@/services/marketingAdsService';
+import { 
+  GrafikAgentProps, 
+  GrafikRequest, 
+  GrafikVariant, 
+  GrafikOutput, 
+  HistoryRecord,
+  TryOnData,
+  HyperrealisticData,
+  ProductPhotosData,
+  ProductVideoData,
+  MarketingAdsData,
+  FormData 
+} from '@/types/grafik-agent';
 
-interface GrafikAgentProps {
-  agentSlug: string;
-  onBack: () => void;
-}
 
-interface GrafikRequest {
-  image_input?: string;
-  // Multiple images for OpenAI GPT Image-1 mixing
-  image_inputs?: string[]; // Array of base64 images for mixing
-  // Clothing try-on specific inputs
-  model_image?: string; // Image of the person/model
-  garment_image?: string; // Image of the clothing item
-  is_clothing_tryon?: boolean; // Flag to indicate clothing try-on mode
-  text_description: string;
-  variant_count: number;
-  output_type: 'image' | 'video';
-  style?: 'moderní' | 'luxusní' | 'lifestyle' | 'cartoon' | 'cinematic' | 'techy' | 'jiný';
-  cta_elements?: string;
-  aspect_ratio?: '1:1' | '4:5' | '16:9' | '3:4';
-  quality?: 'low' | 'medium' | 'high' | 'auto'; // Quality for OpenAI GPT Image-1
-  branding?: {
-    colors?: string;
-    fonts?: string;
-    tone?: string;
-  };
-  video_duration?: number;
-  user_id?: string;
-  selected_model?: string; // Specific model selection
-  // Nově FE deklarace use_case pro BE mapování
-  use_case?:
-    | 'try_on'
-    | 'hyperrealistic_scene'
-    | 'interior_photos'
-    | 'product_photos'
-    | 'product_video'
-    | 'social_ad'
-    | 'luxury_brand_ad'
-    | 'billboard_product'
-    | 'product_infographic'
-    | 'banners_flyers'
-    | 'photo_edit_inpainting'
-    | 'youtube_tiktok_thumbnail';
-}
 
-interface GrafikVariant {
-  id: string;
-  url: string;
-  model_used: string;
-  style: string;
-  metadata: {
-    prompt_used: string;
-    generation_time: number;
-    model_settings: any;
-  };
-}
-
-interface GrafikOutput {
-  variants: GrafikVariant[];
-  total_generation_time: number;
-  recommendations?: string[];
-}
-
-interface HistoryRecord {
-  id: string;
-  prompt: string;
-  style?: string;
-  output_type: 'image' | 'video';
-  aspect_ratio?: string;
-  generated_urls: string[];
-  used_model?: string;
-  variant_count: number;
-  created_at: string;
-  total_generation_time?: number;
-  is_clothing_tryon?: boolean;
-}
-
-// Predefined models for try-on
-const PREDEFINED_MODELS = [
-  {
-    id: 'asian',
-    name: 'Model 1',
-    src: '/tryon-model-asian.webp'
-  },
-  {
-    id: 'black',
-    name: 'Model 2',
-    src: '/tryon-model-black.webp'
-  },
-  {
-    id: 'kid',
-    name: 'Model 3',
-    src: '/tryon-model-kid.webp'
-  },
-  {
-    id: 'old',
-    name: 'Model 4',
-    src: '/tryon-model-old.webp'
-  },
-  {
-    id: 'latino',
-    name: 'Model 5',
-    src: '/tryon-modelka-latino.webp'
-  },
-  {
-    id: 'white',
-    name: 'Model 6',
-    src: '/tryon-modelka-white.jpg'
-  }
-];
+// Predefined models for try-on are now imported from types/try-on.ts
 
 const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   // Password protection
@@ -150,13 +68,71 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   
-  // Clothing try-on specific states
-  const [modelImage, setModelImage] = useState<File | null>(null);
-  const [modelImagePreview, setModelImagePreview] = useState<string | null>(null);
-  const [garmentImage, setGarmentImage] = useState<File | null>(null);
-  const [garmentImagePreview, setGarmentImagePreview] = useState<string | null>(null);
-  const [selectedPredefinedModel, setSelectedPredefinedModel] = useState<string | null>(null);
+  // Try-on state is now managed by TryOnSection component
   const [isClothingTryOn, setIsClothingTryOn] = useState(false);
+  const [tryOnData, setTryOnData] = useState<TryOnData>({
+    modelImage: null,
+    garmentImage: null,
+    isReadyToGenerate: false,
+  });
+
+  // Hyperrealistic state is now managed by HyperrealisticSection component
+  const [isHyperrealistic, setIsHyperrealistic] = useState(false);
+  const [hyperrealisticData, setHyperrealisticData] = useState<HyperrealisticData>({
+    description: '',
+    style: 'moderní',
+    aspectRatio: '16:9',
+    quality: 'medium',
+    variantCount: 3,
+    isReadyToGenerate: false,
+    costEstimate: 6,
+  });
+
+  // Product photos state is now managed by ProductPhotosSection component
+  const [isProductPhotos, setIsProductPhotos] = useState(false);
+  const [productPhotosData, setProductPhotosData] = useState<ProductPhotosData>({
+    sceneDescription: '',
+    selectedAiModel: 'imagen4-standard',
+    style: 'modern',
+    variantCount: 3,
+    aspectRatio: '16:9',
+    quality: 'medium',
+    productImages: [],
+    productImagePreviews: [],
+    isReadyToGenerate: false,
+    costEstimate: 6,
+  });
+
+  // Product video state is now managed by ProductVideoSection component
+  const [isProductVideo, setIsProductVideo] = useState(false);
+  const [productVideoData, setProductVideoData] = useState<ProductVideoData>({
+    description: '',
+    sourceImage: null,
+    videoDuration: 10,
+    style: 'moderní',
+    aspectRatio: '16:9',
+    variantCount: 2,
+    isReadyToGenerate: false,
+    costEstimate: 16,
+  });
+
+  // Marketing ads state is now managed by MarketingAdsSection component
+  const [isMarketingAds, setIsMarketingAds] = useState(false);
+  const [marketingAdsData, setMarketingAdsData] = useState<MarketingAdsData>({
+    adType: 'social_ad',
+    description: '',
+    sourceImage: null,
+    style: 'moderní',
+    aspectRatio: '4:5',
+    variantCount: 3,
+    ctaElements: '',
+    brandColors: '',
+    brandFonts: '',
+    brandTone: '',
+    isReadyToGenerate: false,
+    costEstimate: 9,
+  });
+
   const [generationProgress, setGenerationProgress] = useState(0);
   const [isUseCasePanelCollapsed, setIsUseCasePanelCollapsed] = useState(false);
   
@@ -203,21 +179,101 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   const hasCredits = () => true; // Always return true
   const deductCredits = async () => ({ success: true }); // Mock success
 
-  // Keep isClothingTryOn and output_type in sync with selected use-case
+  // Keep isClothingTryOn, isHyperrealistic, isProductPhotos, isProductVideo and output_type in sync with selected use-case
   useEffect(() => {
     if (selectedUseCase === 'try_on') {
       setIsClothingTryOn(true);
+      setIsHyperrealistic(false);
+      setIsProductPhotos(false);
+      setIsProductVideo(false);
+      setIsMarketingAds(false);
       // Pro try-on vždy nastavíme 1 variantu
       setFormData(prev => ({ ...prev, variant_count: 1 }));
+    } else if (selectedUseCase === 'hyperrealistic_scene' || selectedUseCase === 'interior_photos') {
+      setIsClothingTryOn(false);
+      setIsHyperrealistic(true);
+      setIsProductPhotos(false);
+      setIsProductVideo(false);
+      setIsMarketingAds(false);
+      // Pro hyperrealistic použijeme data z componenty
+      setFormData(prev => ({ 
+        ...prev, 
+        variant_count: hyperrealisticData.variantCount,
+        style: hyperrealisticData.style as any,
+        aspect_ratio: hyperrealisticData.aspectRatio as any,
+        quality: hyperrealisticData.quality as any,
+        text_description: hyperrealisticData.description
+      }));
+    } else if (selectedUseCase === 'product_photos') {
+      setIsClothingTryOn(false);
+      setIsHyperrealistic(false);
+      setIsProductPhotos(true);
+      setIsProductVideo(false);
+      setIsMarketingAds(false);
+      // Pro product photos použijeme data z componenty
+      setFormData(prev => ({ 
+        ...prev, 
+        variant_count: productPhotosData.variantCount,
+        style: productPhotosData.style as any,
+        aspect_ratio: productPhotosData.aspectRatio as any,
+        quality: productPhotosData.quality as any,
+        text_description: productPhotosData.sceneDescription,
+        selected_model: productPhotosData.selectedAiModel
+      }));
+    } else if (selectedUseCase === 'product_video') {
+      setIsClothingTryOn(false);
+      setIsHyperrealistic(false);
+      setIsProductPhotos(false);
+      setIsProductVideo(true);
+      setIsMarketingAds(false);
+      // Pro product video použijeme data z componenty
+      setFormData(prev => ({ 
+        ...prev, 
+        variant_count: productVideoData.variantCount,
+        style: productVideoData.style as any,
+        aspect_ratio: productVideoData.aspectRatio as any,
+        text_description: productVideoData.description,
+        video_duration: productVideoData.videoDuration,
+        output_type: 'video'
+      }));
+    } else if (selectedUseCase === 'social_ad' || selectedUseCase === 'luxury_brand_ad') {
+      setIsClothingTryOn(false);
+      setIsHyperrealistic(false);
+      setIsProductPhotos(false);
+      setIsProductVideo(false);
+      setIsMarketingAds(true);
+      // Nastavíme adType podle selectedUseCase
+      setMarketingAdsData(prev => ({ 
+        ...prev, 
+        adType: selectedUseCase as 'social_ad' | 'luxury_brand_ad'
+      }));
+      // Pro marketing ads použijeme data z componenty
+      setFormData(prev => ({ 
+        ...prev, 
+        variant_count: marketingAdsData.variantCount,
+        style: marketingAdsData.style as any,
+        aspect_ratio: marketingAdsData.aspectRatio as any,
+        text_description: marketingAdsData.description,
+        cta_elements: marketingAdsData.ctaElements,
+        branding: {
+          colors: marketingAdsData.brandColors,
+          fonts: marketingAdsData.brandFonts,
+          tone: marketingAdsData.brandTone,
+        }
+      }));
     } else {
       setIsClothingTryOn(false);
+      setIsHyperrealistic(false);
+      setIsProductPhotos(false);
+      setIsProductVideo(false);
+      setIsMarketingAds(false);
     }
     if (selectedUseCase === 'product_video') {
       setFormData(prev => ({ ...prev, output_type: 'video' }));
     } else if (selectedUseCase) {
       setFormData(prev => ({ ...prev, output_type: 'image' }));
     }
-  }, [selectedUseCase]);
+  }, [selectedUseCase, hyperrealisticData, productPhotosData, productVideoData, marketingAdsData]);
 
   const hasAnyImage = () => imagePreviews.length > 0 || !!imagePreview || uploadedImages.length > 0 || !!uploadedImage;
 
@@ -246,12 +302,20 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
 
   const isReadyToGenerate = () => {
     if (!selectedUseCase) return false;
-    const promptOk = isClothingTryOn ? true : !!formData.text_description?.trim();
+    const promptOk = isClothingTryOn || isHyperrealistic || isProductPhotos || isProductVideo || isMarketingAds ? true : !!formData.text_description?.trim();
     switch (selectedUseCase) {
       case 'try_on':
-        return !!modelImage && !!garmentImage;
+        return tryOnData.isReadyToGenerate;
+      case 'hyperrealistic_scene':
+      case 'interior_photos':
+        return hyperrealisticData.isReadyToGenerate;
+      case 'product_photos':
+        return productPhotosData.isReadyToGenerate;
       case 'product_video':
-        return hasAnyImage() && !!formData.text_description?.trim();
+        return productVideoData.isReadyToGenerate;
+      case 'social_ad':
+      case 'luxury_brand_ad':
+        return marketingAdsData.isReadyToGenerate;
       case 'billboard_product':
       case 'photo_edit_inpainting':
         return hasAnyImage() && promptOk;
@@ -268,7 +332,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       try_on: { model: 'fal-ai/fashn/tryon/v1.6', description: 'Specialized for clothing try-on with 2 images' },
       hyperrealistic_scene: { model: 'fal-ai/flux-pro/v1.1-ultra', description: 'Ultra-realistic hyperrealistic scenes with dedicated endpoint' },
       interior_photos: { model: 'quick-function-hyperrealistic-scene', description: 'Ultra-realistic scenes using dedicated endpoint' },
-      product_photos: { model: 'fal-ai/flux-pro/v1.1-ultra', description: 'Ultra-realistic for product photography' },
+      product_photos: { model: 'quick-function-product-photo', description: 'Dedicated endpoint with 4 AI models' },
       product_video: { model: 'fal-ai/kling-video/v2.1/pro/image-to-video', description: 'Video generation from images' },
       social_ad: { model: 'fal-ai/imagen4/preview (Ultra)', description: 'High-quality for marketing materials' },
       luxury_brand_ad: { model: 'fal-ai/imagen4/preview (Ultra)', description: 'Premium quality for luxury brands' },
@@ -419,126 +483,11 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     });
   }, [toast]);
 
-  // Handle model image upload for clothing try-on
-  const handleModelImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  // Model image upload is now handled by TryOnSection component
 
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast({
-        title: "Neplatný typ souboru",
-        description: "Prosím nahrajte pouze obrázky (JPG, PNG, WebP)",
-        variant: "destructive",
-      });
-      return;
-    }
+  // Garment image upload is now handled by TryOnSection component
 
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "Soubor je příliš velký",
-        description: "Maximální velikost obrázku je 10MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setModelImage(file);
-    setSelectedPredefinedModel(null); // Clear predefined model selection
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setModelImagePreview(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
-
-    toast({
-      title: "Obrázek modelu nahrán",
-      description: "Obrázek osoby byl úspěšně nahrán",
-    });
-  }, [toast]);
-
-  // Handle garment image upload for clothing try-on
-  const handleGarmentImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast({
-        title: "Neplatný typ souboru",
-        description: "Prosím nahrajte pouze obrázky (JPG, PNG, WebP)",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "Soubor je příliš velký",
-        description: "Maximální velikost obrázku je 10MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setGarmentImage(file);
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setGarmentImagePreview(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
-
-    toast({
-      title: "Obrázek oblečení nahrán",
-      description: "Obrázek oblečení byl úspěšně nahrán",
-    });
-  }, [toast]);
-
-  // Handle predefined model selection
-  const handlePredefinedModelSelect = useCallback(async (model: typeof PREDEFINED_MODELS[0]) => {
-    try {
-      // Fetch the image from public folder
-      const response = await fetch(model.src);
-      if (!response.ok) {
-        throw new Error('Failed to fetch predefined model image');
-      }
-      
-      const blob = await response.blob();
-      const file = new File([blob], `predefined-model-${model.id}.${model.src.split('.').pop()}`, {
-        type: blob.type,
-        lastModified: Date.now()
-      });
-
-      // Set as model image
-      setModelImage(file);
-      setModelImagePreview(model.src); // Use direct path for preview
-      setSelectedPredefinedModel(model.id);
-
-      // Clear any uploaded model image input
-      const modelInput = document.getElementById('model-image-upload') as HTMLInputElement;
-      if (modelInput) {
-        modelInput.value = '';
-      }
-
-      toast({
-        title: "Model vybrán",
-        description: `${model.name} byl nastaven jako model pro try-on`,
-      });
-    } catch (error) {
-      console.error('Error selecting predefined model:', error);
-      toast({
-        title: "Chyba při výběru modelu",
-        description: "Nepodařilo se načíst vybraný model",
-        variant: "destructive",
-      });
-    }
-  }, [toast]);
+  // Predefined model selection is now handled by TryOnSection component
 
   // Handle multiple images upload for OpenAI mixing
   const handleMultipleImagesUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -632,10 +581,46 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     | 'youtube_tiktok_thumbnail') => {
     // Validation for clothing try-on
     if (isClothingTryOn) {
-      if (!modelImage || !garmentImage) {
+      if (!TryOnService.validateTryOnInputs(tryOnData.modelImage, tryOnData.garmentImage)) {
         toast({
           title: "Chybí obrázky pro clothing try-on",
           description: "Pro clothing try-on musíte nahrát jak obrázek osoby, tak i obrázek oblečení",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isHyperrealistic) {
+      if (!HyperrealisticService.validateHyperrealisticInputs(hyperrealisticData.description)) {
+        toast({
+          title: "Chybí popis scény",
+          description: "Pro hyperrealistickou scénu musíte vyplnit detailní popis",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isProductPhotos) {
+      if (!ProductPhotosService.validateProductPhotosInputs(productPhotosData.sceneDescription)) {
+        toast({
+          title: "Chybí popis scény",
+          description: "Pro produktové fotky musíte vyplnit popis scény",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isProductVideo) {
+      if (!ProductVideoService.validateProductVideoInputs(productVideoData.description, productVideoData.sourceImage)) {
+        toast({
+          title: "Chybí vstupní data",
+          description: "Pro produktové video musíte nahrát obrázek a vyplnit popis",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isMarketingAds) {
+      if (!MarketingAdsService.validateMarketingAdsInputs(marketingAdsData.description)) {
+        toast({
+          title: "Chybí popis reklamy",
+          description: "Pro marketing ads musíte vyplnit popis reklamy",
           variant: "destructive",
         });
         return;
@@ -678,14 +663,87 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         use_case: useCase
       };
 
+      // Update request data for hyperrealistic scenes
+      if (isHyperrealistic) {
+        requestData = {
+          ...requestData,
+          text_description: hyperrealisticData.description,
+          variant_count: hyperrealisticData.variantCount,
+          style: hyperrealisticData.style as any,
+          aspect_ratio: hyperrealisticData.aspectRatio as any,
+          quality: hyperrealisticData.quality as any
+        };
+      }
+
+      // Update request data for product photos
+      if (isProductPhotos) {
+        requestData = {
+          ...requestData,
+          text_description: productPhotosData.sceneDescription,
+          variant_count: productPhotosData.variantCount,
+          style: productPhotosData.style as any,
+          aspect_ratio: productPhotosData.aspectRatio as any,
+          quality: productPhotosData.quality as any,
+          selected_model: productPhotosData.selectedAiModel
+        };
+      }
+
+      // Update request data for product video
+      if (isProductVideo) {
+        requestData = {
+          ...requestData,
+          text_description: productVideoData.description,
+          variant_count: productVideoData.variantCount,
+          style: productVideoData.style as any,
+          aspect_ratio: productVideoData.aspectRatio as any,
+          video_duration: productVideoData.videoDuration,
+          output_type: 'video'
+        };
+      }
+
+      // Update request data for marketing ads
+      if (isMarketingAds) {
+        requestData = {
+          ...requestData,
+          text_description: marketingAdsData.description,
+          variant_count: marketingAdsData.variantCount,
+          style: marketingAdsData.style as any,
+          aspect_ratio: marketingAdsData.aspectRatio as any,
+          cta_elements: marketingAdsData.ctaElements,
+          branding: {
+            colors: marketingAdsData.brandColors,
+            fonts: marketingAdsData.brandFonts,
+            tone: marketingAdsData.brandTone,
+          }
+        };
+      }
+
       // Add images based on mode
       if (isClothingTryOn) {
         // Clothing try-on mode: add model and garment images
-        if (modelImage && garmentImage) {
-          const base64ModelImage = await imageToBase64(modelImage);
-          const base64GarmentImage = await imageToBase64(garmentImage);
+        if (tryOnData.modelImage && tryOnData.garmentImage) {
+          const base64ModelImage = await TryOnService.imageToBase64(tryOnData.modelImage);
+          const base64GarmentImage = await TryOnService.imageToBase64(tryOnData.garmentImage);
           requestData.model_image = base64ModelImage;
           requestData.garment_image = base64GarmentImage;
+        }
+      } else if (isProductPhotos) {
+        // Product photos mode: add product images
+        if (productPhotosData.productImages.length > 0) {
+          const base64Images = await ProductPhotosService.processProductImages(productPhotosData.productImages);
+          requestData.image_inputs = base64Images;
+        }
+      } else if (isProductVideo) {
+        // Product video mode: add source image
+        if (productVideoData.sourceImage) {
+          const base64Image = await ProductVideoService.imageToBase64(productVideoData.sourceImage);
+          requestData.image_input = base64Image;
+        }
+      } else if (isMarketingAds) {
+        // Marketing ads mode: add source image if provided
+        if (marketingAdsData.sourceImage) {
+          const base64Image = await MarketingAdsService.imageToBase64(marketingAdsData.sourceImage);
+          requestData.image_input = base64Image;
         }
       } else {
         // Regular mode: handle multiple images for OpenAI or single image for others
@@ -715,63 +773,113 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
       let data, error;
       
       if (useCase === 'try_on' || isClothingTryOn) {
-        // Use dedicated fashn try-on endpoint for try-on use case
-        console.log('🔄 Calling quick-function-fashn-tryon for try-on use case');
-        
-        // Prepare request data specifically for fashn try-on endpoint
+        // Use TryOnService for try-on functionality
         const tryOnRequestData = {
-          model_image: requestData.model_image,
-          garment_image: requestData.garment_image,
+          model_image: requestData.model_image!,
+          garment_image: requestData.garment_image!,
           text_description: requestData.text_description,
           variant_count: requestData.variant_count,
-          aspect_ratio: requestData.aspect_ratio,
-          style: requestData.style,
-          cta_elements: requestData.cta_elements,
-          branding: requestData.branding,
           user_id: requestData.user_id
         };
         
-        const response = await supabase.functions.invoke('quick-function-fashn-tryon', {
-          body: tryOnRequestData
-        });
+        const response = await TryOnService.generateTryOn(tryOnRequestData);
         
-        // Extract data from new edge function response format
-        if (response.data?.success && response.data?.data) {
-          data = response.data.data; // Extract nested data
-        } else {
+        if (response.success) {
           data = response.data;
+          error = null;
+        } else {
+          data = null;
+          error = response.error;
         }
-        error = response.error;
       } else if (useCase === 'hyperrealistic_scene' || useCase === 'interior_photos') {
-        // Use dedicated hyperrealistic scene endpoint
-        console.log('🔄 Calling quick-function-hyperrealistic-scene for hyperrealistic scene use case');
+        // Use HyperrealisticService for hyperrealistic functionality
+        const hyperrealisticRequest = HyperrealisticService.buildHyperrealisticRequest(
+          hyperrealisticData.description,
+          hyperrealisticData.variantCount,
+          hyperrealisticData.style,
+          hyperrealisticData.aspectRatio,
+          hyperrealisticData.quality,
+          requestData.image_inputs, // For OpenAI mixing if any images
+          requestData.user_id
+        );
         
-        // Prepare request data specifically for hyperrealistic scene endpoint
-        const hyperrealisticRequestData = {
-          text_description: requestData.text_description,
-          variant_count: requestData.variant_count,
-          style: requestData.style,
-          selected_model: requestData.selected_model,
-          aspect_ratio: requestData.aspect_ratio,
-          cta_elements: requestData.cta_elements,
-          branding_preference: requestData.branding,
-          image_input_url: requestData.image_input,
-          image_inputs: requestData.image_inputs,
-          quality: requestData.quality,
-          user_id: requestData.user_id
-        };
+        const response = await HyperrealisticService.generateHyperrealisticScene(hyperrealisticRequest);
         
-        const response = await supabase.functions.invoke('quick-function-hyperrealistic-scene', {
-          body: hyperrealisticRequestData
-        });
-        
-        // Extract data from new edge function response format
-        if (response.data?.success && response.data?.data) {
-          data = response.data.data; // Extract nested data
-        } else {
+        if (response.success) {
           data = response.data;
+          error = null;
+        } else {
+          data = null;
+          error = response.error;
         }
-        error = response.error;
+      } else if (useCase === 'product_photos') {
+        // Use ProductPhotosService for product photos functionality
+        const productPhotosRequest = ProductPhotosService.buildProductPhotosRequest(
+          productPhotosData.sceneDescription,
+          productPhotosData.selectedAiModel,
+          productPhotosData.style,
+          productPhotosData.variantCount,
+          productPhotosData.aspectRatio,
+          productPhotosData.quality,
+          requestData.image_inputs, // Product images
+          requestData.user_id
+        );
+        
+        const response = await ProductPhotosService.generateProductPhotos(productPhotosRequest);
+        
+        if (response.success) {
+          data = response.data;
+          error = null;
+        } else {
+          data = null;
+          error = response.error;
+        }
+      } else if (useCase === 'product_video') {
+        // Use ProductVideoService for product video functionality
+        const productVideoRequest = await ProductVideoService.buildProductVideoRequest(
+          productVideoData.description,
+          productVideoData.sourceImage,
+          productVideoData.videoDuration,
+          productVideoData.style,
+          productVideoData.aspectRatio,
+          productVideoData.variantCount,
+          requestData.user_id
+        );
+        
+        const response = await ProductVideoService.generateProductVideo(productVideoRequest);
+        
+        if (response.success) {
+          data = response.data;
+          error = null;
+        } else {
+          data = null;
+          error = response.error;
+        }
+      } else if (useCase === 'social_ad' || useCase === 'luxury_brand_ad') {
+        // Use MarketingAdsService for marketing ads functionality
+        const marketingAdsRequest = MarketingAdsService.buildMarketingAdsRequest(
+          marketingAdsData.description,
+          marketingAdsData.adType,
+          marketingAdsData.sourceImage,
+          marketingAdsData.style,
+          marketingAdsData.aspectRatio,
+          marketingAdsData.variantCount,
+          marketingAdsData.ctaElements,
+          marketingAdsData.brandColors,
+          marketingAdsData.brandFonts,
+          marketingAdsData.brandTone,
+          requestData.user_id
+        );
+        
+        const response = await MarketingAdsService.generateMarketingAds(marketingAdsRequest);
+        
+        if (response.success) {
+          data = response.data;
+          error = null;
+        } else {
+          data = null;
+          error = response.error;
+        }
       } else {
         // Use general AI Grafik endpoint for all other use cases
         console.log('🔄 Calling ai-agent-grafik for general use case');
@@ -884,12 +992,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         // Přepneme na vstupní tab
         setActiveTab('input');
         
-        // Pro clothing try-on: nastavíme jako model image, NE jako regular input
+        // Pro clothing try-on: předáme řízení TryOnSection komponentě
         if (isClothingTryOn || selectedUseCase === 'try_on') {
-          // Zachováme try-on mode a nastavíme jako model image
-          setModelImage(file);
-          setModelImagePreview(base64String);
-          
           // Vyčistíme regular images
           setUploadedImage(null);
           setImagePreview('');
@@ -897,22 +1001,17 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
           setImagePreviews([]);
           
           toast({
-            title: "🎨 Try-On Remix připraven",
-            description: "Obrázek byl nastaven jako model image. Nahrajte oblečení a vygenerujte novou variantu!",
+            title: "🎨 Try-On režim aktivní",
+            description: "Nastavte model a oblečení pomocí Try-On sekce níže.",
           });
         } else {
           // Pro ostatní use-cases: nastavíme jako regular input
           setUploadedImage(file);
           setImagePreview(base64String);
           
-          // Vyčistíme multiple images a try-on images
+          // Vyčistíme multiple images
           setUploadedImages([]);
           setImagePreviews([]);
-          setModelImage(null);
-          setGarmentImage(null);
-          setModelImagePreview('');
-          setGarmentImagePreview('');
-          setSelectedPredefinedModel(null);
           
           toast({
             title: "🎨 Remix připraven",
@@ -1270,164 +1369,10 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                 <CardContent className="space-y-6">
 
                   {/* Conditional Image Upload based on mode */}
-                  {isClothingTryOn ? (
-                    /* Clothing Try-On Mode: Two images required */
-                    <div className="space-y-6">
-                      {/* Model Image Upload */}
-                      <div className="space-y-3">
-                        <Label className="flex items-center gap-2">
-                          👤 Obrázek osoby/modelu <span className="text-red-500">*</span>
-                        </Label>
-                        
-                        {/* Predefined Models Gallery */}
-                        <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 border border-slate-200 dark:border-slate-700">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">💫 Rychlý výběr modelu:</span>
-                          </div>
-                          <div className="grid grid-cols-6 gap-2">
-                            {PREDEFINED_MODELS.map((model) => (
-                              <div
-                                key={model.id}
-                                className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all hover:scale-105 ${
-                                  selectedPredefinedModel === model.id
-                                    ? 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-800'
-                                    : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
-                                }`}
-                                onClick={() => handlePredefinedModelSelect(model)}
-                              >
-                                <img
-                                  src={model.src}
-                                  alt={model.name}
-                                  className="w-full h-32 object-cover object-top"
-                                />
-                                <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-10 transition-all" />
-                                {selectedPredefinedModel === model.id && (
-                                  <div className="absolute top-1 right-1 bg-blue-500 text-white rounded-full p-1">
-                                    <Check className="h-3 w-3" />
-                                  </div>
-                                )}
-                                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent">
-                                  <p className="text-white text-xs font-medium p-1 leading-tight text-center">
-                                    {model.name}
-                                  </p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-600">
-                            <p className="text-xs text-slate-600 dark:text-slate-400 text-center">
-                              Vyberte model nebo nahrajte vlastní obrázek níže
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-4 text-center">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleModelImageUpload}
-                            className="hidden"
-                            id="model-image-upload"
-                          />
-                          <label htmlFor="model-image-upload" className="cursor-pointer">
-                            {modelImagePreview ? (
-                              <div className="space-y-2 relative">
-                                <div className="relative inline-block">
-                                  <img 
-                                    src={modelImagePreview} 
-                                    alt="Model" 
-                                    className="mx-auto max-w-full max-h-48 rounded-lg shadow-md"
-                                  />
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      setModelImage(null);
-                                      setModelImagePreview(null);
-                                      setSelectedPredefinedModel(null);
-                                    }}
-                                  >
-                                    <X className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                                <p className="text-xs text-slate-600 dark:text-slate-400">
-                                  Klikněte pro změnu
-                                </p>
-                              </div>
-                            ) : (
-                              <div className="space-y-2">
-                                <Upload className="mx-auto h-8 w-8 text-slate-400" />
-                                <div>
-                                  <p className="font-medium">Nahrát obrázek osoby</p>
-                                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                                    Osoba na kterou chcete vyzkoušet oblečení
-                                  </p>
-                                </div>
-                              </div>
-                            )}
-                          </label>
-                        </div>
-                      </div>
-
-                      {/* Garment Image Upload */}
-                      <div className="space-y-3">
-                        <Label className="flex items-center gap-2">
-                          👕 Obrázek oblečení <span className="text-red-500">*</span>
-                        </Label>
-                        <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-4 text-center">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleGarmentImageUpload}
-                            className="hidden"
-                            id="garment-image-upload"
-                          />
-                          <label htmlFor="garment-image-upload" className="cursor-pointer">
-                            {garmentImagePreview ? (
-                              <div className="space-y-2 relative">
-                                <div className="relative inline-block">
-                                  <img 
-                                    src={garmentImagePreview} 
-                                    alt="Oblečení" 
-                                    className="mx-auto max-w-full max-h-48 rounded-lg shadow-md"
-                                  />
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      setGarmentImage(null);
-                                      setGarmentImagePreview(null);
-                                    }}
-                                  >
-                                    <X className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                                <p className="text-xs text-slate-600 dark:text-slate-400">
-                                  Klikněte pro změnu
-                                </p>
-                              </div>
-                            ) : (
-                              <div className="space-y-2">
-                                <Upload className="mx-auto h-8 w-8 text-slate-400" />
-                                <div>
-                                  <p className="font-medium">Nahrát obrázek oblečení</p>
-                                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                                    Kus oblečení který chcete vyzkoušet
-                                  </p>
-                                </div>
-                              </div>
-                            )}
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
+                  <div style={{ display: isClothingTryOn ? 'block' : 'none' }}>
+                    <TryOnSection onTryOnStateChange={setTryOnData} />
+                  </div>
+                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds ? (
                     /* Regular Mode: Single or Multiple image upload */
                     <div className="space-y-3">
                       <Label>
@@ -1523,10 +1468,26 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                         </label>
                       </div>
                     </div>
-                  )}
+                  ) : null}
 
-                  {/* Text Description - conditional for clothing try-on */}
-                  {!isClothingTryOn && (
+                  {/* Conditional forms based on use case - Using hidden style to preserve state */}
+                  <div style={{ display: isHyperrealistic ? 'block' : 'none' }}>
+                    <HyperrealisticSection onHyperrealisticStateChange={setHyperrealisticData} />
+                  </div>
+                  <div style={{ display: isProductPhotos ? 'block' : 'none' }}>
+                    <ProductPhotosSection onProductPhotosStateChange={setProductPhotosData} />
+                  </div>
+                  <div style={{ display: isProductVideo ? 'block' : 'none' }}>
+                    <ProductVideoSection onProductVideoStateChange={setProductVideoData} />
+                  </div>
+                  <div style={{ display: isMarketingAds ? 'block' : 'none' }}>
+                    <MarketingAdsSection 
+                      initialAdType={marketingAdsData.adType}
+                      onMarketingAdsStateChange={setMarketingAdsData} 
+                    />
+                  </div>
+                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
+                    /* Regular Mode: Text Description */
                     <div className="space-y-3">
                       <Label htmlFor="description">
                         Popis scény <span className="text-red-500">*</span>
@@ -1545,8 +1506,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                     </div>
                   )}
 
-                    {/* Počet variant - jen pro non-try-on */}
-                    {!isClothingTryOn && (
+                    {/* Počet variant - jen pro non-try-on, non-hyperrealistic, non-product-photos a non-product-video */}
+                    {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
                       <div className="space-y-3 mt-6">
                         <Label>Počet variant</Label>
                         <Select 
@@ -1569,8 +1530,8 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       </div>
                     )}
 
-                    {/* AI Model Selection - skryto pro interior_photos (vždy GPT Image-1) a try-on (vždy Fashn Try-On) */}
-                    {selectedUseCase !== 'interior_photos' && !isClothingTryOn && (
+                    {/* AI Model Selection - skryto pro interior_photos/hyperrealistic (vždy GPT Image-1), try-on (vždy Fashn Try-On), product-photos (vlastní výběr) a product-video (vlastní model) */}
+                    {!isHyperrealistic && !isClothingTryOn && !isProductPhotos && !isProductVideo && !isMarketingAds && (
                       <div className="space-y-3 mt-4">
                         <Label>AI Model</Label>
                         <Select 
@@ -1583,28 +1544,41 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                           <SelectContent>
                             <SelectItem value="auto">🤖 Automatický výběr (doporučeno)</SelectItem>
                             
-                            {/* Imagen4 Models - FAL.ai */}
-                            <SelectItem value="fal-ai/imagen4/preview">🔵 Imagen4 Standard - $0.05 (balanced quality)</SelectItem>
-                            <SelectItem value="fal-ai/imagen4/preview/fast">⚡ Imagen4 Fast - $0.04 (cost-effective)</SelectItem>
-                            <SelectItem value="fal-ai/imagen4/preview/ultra">💎 Imagen4 Ultra - $0.06 (highest quality)</SelectItem>
-                            
-                            {/* FLUX Models - FAL.ai */}
-                            <SelectItem value="fal-ai/flux-pro/v1.1-ultra">🎯 FLUX Pro Ultra - realistické scény</SelectItem>
-                            <SelectItem value="fal-ai/flux/dev">🎨 FLUX Dev - stylizované výstupy</SelectItem>
-                            <SelectItem value="fal-ai/flux-pro/kontext">🏞️ FLUX Pro Kontext - kontextové scény</SelectItem>
-                            
-                            {/* Ideogram Models - FAL.ai */}
-                            <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - postavy a texty</SelectItem>
-                            
-                            {/* OpenAI Model */}
-                            <SelectItem value="gpt-image-1">🤖 OpenAI GPT Image-1 - image mixing</SelectItem>
-                            
-                            {/* Clothing Try-On */}
-                            <SelectItem value="fal-ai/fashn/tryon/v1.6">👔 Fashn Try-On v1.6 - clothing try-on</SelectItem>
-                            
-                            {/* Video Models */}
-                            <SelectItem value="fal-ai/kling-video/v2.1/master/text-to-video">🎬 Kling Video v2.1 - krátká videa</SelectItem>
-                            <SelectItem value="fal-ai/veo3">🎥 Veo3 - pokročilá videa</SelectItem>
+                            {selectedUseCase === 'product_photos' ? (
+                              // Only 4 selected models for product photos
+                              <>
+                                <SelectItem value="gpt-image-1">🤖 GPT Image-1 - OpenAI multi-image mixing</SelectItem>
+                                <SelectItem value="fal-ai/imagen4/preview">🔵 Imagen4 Standard - Fal AI balanced quality</SelectItem>
+                                <SelectItem value="fal-ai/flux-pro/kontext">🏞️ FLUX Pro Context - Fal AI context aware</SelectItem>
+                                <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - Fal AI character focus</SelectItem>
+                              </>
+                            ) : (
+                              // All models for other use cases
+                              <>
+                                {/* Imagen4 Models - FAL.ai */}
+                                <SelectItem value="fal-ai/imagen4/preview">🔵 Imagen4 Standard - $0.05 (balanced quality)</SelectItem>
+                                <SelectItem value="fal-ai/imagen4/preview/fast">⚡ Imagen4 Fast - $0.04 (cost-effective)</SelectItem>
+                                <SelectItem value="fal-ai/imagen4/preview/ultra">💎 Imagen4 Ultra - $0.06 (highest quality)</SelectItem>
+                                
+                                {/* FLUX Models - FAL.ai */}
+                                <SelectItem value="fal-ai/flux-pro/v1.1-ultra">🎯 FLUX Pro Ultra - realistické scény</SelectItem>
+                                <SelectItem value="fal-ai/flux/dev">🎨 FLUX Dev - stylizované výstupy</SelectItem>
+                                <SelectItem value="fal-ai/flux-pro/kontext">🏞️ FLUX Pro Kontext - kontextové scény</SelectItem>
+                                
+                                {/* Ideogram Models - FAL.ai */}
+                                <SelectItem value="fal-ai/ideogram/character">👤 Ideogram Character - postavy a texty</SelectItem>
+                                
+                                {/* OpenAI Model */}
+                                <SelectItem value="gpt-image-1">🤖 OpenAI GPT Image-1 - image mixing</SelectItem>
+                                
+                                {/* Clothing Try-On */}
+                                <SelectItem value="fal-ai/fashn/tryon/v1.6">👔 Fashn Try-On v1.6 - clothing try-on</SelectItem>
+                                
+                                {/* Video Models */}
+                                <SelectItem value="fal-ai/kling-video/v2.1/master/text-to-video">🎬 Kling Video v2.1 - krátká videa</SelectItem>
+                                <SelectItem value="fal-ai/veo3">🎥 Veo3 - pokročilá videa</SelectItem>
+                              </>
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -1613,23 +1587,10 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       </div>
                     )}
                     
-                    {/* Info pro interior_photos - vždy GPT Image-1 */}
-                    {selectedUseCase === 'interior_photos' && (
-                      <div className="space-y-3 mt-4">
-                        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                          <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
-                            <span className="text-lg">🤖</span>
-                            <span className="font-medium">Použije se OpenAI GPT Image-1</span>
-                          </div>
-                          <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
-                            Specializovaný model pro hyperrealistické interiéry a mixing více obrázků
-                          </p>
-                        </div>
-                      </div>
-                    )}
+                    {/* Info pro interior_photos je nyní součástí HyperrealisticSection */}
 
-                    {/* Quality Selection - only for OpenAI GPT Image-1 or interior_photos, not for try-on */}
-                    {(formData.selected_model === 'gpt-image-1' || !formData.selected_model || selectedUseCase === 'interior_photos') && !isClothingTryOn && (
+                    {/* Quality Selection - only for OpenAI GPT Image-1, not for try-on, hyperrealistic, product-photos or product-video (handled in components) */}
+                    {(formData.selected_model === 'gpt-image-1' || !formData.selected_model) && !isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isProductVideo && !isMarketingAds && (
                       <div className="space-y-3 mt-4">
                         <Label>Kvalita (OpenAI GPT Image-1)</Label>
                         <Select 
@@ -1673,7 +1634,11 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       {!isReadyToGenerate() && (
                         <p className="mt-2 text-xs text-center text-slate-500 dark:text-slate-400">
                           {!selectedUseCase ? "Vyberte use-case výše" : 
-                           selectedUseCase === 'try_on' && (!modelImage || !garmentImage) ? "Nahrajte obrázek modelu a oblečení" :
+                           selectedUseCase === 'try_on' && !tryOnData.isReadyToGenerate ? "Nahrajte obrázek modelu a oblečení" :
+                           (selectedUseCase === 'hyperrealistic_scene' || selectedUseCase === 'interior_photos') && !hyperrealisticData.isReadyToGenerate ? "Vyplňte popis scény" :
+                           selectedUseCase === 'product_photos' && !productPhotosData.isReadyToGenerate ? "Vyplňte popis scény produktu" :
+                           selectedUseCase === 'product_video' && !productVideoData.isReadyToGenerate ? "Nahrajte obrázek a vyplňte popis videa" :
+                           (selectedUseCase === 'social_ad' || selectedUseCase === 'luxury_brand_ad') && !marketingAdsData.isReadyToGenerate ? "Vyplňte popis reklamy" :
                            (selectedUseCase === 'product_video' || selectedUseCase === 'billboard_product' || selectedUseCase === 'photo_edit_inpainting' || selectedUseCase === 'collage_story') && !hasAnyImage() ? "Nahrajte obrázek" :
                            selectedUseCase === 'collage_story' && hasAnyImage() && !formData.text_description?.trim() ? "Popište jak fotky spojit do příběhu" :
                            !formData.text_description?.trim() ? "Vyplňte popis scény" : "Dokončete požadované vstupy"}
