@@ -24,9 +24,9 @@ export const useProductPhotosLogic = (): UseProductPhotosLogicReturn => {
 
   // Product photos specific states
   const [sceneDescription, setSceneDescription] = useState<string>('');
-  const [selectedAiModel, setSelectedAiModel] = useState<'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character'>('imagen4-standard');
+  const [selectedAiModel, setSelectedAiModel] = useState<'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character'>('gpt-image-1');
   const [style, setStyle] = useState<'modern' | 'luxury' | 'lifestyle' | 'minimal' | 'cinematic'>('modern');
-  const [variantCount, setVariantCount] = useState<number>(3);
+  const [variantCount, setVariantCount] = useState<number>(1);
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '4:5' | '16:9' | '3:4'>('16:9');
   const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('medium');
   const [productImages, setProductImages] = useState<File[]>([]);
@@ -177,9 +177,9 @@ export const useProductPhotosLogic = (): UseProductPhotosLogicReturn => {
   // Reset form to defaults
   const resetForm = useCallback(() => {
     setSceneDescription('');
-    setSelectedAiModel('imagen4-standard');
+    setSelectedAiModel('gpt-image-1');
     setStyle('modern');
-    setVariantCount(3);
+    setVariantCount(1);
     setAspectRatio('16:9');
     setQuality('medium');
     setProductImages([]);
