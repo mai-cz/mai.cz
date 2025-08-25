@@ -90,6 +90,7 @@ export interface HyperrealisticData {
   aspectRatio: string;
   quality: string;
   variantCount: number;
+  referenceImages: File[];
   isReadyToGenerate: boolean;
   costEstimate: number;
 }

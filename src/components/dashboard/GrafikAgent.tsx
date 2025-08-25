@@ -104,6 +104,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
     aspectRatio: '16:9',
     quality: 'medium',
     variantCount: 3,
+    referenceImages: [],
     isReadyToGenerate: false,
     costEstimate: 6,
   });
@@ -835,6 +836,14 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         if (marketingAdsData.sourceImage) {
           const base64Image = await MarketingAdsService.imageToBase64(marketingAdsData.sourceImage);
           requestData.image_input = base64Image;
+        }
+      } else if (isHyperrealistic) {
+        // Hyperrealistic mode: add reference images if provided
+        if (hyperrealisticData.referenceImages.length > 0) {
+          const base64Images = await Promise.all(
+            hyperrealisticData.referenceImages.map(file => imageToBase64(file))
+          );
+          requestData.image_inputs = base64Images;
         }
       } else {
         // Regular mode: handle multiple images for OpenAI or single image for others
@@ -1847,7 +1856,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       onMarketingAdsStateChange={setMarketingAdsData} 
                     />
                   </div>
-                  {!isClothingTryOn && !isHyperrealistic && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && (
+                  {!isClothingTryOn && !isProductPhotos && !isMarketingAds && selectedUseCase !== 'product_video' && !isHyperrealistic && (
                     /* Regular Mode: Text Description */
                     <div className="space-y-3">
                       <Label htmlFor="description">

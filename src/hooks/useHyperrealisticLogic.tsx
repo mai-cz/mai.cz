@@ -14,6 +14,10 @@ export interface UseHyperrealisticLogicReturn extends HyperrealisticState, Hyper
   getPlaceholder: () => string;
   getCostEstimate: () => number;
   resetForm: () => void;
+  referenceImages: File[];
+  referenceImagePreviews: string[];
+  addReferenceImages: (files: File[]) => void;
+  onRemoveReferenceImage: (index: number) => void;
 }
 
 export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
@@ -25,6 +29,8 @@ export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
   const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('medium');
   const [variantCount, setVariantCount] = useState<number>(3);
   const [description, setDescription] = useState<string>('');
+  const [referenceImages, setReferenceImages] = useState<File[]>([]);
+  const [referenceImagePreviews, setReferenceImagePreviews] = useState<string[]>([]);
 
   // Callbacks
   const onStyleChange = useCallback((newStyle: string) => {
@@ -65,6 +71,56 @@ export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
     setDescription(newDescription);
   }, []);
 
+  // Image handling callbacks
+  const addReferenceImages = useCallback((files: File[]) => {
+    // Limit to 10 images total
+    const currentCount = referenceImages.length;
+    const availableSlots = Math.max(0, 10 - currentCount);
+    const filesToAdd = files.slice(0, availableSlots);
+    
+    if (filesToAdd.length < files.length) {
+      toast({
+        title: "Limit obrázků dosažen",
+        description: `Můžete nahrát max 10 obrázků. ${filesToAdd.length} obrázků přidáno.`,
+        variant: "destructive",
+      });
+    }
+    
+    // Create previews for new files
+    const newPreviews: string[] = [];
+    filesToAdd.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          newPreviews.push(e.target.result as string);
+          if (newPreviews.length === filesToAdd.length) {
+            setReferenceImagePreviews(prev => [...prev, ...newPreviews]);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    setReferenceImages(prev => [...prev, ...filesToAdd]);
+    
+    if (filesToAdd.length > 0) {
+      toast({
+        title: "Obrázky přidány",
+        description: `${filesToAdd.length} obrázk${filesToAdd.length > 1 ? 'y' : ''} úspěšně nahrán${filesToAdd.length > 1 ? 'y' : ''}`,
+      });
+    }
+  }, [referenceImages.length, toast]);
+
+  const onRemoveReferenceImage = useCallback((index: number) => {
+    setReferenceImages(prev => prev.filter((_, i) => i !== index));
+    setReferenceImagePreviews(prev => prev.filter((_, i) => i !== index));
+    
+    toast({
+      title: "Obrázek odstraněn",
+      description: "Referenční obrázek byl úspěšně odstraněn",
+    });
+  }, [toast]);
+
   // Check if ready to generate
   const isReadyToGenerate = useCallback(() => {
     return !!description.trim();
@@ -88,6 +144,8 @@ export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
     setQuality('medium');
     setVariantCount(3);
     setDescription('');
+    setReferenceImages([]);
+    setReferenceImagePreviews([]);
     
     toast({
       title: "Formulář resetován",
@@ -102,6 +160,8 @@ export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
     quality,
     variantCount,
     description,
+    referenceImages,
+    referenceImagePreviews,
     
     // Callbacks
     onStyleChange,
@@ -109,6 +169,8 @@ export const useHyperrealisticLogic = (): UseHyperrealisticLogicReturn => {
     onQualityChange,
     onVariantCountChange,
     onDescriptionChange,
+    addReferenceImages,
+    onRemoveReferenceImage,
     
     // Utility functions
     isReadyToGenerate,
