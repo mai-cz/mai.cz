@@ -129,7 +129,7 @@ const AI_MODELS = {
   
   // Fal AI models
   imagen4_standard: 'fal-ai/imagen4/preview',           // Balanced quality
-  flux_pro_context: 'fal-ai/flux-pro/kontext',         // Context aware generation  
+  flux_pro_context: 'fal-ai/flux-pro/kontext/multi',   // Context aware generation with multi endpoint
   ideogram_character: 'fal-ai/ideogram/character',     // Character focused
 };
 
@@ -146,14 +146,10 @@ interface ProductPhotoRequest {
 
 interface ProductPhotoOutput {
   success: boolean;
-  variants?: Array<{
-    url: string;
-    prompt: string;
-    model_used: string;
-    generation_time: number;
-  }>;
+  imageUrls?: string[];  // Changed from variants to imageUrls for simpler response
   total_cost?: number;
   error?: string;
+  message?: string;
 }
 
 Deno.serve(async (req: Request) => {
@@ -310,16 +306,10 @@ Deno.serve(async (req: Request) => {
     const uploadPromises = successfulVariants.map(async (variant, index) => {
       const fileName = `product-photo-result-${userId}-${timestamp}-v${index + 1}.png`;
       const storageUrl = await uploadImageToStorage(variant!.url, fileName);
-      
-      return {
-        url: storageUrl || variant!.url, // Fallback to original URL if storage fails
-        prompt: variant!.prompt,
-        model_used: variant!.model_used,
-        generation_time: variant!.generation_time
-      };
+      return storageUrl || variant!.url; // Fallback to original URL if storage fails
     });
 
-    const finalVariants = await Promise.all(uploadPromises);
+    const finalImageUrls = await Promise.all(uploadPromises);
 
     // Calculate estimated cost (simplified)
     const modelCosts = {
@@ -337,13 +327,14 @@ Deno.serve(async (req: Request) => {
 
     const response: ProductPhotoOutput = {
       success: true,
-      variants: finalVariants,
-      total_cost: totalCost
+      imageUrls: finalImageUrls,
+      total_cost: totalCost,
+      message: `✅ Vygenerováno ${successfulVariants.length} variant produktových fotek`
     };
 
     // Save generation metadata to database for history
     await saveGenerationMetadata(requestData, {
-      variants: finalVariants,
+      imageUrls: finalImageUrls,
       total_generation_time: totalGenerationTime
     });
 
@@ -365,7 +356,7 @@ Deno.serve(async (req: Request) => {
 });
 
 // Save generation metadata to database for history
-async function saveGenerationMetadata(request: ProductPhotoRequest, results: { variants: any[]; total_generation_time: number }): Promise<void> {
+async function saveGenerationMetadata(request: ProductPhotoRequest, results: { imageUrls: string[]; total_generation_time: number }): Promise<void> {
   try {
     if (!request.user_id) {
       console.log('⚠️ No user_id provided, skipping database save');
@@ -383,8 +374,8 @@ async function saveGenerationMetadata(request: ProductPhotoRequest, results: { v
         aspect_ratio: request.aspect_ratio || '16:9',
         cta_elements: '',
         branding_preference: null,
-        generated_urls: results.variants.map(v => v.url),
-        used_model: results.variants[0]?.model_used,
+        generated_urls: results.imageUrls,
+        used_model: request.ai_model,
         total_generation_time: results.total_generation_time,
         variant_count: request.variant_count,
         visual_keywords: ['product', 'photography', 'professional', 'commercial'],
@@ -479,7 +470,16 @@ async function generateProductPhoto(
   }
 }
 
-// Generate with OpenAI GPT Image 1
+// Helper function to convert image URL to Blob
+async function imageUrlToBlob(imageUrl: string): Promise<Blob> {
+  const response = await fetch(imageUrl);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.status}`);
+  }
+  return await response.blob();
+}
+
+// Generate with OpenAI GPT Image 1 - VERSION 23 (WORKING VERSION)
 async function generateWithOpenAI(
   prompt: string,
   imageUrls: string[],
@@ -499,77 +499,74 @@ async function generateWithOpenAI(
     };
     
     const size = sizeMap[aspectRatio] || '1024x1024';
-    const qualityLevel = quality === 'high' ? 'high' : quality === 'low' ? 'low' : 'medium';
 
-    // Příprava FormData pro multipart/form-data
-    const formData = new FormData();
-    let apiUrl: string;
-
-    if (imageUrls.length > 1) {
-      // Multiple Images mixing mode - gpt-image-1 umí kombinovat více obrázků
-      apiUrl = 'https://api.openai.com/v1/images/edits';
-      const imageCount = Math.min(imageUrls.length, 10); // Max 10 obrázků pro produktové fotky
-      console.log(`🎨 OpenAI GPT Image-1: Using ${imageCount} of ${imageUrls.length} product images for mixing`);
+    if (imageUrls.length > 0) {
+      // Multi-image editing mode using images.edit
+      console.log(`🎨 OpenAI GPT Image-1: Using ${imageUrls.length} reference images for editing`);
       
-      // Stáhnout obrázky z URL a převést na Blob
-      for (let i = 0; i < imageCount; i++) {
+      const formData = new FormData();
+      
+      // Convert URLs to Blobs and append to FormData
+      for (let i = 0; i < Math.min(imageUrls.length, 10); i++) {
         try {
-          const imageResponse = await fetch(imageUrls[i]);
-          const imageArrayBuffer = await imageResponse.arrayBuffer();
-          const bytes = new Uint8Array(imageArrayBuffer);
-          const imageBlob = new Blob([bytes], { type: 'image/png' });
-          formData.append('image[]', imageBlob, `product_${i}.png`); // Array syntax
+          const blob = await imageUrlToBlob(imageUrls[i]);
+          formData.append('image', blob, `product_${i}.png`);
         } catch (error) {
           console.error(`❌ Error processing image ${i}:`, error);
           continue;
         }
       }
       
-      const enhancedPrompt = `${prompt}. Professional product photography. Mix and combine elements from all ${imageCount} product images into one cohesive, commercial-quality scene. Maintain authentic product appearance, colors, materials, and branding.`;
+      // Enhanced prompt that explicitly mentions incorporating all products from reference images
+      const enhancedPrompt = `${prompt}. Incorporate all products shown in the reference images. Mix and combine elements from all reference product images into one cohesive, commercial-quality scene. Maintain authentic product appearance, colors, materials, and branding from all reference images.`;
       
+      // VERSION 23: Only minimal supported parameters for GPT Image-1
       formData.append('model', 'gpt-image-1');
       formData.append('prompt', enhancedPrompt);
-      formData.append('n', '1');
-      formData.append('size', size);
-      formData.append('quality', qualityLevel);
-      formData.append('output_format', 'png');
-      formData.append('background', 'auto');
-      formData.append('moderation', 'auto');
+      // No other parameters - GPT Image-1 doesn't support them in images.edit
       
-    } else if (imageUrls.length === 1) {
-      // Single Image-to-Image editing mode
-      apiUrl = 'https://api.openai.com/v1/images/edits';
-      console.log('📷 OpenAI GPT Image-1: Single product image editing mode');
-      
-      try {
-        const imageResponse = await fetch(imageUrls[0]);
-        const imageArrayBuffer = await imageResponse.arrayBuffer();
-        const bytes = new Uint8Array(imageArrayBuffer);
-        const imageBlob = new Blob([bytes], { type: 'image/png' });
-        
-        const enhancedPrompt = `${prompt}. Professional product photography incorporating the provided product. Maintain authentic product appearance while placing it in the described scene.`;
-        
-        formData.append('model', 'gpt-image-1');
-        formData.append('image', imageBlob, 'product.png');
-        formData.append('prompt', enhancedPrompt);
-        formData.append('n', '1');
-        formData.append('size', size);
-        formData.append('quality', qualityLevel);
-        formData.append('output_format', 'png');
-        formData.append('background', 'auto');
-        formData.append('moderation', 'auto');
-      } catch (error) {
-        console.error('❌ Error processing single product image:', error);
+      const response = await fetch('https://api.openai.com/v1/images/edits', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENAI_API_KEY}`,
+          // Do not set Content-Type for FormData - it's set automatically with boundary
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ OpenAI Image Edit API error:', errorText);
         return null;
       }
 
+      const result = await response.json();
+      
+      // OpenAI Image Generation API response format: { data: [{ url: "..." | b64_json: "..." }] }
+      if (result.data && Array.isArray(result.data) && result.data[0]) {
+        const imageData = result.data[0];
+        if (imageData.url) {
+          console.log(`✅ OpenAI gpt-image-1 multi-image edit generated successfully (URL)`);
+          return imageData.url;
+        } else if (imageData.b64_json) {
+          console.log(`✅ OpenAI gpt-image-1 multi-image edit generated successfully (base64)`);
+          // Convert base64 to data URI
+          return `data:image/png;base64,${imageData.b64_json}`;
+        } else {
+          console.error('❌ No URL or b64_json in OpenAI response:', imageData);
+          return null;
+        }
+      } else {
+        console.error('❌ Unexpected OpenAI response format:', result);
+        return null;
+      }
+      
     } else {
       // Text-to-Image generation mode
-      apiUrl = 'https://api.openai.com/v1/images/generations';
       console.log('🎨 OpenAI GPT Image-1: Text-to-image mode for product photography');
       
-      // Pro text-to-image používáme JSON, ne FormData
-      const response = await fetch(apiUrl, {
+      // For text-to-image we use JSON, not FormData
+      const response = await fetch('https://api.openai.com/v1/images/generations', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${OPENAI_API_KEY}`,
@@ -580,10 +577,8 @@ async function generateWithOpenAI(
           prompt: `${prompt}. Professional product photography scene.`,
           n: 1,
           size: size,
-          quality: qualityLevel,
-          output_format: 'png',
-          background: 'auto',
-          moderation: 'auto'
+          quality: quality,
+          response_format: 'url'
         }),
       });
 
@@ -604,43 +599,6 @@ async function generateWithOpenAI(
       }
       return null;
     }
-
-    // Pro modes s obrázky (FormData)
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENAI_API_KEY}`,
-        // Nespecifikujeme Content-Type pro FormData - browser to nastaví automaticky s boundary
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ OpenAI API error:', errorText);
-      return null;
-    }
-
-    const result = await response.json();
-    
-    // OpenAI Image Generation API response format: { data: [{ url: "..." | b64_json: "..." }] }
-    if (result.data && Array.isArray(result.data) && result.data[0]) {
-      const imageData = result.data[0];
-      if (imageData.url) {
-        console.log(`✅ OpenAI gpt-image-1 generated successfully (URL)`);
-        return imageData.url;
-      } else if (imageData.b64_json) {
-        console.log(`✅ OpenAI gpt-image-1 generated successfully (base64)`);
-        // Convert base64 to data URI
-        return `data:image/png;base64,${imageData.b64_json}`;
-      } else {
-        console.error('❌ No URL or b64_json in OpenAI response:', imageData);
-        return null;
-      }
-    } else {
-      console.error('❌ Unexpected OpenAI response format:', result);
-      return null;
-    }
   } catch (error) {
     console.error('Error with OpenAI generation:', error);
     return null;
@@ -658,38 +616,65 @@ async function generateWithFalAI(
   try {
     const FAL_API_KEY = Deno.env.get('FAL_API_KEY');
     
+    // Map our aspect ratios to Fal AI supported formats
+    // Fal AI commonly supports: "1:1", "16:9", "9:16", "4:5", "5:4", "3:4", "4:3"
+    const falAspectRatioMap: { [key: string]: string } = {
+      '1:1': '1:1',     // Square - supported
+      '16:9': '16:9',   // Landscape - supported  
+      '4:5': '4:5',     // Portrait - supported
+      '3:4': '3:4'      // Portrait - supported
+    };
+    
+    const mappedAspectRatio = falAspectRatioMap[aspectRatio] || '1:1';
+    console.log(`📐 Mapping aspect ratio: ${aspectRatio} -> ${mappedAspectRatio}`);
+    
     // Prepare request body based on model type
     let requestBody: any = {
       prompt: prompt,
-      enable_safety_checker: true,
-      sync_mode: true
+      enable_safety_checker: true
     };
 
     // Add model-specific parameters according to Fal AI documentation
     if (model.includes('flux')) {
-      // FLUX Pro Context parameters
-      requestBody.aspect_ratio = aspectRatio;
-      requestBody.num_inference_steps = quality === 'high' ? 50 : quality === 'medium' ? 35 : 25;
+      // FLUX Pro Context parameters - queue approach, no sync_mode
+      requestBody.aspect_ratio = mappedAspectRatio;
+      requestBody.num_inference_steps = quality === 'high' ? 28 : quality === 'medium' ? 20 : 12; // FLUX Pro context valid range
       requestBody.guidance_scale = 3.5; // Standard for FLUX Pro
-      requestBody.output_format = 'png';
-    } else if (model.includes('imagen4')) {
-      // Imagen4 parameters
-      requestBody.aspect_ratio = aspectRatio;
-      requestBody.output_format = 'png';
-      requestBody.quality = quality; // 'low', 'medium', 'high'
-      requestBody.seed = null; // Random seed for variety
-    } else if (model.includes('ideogram')) {
-      // Ideogram Character specific settings
-      requestBody.aspect_ratio = aspectRatio;
-      requestBody.style_type = 'General';
-      requestBody.negative_prompt = 'low quality, blurry, distorted, text artifacts';
-      requestBody.output_format = 'png';
-      requestBody.model_version = 'V_2'; // Latest version
+      // Remove output_format for FLUX - not always supported
+      console.log(`🔧 FLUX Pro Context params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
+    } else {
+      // Other models use sync_mode
+      requestBody.sync_mode = true;
+      
+      if (model.includes('imagen4')) {
+        // Imagen4 parameters
+        requestBody.aspect_ratio = mappedAspectRatio;
+        requestBody.output_format = 'png';
+        requestBody.quality = quality; // 'low', 'medium', 'high'
+        requestBody.seed = null; // Random seed for variety
+        console.log(`🔧 Imagen4 params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
+      } else if (model.includes('ideogram')) {
+        // Ideogram Character specific settings
+        requestBody.aspect_ratio = mappedAspectRatio;
+        requestBody.style_type = 'General';
+        requestBody.negative_prompt = 'low quality, blurry, distorted, text artifacts';
+        requestBody.output_format = 'png';
+        requestBody.model_version = 'V_2'; // Latest version
+        console.log(`🔧 Ideogram params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
+      }
     }
 
-    // Add image input if provided - use first image as primary reference
+    // Add image input if provided - FLUX Pro Context uses different approach
     if (imageUrls.length > 0) {
-      if (model.includes('flux') || model.includes('imagen4')) {
+      if (model.includes('flux')) {
+        // FLUX Pro Context uses image_urls array (not image_url)
+        requestBody.image_urls = imageUrls;
+        // Note: strength parameter may not be supported in multi endpoint
+        
+        // Enhance prompt with multiple image references
+        requestBody.prompt = `${prompt}. Reference the product shown in the provided images, maintaining its exact colors, materials, shape, and distinctive features. The product should be clearly recognizable from the reference images.`;
+        console.log(`🖼️ FLUX Pro Context: Using ${imageUrls.length} reference images`);
+      } else if (model.includes('imagen4')) {
         requestBody.image_url = imageUrls[0];
         requestBody.strength = 0.8; // Higher strength to maintain product features
         
@@ -710,30 +695,111 @@ async function generateWithFalAI(
 
     console.log(`🎨 Calling Fal AI ${model} with prompt: ${prompt.substring(0, 100)}...`);
     
-    const response = await fetch(`https://fal.run/${model}`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Key ${FAL_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
-    });
+    // FLUX Pro Context uses queue approach, others use direct sync calls
+    if (model.includes('flux')) {
+      console.log(`🔄 Using queue approach for FLUX Pro Context...`);
+      
+      // Step 1: Submit job to queue
+      const submitResponse = await fetch(`https://queue.fal.run/${model}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Key ${FAL_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          input: requestBody
+        }),
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`❌ Fal AI ${model} error:`, errorText);
+      if (!submitResponse.ok) {
+        const errorText = await submitResponse.text();
+        console.error(`❌ FLUX queue submit error:`, errorText);
+        return null;
+      }
+
+      const submitResult = await submitResponse.json();
+      const requestId = submitResult.request_id;
+      
+      if (!requestId) {
+        console.error(`❌ No request_id received from FLUX queue submit`);
+        return null;
+      }
+
+      console.log(`🎯 FLUX job submitted with request_id: ${requestId}`);
+
+      // Step 2: Poll for completion (max 60 seconds)
+      const maxPolls = 60; // 60 seconds
+      let polls = 0;
+      
+      while (polls < maxPolls) {
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second
+        polls++;
+        
+        try {
+          const statusResponse = await fetch(`https://queue.fal.run/${model}/${requestId}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Key ${FAL_API_KEY}`,
+            },
+          });
+
+          if (!statusResponse.ok) {
+            console.error(`❌ FLUX status check error: ${statusResponse.status}`);
+            continue;
+          }
+
+          const statusResult = await statusResponse.json();
+          console.log(`📊 FLUX status (${polls}s): ${statusResult.status}`);
+
+          if (statusResult.status === 'COMPLETED') {
+            // Step 3: Get the result
+            if (statusResult.data && statusResult.data.images && statusResult.data.images[0]) {
+              console.log(`✅ FLUX Pro Context generated successfully after ${polls}s`);
+              return statusResult.data.images[0].url;
+            } else {
+              console.error(`❌ FLUX completed but no image URL found:`, statusResult.data);
+              return null;
+            }
+          } else if (statusResult.status === 'FAILED') {
+            console.error(`❌ FLUX generation failed:`, statusResult.error || 'Unknown error');
+            return null;
+          }
+          // Continue polling if IN_PROGRESS
+        } catch (pollError) {
+          console.error(`❌ Error polling FLUX status:`, pollError);
+        }
+      }
+      
+      console.error(`❌ FLUX generation timeout after ${maxPolls} seconds`);
       return null;
-    }
-
-    const result = await response.json();
-    
-    // Fal AI response format: { images: [{ url: "..." }] }
-    if (result.images && Array.isArray(result.images) && result.images[0]) {
-      console.log(`✅ Fal AI ${model} generated successfully`);
-      return result.images[0].url;
+      
     } else {
-      console.error(`❌ Unexpected Fal AI ${model} response format:`, result);
-      return null;
+      // Other models use direct sync calls
+      const response = await fetch(`https://fal.run/${model}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Key ${FAL_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`❌ Fal AI ${model} error:`, errorText);
+        return null;
+      }
+
+      const result = await response.json();
+      
+      // Fal AI response format: { images: [{ url: "..." }] }
+      if (result.images && Array.isArray(result.images) && result.images[0]) {
+        console.log(`✅ Fal AI ${model} generated successfully`);
+        return result.images[0].url;
+      } else {
+        console.error(`❌ Unexpected Fal AI ${model} response format:`, result);
+        return null;
+      }
     }
   } catch (error) {
     console.error(`❌ Error with Fal AI ${model}:`, error);

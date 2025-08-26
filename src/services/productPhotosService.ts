@@ -27,10 +27,41 @@ export class ProductPhotosService {
         };
       }
 
-      return {
-        success: true,
-        data: response.data
-      };
+      // Transform edge function response to expected frontend format
+      const edgeResponse = response.data;
+      console.log('📦 Edge function raw response:', edgeResponse);
+      
+      if (edgeResponse.success && edgeResponse.imageUrls) {
+        // Transform backend response { imageUrls: [...] } to frontend format { variants: [...] }
+        const transformedData: ProductPhotoOutput = {
+          success: true,
+          variants: edgeResponse.imageUrls.map((url: string, index: number) => ({
+            url,
+            prompt: request.scene_description,
+            model_used: request.ai_model,
+            generation_time: 0 // We don't get individual generation times
+          })),
+          total_generation_time: 5000, // Default 5 seconds since we don't get this from backend
+          recommendations: [
+            "Obrázky byly úspěšně vygenerovány",
+            "Zkuste různé styly pro lepší výsledky",
+            "Experimentujte s více referenčními obrázky"
+          ]
+        };
+        
+        console.log('✅ Transformed response for frontend:', transformedData);
+        
+        return {
+          success: true,
+          data: transformedData
+        };
+      } else {
+        console.error('❌ Invalid response format from edge function:', edgeResponse);
+        return {
+          success: false,
+          error: edgeResponse.error || 'Invalid response format'
+        };
+      }
     } catch (error) {
       console.error('❌ Product photos service error:', error);
       return {
@@ -69,9 +100,21 @@ export class ProductPhotosService {
    * Process multiple images for product photos
    */
   static async processProductImages(images: File[]): Promise<string[]> {
+    console.log('🔄 ProductPhotosService.processProductImages:', {
+      imageCount: images.length,
+      imageSizes: images.map(f => `${f.name}: ${Math.round(f.size/1024)}KB`),
+      imageTypes: images.map(f => f.type)
+    });
+    
     const base64Images = await Promise.all(
       images.map(file => this.imageToBase64(file))
     );
+    
+    console.log('✅ Processed images to base64:', {
+      base64Count: base64Images.length,
+      base64Samples: base64Images.map(b64 => `${b64.substring(0, 30)}...${b64.substring(b64.length-10)}`)
+    });
+    
     return base64Images;
   }
 
@@ -88,7 +131,7 @@ export class ProductPhotosService {
     productImages?: string[],
     userId?: string
   ): ProductPhotoRequest {
-    return {
+    const request = {
       scene_description: sceneDescription,
       ai_model: mapSelectedModelToProductPhoto(aiModel),
       style: style as any,
@@ -98,6 +141,18 @@ export class ProductPhotosService {
       product_images: productImages,
       user_id: userId
     };
+    
+    console.log('📤 ProductPhotosService.buildRequest:', {
+      scene_description: sceneDescription?.substring(0, 50) + '...',
+      ai_model: request.ai_model,
+      product_images_count: productImages?.length || 0,
+      product_images_sample: productImages?.map(img => `${img.substring(0, 30)}...${img.substring(img.length-10)}`),
+      style,
+      variant_count: variantCount,
+      aspect_ratio: aspectRatio
+    });
+    
+    return request;
   }
 
   /**

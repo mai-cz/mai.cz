@@ -826,6 +826,16 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         }
       } else if (isProductPhotos) {
         // Product photos mode: add product images
+        console.log('🖼️ Processing Product Photos Images:', {
+          hasProductImages: productPhotosData.productImages?.length > 0,
+          productImagesCount: productPhotosData.productImages?.length || 0,
+          productImagesTypes: productPhotosData.productImages?.map(img => typeof img),
+          firstImageSample: productPhotosData.productImages?.[0] ? 
+            (typeof productPhotosData.productImages[0] === 'string' ? 
+              `${productPhotosData.productImages[0].substring(0, 50)}...` : 
+              `File: ${productPhotosData.productImages[0].name}`) : 'none'
+        });
+        
         if (productPhotosData.productImages.length > 0) {
           const base64Images = await ProductPhotosService.processProductImages(productPhotosData.productImages);
           requestData.image_inputs = base64Images;
@@ -914,6 +924,14 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
         }
       } else if (useCase === 'product_photos') {
         // Use ProductPhotosService for product photos functionality
+        console.log('🔍 Product Photos Debug:', {
+          sceneDescription: productPhotosData.sceneDescription?.substring(0, 50) + '...',
+          productImages: productPhotosData.productImages?.length || 0,
+          processedImageInputs: requestData.image_inputs?.length || 0,
+          imageInputsSample: requestData.image_inputs?.map(img => `${img.substring(0, 30)}...${img.substring(img.length-10)}`),
+          aiModel: productPhotosData.selectedAiModel
+        });
+        
         const productPhotosRequest = ProductPhotosService.buildProductPhotosRequest(
           productPhotosData.sceneDescription,
           productPhotosData.selectedAiModel,
