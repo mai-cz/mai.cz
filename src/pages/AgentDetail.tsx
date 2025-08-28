@@ -228,7 +228,7 @@ const AgentDetail = () => {
       />
       
       {/* Video section - always visible */}
-      <AgentVideoSection videoUrl={agent.image_url || ""} agentName={agent.name} agent={agent} />
+      <AgentVideoSection videoUrl={agent.video_url || ""} agentName={agent.name} agent={agent} />
       
       <BlurOverlayWrapper isBlurred={shouldBlurContent}>        
         <AgentFeatures agent={agent} />

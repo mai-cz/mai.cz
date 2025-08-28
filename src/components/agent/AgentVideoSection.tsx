@@ -23,10 +23,13 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
     return null;
   }
 
-  // Special handling for Monstera agent
+  // Special handling for specific agents
   const getVideoUrl = () => {
     if (agent?.slug === 'monstera' || agentName?.toLowerCase().includes('monstera')) {
       return 'https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1';
+    }
+    if (agent?.slug === 'ai-grafik' || agentName?.toLowerCase().includes('ai grafik')) {
+      return 'https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1';
     }
     return videoUrl;
   };
