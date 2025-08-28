@@ -292,7 +292,7 @@ const CreateAgentPage = () => {
             )}>
               {agent.name === "AI Grafik" ? (
                 <img 
-                  src="/ai-chatbot.png" 
+                  src="/ai-grafik.png" 
                   alt="AI Grafik" 
                   className="w-full h-full object-cover"
                 />

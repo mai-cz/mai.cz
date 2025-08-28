@@ -134,7 +134,7 @@ const AgentCard = ({ agent }: AgentCardProps) => {
                 ) : agent.slug === 'eshop-copy-architect' ? (
                   <img src="/eshop-mag.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : agent.slug === 'ai-grafik' ? (
-                  <img src="/ai-chatbot.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
+                  <img src="/ai-grafik.png" alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : agent.image_url && agent.image_url !== "/placeholder.svg" ? (
                   <img src={agent.image_url} alt={agent.name} className={`w-10 h-10 rounded-lg shadow-md object-cover ${style.border}`} />
                 ) : (

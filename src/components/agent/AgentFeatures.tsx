@@ -50,7 +50,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Produktové fotky',
         description: 'Z jedné fotky vytvoří hyperrealistické produktové fotky v různých prostředích a scénách. Lifestyle fotky pro e-shopy.',
         icon: Camera,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'AI Expert',
         tier: 'top',
         roiScore: 10,
@@ -61,7 +61,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Sociální reklamy',
         description: 'Scroll-stopping reklamy pro Facebook, Instagram a LinkedIn s CTA elementy a profesionálním designem.',
         icon: Megaphone,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'Marketing',
         tier: 'top',
         color: 'from-blue-500 to-cyan-500'
@@ -71,7 +71,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Produktová videa',
         description: 'Krátká produktová videa (5-10s) s hudbou a textem pro sociální sítě a prezentace.',
         icon: Video,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'Video',
         tier: 'high',
         color: 'from-red-500 to-orange-500'
@@ -81,7 +81,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Editace fotek',
         description: 'Odstranění pozadí, retuše, úpravy barev a přidání CTA prvků. Profesionální editace jedním kliknutím.',
         icon: Edit,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'Editace',
         tier: 'high',
         color: 'from-green-500 to-emerald-500'
@@ -91,7 +91,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Infografiky',
         description: 'Přehledné infografiky a bannery pro prezentace, web a tiskové materiály s vaším brandingem.',
         icon: BarChart3,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'Design',
         tier: 'medium',
         color: 'from-indigo-500 to-purple-500'
@@ -101,7 +101,7 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
         title: 'Clickbaitové thumbnaily',
         description: 'Poutavé náhledové obrázky pro YouTube, blogy a sociální sítě s vysokou click-through rate.',
         icon: Eye,
-        image: '/ai-chatbot.png',
+        image: '/ai-grafik.png',
         badge: 'Thumbnail',
         tier: 'medium',
         color: 'from-orange-500 to-red-500'

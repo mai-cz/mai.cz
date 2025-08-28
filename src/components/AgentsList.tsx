@@ -253,7 +253,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                     <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg">
                       <img 
                         src={
-                          agent.name === "AI Grafik" ? "/ai-chatbot.png" :
+                          agent.name === "AI Grafik" ? "/ai-grafik.png" :
                           agent.name === "Monstera Agent" ? "/monstera-agent.png" :
                           agent.name === "Reality a Auto Asistent" ? "/automoto-agent.png" :
                           agent.name === "Sociální showman" ? "/socialni-showman.png" :

@@ -97,8 +97,8 @@ const useCases = [
     features: "12 specializovaných use-casů (try-on, interiéry, reklamy, videa) • Hyperrealistické produktové fotky a lifestyle scény • Facebook/Instagram ad creative s CTA elementy • Krátká produktová videa (5–10 s) a editace fotek",
     outputs: "Scroll-stopping vizuály pro sociální sítě • Profesionální produktové fotky a infografiky • Clickbaitové thumbnaily a luxusní reklamy • Produktová videa s hudbou a textem",
     color: "from-purple-500 to-pink-500",
-    screenshot: "/ai-chatbot.png",
-    avatar: "/ai-chatbot.png",
+    screenshot: "/ai-grafik.png",
+    avatar: "/ai-grafik.png",
     available: true
   },
   {

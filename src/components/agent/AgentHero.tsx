@@ -52,7 +52,7 @@ const AgentHero = ({ agent, onTryAgent, totalUsers }: AgentHeroProps) => {
                       agent.slug === 'reality-auto-asistent' ? "/automoto-agent.png" :
                       agent.slug === 'socialni-showman' ? "/socialni-showman.png" :
                       agent.slug === 'eshop-copy-architect' ? "/eshop-mag.png" :
-                      agent.slug === 'ai-grafik' ? "/ai-chatbot.png" :
+                      agent.slug === 'ai-grafik' ? "/ai-grafik.png" :
                       "/monstera-agent.png"
                     }
                     alt={agent.name} 

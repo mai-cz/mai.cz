@@ -129,7 +129,7 @@ const AI_MODELS = {
   
   // Fal AI models
   imagen4_standard: 'fal-ai/imagen4/preview',           // Balanced quality
-  flux_pro_context: 'fal-ai/flux-pro/kontext/multi',   // Context aware generation with multi endpoint
+  flux_pro_context: 'fal-ai/flux-pro/kontext/multi',   // FLUX Pro Context - multi endpoint
   ideogram_character: 'fal-ai/ideogram/character',     // Character focused
 };
 
@@ -636,12 +636,21 @@ async function generateWithFalAI(
 
     // Add model-specific parameters according to Fal AI documentation
     if (model.includes('flux')) {
-      // FLUX Pro Context parameters - queue approach, no sync_mode
+      // FLUX Pro Context multi parameters according to docs
+      requestBody.prompt = prompt; // Required
+      if (imageUrls.length > 0) {
+        requestBody.image_urls = imageUrls; // Multiple image URLs
+      }
+      // Optional parameters
       requestBody.aspect_ratio = mappedAspectRatio;
-      requestBody.num_inference_steps = quality === 'high' ? 28 : quality === 'medium' ? 20 : 12; // FLUX Pro context valid range
-      requestBody.guidance_scale = 3.5; // Standard for FLUX Pro
-      // Remove output_format for FLUX - not always supported
-      console.log(`🔧 FLUX Pro Context params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
+      requestBody.num_inference_steps = quality === 'high' ? 28 : quality === 'medium' ? 20 : 12;
+      requestBody.guidance_scale = 3.5;
+      console.log(`🔧 FLUX Pro Context params:`, { 
+        prompt: prompt.substring(0, 50),
+        aspect_ratio: mappedAspectRatio, 
+        image_count: imageUrls.length,
+        num_inference_steps: requestBody.num_inference_steps
+      });
     } else {
       // Other models use sync_mode
       requestBody.sync_mode = true;
@@ -654,27 +663,18 @@ async function generateWithFalAI(
         requestBody.seed = null; // Random seed for variety
         console.log(`🔧 Imagen4 params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
       } else if (model.includes('ideogram')) {
-        // Ideogram Character specific settings
+        // Ideogram Character specific settings according to docs
         requestBody.aspect_ratio = mappedAspectRatio;
         requestBody.style_type = 'General';
         requestBody.negative_prompt = 'low quality, blurry, distorted, text artifacts';
-        requestBody.output_format = 'png';
         requestBody.model_version = 'V_2'; // Latest version
         console.log(`🔧 Ideogram params:`, { aspect_ratio: mappedAspectRatio, image_count: imageUrls.length });
       }
     }
 
-    // Add image input if provided - FLUX Pro Context uses different approach
-    if (imageUrls.length > 0) {
-      if (model.includes('flux')) {
-        // FLUX Pro Context uses image_urls array (not image_url)
-        requestBody.image_urls = imageUrls;
-        // Note: strength parameter may not be supported in multi endpoint
-        
-        // Enhance prompt with multiple image references
-        requestBody.prompt = `${prompt}. Reference the product shown in the provided images, maintaining its exact colors, materials, shape, and distinctive features. The product should be clearly recognizable from the reference images.`;
-        console.log(`🖼️ FLUX Pro Context: Using ${imageUrls.length} reference images`);
-      } else if (model.includes('imagen4')) {
+    // Add image input if provided (FLUX already handled above)
+    if (imageUrls.length > 0 && !model.includes('flux')) {
+      if (model.includes('imagen4')) {
         requestBody.image_url = imageUrls[0];
         requestBody.strength = 0.8; // Higher strength to maintain product features
         
@@ -683,32 +683,28 @@ async function generateWithFalAI(
           requestBody.prompt = `${prompt}. Reference the product shown in the provided images, maintaining its exact colors, materials, shape, and distinctive features. The product should be clearly recognizable from the reference images.`;
         }
       } else if (model.includes('ideogram')) {
-        requestBody.image_url = imageUrls[0];
-        requestBody.strength = 0.8;
+        // Ideogram uses reference_image_urls according to docs
+        requestBody.reference_image_urls = imageUrls;
         
-        // Enhance prompt for Ideogram with multiple image context
-        if (imageUrls.length > 1) {
-          requestBody.prompt = `${prompt}. Use the product reference image to maintain accurate product details, colors, and proportions.`;
-        }
+        // Enhance prompt for Ideogram with reference images
+        requestBody.prompt = `${prompt}. Use the reference product images to maintain accurate product details, colors, and proportions.`;
       }
     }
 
     console.log(`🎨 Calling Fal AI ${model} with prompt: ${prompt.substring(0, 100)}...`);
     
-    // FLUX Pro Context uses queue approach, others use direct sync calls
-    if (model.includes('flux')) {
-      console.log(`🔄 Using queue approach for FLUX Pro Context...`);
+    // FLUX Pro Context and Ideogram use queue approach, others use direct sync calls
+    if (model.includes('flux') || model.includes('ideogram')) {
+      console.log(`🔄 Using queue approach for ${model}...`);
       
-      // Step 1: Submit job to queue
+      // Step 1: Submit job to queue according to docs
       const submitResponse = await fetch(`https://queue.fal.run/${model}`, {
         method: 'POST',
         headers: {
           'Authorization': `Key ${FAL_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          input: requestBody
-        }),
+        body: JSON.stringify(requestBody), // Direct body, not wrapped in input
       });
 
       if (!submitResponse.ok) {
@@ -736,7 +732,7 @@ async function generateWithFalAI(
         polls++;
         
         try {
-          const statusResponse = await fetch(`https://queue.fal.run/${model}/${requestId}`, {
+          const statusResponse = await fetch(`https://queue.fal.run/${model}/requests/${requestId}`, {
             method: 'GET',
             headers: {
               'Authorization': `Key ${FAL_API_KEY}`,
@@ -783,6 +779,7 @@ async function generateWithFalAI(
         },
         body: JSON.stringify(requestBody),
       });
+      
 
       if (!response.ok) {
         const errorText = await response.text();

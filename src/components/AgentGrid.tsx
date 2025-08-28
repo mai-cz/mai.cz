@@ -82,11 +82,11 @@ const AgentGrid = () => {
         "Clickbaitové thumbnaily a luxusní reklamy",
         "Produktová videa s hudbou a textem"
       ],
-      timeSavingsPerMonth: 25,
-      moneySavingsPerMonth: 20000,
-      roi: 380,
+      timeSavingsPerMonth: 50,
+      moneySavingsPerMonth: 40000,
+      roi: 760,
       icon: Palette,
-      avatar: "/ai-chatbot.png",
+      avatar: "/ai-grafik.png",
       rating: 4.8
     },
     {

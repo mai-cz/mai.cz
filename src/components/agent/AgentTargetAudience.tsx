@@ -44,7 +44,7 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
         ],
         color: "bg-gradient-to-br from-blue-500 to-blue-600",
         bgColor: "bg-white/70 dark:bg-white/5",
-        stats: "25+ hodin ušetřeno měsíčně"
+        stats: "50+ hodin ušetřeno měsíčně"
       },
       {
         title: "Marketéři a agentury",
@@ -58,7 +58,7 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
         ],
         color: "bg-gradient-to-br from-blue-500 to-blue-600",
         bgColor: "bg-white/70 dark:bg-white/5",
-        stats: "20 000 Kč úspora měsíčně"
+        stats: "40 000 Kč úspora měsíčně"
       },
       {
         title: "Obsahoví tvůrci",
@@ -72,7 +72,7 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
         ],
         color: "bg-gradient-to-br from-blue-500 to-blue-600",
         bgColor: "bg-white/70 dark:bg-white/5",
-        stats: "15+ hodin týdně"
+        stats: "12+ hodin týdně"
       },
       {
         title: "Malé a střední firmy",
