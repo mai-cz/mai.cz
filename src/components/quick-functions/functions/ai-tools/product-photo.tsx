@@ -16,7 +16,7 @@ import { AILoadingAnimation } from '../../components/AILoadingAnimation';
 interface ProductPhotoData {
   scene_description: string;
   product_images: string[];
-  ai_model: 'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character';
+  ai_model: 'gpt-image-1';
   style: 'modern' | 'luxury' | 'lifestyle' | 'minimal' | 'cinematic';
   variant_count: number;
   aspect_ratio: '1:1' | '4:5' | '16:9' | '3:4';
@@ -51,7 +51,7 @@ export const ProductPhotoFunction: React.FC = () => {
   const [formData, setFormData] = useState<ProductPhotoData>({
     scene_description: '',
     product_images: [],
-    ai_model: 'imagen4-standard',
+    ai_model: 'gpt-image-1',
     style: 'modern',
     variant_count: 2,
     aspect_ratio: '1:1',
@@ -272,37 +272,23 @@ export const ProductPhotoFunction: React.FC = () => {
             )}
           </div>
 
-          {/* AI Model Selection */}
+          {/* AI Model Selection - Only GPT Image-1 */}
           <div>
             <Label className="text-sm font-medium text-slate-900 dark:text-slate-100">
               AI Model
             </Label>
-            <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(['gpt-image-1', 'imagen4-standard', 'flux-pro-context', 'ideogram-character'] as const).map((model) => (
-                <button
-                  key={model}
-                  onClick={() => setFormData(prev => ({ ...prev, ai_model: model }))}
-                  className={`p-3 rounded-lg border transition-all ${
-                    formData.ai_model === model
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center space-x-2 mb-1">
-                    <Sparkles className="w-4 h-4 text-blue-500" />
-                    <span className="font-medium text-sm text-slate-900 dark:text-slate-100">
-                      {model === 'gpt-image-1' ? 'GPT Image-1' : 
-                       model === 'imagen4-standard' ? 'Imagen4 Standard' :
-                       model === 'flux-pro-context' ? 'FLUX Pro Context' : 'Ideogram Character'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 text-left">
-                    {model === 'gpt-image-1' ? 'OpenAI - Multi-image mixing' : 
-                     model === 'imagen4-standard' ? 'Fal AI - Balanced quality' :
-                     model === 'flux-pro-context' ? 'Fal AI - Context aware' : 'Fal AI - Character focus'}
-                  </p>
-                </button>
-              ))}
+            <div className="mt-2">
+              <div className="p-3 rounded-lg border border-blue-500 bg-blue-50 dark:bg-blue-900/30">
+                <div className="flex items-center space-x-2 mb-1">
+                  <Crown className="w-4 h-4 text-purple-500" />
+                  <span className="font-medium text-sm text-slate-900 dark:text-slate-100">
+                    GPT Image-1
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 text-left">
+                  OpenAI - Multi-image mixing capability
+                </p>
+              </div>
             </div>
           </div>
 
@@ -377,8 +363,9 @@ export const ProductPhotoFunction: React.FC = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="standard">Standard</SelectItem>
-                  <SelectItem value="hd">HD</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
                 </SelectContent>
               </Select>
             </div>

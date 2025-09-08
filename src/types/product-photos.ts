@@ -2,7 +2,7 @@
 export interface ProductPhotoRequest {
   scene_description: string;      // Required scene description
   product_images?: string[];      // 0-10 base64 encoded images
-  ai_model: 'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character';  // Model selection
+  ai_model: 'gpt-image-1';  // Model selection - only GPT Image-1 supported
   style?: 'modern' | 'luxury' | 'lifestyle' | 'minimal' | 'cinematic';
   variant_count: number;          // 1-4 variants
   aspect_ratio?: '1:1' | '4:5' | '16:9' | '3:4';
@@ -27,7 +27,7 @@ export interface ProductPhotoOutput {
 
 export interface ProductPhotosState {
   sceneDescription: string;
-  selectedAiModel: 'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character';
+  selectedAiModel: 'gpt-image-1';
   style: 'modern' | 'luxury' | 'lifestyle' | 'minimal' | 'cinematic';
   variantCount: number;
   aspectRatio: '1:1' | '4:5' | '16:9' | '3:4';
@@ -48,7 +48,7 @@ export interface ProductPhotosCallbacks {
   onClearAllImages: () => void;
 }
 
-// Available AI models for product photos
+// Available AI models for product photos - Only GPT Image-1
 export const PRODUCT_PHOTOS_AI_MODELS = [
   { 
     value: 'gpt-image-1', 
@@ -56,27 +56,6 @@ export const PRODUCT_PHOTOS_AI_MODELS = [
     description: 'OpenAI multi-image mixing',
     provider: 'OpenAI',
     icon: '🤖'
-  },
-  { 
-    value: 'imagen4-standard', 
-    label: 'Imagen4 Standard', 
-    description: 'Fal AI balanced quality',
-    provider: 'Fal AI',
-    icon: '🔵'
-  },
-  { 
-    value: 'flux-pro-context', 
-    label: 'FLUX Pro Context', 
-    description: 'Fal AI context aware',
-    provider: 'Fal AI',
-    icon: '🏞️'
-  },
-  { 
-    value: 'ideogram-character', 
-    label: 'Ideogram Character', 
-    description: 'Fal AI character focus',
-    provider: 'Fal AI',
-    icon: '👤'
   }
 ] as const;
 
@@ -99,33 +78,15 @@ export const PRODUCT_PHOTOS_ASPECT_RATIOS = [
 
 // Available quality settings
 export const PRODUCT_PHOTOS_QUALITY = [
-  { value: 'medium', label: 'Medium - vyvážené', description: 'Vyvážená kvalita a rychlost (doporučeno)' },
-  { value: 'high', label: 'High - nejlepší', description: 'Nejvyšší kvalita, pomalejší' },
-  { value: 'low', label: 'Low - rychlé', description: 'Nižší kvalita, rychlejší generování' }
+  { value: 'low', label: 'Low', description: 'Nižší kvalita, rychlejší generování' },
+  { value: 'medium', label: 'Medium', description: 'Vyvážená kvalita a rychlost (doporučeno)' },
+  { value: 'high', label: 'High', description: 'Nejvyšší kvalita, pomalejší' }
 ] as const;
 
-// Model mapping function (same as in GrafikAgent)
-export function mapSelectedModelToProductPhoto(selectedModel?: string): 'gpt-image-1' | 'imagen4-standard' | 'flux-pro-context' | 'ideogram-character' {
-  // Mapování pro nové hodnoty z product photos use-case
-  switch (selectedModel) {
-    case 'gpt-image-1':
-      return 'gpt-image-1';
-    case 'imagen4-standard':
-      return 'imagen4-standard';
-    case 'flux-pro-context':
-      return 'flux-pro-context';
-    case 'ideogram-character':
-      return 'ideogram-character';
-    // Mapování pro staré hodnoty z jiných use-cases (pro zpětnou kompatibilitu)
-    case 'fal-ai/imagen4/preview':
-      return 'imagen4-standard';
-    case 'fal-ai/flux-pro/kontext':
-      return 'flux-pro-context';
-    case 'fal-ai/ideogram/character':
-      return 'ideogram-character';
-    default:
-      return 'imagen4-standard'; // Default for auto/undefined
-  }
+// Model mapping function - Only GPT Image-1 supported
+export function mapSelectedModelToProductPhoto(selectedModel?: string): 'gpt-image-1' {
+  // Always return gpt-image-1 as it's the only supported model
+  return 'gpt-image-1';
 }
 
 // Placeholder texts for different styles

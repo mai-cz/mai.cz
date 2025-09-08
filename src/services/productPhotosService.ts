@@ -156,33 +156,19 @@ export class ProductPhotosService {
   }
 
   /**
-   * Get cost estimate for product photos generation
+   * Get cost estimate for product photos generation - Only GPT Image-1
    */
   static getCostEstimate(variantCount: number, aiModel: string): number {
-    // Different models have different costs
-    const modelCosts: Record<string, number> = {
-      'gpt-image-1': 3,        // OpenAI GPT Image-1 - 3 credits per variant
-      'imagen4-standard': 2,   // Fal AI Imagen4 - 2 credits per variant  
-      'flux-pro-context': 3,   // Fal AI FLUX Pro - 3 credits per variant
-      'ideogram-character': 2  // Fal AI Ideogram - 2 credits per variant
-    };
-    
-    const costPerVariant = modelCosts[mapSelectedModelToProductPhoto(aiModel)] || 2;
-    return variantCount * costPerVariant;
+    // Only GPT Image-1 supported - 2 credits per variant
+    return variantCount * 2;
   }
 
   /**
-   * Get model info for product photos
+   * Get model info for product photos - Only GPT Image-1
    */
   static getModelInfo(aiModel: string): { model: string; description: string } {
-    const modelMap: Record<string, { model: string; description: string }> = {
-      'gpt-image-1': { model: 'OpenAI GPT Image-1', description: 'Multi-image mixing capability' },
-      'imagen4-standard': { model: 'Fal AI Imagen4 Standard', description: 'Balanced quality and speed' },
-      'flux-pro-context': { model: 'Fal AI FLUX Pro Context', description: 'Context-aware generation' },
-      'ideogram-character': { model: 'Fal AI Ideogram Character', description: 'Character and text focused' }
-    };
-    
-    return modelMap[mapSelectedModelToProductPhoto(aiModel)] || modelMap['imagen4-standard'];
+    // Always return GPT Image-1 info as it's the only supported model
+    return { model: 'OpenAI GPT Image-1', description: 'Multi-image mixing capability' };
   }
 
   /**
@@ -209,7 +195,7 @@ export class ProductPhotosService {
   }
 
   /**
-   * Get recommendations based on input
+   * Get recommendations for GPT Image-1
    */
   static getRecommendations(hasImages: boolean, aiModel: string): string[] {
     const recommendations: string[] = [];
@@ -218,10 +204,8 @@ export class ProductPhotosService {
       recommendations.push('Pro lepší výsledky nahrajte referenční obrázky produktu');
     }
     
-    if (aiModel === 'gpt-image-1') {
-      recommendations.push('GPT Image-1 umí kombinovat více obrázků - nahrajte více referenčních fotek');
-    }
-    
+    // GPT Image-1 specific recommendations
+    recommendations.push('GPT Image-1 umí kombinovat více obrázků - nahrajte více referenčních fotek');
     recommendations.push('Buďte konkrétní v popisu prostředí a atmosféry');
     recommendations.push('Experimentujte s různými styly pro různé použití');
     

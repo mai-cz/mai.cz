@@ -293,9 +293,27 @@ const HistoryPage = ({
 
   return (
     <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
-      <div>
-        <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Historie aktivit</h2>
-        <p className={commonThemeClasses.textMuted}>Přehled vašich rozpracovaných a dokončených aktivit</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Historie aktivit</h2>
+          <p className={commonThemeClasses.textMuted}>Přehled vašich rozpracovaných a dokončených aktivit</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              // Tuto funkci budeme muset předat z parent komponenty nebo implementovat přes context
+              toast({
+                title: "Info",
+                description: "Manuální fetch je dostupný přímo v AI Grafik agentovi",
+              });
+            }}
+            className="text-xs"
+          >
+            📥 Načíst z fronty
+          </Button>
+        </div>
       </div>
 
       <Tabs value={activeHistoryTab} onValueChange={setActiveHistoryTab} className="w-full">

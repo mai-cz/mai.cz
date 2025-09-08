@@ -16,7 +16,7 @@ export const useVideoJobPolling = () => {
     
     try {
       isPollingRef.current = true;
-      console.log('🔍 Checking video jobs for user:', user.id);
+      console.log('🔍 [VideoPolling] Checking video jobs for user:', user.id);
       
       // Získej processing video jobs pro aktuálního uživatele
       const { data: jobs, error } = await supabase
@@ -31,18 +31,20 @@ export const useVideoJobPolling = () => {
         return;
       }
       
-      console.log('📋 Found video jobs:', jobs);
+      console.log('📋 [VideoPolling] Found video jobs:', jobs);
       
       if (!jobs || jobs.length === 0) {
-        console.log('ℹ️ No processing video jobs found');
+        console.log('ℹ️ [VideoPolling] No processing video jobs found');
         return; // Žádné processing jobs
       }
       
       // Zavolej video-status-check edge funkci s job IDs
       const jobIds = jobs.map(job => job.job_id);
+      console.log('📞 [VideoPolling] Calling video-status-check with job IDs:', jobIds);
       const response = await supabase.functions.invoke('video-status-check', {
         body: { job_ids: jobIds }
       });
+      console.log('📥 [VideoPolling] video-status-check response:', response);
       
       if (response.error) {
         console.error('❌ Error checking video status:', response.error);
@@ -80,13 +82,13 @@ export const useVideoJobPolling = () => {
   useEffect(() => {
     if (!user?.id) return;
     
-    // Spusť polling každých 30 sekund
+    // Spusť polling každých 10 sekund (podle požadavků)
     const startPolling = () => {
       // Zavolej hned při startu
       checkVideoJobs();
       
-      // Pak každých 30 sekund
-      intervalRef.current = setInterval(checkVideoJobs, 30000);
+      // Pak každých 10 sekund
+      intervalRef.current = setInterval(checkVideoJobs, 10000);
     };
     
     startPolling();

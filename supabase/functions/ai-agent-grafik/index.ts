@@ -82,7 +82,7 @@ const AI_MODELS = {
   character: 'fal-ai/ideogram/character',     // Pro generování charakterů, postav a textových prvků
   
   // Video modely (FAL.ai)
-  video_short: 'fal-ai/kling-video/v2.1/pro/image-to-video',
+  video_short: 'fal-ai/kling-video/v2.1/standard/image-to-video',
   video_advanced: 'fal-ai/veo3'
 };
 
@@ -485,27 +485,29 @@ async function generateVideoAsync(
     const prompt = buildOptimizedPrompt(request, variantIndex);
     const modelSettings = getModelSpecificSettings(model, request);
     
-    let requestBody: any = {
-      prompt: prompt,
-      ...modelSettings
-    };
-
     // Pro image-to-video model musíme nahrát vstupní obrázek
+    let imageUrl: string;
     if (request.image_input) {
-      const imageUrl = await uploadImageToStorage(request.image_input, `video_input_${variantIndex}.png`);
-      if (!imageUrl) {
+      const uploadedUrl = await uploadImageToStorage(request.image_input, `video_input_${variantIndex}.png`);
+      if (!uploadedUrl) {
         throw new Error('Failed to upload input image for video generation');
       }
-      requestBody.image_url = imageUrl;
+      imageUrl = uploadedUrl;
     } else if (request.image_inputs && request.image_inputs.length > 0) {
-      const imageUrl = await uploadImageToStorage(request.image_inputs[0], `video_input_${variantIndex}.png`);
-      if (!imageUrl) {
+      const uploadedUrl = await uploadImageToStorage(request.image_inputs[0], `video_input_${variantIndex}.png`);
+      if (!uploadedUrl) {
         throw new Error('Failed to upload input image for video generation');
       }
-      requestBody.image_url = imageUrl;
+      imageUrl = uploadedUrl;
     } else {
       throw new Error('Image-to-video model requires an input image');
     }
+
+    // Request body podle FAL AI Kling Video dokumentace
+    const requestBody = {
+      prompt: prompt,
+      image_url: imageUrl
+    };
 
     // Submit async job to FAL.ai
     const response = await fetch(`https://queue.fal.run/${model}`, {
@@ -888,13 +890,9 @@ function getModelSpecificSettings(model: string, request: GrafikRequest): any {
   const dimensions = aspectRatioMap[request.aspect_ratio || '16:9'];
 
   if (model.includes('video')) {
-    // Kling video podle dokumentace: duration jako string, cfg_scale, negative_prompt
-    const validDuration = request.video_duration === 10 ? "10" : "5"; // Default "5"
-    return {
-      duration: validDuration,
-      negative_prompt: "blur, distort, and low quality",
-      cfg_scale: 0.5
-    };
+    // Kling video v2.1 podle FAL AI dokumentace
+    // Pouze prompt a image_url jsou povinné, ostatní parametry nejsou v dokumentaci
+    return {};
   }
 
   // Speciální nastavení pro FLUX Pro Kontext - vyžaduje image_url (podle dokumentace)

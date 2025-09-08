@@ -104,20 +104,56 @@ Deno.serve(async (req: Request) => {
 
       for (const jobId of job_ids) {
         try {
-          // Check job status on FAL.ai
-          const response = await fetch(`https://queue.fal.run/requests/${jobId}/status`, {
+          // Check if job is older than 10 minutes (timeout)
+          const { data: jobData } = await supabase
+            .from('video_generation_jobs')
+            .select('created_at, status')
+            .eq('job_id', jobId)
+            .single();
+          
+          if (jobData) {
+            const jobAge = new Date().getTime() - new Date(jobData.created_at).getTime();
+            const tenMinutes = 10 * 60 * 1000; // 10 minut v milisekundách
+            
+            if (jobAge > tenMinutes && jobData.status === 'processing') {
+              // Timeout - označit jako failed
+              await supabase
+                .from('video_generation_jobs')
+                .update({
+                  status: 'failed',
+                  error_message: 'Timeout - video nebyl vygenerován do 10 minut',
+                  updated_at: new Date().toISOString()
+                })
+                .eq('job_id', jobId);
+              
+              console.log(`⏰ Job ${jobId} timed out after 10 minutes`);
+              updatedJobs.push({ job_id: jobId, status: 'failed' });
+              continue;
+            }
+          }
+
+          // Check job status on FAL.ai - podle dokumentace
+          console.log(`🔍 Checking status for job ${jobId}`);
+          const statusUrl = `https://queue.fal.run/requests/${jobId}/status`;
+          console.log(`📡 Status URL: ${statusUrl}`);
+          
+          const response = await fetch(statusUrl, {
             method: 'GET',
             headers: {
               'Authorization': `Key ${FAL_API_KEY}`,
             },
           });
 
+          console.log(`📊 FAL.ai response status: ${response.status}`);
+          
           if (!response.ok) {
-            console.error(`❌ FAL.ai status check failed for job ${jobId}:`, response.status);
+            const errorText = await response.text();
+            console.error(`❌ FAL.ai status check failed for job ${jobId}:`, response.status, errorText);
             continue;
           }
 
           const statusResult = await response.json();
+          console.log(`📋 FAL.ai status result for ${jobId}:`, JSON.stringify(statusResult, null, 2));
           
           // Update job in database based on status
           let updateData: any = {

@@ -210,6 +210,7 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
   // History with infinite scroll and global caching
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isManuallyFetching, setIsManuallyFetching] = useState(false);
   const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
   const [historyPage, setHistoryPage] = useState(0);
   const [hasMoreHistory, setHasMoreHistory] = useState(true);
@@ -2780,6 +2781,100 @@ const GrafikAgent: React.FC<GrafikAgentProps> = ({ agentSlug, onBack }) => {
                       <span className="text-xs text-slate-500 dark:text-slate-400">
                       {history.length > 0 && `${history.length} záznamů`}
                       </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        if (!user?.id) return;
+                        
+                        setIsManuallyFetching(true);
+                        try {
+                          console.log('📞 Manuální fetch výsledků z fronty...');
+                          
+                          // Zavolej video-status-check pro všechny processing jobs
+                          const { data: jobs, error } = await supabase
+                            .from('video_generation_jobs')
+                            .select('job_id')
+                            .eq('user_id', user.id)
+                            .eq('status', 'processing');
+                          
+                          if (error) {
+                            console.error('❌ Error fetching processing jobs:', error);
+                            toast({
+                              title: "Chyba",
+                              description: "Nepodařilo se načíst frontu jobů",
+                              variant: "destructive",
+                            });
+                            return;
+                          }
+                          
+                          if (!jobs || jobs.length === 0) {
+                            toast({
+                              title: "Žádné zpracovávané joby",
+                              description: "Momentálně nemáte žádné videa nebo obrázky ve frontě",
+                            });
+                            return;
+                          }
+                          
+                          const jobIds = jobs.map(job => job.job_id);
+                          console.log('📋 Kontroluji joby:', jobIds);
+                          
+                          const response = await supabase.functions.invoke('video-status-check', {
+                            body: { job_ids: jobIds }
+                          });
+                          
+                          if (response.error) {
+                            console.error('❌ Error checking video status:', response.error);
+                            toast({
+                              title: "Chyba",
+                              description: "Nepodařilo se zkontrolovat stav výsledků",
+                              variant: "destructive",
+                            });
+                            return;
+                          }
+                          
+                          const updatedJobs = response.data?.updated_jobs || [];
+                          const completedJobs = updatedJobs.filter((job: any) => job.status === 'completed');
+                          
+                          if (completedJobs.length > 0) {
+                            // Invaliduj cache a znovu načti historii
+                            cacheHelpers.invalidateGrafikHistory(user.id);
+                            setHistory([]);
+                            setHistoryPage(0);
+                            setHasMoreHistory(true);
+                            loadHistoryPage(0, false);
+                            
+                            toast({
+                              title: "🎉 Výsledky načteny!",
+                              description: `Nalezeno ${completedJobs.length} dokončených výsledků. Historie byla aktualizována.`,
+                            });
+                          } else {
+                            toast({
+                              title: "Žádné nové výsledky",
+                              description: "Všechny joby jsou stále ve zpracování",
+                            });
+                          }
+                          
+                        } catch (error) {
+                          console.error('❌ Error in manual fetch:', error);
+                          toast({
+                            title: "Chyba",
+                            description: "Nepodařilo se načíst výsledky z fronty",
+                            variant: "destructive",
+                          });
+                        } finally {
+                          setIsManuallyFetching(false);
+                        }
+                      }}
+                      disabled={isLoadingHistory || isLoadingMoreHistory || isManuallyFetching}
+                      className="text-xs"
+                    >
+                      {isManuallyFetching ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        "📥 Načíst z fronty"
+                      )}
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
