@@ -91,36 +91,36 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
     ];
 
     return (
-      <section className="py-20 bg-white dark:bg-gray-950">
+      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 px-4 py-2">
-                <Users className="h-4 w-4 mr-2" />
-                Pro koho je určen
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Pro koho je určen</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Kdo využije{" "}
-                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   AI Grafik
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Od malých e-shopů po marketingové agentury - kdokoli, kdo potřebuje kvalitní vizuály rychle a efektivně.
               </p>
             </motion.div>
 
-            {/* Audiences Grid */}
-            <div className="grid md:grid-cols-2 gap-8 mb-16">
+            {/* Audiences Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 mb-12 sm:mb-16">
               {grafikAudiences.map((audience, index) => (
                 <motion.div
                   key={audience.title}
@@ -128,47 +128,39 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className={cn(
-                    "p-8 rounded-3xl border border-gray-200/30 dark:border-gray-700/30 backdrop-blur-xl shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1",
-                    audience.bgColor
-                  )}
+                  className="p-6 rounded-2xl bg-white dark:bg-gray-950 shadow-md hover:shadow-lg transition-shadow"
                 >
                   {/* Icon and Title */}
-                  <div className="flex items-start gap-4 mb-6">
-                    <div className={cn(
-                      "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
-                      audience.color
-                    )}>
-                      <audience.icon className="h-8 w-8 text-white" />
+                  <div className="flex items-start gap-4 mb-5">
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-600">
+                      <audience.icon className="h-7 w-7 text-white" />
                     </div>
                     
                     <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
                         {audience.title}
                       </h3>
-                      <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                         {audience.description}
                       </p>
                     </div>
                   </div>
 
                   {/* Benefits */}
-                  <div className="space-y-3 mb-6">
+                  <div className="space-y-2.5 mb-5">
                     {audience.benefits.map((benefit, idx) => (
-                      <div key={idx} className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm">
-                          <CheckCircle className="h-3 w-3 text-white" />
-                        </div>
-                        <span className="text-gray-700 dark:text-gray-300">{benefit}</span>
+                      <div key={idx} className="flex items-center gap-2.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
+                        <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Stats */}
-                  <div className="pt-6 border-t border-gray-200 dark:border-gray-700">
+                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-500 dark:text-gray-400">Typická úspora:</span>
-                      <span className="font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Typická úspora:</span>
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -245,123 +237,80 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
 
 
     return (
-      <section className="py-20 bg-gradient-to-br from-green-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30">
+      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 px-4 py-2">
-                <Users className="h-4 w-4 mr-2" />
-                Pro koho je určen
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Pro koho je určen</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Kdo s námi{" "}
-                <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   vytváří obsah
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Monstera Agent je navržen pro každého, kdo potřebuje rychle vytvářet kvalitní marketingový obsah. 
                 Od jednotlivců po větší týmy - všichni ušetří čas a zvýší produktivitu.
               </p>
             </motion.div>
 
-            {/* Target Audiences Grid */}
-            <div className="grid lg:grid-cols-2 gap-8 mb-20">
+            {/* Target Audiences Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
               {monsteraAudiences.map((audience, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
+                  className="p-6 rounded-2xl bg-white dark:bg-gray-950 shadow-md hover:shadow-lg transition-shadow"
                 >
-                  <Card className="h-full group hover:shadow-xl transition-all duration-500 border-gray-200/50 dark:border-gray-700/50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                    <CardContent className="p-8">
-                      <div className="flex items-start gap-6">
-                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 ${audience.bgColor}`}>
-                          <audience.icon className="h-8 w-8 text-green-600 dark:text-green-400" />
-                        </div>
-                        
-                        <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
-                            {audience.title}
-                          </h3>
-                          
-                          <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-                            {audience.description}
-                          </p>
+                  <div className="flex items-start gap-4 mb-5">
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-600">
+                      <audience.icon className="h-7 w-7 text-white" />
+                    </div>
+                    
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
+                        {audience.title}
+                      </h3>
+                      
+                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        {audience.description}
+                      </p>
+                    </div>
+                  </div>
 
-                          <div className="space-y-3 mb-6">
-                            {audience.benefits.map((benefit, idx) => (
-                              <div key={idx} className="flex items-center gap-3">
-                                <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400 flex-shrink-0" />
-                                <span className="text-gray-600 dark:text-gray-300 text-sm">{benefit}</span>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="flex items-center justify-between">
-                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700">
-                              <TrendingUp className="h-4 w-4 mr-1" />
-                              {audience.stats}
-                            </Badge>
-                          </div>
-                        </div>
+                  <div className="space-y-2.5 mb-5">
+                    {audience.benefits.map((benefit, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
+                        <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
                       </div>
-                    </CardContent>
-                  </Card>
+                    ))}
+                  </div>
+
+                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Typická úspora:</span>
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </div>
-
-            {/* CTA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <Card className="bg-gradient-to-r from-green-600 to-emerald-600 border-0 text-white">
-                <CardContent className="p-8 lg:p-12">
-                  <h3 className="text-3xl font-bold mb-4">Připraveni začít tvořit obsah chytřeji?</h3>
-                  <p className="text-green-100 text-lg mb-8 max-w-2xl mx-auto">
-                    Využijte sílu AI pro svůj marketing a začněte ušetřit čas. 
-                    Vytvářejte lepší obsah rychleji a efektivněji.
-                  </p>
-                  
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Button 
-                      size="lg"
-                      onClick={() => navigate('/dashboard/monstera')}
-                      className="bg-white text-green-600 hover:bg-gray-100 font-semibold px-8 py-3"
-                    >
-                      Spustit Monstera Agent
-                      <ArrowRight className="h-5 w-5 ml-2" />
-                    </Button>
-                    
-                    <Button 
-                      size="lg"
-                      variant="outline"
-                      onClick={() => navigate('/kontakt')}
-                      className="border-white text-white hover:bg-white/10 font-semibold px-8 py-3"
-                    >
-                      <MessageCircle className="h-5 w-5 mr-2" />
-                      Konzultace zdarma
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -451,123 +400,80 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
     ];
 
     return (
-      <section className="py-20 bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
+      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 px-4 py-2">
-                <Users className="h-4 w-4 mr-2" />
-                Pro koho je určen
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Pro koho je určen</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Kdo s námi{" "}
-                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   ušetří čas
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Reality & Auto Asistent je navržen pro profesionály v automobilovém a realitním průmyslu, 
                 kteří chtějí automatizovat rutinní úkoly a zlepšit kvalitu služeb.
               </p>
             </motion.div>
 
-            {/* Target Audiences Grid */}
-            <div className="grid lg:grid-cols-2 gap-8 mb-20">
+            {/* Target Audiences Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
               {targetAudiences.map((audience, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
+                  className="p-6 rounded-2xl bg-white dark:bg-gray-950 shadow-md hover:shadow-lg transition-shadow"
                 >
-                  <Card className="h-full group hover:shadow-xl transition-all duration-500 border-gray-200/50 dark:border-gray-700/50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                    <CardContent className="p-8">
-                      <div className="flex items-start gap-6">
-                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 ${audience.bgColor}`}>
-                          <audience.icon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        
-                        <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
-                            {audience.title}
-                          </h3>
-                          
-                          <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-                            {audience.description}
-                          </p>
+                  <div className="flex items-start gap-4 mb-5">
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-600">
+                      <audience.icon className="h-7 w-7 text-white" />
+                    </div>
+                    
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
+                        {audience.title}
+                      </h3>
+                      
+                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        {audience.description}
+                      </p>
+                    </div>
+                  </div>
 
-                          <div className="space-y-3 mb-6">
-                            {audience.benefits.map((benefit, idx) => (
-                              <div key={idx} className="flex items-center gap-3">
-                                <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400 flex-shrink-0" />
-                                <span className="text-gray-600 dark:text-gray-300 text-sm">{benefit}</span>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="flex items-center justify-between">
-                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700">
-                              <TrendingUp className="h-4 w-4 mr-1" />
-                              {audience.stats}
-                            </Badge>
-                          </div>
-                        </div>
+                  <div className="space-y-2.5 mb-5">
+                    {audience.benefits.map((benefit, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
+                        <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
                       </div>
-                    </CardContent>
-                  </Card>
+                    ))}
+                  </div>
+
+                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Typická úspora:</span>
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </div>
-
-            {/* CTA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white">
-                <CardContent className="p-8 lg:p-12">
-                  <h3 className="text-3xl font-bold mb-4">Jste připraveni začít ušetřit čas?</h3>
-                  <p className="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">
-                    Připojte se k stovkám spokojených profesionálů z automobilového a realitního průmyslu. 
-                    Začněte používat AI už dnes.
-                  </p>
-                  
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Button 
-                      size="lg"
-                      onClick={() => navigate('/dashboard/rychle-funkce?kategorie=auto-moto')}
-                      className="bg-white text-blue-600 hover:bg-gray-100 font-semibold px-8 py-3"
-                    >
-                      Vyzkoušet zdarma
-                      <ArrowRight className="h-5 w-5 ml-2" />
-                    </Button>
-                    
-                    <Button 
-                      size="lg"
-                      variant="outline"
-                      onClick={() => navigate('/kontakt')}
-                      className="border-white text-white hover:bg-white/10 font-semibold px-8 py-3"
-                    >
-                      <MessageCircle className="h-5 w-5 mr-2" />
-                      Konzultace zdarma
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
         </div>
       </section>

@@ -81,7 +81,7 @@ const HeroSection = () => {
   return (
     <div className="relative overflow-hidden pt-0 pb-16 md:pb-24 lg:pb-32 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
       
-      <div className="container px-4 sm:px-6 md:px-8 lg:px-12 relative z-10 pt-20 sm:pt-24 md:pt-32 lg:pt-40 pb-12 sm:pb-16">
+      <div className="container px-4 sm:px-6 md:px-8 lg:px-12 relative z-10 pt-16 sm:pt-20 md:pt-28 lg:pt-36 pb-12 sm:pb-16">
         <div className="max-w-5xl mx-auto text-center animate-fade-in">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-8 sm:mb-10">
             <Sparkles className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />

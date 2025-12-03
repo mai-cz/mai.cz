@@ -87,30 +87,30 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
     ];
 
     return (
-      <section className="py-20 bg-white dark:bg-gray-950">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 px-4 py-2">
-                <TrendingUp className="h-4 w-4 mr-2" />
-                Ověřené výsledky
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
+                <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Ověřené výsledky</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Prokazatelné{" "}
-                <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   úspory
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Efektivní AI nástroj pro automatizaci marketingového obsahu napříč platformami.
                 Ušetřete čas a zajistěte konzistentní kvalitu.
               </p>

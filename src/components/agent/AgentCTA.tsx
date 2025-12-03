@@ -10,7 +10,7 @@ interface AgentCTAProps {
 
 const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
   return (
-    <section className="py-20 bg-white dark:bg-gray-950">
+    <section className="py-16 sm:py-20 md:py-24 bg-gradient-to-b from-gray-50/50 to-white dark:from-gray-900 dark:to-gray-950">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <motion.div
@@ -18,72 +18,59 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-white via-purple-50/30 to-pink-100/40 dark:from-gray-900 dark:via-purple-950/20 dark:to-pink-900/30 rounded-3xl p-12 text-center backdrop-blur-xl border border-purple-200/30 dark:border-purple-800/30 shadow-2xl"
+            className="bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 rounded-3xl p-10 sm:p-12 md:p-16 text-center shadow-lg relative overflow-hidden"
           >
-            <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-              <PlayCircle className="h-10 w-10 text-white" />
+            {/* Subtle background pattern */}
+            <div className="absolute inset-0 opacity-10">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
             </div>
             
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-              Připraveni začít vytvářet s {agent.name}?
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-              Zaregistrujte se zdarma a začněte využívat AI agenta pro automatizaci vašich úkolů. 
-              Stačí kliknout a začít.
-            </p>
-
-            {/* Primary CTA */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
-              <Button 
-                onClick={onTryAgent}
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-10 py-5 text-xl font-semibold rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1"
-              >
-                <PlayCircle className="h-6 w-6 mr-3" />
-                Začít vytvářet teď
-                <ArrowRight className="h-6 w-6 ml-3" />
-              </Button>
-              
-              <Button 
-                variant="outline"
-                size="lg"
-                className="border-2 border-blue-300/50 text-blue-700 hover:bg-blue-50 dark:border-blue-600/50 dark:text-blue-300 dark:hover:bg-blue-900/20 px-10 py-5 text-xl font-semibold rounded-2xl backdrop-blur-sm transition-all duration-500 hover:-translate-y-1"
-                onClick={() => window.location.href = '/kontakt'}
-              >
-                <MessageCircle className="h-6 w-6 mr-3" />
-                Konzultace zdarma
-              </Button>
-            </div>
-
-            {/* Trust indicators */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-base text-gray-600 dark:text-gray-300">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
-                <span className="font-medium">Registrace zdarma</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
-                <span className="font-medium">Rychlá aktivace</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
-                <span className="font-medium">Český support</span>
-              </div>
-            </div>
-
-            {/* Contact info */}
-            <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-              <p className="text-gray-600 dark:text-gray-400 mb-4">
-                Máte otázky? Rádi vám pomůžeme!
+            <div className="relative z-10">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white mb-5 sm:mb-6 leading-tight tracking-tight">
+                Připraveni začít vytvářet s {agent.name}?
+              </h2>
+              <p className="text-lg sm:text-xl text-blue-50 mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed">
+                Zaregistrujte se zdarma a začněte využívat AI agenta pro automatizaci vašich úkolů. 
+                Stačí kliknout a začít.
               </p>
-              <div className="flex items-center justify-center text-sm">
-                <a 
-                  href="mailto:agent@mai.cz" 
-                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-300"
+
+              {/* Primary CTA - Spotify style */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
+                <Button 
+                  onClick={onTryAgent}
+                  size="lg"
+                  className="bg-white hover:bg-gray-50 text-blue-600 px-10 h-14 text-base font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  agent@mai.cz
-                </a>
+                  <PlayCircle className="h-5 w-5 mr-2" />
+                  Začít vytvářet teď
+                  <ArrowRight className="h-5 w-5 ml-2" />
+                </Button>
+                
+                <Button 
+                  variant="outline"
+                  size="lg"
+                  className="bg-transparent hover:bg-white/10 border-2 border-white/30 hover:border-white/50 text-white px-10 h-14 text-base font-semibold rounded-full transition-all duration-200"
+                  onClick={() => window.location.href = '/kontakt'}
+                >
+                  <MessageCircle className="h-5 w-5 mr-2" />
+                  Konzultace zdarma
+                </Button>
+              </div>
+
+              {/* Trust indicators - Clean white */}
+              <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm sm:text-base text-blue-50">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-white rounded-full"></div>
+                  <span className="font-medium">Registrace zdarma</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-white rounded-full"></div>
+                  <span className="font-medium">Rychlá aktivace</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-white rounded-full"></div>
+                  <span className="font-medium">Český support</span>
+                </div>
               </div>
             </div>
           </motion.div>

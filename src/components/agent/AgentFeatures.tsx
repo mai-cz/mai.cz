@@ -119,70 +119,70 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
     };
 
     return (
-      <section className="py-20 bg-gradient-to-br from-purple-50 via-white to-pink-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-purple-950/30">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 px-4 py-2">
-                <Palette className="h-4 w-4 mr-2" />
-                Vizuální Design Specialista
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
+                <Palette className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Vizuální Design Specialista</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Od nápadu k{" "}
-                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   vizuálům
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 AI Grafik vytvoří profesionální vizuály z jedné fotky nebo popisu. 
                 Produktové fotky, reklamy, videa i infografiky - vše v barvách vaší značky.
               </p>
             </motion.div>
 
-            {/* Key Benefits */}
+            {/* Key Benefits - Spotify clean cards */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="grid md:grid-cols-3 gap-8 mb-20"
+              className="grid sm:grid-cols-3 gap-4 sm:gap-6 mb-16 sm:mb-20"
             >
-              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Zap className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Zap className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Ultra rychlé</h3>
-                <p className="text-gray-600 dark:text-gray-300">Vizuály připravené za minuty, ne hodiny</p>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Ultra rychlé</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Vizuály připravené za minuty, ne hodiny</p>
               </div>
               
-              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Target className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Target className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">12 use-casů</h3>
-                <p className="text-gray-600 dark:text-gray-300">Specializované nástroje pro každou potřebu</p>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">12 use-casů</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Specializované nástroje pro každou potřebu</p>
               </div>
               
-              <div className="text-center p-6 bg-white/50 dark:bg-white/5 rounded-2xl border border-purple-100 dark:border-purple-900/30">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Sparkles className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Profesionální</h3>
-                <p className="text-gray-600 dark:text-gray-300">Kvalita na úrovni designérských studií</p>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Profesionální</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Kvalita na úrovni designérských studií</p>
               </div>
             </motion.div>
 
-            {/* Functions Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Functions Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {grafikFunctions.map((func, index) => (
                 <motion.div
                   key={func.id}
@@ -193,48 +193,37 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
                   className="group cursor-pointer"
                   onClick={() => handleTryFunction(func.id)}
                 >
-                  <Card className="h-full transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-1 border-0 bg-white/70 dark:bg-white/5 backdrop-blur-sm">
-                    <CardContent className="p-8">
-                      {/* Badge and Tier Indicator */}
-                      <div className="flex items-center justify-between mb-6">
-                        <Badge 
-                          variant="outline" 
-                          className={cn(
-                            "text-xs font-semibold px-3 py-1",
-                            func.tier === 'top' && "border-green-200 text-green-700 dark:border-green-800 dark:text-green-400 bg-green-50 dark:bg-green-900/20",
-                            func.tier === 'high' && "border-blue-200 text-blue-700 dark:border-blue-800 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20",
-                            func.tier === 'medium' && "border-orange-200 text-orange-700 dark:border-orange-800 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20"
-                          )}
-                        >
+                  <Card className="h-full transition-all duration-200 hover:shadow-lg border-0 bg-white dark:bg-gray-900 rounded-2xl shadow-md">
+                    <CardContent className="p-6">
+                      {/* Badge and ROI - Spotify clean */}
+                      <div className="flex items-center justify-between mb-5">
+                        <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white">
                           {func.badge}
-                        </Badge>
+                        </span>
                         {func.roiScore && (
                           <div className="flex items-center gap-1">
-                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <Star className="h-4 w-4 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
                             <span className="text-sm font-bold text-gray-900 dark:text-white">{func.roiScore}</span>
                           </div>
                         )}
                       </div>
 
-                      {/* Icon */}
-                      <div className={cn(
-                        "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-gradient-to-br",
-                        func.color
-                      )}>
-                        <func.icon className="h-8 w-8 text-white" />
+                      {/* Icon - Spotify blue */}
+                      <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 bg-blue-600">
+                        <func.icon className="h-7 w-7 text-white" />
                       </div>
 
                       {/* Content */}
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {func.title}
                       </h3>
                       
-                      <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
                         {func.description}
                       </p>
 
-                      {/* CTA */}
-                      <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-semibold group-hover:gap-3 transition-all">
+                      {/* CTA - Spotify style */}
+                      <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-sm group-hover:gap-3 transition-all">
                         <span>Vyzkoušet</span>
                         <ArrowRight className="h-4 w-4" />
                       </div>
@@ -322,167 +311,121 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
     };
 
     return (
-      <section className="py-20 bg-gradient-to-br from-green-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 px-4 py-2">
-                <Zap className="h-4 w-4 mr-2" />
-                Marketing & Content Specialista
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
+                <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Marketing & Content Specialista</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Od fotky k{" "}
-                <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   marketingu
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Monstera Agent vezme fotografii nebo URL vašeho produktu a vytvoří kompletní marketingový balíček. 
                 Posty pro sociální sítě, inzeráty pro tržiště i reklamní texty - vše přizpůsobené vaší značce.
               </p>
             </motion.div>
 
-            {/* Key Benefits */}
+            {/* Key Benefits - Spotify clean cards */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="grid md:grid-cols-3 gap-8 mb-20"
+              className="grid sm:grid-cols-3 gap-4 sm:gap-6 mb-16 sm:mb-20"
             >
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-green-200/50 dark:border-green-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Clock className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Clock className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Ušetřete 32+ hodin měsíčně</h3>
-                <p className="text-gray-600 dark:text-gray-300">Z jedné fotky dostanete obsah pro všechny platformy najednou.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Ušetřete 32+ hodin měsíčně</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Z jedné fotky dostanete obsah pro všechny platformy najednou.</p>
+              </div>
 
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-emerald-200/50 dark:border-emerald-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-emerald-500 to-green-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <DollarSign className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <DollarSign className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Úspora 15 000 Kč měsíčně</h3>
-                <p className="text-gray-600 dark:text-gray-300">Nemusíte platit copywritery a grafiky pro různé platformy.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Úspora 15 000 Kč měsíčně</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Nemusíte platit copywritery a grafiky pro různé platformy.</p>
+              </div>
 
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-purple-200/50 dark:border-purple-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Star className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Star className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Konzistentní značka</h3>
-                <p className="text-gray-600 dark:text-gray-300">AI se naučí váš styl a bude ho dodržovat na všech platformách.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Konzistentní značka</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">AI se naučí váš styl a bude ho dodržovat na všech platformách.</p>
+              </div>
             </motion.div>
 
-            {/* Functions Grid */}
-            <div className="grid lg:grid-cols-2 gap-8">
+            {/* Functions Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {monsteraFunctions.map((func, index) => (
                 <motion.div
                   key={func.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
+                  className="cursor-pointer"
+                  onClick={handleTryFunction}
                 >
-                  <Card className="h-full overflow-hidden group hover:shadow-xl transition-all duration-500 border-gray-200/50 dark:border-gray-700/50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <Card className="h-full overflow-hidden group hover:shadow-lg transition-all duration-200 border-0 bg-white dark:bg-gray-900 rounded-2xl shadow-md">
                     <CardContent className="p-0">
-                      <div className="relative h-48 overflow-hidden">
-                        <img 
-                          src={func.image} 
-                          alt={func.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        
-                        {/* Tier badge */}
-                        <div className="absolute top-4 left-4">
-                          <Badge className={`${
-                            func.tier === 'top' ? 'bg-gradient-to-r from-yellow-500 to-orange-500' :
-                            func.tier === 'high' ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
-                            'bg-gradient-to-r from-gray-500 to-gray-600'
-                          } text-white border-0 px-3 py-1`}>
-                            {func.badge}
-                          </Badge>
-                        </div>
-
-                        {/* ROI Score */}
+                      {/* Badge and ROI - Spotify clean */}
+                      <div className="flex items-center justify-between p-4 pb-0">
+                        <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white">
+                          {func.badge}
+                        </span>
                         {func.roiScore && (
-                          <div className="absolute top-4 right-4">
-                            <div className="bg-white/90 dark:bg-gray-800/90 rounded-full px-3 py-1 flex items-center gap-2">
-                              <TrendingUp className="h-4 w-4 text-green-500" />
-                              <span className="text-sm font-bold text-gray-900 dark:text-white">ROI {func.roiScore}/10</span>
-                            </div>
+                          <div className="flex items-center gap-1">
+                            <Star className="h-4 w-4 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
+                            <span className="text-sm font-bold text-gray-900 dark:text-white">{func.roiScore}</span>
                           </div>
                         )}
-
-                        {/* Icon */}
-                        <div className="absolute bottom-4 left-4">
-                          <div className={`w-12 h-12 bg-gradient-to-r ${func.color} rounded-xl flex items-center justify-center shadow-lg`}>
-                            <func.icon className="h-6 w-6 text-white" />
-                          </div>
-                        </div>
                       </div>
 
-                      <div className="p-6">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+                      {/* Icon - Spotify blue */}
+                      <div className="px-4 pt-3 pb-4">
+                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-blue-600">
+                          <func.icon className="h-7 w-7 text-white" />
+                        </div>
+
+                        {/* Content */}
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                           {func.title}
                         </h3>
                         
-                        <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
                           {func.description}
                         </p>
 
-                        <Button 
-                          onClick={() => handleTryFunction(func.id)}
-                          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                        >
-                          Vyzkoušet zdarma
-                          <ArrowRight className="h-4 w-4 ml-2" />
-                        </Button>
+                        {/* CTA - Spotify style */}
+                        <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-sm group-hover:gap-3 transition-all">
+                          <span>Vyzkoušet</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                 </motion.div>
               ))}
             </div>
-
-            {/* CTA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="text-center mt-16"
-            >
-              <Card className="bg-gradient-to-r from-green-600 to-emerald-600 border-0 text-white p-8">
-                <CardContent className="space-y-6">
-                  <Zap className="h-16 w-16 mx-auto text-yellow-300" />
-                  <h3 className="text-2xl font-bold">Připraveni na marketing autopilot?</h3>
-                  <p className="text-green-100 max-w-2xl mx-auto">
-                    Nahrajte jednu fotku a získejte kompletní marketingový balíček za minuty. 
-                    Žádné plánování, žádné psaní od nuly - prostě to funguje.
-                  </p>
-                  <Button 
-                    size="lg"
-                    onClick={() => navigate('/dashboard/monstera')}
-                    className="bg-white text-green-600 hover:bg-gray-100 font-semibold px-8 py-3"
-                  >
-                    Spustit Monstera Agent
-                    <ArrowRight className="h-5 w-5 ml-2" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -580,167 +523,121 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
     };
 
     return (
-      <section className="py-20 bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Header */}
+            {/* Header - Spotify clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-16"
             >
-              <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 px-4 py-2">
-                <Car className="h-4 w-4 mr-2" />
-                Auto & Moto Specialista
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
+                <Car className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">Auto & Moto Specialista</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
                 Kompletní řešení pro{" "}
-                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   automotive
                 </span>
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 Profesionální AI nástroje, které pokrývají celý životní cyklus vozidla - od prodeje přes servis až po administrativu. 
                 Ušetřete hodiny práce denně a zvyšte kvalitu vašich služeb.
               </p>
             </motion.div>
 
-            {/* Key Benefits */}
+            {/* Key Benefits - Spotify clean cards */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="grid md:grid-cols-3 gap-8 mb-20"
+              className="grid sm:grid-cols-3 gap-4 sm:gap-6 mb-16 sm:mb-20"
             >
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-blue-200/50 dark:border-blue-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Clock className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Clock className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Ušetříte 40+ hodin měsíčně</h3>
-                <p className="text-gray-600 dark:text-gray-300">Automatizace rutinních úkolů vám vrátí čas na důležité obchodní aktivity.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Ušetříte 40+ hodin měsíčně</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Automatizace rutinních úkolů vám vrátí čas na důležité obchodní aktivity.</p>
+              </div>
 
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-green-200/50 dark:border-green-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <DollarSign className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <DollarSign className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Zvýšíte tržby o 25%</h3>
-                <p className="text-gray-600 dark:text-gray-300">Profesionální komunikace a rychlé odpovědi zvyšují konverzi zákazníků.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Zvýšíte tržby o 25%</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Profesionální komunikace a rychlé odpovědi zvyšují konverzi zákazníků.</p>
+              </div>
 
-              <Card className="text-center p-8 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-purple-200/50 dark:border-purple-800/50">
-                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Users className="h-8 w-8 text-white" />
+              <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl">
+                <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Users className="h-7 w-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Spokojenější zákazníci</h3>
-                <p className="text-gray-600 dark:text-gray-300">Rychlé a odborné odpovědi budují důvěru a zlepšují hodnocení.</p>
-              </Card>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Spokojenější zákazníci</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Rychlé a odborné odpovědi budují důvěru a zlepšují hodnocení.</p>
+              </div>
             </motion.div>
 
-            {/* Functions Grid */}
-            <div className="grid lg:grid-cols-2 gap-8">
+            {/* Functions Grid - Spotify style */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {autoMotoFunctions.map((func, index) => (
                 <motion.div
                   key={func.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
+                  className="cursor-pointer"
+                  onClick={() => handleTryFunction(func.id)}
                 >
-                  <Card className="h-full overflow-hidden group hover:shadow-xl transition-all duration-500 border-gray-200/50 dark:border-gray-700/50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <Card className="h-full overflow-hidden group hover:shadow-lg transition-all duration-200 border-0 bg-white dark:bg-gray-900 rounded-2xl shadow-md">
                     <CardContent className="p-0">
-                      <div className="relative h-48 overflow-hidden">
-                        <img 
-                          src={func.image} 
-                          alt={func.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        
-                        {/* Tier badge */}
-                        <div className="absolute top-4 left-4">
-                          <Badge className={`${
-                            func.tier === 'top' ? 'bg-gradient-to-r from-yellow-500 to-orange-500' :
-                            func.tier === 'high' ? 'bg-gradient-to-r from-blue-500 to-purple-500' :
-                            'bg-gradient-to-r from-gray-500 to-gray-600'
-                          } text-white border-0 px-3 py-1`}>
-                            {func.badge}
-                          </Badge>
-                        </div>
-
-                        {/* ROI Score */}
+                      {/* Badge and ROI - Spotify clean */}
+                      <div className="flex items-center justify-between p-4 pb-0">
+                        <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white">
+                          {func.badge}
+                        </span>
                         {func.roiScore && (
-                          <div className="absolute top-4 right-4">
-                            <div className="bg-white/90 dark:bg-gray-800/90 rounded-full px-3 py-1 flex items-center gap-2">
-                              <TrendingUp className="h-4 w-4 text-green-500" />
-                              <span className="text-sm font-bold text-gray-900 dark:text-white">ROI {func.roiScore}/10</span>
-                            </div>
+                          <div className="flex items-center gap-1">
+                            <Star className="h-4 w-4 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
+                            <span className="text-sm font-bold text-gray-900 dark:text-white">{func.roiScore}</span>
                           </div>
                         )}
-
-                        {/* Icon */}
-                        <div className="absolute bottom-4 left-4">
-                          <div className={`w-12 h-12 bg-gradient-to-r ${func.color} rounded-xl flex items-center justify-center shadow-lg`}>
-                            <func.icon className="h-6 w-6 text-white" />
-                          </div>
-                        </div>
                       </div>
 
-                      <div className="p-6">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      {/* Icon - Spotify blue */}
+                      <div className="px-4 pt-3 pb-4">
+                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-blue-600">
+                          <func.icon className="h-7 w-7 text-white" />
+                        </div>
+
+                        {/* Content */}
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                           {func.title}
                         </h3>
                         
-                        <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
                           {func.description}
                         </p>
 
-                        <Button 
-                          onClick={() => handleTryFunction(func.id)}
-                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                        >
-                          Vyzkoušet zdarma
-                          <ArrowRight className="h-4 w-4 ml-2" />
-                        </Button>
+                        {/* CTA - Spotify style */}
+                        <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-sm group-hover:gap-3 transition-all">
+                          <span>Vyzkoušet</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                 </motion.div>
               ))}
             </div>
-
-            {/* CTA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="text-center mt-16"
-            >
-              <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white p-8">
-                <CardContent className="space-y-6">
-                  <Zap className="h-16 w-16 mx-auto text-yellow-300" />
-                  <h3 className="text-2xl font-bold">Připraveni začít?</h3>
-                  <p className="text-blue-100 max-w-2xl mx-auto">
-                    Zaregistrujte se a získejte přístup ke všem funkcím. 
-                    Jednoduché nastavení a můžete začít ušetřit čas už dnes.
-                  </p>
-                  <Button 
-                    size="lg"
-                    onClick={() => navigate('/dashboard/rychle-funkce?kategorie=auto-moto')}
-                    className="bg-white text-blue-600 hover:bg-gray-100 font-semibold px-8 py-3"
-                  >
-                    Prozkoumat všechny funkce
-                    <ArrowRight className="h-5 w-5 ml-2" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
         </div>
       </section>
