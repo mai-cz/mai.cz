@@ -78,12 +78,10 @@
         50% { opacity: .5; }
       }
       
-      /* Dark mode kritické styly */
-      @media (prefers-color-scheme: dark) {
-        body { 
-          background: #0c0a09;
-          color: #f5f5f4;
-        }
+      /* Dark mode kritické styly - controlled by React ThemeProvider */
+      html.dark body { 
+        background: #0c0a09;
+        color: #f5f5f4;
       }
     </style>
     

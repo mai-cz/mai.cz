@@ -1,4 +1,5 @@
 import { Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -7,9 +8,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/hooks/useTheme";
+import { supabase } from "@/integrations/supabase/client";
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsAuthenticated(!!data.session);
+    };
+    checkAuth();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => listener?.subscription.unsubscribe();
+  }, []);
+
+  // Don't render for unauthenticated users
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <DropdownMenu>
@@ -40,6 +62,26 @@ export function ThemeToggle() {
 
 export function ThemeToggleMenuItem() {
   const { setTheme, theme } = useTheme();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsAuthenticated(!!data.session);
+    };
+    checkAuth();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => listener?.subscription.unsubscribe();
+  }, []);
+
+  // Don't render for unauthenticated users
+  if (!isAuthenticated) {
+    return null;
+  }
 
   const themes = [
     { value: 'light', label: 'Světlé', icon: Sun },

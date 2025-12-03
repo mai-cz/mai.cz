@@ -11,7 +11,7 @@ if (!rootElement) throw new Error('Root element not found');
 const root = createRoot(rootElement);
 
 root.render(
-  <ThemeProvider defaultTheme="system" storageKey="mai-ui-theme">
+  <ThemeProvider defaultTheme="light" storageKey="mai-ui-theme">
     <App />
   </ThemeProvider>
 );
