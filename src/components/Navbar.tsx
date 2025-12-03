@@ -1,6 +1,5 @@
 import { useIsMobile } from "@/hooks/use-mobile";
 import UserMenu from "./navigation/UserMenu";
-import { MobileMenu } from "./navigation/MobileMenu";
 import { DesktopNavMenu } from "./navigation/DesktopNavMenu";
 import NotificationDropdown from "./navigation/NotificationDropdown";
 // import PlatformSearch from "./navigation/PlatformSearch";
@@ -36,7 +35,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="py-4 border-b border-gray-100 dark:border-border bg-white dark:bg-background sticky top-0 z-40" role="navigation" aria-label="Hlavní navigace">
+    <nav className="py-4 border-b border-gray-200/50 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md sticky top-0 z-40" role="navigation" aria-label="Hlavní navigace">
       <div className="container flex items-center justify-between">
         {/* Logo vlevo */}
         <div className="flex items-center gap-2">
@@ -55,7 +54,7 @@ const Navbar = () => {
             <div className="hidden md:block">
               <Button 
                 onClick={() => navigate("/dashboard")}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white font-medium px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200 scale-110"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
                 size="sm"
               >
                 <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -82,7 +81,7 @@ const Navbar = () => {
               <>
                 <Button 
                   onClick={() => navigate("/dashboard")}
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white scale-110"
+                  className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-9 w-9 p-0 shadow-sm"
                   size="sm"
                 >
                   <LayoutDashboard className="h-4 w-4" />
@@ -93,17 +92,14 @@ const Navbar = () => {
             ) : (
               <Button 
                 size="sm" 
-                className="bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-9 px-4 font-medium shadow-sm"
                 onClick={() => navigate("/prihlaseni")}
               >
-                <Home className="mr-2 h-4 w-4" />
+                <Home className="mr-1.5 h-4 w-4" />
                 Přihlášení
               </Button>
             )}
           </div>
-          
-          {/* Mobile Menu - Bottom Navigation (bez hamburger menu) */}
-          <MobileMenu menuItems={menuItems} isAdmin={isAdmin} showHamburger={false} />
         </div>
       </div>
     </nav>

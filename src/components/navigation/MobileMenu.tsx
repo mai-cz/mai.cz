@@ -146,50 +146,35 @@ export const MobileMenu = ({ menuItems, isAdmin, showHamburger = true }: MobileM
         </div>
       )}
 
-      {/* Enhanced Bottom Navigation Bar - výraznější UI/UX */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] bg-white/98 backdrop-blur-lg pb-safe border-t-2 border-gray-200">
-        <div className="flex justify-around items-center h-20 bg-gradient-to-t from-white to-white/95 px-2">
+      {/* Spotify Bottom Navigation Bar - clean & minimal */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md border-t border-gray-200/50 dark:border-gray-800 pb-safe">
+        <div className="flex justify-around items-center h-16 px-2">
           {navigationItems.slice(0, 5).map((item) => (
             <Link 
               key={item.path}
               to={item.path} 
               className={cn(
-                "flex flex-col items-center justify-center px-2 py-2 text-xs rounded-2xl transition-all duration-300 min-w-[64px] relative",
+                "flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-all duration-200 min-w-[60px]",
                 isItemActive(item.path)
-                  ? "text-blue-600 font-bold transform scale-110" 
-                  : "text-gray-500 hover:text-gray-700 hover:scale-105"
+                  ? "text-blue-600 dark:text-blue-400" 
+                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               )}
             >
-              {/* Active indicator */}
-              {isItemActive(item.path) && (
-                <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-blue-600 rounded-full shadow-sm" />
-              )}
-              
               <div className={cn(
-                "p-3 rounded-2xl transition-all duration-300 border-2 shadow-sm",
-                isItemActive(item.path)
-                  ? "bg-blue-50 border-blue-200 shadow-blue-100/50" 
-                  : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300 hover:shadow-md"
+                "transition-all duration-200",
+                isItemActive(item.path) && "scale-110"
               )}>
-                <div className={cn(
-                  "transition-all duration-200",
-                  isItemActive(item.path) ? "text-blue-600" : "text-gray-600"
-                )}>
-                  {item.icon}
-                </div>
+                {item.icon}
               </div>
               <span className={cn(
-                "mt-1 font-semibold text-[10px] leading-tight text-center",
-                isItemActive(item.path) ? "text-blue-600" : "text-gray-600"
+                "text-[10px] font-medium leading-tight text-center",
+                isItemActive(item.path) && "font-semibold"
               )}>
                 {item.label}
               </span>
             </Link>
           ))}
         </div>
-        
-        {/* Subtle home indicator line */}
-        <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gray-300 rounded-full opacity-60" />
       </div>
     </>
   );

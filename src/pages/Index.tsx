@@ -1,8 +1,7 @@
 import { useEffect, Suspense, lazy } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import Navbar from "@/components/Navbar";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import HeroSection from "@/components/HeroSection";
-import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet";
 
 // Lazy load těžké sekce
@@ -73,9 +72,8 @@ const Index = () => {
         <meta property="twitter:image" content={seoConfig.ogImage} />
       </Helmet>
       
-      <div className="min-h-screen text-gray-900 dark:text-foreground bg-white dark:bg-[hsl(240,8%,7%)]">
-        <Navbar />
-        <main className="bg-transparent">
+      <LayoutWrapper>
+        <div className="bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
           <HeroSection />
           
           <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
@@ -85,9 +83,8 @@ const Index = () => {
           <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
             <AcademySection />
           </Suspense>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </LayoutWrapper>
     </>
   );
 };

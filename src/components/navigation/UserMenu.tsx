@@ -60,21 +60,21 @@ const UserMenu = () => {
     return user?.user_metadata?.avatar_url || null;
   };
 
-  // Show login/register buttons if user is not logged in
+  // Show login/register buttons if user is not logged in - Spotify style
   if (!user) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <Button 
           variant="outline" 
-          className="hidden md:flex border-purple-200 hover:border-agent-purple/50 hover:bg-agent-purple/5 font-medium px-6"
+          className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold px-6 h-10 rounded-full transition-all duration-200"
           onClick={() => navigate("/registrace")}
         >
-          <Sparkles className="mr-2 h-4 w-4 text-agent-orange" />
+          <Sparkles className="mr-2 h-4 w-4 text-blue-600 dark:text-blue-400" />
           Zdarma začít
         </Button>
         
         <Button 
-          className="hidden md:flex bg-gradient-to-r from-agent-purple to-agent-blue hover:opacity-90 text-white font-medium px-6"
+          className="hidden md:flex bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
           onClick={() => navigate("/prihlaseni")}
         >
           <User className="mr-2 h-4 w-4" />

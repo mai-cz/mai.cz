@@ -42,7 +42,7 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
   };
 
   return (
-    <div className="hidden md:flex items-center space-x-8">
+    <div className="hidden md:flex items-center space-x-2">
       <NavigationMenu>
         <NavigationMenuList>
           {menuItems.map((item) => (
@@ -50,10 +50,10 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
               <Link 
                 to={item.path} 
                 className={cn(
-                  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+                  "group inline-flex h-10 w-max items-center justify-center rounded-full bg-transparent px-5 py-2 text-sm font-medium transition-all duration-200",
                   isItemActive(item.path) 
-                    ? "bg-gray-100 text-gray-900 font-semibold" 
-                    : ""
+                    ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold" 
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white"
                 )}
               >
                 {item.label}
@@ -63,16 +63,16 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
         </NavigationMenuList>
       </NavigationMenu>
       
-      {/* Admin button pouze pro administrátory - bez AI kalkulačky */}
+      {/* Admin button pouze pro administrátory - Spotify style */}
       {isAdmin && (
-        <div className="flex items-center space-x-4">
-          <Button variant="outline" asChild className="flex items-center gap-2">
+        <div className="flex items-center space-x-2 ml-4">
+          <Button variant="outline" asChild className="flex items-center gap-2 rounded-full h-10 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
             <Link to="/administrace">
               <Shield className="h-4 w-4" />
               Administrace
             </Link>
           </Button>
-          <Button variant="outline" asChild className="flex items-center gap-2">
+          <Button variant="outline" asChild className="flex items-center gap-2 rounded-full h-10 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
             <Link to="/dokumentace">
               <FileText className="h-4 w-4" />
               Dokumentace

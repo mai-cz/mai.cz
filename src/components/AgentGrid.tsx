@@ -342,53 +342,66 @@ const AgentGrid = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.1 }}
         viewport={{ once: true }}
-        className={`py-16 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-blue-950/20 dark:via-gray-900 dark:to-blue-950/30'}`}>
+        className={`py-12 sm:py-16 md:py-20 ${isEven ? 'bg-white dark:bg-gray-950' : 'bg-gray-50 dark:bg-gray-900'}`}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <div className={`grid lg:grid-cols-2 gap-12 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
+            <div className={`grid lg:grid-cols-2 gap-8 sm:gap-10 md:gap-12 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
               
               {/* Content */}
               <div className={!isEven ? 'lg:col-start-2' : ''}>
-                <div className="flex items-center gap-3 mb-4">
-                  <Badge variant="secondary" className="bg-gray-100 dark:bg-muted text-gray-700 dark:text-muted-foreground px-3 py-1">
+                <div className="flex items-center gap-3 mb-5">
+                  <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border-0 px-3 py-1 text-xs font-medium rounded-full">
                     {getCategoryEmoji(agent.category)} {agent.category}
                   </Badge>
-                  <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-muted-foreground">
-                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium">{agent.rating}</span>
-                  </div>
+                  {agent.rating && (
+                    <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                      <span className="font-medium">{agent.rating}</span>
+                    </div>
+                  )}
                 </div>
                 
-                <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-foreground mb-4 leading-tight">
-                  {agent.name}
-                </h2>
+                <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-5">
+                  {agent.avatar && (
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl sm:rounded-2xl overflow-hidden shadow-sm flex-shrink-0">
+                      <img 
+                        src={agent.avatar}
+                        alt={agent.name} 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                    {agent.name}
+                  </h2>
+                </div>
                 
-                <p className="text-lg text-gray-600 dark:text-muted-foreground mb-6 leading-relaxed">
+                <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 mb-6 sm:mb-8 leading-relaxed">
                   {agent.description}
                 </p>
 
                 {/* Features and outputs */}
-                <div className="mb-8 space-y-4">
+                <div className="mb-8 space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 dark:text-foreground mb-3">Klíčové funkce</h4>
-                      <ul className="text-sm text-gray-600 dark:text-muted-foreground space-y-2">
-                        {agent.features.map((feature: string, idx: number) => (
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Klíčové funkce</h4>
+                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                        {agent.features.slice(0, 3).map((feature: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2">
                             <CheckCircle className="h-4 w-4 text-green-500 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                            {feature}
+                            <span>{feature}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                     
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 dark:text-foreground mb-3">Co získáte</h4>
-                      <ul className="text-sm text-gray-600 dark:text-muted-foreground space-y-2">
-                        {agent.outputs.map((output: string, idx: number) => (
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Výstupy</h4>
+                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                        {agent.outputs.slice(0, 3).map((output: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <div className="h-2 w-2 bg-blue-400 dark:bg-blue-400 rounded-full flex-shrink-0 mt-2"></div>
-                            {output}
+                            <div className="h-1.5 w-1.5 bg-blue-500 rounded-full flex-shrink-0 mt-2"></div>
+                            <span>{output}</span>
                           </li>
                         ))}
                       </ul>
@@ -396,74 +409,104 @@ const AgentGrid = () => {
                   </div>
                 </div>
 
-                {/* Value metrics */}
+                {/* Value metrics - Spotify cards style */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200/50 dark:border-emerald-700/50">
-                    <Clock className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-emerald-800 dark:text-emerald-300 mb-1">
+                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
+                    <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400 mb-2" />
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
                       {agent.timeSavingsPerMonth}h
                     </div>
-                    <div className="text-xs text-emerald-600 dark:text-emerald-400">ušetří měsíčně</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400">měsíčně</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-200/50 dark:border-blue-700/50">
-                    <span className="text-xl font-bold text-blue-600 dark:text-blue-400 mx-auto mb-2 block">Kč</span>
-                    <div className="text-xl font-bold text-blue-800 dark:text-blue-300 mb-1">
+                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
+                    <span className="text-xl font-bold text-blue-600 dark:text-blue-400 mb-2 block">Kč</span>
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
                       {agent.moneySavingsPerMonth.toLocaleString()}
                     </div>
-                    <div className="text-xs text-blue-600 dark:text-blue-400">úspora měsíčně</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400">úspora</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-200/50 dark:border-blue-700/50">
-                    <TrendingUp className="h-6 w-6 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-blue-800 dark:text-blue-300 mb-1">
+                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
+                    <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400 mb-2" />
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
                       {agent.roi}%
                     </div>
-                    <div className="text-xs text-blue-600 dark:text-blue-400">ROI</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400">ROI</div>
                   </div>
                 </div>
 
-                {/* CTA */}
-                <div className="flex flex-col sm:flex-row gap-4">
+                {/* CTA - Spotify style buttons */}
+                <div className="flex flex-col sm:flex-row gap-3 items-stretch">
                   <Button 
                     size="lg" 
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white"
+                    className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-12 sm:h-14 px-6 sm:px-8 font-semibold shadow-sm hover:shadow-md transition-all text-sm sm:text-base whitespace-nowrap"
                     onClick={handleTryAgent}
                   >
-                    <PlayCircle className="h-5 w-5 mr-2" />
+                    <PlayCircle className="h-4 sm:h-5 w-4 sm:w-5 mr-2" />
                     Vyzkoušet zdarma
-                    <ArrowRight className="h-5 w-5 ml-2" />
                   </Button>
-                  <Link to={`/agenti/${agent.slug}`} className="flex-1">
-                    <Button 
-                      variant="outline" 
-                      size="lg" 
-                      className="w-full border-gray-300 hover:border-gray-400 text-gray-700 hover:bg-gray-50 dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
-                    >
-                      Detail agenta
+                  <Link to={`/agenti/${agent.slug}`} className="sm:flex-1">
+                    <Button variant="outline" size="lg" className="w-full h-12 sm:h-14 rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-semibold transition-colors text-sm sm:text-base">
+                      Více detailů
                     </Button>
                   </Link>
                 </div>
               </div>
 
-              {/* Visual placeholder */}
+              {/* Visual placeholder / Video preview - Mobile optimized */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-muted/30 dark:to-muted/50 rounded-3xl flex items-center justify-center shadow-lg border border-gray-200 dark:border-border/50 overflow-hidden">
-                  {agent.avatar ? (
-                    <div className="text-center p-4">
-                      <img 
-                        src={agent.avatar} 
-                        alt={`${agent.name} avatar`} 
-                        className="w-full h-full object-contain mx-auto scale-75"
+                {agent.name === "AI Grafik" ? (
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
+                    <div className="relative w-full max-w-[240px] sm:max-w-[260px] md:max-w-[280px] rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow bg-black" style={{ aspectRatio: '9/16', maxHeight: '450px' }}>
+                      <iframe
+                        src="https://www.youtube.com/embed/sByiQBl3Ty8?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                        title="AI Grafik - Demo ukázka 1"
+                        className="absolute inset-0 w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
                       />
                     </div>
-                  ) : (
-                    <div className="text-center">
-                      <div className="text-6xl mb-4">🤖</div>
-                      <div className="text-gray-500 dark:text-muted-foreground font-medium">Demo ukázka</div>
+                    <div className="relative w-full max-w-[240px] sm:max-w-[260px] md:max-w-[280px] rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow bg-black" style={{ aspectRatio: '9/16', maxHeight: '450px' }}>
+                      <iframe
+                        src="https://www.youtube.com/embed/sgCfPJVixuY?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                        title="AI Grafik - Demo ukázka 2"
+                        className="absolute inset-0 w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
                     </div>
-                  )}
-                </div>
+                  </div>
+                ) : agent.name === "Monstera Agent" ? (
+                  <div className="relative max-w-3xl mx-auto rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow bg-black">
+                    <div className="relative aspect-video">
+                      <iframe
+                        src="https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1"
+                        title="Monstera Agent - Demo ukázka"
+                        className="absolute inset-0 w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800/50 dark:to-gray-700/50 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow">
+                    {agent.avatar ? (
+                      <div className="text-center p-6">
+                        <img 
+                          src={agent.avatar} 
+                          alt={`${agent.name} avatar`} 
+                          className="w-full h-full object-contain mx-auto"
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-center">
+                        <div className="text-7xl mb-3 opacity-80">{getCategoryEmoji(agent.category)}</div>
+                        <div className="text-gray-600 dark:text-gray-400 font-medium text-sm">Demo ukázka</div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -474,65 +517,65 @@ const AgentGrid = () => {
 
   return (
     <>
-      {/* Header section */}
-      <section className="container px-4 sm:px-6 py-12 sm:py-16">
+      {/* Header section - proporcionálnější */}
+      <section className="container px-6 sm:px-8 py-12 sm:py-16">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-emerald-950/30 dark:to-blue-950/30 border border-emerald-200/50 dark:border-emerald-700/50 mb-6 backdrop-blur-sm">
-            <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Vaši noví digitální zaměstnanci</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6">
+            <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <span className="text-sm font-medium text-gray-900 dark:text-white">Vaši noví digitální zaměstnanci</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-gray-900 via-gray-700 to-gray-900 dark:from-foreground dark:via-muted-foreground dark:to-foreground bg-clip-text text-transparent">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight tracking-tight">
+            <span className="text-gray-900 dark:text-white">
               Práci za vás udělají
             </span>
             <br />
-            <span className="bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-blue-500 bg-clip-text text-transparent">
+            <span className="text-blue-600 dark:text-blue-400">
               AI agenti
             </span>
           </h2>
           
-          <p className="text-xl text-gray-600 dark:text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Každý agent zvládne úkoly, na které byste jinak potřebovali celý tým.<br/>
-            <span className="font-medium">Vyzkoušejte zdarma, bez závazků.</span>
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            Každý agent zvládne úkoly, na které byste jinak potřebovali celý tým<br/>
+            <span className="font-semibold">Vyzkoušejte zdarma, bez závazků</span>
           </p>
           
-          {/* Target audience section elegantly integrated */}
+          {/* Target audience - kompaktnější */}
           <div className="mt-12">
             <div className="flex items-center justify-center gap-2 mb-6">
-              <Lightbulb className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-sm font-medium text-gray-500 dark:text-muted-foreground">
+              <Lightbulb className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <span className="text-sm font-semibold text-gray-900 dark:text-white">
                 Ideální pro
               </span>
             </div>
-            <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+            <div className="flex flex-wrap justify-center gap-2 max-w-3xl mx-auto">
               <Button 
                 variant="outline" 
-                className="rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-emerald-50 hover:border-emerald-300 dark:hover:bg-emerald-950/30 dark:hover:border-emerald-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+                className="rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-medium transition-all h-9 px-5 text-sm"
               >
                 E-shop majitele
               </Button>
               <Button 
                 variant="outline" 
-                className="rounded-full border border-blue-200 dark:border-blue-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-950/30 dark:hover:border-blue-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+                className="rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-medium transition-all h-9 px-5 text-sm"
               >
                 Bazaristy
               </Button>
               <Button 
                 variant="outline" 
-                className="rounded-full border border-purple-200 dark:border-purple-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-purple-50 hover:border-purple-300 dark:hover:bg-purple-950/30 dark:hover:border-purple-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+                className="rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-medium transition-all h-9 px-5 text-sm"
               >
                 Marketéry
               </Button>
               <Button 
                 variant="outline" 
-                className="rounded-full border border-orange-200 dark:border-orange-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-950/30 dark:hover:border-orange-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+                className="rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-medium transition-all h-9 px-5 text-sm"
               >
                 Realitní makléře
               </Button>
               <Button 
                 variant="outline" 
-                className="rounded-full border border-cyan-200 dark:border-cyan-700/50 bg-white/80 dark:bg-background/80 backdrop-blur-sm hover:bg-cyan-50 hover:border-cyan-300 dark:hover:bg-cyan-950/30 dark:hover:border-cyan-600 font-medium text-gray-700 dark:text-foreground transition-all duration-300 shadow-sm hover:shadow-md text-sm px-5 py-2"
+                className="rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-medium transition-all h-9 px-5 text-sm"
               >
                 Podnikatele
               </Button>
@@ -546,21 +589,21 @@ const AgentGrid = () => {
         <AgentSection key={agent.id} agent={agent} index={index} />
       ))}
 
-      {/* Clean CTA Section */}
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50/30 dark:from-blue-950/20 dark:to-blue-900/10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      {/* CTA Section - Spotify style */}
+      <section className="py-24 bg-gray-50 dark:bg-gray-900">
+        <div className="container mx-auto px-6 sm:px-8 lg:px-12">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-foreground mb-4">
+            <h2 className="text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight">
               Zkuste na vlastní kůži
             </h2>
-            <p className="text-lg text-gray-600 dark:text-muted-foreground mb-8 leading-relaxed">
-              Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to.<br/>
-              <span className="font-semibold">Zdarma, bez závazků, bez kreditní karty.</span>
+            <p className="text-xl text-gray-600 dark:text-gray-400 mb-10 leading-relaxed">
+              Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to<br/>
+              <span className="font-semibold">Zdarma, bez závazků, bez kreditní karty</span>
             </p>
             
-            {/* Video preview platformy */}
-            <div className="max-w-2xl mx-auto mb-8">
-              <div className="relative rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500 group">
+            {/* Video preview platformy - Spotify style */}
+            <div className="max-w-2xl mx-auto mb-10">
+              <div className="relative rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group">
                 <video 
                   src="/preview-fast.mp4"
                   autoPlay
@@ -590,11 +633,11 @@ const AgentGrid = () => {
               </div>
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
               <Button 
                 size="lg"
                 onClick={handleTryAgent}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white px-8 py-4 text-lg font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-blue-600 hover:bg-blue-700 text-white h-14 px-10 text-base font-semibold rounded-full shadow-sm hover:shadow-md transition-all"
               >
                 <PlayCircle className="h-5 w-5 mr-2" />
                 Začít zdarma
@@ -603,177 +646,167 @@ const AgentGrid = () => {
                 variant="outline"
                 size="lg"
                 onClick={() => navigate('/agenti')}
-                className="border-gray-300 text-gray-700 hover:bg-white dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground px-8 py-4 text-lg font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                className="border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 h-14 px-10 text-base font-semibold rounded-full transition-all"
               >
                 Prozkoumat všechny agenty
                 <ArrowRight className="h-5 w-5 ml-2" />
               </Button>
             </div>
             
-            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500 dark:text-muted-foreground">
+            <div className="flex flex-wrap justify-center gap-8 text-sm text-gray-600 dark:text-gray-400">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                <span>30 sekund na aktivaci</span>
+                <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <span className="font-medium">30 sekund na aktivaci</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                <span>Český zákaznický support</span>
+                <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <span className="font-medium">Český zákaznický support</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                <span>Bez skrytých poplatků</span>
+                <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <span className="font-medium">Bez skrytých poplatků</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quick Functions Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
-        {/* Decorative gradient background */}
-        <div className="absolute top-0 left-0 w-full h-full opacity-20">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-cyan-100/60 to-emerald-100/40 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-emerald-100/40 to-cyan-100/20 rounded-full blur-3xl"></div>
-        </div>
+      {/* Quick Functions Section - Spotify style */}
+      <section className="py-24 bg-white dark:bg-gray-950">
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Section header */}
-          <div className="text-center mb-16">
-            <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
-              <Zap className="h-4 w-4 mr-2" />
+        <div className="container mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
+          {/* Section header - kompaktní */}
+          <div className="text-center mb-20">
+            <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-xs px-3 py-1.5 rounded-full font-semibold uppercase tracking-wide">
+              <Zap className="h-3.5 w-3.5 mr-2" />
               Rychlé funkce pro praxi
             </Badge>
             
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
-              Funkce šité <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">přímo pro vás</span>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 leading-[1.1] tracking-tight">
+              Funkce šité <span className="text-blue-600 dark:text-blue-400">přímo pro vás</span>
             </h2>
             
-            <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl mx-auto mb-8">
-              Jednoduché AI nástroje vycházející z reálné praxe různých profesí. 
-              <strong>Vstup a výstup do 30 sekund</strong> - bez složitého učení.
+            <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed max-w-2xl mx-auto mb-10">
+              Jednoduché AI nástroje vycházející z reálné praxe různých profesí
+              <br/><strong className="text-gray-900 dark:text-white">Vstup a výstup do 30 sekund</strong> – bez složitého učení
             </p>
 
-            {/* Process steps */}
-            <div className="flex items-center justify-center gap-6 text-sm text-gray-500 dark:text-muted-foreground mb-12">
+            {/* Process steps - kompaktní */}
+            <div className="flex items-center justify-center gap-4 text-xs text-gray-600 dark:text-gray-400 font-medium">
               <span className="flex items-center gap-2">
-                                  <span className="w-6 h-6 bg-cyan-100 dark:bg-cyan-900/50 rounded-full flex items-center justify-center text-xs font-bold text-cyan-700 dark:text-cyan-300">1</span>
-                <span className="font-medium">Klikni na nástroj</span>
+                <span className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold text-white">1</span>
+                <span>Klikni</span>
               </span>
-              <ArrowRight className="w-4 h-4 text-gray-300" />
-                              <span className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center text-xs font-bold text-emerald-700 dark:text-emerald-300">2</span>
-                  <span className="font-medium">Vyplň formulář</span>
-                </span>
-                <ArrowRight className="w-4 h-4 text-gray-300 dark:text-muted-foreground" />
+              <ArrowRight className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600" />
               <span className="flex items-center gap-2">
-                                  <span className="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">3</span>
-                <span className="font-medium">Stáhni výsledek</span>
+                <span className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold text-white">2</span>
+                <span>Vyplň</span>
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600" />
+              <span className="flex items-center gap-2">
+                <span className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold text-white">3</span>
+                <span>Stáhni</span>
               </span>
             </div>
           </div>
 
-          {/* Quick Functions Grid - Platform Style */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 max-w-7xl mx-auto mb-16">
+          {/* Quick Functions Grid - Mobile optimized */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 max-w-7xl mx-auto mb-16">
             {quickFunctions.map((func, index) => (
               <motion.div
                 key={func.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.6 }}
+                transition={{ delay: index * 0.03, duration: 0.3 }}
                 className="group"
               >
                 <Card 
-                  className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden cursor-pointer"
+                  className="border-0 bg-white dark:bg-gray-900 shadow-md hover:shadow-lg transition-shadow duration-200 h-full rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer"
                   onClick={() => handleTryQuickFunction(func.id)}
                 >
-                  <div className="relative h-48 overflow-hidden">
+                  <div className="relative h-32 sm:h-36 overflow-hidden bg-gray-100 dark:bg-gray-800">
                     <img 
                       src={func.image} 
                       alt={func.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                    <div className="absolute bottom-3 left-3">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-r ${func.gradient} flex items-center justify-center shadow-lg`}>
-                        {func.icon}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+                    <div className="absolute bottom-2 sm:bottom-2.5 left-2 sm:left-2.5">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+                        <div className="text-white text-xs sm:text-sm">{func.icon}</div>
                       </div>
                     </div>
-                    <div className="absolute top-3 right-3 bg-blue-500 text-white rounded-full px-3 py-1 shadow-lg">
-                      <span className="text-xs font-bold">{func.badge}</span>
+                    <div className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 bg-gray-900/75 backdrop-blur-sm text-white rounded-full px-2 py-0.5">
+                      <span className="text-[10px] sm:text-xs font-medium">{func.badge}</span>
                     </div>
                   </div>
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">{func.title}</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm">
+                  <CardContent className="p-3 sm:p-4">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1.5 line-clamp-1">{func.title}</h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-2.5 sm:mb-3 line-clamp-2">
                       {func.description}
                     </p>
-                    <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/30 dark:to-emerald-950/30 rounded-xl p-3 mb-4">
-                      <p className="text-gray-700 dark:text-muted-foreground text-sm">
-                        <strong className="text-blue-600">⚡ {func.time}:</strong> {func.category}
-                      </p>
+                    <div className="flex items-center justify-between text-[10px] sm:text-xs">
+                      <span className="text-gray-500 dark:text-gray-500 font-medium truncate mr-2">{func.category}</span>
+                      <span className="text-blue-600 dark:text-blue-400 font-semibold whitespace-nowrap">⚡ {func.time}</span>
                     </div>
-                    <Badge variant="outline" className="text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 text-xs">
-                      <Clock className="h-3 w-3 mr-1" />
-                      Okamžitě
-                    </Badge>
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
           </div>
 
-          {/* Professional Categories & CTA */}
+          {/* Professional Categories - Spotify style */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.6 }}
-            className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/20 dark:to-emerald-950/20 rounded-3xl p-8 lg:p-12 mb-16 max-w-6xl mx-auto"
+            transition={{ delay: 0.4, duration: 0.4 }}
+            className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-10 lg:p-12 mb-20 max-w-6xl mx-auto"
           >
-            <div className="text-center mb-8">
-              <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            <div className="text-center mb-12">
+              <h3 className="text-3xl lg:text-4xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
                 Pro různé profese, z reálné praxe
               </h3>
-              <p className="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed">
-                Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů. 
-                Žádné teoretické nástroje - jen to, co opravdu funguje v praxi.
+              <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-base leading-relaxed">
+                Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů
+                <br/>Žádné teoretické nástroje – jen to, co opravdu funguje v praxi
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
               <div className="text-center group">
-                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                  <ShoppingCart className="h-8 w-8 text-white" />
+                <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
+                  <ShoppingCart className="h-7 w-7 text-white" />
                 </div>
-                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Eshopaři</h4>
+                <h4 className="font-bold text-gray-900 dark:text-white text-base mb-2">Eshopaři</h4>
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Analýza produktů, popisy, SEO</p>
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-3.5 text-left">
+                  <p className="text-xs text-gray-700 dark:text-gray-300">
                     <strong>⚡ Příklad:</strong> Foto produktu → kompletní analýza za 15 sekund
                   </p>
                 </div>
               </div>
 
               <div className="text-center group">
-                <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                  <Car className="h-8 w-8 text-white" />
+                <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
+                  <Car className="h-7 w-7 text-white" />
                 </div>
-                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Auto/Moto</h4>
+                <h4 className="font-bold text-gray-900 dark:text-white text-base mb-2">Auto/Moto</h4>
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Odhady, smlouvy, dokumenty</p>
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-3.5 text-left">
+                  <p className="text-xs text-gray-700 dark:text-gray-300">
                     <strong>🎯 Příklad:</strong> 7-sekční cenový odhad s investičními radami
                   </p>
                 </div>
               </div>
 
               <div className="text-center group">
-                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                  <TrendingUp className="h-8 w-8 text-white" />
+                <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
+                  <TrendingUp className="h-7 w-7 text-white" />
                 </div>
-                <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-2">Markeťáci</h4>
+                <h4 className="font-bold text-gray-900 dark:text-white text-base mb-2">Markeťáci</h4>
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">Kampaně, obsah, analytics</p>
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-left">
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-3.5 text-left">
+                  <p className="text-xs text-gray-700 dark:text-gray-300">
                     <strong>🚀 Příklad:</strong> Viral posty s engagement optimalizací
                   </p>
                 </div>
@@ -782,27 +815,27 @@ const AgentGrid = () => {
 
             {/* CTA */}
             <div className="text-center">
-              <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-2xl max-w-4xl mx-auto">
-                <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-sm px-4 py-2">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-3xl mx-auto">
+                <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-xs px-3 py-1.5 rounded-full font-semibold uppercase tracking-wide">
                   <Sparkles className="h-3 w-3 mr-1.5" />
                   Vstup a výstup do 30 sekund
                 </Badge>
                 
-                <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                <h3 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
                   Připraveni ušetřit hodiny práce?
                 </h3>
                 
-                <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed max-w-2xl mx-auto mb-8">
-                  Začněte používat AI nástroje, které skutečně rozumí vaší profesi. 
-                  Žádné složité nastavování - prostě to funguje.
+                <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed max-w-xl mx-auto mb-8">
+                  Začněte používat AI nástroje, které skutečně rozumí vaší profesi
+                  <br/>Žádné složité nastavování – prostě to funguje
                 </p>
 
                 <Button 
                   size="lg"
-                  className="bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white px-10 py-4 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105"
+                  className="bg-blue-600 hover:bg-blue-700 text-white h-12 px-8 text-sm font-semibold rounded-full shadow-sm hover:shadow-md transition-all"
                   onClick={() => handleTryQuickFunction('all')}
                 >
-                  <Zap className="h-5 w-5 mr-2.5" />
+                  <Zap className="h-4 w-4 mr-2" />
                   {user ? "Otevřít rychlé funkce" : "Vyzkoušet rychlé funkce"}
                 </Button>
               </div>
