@@ -144,12 +144,14 @@ const AgentHero = ({ agent, onTryAgent, totalUsers }: AgentHeroProps) => {
             >
               <div className="flex items-center gap-1">
                 <CheckCircle className="h-4 w-4 text-green-500 dark:text-green-400" />
-                <span>Bez závazků</span>
+                <span>Registrace zdarma</span>
               </div>
-              <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 text-yellow-400" />
-                <span>4.9/5 hodnocení</span>
-              </div>
+              {agent.rating && (
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 text-yellow-400" />
+                  <span>{agent.rating}/5 hodnocení</span>
+                </div>
+              )}
               {totalUsers && (
                 <div className="flex items-center gap-1">
                   <Users className="h-4 w-4 text-blue-500 dark:text-blue-400" />

@@ -58,15 +58,6 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
         iconColor: 'text-blue-600 dark:text-blue-400'
       },
       {
-        icon: Users,
-        title: '200+ spokojených',
-        subtitle: 'aktivních uživatelů',
-        description: 'Podnikatelé, freelanceři a marketingové agentury',
-        color: 'from-purple-500 to-pink-500',
-        bgColor: 'bg-purple-50 dark:bg-purple-900/20',
-        iconColor: 'text-purple-600 dark:text-purple-400'
-      },
-      {
         icon: Zap,
         title: '< 2 minuty',
         subtitle: 'na kompletní obsah',
@@ -75,23 +66,9 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
         bgColor: 'bg-yellow-50 dark:bg-yellow-900/20',
         iconColor: 'text-yellow-600 dark:text-yellow-400'
       },
-      {
-        icon: Star,
-        title: '4.9/5 hodnocení',
-        subtitle: 'spokojenost uživatelů',
-        description: 'Průměrné hodnocení od všech aktivních uživatelů',
-        color: 'from-pink-500 to-red-500',
-        bgColor: 'bg-pink-50 dark:bg-pink-900/20',
-        iconColor: 'text-pink-600 dark:text-pink-400'
-      }
     ];
 
     const achievements = [
-      {
-        icon: Award,
-        title: 'AI Marketing Tool 2024',
-        description: 'Nejlepší český AI nástroj pro marketing'
-      },
       {
         icon: CheckCircle,
         title: 'Podporuje 15+ platforem',
@@ -101,6 +78,11 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
         icon: Shield,
         title: 'GDPR Compliant',
         description: 'Vaše data zůstávají v České republice'
+      },
+      {
+        icon: Zap,
+        title: 'AI automatizace',
+        description: 'Šetří čas a zajišťuje konzistentní kvalitu'
       }
     ];
 
@@ -129,8 +111,8 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
               </h2>
               
               <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                Reálná data od stovek spokojených uživatelů z různých odvětví. 
-                Monstera Agent skutečně šetří čas a peníze každý den.
+                Efektivní AI nástroj pro automatizaci marketingového obsahu napříč platformami.
+                Ušetřete čas a zajistěte konzistentní kvalitu.
               </p>
             </motion.div>
 
@@ -287,15 +269,6 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
         iconColor: 'text-purple-600 dark:text-purple-400'
       },
       {
-        icon: Users,
-        title: '500+ spokojených',
-        subtitle: 'auto-profesionálů',
-        description: 'Autoservisy, autoobchody a realitní kanceláře',
-        color: 'from-orange-500 to-red-500',
-        bgColor: 'bg-orange-50 dark:bg-orange-900/20',
-        iconColor: 'text-orange-600 dark:text-orange-400'
-      },
-      {
         icon: Shield,
         title: '100% právní',
         subtitle: 'dokumentace',
@@ -317,19 +290,19 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
 
     const achievements = [
       {
-        icon: Award,
-        title: 'AI Automotive Expert 2024',
-        description: 'Nejlepší AI nástroj pro automobilový průmysl'
-      },
-      {
-        icon: Star,
-        title: '4.9/5 hodnocení',
-        description: 'Od více než 500 aktivních uživatelů'
-      },
-      {
         icon: CheckCircle,
+        title: 'Komplexní řešení',
+        description: 'Pro autobazary, autoservisy a realitní kanceláře'
+      },
+      {
+        icon: Shield,
         title: 'GDPR Compliant',
         description: 'Plně v souladu s ochranou osobních údajů'
+      },
+      {
+        icon: Zap,
+        title: 'AI automatizace',
+        description: 'Rychlé a přesné odpovědi pro vaše zákazníky'
       }
     ];
 
@@ -358,8 +331,8 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
               </h2>
               
               <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                Reálná data od stovek spokojených uživatelů z automobilového průmyslu. 
-                Žádné odhady, jen měřitelné výsledky.
+                Efektivní AI asistent pro automobilový a realitní průmysl.
+                Automatizujte komunikaci a šetřete čas každý den.
               </p>
             </motion.div>
 
@@ -496,7 +469,7 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
   const sectionTitle = hasRealData ? "Ověřené výsledky" : "Očekávané benefity";
   const sectionDescription = hasRealData 
     ? "Reálná data od našich uživatelů - žádné odhady, jen ověřené výsledky"
-    : "Na základě analýzy podobných nástrojů a zpětné vazby uživatelů";
+    : "Na základě analýzy podobných nástrojů a očekávaných úspor";
 
   // Default stats when no real data is available
   const defaultStats = [
@@ -519,10 +492,10 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
       description: "Návratnost investice"
     },
     {
-      icon: Star,
-      value: "4.8/5",
-      label: "spokojenost",
-      description: "Hodnocení uživatelů"
+      icon: CheckCircle,
+      value: "Konzistentní",
+      label: "kvalita",
+      description: "Stejná úroveň výstupů pokaždé"
     }
   ];
 

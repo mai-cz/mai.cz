@@ -727,8 +727,8 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
                   <Zap className="h-16 w-16 mx-auto text-yellow-300" />
                   <h3 className="text-2xl font-bold">Připraveni začít?</h3>
                   <p className="text-blue-100 max-w-2xl mx-auto">
-                    Všechny funkce máte k dispozici okamžitě. Žádné nastavování, žádné komplikace. 
-                    Prostě vyberte funkci a začněte ušetřit čas už dnes.
+                    Zaregistrujte se a získejte přístup ke všem funkcím. 
+                    Jednoduché nastavení a můžete začít ušetřit čas už dnes.
                   </p>
                   <Button 
                     size="lg"

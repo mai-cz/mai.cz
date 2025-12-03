@@ -28,8 +28,8 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
               Připraveni začít vytvářet s {agent.name}?
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-              Vyzkoušejte si našeho AI agenta zdarma a přesvědčte se o jeho schopnostech na vlastní kůži. 
-              Bez závazků, bez skrytých poplatků. Stačí kliknout a začít.
+              Zaregistrujte se zdarma a začněte využívat AI agenta pro automatizaci vašich úkolů. 
+              Stačí kliknout a začít.
             </p>
 
             {/* Primary CTA */}
@@ -59,11 +59,11 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-base text-gray-600 dark:text-gray-300">
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
-                <span className="font-medium">Bez závazků</span>
+                <span className="font-medium">Registrace zdarma</span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>
-                <span className="font-medium">Okamžité spuštění</span>
+                <span className="font-medium">Rychlá aktivace</span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-sm"></div>

@@ -405,20 +405,13 @@ export default function SubscriptionPlans() {
         <h3 className={`text-lg font-semibold ${commonThemeClasses.headingPrimary}`}>
           Potřebujete poradit?
         </h3>
-        <div className="flex items-center justify-center gap-6">
+        <div className="flex items-center justify-center">
           <a 
             href="mailto:agent@mai.cz" 
             className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline"
           >
             <Mail className="h-4 w-4" />
             <span>agent@mai.cz</span>
-          </a>
-          <a 
-            href="tel:+420771110568" 
-            className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            <Phone className="h-4 w-4" />
-            <span>+420 771 110 568</span>
           </a>
         </div>
       </div>

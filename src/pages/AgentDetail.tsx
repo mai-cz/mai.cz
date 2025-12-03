@@ -258,8 +258,8 @@ const AgentDetail = () => {
                 {/* Benefits */}
                 <div className="space-y-3">
                   {[
-                    "Vyzkoušet zdarma, bez závazků", 
-                    "Aktivace za 30 sekund",
+                    "Registrace zdarma", 
+                    "Rychlá aktivace účtu",
                     "Český zákaznický support"
                   ].map((benefit, idx) => (
                     <div key={idx} className="flex items-center gap-3">

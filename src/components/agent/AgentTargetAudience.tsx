@@ -243,26 +243,6 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
       }
     ];
 
-    const testimonials = [
-      {
-        name: "Jana Svobodová",
-        role: "Freelance copywriterka",
-        text: "Za měsíc používání jsem ušetřila 35 hodin na psaní textů pro klienty. Místo zírání na prázdnou stránku mám za 2 minuty draft.",
-        rating: 5
-      },
-      {
-        name: "Martin Novák",
-        role: "Majitel e-shopu s obuví",
-        text: "Monstera mi pomáhá vytvářet obsah pro Instagram i produktové stránky. Konverze se zvýšily o 25% během prvního měsíce.",
-        rating: 5
-      },
-      {
-        name: "Tereza Krásná",
-        role: "Digitální agentura, Praha",
-        text: "Náš tým teď zvládne 3x více projektů. Monstera je jako další copywriter, který nikdy neunává a má skvělé nápady.",
-        rating: 5
-      }
-    ];
 
     return (
       <section className="py-20 bg-gradient-to-br from-green-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30">
@@ -343,54 +323,6 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
               ))}
             </div>
 
-            {/* Testimonials */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="mb-16"
-            >
-              <h3 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-12">
-                Zkušenosti našich uživatelů
-              </h3>
-              
-              <div className="grid md:grid-cols-3 gap-8">
-                {testimonials.map((testimonial, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.5 + index * 0.1 }}
-                    viewport={{ once: true }}
-                  >
-                    <Card className="h-full bg-white dark:bg-gray-800 border-gray-200/50 dark:border-gray-700/50">
-                      <CardContent className="p-6">
-                        <div className="flex items-center gap-1 mb-4">
-                          {[...Array(testimonial.rating)].map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          ))}
-                        </div>
-                        
-                        <p className="text-gray-600 dark:text-gray-300 mb-6 italic leading-relaxed">
-                          "{testimonial.text}"
-                        </p>
-                        
-                        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                          <div className="font-semibold text-gray-900 dark:text-white">
-                            {testimonial.name}
-                          </div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">
-                            {testimonial.role}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
             {/* CTA Section */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -403,8 +335,8 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                 <CardContent className="p-8 lg:p-12">
                   <h3 className="text-3xl font-bold mb-4">Připraveni začít tvořit obsah chytřeji?</h3>
                   <p className="text-green-100 text-lg mb-8 max-w-2xl mx-auto">
-                    Připojte se k stovkám spokojených uživatelů, kteří už využívají sílu AI pro svůj marketing. 
-                    Začněte ušetřit čas a vytvářet lepší obsah už dnes.
+                    Využijte sílu AI pro svůj marketing a začněte ušetřit čas. 
+                    Vytvářejte lepší obsah rychleji a efektivněji.
                   </p>
                   
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -596,54 +528,6 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                 </motion.div>
               ))}
             </div>
-
-            {/* Testimonials */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="mb-16"
-            >
-              <h3 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-12">
-                Zkušenosti našich uživatelů
-              </h3>
-              
-              <div className="grid md:grid-cols-3 gap-8">
-                {testimonials.map((testimonial, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.5 + index * 0.1 }}
-                    viewport={{ once: true }}
-                  >
-                    <Card className="h-full bg-white dark:bg-gray-800 border-gray-200/50 dark:border-gray-700/50">
-                      <CardContent className="p-6">
-                        <div className="flex items-center gap-1 mb-4">
-                          {[...Array(testimonial.rating)].map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          ))}
-                        </div>
-                        
-                        <p className="text-gray-600 dark:text-gray-300 mb-6 italic leading-relaxed">
-                          "{testimonial.text}"
-                        </p>
-                        
-                        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                          <div className="font-semibold text-gray-900 dark:text-white">
-                            {testimonial.name}
-                          </div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">
-                            {testimonial.role}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
 
             {/* CTA Section */}
             <motion.div

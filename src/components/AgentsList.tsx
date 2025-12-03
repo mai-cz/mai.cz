@@ -87,8 +87,8 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
           moneySavingsPerMonth: a.money_savings_per_month,
           imageUrl: a.image_url,
           color: a.color,
-          rating: a.rating ?? 4.8,
-          usageCount: a.usage_count ?? Math.floor(Math.random() * 1000) + 100,
+          rating: a.rating ?? null,
+          usageCount: a.usage_count ?? null,
           createdAt: a.created_at,
           updatedAt: a.updated_at ?? undefined,
           slug: a.slug,
@@ -349,14 +349,30 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                 </div>
               </div>
 
-              {/* Visual placeholder */}
+              {/* Visual placeholder / Video preview */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-3xl flex items-center justify-center shadow-xl">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">{getCategoryEmoji(agent.category)}</div>
-                    <div className="text-gray-500 dark:text-gray-400 font-medium">Demo ukázka</div>
+                {(agent.name === "AI Grafik" || agent.name === "Monstera Agent") ? (
+                  <div className="aspect-video rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-white to-gray-100 dark:from-gray-800 dark:to-gray-900 border border-gray-200/50 dark:border-gray-700/50">
+                    <iframe
+                      src={
+                        agent.name === "AI Grafik" 
+                          ? "https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1"
+                          : "https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1"
+                      }
+                      title={`${agent.name} - Demo ukázka`}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
                   </div>
-                </div>
+                ) : (
+                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-3xl flex items-center justify-center shadow-xl">
+                    <div className="text-center">
+                      <div className="text-6xl mb-4">{getCategoryEmoji(agent.category)}</div>
+                      <div className="text-gray-500 dark:text-gray-400 font-medium">Demo ukázka</div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

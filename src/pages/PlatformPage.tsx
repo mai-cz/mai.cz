@@ -1555,7 +1555,7 @@ const PlatformPage = () => {
                   </Button>
                   
                   <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm">
-                    ✨ Bez registrace • Bez závazků • Okamžitě
+                    ✨ Registrace zdarma • Rychlá aktivace • Český support
                   </p>
 
                   {/* Simple features list */}

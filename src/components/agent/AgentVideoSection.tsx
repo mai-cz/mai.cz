@@ -109,15 +109,15 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
                 <CheckCircle className="h-5 w-5" />
-                <span className="text-sm font-medium">Zdarma k vyzkoušení</span>
+                <span className="text-sm font-medium">Registrace zdarma</span>
               </div>
               <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                 <CheckCircle className="h-5 w-5" />
-                <span className="text-sm font-medium">Bez registrace</span>
+                <span className="text-sm font-medium">Rychlá aktivace</span>
               </div>
               <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
                 <CheckCircle className="h-5 w-5" />
-                <span className="text-sm font-medium">Okamžité výsledky</span>
+                <span className="text-sm font-medium">Český support</span>
               </div>
             </div>
           </div>
