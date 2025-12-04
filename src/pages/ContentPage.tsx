@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import { Helmet } from "react-helmet";
 import { Newspaper, GraduationCap, BookOpen, Wrench } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -259,65 +258,73 @@ const ContentPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        
+      <LayoutWrapper>
+      <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
         <main className="flex-grow">
-          {/* Content Tabs */}
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          {/* Content Tabs - Spotify Style */}
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            {/* Hero Header */}
+            <div className="text-center mb-12">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
+                Obsah a <span className="text-blue-600 dark:text-blue-400">nástroje</span>
+              </h1>
+              <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                Vyzkoušejte AI agenty, prozkoumejte nástroje a sledujte nejnovější trendy
+              </p>
+            </div>
+
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              {/* Tab Navigation */}
-              <div className="mb-12">
-                <TabsList className="grid grid-cols-2 md:grid-cols-5 gap-4 bg-transparent p-2 w-full">
+              {/* Tab Navigation - Spotify Clean */}
+              <div className="mb-16">
+                <TabsList className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 bg-transparent p-0 w-full">
                   {contentCategories.map((category) => (
                     <TabsTrigger 
                       key={category.id}
                       value={category.id}
                       disabled={category.comingSoon}
                       className={`
-                        group relative flex flex-col items-center gap-3 py-6 px-6 min-h-[100px] 
-                        rounded-xl border-0 shadow-lg overflow-hidden transition-all duration-300
+                        group relative flex flex-col items-center gap-2 sm:gap-3 py-4 sm:py-6 px-3 sm:px-6 min-h-[120px] sm:min-h-[140px]
+                        rounded-2xl border-0 shadow-md overflow-hidden transition-all duration-200
                         disabled:opacity-50 disabled:cursor-not-allowed
                         ${activeTab === category.id 
-                          ? `bg-gradient-to-br ${category.gradient} text-white transform scale-105 shadow-xl` 
-                          : 'bg-card text-card-foreground hover:shadow-xl hover:transform hover:scale-102'
+                          ? 'bg-blue-600 dark:bg-blue-600 text-white transform scale-[1.02] shadow-lg' 
+                          : 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white hover:shadow-lg hover:transform hover:scale-[1.02]'
                         }
                       `}
                     >
-                      {/* Background overlay for inactive state */}
+                      {/* Icon */}
                       <div className={`
-                        absolute inset-0 bg-gradient-to-br ${category.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300
-                        ${activeTab === category.id ? 'opacity-100' : ''}
-                      `} />
-                      
-                      <div className={`
-                        relative z-10 flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300
+                        relative z-10 flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-200
                         ${activeTab === category.id 
                           ? 'bg-white/20 text-white' 
-                          : `bg-gradient-to-br ${category.gradient} text-white`
+                          : 'bg-blue-600 dark:bg-blue-600 text-white group-hover:scale-110'
                         }
                       `}>
                         {category.icon}
                       </div>
                       
-                      <div className="relative z-10 text-center">
-                        <h3 className={`font-semibold text-sm mb-1 ${
-                          activeTab === category.id ? 'text-white' : 'text-foreground'
+                      {/* Content */}
+                      <div className="relative z-10 text-center w-full">
+                        <h3 className={`font-bold text-sm sm:text-base mb-1 ${
+                          activeTab === category.id ? 'text-white' : 'text-gray-900 dark:text-white'
                         }`}>
                           {category.title}
                         </h3>
-                        {/* Hide description on mobile to clean up the layout */}
+                        
+                        {/* Description - hidden on mobile */}
                         <p className={`text-xs mb-2 hidden md:block ${
-                          activeTab === category.id ? 'text-white/80' : 'text-muted-foreground'
+                          activeTab === category.id ? 'text-white/90' : 'text-gray-600 dark:text-gray-400'
                         }`}>
                           {category.description}
                         </p>
+                        
+                        {/* Count Badge */}
                         <Badge 
                           variant="secondary" 
-                          className={`text-xs ${
+                          className={`text-xs font-semibold rounded-full ${
                             activeTab === category.id 
-                              ? 'bg-white/20 text-white border-white/30' 
-                              : 'bg-muted text-muted-foreground'
+                              ? 'bg-white/20 text-white border-0' 
+                              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0'
                           }`}
                         >
                           {category.count} {category.countLabel}
@@ -351,9 +358,8 @@ const ContentPage = () => {
             </Tabs>
           </div>
         </main>
-        
-        <Footer />
       </div>
+      </LayoutWrapper>
     </>
   );
 };

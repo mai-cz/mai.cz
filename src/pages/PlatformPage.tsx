@@ -1,6 +1,5 @@
 import { useState } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -342,9 +341,8 @@ const PlatformPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
 
+      <LayoutWrapper>
       <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
-        <Navbar />
-        
         <main className="flex-grow">
           {/* Spotify-style Hero Section */}
           <section className="relative bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 py-24 lg:py-32 overflow-hidden">
@@ -1753,9 +1751,8 @@ const PlatformPage = () => {
             </div>
           </DialogContent>
         </Dialog>
-
-        <Footer />
       </div>
+      </LayoutWrapper>
     </>
   );
 };

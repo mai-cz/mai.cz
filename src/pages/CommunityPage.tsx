@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,9 +49,8 @@ const CommunityPage = () => {
   }
 
   return (
+    <LayoutWrapper>
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
-      <Navbar />
-      
       <main className="flex-grow">
         {/* Hero sekce - Spotify clean style */}
         <div className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
@@ -173,9 +171,8 @@ const CommunityPage = () => {
           </div>
         </div>
       </main>
-      
-      <Footer />
     </div>
+    </LayoutWrapper>
   );
 };
 

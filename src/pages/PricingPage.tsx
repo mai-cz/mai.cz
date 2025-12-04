@@ -2,8 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Sparkles, Zap, Crown, Building2, Star, Coins, Rocket, ArrowRight } from 'lucide-react';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import LayoutWrapper from '@/components/LayoutWrapper';
 import { Helmet } from 'react-helmet';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate } from 'react-router-dom';
@@ -151,8 +150,8 @@ const PricingPage = () => {
         <link rel="canonical" href="https://mai.cz/cenik" />
       </Helmet>
       
+      <LayoutWrapper>
       <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
-        <Navbar />
         
         {/* Hero sekce - Spotify clean */}
         <div className="bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800">
@@ -504,9 +503,8 @@ const PricingPage = () => {
             </div>
           </div>
         </div>
-
-        <Footer />
       </div>
+      </LayoutWrapper>
     </>
   );
 };

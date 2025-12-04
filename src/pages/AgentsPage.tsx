@@ -1,6 +1,5 @@
 import { useState } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import AgentsList from "@/components/AgentsList";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -53,9 +52,8 @@ const AgentsPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
+      <LayoutWrapper>
       <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
-        <Navbar />
-        
         <main className="flex-grow">
           {/* Spotify-style Hero Section */}
           <section className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 py-24 lg:py-32">
@@ -163,9 +161,8 @@ const AgentsPage = () => {
             setCategories={setCategories}
           />
         </main>
-        
-        <Footer />
       </div>
+      </LayoutWrapper>
     </>
   );
 };

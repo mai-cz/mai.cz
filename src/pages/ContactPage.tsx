@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import LayoutWrapper from '@/components/LayoutWrapper';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -91,8 +90,8 @@ const ContactPage = () => {
   };
 
   return (
+    <LayoutWrapper>
     <div className="min-h-screen bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
-      <Navbar />
       <main className="container px-4 py-12 mx-auto">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
@@ -304,8 +303,8 @@ const ContactPage = () => {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
+    </LayoutWrapper>
   );
 };
 

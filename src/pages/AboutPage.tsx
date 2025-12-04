@@ -1,5 +1,4 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
 import { Helmet } from "react-helmet";
 import { Target, Wrench, Flame, MapPin, Users, Eye, Sparkles, Heart, Rocket, ArrowRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,9 +16,8 @@ const AboutPage = () => {
         <meta name="robots" content="index, follow" />
       </Helmet>
       
+      <LayoutWrapper>
       <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
-        <Navbar />
-        
         <main className="flex-grow">
           {/* Hero Section - moderní a čistý */}
           <div className="relative overflow-hidden">
@@ -315,9 +313,8 @@ const AboutPage = () => {
             </section>
           </div>
         </main>
-        
-        <Footer />
       </div>
+      </LayoutWrapper>
     </>
   );
 };
