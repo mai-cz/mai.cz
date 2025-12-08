@@ -273,67 +273,53 @@ const ContentPage = () => {
               </p>
             </div>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              {/* Tab Navigation - Spotify Clean */}
-              <div className="mb-16">
-                <TabsList className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 bg-transparent p-0 w-full">
-                  {contentCategories.map((category) => (
-                    <TabsTrigger 
-                      key={category.id}
-                      value={category.id}
-                      disabled={category.comingSoon}
-                      className={`
-                        group relative flex flex-col items-center gap-2 sm:gap-3 py-4 sm:py-6 px-3 sm:px-6 min-h-[120px] sm:min-h-[140px]
-                        rounded-2xl border-0 shadow-md overflow-hidden transition-all duration-200
-                        disabled:opacity-50 disabled:cursor-not-allowed
-                        ${activeTab === category.id 
-                          ? 'bg-blue-600 dark:bg-blue-600 text-white transform scale-[1.02] shadow-lg' 
-                          : 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white hover:shadow-lg hover:transform hover:scale-[1.02]'
-                        }
-                      `}
-                    >
-                      {/* Icon */}
-                      <div className={`
-                        relative z-10 flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-200
-                        ${activeTab === category.id 
-                          ? 'bg-white/20 text-white' 
-                          : 'bg-blue-600 dark:bg-blue-600 text-white group-hover:scale-110'
-                        }
-                      `}>
-                        {category.icon}
-                      </div>
-                      
-                      {/* Content */}
-                      <div className="relative z-10 text-center w-full">
-                        <h3 className={`font-bold text-sm sm:text-base mb-1 ${
-                          activeTab === category.id ? 'text-white' : 'text-gray-900 dark:text-white'
-                        }`}>
-                          {category.title}
-                        </h3>
-                        
-                        {/* Description - hidden on mobile */}
-                        <p className={`text-xs mb-2 hidden md:block ${
-                          activeTab === category.id ? 'text-white/90' : 'text-gray-600 dark:text-gray-400'
-                        }`}>
-                          {category.description}
-                        </p>
-                        
-                        {/* Count Badge */}
-                        <Badge 
-                          variant="secondary" 
-                          className={`text-xs font-semibold rounded-full ${
-                            activeTab === category.id 
-                              ? 'bg-white/20 text-white border-0' 
-                              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0'
-                          }`}
-                        >
-                          {category.count} {category.countLabel}
-                        </Badge>
-                      </div>
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
+            {/* Tab Navigation - Spotify Ultra Clean */}
+            <div className="mb-12 flex justify-center relative z-10">
+              <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-full shadow-sm">
+                {contentCategories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setActiveTab(category.id);
+                    }}
+                    className={`
+                      relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full z-10
+                      transition-all duration-200 font-medium text-sm whitespace-nowrap
+                      ${activeTab === category.id 
+                        ? 'bg-blue-600 text-white shadow-sm' 
+                        : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer'
+                      }
+                    `}
+                  >
+                    {/* Icon */}
+                    <div className={`flex items-center justify-center transition-all duration-200 ${
+                      activeTab === category.id ? 'scale-100' : 'scale-90 opacity-70'
+                    }`}>
+                      {category.icon}
+                    </div>
+                    
+                    {/* Title - desktop only */}
+                    <span className="hidden sm:inline">
+                      {category.title}
+                    </span>
+                    
+                    {/* Count Badge */}
+                    {activeTab === category.id && (
+                      <Badge 
+                        className="bg-white/20 text-white border-0 text-xs px-2 py-0 h-5 rounded-full font-semibold pointer-events-none"
+                      >
+                        {category.count}
+                      </Badge>
+                    )}
+                  </button>
+                ))}
               </div>
+            </div>
+
+            <Tabs value={activeTab} className="w-full relative">
 
               {/* Tab Content Components */}
               <TabsContent value="demo-agenti">

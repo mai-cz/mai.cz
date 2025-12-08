@@ -877,154 +877,159 @@ const PlatformPage = () => {
                 </div>
 
                 {/* Professional Categories & Benefits - Cleaner Design */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7, duration: 0.6 }}
-                  className="py-24 mb-16 mt-16"
-                >
+                <div className="py-20 mb-12 mt-12">
                   {/* Spotify-style Header */}
-                  <div className="mb-20">
-                    <h3 className="text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight">
-                      Pro každou profesi, z reálné praxe
+                  <div className="mb-16 text-center">
+                    <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full mb-6">
+                      <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">Pro profesionály</span>
+                    </div>
+                    <h3 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight">
+                      Pro každou <span className="text-blue-600 dark:text-blue-400">profesi</span>
                     </h3>
-                    <p className="text-xl text-gray-600 dark:text-gray-400 max-w-4xl leading-relaxed">
-                      Každá rychlá funkce vznikla z konkrétních potřeb skutečných profesionálů
+                    <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                      Funkce vytvořené z reálných potřeb profesionálů
                     </p>
                   </div>
 
-                  {/* Professional Categories - Simplified Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-20 max-w-7xl mx-auto">
+                  {/* Professional Categories - Spotify Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 max-w-7xl mx-auto">
                     
                     {/* Eshopaři */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-105 transition-transform duration-300 shadow-sm">
-                          <ShoppingCart className="h-10 w-10 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <ShoppingCart className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Eshopaři</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">9 specializovaných funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Eshopaři</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">9 specializovaných funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-emerald-600">Příklad:</span> Analýza produktu z fotky za 15 sekund
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> Analýza produktu z fotky za 15 sekund
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">Audit e-shopu</span>
-                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">AI Chatbot</span>
-                          <span className="text-sm bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full">FAQ</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Audit e-shopu</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">AI Chatbot</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">FAQ</span>
                       </div>
                     </div>
 
                     {/* Auto/Moto */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-orange-400 to-red-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
-                          <Car className="h-12 w-12 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <Car className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Auto/Moto</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">13 specializovaných funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Auto/Moto</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">13 specializovaných funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-orange-600">Příklad:</span> 7-sekční cenový odhad s investičními doporučeními
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> 7-sekční cenový odhad s investičními doporučeními
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">Pojistná hlášení</span>
-                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">STK & emise</span>
-                          <span className="text-sm bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full">Smlouvy</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Pojistná hlášení</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">STK & emise</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Smlouvy</span>
                       </div>
                     </div>
 
                     {/* Markeťáci */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
-                          <TrendingUp className="h-12 w-12 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <TrendingUp className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Markeťáci</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Markeťáci</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">6 specializovaných funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-purple-600">Příklad:</span> Viral posty s engagement optimalizací
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> Viral posty s engagement optimalizací
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Google Ads</span>
-                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Email kampaně</span>
-                          <span className="text-sm bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">Brand messaging</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Google Ads</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Email kampaně</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Brand messaging</span>
                       </div>
                     </div>
 
                     {/* Realiťáci */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
-                          <Home className="h-12 w-12 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <Home className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Realiťáci</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Realiťáci</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">6 specializovaných funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-blue-600">Příklad:</span> Atraktivní inzeráty nemovitostí s tržní analýzou
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> Atraktivní inzeráty nemovitostí s tržní analýzou
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Prezentace</span>
-                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Komunikace</span>
-                          <span className="text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full">Follow-up</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Prezentace</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Komunikace</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Follow-up</span>
                       </div>
                     </div>
 
                     {/* Freelanceři */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
-                          <Users className="h-12 w-12 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <Users className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Freelanceři</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">6 specializovaných funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Freelanceři</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">6 specializovaných funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-teal-600">Příklad:</span> Winning proposals pro freelance projekty
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> Winning proposals pro freelance projekty
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Časové odhady</span>
-                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Fakturace</span>
-                          <span className="text-sm bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-full">Portfolio</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Časové odhady</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Fakturace</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Portfolio</span>
                       </div>
                     </div>
 
                     {/* AI Nástroje & Ostatní */}
-                    <div className="group text-center">
-                      <div className="mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-gray-400 to-slate-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
-                          <Briefcase className="h-12 w-12 text-white" />
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-200">
+                      <div className="flex flex-col items-center text-center mb-6">
+                        <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                          <Briefcase className="h-8 w-8 text-white" />
                         </div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">AI Nástroje & Ostatní</h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-lg">28+ univerzálních funkcí</p>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">AI Nástroje & Ostatní</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">28+ univerzálních funkcí</p>
                       </div>
                       
-                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6">
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          <span className="font-semibold text-gray-600">Příklad:</span> Podnikatelé, bazaristi, studenti a univerzální AI nástroje
+                      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4">
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">Příklad:</span> Podnikatelé, bazaristi, studenti a univerzální AI nástroje
                         </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Email odpovědi</span>
-                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Překlady</span>
-                          <span className="text-sm bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full">Business plány</span>
-                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Email odpovědi</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Překlady</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-full font-medium">Business plány</span>
                       </div>
                     </div>
                   </div>
@@ -1057,7 +1062,7 @@ const PlatformPage = () => {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
 
                 {/* Call to Action */}
                 <motion.div
@@ -1218,307 +1223,239 @@ const PlatformPage = () => {
             </div>
           </section>
 
-          {/* Quick Functions Section - Clean & Professional */}
-          <section id="quick-functions" className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/30 via-white to-emerald-50/30 dark:from-blue-950/20 dark:via-background dark:to-emerald-950/20 relative overflow-hidden">
-            {/* Background decorations */}
-            <div className="absolute inset-0 opacity-[0.02]">
-              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_500px_at_20%_200px,#10b981,transparent)]"></div>
-            </div>
-            <div className="absolute inset-0 opacity-25">
-              <div className="absolute top-20 left-16 w-72 h-72 bg-gradient-to-br from-emerald-100/60 to-blue-100/40 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-20 right-16 w-80 h-80 bg-gradient-to-tr from-blue-100/40 to-emerald-100/30 rounded-full blur-3xl"></div>
-            </div>
-
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Specialized AI Agents Section - Spotify Style */}
+          <section id="quick-functions" className="py-20 lg:py-24 bg-gray-50 dark:bg-gray-950">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-7xl mx-auto">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="text-center mb-16"
-                >
-                  <Badge variant="outline" className="mb-6 text-blue-600 border-blue-200 bg-blue-50/70 dark:text-blue-400 dark:border-blue-500/30 dark:bg-blue-500/10 backdrop-blur-sm text-sm px-4 py-2">
-                    <Users className="h-4 w-4 mr-2" />
-                    AI Agenti
-                  </Badge>
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-5 leading-[1.1]">
-                    Specializovaní <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 dark:from-blue-400 dark:via-blue-500 dark:to-blue-600">AI asistenti</span> pro vaši práci
+                {/* Header - Spotify Clean */}
+                <div className="text-center mb-16">
+                  <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full mb-6">
+                    <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <span className="text-sm font-medium text-gray-900 dark:text-white">AI Agenti</span>
+                  </div>
+                  <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight">
+                    Specializovaní <span className="text-blue-600 dark:text-blue-400">AI asistenti</span>
                   </h2>
-                  <p className="text-lg lg:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                    Pokročilí AI agenti navržení pro konkrétní obory a profese. 
-                    <strong>Komplexní řešení, která skutečně rozumí vaší práci.</strong>
+                  <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                    Pokročilí AI agenti navržení pro konkrétní obory. Komplexní řešení pro vaši práci.
                   </p>
-                </motion.div>
+                </div>
 
-                {/* AI Agents Grid - Clean & Simple */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                {/* AI Agents Grid - Spotify Style */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                   
                   {/* Monstera Agent */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1, duration: 0.6 }}
-                    className="group"
-                  >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden flex flex-col">
-                      <div className="relative h-48 overflow-hidden">
+                  <div className="group">
+                    <Card className="border-0 bg-white dark:bg-gray-900 shadow-md hover:shadow-lg transition-all duration-200 h-full rounded-2xl overflow-hidden flex flex-col">
+                      <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
                         <img 
                           src="/monstera-agent.png" 
                           alt="Monstera Agent"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                        <div className="absolute top-3 right-3 bg-green-500 text-white rounded-full px-3 py-1 shadow-lg">
-                          <span className="text-xs font-bold">Dostupný</span>
+                        <div className="absolute top-3 right-3 bg-blue-600 text-white rounded-full px-3 py-1.5 text-xs font-semibold shadow-md">
+                          Dostupný
                         </div>
                       </div>
                       <CardContent className="p-6 flex flex-col flex-grow">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Monstera Agent</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Monstera Agent</h3>
+                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4 text-sm flex-grow">
                           Marketing specialist pro e-commerce. Z jedné fotky vytvoří posty, inzeráty i blog články.
                         </p>
                         <div className="flex flex-wrap gap-2 mb-6">
-                          <Badge variant="secondary" className="text-xs">E-commerce</Badge>
-                          <Badge variant="secondary" className="text-xs">Marketing</Badge>
-                          <Badge variant="secondary" className="text-xs">Content</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">E-commerce</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Marketing</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Content</Badge>
                         </div>
                         <Link to="/dashboard/monstera" className="mt-auto">
-                          <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
-                            <Users className="h-4 w-4 mr-2" />
+                          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-full h-12 font-semibold shadow-sm hover:shadow-md transition-all duration-200">
                             Spustit agenta
                           </Button>
                         </Link>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
 
                   {/* Reality & Auto Asistent */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2, duration: 0.6 }}
-                    className="group"
-                  >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden flex flex-col">
-                      <div className="relative h-48 overflow-hidden">
+                  <div className="group">
+                    <Card className="border-0 bg-white dark:bg-gray-900 shadow-md hover:shadow-lg transition-all duration-200 h-full rounded-2xl overflow-hidden flex flex-col">
+                      <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
                         <img 
                           src="/automoto-agent.png" 
                           alt="Reality & Auto Asistent"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                        <div className="absolute top-3 right-3 bg-green-500 text-white rounded-full px-3 py-1 shadow-lg">
-                          <span className="text-xs font-bold">Dostupný</span>
+                        <div className="absolute top-3 right-3 bg-blue-600 text-white rounded-full px-3 py-1.5 text-xs font-semibold shadow-md">
+                          Dostupný
                         </div>
                       </div>
                       <CardContent className="p-6 flex flex-col flex-grow">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Reality & Auto Asistent</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Reality & Auto Asistent</h3>
+                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4 text-sm flex-grow">
                           Specialista na automotive a reality. Cenové odhady, právní dokumenty, komunikace.
                         </p>
                         <div className="flex flex-wrap gap-2 mb-6">
-                          <Badge variant="secondary" className="text-xs">Auto/Moto</Badge>
-                          <Badge variant="secondary" className="text-xs">Reality</Badge>
-                          <Badge variant="secondary" className="text-xs">Legal</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Auto/Moto</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Reality</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Legal</Badge>
                         </div>
                         <Link to="/agenti/reality-auto-asistent" className="mt-auto">
-                          <Button className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
-                            <Car className="h-4 w-4 mr-2" />
+                          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-full h-12 font-semibold shadow-sm hover:shadow-md transition-all duration-200">
                             Spustit agenta
                           </Button>
                         </Link>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
 
                   {/* Sociální Showman */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3, duration: 0.6 }}
-                    className="group"
-                  >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75 flex flex-col">
-                      <div className="relative h-48 overflow-hidden">
+                  <div className="group opacity-60">
+                    <Card className="border-0 bg-white dark:bg-gray-900 shadow-md hover:shadow-lg transition-all duration-200 h-full rounded-2xl overflow-hidden flex flex-col">
+                      <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
                         <img 
                           src="/socialni-showman.png" 
                           alt="Sociální Showman"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover grayscale"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                        <div className="absolute top-3 right-3 bg-yellow-500 text-white rounded-full px-3 py-1 shadow-lg">
-                          <span className="text-xs font-bold">Brzy</span>
+                        <div className="absolute top-3 right-3 bg-gray-500 text-white rounded-full px-3 py-1.5 text-xs font-semibold shadow-md">
+                          Brzy
                         </div>
                       </div>
                       <CardContent className="p-6 flex flex-col flex-grow">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">Sociální Showman</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Sociální Showman</h3>
+                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4 text-sm flex-grow">
                           Expert na sociální sítě. Viral obsah, influencer spolupráce, community management.
                         </p>
                         <div className="flex flex-wrap gap-2 mb-6">
-                          <Badge variant="secondary" className="text-xs">Social Media</Badge>
-                          <Badge variant="secondary" className="text-xs">Influencer</Badge>
-                          <Badge variant="secondary" className="text-xs">Viral</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Social Media</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Influencer</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Viral</Badge>
                         </div>
                         <div className="mt-auto">
-                          <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
-                            <Clock className="h-4 w-4 mr-2" />
+                          <Button disabled className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-full h-12 font-semibold cursor-not-allowed">
                             Připravujeme
                           </Button>
                         </div>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
 
                   {/* E-shop Mág */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.6 }}
-                    className="group"
-                  >
-                    <Card className="border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 h-full rounded-3xl group-hover:-translate-y-2 overflow-hidden opacity-75 flex flex-col">
-                      <div className="relative h-48 overflow-hidden">
+                  <div className="group opacity-60">
+                    <Card className="border-0 bg-white dark:bg-gray-900 shadow-md hover:shadow-lg transition-all duration-200 h-full rounded-2xl overflow-hidden flex flex-col">
+                      <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
                         <img 
                           src="/eshop-mag.png" 
                           alt="E-shop Mág"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover grayscale"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                        <div className="absolute top-3 right-3 bg-yellow-500 text-white rounded-full px-3 py-1 shadow-lg">
-                          <span className="text-xs font-bold">Brzy</span>
+                        <div className="absolute top-3 right-3 bg-gray-500 text-white rounded-full px-3 py-1.5 text-xs font-semibold shadow-md">
+                          Brzy
                         </div>
                       </div>
                       <CardContent className="p-6 flex flex-col flex-grow">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-3">E-shop Mág</h3>
-                        <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4 text-sm flex-grow">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">E-shop Mág</h3>
+                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4 text-sm flex-grow">
                           Komplexní e-shop management. Optimalizace konverzí, A/B testy, analytics insights.
                         </p>
                         <div className="flex flex-wrap gap-2 mb-6">
-                          <Badge variant="secondary" className="text-xs">E-commerce</Badge>
-                          <Badge variant="secondary" className="text-xs">Analytics</Badge>
-                          <Badge variant="secondary" className="text-xs">Optimization</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">E-commerce</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Analytics</Badge>
+                          <Badge className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0">Optimization</Badge>
                         </div>
                         <div className="mt-auto">
-                          <Button disabled className="w-full bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-xl opacity-60">
-                            <Clock className="h-4 w-4 mr-2" />
+                          <Button disabled className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-full h-12 font-semibold cursor-not-allowed">
                             Připravujeme
                           </Button>
                         </div>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
                 </div>
 
                 <div className="text-center mt-12">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8, duration: 0.6 }}
+                  <Button 
+                    size="lg"
+                    onClick={handleTryFree}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 text-lg font-semibold rounded-full shadow-md hover:shadow-lg transition-all duration-200"
                   >
-                    <Button 
-                      size="lg"
-                      onClick={handleTryFree}
-                      className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:via-teal-700 hover:to-emerald-800 text-white px-10 py-3.5 text-lg font-semibold rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-1"
-                    >
-                      <Users className="h-5 w-5 mr-2.5" />
-                      Prohlédnout všechny agenty
-                    </Button>
-                    
-                    <p className="text-gray-500 dark:text-muted-foreground mt-3 text-sm">
-                      ✨ Začněte zdarma, bez závazků
-                    </p>
-                  </motion.div>
+                    Prohlédnout všechny agenty
+                  </Button>
+                  
+                  <p className="text-gray-600 dark:text-gray-400 mt-4 text-sm">
+                    Začněte zdarma, bez závazků
+                  </p>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Simplified Final Section - Clean & Simple */}
-          <section className="py-20 lg:py-24 bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:from-slate-950/30 dark:via-background dark:to-blue-950/20 relative overflow-hidden">
-            {/* Subtle background decoration */}
-            <div className="absolute inset-0 opacity-[0.03]">
-              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_400px_at_50%_100px,#3b82f6,transparent)]"></div>
-            </div>
-
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Final CTA Section - Spotify Style */}
+          <section className="py-20 lg:py-24 bg-white dark:bg-gray-950">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
+                <div className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full mb-6 shadow-md">
+                  <Rocket className="h-4 w-4" />
+                  <span className="text-sm font-medium">Začněte dnes</span>
+                </div>
                 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight">
+                  Zkuste to na <span className="text-blue-600 dark:text-blue-400">vlastní kůži</span>
+                </h2>
+                
+                <p className="text-lg text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
+                  Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. Zdarma, bez závazků.
+                </p>
+
+                {/* Simple 3-step process */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4 shadow-sm">
+                      1
+                    </div>
+                    <h3 className="font-bold text-gray-900 dark:text-white mb-2">Vyberte nástroj</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">Agenta nebo rychlou funkci pro váš úkol</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4 shadow-sm">
+                      2
+                    </div>
+                    <h3 className="font-bold text-gray-900 dark:text-white mb-2">Popište, co potřebujete</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">Čím konkrétněji, tím lepší výsledek</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4 shadow-sm">
+                      3
+                    </div>
+                    <h3 className="font-bold text-gray-900 dark:text-white mb-2">Upravte výsledek</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">AI vám dá základ, vy ho doladíte</p>
+                  </div>
+                </div>
+                
+                <Button 
+                  size="lg"
+                  onClick={handleTryFree}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-12 py-4 text-xl font-bold rounded-full shadow-md hover:shadow-lg transition-all duration-200"
                 >
-                  <Badge variant="outline" className="mb-6 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-950/30 text-sm px-4 py-2">
-                    <Rocket className="h-4 w-4 mr-2" />
-                    Začněte dnes
-                  </Badge>
-                  
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-                    Zkuste to na <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-700">vlastní kůži</span>
-                  </h2>
-                  
-                  <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed max-w-2xl mx-auto">
-                    Nejlepší způsob, jak zjistit jestli vám AI pomůže, je vyzkoušet si to. 
-                    <strong>Zdarma, bez závazků.</strong>
-                  </p>
-
-                  {/* Simple 3-step process */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
-                        1
-                      </div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Vyberte nástroj</h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">Agenta nebo rychlou funkci pro váš úkol</p>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
-                        2
-                      </div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Popište, co potřebujete</h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">Čím konkrétněji, tím lepší výsledek</p>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-4 shadow-lg">
-                        3
-                      </div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Upravte výsledek</h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">AI vám dá základ, vy ho doladíte</p>
-                    </div>
+                  Začít zdarma
+                </Button>
+                
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
+                  <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    <span className="text-sm font-medium">Registrace zdarma</span>
                   </div>
-                  
-                  <Button 
-                    size="lg"
-                    onClick={handleTryFree}
-                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 dark:from-blue-500 dark:to-blue-600 dark:hover:from-blue-600 dark:hover:to-blue-700 text-white px-12 py-4 text-lg font-semibold rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
-                  >
-                    <Play className="h-5 w-5 mr-3" />
-                    Začít zdarma
-                  </Button>
-                  
-                  <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm">
-                    ✨ Registrace zdarma • Rychlá aktivace • Český support
-                  </p>
-
-                  {/* Simple features list */}
-                  <div className="flex flex-wrap items-center justify-center gap-6 mt-8 text-gray-500 dark:text-gray-400">
-                    <div className="flex items-center gap-2">
-                      <Globe className="h-4 w-4 text-emerald-500" />
-                      <span className="text-sm">Vyvíjeno v ČR</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-blue-500" />
-                      <span className="text-sm">GDPR compliant</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Heart className="h-4 w-4 text-red-500" />
-                      <span className="text-sm">S péčí o detail</span>
-                    </div>
+                  <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    <span className="text-sm font-medium">Rychlá aktivace</span>
                   </div>
-                </motion.div>
+                  <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    <span className="text-sm font-medium">Český support</span>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
