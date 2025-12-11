@@ -153,29 +153,29 @@ export default function SubscriptionPlans() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Billing toggle */}
-      <div className="flex items-center justify-center space-x-1 p-1 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl w-fit mx-auto border border-gray-200/60 dark:border-gray-700/60 shadow-lg">
+    <div className="space-y-6">
+      {/* Billing toggle - Spotify */}
+      <div className="flex items-center justify-center gap-2 p-1.5 bg-gray-100 dark:bg-gray-800 rounded-full w-fit mx-auto">
         <button
           onClick={() => setIsYearly(false)}
-          className={`px-6 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+          className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
             !isYearly 
-              ? "bg-white dark:bg-gray-700 shadow-lg text-gray-900 dark:text-white scale-105" 
-              : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" 
+              : "text-gray-600 dark:text-gray-400"
           }`}
         >
           Měsíčně
         </button>
         <button
           onClick={() => setIsYearly(true)}
-          className={`px-6 py-3 rounded-xl text-sm font-medium transition-all duration-300 relative ${
+          className={`px-5 py-2 rounded-full text-sm font-medium transition-all relative ${
             isYearly 
-              ? "bg-white dark:bg-gray-700 shadow-lg text-gray-900 dark:text-white scale-105" 
-              : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" 
+              : "text-gray-600 dark:text-gray-400"
           }`}
         >
           Ročně
-          <span className="ml-2 text-xs bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-1 rounded-full">
+          <span className="ml-2 text-xs bg-green-600 text-white px-2 py-0.5 rounded-full">
             -20%
           </span>
         </button>
@@ -183,10 +183,10 @@ export default function SubscriptionPlans() {
 
       {/* Current plan info */}
       {isCurrentlySubscribed && (
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border border-blue-200/60 dark:border-blue-800/60 rounded-2xl p-4 text-center backdrop-blur-sm">
+        <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 text-center">
           <div className="flex items-center justify-center space-x-2">
-            <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span className="font-medium text-blue-900 dark:text-blue-100">
+            <Crown className="h-5 w-5 text-gray-700 dark:text-gray-300" />
+            <span className="font-medium text-gray-900 dark:text-white">
               Váš současný plán: {currentPlan.name}
             </span>
           </div>
@@ -205,71 +205,71 @@ export default function SubscriptionPlans() {
           return (
             <Card 
               key={plan.id}
-              className={`relative transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2 flex flex-col backdrop-blur-sm ${
+              className={`relative transition-all duration-200 hover:shadow-md flex flex-col rounded-2xl ${
                 plan.popular 
-                  ? "border-2 border-blue-400/60 dark:border-blue-400/60 shadow-2xl shadow-blue-500/20 transform scale-105 bg-white/80 dark:bg-gray-900/80" 
-                  : "border border-gray-200/60 dark:border-gray-700/60 bg-white/60 dark:bg-gray-900/60"
+                  ? "border-2 border-slate-800 dark:border-slate-600 bg-white dark:bg-gray-900" 
+                  : "border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
               } ${
                 isCurrentPlan
-                  ? "ring-2 ring-green-400/60 dark:ring-green-400/60 ring-offset-2 ring-offset-white/50 dark:ring-offset-gray-900/50"
+                  ? "ring-2 ring-green-600 ring-offset-2"
                   : ""
               }`}
             >
               {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white border-0 shadow-lg">
+                <Badge className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white border-0 text-xs px-3 py-1">
                   Nejoblíbenější
                 </Badge>
               )}
               
               {isCurrentPlan && (
-                <Badge className="absolute -top-3 right-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white border-0 shadow-lg">
+                <Badge className="absolute -top-2.5 right-4 bg-green-600 text-white border-0 text-xs px-3 py-1">
                   Aktivní
                 </Badge>
               )}
 
-                              <CardContent className="p-8 flex flex-col h-full">
+              <CardContent className="p-6 flex flex-col h-full">
                 {/* Header */}
-                <div className="text-center space-y-2 mb-6">
-                  <div className="flex items-center justify-center space-x-2">
-                    <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                    <h3 className={`text-xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                <div className="text-center mb-6">
+                  <div className="flex items-center justify-center space-x-2 mb-2">
+                    <Icon className="h-5 w-5 text-gray-700 dark:text-gray-300" />
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                       {plan.name}
                     </h3>
                   </div>
                   
                   {plan.description && (
-                    <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
                       {plan.description}
                     </p>
                   )}
                 </div>
 
                 {/* Pricing */}
-                <div className="text-center space-y-1 mb-6">
+                <div className="text-center mb-6">
                   {plan.isEnterprise ? (
-                    <div className="space-y-2">
-                      <p className={`text-3xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                         Na míru
                       </p>
-                      <p className={`text-sm ${commonThemeClasses.textMuted}`}>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         Individuální cenová nabídka
                       </p>
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-baseline justify-center space-x-1">
-                        <span className={`text-3xl font-bold ${commonThemeClasses.headingPrimary}`}>
+                      <div className="flex items-baseline justify-center space-x-1 mb-1">
+                        <span className="text-3xl font-bold text-gray-900 dark:text-white">
                           {formatPrice(displayPrice)}
                         </span>
                         {plan.id !== 'free' && (
-                          <span className={`text-sm ${commonThemeClasses.textMuted}`}>
+                          <span className="text-sm text-gray-500 dark:text-gray-400">
                             / {plan.period}
                           </span>
                         )}
                       </div>
                       
                       {isYearly && savings > 0 && (
-                        <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                        <p className="text-xs text-green-600 dark:text-green-400 font-medium">
                           Ušetříte {savings}%
                         </p>
                       )}
@@ -278,11 +278,11 @@ export default function SubscriptionPlans() {
                 </div>
 
                 {/* Features */}
-                <div className="space-y-3 flex-grow mb-6">
+                <div className="space-y-2.5 flex-grow mb-6">
                   {plan.features.map((feature, index) => (
-                    <div key={index} className="flex items-start space-x-3">
-                      <Check className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                      <span className={`text-sm ${commonThemeClasses.headingPrimary}`}>
+                    <div key={index} className="flex items-start space-x-2.5">
+                      <Check className="h-4 w-4 text-gray-700 dark:text-gray-300 mt-0.5 flex-shrink-0" />
+                      <span className="text-sm text-gray-900 dark:text-white">
                         {feature}
                       </span>
                     </div>
@@ -293,7 +293,7 @@ export default function SubscriptionPlans() {
                 <div className="mt-auto">
                   {plan.id === 'free' ? (
                     <Button 
-                      className="w-full" 
+                      className="w-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full h-11" 
                       variant="outline"
                       disabled
                     >
@@ -301,7 +301,7 @@ export default function SubscriptionPlans() {
                     </Button>
                   ) : isCurrentPlan && isCurrentlySubscribed ? (
                     <Button 
-                      className="w-full" 
+                      className="w-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full h-11" 
                       variant="outline"
                       disabled
                     >
@@ -309,12 +309,10 @@ export default function SubscriptionPlans() {
                     </Button>
                   ) : (
                     <Button
-                      className={`w-full ${
+                      className={`w-full rounded-full h-11 ${
                         plan.popular 
-                          ? "bg-blue-600 hover:bg-blue-700 text-white" 
-                          : plan.isEnterprise
-                          ? "bg-purple-600 hover:bg-purple-700 text-white"
-                          : "bg-stone-600 hover:bg-stone-700 text-white"
+                          ? "bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white" 
+                          : "bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white"
                       }`}
                       onClick={() => handleUpgrade(plan.id)}
                       disabled={!canUpgrade || isLoading === plan.id}
@@ -334,7 +332,7 @@ export default function SubscriptionPlans() {
                           ) : (
                             <>
                               <Crown className="mr-2 h-4 w-4" />
-                              {isCurrentlySubscribed ? "Přejít na tento plán" : "Vyzkoušet plán"}
+                              {isCurrentlySubscribed ? "Přejít na tento plán" : "Přejít na tento plán"}
                             </>
                           )}
                         </>

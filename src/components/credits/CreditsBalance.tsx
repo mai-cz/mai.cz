@@ -63,11 +63,11 @@ export const CreditsBalance: React.FC<CreditsBalanceProps> = ({
         variant="ghost"
         size="sm"
         onClick={onClick}
-        className={cn("flex items-center gap-1 h-8 px-2", className)}
+        className={cn("flex items-center gap-2 h-10 px-4 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800", className)}
       >
-        <Coins className="h-4 w-4" />
-        <span className={cn("font-medium", balanceColor)}>
-          {currentBalance} kreditů
+        <Coins className="h-4 w-4 text-slate-700 dark:text-slate-300" />
+        <span className={cn("font-medium text-gray-900 dark:text-white")}>
+          {currentBalance}
         </span>
       </Button>
     );

@@ -69,12 +69,12 @@ const UserMenu = () => {
           className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold px-6 h-10 rounded-full transition-all duration-200"
           onClick={() => navigate("/registrace")}
         >
-          <Sparkles className="mr-2 h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <Sparkles className="mr-2 h-4 w-4 text-slate-700 dark:text-slate-300" />
           Zdarma začít
         </Button>
         
         <Button 
-          className="hidden md:flex bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
+          className="hidden md:flex bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold px-6 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
           onClick={() => navigate("/prihlaseni")}
         >
           <User className="mr-2 h-4 w-4" />
@@ -88,10 +88,10 @@ const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="rounded-full h-10 w-10 p-0">
-          <Avatar>
+        <Button variant="ghost" className="rounded-full h-10 w-10 p-0 hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Avatar className="h-9 w-9">
             <AvatarImage src={getUserAvatarUrl()} alt="Uživatelský avatar" />
-            <AvatarFallback className="bg-white text-black border-2 border-black shadow-sm font-bold">
+            <AvatarFallback className="bg-slate-700 dark:bg-slate-600 text-white border-2 border-slate-700 dark:border-slate-600 shadow-sm font-bold">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>

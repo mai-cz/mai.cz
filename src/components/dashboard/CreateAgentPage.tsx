@@ -250,44 +250,36 @@ const CreateAgentPage = () => {
       <Card 
         onClick={handleUseAgent}
         className={cn(
-          "group cursor-pointer transition-all duration-300 ease-out",
-          "hover:scale-[1.02] hover:shadow-2xl hover:shadow-slate-500/10",
-          "shadow-lg shadow-slate-200/50 dark:shadow-slate-900/50",
-          "bg-gradient-to-br border border-white/20 dark:border-slate-700/30 backdrop-blur-sm",
-          categoryData.gradient,
-          "relative overflow-hidden min-h-[320px]",
-          !isAvailable && "opacity-75"
+          "group cursor-pointer transition-all duration-200",
+          "hover:bg-gray-50 dark:hover:bg-gray-800/50",
+          "bg-white dark:bg-gray-900",
+          "border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-md",
+          "relative overflow-hidden",
+          !isAvailable && "opacity-60"
         )}
       >
-        {/* Subtle hover overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        
-        {/* Minimalist lock overlay for unavailable agents */}
+        {/* Lock overlay for unavailable agents */}
         {!isAvailable && (
-          <div className="absolute inset-0 bg-white/60 dark:bg-gray-900/60 backdrop-blur-[1px] z-10">
-            {/* Simple lock indicator in top right */}
-            <div className="absolute top-6 right-6">
-              <div className="w-10 h-10 bg-white/90 dark:bg-gray-800/90 rounded-full flex items-center justify-center shadow-sm border border-gray-200 dark:border-gray-700">
-                <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+          <div className="absolute inset-0 bg-white/40 dark:bg-gray-900/40 backdrop-blur-[2px] z-10">
+            <div className="absolute top-4 right-4">
+              <div className="w-9 h-9 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm">
+                <Lock className="w-4 h-4 text-gray-500" />
               </div>
             </div>
-            
-            {/* Simple status badge in top left */}
-            <div className="absolute top-6 left-6">
-              <div className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400 shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="absolute top-4 left-4">
+              <div className="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400">
                 Připravujeme
               </div>
             </div>
           </div>
         )}
         
-        <CardContent className="p-8 relative h-full">
-          <div className="flex items-start gap-6 h-full">
-            {/* Category Icon / Avatar */}
+        <CardContent className="p-6 relative">
+          <div className="flex items-start gap-4">
+            {/* Icon */}
             <div className={cn(
-              "w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0",
-              "bg-white/20 dark:bg-black/20 backdrop-blur-sm shadow-lg",
-              "group-hover:scale-110 transition-transform duration-300",
+              "w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0",
+              "bg-slate-800 dark:bg-slate-700 shadow-sm",
               "overflow-hidden"
             )}>
               {agent.name === "AI Grafik" ? (
@@ -321,106 +313,54 @@ const CreateAgentPage = () => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <IconComponent className={cn("w-8 h-8", categoryData.color)} />
+                <IconComponent className="w-7 h-7 text-white" />
               )}
             </div>
             
-            <div className="flex-1 min-w-0 flex flex-col h-full">
-              {/* Agent Name */}
-              <div className="mb-4">
-                <h3 className="font-bold text-2xl text-gray-900 dark:text-gray-100 truncate">
-                  {agent.name}
-                </h3>
-              </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2 truncate">
+                {agent.name}
+              </h3>
               
-              {/* Description */}
-              <p className="text-base text-gray-600 dark:text-gray-400 mb-4 line-clamp-2 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
                 {agent.description}
               </p>
               
-              {/* Key Features - for Monstera Agent and AI Grafik */}
-              {agent.name === "Monstera Agent" && (
-                <div className="mb-4">
-                  <div className="grid grid-cols-1 gap-2">
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                      AI analýza produktu z fotky nebo URL
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                      Generování obsahu na míru platformě
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                      Přizpůsobení vaší identitě a stylu
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {agent.name === "AI Grafik" && (
-                <div className="mb-4">
-                  <div className="grid grid-cols-1 gap-2">
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                      12 specializovaných use-casů
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                      Hyperrealistické produktové fotky
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                      Krátká produktová videa (5-10s)
-                    </div>
-                  </div>
-                </div>
-              )}
-              
               {/* Stats Row */}
-              <div className="flex items-center justify-between mt-auto">
-                <div className="flex items-center gap-3">
-                  <Badge 
-                    variant="secondary" 
-                    className={cn(
-                      "text-sm font-semibold px-5 py-2.5 rounded-full",
-                      categoryData.bgColor,
-                      categoryData.color,
-                      "border-0 shadow-sm"
-                    )}
-                  >
-                    {agent.category}
-                  </Badge>
-                </div>
+              <div className="flex items-center justify-between gap-3 mt-3">
+                <Badge 
+                  variant="secondary" 
+                  className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-medium px-3 py-1 rounded-full border-0"
+                >
+                  {agent.category}
+                </Badge>
                 
                 <div className="text-right">
-                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  <div className="text-base font-bold text-gray-900 dark:text-white">
                     {agent.time_savings_per_month}h
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     úspora/měsíc
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          
-          {/* Hover Arrow - only for available agents */}
-          {isAvailable && (
-            <div className="absolute top-8 right-8 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-              <div className="w-12 h-12 rounded-2xl bg-white/30 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center shadow-lg">
-                <ArrowRight className="w-6 h-6 text-gray-700 dark:text-gray-300" />
+            
+            {/* Hover Arrow */}
+            {isAvailable && (
+              <div className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                <ArrowRight className="w-5 h-5 text-gray-400 dark:text-gray-500" />
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
     );
   };
 
-  // Spotify-style loading skeleton
+  // Spotify loading skeleton
   const TileSkeleton = () => (
-    <div className="bg-gradient-to-br from-transparent to-transparent dark:from-slate-800/30 dark:to-slate-900/50 rounded-3xl h-48 animate-pulse border border-border/30" />
+    <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl h-44 animate-pulse" />
   );
 
   const toggleVideoPlayback = () => {
@@ -438,45 +378,32 @@ const CreateAgentPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 space-y-6">
+    <div className="min-h-screen">
+      <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Premium Hero Section */}
-        <div className="relative overflow-hidden">
-          {/* Clean background layers for light mode */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white via-gray-50/50 to-slate-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-gray-100/20 via-slate-100/15 to-gray-100/20 dark:from-blue-500/15 dark:via-purple-500/10 dark:to-indigo-500/15 rounded-3xl" />
-          
-          {/* Subtle pattern overlay */}
-          <div className="absolute inset-0 opacity-3 dark:opacity-10">
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/30 to-transparent rounded-3xl" />
-          </div>
-          
-          {/* Clean border */}
-          <div className="absolute inset-0 rounded-3xl border border-gray-200/60 dark:border-slate-700/50 shadow-lg shadow-gray-500/5 dark:shadow-slate-900/20" />
-          
-          <div className="relative px-8 py-8">
-            <div className="flex items-center justify-between">
-              {/* Left side - Title */}
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-gray-100/60 to-slate-100/40 dark:from-blue-400/30 dark:to-purple-400/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-md shadow-gray-500/10 dark:shadow-slate-900/20 border border-gray-200/50 dark:border-slate-700/30">
-                  <Brain className="h-8 w-8 text-slate-600 dark:text-white" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-slate-800 dark:text-white tracking-tight">
-                    Sestavte svůj AI tým
-                  </h1>
-                  <p className="text-slate-600 dark:text-slate-300 text-base font-medium">
-                    Specializovaní agenti pro váš byznys
-                  </p>
-                </div>
+        {/* Spotify Hero Section */}
+        <div className="bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 rounded-2xl p-8 border border-gray-200 dark:border-gray-800">
+          <div className="flex items-center justify-between">
+            {/* Left side - Title */}
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-slate-800 dark:bg-slate-700 rounded-xl flex items-center justify-center shadow-sm">
+                <Brain className="h-7 w-7 text-white" />
               </div>
-              
-              {/* Right side - Actions */}
-              <div className="flex gap-4">
-                <Button 
-                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 px-6 py-2.5 font-semibold"
-                >
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                  Sestavte svůj AI tým
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                  Specializovaní agenti pro váš byznys
+                </p>
+              </div>
+            </div>
+            
+            {/* Right side - Actions */}
+            <div className="flex gap-3">
+              <Button 
+                className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-full px-6 h-11 shadow-sm font-semibold"
+              >
                   <Play className="h-4 w-4 mr-2" />
                   Začít
                 </Button>
@@ -499,26 +426,25 @@ const CreateAgentPage = () => {
                 />
               </div>
             </div>
-          </div>
         </div>
 
-        {/* Compact Search & Filter Row */}
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+        {/* Spotify Search & Filter */}
+        <div className="flex flex-col sm:flex-row gap-4 items-start">
           {/* Search Bar */}
           <div className="w-full sm:max-w-md">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
               <Input
                 placeholder="Hledat agenty..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 rounded-xl border-0 bg-white/40 dark:bg-white/5 backdrop-blur-sm"
+                className="pl-11 h-11 rounded-full border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 focus:border-slate-700 dark:focus:border-slate-500 shadow-sm"
               />
             </div>
           </div>
 
-          {/* Categories Filter - Elegant Pills */}
-          <div className="flex flex-wrap gap-2 justify-center">
+          {/* Categories Filter - Spotify Pills */}
+          <div className="flex flex-wrap gap-2">
             {categories.map((category) => {
               const IconComponent = category.icon;
               return (
@@ -526,14 +452,14 @@ const CreateAgentPage = () => {
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
                   className={cn(
-                    "px-4 py-2 rounded-full text-xs font-medium transition-all duration-200",
-                    "flex items-center gap-2 whitespace-nowrap border",
+                    "px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200",
+                    "flex items-center gap-2 whitespace-nowrap",
                     selectedCategory === category.id
-                      ? 'bg-white dark:bg-white/10 text-foreground shadow-md border-border scale-105'
-                      : 'bg-white/20 dark:bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/40 dark:hover:bg-white/10 border-transparent hover:border-border/50'
+                      ? 'bg-slate-800 dark:bg-slate-700 text-white shadow-sm'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                   )}
                 >
-                  <IconComponent className="w-3 h-3" />
+                  <IconComponent className="w-3.5 h-3.5" />
                   {category.name}
                 </button>
               );

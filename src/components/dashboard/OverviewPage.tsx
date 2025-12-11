@@ -99,7 +99,7 @@ const HeroSkeleton = () => (
 );
 
 const TileSkeleton = ({ className }: { className?: string }) => (
-  <div className={cn("bg-muted/50 rounded-2xl animate-pulse", className)}></div>
+  <div className={cn("bg-gray-200 dark:bg-gray-800 rounded-xl animate-pulse", className)}></div>
 );
 
 const OverviewPage = ({
@@ -128,7 +128,7 @@ const OverviewPage = ({
     completedSteps: progress.completedSteps
   };
 
-  // Main action tiles in Spotify-like layout
+  // Main action tiles - Clean Spotify Style
   const mainTiles = [
     {
       id: 'agents',
@@ -137,9 +137,7 @@ const OverviewPage = ({
       count: 0,
       label: 'aktivních agentů',
       icon: <Brain className="h-8 w-8" />,
-      gradient: 'from-emerald-600 to-emerald-700',
-      bgGradient: 'bg-gradient-to-br from-emerald-50/80 to-green-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
-      borderColor: 'border-emerald-100 dark:border-slate-700/50',
+      iconBg: 'bg-slate-700 dark:bg-slate-600',
       action: () => navigate('/dashboard/vytvorit-agenta'),
       size: 'large'
     },
@@ -150,9 +148,7 @@ const OverviewPage = ({
       count: stats.quickFunctions,
       label: 'použitých funkcí',
       icon: <Zap className="h-8 w-8" />,
-      gradient: 'from-slate-600 to-slate-700',
-      bgGradient: 'bg-gradient-to-br from-slate-50/80 to-gray-50/60 dark:from-slate-800/30 dark:to-slate-900/50',
-      borderColor: 'border-slate-100 dark:border-slate-700/50',
+      iconBg: 'bg-amber-600 dark:bg-amber-700',
       action: () => navigate('/dashboard/rychle-funkce'),
       size: 'large'
     },
@@ -163,9 +159,7 @@ const OverviewPage = ({
       count: stats.totalData,
       label: 'uložených souborů',
       icon: <Database className="h-6 w-6" />,
-      gradient: 'from-indigo-600 to-indigo-700',
-      bgGradient: 'bg-gradient-to-br from-indigo-50/80 to-blue-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
-      borderColor: 'border-indigo-100 dark:border-slate-700/40',
+      iconBg: 'bg-teal-600 dark:bg-teal-700',
       action: () => navigate('/dashboard/moje-znacka'),
       size: 'medium'
     },
@@ -176,9 +170,7 @@ const OverviewPage = ({
       count: 0,
       label: 'příspěvků',
       icon: <Users className="h-6 w-6" />,
-      gradient: 'from-amber-600 to-amber-700',
-      bgGradient: 'bg-gradient-to-br from-amber-50/80 to-orange-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
-      borderColor: 'border-amber-100 dark:border-slate-700/40',
+      iconBg: 'bg-indigo-600 dark:bg-indigo-700',
       action: () => navigate('/dashboard/komunita'),
       size: 'medium'
     },
@@ -189,9 +181,7 @@ const OverviewPage = ({
       count: 0,
       label: 'dokončených kurzů',
       icon: <BookOpen className="h-6 w-6" />,
-      gradient: 'from-rose-600 to-rose-700',
-      bgGradient: 'bg-gradient-to-br from-rose-50/80 to-pink-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
-      borderColor: 'border-rose-100 dark:border-slate-700/40',
+      iconBg: 'bg-rose-600 dark:bg-rose-700',
       action: () => navigate('/dashboard/akademie'),
       size: 'medium'
     },
@@ -202,9 +192,7 @@ const OverviewPage = ({
       count: stats.activities,
       label: 'záznamů',
       icon: <Activity className="h-6 w-6" />,
-      gradient: 'from-cyan-600 to-cyan-700',
-      bgGradient: 'bg-gradient-to-br from-cyan-50/80 to-blue-50/60 dark:from-slate-800/20 dark:to-slate-800/40',
-      borderColor: 'border-cyan-100 dark:border-slate-700/40',
+      iconBg: 'bg-emerald-600 dark:bg-emerald-700',
       action: () => navigate('/dashboard/historie'),
       size: 'small'
     }
@@ -247,21 +235,21 @@ const OverviewPage = ({
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - Spotify-like */}
-      <div className="px-6 lg:px-8 pt-8 pb-12">
+      {/* Hero Section - Clean Spotify Style */}
+      <div className="mb-8">
         <div className="max-w-7xl mx-auto">
           {/* Personalized Hero */}
-          <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 p-8 lg:p-12 mb-8 border border-slate-200 dark:border-slate-700">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 p-8 lg:p-10 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
             <div className="relative z-10">
               <PersonalizedGreeting 
                 user={user} 
                 quickFunctionCount={stats.quickFunctions}
               />
-              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                 <Button 
                   onClick={() => navigate('/dashboard/rychle-funkce')}
                   size="lg"
-                  className="bg-slate-800 hover:bg-slate-900 dark:bg-white/90 dark:hover:bg-white text-white dark:text-slate-900 font-semibold px-8 py-3 rounded-full shadow-lg"
+                  className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold px-8 h-12 rounded-full shadow-sm hover:shadow-md transition-all"
                 >
                   <Play className="h-5 w-5 mr-2" />
                   Začít s AI
@@ -270,7 +258,7 @@ const OverviewPage = ({
                   onClick={() => navigate('/dashboard/moje-data')}
                   size="lg"
                   variant="outline"
-                  className="border-slate-300 bg-white/50 hover:bg-white/80 text-slate-700 dark:border-white/30 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white backdrop-blur-sm px-8 py-3 rounded-full"
+                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-8 h-12 rounded-full"
                 >
                   <Upload className="h-5 w-5 mr-2" />
                   Nahrát data
@@ -279,75 +267,65 @@ const OverviewPage = ({
             </div>
           </div>
 
-          {/* Main Tiles Grid - Spotify-like */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {/* Main Tiles Grid - Clean Spotify Style */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {/* Large Primary Tiles */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-4">
               {mainTiles.filter(tile => tile.size === 'large').map((tile) => (
                 <Card 
                   key={tile.id}
                   onClick={tile.action}
-                  className={cn(
-                    "group cursor-pointer transition-all duration-300 hover:shadow-xl overflow-hidden",
-                    tile.bgGradient,
-                    "border", tile.borderColor,
-                    "h-40 hover:scale-[1.02] transform"
-                  )}
+                  className="group cursor-pointer transition-all duration-200 hover:shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl h-36 overflow-hidden"
                 >
-                  <CardContent className="p-8 h-full flex items-center justify-between">
+                  <CardContent className="p-6 h-full flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-4 mb-4">
                         <div className={cn(
-                          "w-16 h-16 rounded-2xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg",
-                          tile.gradient
+                          "w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-sm",
+                          tile.iconBg
                         )}>
                           {tile.icon}
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-foreground mb-1">{tile.title}</h3>
-                          <p className="text-sm text-muted-foreground">{tile.subtitle}</p>
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{tile.title}</h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">{tile.subtitle}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl font-bold text-foreground">{tile.count}</span>
-                        <span className="text-muted-foreground text-xs">{tile.label}</span>
+                        <span className="text-2xl font-bold text-gray-900 dark:text-white">{tile.count}</span>
+                        <span className="text-gray-600 dark:text-gray-400 text-xs">{tile.label}</span>
                       </div>
                     </div>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
+                    <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                   </CardContent>
                 </Card>
               ))}
             </div>
 
-            {/* Medium & Small Tiles - All same height */}
-            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Medium & Small Tiles */}
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {mainTiles.filter(tile => tile.size !== 'large').map((tile) => (
                 <Card 
                   key={tile.id}
                   onClick={tile.action}
-                  className={cn(
-                    "group cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden",
-                    tile.bgGradient,
-                    "border", tile.borderColor,
-                    "h-40 hover:scale-[1.02] transform"
-                  )}
+                  className="group cursor-pointer transition-all duration-200 hover:shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl h-36 overflow-hidden"
                 >
-                  <CardContent className="p-6 h-full flex flex-col justify-between">
+                  <CardContent className="p-5 h-full flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-3">
                       <div className={cn(
-                        "w-14 h-14 rounded-xl bg-gradient-to-br text-white flex items-center justify-center shadow-md",
-                        tile.gradient
+                        "w-12 h-12 rounded-xl text-white flex items-center justify-center shadow-sm",
+                        tile.iconBg
                       )}>
-                        {React.cloneElement(tile.icon, { className: "h-7 w-7" })}
+                        {React.cloneElement(tile.icon, { className: "h-6 w-6" })}
                       </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                     </div>
                     <div className="flex-1 flex flex-col justify-end">
-                      <h3 className="text-lg font-semibold text-foreground mb-2">{tile.title}</h3>
-                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{tile.subtitle}</p>
+                      <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">{tile.title}</h3>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{tile.subtitle}</p>
                       <div className="flex items-center gap-1">
-                        <span className="text-2xl font-bold text-foreground">{tile.count}</span>
-                        <span className="text-xs text-muted-foreground">{tile.label}</span>
+                        <span className="text-xl font-bold text-gray-900 dark:text-white">{tile.count}</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-400">{tile.label}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -357,15 +335,15 @@ const OverviewPage = ({
           </div>
 
           {/* Bottom Section - Two Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
             {/* Recent Activities */}
             <div className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-foreground">Nedávná aktivita</h2>
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Nedávná aktivita</h2>
                 <Button 
                   variant="ghost" 
                   onClick={() => navigate('/dashboard/historie')}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white h-9 px-4 rounded-full"
                 >
                   Zobrazit vše
                   <ArrowRight className="h-4 w-4 ml-1" />
@@ -373,23 +351,23 @@ const OverviewPage = ({
               </div>
               
               {isLoadingActivities ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {[...Array(3)].map((_, i) => (
                     <TileSkeleton key={i} className="h-20" />
                   ))}
                 </div>
               ) : recentActivities.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {recentActivities.map((activity) => (
-                    <Card key={activity.id} className="bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-card/80 transition-colors">
-                      <CardContent className="p-6">
+                    <Card key={activity.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors rounded-xl">
+                      <CardContent className="p-5">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 text-white flex items-center justify-center shadow-md">
+                          <div className="w-12 h-12 rounded-xl bg-slate-700 dark:bg-slate-600 text-white flex items-center justify-center shadow-sm">
                             <Sparkles className="h-5 w-5" />
                           </div>
                           <div className="flex-1">
-                            <h4 className="font-semibold text-foreground mb-1">{activity.title}</h4>
-                            <p className="text-sm text-muted-foreground">
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-1">{activity.title}</h4>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
                               {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
                                 day: 'numeric',
                                 month: 'short',
@@ -398,7 +376,7 @@ const OverviewPage = ({
                               })}
                             </p>
                           </div>
-                          <div className="text-muted-foreground">
+                          <div className="text-gray-400 dark:text-gray-500">
                             <Clock className="h-4 w-4" />
                           </div>
                         </div>
@@ -407,16 +385,16 @@ const OverviewPage = ({
                   ))}
                 </div>
               ) : (
-                <Card className="bg-card/30 backdrop-blur-sm border-dashed border-border/50">
+                <Card className="bg-white dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
                   <CardContent className="p-12 text-center">
-                    <div className="w-20 h-20 bg-gradient-to-br from-muted to-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Activity className="h-8 w-8 text-muted-foreground" />
+                    <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Activity className="h-8 w-8 text-gray-400 dark:text-gray-500" />
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">Zatím žádné aktivity</h3>
-                    <p className="text-muted-foreground mb-6">Začněte používáním AI funkcí a sledujte svůj pokrok</p>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Zatím žádné aktivity</h3>
+                    <p className="text-gray-600 dark:text-gray-400 mb-6">Začněte používáním AI funkcí a sledujte svůj pokrok</p>
                     <Button 
                       onClick={() => navigate('/dashboard/rychle-funkce')}
-                      className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white"
+                      className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-full h-10 px-6 font-semibold"
                     >
                       <Play className="h-4 w-4 mr-2" />
                       Začít teď
@@ -429,24 +407,24 @@ const OverviewPage = ({
             {/* Quick Start Sidebar */}
             <div className="lg:col-span-1">
               <div className="sticky top-6">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Rychlý start</h2>
-                <div className="space-y-4">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-5">Rychlý start</h2>
+                <div className="space-y-3">
                   {quickStartItems.map((item, index) => (
                     <Card 
                       key={index}
                       onClick={item.action}
-                      className="group cursor-pointer bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-card/80 hover:shadow-lg transition-all duration-200"
+                      className="group cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:shadow-md transition-all duration-200 rounded-xl"
                     >
                       <CardContent className="p-4">
                         <div className="flex items-start gap-3">
-                          <div className={cn("w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center", item.color)}>
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300">
                             {item.icon}
                           </div>
                           <div className="flex-1">
-                            <h4 className="font-semibold text-foreground mb-1 text-sm">{item.title}</h4>
-                            <p className="text-xs text-muted-foreground">{item.description}</p>
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-1 text-sm">{item.title}</h4>
+                            <p className="text-xs text-gray-600 dark:text-gray-400">{item.description}</p>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
+                          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                         </div>
                       </CardContent>
                     </Card>
@@ -454,20 +432,20 @@ const OverviewPage = ({
                 </div>
 
                 {/* Progress Card */}
-                <Card className="mt-6 bg-gradient-to-br from-slate-50/80 to-slate-100/80 dark:from-primary/10 dark:to-primary/20 border-slate-200/50 dark:border-primary/20">
-                  <CardContent className="p-6">
+                <Card className="mt-5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl">
+                  <CardContent className="p-5">
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 bg-gradient-to-br from-slate-600 to-slate-700 dark:from-primary dark:to-primary/80 rounded-xl flex items-center justify-center text-white">
+                      <div className="w-10 h-10 bg-slate-700 dark:bg-slate-600 rounded-xl flex items-center justify-center text-white shadow-sm">
                         <Target className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground">Váš pokrok</h3>
-                        <p className="text-sm text-muted-foreground">{progress.percentageComplete}% dokončeno</p>
+                        <h3 className="font-semibold text-gray-900 dark:text-white">Váš pokrok</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{progress.percentageComplete}% dokončeno</p>
                       </div>
                     </div>
-                    <div className="w-full bg-muted rounded-full h-2">
+                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
                       <div 
-                        className="bg-gradient-to-r from-slate-600 to-slate-700 dark:from-primary dark:to-primary/80 h-2 rounded-full transition-all duration-500"
+                        className="bg-slate-700 dark:bg-slate-600 h-2 rounded-full transition-all duration-500"
                         style={{ width: `${progress.percentageComplete}%` }}
                       ></div>
                     </div>

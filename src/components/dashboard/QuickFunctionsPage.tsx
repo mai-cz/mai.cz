@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -127,9 +127,9 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
     }
 
     const functionsWithScore = functions.map(func => {
-      const relevanceScore = func.useCaseRelevance.filter(useCase => 
+      const relevanceScore = func.useCaseRelevance?.filter(useCase => 
         userOnboardingData.use_cases.includes(useCase)
-      ).length;
+      ).length || 0;
       return { ...func, relevanceScore };
     });
 
@@ -212,79 +212,70 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
   }, [searchQuery]);
 
   return (
-    <div className="min-h-screen bg-transparent dark:bg-transparent">
-      <div className="container mx-auto px-6 py-8 space-y-8">
-        {/* Horizontal Hero Section */}
-        <div className="relative overflow-hidden">
-          {/* Clean background layers */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white via-gray-50/50 to-slate-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-gray-100/20 via-slate-100/15 to-gray-100/20 dark:from-blue-500/15 dark:via-purple-500/10 dark:to-indigo-500/15 rounded-3xl" />
-          
-          {/* Clean border */}
-          <div className="absolute inset-0 rounded-3xl border border-gray-200/60 dark:border-slate-700/50 shadow-lg shadow-gray-500/5 dark:shadow-slate-900/20" />
-          
-          <div className="relative px-6 md:px-8 py-6 md:py-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              {/* Left side - Icon and Title */}
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 md:w-16 md:h-16 bg-gradient-to-br from-gray-100/60 to-slate-100/40 dark:from-blue-400/30 dark:to-purple-400/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-md shadow-gray-500/10 dark:shadow-slate-900/20 border border-gray-200/50 dark:border-slate-700/30">
-                  <Zap className="h-7 w-7 md:h-8 md:w-8 text-slate-600 dark:text-white" />
-                </div>
-                <div>
-                  <h1 className="text-xl md:text-2xl font-bold text-slate-800 dark:text-white tracking-tight">
-                    Rychlé Funkce
-                  </h1>
-                  <p className="text-slate-600 dark:text-slate-300 text-sm md:text-base font-medium">
-                    1 → Klikni • 2 → Vyplň • 3 → Stáhni
-                  </p>
-                </div>
+    <div className="min-h-screen">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Horizontal Hero Section - Spotify Style */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-6 md:p-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            {/* Left side - Icon and Title */}
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-slate-700 dark:bg-slate-600 rounded-2xl flex items-center justify-center shadow-sm">
+                <Zap className="h-7 w-7 md:h-8 md:w-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+                  Rychlé Funkce
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400 text-sm md:text-base">
+                  1 → Klikni • 2 → Vyplň • 3 → Stáhni
+                </p>
+              </div>
+            </div>
+              
+            {/* Right side - Actions */}
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-xs font-medium">
+                <Sparkles className="h-3 w-3" />
+                AI nástroje pro každý den
               </div>
               
-              {/* Right side - Actions */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/5 text-primary rounded-full text-xs font-medium border border-primary/10">
-                  <Sparkles className="h-3 w-3" />
-                  AI nástroje pro každý den
-                </div>
-                
-                <Button 
-                  variant="outline"
-                  className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-4 md:px-6 py-2 md:py-2.5 font-semibold text-sm md:text-base"
-                  onClick={handleHelpClick}
-                >
-                  <HelpCircle className="w-4 h-4 mr-2" />
-                  Jak to funguje?
-                </Button>
-                
-                <UnifiedHelpModal
-                  isOpen={isHelpDialogOpen}
-                  onOpenChange={setIsHelpDialogOpen}
-                  type="quick-functions"
-                />
-              </div>
+              <Button 
+                variant="outline"
+                className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-full h-10 px-4 font-semibold"
+                onClick={handleHelpClick}
+              >
+                <HelpCircle className="w-4 h-4 mr-2" />
+                Jak to funguje?
+              </Button>
+              
+              <UnifiedHelpModal
+                isOpen={isHelpDialogOpen}
+                onOpenChange={setIsHelpDialogOpen}
+                type="quick-functions"
+              />
             </div>
           </div>
         </div>
 
-        {/* Compact Search and Filter Section */}
+        {/* Search and Filter Section - Spotify Style */}
         <div className="space-y-4">
           {/* Search Bar */}
           <div className="flex justify-center">
             <div className="relative w-full max-w-lg">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 type="text"
                 placeholder="Hledat funkce..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10 py-2 text-sm border-gray-200 focus:border-primary/30 focus:ring-primary/20 rounded-lg"
+                className="pl-12 pr-10 h-11 text-sm bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:border-slate-700 dark:focus:border-slate-600 focus:ring-slate-700 dark:focus:ring-slate-600 rounded-full shadow-sm"
               />
               {searchQuery && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={clearSearch}
-                  className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-gray-100"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -292,17 +283,17 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
             </div>
           </div>
 
-          {/* Categories Filter */}
+          {/* Categories Filter - Spotify Pills */}
           <div className="flex items-center justify-center">
-            <div className="flex gap-2 p-1 bg-gray-50 dark:bg-gray-800/50 rounded-xl overflow-x-auto">
+            <div className="flex gap-2 p-1.5 bg-gray-100 dark:bg-gray-900 rounded-full overflow-x-auto">
               {categories.map((category) => (
                 <button
                   key={category.id}
                   onClick={() => handleCategoryChange(category.id)}
-                  className={`px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                     selectedCategory === category.id
-                      ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-gray-600'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-700/50'
+                      ? 'bg-slate-700 dark:bg-slate-600 text-white shadow-sm'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                   }`}
                 >
                   {category.name}
@@ -333,12 +324,12 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
             </div>
           )}
 
-          {/* Functions Grid - Clean & Minimalist */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 scroll-smooth">
+          {/* Functions Grid - Spotify Style */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 scroll-smooth">
             {displayedFunctions.map((func) => (
               <Card
                 key={func.id}
-                className="group cursor-pointer transition-all duration-200 ease-out hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1 border border-gray-200/80 dark:border-gray-700/80 hover:border-primary/40 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm will-change-transform"
+                className="group cursor-pointer transition-all duration-200 hover:shadow-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-2xl overflow-hidden shadow-sm"
                 onClick={() => handleFunctionClick(func)}
               >
                 {/* Preview Image Space */}
@@ -376,14 +367,14 @@ const QuickFunctionsPage = ({ openSlidePanel, userOnboardingData }: QuickFunctio
                       )}
                       
                       <div className="absolute top-2 right-2 p-1.5 bg-white/90 dark:bg-gray-800/90 text-gray-600 dark:text-gray-300 rounded-lg shadow-sm backdrop-blur-sm">
-                        {func.icon}
+                        {typeof func.icon === 'string' || typeof func.icon === 'number' ? func.icon : React.isValidElement(func.icon) ? func.icon : null}
                       </div>
                     </div>
                   ) : (
                     <div className={`text-6xl transition-all duration-200 group-hover:scale-105 ${
                       func.badge.includes('Připravuje se') ? 'opacity-50' : 'opacity-70'
                     }`}>
-                      {func.icon}
+                      {typeof func.icon === 'string' || typeof func.icon === 'number' ? func.icon : React.isValidElement(func.icon) ? func.icon : null}
                       {func.badge.includes('Připravuje se') && (
                         <div className="absolute top-2 left-2 px-2 py-1 bg-amber-50/95 dark:bg-amber-900/90 text-amber-600 dark:text-amber-300 text-xs font-medium rounded-md shadow-sm backdrop-blur-sm border border-amber-200/50 dark:border-amber-700/50">
                           <div className="flex items-center gap-1">

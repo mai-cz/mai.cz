@@ -88,20 +88,20 @@ const HistoryPage = ({
 
   const getActivityIcon = (activityType: string) => {
     switch (activityType) {
-      case 'file_upload': return <Upload className="h-5 w-5 text-blue-600 dark:text-blue-400" />;
-      case 'file_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
-      case 'url_add': return <LinkIcon className="h-5 w-5 text-green-600 dark:text-green-400" />;
-      case 'text_add': return <Type className="h-5 w-5 text-purple-600 dark:text-purple-400" />;
-      case 'quick_function': return <Zap className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />;
-      case 'data_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
-      case 'subscription_change': return <CreditCard className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />;
-      case 'agent_create': return <Brain className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />;
-      case 'agent_edit': return <Settings className="h-5 w-5 text-orange-600 dark:text-orange-400" />;
-      case 'agent_delete': return <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />;
-      case 'agent_activate': return <Settings className="h-5 w-5 text-green-600 dark:text-green-400" />;
-      case 'agent_usage': return <Brain className="h-5 w-5 text-blue-600 dark:text-blue-400" />;
-      case 'agent_test': return <Brain className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />;
-      case 'community_post': return <MessageSquare className="h-5 w-5 text-blue-500 dark:text-blue-400" />;
+      case 'file_upload': return <Upload className="h-5 w-5 text-white" />;
+      case 'file_delete': return <Trash2 className="h-5 w-5 text-white" />;
+      case 'url_add': return <LinkIcon className="h-5 w-5 text-white" />;
+      case 'text_add': return <Type className="h-5 w-5 text-white" />;
+      case 'quick_function': return <Zap className="h-5 w-5 text-white" />;
+      case 'data_delete': return <Trash2 className="h-5 w-5 text-white" />;
+      case 'subscription_change': return <CreditCard className="h-5 w-5 text-white" />;
+      case 'agent_create': return <Brain className="h-5 w-5 text-white" />;
+      case 'agent_edit': return <Settings className="h-5 w-5 text-white" />;
+      case 'agent_delete': return <Trash2 className="h-5 w-5 text-white" />;
+      case 'agent_activate': return <Settings className="h-5 w-5 text-white" />;
+      case 'agent_usage': return <Brain className="h-5 w-5 text-white" />;
+      case 'agent_test': return <Brain className="h-5 w-5 text-white" />;
+      case 'community_post': return <MessageSquare className="h-5 w-5 text-white" />;
       case 'community_comment': return <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />;
       case 'community_like': return <Heart className="h-5 w-5 text-pink-600 dark:text-pink-400" />;
       case 'community_participate': return <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />;
@@ -113,22 +113,22 @@ const HistoryPage = ({
 
   const getFunctionIcon = (functionType: string) => {
     switch (functionType) {
-      case 'facebook': return <Facebook className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
-      case 'instagram': return <Instagram className="h-4 w-4 text-pink-500 dark:text-pink-400" />;
-      case 'twitter': return <Twitter className="h-4 w-4 text-blue-400" />;
-      case 'youtube': return <Youtube className="h-4 w-4 text-red-500 dark:text-red-400" />;
-      case 'tiktok': return <div className="w-4 h-4 bg-black dark:bg-white rounded flex items-center justify-center text-white dark:text-black text-xs font-bold">T</div>;
-      case 'blog': return <FileText className={`h-4 w-4 ${commonThemeClasses.textMuted}`} />;
-      case 'product': return <ShoppingBag className="h-4 w-4 text-green-600 dark:text-green-400" />;
-      case 'ads': return <Megaphone className="h-4 w-4 text-orange-500 dark:text-orange-400" />;
-      case 'content-ideas': return <Brain className="h-4 w-4 text-purple-500 dark:text-purple-400" />;
-      case 'ad-image-generator': return <Image className="h-4 w-4 text-blue-500 dark:text-blue-400" />;
-      case 'video-transcription': return <Video className="h-4 w-4 text-purple-600 dark:text-purple-400" />;
-      case 'audio-transcription': return <Mic className="h-4 w-4 text-red-500 dark:text-red-400" />;
-      case 'language-translation': return <Languages className="h-4 w-4 text-green-600 dark:text-green-400" />;
-      case 'presentation-maker': return <Presentation className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />;
-      case 'logo-generator': return <Palette className="h-4 w-4 text-pink-600 dark:text-pink-400" />;
-      default: return <Zap className="h-4 w-4" />;
+      case 'facebook': return <Facebook className="h-4 w-4 text-white" />;
+      case 'instagram': return <Instagram className="h-4 w-4 text-white" />;
+      case 'twitter': return <Twitter className="h-4 w-4 text-white" />;
+      case 'youtube': return <Youtube className="h-4 w-4 text-white" />;
+      case 'tiktok': return <div className="w-4 h-4 bg-white rounded flex items-center justify-center text-slate-700 text-xs font-bold">T</div>;
+      case 'blog': return <FileText className="h-4 w-4 text-white" />;
+      case 'product': return <ShoppingBag className="h-4 w-4 text-white" />;
+      case 'ads': return <Megaphone className="h-4 w-4 text-white" />;
+      case 'content-ideas': return <Brain className="h-4 w-4 text-white" />;
+      case 'ad-image-generator': return <Image className="h-4 w-4 text-white" />;
+      case 'video-transcription': return <Video className="h-4 w-4 text-white" />;
+      case 'audio-transcription': return <Mic className="h-4 w-4 text-white" />;
+      case 'language-translation': return <Languages className="h-4 w-4 text-white" />;
+      case 'presentation-maker': return <Presentation className="h-4 w-4 text-white" />;
+      case 'logo-generator': return <Palette className="h-4 w-4 text-white" />;
+      default: return <Zap className="h-4 w-4 text-white" />;
     }
   };
 
@@ -171,7 +171,7 @@ const HistoryPage = ({
 
   const getOutputIcon = (sourceType: string) => {
     if (sourceType.startsWith('agent')) {
-      return <Brain className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
+      return <Brain className="h-4 w-4 text-white" />;
     }
     return getFunctionIcon(sourceType);
   };
@@ -292,24 +292,23 @@ const HistoryPage = ({
   };
 
   return (
-    <div className={`space-y-6 ${commonThemeClasses.pageContainer}`}>
+    <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-2`}>Historie aktivit</h2>
-          <p className={commonThemeClasses.textMuted}>Přehled vašich rozpracovaných a dokončených aktivit</p>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Historie aktivit</h2>
+          <p className="text-gray-600 dark:text-gray-400">Přehled vašich rozpracovaných a dokončených aktivit</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={async () => {
-              // Tuto funkci budeme muset předat z parent komponenty nebo implementovat přes context
               toast({
                 title: "Info",
                 description: "Manuální fetch je dostupný přímo v AI Grafik agentovi",
               });
             }}
-            className="text-xs"
+            className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-full h-9 px-4 text-xs font-medium"
           >
             📥 Načíst z fronty
           </Button>
@@ -317,55 +316,55 @@ const HistoryPage = ({
       </div>
 
       <Tabs value={activeHistoryTab} onValueChange={setActiveHistoryTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 bg-muted border border-border rounded-lg mb-4">
-          <TabsTrigger value="activities" className="flex items-center gap-2">
+        <TabsList className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-full mb-6">
+          <TabsTrigger value="activities" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-700 data-[state=active]:dark:bg-slate-600 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <Brain className="h-4 w-4" />
-            Aktivity uživatele ({userActivities.length})
+            Aktivity ({userActivities.length})
           </TabsTrigger>
-          <TabsTrigger value="outputs" className="flex items-center gap-2">
+          <TabsTrigger value="outputs" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-700 data-[state=active]:dark:bg-slate-600 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <FileText className="h-4 w-4" />
             Výstupy ({getOutputItems().length})
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="activities" className="mt-6">
+        <TabsContent value="activities">
           {isLoadingActivities ? (
-            <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className={commonThemeClasses.textMuted}>Načítám aktivity...</p>
+            <div className="text-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-slate-700 dark:border-slate-400 border-t-transparent mx-auto mb-4"></div>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">Načítám aktivity...</p>
             </div>
           ) : userActivities.length === 0 ? (
-            <div className="text-center py-8">
-              <Brain className={`h-12 w-12 ${commonThemeClasses.textMuted}/60 mx-auto mb-4`} />
-              <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte žádné aktivity</p>
-              <p className={`text-sm ${commonThemeClasses.textMuted}/80`}>
+            <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+              <Brain className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              <p className="text-gray-900 dark:text-white font-semibold mb-2">Zatím nemáte žádné aktivity</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Aktivity se zde zobrazí po nahrání souborů, vytvoření agentů a dalších akcích
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {userActivities.map((activity) => (
-                <Card key={activity.id} className={`${commonThemeClasses.cardHover} transition-shadow cursor-pointer`}>
-                  <CardContent className="p-6">
+                <Card key={activity.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200 rounded-xl cursor-pointer hover:shadow-md">
+                  <CardContent className="p-5">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4 flex-1">
-                        <div className={`flex-shrink-0 p-2 bg-muted rounded-lg`}>
+                        <div className="flex-shrink-0 w-12 h-12 bg-slate-700 dark:bg-slate-600 rounded-xl flex items-center justify-center shadow-sm">
                           {getActivityIcon(activity.activity_type)}
                         </div>
                         
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className={`font-semibold ${commonThemeClasses.headingPrimary}`}>{activity.title}</h3>
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${themeColors.variants.badges.top}`}>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">{activity.title}</h3>
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                               Dokončeno
                             </span>
                           </div>
                           
                           {activity.description && (
-                            <p className={`text-sm ${commonThemeClasses.textMuted} mb-3`}>{activity.description}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{activity.description}</p>
                           )}
                           
-                          <div className={`flex items-center gap-4 text-xs ${commonThemeClasses.textMuted}`}>
+                          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
                             <div className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               <span>
@@ -389,9 +388,9 @@ const HistoryPage = ({
                             size="sm" 
                             variant="default"
                             onClick={() => handleActivityClick(activity)}
-                            className="bg-green-600 hover:bg-green-700 text-white"
+                            className="bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white rounded-full h-9 px-4"
                           >
-                            <Brain className="h-4 w-4 mr-1" />
+                            <Brain className="h-4 w-4 mr-1.5" />
                             Otevřít analýzu
                           </Button>
                         ) : activity.activity_type === 'quick_function' && activity.metadata ? (
@@ -399,8 +398,9 @@ const HistoryPage = ({
                             size="sm" 
                             variant="ghost"
                             onClick={() => handleActivityClick(activity)}
+                            className="rounded-full h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800"
                           >
-                            <Eye className="h-4 w-4 mr-1" />
+                            <Eye className="h-4 w-4 mr-1.5" />
                             Zobrazit výsledek
                           </Button>
                         ) : activity.metadata ? (
@@ -408,8 +408,9 @@ const HistoryPage = ({
                             size="sm" 
                             variant="ghost"
                             onClick={() => handleActivityClick(activity)}
+                            className="rounded-full h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800"
                           >
-                            <Eye className="h-4 w-4 mr-1" />
+                            <Eye className="h-4 w-4 mr-1.5" />
                             Detail
                           </Button>
                         ) : null}
@@ -422,49 +423,41 @@ const HistoryPage = ({
           )}
         </TabsContent>
 
-        <TabsContent value="outputs" className="mt-6">
+        <TabsContent value="outputs">
           {isLoadingHistory ? (
-            <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className={commonThemeClasses.textMuted}>Načítám výstupy...</p>
+            <div className="text-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-slate-700 dark:border-slate-400 border-t-transparent mx-auto mb-4"></div>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">Načítám výstupy...</p>
             </div>
           ) : getOutputItems().length === 0 ? (
-            <div className="text-center py-8">
-              <FileText className={`h-12 w-12 ${commonThemeClasses.textMuted}/60 mx-auto mb-4`} />
-              <p className={`${commonThemeClasses.textMuted} mb-2`}>Zatím nemáte žádné výstupy</p>
-              <p className={`text-sm ${commonThemeClasses.textMuted}/80`}>
+            <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+              <FileText className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              <p className="text-gray-900 dark:text-white font-semibold mb-2">Zatím nemáte žádné výstupy</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Výstupy z agentů a rychlých funkcí se zde zobrazí po jejich použití
               </p>
             </div>
           ) : (
                          <div className="space-y-3">
                {getOutputItems().map((item) => (
-                 <Card key={item.id} className={`${commonThemeClasses.cardHover} transition-all hover:shadow-sm border-l-2 ${
-                   item.type === 'agent_output' 
-                     ? 'border-l-blue-500 hover:border-l-blue-600' 
-                     : 'border-l-green-500 hover:border-l-green-600'
-                 }`}>
-                   <CardContent className="p-4">
-                     <div className="flex items-start gap-3">
-                      <div className={`flex-shrink-0 p-2 bg-muted rounded-lg mt-0.5`}>
+                 <Card key={item.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200 rounded-xl hover:shadow-md">
+                   <CardContent className="p-5">
+                     <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-10 h-10 bg-slate-700 dark:bg-slate-600 rounded-lg flex items-center justify-center shadow-sm">
                         {getOutputIcon(item.source_type)}
                       </div>
                       
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-3 mb-2">
+                        <div className="flex items-start justify-between gap-3 mb-3">
                           <div className="flex-1 min-w-0">
-                            <h3 className={`font-medium ${commonThemeClasses.headingPrimary} text-sm truncate`}>
+                            <h3 className="font-semibold text-gray-900 dark:text-white text-sm truncate mb-2">
                               {item.title}
                             </h3>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                item.type === 'agent_output' 
-                                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                                  : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                              }`}>
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                                 {item.type === 'agent_output' ? 'Agent' : 'Rychlá funkce'}
                               </span>
-                              <span className={`text-xs ${commonThemeClasses.textMuted}`}>
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
                                 {new Date(item.created_at).toLocaleDateString('cs-CZ', {
                                   day: 'numeric',
                                   month: 'short',
@@ -475,12 +468,12 @@ const HistoryPage = ({
                             </div>
                           </div>
                           
-                          <div className="flex gap-1 flex-shrink-0">
+                          <div className="flex gap-1.5 flex-shrink-0">
                             <Button 
                               size="sm" 
                               variant="ghost"
                               onClick={() => viewOutputDetail(item)}
-                              className="text-xs h-7 px-2"
+                              className="text-xs h-8 px-3 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
                             >
                               {item.type === 'quick_function' ? 'Detail' : 'Kopírovat'}
                             </Button>
@@ -495,16 +488,16 @@ const HistoryPage = ({
                                     description: "Obsah byl zkopírován do schránky"
                                   });
                                 }}
-                                className="text-xs h-7 px-2"
+                                className="text-xs h-8 w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 p-0"
                               >
-                                <Copy className="h-3 w-3" />
+                                <Copy className="h-3.5 w-3.5" />
                               </Button>
                             )}
                           </div>
                         </div>
                         
-                                                 <div className={`bg-muted/50 rounded-md p-3 ${commonThemeClasses.textMuted}`}>
-                           <p className="text-xs leading-relaxed overflow-hidden" style={{ 
+                                                 <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                           <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed overflow-hidden" style={{ 
                              display: '-webkit-box', 
                              WebkitLineClamp: 2, 
                              WebkitBoxOrient: 'vertical' 

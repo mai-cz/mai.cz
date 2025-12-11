@@ -79,10 +79,10 @@ const PersonalizedGreeting = ({ user, lastActivity, quickFunctionCount }: Person
 
   return (
     <div className="text-center">
-      <h2 className={`text-2xl font-bold ${commonThemeClasses.headingPrimary} mb-3`}>
+      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
         {greeting}
       </h2>
-      <p className={`${commonThemeClasses.textMuted} text-base leading-relaxed max-w-2xl mx-auto`}>
+      <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed max-w-2xl mx-auto">
         {contextMessage}
       </p>
     </div>

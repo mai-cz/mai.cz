@@ -223,12 +223,12 @@ const NotificationDropdown = () => {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
+        <Button variant="ghost" size="icon" className="relative h-10 w-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Bell className="h-5 w-5 text-gray-700 dark:text-gray-300" />
           {unreadCount > 0 && (
             <Badge 
               variant="destructive" 
-              className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
+              className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-slate-700 dark:bg-slate-600 hover:bg-slate-700 dark:hover:bg-slate-600"
             >
               {unreadCount > 9 ? '9+' : unreadCount}
             </Badge>
