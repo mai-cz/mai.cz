@@ -76,7 +76,7 @@ import NotificationDropdown from "@/components/navigation/NotificationDropdown";
 import CreditsBalance from "@/components/credits/CreditsBalance";
 
 import { ChatWidget } from "@/components/chat/ChatWidget";
-import { WelcomeModal } from "@/components/onboarding/WelcomeModal";
+
 
 import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
 import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
