@@ -219,7 +219,8 @@ const CreateAgentPage = () => {
   const isAgentAvailable = (agent: Agent) => {
     return agent.name === "Monstera Agent" || 
            agent.name === "AI Grafik" ||
-           agent.slug === "ai-grafik";
+           agent.slug === "ai-grafik" ||
+           agent.slug === "analytik";
   };
 
   // Spotify-style Agent Tile Card

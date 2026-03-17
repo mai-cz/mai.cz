@@ -36,6 +36,7 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import MarketplaceProdejceAgent from "./MarketplaceProdejceAgent";
 import GrafikAgent from "./GrafikAgent";
+import AnalytikAgent from "./AnalytikAgent";
 
 
 interface Agent {
@@ -293,6 +294,16 @@ const ConfigureAgentPage = () => {
   if (agent && (agent.slug === 'grafik' || agent.slug === 'ai-grafik')) {
     return (
       <GrafikAgent 
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
+    );
+  }
+
+  // Speciální handling pro Analytik Agenta
+  if (agent && agent.slug === 'analytik') {
+    return (
+      <AnalytikAgent 
         agentSlug={agent.slug}
         onBack={() => navigate("/dashboard/vytvorit-agenta")}
       />

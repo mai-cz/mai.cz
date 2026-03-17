@@ -340,6 +340,92 @@ export type Database = {
         }
         Relationships: []
       }
+      business_analyses: {
+        Row: {
+          analysis_data: Json
+          analysis_metadata: Json | null
+          business_name: string
+          created_at: string | null
+          id: string
+          industry: string
+          location: string | null
+          screenshot_count: number | null
+          source_urls: string[]
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          analysis_data: Json
+          analysis_metadata?: Json | null
+          business_name: string
+          created_at?: string | null
+          id?: string
+          industry: string
+          location?: string | null
+          screenshot_count?: number | null
+          source_urls: string[]
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          analysis_data?: Json
+          analysis_metadata?: Json | null
+          business_name?: string
+          created_at?: string | null
+          id?: string
+          industry?: string
+          location?: string | null
+          screenshot_count?: number | null
+          source_urls?: string[]
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      business_screenshots: {
+        Row: {
+          analysis_id: string | null
+          created_at: string | null
+          device_type: string | null
+          height: number
+          id: string
+          page_type: string | null
+          storage_url: string
+          url: string
+          width: number
+        }
+        Insert: {
+          analysis_id?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          height: number
+          id?: string
+          page_type?: string | null
+          storage_url: string
+          url: string
+          width: number
+        }
+        Update: {
+          analysis_id?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          height?: number
+          id?: string
+          page_type?: string | null
+          storage_url?: string
+          url?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_screenshots_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "business_analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_conversations: {
         Row: {
           created_at: string | null
@@ -2873,3 +2959,4 @@ export const Constants = {
     },
   },
 } as const
+
