@@ -59,7 +59,7 @@ import { useUserActivities } from "@/hooks/useUserActivities";
 import { useSlidePanel } from "@/hooks/useSlidePanel";
 import { useAuthOnboarding } from "@/hooks/useAuthOnboarding";
 import { useUserData } from "@/hooks/useUserData";
-import { useWelcomeModal } from "@/hooks/useWelcomeModal";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
