@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "12.2.3 (519615d)"
+  }
   public: {
     Tables: {
       academy_newsletter: {
@@ -26,165 +31,6 @@ export type Database = {
           id?: string
         }
         Relationships: []
-      }
-      marketplace_analysis_history: {
-        Row: {
-          agent_config: Json
-          analysis_type: string
-          created_at: string | null
-          estimated_results: Json
-          generated_ads: Json
-          generated_platforms: string[]
-          id: string
-          is_public: boolean | null
-          product_analysis: Json
-          product_name: string
-          recommendations: Json
-          share_description: string | null
-          share_title: string | null
-          share_token: string | null
-          shared_at: string | null
-          source_data: Json | null
-          updated_at: string | null
-          uploaded_images: string[] | null
-          user_id: string | null
-        }
-        Insert: {
-          agent_config: Json
-          analysis_type?: string
-          created_at?: string | null
-          estimated_results: Json
-          generated_ads: Json
-          generated_platforms: string[]
-          id?: string
-          is_public?: boolean | null
-          product_analysis: Json
-          product_name: string
-          recommendations: Json
-          share_description?: string | null
-          share_title?: string | null
-          share_token?: string | null
-          shared_at?: string | null
-          source_data?: Json | null
-          updated_at?: string | null
-          uploaded_images?: string[] | null
-          user_id?: string | null
-        }
-        Update: {
-          agent_config?: Json
-          analysis_type?: string
-          created_at?: string | null
-          estimated_results?: Json
-          generated_ads?: Json
-          generated_platforms?: string[]
-          id?: string
-          is_public?: boolean | null
-          product_analysis?: Json
-          product_name?: string
-          recommendations?: Json
-          share_description?: string | null
-          share_title?: string | null
-          share_token?: string | null
-          shared_at?: string | null
-          source_data?: Json | null
-          updated_at?: string | null
-          uploaded_images?: string[] | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      marketplace_posts: {
-        Row: {
-          id: string
-          user_id: string | null
-          analysis_id: string | null
-          platform: string
-          title: string
-          description: string
-          content: string
-          price: number | null
-          category: string | null
-          hashtags: string[] | null
-          images: string[] | null
-          output_format: string
-          language: string | null
-          tone: string | null
-          seo_optimized: boolean | null
-          call_to_action: string | null
-          engagement_data: Json | null
-          is_published: boolean | null
-          published_at: string | null
-          shared_count: number | null
-          view_count: number | null
-          created_at: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          id?: string
-          user_id?: string | null
-          analysis_id?: string | null
-          platform: string
-          title: string
-          description: string
-          content: string
-          price?: number | null
-          category?: string | null
-          hashtags?: string[] | null
-          images?: string[] | null
-          output_format: string
-          language?: string | null
-          tone?: string | null
-          seo_optimized?: boolean | null
-          call_to_action?: string | null
-          engagement_data?: Json | null
-          is_published?: boolean | null
-          published_at?: string | null
-          shared_count?: number | null
-          view_count?: number | null
-          created_at?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          id?: string
-          user_id?: string | null
-          analysis_id?: string | null
-          platform?: string
-          title?: string
-          description?: string
-          content?: string
-          price?: number | null
-          category?: string | null
-          hashtags?: string[] | null
-          images?: string[] | null
-          output_format?: string
-          language?: string | null
-          tone?: string | null
-          seo_optimized?: boolean | null
-          call_to_action?: string | null
-          engagement_data?: Json | null
-          is_published?: boolean | null
-          published_at?: string | null
-          shared_count?: number | null
-          view_count?: number | null
-          created_at?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "marketplace_posts_analysis_id_fkey"
-            columns: ["analysis_id"]
-            isOneToOne: false
-            referencedRelation: "marketplace_analysis_history"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "marketplace_posts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          }
-        ]
       }
       admin_messages: {
         Row: {
@@ -231,6 +77,81 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_user_messages: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          recipient_user_id: string
+          sender_admin_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          recipient_user_id: string
+          sender_admin_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          recipient_user_id?: string
+          sender_admin_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_generation_logs: {
+        Row: {
+          agent_type: string
+          aspect_ratio: string | null
+          created_at: string | null
+          id: string
+          input_description: string
+          models_used: string[]
+          output_type: string
+          style: string | null
+          successful_variants: number
+          total_generation_time: number
+          user_id: string | null
+          variant_count: number
+        }
+        Insert: {
+          agent_type: string
+          aspect_ratio?: string | null
+          created_at?: string | null
+          id?: string
+          input_description: string
+          models_used: string[]
+          output_type: string
+          style?: string | null
+          successful_variants: number
+          total_generation_time: number
+          user_id?: string | null
+          variant_count: number
+        }
+        Update: {
+          agent_type?: string
+          aspect_ratio?: string | null
+          created_at?: string | null
+          id?: string
+          input_description?: string
+          models_used?: string[]
+          output_type?: string
+          style?: string | null
+          successful_variants?: number
+          total_generation_time?: number
+          user_id?: string | null
+          variant_count?: number
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           category: string
@@ -252,6 +173,7 @@ export type Database = {
           updated_at: string | null
           usage_count: number | null
           use_cases: string | null
+          video_url: string | null
           views: number
         }
         Insert: {
@@ -274,6 +196,7 @@ export type Database = {
           updated_at?: string | null
           usage_count?: number | null
           use_cases?: string | null
+          video_url?: string | null
           views?: number
         }
         Update: {
@@ -296,6 +219,7 @@ export type Database = {
           updated_at?: string | null
           usage_count?: number | null
           use_cases?: string | null
+          video_url?: string | null
           views?: number
         }
         Relationships: []
@@ -373,6 +297,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      bug_reports: {
+        Row: {
+          author_avatar: string | null
+          author_name: string
+          category: string
+          created_at: string
+          description: string
+          id: string
+          priority: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          author_avatar?: string | null
+          author_name: string
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          priority: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          author_avatar?: string | null
+          author_name?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          priority?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       chat_conversations: {
         Row: {
@@ -587,7 +553,7 @@ export type Database = {
       community_messages: {
         Row: {
           author_avatar: string | null
-          author_name: string
+          author_name: string | null
           content: string
           created_at: string
           id: string
@@ -595,7 +561,7 @@ export type Database = {
         }
         Insert: {
           author_avatar?: string | null
-          author_name: string
+          author_name?: string | null
           content: string
           created_at?: string
           id?: string
@@ -603,7 +569,7 @@ export type Database = {
         }
         Update: {
           author_avatar?: string | null
-          author_name?: string
+          author_name?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -643,7 +609,7 @@ export type Database = {
       community_posts: {
         Row: {
           author_avatar: string | null
-          author_name: string
+          author_name: string | null
           comments: number
           content: string
           created_at: string
@@ -655,7 +621,7 @@ export type Database = {
         }
         Insert: {
           author_avatar?: string | null
-          author_name: string
+          author_name?: string | null
           comments?: number
           content: string
           created_at?: string
@@ -667,7 +633,7 @@ export type Database = {
         }
         Update: {
           author_avatar?: string | null
-          author_name?: string
+          author_name?: string | null
           comments?: number
           content?: string
           created_at?: string
@@ -928,6 +894,147 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          status: string
+          stripe_session_id: string | null
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          stripe_session_id?: string | null
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          stripe_session_id?: string | null
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      error_logs: {
+        Row: {
+          category: string
+          context: string | null
+          created_at: string | null
+          error_details: Json | null
+          id: string
+          level: string
+          message: string
+          stack_trace: string | null
+          url: string | null
+          user_agent: string | null
+          user_id: string | null
+          user_role: string | null
+        }
+        Insert: {
+          category: string
+          context?: string | null
+          created_at?: string | null
+          error_details?: Json | null
+          id?: string
+          level: string
+          message: string
+          stack_trace?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_role?: string | null
+        }
+        Update: {
+          category?: string
+          context?: string | null
+          created_at?: string | null
+          error_details?: Json | null
+          id?: string
+          level?: string
+          message?: string
+          stack_trace?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_role?: string | null
+        }
+        Relationships: []
+      }
+      grafik_generations: {
+        Row: {
+          aspect_ratio: string | null
+          branding_preference: Json | null
+          created_at: string | null
+          cta_elements: string | null
+          generated_urls: string[] | null
+          id: string
+          image_input_url: string | null
+          is_clothing_tryon: boolean | null
+          output_type: string | null
+          prompt: string
+          style: string | null
+          total_generation_time: number | null
+          updated_at: string | null
+          used_model: string | null
+          user_id: string | null
+          variant_count: number | null
+          visual_keywords: string[] | null
+        }
+        Insert: {
+          aspect_ratio?: string | null
+          branding_preference?: Json | null
+          created_at?: string | null
+          cta_elements?: string | null
+          generated_urls?: string[] | null
+          id?: string
+          image_input_url?: string | null
+          is_clothing_tryon?: boolean | null
+          output_type?: string | null
+          prompt: string
+          style?: string | null
+          total_generation_time?: number | null
+          updated_at?: string | null
+          used_model?: string | null
+          user_id?: string | null
+          variant_count?: number | null
+          visual_keywords?: string[] | null
+        }
+        Update: {
+          aspect_ratio?: string | null
+          branding_preference?: Json | null
+          created_at?: string | null
+          cta_elements?: string | null
+          generated_urls?: string[] | null
+          id?: string
+          image_input_url?: string | null
+          is_clothing_tryon?: boolean | null
+          output_type?: string | null
+          prompt?: string
+          style?: string | null
+          total_generation_time?: number | null
+          updated_at?: string | null
+          used_model?: string | null
+          user_id?: string | null
+          variant_count?: number | null
+          visual_keywords?: string[] | null
+        }
+        Relationships: []
+      }
       guides: {
         Row: {
           category: string
@@ -981,6 +1088,248 @@ export type Database = {
           user_agent?: string | null
         }
         Relationships: []
+      }
+      marketplace_analyses: {
+        Row: {
+          agent_config: Json | null
+          created_at: string | null
+          error_message: string | null
+          generated_ads: Json | null
+          id: string
+          input_data: Json
+          input_type: string
+          product_analysis: Json | null
+          status: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_config?: Json | null
+          created_at?: string | null
+          error_message?: string | null
+          generated_ads?: Json | null
+          id?: string
+          input_data: Json
+          input_type: string
+          product_analysis?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_config?: Json | null
+          created_at?: string | null
+          error_message?: string | null
+          generated_ads?: Json | null
+          id?: string
+          input_data?: Json
+          input_type?: string
+          product_analysis?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_analysis_history: {
+        Row: {
+          agent_config: Json
+          analysis_type: string
+          created_at: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id: string
+          is_public: boolean | null
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          share_description: string | null
+          share_title: string | null
+          share_token: string | null
+          shared_at: string | null
+          source_data: Json | null
+          updated_at: string | null
+          uploaded_images: string[] | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_config: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results: Json
+          generated_ads: Json
+          generated_platforms: string[]
+          id?: string
+          is_public?: boolean | null
+          product_analysis: Json
+          product_name: string
+          recommendations: Json
+          share_description?: string | null
+          share_title?: string | null
+          share_token?: string | null
+          shared_at?: string | null
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_config?: Json
+          analysis_type?: string
+          created_at?: string | null
+          estimated_results?: Json
+          generated_ads?: Json
+          generated_platforms?: string[]
+          id?: string
+          is_public?: boolean | null
+          product_analysis?: Json
+          product_name?: string
+          recommendations?: Json
+          share_description?: string | null
+          share_title?: string | null
+          share_token?: string | null
+          shared_at?: string | null
+          source_data?: Json | null
+          updated_at?: string | null
+          uploaded_images?: string[] | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_configs: {
+        Row: {
+          auto_seo_optimization: boolean | null
+          created_at: string | null
+          custom_tone: string | null
+          id: string
+          is_default: boolean | null
+          language: string | null
+          market_research_enabled: boolean | null
+          name: string
+          platforms: string[]
+          price_analysis_enabled: boolean | null
+          tone: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auto_seo_optimization?: boolean | null
+          created_at?: string | null
+          custom_tone?: string | null
+          id?: string
+          is_default?: boolean | null
+          language?: string | null
+          market_research_enabled?: boolean | null
+          name: string
+          platforms?: string[]
+          price_analysis_enabled?: boolean | null
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auto_seo_optimization?: boolean | null
+          created_at?: string | null
+          custom_tone?: string | null
+          id?: string
+          is_default?: boolean | null
+          language?: string | null
+          market_research_enabled?: boolean | null
+          name?: string
+          platforms?: string[]
+          price_analysis_enabled?: boolean | null
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketplace_posts: {
+        Row: {
+          analysis_id: string | null
+          call_to_action: string | null
+          category: string | null
+          content: string
+          created_at: string | null
+          description: string
+          engagement_data: Json | null
+          hashtags: string[] | null
+          id: string
+          images: string[] | null
+          is_published: boolean | null
+          language: string | null
+          output_format: string
+          platform: string
+          price: number | null
+          published_at: string | null
+          seo_optimized: boolean | null
+          shared_count: number | null
+          title: string
+          tone: string | null
+          updated_at: string | null
+          user_id: string | null
+          view_count: number | null
+        }
+        Insert: {
+          analysis_id?: string | null
+          call_to_action?: string | null
+          category?: string | null
+          content: string
+          created_at?: string | null
+          description: string
+          engagement_data?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          images?: string[] | null
+          is_published?: boolean | null
+          language?: string | null
+          output_format: string
+          platform: string
+          price?: number | null
+          published_at?: string | null
+          seo_optimized?: boolean | null
+          shared_count?: number | null
+          title: string
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          view_count?: number | null
+        }
+        Update: {
+          analysis_id?: string | null
+          call_to_action?: string | null
+          category?: string | null
+          content?: string
+          created_at?: string | null
+          description?: string
+          engagement_data?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          images?: string[] | null
+          is_published?: boolean | null
+          language?: string | null
+          output_format?: string
+          platform?: string
+          price?: number | null
+          published_at?: string | null
+          seo_optimized?: boolean | null
+          shared_count?: number | null
+          title?: string
+          tone?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_posts_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_analysis_history"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       news_articles: {
         Row: {
@@ -1314,6 +1663,146 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          max_agents: number | null
+          max_storage_gb: number | null
+          monthly_credits: number | null
+          name: string
+          price_monthly: number
+          price_yearly: number | null
+          stripe_price_id_monthly: string | null
+          stripe_price_id_yearly: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id: string
+          is_active?: boolean | null
+          max_agents?: number | null
+          max_storage_gb?: number | null
+          monthly_credits?: number | null
+          name: string
+          price_monthly?: number
+          price_yearly?: number | null
+          stripe_price_id_monthly?: string | null
+          stripe_price_id_yearly?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          max_agents?: number | null
+          max_storage_gb?: number | null
+          monthly_credits?: number | null
+          name?: string
+          price_monthly?: number
+          price_yearly?: number | null
+          stripe_price_id_monthly?: string | null
+          stripe_price_id_yearly?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      subscription_transactions: {
+        Row: {
+          amount: number | null
+          created_at: string
+          currency: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+          status: string
+          stripe_event_id: string | null
+          subscription_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          status?: string
+          stripe_event_id?: string | null
+          subscription_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          status?: string
+          stripe_event_id?: string | null
+          subscription_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_transactions_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "user_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string | null
+          email: string
+          expires_at: string | null
+          id: string
+          invited_at: string | null
+          invited_by: string
+          message: string | null
+          revoked_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string | null
+          email: string
+          expires_at?: string | null
+          id?: string
+          invited_at?: string | null
+          invited_by: string
+          message?: string | null
+          revoked_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string | null
+          email?: string
+          expires_at?: string | null
+          id?: string
+          invited_at?: string | null
+          invited_by?: string
+          message?: string | null
+          revoked_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       tutorials: {
         Row: {
           category: string
@@ -1350,6 +1839,87 @@ export type Database = {
         }
         Relationships: []
       }
+      use_case_submissions: {
+        Row: {
+          author_avatar: string | null
+          author_name: string
+          category: string
+          challenges: string | null
+          company: string | null
+          contact_info: string | null
+          cost_saved: string | null
+          created_at: string
+          description: string
+          id: string
+          implementation_time: string | null
+          industry: string | null
+          is_featured: boolean | null
+          likes: number | null
+          recommendations: string | null
+          results: string | null
+          roi_achieved: string | null
+          status: string | null
+          time_saved: string | null
+          title: string
+          tools_used: string[] | null
+          updated_at: string
+          user_id: string | null
+          views: number | null
+        }
+        Insert: {
+          author_avatar?: string | null
+          author_name: string
+          category: string
+          challenges?: string | null
+          company?: string | null
+          contact_info?: string | null
+          cost_saved?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          implementation_time?: string | null
+          industry?: string | null
+          is_featured?: boolean | null
+          likes?: number | null
+          recommendations?: string | null
+          results?: string | null
+          roi_achieved?: string | null
+          status?: string | null
+          time_saved?: string | null
+          title: string
+          tools_used?: string[] | null
+          updated_at?: string
+          user_id?: string | null
+          views?: number | null
+        }
+        Update: {
+          author_avatar?: string | null
+          author_name?: string
+          category?: string
+          challenges?: string | null
+          company?: string | null
+          contact_info?: string | null
+          cost_saved?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          implementation_time?: string | null
+          industry?: string | null
+          is_featured?: boolean | null
+          likes?: number | null
+          recommendations?: string | null
+          results?: string | null
+          roi_achieved?: string | null
+          status?: string | null
+          time_saved?: string | null
+          title?: string
+          tools_used?: string[] | null
+          updated_at?: string
+          user_id?: string | null
+          views?: number | null
+        }
+        Relationships: []
+      }
       user_activities: {
         Row: {
           activity_type: string
@@ -1376,6 +1946,138 @@ export type Database = {
           id?: string
           metadata?: Json | null
           title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_brand_contexts: {
+        Row: {
+          additional_info: string | null
+          analysis_depth: string | null
+          analysis_result: Json | null
+          brand_archetype: string | null
+          brand_essence: string | null
+          brand_personality: string | null
+          brand_psychology: string | null
+          communication_patterns: string | null
+          company_name: string | null
+          competitive_positioning: string | null
+          competitors: string | null
+          created_at: string | null
+          cta_style: string | null
+          description: string | null
+          emotional_triggers: string[] | null
+          id: string
+          images_analysis_results: string | null
+          industry: string | null
+          keywords: string[] | null
+          platform_recommendations: Json | null
+          target_audience: string | null
+          tone_summary: string | null
+          updated_at: string | null
+          uploaded_documents: Json | null
+          uploaded_images: Json | null
+          user_id: string
+          values: string | null
+          visual_identity_analysis: string | null
+          website_url: string | null
+          xml_feed_url: string | null
+        }
+        Insert: {
+          additional_info?: string | null
+          analysis_depth?: string | null
+          analysis_result?: Json | null
+          brand_archetype?: string | null
+          brand_essence?: string | null
+          brand_personality?: string | null
+          brand_psychology?: string | null
+          communication_patterns?: string | null
+          company_name?: string | null
+          competitive_positioning?: string | null
+          competitors?: string | null
+          created_at?: string | null
+          cta_style?: string | null
+          description?: string | null
+          emotional_triggers?: string[] | null
+          id?: string
+          images_analysis_results?: string | null
+          industry?: string | null
+          keywords?: string[] | null
+          platform_recommendations?: Json | null
+          target_audience?: string | null
+          tone_summary?: string | null
+          updated_at?: string | null
+          uploaded_documents?: Json | null
+          uploaded_images?: Json | null
+          user_id: string
+          values?: string | null
+          visual_identity_analysis?: string | null
+          website_url?: string | null
+          xml_feed_url?: string | null
+        }
+        Update: {
+          additional_info?: string | null
+          analysis_depth?: string | null
+          analysis_result?: Json | null
+          brand_archetype?: string | null
+          brand_essence?: string | null
+          brand_personality?: string | null
+          brand_psychology?: string | null
+          communication_patterns?: string | null
+          company_name?: string | null
+          competitive_positioning?: string | null
+          competitors?: string | null
+          created_at?: string | null
+          cta_style?: string | null
+          description?: string | null
+          emotional_triggers?: string[] | null
+          id?: string
+          images_analysis_results?: string | null
+          industry?: string | null
+          keywords?: string[] | null
+          platform_recommendations?: Json | null
+          target_audience?: string | null
+          tone_summary?: string | null
+          updated_at?: string | null
+          uploaded_documents?: Json | null
+          uploaded_images?: Json | null
+          user_id?: string
+          values?: string | null
+          visual_identity_analysis?: string | null
+          website_url?: string | null
+          xml_feed_url?: string | null
+        }
+        Relationships: []
+      }
+      user_credits: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          last_reset_date: string | null
+          monthly_limit: number | null
+          monthly_used: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          last_reset_date?: string | null
+          monthly_limit?: number | null
+          monthly_used?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          last_reset_date?: string | null
+          monthly_limit?: number | null
+          monthly_used?: number | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -1473,8 +2175,9 @@ export type Database = {
           updated_at: string | null
           use_cases: string[] | null
           user_id: string
-                      visual_analysis: Json | null
-            work_style: string | null
+          user_industry: string | null
+          visual_analysis: Json | null
+          work_style: string | null
         }
         Insert: {
           ai_preference?: string | null
@@ -1494,8 +2197,9 @@ export type Database = {
           updated_at?: string | null
           use_cases?: string[] | null
           user_id: string
-                      visual_analysis?: Json | null
-            work_style?: string | null
+          user_industry?: string | null
+          visual_analysis?: Json | null
+          work_style?: string | null
         }
         Update: {
           ai_preference?: string | null
@@ -1515,8 +2219,9 @@ export type Database = {
           updated_at?: string | null
           use_cases?: string[] | null
           user_id?: string
-                      visual_analysis?: Json | null
-            work_style?: string | null
+          user_industry?: string | null
+          visual_analysis?: Json | null
+          work_style?: string | null
         }
         Relationships: []
       }
@@ -1524,19 +2229,79 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          is_blocked: boolean | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
           created_at?: string | null
           id?: string
+          is_blocked?: boolean | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           created_at?: string | null
           id?: string
+          is_blocked?: boolean | null
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          cancelled_at: string | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          expires_at: string | null
+          id: string
+          metadata: Json | null
+          plan_id: string | null
+          started_at: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_type: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          plan_id?: string | null
+          started_at?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_type?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          plan_id?: string | null
+          started_at?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_type?: string
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -1607,6 +2372,194 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicle_images: {
+        Row: {
+          ai_analysis: Json | null
+          created_at: string | null
+          file_size: number | null
+          filename: string
+          height: number | null
+          id: string
+          mime_type: string | null
+          original_filename: string | null
+          public_url: string | null
+          status: string | null
+          storage_path: string
+          updated_at: string | null
+          upload_order: number | null
+          user_id: string
+          vehicle_listing_id: string
+          width: number | null
+        }
+        Insert: {
+          ai_analysis?: Json | null
+          created_at?: string | null
+          file_size?: number | null
+          filename: string
+          height?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          public_url?: string | null
+          status?: string | null
+          storage_path: string
+          updated_at?: string | null
+          upload_order?: number | null
+          user_id: string
+          vehicle_listing_id: string
+          width?: number | null
+        }
+        Update: {
+          ai_analysis?: Json | null
+          created_at?: string | null
+          file_size?: number | null
+          filename?: string
+          height?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          public_url?: string | null
+          status?: string | null
+          storage_path?: string
+          updated_at?: string | null
+          upload_order?: number | null
+          user_id?: string
+          vehicle_listing_id?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_images_vehicle_listing_id_fkey"
+            columns: ["vehicle_listing_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_listings: {
+        Row: {
+          condition: string
+          confidence_score: number | null
+          created_at: string | null
+          generated_content: string | null
+          generation_metadata: Json | null
+          highlights: string[] | null
+          id: string
+          image_analysis: Json | null
+          is_public: boolean | null
+          platform_listings: Json
+          price: string
+          selling_reason: string | null
+          share_token: string | null
+          shared_at: string | null
+          status: string | null
+          target_platforms: string[]
+          updated_at: string | null
+          urgency: string | null
+          user_id: string
+          vehicle_brand: string | null
+          vehicle_images: Json | null
+          vehicle_model: string | null
+          vehicle_type: string
+          vehicle_year: string | null
+        }
+        Insert: {
+          condition: string
+          confidence_score?: number | null
+          created_at?: string | null
+          generated_content?: string | null
+          generation_metadata?: Json | null
+          highlights?: string[] | null
+          id?: string
+          image_analysis?: Json | null
+          is_public?: boolean | null
+          platform_listings?: Json
+          price: string
+          selling_reason?: string | null
+          share_token?: string | null
+          shared_at?: string | null
+          status?: string | null
+          target_platforms?: string[]
+          updated_at?: string | null
+          urgency?: string | null
+          user_id: string
+          vehicle_brand?: string | null
+          vehicle_images?: Json | null
+          vehicle_model?: string | null
+          vehicle_type?: string
+          vehicle_year?: string | null
+        }
+        Update: {
+          condition?: string
+          confidence_score?: number | null
+          created_at?: string | null
+          generated_content?: string | null
+          generation_metadata?: Json | null
+          highlights?: string[] | null
+          id?: string
+          image_analysis?: Json | null
+          is_public?: boolean | null
+          platform_listings?: Json
+          price?: string
+          selling_reason?: string | null
+          share_token?: string | null
+          shared_at?: string | null
+          status?: string | null
+          target_platforms?: string[]
+          updated_at?: string | null
+          urgency?: string | null
+          user_id?: string
+          vehicle_brand?: string | null
+          vehicle_images?: Json | null
+          vehicle_model?: string | null
+          vehicle_type?: string
+          vehicle_year?: string | null
+        }
+        Relationships: []
+      }
+      video_generation_jobs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          id: number
+          job_id: string
+          model_used: string
+          prompt: string
+          result_url: string | null
+          status: string
+          updated_at: string | null
+          user_id: string
+          variant_index: number
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: number
+          job_id: string
+          model_used: string
+          prompt: string
+          result_url?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id: string
+          variant_index: number
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: number
+          job_id?: string
+          model_used?: string
+          prompt?: string
+          result_url?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+          variant_index?: number
+        }
+        Relationships: []
+      }
       views: {
         Row: {
           created_at: string | null
@@ -1661,39 +2614,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_credits: {
-        Row: {
-          balance: number
-          created_at: string
-          id: string
-          updated_at: string
-          user_id: string
-          monthly_limit: number
-          monthly_used: number
-          last_reset_date: string
-        }
-        Insert: {
-          balance?: number
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id: string
-          monthly_limit?: number
-          monthly_used?: number
-          last_reset_date?: string
-        }
-        Update: {
-          balance?: number
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id?: string
-          monthly_limit?: number
-          monthly_used?: number
-          last_reset_date?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       community_stats: {
@@ -1706,19 +2626,117 @@ export type Database = {
       }
     }
     Functions: {
-      allow_storage_access: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
+      allow_storage_access: { Args: never; Returns: boolean }
+      cleanup_old_error_logs: { Args: { cutoff_date: string }; Returns: number }
+      get_admin_users_data: {
+        Args: never
+        Returns: {
+          ai_preference: string
+          avatar_url: string
+          company: string
+          company_name: string
+          company_size: string
+          created_at: string
+          credits_balance: number
+          credits_monthly_limit: number
+          credits_monthly_used: number
+          email: string
+          email_confirmed_at: string
+          email_verified: boolean
+          experience_level: string
+          first_name: string
+          goals: string[]
+          industry: string
+          is_active: boolean
+          is_blocked: boolean
+          last_name: string
+          last_sign_in_at: string
+          name: string
+          onboarding_completed: string
+          onboarding_phone: string
+          phone: string
+          phone_verified: boolean
+          problems_expectations: string
+          role: string
+          subscription_expires_at: string
+          subscription_status: string
+          subscription_type: string
+          user_id: string
+          user_industry: string
+          website: string
+          work_style: string
+        }[]
+      }
+      get_error_logs: {
+        Args: {
+          category_filter?: string
+          end_date?: string
+          level_filter?: string
+          limit_count?: number
+          start_date?: string
+        }
+        Returns: {
+          category: string
+          context: string
+          created_at: string
+          error_details: Json
+          id: string
+          level: string
+          message: string
+          stack_trace: string
+          url: string
+          user_agent: string
+          user_id: string
+          user_role: string
+        }[]
+      }
+      get_error_statistics: {
+        Args: { days_count?: number; start_date: string }
+        Returns: Json
+      }
+      get_user_display_name_client: {
+        Args: { user_id: string }
+        Returns: string
       }
       has_role: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
         }
         Returns: boolean
       }
       increment_agent_views: {
         Args: { agent_slug: string }
+        Returns: undefined
+      }
+      increment_post_share_count: {
+        Args: { post_id: string }
+        Returns: undefined
+      }
+      increment_post_view_count: {
+        Args: { post_id: string }
+        Returns: undefined
+      }
+      is_admin: { Args: never; Returns: boolean }
+      log_error: {
+        Args: {
+          category: string
+          context?: string
+          created_at?: string
+          error_details?: string
+          level: string
+          message: string
+          stack_trace?: string
+          url?: string
+          user_agent?: string
+          user_id?: string
+          user_role?: string
+        }
+        Returns: undefined
+      }
+      reset_monthly_credits: { Args: never; Returns: number }
+      sync_user_credits_with_subscription: {
+        Args: { p_monthly_credits: number; p_user_id: string }
         Returns: undefined
       }
     }
@@ -1731,21 +2749,25 @@ export type Database = {
   }
 }
 
-type DefaultSchema = Database[Extract<keyof Database, "public">]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
@@ -1763,14 +2785,16 @@ export type Tables<
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
@@ -1786,14 +2810,16 @@ export type TablesInsert<
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
@@ -1809,14 +2835,16 @@ export type TablesUpdate<
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
@@ -1824,14 +2852,16 @@ export type Enums<
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
