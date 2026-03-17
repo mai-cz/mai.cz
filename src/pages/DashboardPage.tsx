@@ -149,8 +149,6 @@ const DashboardPage = () => {
   // Extract slide panel functionality to custom hook
   const { slidePanel, openSlidePanel, closeSlidePanel } = useSlidePanel();
 
-  // Extract welcome modal functionality to custom hook
-  const { showWelcomeModal, handleWelcomeModalClose } = useWelcomeModal(user, userOnboardingData);
 
   const [selectedHistoryItem, setSelectedHistoryItem] = useState<QuickFunctionHistory | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
