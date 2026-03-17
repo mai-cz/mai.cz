@@ -526,13 +526,6 @@ const DashboardPage = () => {
         preFilledData={slidePanel.preFilledData}
       />
 
-      {/* Welcome Modal */}
-      {showWelcomeModal && (
-        <WelcomeModal
-          user={user}
-          onClose={handleWelcomeModalClose}
-        />
-      )}
     </div>
   );
 };
