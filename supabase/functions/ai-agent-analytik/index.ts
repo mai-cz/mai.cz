@@ -45,9 +45,15 @@ Deno.serve(async (req: Request) => {
     console.log('Starting analysis for:', urls[0]);
     const startTime = Date.now();
 
-    // Scraping všech URLs
-    console.log('🔍 Scraping URLs...');
-    const scrapedData = await scrapeUrls(urls);
+    // Získání sitemapy a všech podstránek
+    console.log('🗺️ Discovering sitemap...');
+    const allUrls = await discoverAllPages(urls[0]);
+    console.log(`📊 Found ${allUrls.length} pages total`);
+    
+    // Scraping všech URLs (omezeno na prvních 10 pro rychlost)
+    const urlsToScrape = allUrls.slice(0, 10);
+    console.log(`🔍 Scraping ${urlsToScrape.length} pages...`);
+    const scrapedData = await scrapeUrls(urlsToScrape);
     
     if (scrapedData.length === 0) {
       throw new Error('Nepodařilo se získat data z žádné URL');
@@ -85,6 +91,8 @@ Deno.serve(async (req: Request) => {
         screenshot_count: screenshots.length,
         analysis_metadata: {
           total_pages_analyzed: scrapedData.length,
+          total_pages_discovered: allUrls.length,
+          discovered_urls: allUrls,
           analysis_time: Date.now() - startTime,
           confidence_score: 85,
           last_updated: new Date().toISOString()
@@ -135,6 +143,8 @@ Deno.serve(async (req: Request) => {
       screenshots: screenshots,
       metadata: {
         total_pages_analyzed: scrapedData.length,
+        total_pages_discovered: allUrls.length,
+        discovered_urls: allUrls,
         analysis_time: Date.now() - startTime,
         confidence_score: 85,
         screenshot_count: screenshots.length
@@ -155,6 +165,137 @@ Deno.serve(async (req: Request) => {
     });
   }
 });
+
+async function discoverAllPages(baseUrl: string): Promise<string[]> {
+  const discoveredUrls = new Set<string>([baseUrl]);
+  
+  try {
+    const urlObj = new URL(baseUrl);
+    const domain = urlObj.origin;
+    
+    // 1. Zkus najít sitemap.xml
+    const sitemapUrls = await fetchSitemap(domain);
+    if (sitemapUrls.length > 0) {
+      console.log(`✅ Found ${sitemapUrls.length} URLs in sitemap.xml`);
+      sitemapUrls.forEach(url => discoveredUrls.add(url));
+      return Array.from(discoveredUrls);
+    }
+    
+    // 2. Pokud sitemap neexistuje, scrapuj homepage a najdi odkazy
+    console.log('⚠️ No sitemap found, crawling homepage for links...');
+    const homeUrls = await crawlPageForLinks(baseUrl, domain);
+    homeUrls.forEach(url => discoveredUrls.add(url));
+    
+    console.log(`✅ Discovered ${discoveredUrls.size} unique URLs`);
+    return Array.from(discoveredUrls);
+    
+  } catch (error) {
+    console.error('Error discovering pages:', error.message);
+    return [baseUrl]; // Fallback na základní URL
+  }
+}
+
+async function fetchSitemap(domain: string): Promise<string[]> {
+  const sitemapUrls = [
+    `${domain}/sitemap.xml`,
+    `${domain}/sitemap_index.xml`,
+    `${domain}/sitemap-index.xml`,
+    `${domain}/wp-sitemap.xml`, // WordPress
+  ];
+  
+  for (const sitemapUrl of sitemapUrls) {
+    try {
+      console.log(`🔍 Checking: ${sitemapUrl}`);
+      const response = await fetch(sitemapUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+      
+      if (!response.ok) continue;
+      
+      const xml = await response.text();
+      const urls = parseSitemapXml(xml);
+      
+      if (urls.length > 0) {
+        return urls;
+      }
+    } catch (error) {
+      // Pokračuj na další sitemap URL
+      continue;
+    }
+  }
+  
+  return [];
+}
+
+function parseSitemapXml(xml: string): string[] {
+  const urls: string[] = [];
+  
+  // Regex pro extrakci <loc> tagů
+  const locRegex = /<loc>(.*?)<\/loc>/g;
+  let match;
+  
+  while ((match = locRegex.exec(xml)) !== null) {
+    const url = match[1].trim();
+    if (url && url.startsWith('http')) {
+      urls.push(url);
+    }
+  }
+  
+  return urls;
+}
+
+async function crawlPageForLinks(url: string, domain: string): Promise<string[]> {
+  const urls = new Set<string>([url]);
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+    
+    if (!response.ok) return Array.from(urls);
+    
+    const html = await response.text();
+    
+    // Extrahuj všechny odkazy z HTML
+    const linkRegex = /<a[^>]+href=["']([^"']+)["']/gi;
+    let match;
+    
+    while ((match = linkRegex.exec(html)) !== null) {
+      let href = match[1].trim();
+      
+      // Přeskoč anchory, javascript a mailto
+      if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) {
+        continue;
+      }
+      
+      // Konvertuj relativní URL na absolutní
+      try {
+        const absoluteUrl = new URL(href, url);
+        
+        // Pouze odkazy ze stejné domény
+        if (absoluteUrl.origin === domain) {
+          // Odstraň hash a query parametry pro čistší URL
+          const cleanUrl = `${absoluteUrl.origin}${absoluteUrl.pathname}`;
+          urls.add(cleanUrl);
+        }
+      } catch {
+        // Ignoruj nevalidní URLs
+        continue;
+      }
+    }
+    
+  } catch (error) {
+    console.error('Error crawling page:', error.message);
+  }
+  
+  return Array.from(urls);
+}
 
 async function scrapeUrls(urls: string[]): Promise<Array<{ url: string; html: string; title: string }>> {
   const results = [];
@@ -208,36 +349,163 @@ async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: str
     return `URL: ${data.url}\nTITLE: ${data.title}\n\nHTML:\n${cleanHtml}`;
   }).join('\n\n---\n\n');
 
-  const prompt = `Analyzuj následující webové stránky firmy a extrahuj strukturované business informace.
+  const prompt = `Analyzuj následující webové stránky firmy a extrahuj VŠECHNY informace potřebné pro redesign webu a prodej.
 
 ${htmlContent}
 
 Vrať odpověď POUZE jako validní JSON objekt v tomto formátu:
 {
   "business_name": "název firmy",
+  "tagline": "hlavní slogan/motto firmy",
   "industry": "odvětví/obor podnikání",
   "location": "město, kraj nebo region",
-  "services": ["služba 1", "služba 2", "služba 3"],
-  "usp": ["unikátní prodejní argument 1", "USP 2", "USP 3"],
+  "about": "detailní popis firmy - co dělá, poslání, vize, hodnoty",
+  "founded_year": "rok založení",
+  "company_size": "velikost firmy",
+  "brand_identity": {
+    "tone_of_voice": "tón komunikace (profesionální/přátelský/moderní/konzervativní)",
+    "brand_values": ["hodnota 1", "hodnota 2", "hodnota 3"],
+    "brand_personality": "osobnost značky",
+    "target_emotion": "jakou emoci chce značka vyvolat"
+  },
+  "visual_identity": {
+    "primary_colors": ["#hex1", "#hex2"],
+    "logo_description": "popis loga pokud je viditelné",
+    "design_style": "styl designu (minimalistický/moderní/klasický/playful)",
+    "imagery_style": "styl fotek/grafiky"
+  },
+  "services": [
+    {
+      "name": "název služby",
+      "description": "popis služby",
+      "benefits": ["benefit 1", "benefit 2"],
+      "price_range": "cenové rozpětí"
+    }
+  ],
+  "products": [
+    {
+      "name": "název produktu",
+      "description": "popis produktu",
+      "features": ["feature 1", "feature 2"],
+      "price": "cena"
+    }
+  ],
+  "usp": ["hlavní konkurenční výhoda 1", "výhoda 2", "výhoda 3"],
+  "value_proposition": "hlavní hodnotová nabídka - proč si vybrat tuto firmu",
+  "target_audience": [
+    {
+      "segment": "název segmentu",
+      "description": "popis cílové skupiny",
+      "pain_points": ["problém 1", "problém 2"]
+    }
+  ],
+  "pricing": {
+    "model": "cenový model",
+    "range": "cenové rozpětí",
+    "currency": "měna",
+    "payment_options": ["možnost 1", "možnost 2"]
+  },
   "contact": {
     "phone": "telefon",
     "email": "email",
-    "address": "adresa",
+    "address": "úplná adresa",
     "website": "web",
+    "opening_hours": "otevírací doba",
+    "response_time": "doba odezvy",
     "social_media": {
       "facebook": "url",
       "instagram": "url",
-      "linkedin": "url"
+      "linkedin": "url",
+      "twitter": "url",
+      "youtube": "url",
+      "tiktok": "url"
     }
   },
-  "process": ["krok 1 procesu", "krok 2", "krok 3"]
+  "team": [
+    {
+      "name": "jméno",
+      "role": "pozice",
+      "bio": "krátké bio"
+    }
+  ],
+  "testimonials": [
+    {
+      "author": "jméno klienta",
+      "company": "firma",
+      "text": "text reference",
+      "rating": "hodnocení"
+    }
+  ],
+  "case_studies": [
+    {
+      "title": "název projektu",
+      "client": "klient",
+      "challenge": "výzva",
+      "solution": "řešení",
+      "results": "výsledky"
+    }
+  ],
+  "certifications": ["certifikace 1", "ocenění 1"],
+  "technologies": ["technologie 1", "nástroj 2"],
+  "partners": ["partner 1", "partner 2"],
+  "stats": {
+    "years_in_business": "počet let na trhu",
+    "clients_served": "počet klientů",
+    "projects_completed": "počet projektů",
+    "satisfaction_rate": "míra spokojenosti"
+  },
+  "process": [
+    {
+      "step": 1,
+      "title": "název kroku",
+      "description": "popis kroku"
+    }
+  ],
+  "guarantees": ["záruka 1", "záruka 2"],
+  "delivery_time": "doba dodání",
+  "coverage_area": "oblast působnosti",
+  "languages": ["jazyk 1", "jazyk 2"],
+  "payment_methods": ["způsob platby 1", "způsob platby 2"],
+  "cta": {
+    "primary": "hlavní call-to-action text",
+    "secondary": "sekundární CTA",
+    "urgency": "urgentní zpráva pokud existuje"
+  },
+  "content_sections": [
+    {
+      "section_name": "název sekce",
+      "headline": "nadpis",
+      "content": "obsah",
+      "cta": "call to action"
+    }
+  ],
+  "seo": {
+    "meta_title": "title tag",
+    "meta_description": "meta popis",
+    "keywords": ["keyword 1", "keyword 2", "keyword 3"],
+    "h1_headlines": ["hlavní nadpis 1", "nadpis 2"]
+  },
+  "competitive_advantages": ["výhoda oproti konkurenci 1", "výhoda 2"],
+  "awards": ["ocenění 1", "ocenění 2"],
+  "media_mentions": ["zmínka v médiích 1", "zmínka 2"],
+  "blog_topics": ["téma blogu 1", "téma 2"],
+  "faq": [
+    {
+      "question": "otázka",
+      "answer": "odpověď"
+    }
+  ]
 }
 
-DŮLEŽITÉ:
-- Vrať POUZE JSON objekt, žádný další text
-- Pokud nějakou informaci nenajdeš, použij null nebo prázdné pole []
-- Buď konkrétní a přesný
-- Extrahuj reálné hodnoty z HTML obsahu`;
+KRITICKY DŮLEŽITÉ PRO REDESIGN:
+- Extrahuj VŠECHNY texty, nadpisy, slogany - budou použity pro nový web
+- Identifikuj hlavní call-to-action a konverzní prvky
+- Zaměř se na hodnotovou nabídku a benefity pro zákazníka
+- Zachyť tón komunikace a brand personality
+- Najdi všechny reference, čísla, statistiky - důkazy důvěryhodnosti
+- Extrahuj strukturu obsahu - jaké sekce web má
+- Pokud něco nenajdeš, použij null nebo []
+- Buď maximálně detailní - tyto data použijeme pro vytvoření nového webu`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {

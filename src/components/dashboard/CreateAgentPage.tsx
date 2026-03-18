@@ -72,17 +72,18 @@ const CreateAgentPage = () => {
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
     "AI Grafik": { newName: "AI Grafik", order: 1 },
-    "Monstera Agent": { newName: "Monstera Agent", order: 2 },
-    "Marketplace Prodejce": { newName: "Monstera Agent", order: 2 },
-    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
-    "Sociální Showman": { newName: "Sociální showman", order: 4 },
-    "E-shop Copy Architect": { newName: "E-shop Mág", order: 5 },
-    "Reklamní Komando": { newName: "Reklamní komando", order: 6 },
-    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 7 },
-    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 8 },
-    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 9 },
-    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 10 },
-    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 11 }
+    "AI Analytik": { newName: "AI Analytik", order: 2 },
+    "Monstera Agent": { newName: "Monstera Agent", order: 3 },
+    "Marketplace Prodejce": { newName: "Monstera Agent", order: 3 },
+    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 4 },
+    "Sociální Showman": { newName: "Sociální showman", order: 5 },
+    "E-shop Copy Architect": { newName: "E-shop Mág", order: 6 },
+    "Reklamní Komando": { newName: "Reklamní komando", order: 7 },
+    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 8 },
+    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 9 },
+    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 10 },
+    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 11 },
+    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 12 }
   };
 
   // Categories with full transparency in light mode

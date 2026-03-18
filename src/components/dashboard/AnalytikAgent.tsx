@@ -53,6 +53,7 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
   const [isUspOpen, setIsUspOpen] = useState(true);
   const [isProcessOpen, setIsProcessOpen] = useState(false);
   const [isScreenshotsOpen, setIsScreenshotsOpen] = useState(true);
+  const [isSitemapOpen, setIsSitemapOpen] = useState(true);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -100,8 +101,17 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
       return;
     }
 
-    const validUrls = urls.filter(url => url.trim() !== '');
-    
+    const validUrls = urls
+      .filter(url => url.trim() !== '')
+      .map(url => {
+        const trimmedUrl = url.trim();
+        // Automaticky přidej https:// pokud chybí protokol
+        if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
+          return `https://${trimmedUrl}`;
+        }
+        return trimmedUrl;
+      });
+
     if (validUrls.length === 0) {
       toast({
         title: "Chyba",
@@ -660,28 +670,34 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
 
                   {/* Metadata */}
-                  <div className="grid grid-cols-4 gap-4 p-4 bg-muted rounded-lg">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4 p-4 bg-muted rounded-lg">
                     <div>
-                      <p className="text-xs text-muted-foreground">Analyzováno stránek</p>
-                      <p className="text-lg font-bold">
+                      <p className="text-xs text-muted-foreground">Nalezeno stránek</p>
+                      <p className="text-lg font-bold text-blue-600">
+                        {analysisResult.analysis_metadata.total_pages_discovered || analysisResult.analysis_metadata.total_pages_analyzed}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Analyzováno</p>
+                      <p className="text-lg font-bold text-green-600">
                         {analysisResult.analysis_metadata.total_pages_analyzed}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Screenshoty</p>
-                      <p className="text-lg font-bold">
+                      <p className="text-lg font-bold text-purple-600">
                         {analysisResult.screenshots.length}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Čas analýzy</p>
-                      <p className="text-lg font-bold">
+                      <p className="text-lg font-bold text-orange-600">
                         {Math.round(analysisResult.analysis_metadata.analysis_time / 1000)}s
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Důvěryhodnost</p>
-                      <p className="text-lg font-bold">
+                      <p className="text-lg font-bold text-emerald-600">
                         {analysisResult.analysis_metadata.confidence_score}%
                       </p>
                     </div>
@@ -818,12 +834,20 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                   <CollapsibleContent>
                     <CardContent>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {analysisResult.business_analysis.services.map((service, index) => (
-                          <div key={index} className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                            <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                            <span className="text-sm">{service}</span>
-                          </div>
-                        ))}
+                        {analysisResult.business_analysis.services.map((service, index) => {
+                          const serviceName = typeof service === 'string' ? service : service.name;
+                          const serviceDesc = typeof service === 'object' && service.description ? service.description : null;
+                          
+                          return (
+                            <div key={index} className="flex items-start gap-2 p-3 bg-muted rounded-lg">
+                              <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                              <div>
+                                <span className="text-sm font-medium">{serviceName}</span>
+                                {serviceDesc && <p className="text-xs text-muted-foreground mt-1">{serviceDesc}</p>}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </CardContent>
                   </CollapsibleContent>
@@ -877,14 +901,22 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                     <CollapsibleContent>
                       <CardContent>
                         <div className="space-y-3">
-                          {analysisResult.business_analysis.process.map((step, index) => (
-                            <div key={index} className="flex items-start gap-3">
-                              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
-                                {index + 1}
+                          {analysisResult.business_analysis.process.map((step, index) => {
+                            const stepTitle = typeof step === 'string' ? step : step.title;
+                            const stepDesc = typeof step === 'object' && step.description ? step.description : null;
+                            
+                            return (
+                              <div key={index} className="flex items-start gap-3">
+                                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                                  {index + 1}
+                                </div>
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium">{stepTitle}</p>
+                                  {stepDesc && <p className="text-xs text-muted-foreground mt-1">{stepDesc}</p>}
+                                </div>
                               </div>
-                              <p className="text-sm pt-0.5">{step}</p>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </CardContent>
                     </CollapsibleContent>
@@ -946,6 +978,61 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                 </Collapsible>
               )}
 
+              {/* Sitemap / Discovered URLs */}
+              {analysisResult.analysis_metadata?.discovered_urls && analysisResult.analysis_metadata.discovered_urls.length > 0 && (
+                <Collapsible open={isSitemapOpen} onOpenChange={setIsSitemapOpen}>
+                  <Card>
+                    <CollapsibleTrigger className="w-full">
+                      <CardHeader className="cursor-pointer hover:bg-muted/50 transition-colors">
+                        <CardTitle className="flex items-center justify-between">
+                          <span className="flex items-center gap-2">
+                            <Globe className="w-5 h-5" />
+                            Struktura webu ({analysisResult.analysis_metadata.total_pages_discovered || analysisResult.analysis_metadata.discovered_urls.length} stránek)
+                          </span>
+                          <ChevronDown className={`w-5 h-5 transition-transform ${isSitemapOpen ? 'rotate-180' : ''}`} />
+                        </CardTitle>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Analyzováno {analysisResult.analysis_metadata.total_pages_analyzed} z {analysisResult.analysis_metadata.total_pages_discovered} nalezených stránek
+                          </p>
+                          <div className="max-h-96 overflow-y-auto space-y-1">
+                            {analysisResult.analysis_metadata.discovered_urls.map((url, index) => (
+                              <div 
+                                key={index} 
+                                className="flex items-center gap-2 p-2 hover:bg-muted rounded text-sm group"
+                              >
+                                <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                                <a 
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:underline flex-1 truncate"
+                                  title={url}
+                                >
+                                  {url}
+                                </a>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => window.open(url, '_blank')}
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
+              )}
+
               {/* Additional Info */}
               {analysisResult.business_analysis.about && (
                 <Card>
@@ -974,11 +1061,16 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
-                      {analysisResult.business_analysis.team.map((member, index) => (
-                        <Badge key={index} variant="secondary">
-                          {member}
-                        </Badge>
-                      ))}
+                      {analysisResult.business_analysis.team.map((member, index) => {
+                        const memberName = typeof member === 'string' ? member : member.name;
+                        const memberRole = typeof member === 'object' && member.role ? ` - ${member.role}` : '';
+                        
+                        return (
+                          <Badge key={index} variant="secondary">
+                            {memberName}{memberRole}
+                          </Badge>
+                        );
+                      })}
                     </div>
                   </CardContent>
                 </Card>
@@ -1002,6 +1094,344 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                         </Badge>
                       ))}
                     </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Products */}
+              {analysisResult.business_analysis.products && analysisResult.business_analysis.products.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Briefcase className="w-5 h-5" />
+                      Produkty
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {analysisResult.business_analysis.products.map((product, index) => {
+                        const productName = typeof product === 'string' ? product : product.name;
+                        const productDesc = typeof product === 'object' && product.description ? product.description : null;
+                        
+                        return (
+                          <div key={index} className="flex items-start gap-2 p-3 bg-muted rounded-lg">
+                            <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-sm font-medium">{productName}</span>
+                              {productDesc && <p className="text-xs text-muted-foreground mt-1">{productDesc}</p>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Target Audience */}
+              {analysisResult.business_analysis.target_audience && analysisResult.business_analysis.target_audience.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Cílová skupina
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.business_analysis.target_audience.map((audience, index) => {
+                        const audienceName = typeof audience === 'string' ? audience : audience.segment;
+                        
+                        return (
+                          <Badge key={index} variant="outline">
+                            {audienceName}
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Pricing */}
+              {analysisResult.business_analysis.pricing && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Target className="w-5 h-5" />
+                      Ceník
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {analysisResult.business_analysis.pricing.model && (
+                      <div>
+                        <span className="text-sm font-medium">Model: </span>
+                        <span className="text-sm">{analysisResult.business_analysis.pricing.model}</span>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.pricing.range && (
+                      <div>
+                        <span className="text-sm font-medium">Rozpětí: </span>
+                        <span className="text-sm">{analysisResult.business_analysis.pricing.range}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Technologies */}
+              {analysisResult.business_analysis.technologies && analysisResult.business_analysis.technologies.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="w-5 h-5" />
+                      Technologie a nástroje
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.business_analysis.technologies.map((tech, index) => (
+                        <Badge key={index} variant="secondary">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Partners */}
+              {analysisResult.business_analysis.partners && analysisResult.business_analysis.partners.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Partneři
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.business_analysis.partners.map((partner, index) => (
+                        <Badge key={index} variant="outline">
+                          {partner}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Clients */}
+              {analysisResult.business_analysis.clients && analysisResult.business_analysis.clients.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Building2 className="w-5 h-5" />
+                      Klienti a reference
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.business_analysis.clients.map((client, index) => (
+                        <Badge key={index} variant="secondary">
+                          {client}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Keywords */}
+              {analysisResult.business_analysis.keywords && analysisResult.business_analysis.keywords.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Target className="w-5 h-5" />
+                      Klíčová slova
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.business_analysis.keywords.map((keyword, index) => (
+                        <Badge key={index} variant="outline" className="bg-blue-50 dark:bg-blue-950">
+                          {keyword}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Statistics */}
+              {analysisResult.business_analysis.stats && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Target className="w-5 h-5" />
+                      Statistiky a čísla
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {analysisResult.business_analysis.stats.years_in_business && (
+                        <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 rounded-lg">
+                          <div className="text-3xl font-bold text-blue-600">{analysisResult.business_analysis.stats.years_in_business}</div>
+                          <div className="text-xs text-muted-foreground mt-1">let na trhu</div>
+                        </div>
+                      )}
+                      {analysisResult.business_analysis.stats.clients_served && (
+                        <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 rounded-lg">
+                          <div className="text-3xl font-bold text-green-600">{analysisResult.business_analysis.stats.clients_served}</div>
+                          <div className="text-xs text-muted-foreground mt-1">spokojených klientů</div>
+                        </div>
+                      )}
+                      {analysisResult.business_analysis.stats.projects_completed && (
+                        <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 rounded-lg">
+                          <div className="text-3xl font-bold text-purple-600">{analysisResult.business_analysis.stats.projects_completed}</div>
+                          <div className="text-xs text-muted-foreground mt-1">dokončených projektů</div>
+                        </div>
+                      )}
+                      {analysisResult.business_analysis.stats.satisfaction_rate && (
+                        <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 rounded-lg">
+                          <div className="text-3xl font-bold text-orange-600">{analysisResult.business_analysis.stats.satisfaction_rate}</div>
+                          <div className="text-xs text-muted-foreground mt-1">spokojenost</div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Testimonials */}
+              {analysisResult.business_analysis.testimonials && analysisResult.business_analysis.testimonials.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Award className="w-5 h-5" />
+                      Reference a hodnocení
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {analysisResult.business_analysis.testimonials.map((testimonial, index) => (
+                      <div key={index} className="p-4 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950 rounded-lg">
+                        <p className="text-sm italic mb-2">"{testimonial.text}"</p>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm font-medium">{testimonial.author}</p>
+                            {testimonial.company && <p className="text-xs text-muted-foreground">{testimonial.company}</p>}
+                          </div>
+                          {testimonial.rating && (
+                            <Badge variant="secondary" className="bg-yellow-100 dark:bg-yellow-900">
+                              ⭐ {testimonial.rating}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* FAQ */}
+              {analysisResult.business_analysis.faq && analysisResult.business_analysis.faq.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5" />
+                      Často kladené otázky
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {analysisResult.business_analysis.faq.map((item, index) => (
+                      <div key={index} className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm font-medium mb-2">❓ {item.question}</p>
+                        <p className="text-sm text-muted-foreground">{item.answer}</p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Additional Business Info */}
+              {(analysisResult.business_analysis.founded_year || 
+                analysisResult.business_analysis.company_size || 
+                analysisResult.business_analysis.coverage_area ||
+                analysisResult.business_analysis.delivery_time ||
+                analysisResult.business_analysis.tagline ||
+                analysisResult.business_analysis.value_proposition) && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Building2 className="w-5 h-5" />
+                      Další informace
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {analysisResult.business_analysis.tagline && (
+                      <div className="p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950 rounded-lg">
+                        <p className="text-sm font-medium text-center italic">"{analysisResult.business_analysis.tagline}"</p>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.value_proposition && (
+                      <div className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm"><strong>Hodnotová nabídka:</strong> {analysisResult.business_analysis.value_proposition}</p>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.founded_year && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm"><strong>Rok založení:</strong> {analysisResult.business_analysis.founded_year}</span>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.company_size && (
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm"><strong>Velikost:</strong> {analysisResult.business_analysis.company_size}</span>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.coverage_area && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm"><strong>Oblast působnosti:</strong> {analysisResult.business_analysis.coverage_area}</span>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.delivery_time && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm"><strong>Doba dodání:</strong> {analysisResult.business_analysis.delivery_time}</span>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.languages && analysisResult.business_analysis.languages.length > 0 && (
+                      <div className="flex items-start gap-2">
+                        <Globe className="w-4 h-4 text-muted-foreground mt-0.5" />
+                        <div>
+                          <strong className="text-sm">Jazyky:</strong>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {analysisResult.business_analysis.languages.map((lang, index) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {lang}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {analysisResult.business_analysis.payment_methods && analysisResult.business_analysis.payment_methods.length > 0 && (
+                      <div className="flex items-start gap-2">
+                        <Target className="w-4 h-4 text-muted-foreground mt-0.5" />
+                        <div>
+                          <strong className="text-sm">Způsoby platby:</strong>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {analysisResult.business_analysis.payment_methods.map((method, index) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {method}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}
