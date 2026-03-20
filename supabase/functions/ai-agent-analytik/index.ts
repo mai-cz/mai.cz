@@ -59,9 +59,16 @@ Deno.serve(async (req: Request) => {
       throw new Error('Nepodařilo se získat data z žádné URL');
     }
 
+    // Log scraped data stats
+    const totalScrapedChars = scrapedData.reduce((sum, data) => sum + data.html.length, 0);
+    console.log(`📊 Scraped data stats: ${scrapedData.length} pages, ${totalScrapedChars} total characters`);
+    scrapedData.forEach((data, i) => {
+      console.log(`  Page ${i + 1}: ${data.url} - ${data.html.length} chars, title: "${data.title}"`);
+    });
+
     // AI analýza pomocí OpenRouter + Gemini Flash 2.0
     console.log('🤖 Running AI analysis...');
-    const businessAnalysis = await analyzeBusinessWithAI(scrapedData);
+    const { analysis: businessAnalysis, rawResponse } = await analyzeBusinessWithAI(scrapedData);
 
     // Vytvoření screenshotů
     let screenshots: Screenshot[] = [];
@@ -93,9 +100,11 @@ Deno.serve(async (req: Request) => {
           total_pages_analyzed: scrapedData.length,
           total_pages_discovered: allUrls.length,
           discovered_urls: allUrls,
+          scraped_content_length: totalScrapedChars,
           analysis_time: Date.now() - startTime,
           confidence_score: 85,
-          last_updated: new Date().toISOString()
+          last_updated: new Date().toISOString(),
+          raw_ai_response: rawResponse
         }
       });
 
@@ -145,9 +154,11 @@ Deno.serve(async (req: Request) => {
         total_pages_analyzed: scrapedData.length,
         total_pages_discovered: allUrls.length,
         discovered_urls: allUrls,
+        scraped_content_length: totalScrapedChars,
         analysis_time: Date.now() - startTime,
         confidence_score: 85,
-        screenshot_count: screenshots.length
+        screenshot_count: screenshots.length,
+        raw_ai_response: rawResponse
       }
     }), {
       status: 200,
@@ -329,31 +340,54 @@ async function scrapeUrls(urls: string[]): Promise<Array<{ url: string; html: st
   return results;
 }
 
-async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: string; title: string }>) {
+async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: string; title: string }>): Promise<{ analysis: any; rawResponse: string }> {
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
   
   if (!OPENROUTER_API_KEY) {
     console.warn('⚠️ OPENROUTER_API_KEY not configured - using basic extraction');
-    return extractBasicInfo(scrapedData[0].html, scrapedData[0].url);
+    return {
+      analysis: extractBasicInfo(scrapedData[0].html, scrapedData[0].url),
+      rawResponse: 'Basic extraction - no AI used'
+    };
   }
 
-  // Příprava dat pro AI - zkrácený HTML pro rychlejší zpracování
-  const htmlContent = scrapedData.map(data => {
-    // Extrahuj jen důležité části HTML
-    const cleanHtml = data.html
+  // Příprava dat pro AI - extrakce textu z HTML
+  const htmlContent = scrapedData.map((data, index) => {
+    // Extrahuj jen důležité části HTML a vyčisti problematické znaky
+    let cleanHtml = data.html
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '') // Odstraň scripty
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')   // Odstraň styly
       .replace(/<!--[\s\S]*?-->/g, '')                   // Odstraň komentáře
-      .substring(0, 8000);                               // Max 8000 znaků
+      .replace(/<[^>]+>/g, ' ')                          // Odstraň HTML tagy, nech jen text
+      .replace(/&nbsp;/g, ' ')                           // Nahraď HTML entity
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '\"')
+      .replace(/&#\\d+;/g, ' ')                          // Odstraň numeric HTML entities
+      .replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ')     // Odstraň control characters
+      .replace(/[\\r\\n\\t]+/g, ' ')                     // Odstraň newlines a tabs
+      .replace(/\s+/g, ' ')                              // Normalizuj whitespace
+      .trim()
+      .substring(0, 50000);                              // Max 50000 znaků
     
-    return `URL: ${data.url}\nTITLE: ${data.title}\n\nHTML:\n${cleanHtml}`;
-  }).join('\n\n---\n\n');
+    console.log(`  Prepared page ${index + 1}: ${data.url} - ${cleanHtml.length} chars after cleaning`);\n    return `URL: ${data.url}\\nTITLE: ${data.title}\\n\\nCONTENT:\\n${cleanHtml}`;\n  }).join('\\n\\n---\\n\\n');
 
-  const prompt = `Analyzuj následující webové stránky firmy a extrahuj VŠECHNY informace potřebné pro redesign webu a prodej.
+  console.log(`📤 Sending to AI: ${htmlContent.length} total characters`);
+
+  const prompt = `Analyzuj následující webové stránky firmy a extrahuj VŠECHNY dostupné informace.
+
+DŮLEŽITÉ INSTRUKCE:
+1. Projdi VŠECHNY poskytnuté stránky (ne jen první)
+2. Kombinuj informace ze všech stránek dohromady
+3. Extrahuj KAŽDÝ text, nadpis, číslo, kontakt, benefit, službu
+4. Pokud informace není na webu, vrať null nebo [] (ne "Neuvedeno")
+5. Buď maximálně detailní - čím více dat, tím lépe
+6. Vrať POUZE validní JSON, žádný další text
 
 ${htmlContent}
 
-Vrať odpověď POUZE jako validní JSON objekt v tomto formátu:
+Vrať odpověď POUZE jako validní JSON objekt (bez jakéhokoliv dalšího textu) v tomto formátu:
 {
   "business_name": "název firmy",
   "tagline": "hlavní slogan/motto firmy",
@@ -497,15 +531,18 @@ Vrať odpověď POUZE jako validní JSON objekt v tomto formátu:
   ]
 }
 
-KRITICKY DŮLEŽITÉ PRO REDESIGN:
-- Extrahuj VŠECHNY texty, nadpisy, slogany - budou použity pro nový web
+KRITICKY DŮLEŽITÉ:
+- Extrahuj VŠECHNY texty ze VŠECH poskytnutých stránek (ne jen z první!)
+- Kombinuj data ze všech URL dohromady do jednoho komplexního výstupu
+- Každá stránka může obsahovat jiné informace - projdi je všechny
 - Identifikuj hlavní call-to-action a konverzní prvky
 - Zaměř se na hodnotovou nabídku a benefity pro zákazníka
 - Zachyť tón komunikace a brand personality
 - Najdi všechny reference, čísla, statistiky - důkazy důvěryhodnosti
 - Extrahuj strukturu obsahu - jaké sekce web má
-- Pokud něco nenajdeš, použij null nebo []
-- Buď maximálně detailní - tyto data použijeme pro vytvoření nového webu`;
+- Pro prázdné fieldy použij null nebo [] (NIKDY ne "Neuvedeno" nebo "Není k dispozici")
+- Buď maximálně detailní - tyto data použijeme pro vytvoření nového webu
+- Vrať POUZE čistý JSON objekt, žádný další text před ani po něm`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -521,17 +558,18 @@ KRITICKY DŮLEŽITÉ PRO REDESIGN:
         messages: [
           {
             role: 'system',
-            content: 'Jsi expert na business analýzu a web scraping. Tvým úkolem je extrahovat strukturované informace o firmách z HTML obsahu jejich webových stránek.'
+            content: 'Jsi expert na business analýzu, web design a copywriting. Tvým úkolem je extrahovat VŠECHNY informace potřebné pro vytvoření nového, moderního webu. DŮLEŽITÉ: Vrať POUZE validní JSON objekt. V textech správně escapuj uvozovky a speciální znaky.'
           },
           {
             role: 'user',
             content: prompt
           }
         ],
-        max_tokens: 2000,
+        max_tokens: 6000,
         temperature: 0.3,
+        response_format: { type: 'json_object' }
       }),
-      signal: AbortSignal.timeout(25000) // Timeout 25s pro AI request
+      signal: AbortSignal.timeout(45000) // Timeout 45s pro AI request (více dat = delší zpracování)
     });
 
     if (!response.ok) {
@@ -548,30 +586,102 @@ KRITICKY DŮLEŽITÉ PRO REDESIGN:
       throw new Error('AI nevrátila odpověď');
     }
 
-    console.log('AI response received, parsing JSON...');
+    console.log(`📥 AI response received: ${aiResponse.length} characters`);
+    console.log('Parsing JSON...');
 
-    // Extrakce JSON z odpovědi
-    let jsonMatch = aiResponse.match(/```json\s*([\s\S]*?)\s*```/);
-    if (!jsonMatch) {
-      jsonMatch = aiResponse.match(/```\s*([\s\S]*?)\s*```/);
-    }
+    // Extrakce JSON z odpovědi - zkus různé formáty
+    let jsonStr = aiResponse;
     
-    const jsonStr = jsonMatch ? jsonMatch[1] : aiResponse;
+    // 1. Zkus najít JSON v ```json``` blocích
+    let jsonMatch = aiResponse.match(/```json\s*([\s\S]*?)\s*```/);
+    if (jsonMatch) {
+      jsonStr = jsonMatch[1];
+      console.log('Found JSON in ```json``` block');
+    } else {
+      // 2. Zkus najít JSON v ``` blocích
+      jsonMatch = aiResponse.match(/```\s*([\s\S]*?)\s*```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1];
+        console.log('Found JSON in ``` block');
+      } else {
+        // 3. Zkus najít JSON objekt přímo (začíná { a končí })
+        const firstBrace = aiResponse.indexOf('{');
+        const lastBrace = aiResponse.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          jsonStr = aiResponse.substring(firstBrace, lastBrace + 1);
+          console.log('Found JSON object by braces');
+        } else {
+          console.log('Using full response as JSON');
+        }
+      }
+    }
     
     try {
       const analysis = JSON.parse(jsonStr.trim());
       console.log('✅ AI analysis completed successfully');
-      return analysis;
+      console.log(`📊 Extracted fields: ${Object.keys(analysis).length} top-level keys`);
+      
+      // Log které klíčové fieldy byly nalezeny
+      const keyFields = ['business_name', 'services', 'usp', 'testimonials', 'team', 'stats', 'faq'];
+      keyFields.forEach(field => {
+        if (analysis[field]) {
+          const value = analysis[field];
+          const count = Array.isArray(value) ? value.length : (typeof value === 'object' ? Object.keys(value).length : 'yes');
+          console.log(`  ✓ ${field}: ${count}`);
+        } else {
+          console.log(`  ✗ ${field}: missing`);
+        }
+      });
+      
+      return { analysis, rawResponse: aiResponse };
     } catch (parseError) {
-      console.error('JSON parse error:', parseError.message);
-      console.error('AI response was:', aiResponse.substring(0, 500));
-      throw parseError;
+      console.error('❌ JSON parse error:', parseError.message);
+      console.error('📄 Full AI response length:', aiResponse.length);
+      console.error('📄 Extracted JSON string length:', jsonStr.length);
+      console.error('🔍 First 500 chars of AI response:', aiResponse.substring(0, 500));
+      console.error('🔍 Last 500 chars of AI response:', aiResponse.substring(Math.max(0, aiResponse.length - 500)));
+      console.error('🔍 First 200 chars of extracted JSON:', jsonStr.substring(0, 200));
+      console.error('🔍 Last 200 chars of extracted JSON:', jsonStr.substring(Math.max(0, jsonStr.length - 200)));
+      
+      // Zkus ještě agresivnější čištění
+      console.log('⚠️ Trying aggressive JSON extraction...');
+      try {
+        // Zkus různé čištění metody
+        let cleanedJson = jsonStr
+          .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')  // Control chars
+          .replace(/\\/g, '\\\\')                         // Escape backslashes
+          .replace(/\n/g, '\\n')                          // Escape newlines
+          .replace(/\r/g, '\\r')                          // Escape carriage returns
+          .replace(/\t/g, '\\t');                         // Escape tabs
+        
+        const analysis = JSON.parse(cleanedJson);
+        console.log('✅ Aggressive extraction succeeded!');
+        return { analysis, rawResponse: aiResponse };
+      } catch (secondError) {
+        console.error('❌ Aggressive extraction also failed:', secondError.message);
+        
+        // Poslední pokus - zkus naparsovat alespoň částečná data
+        console.log('⚠️ Attempting partial data extraction...');
+        try {
+          // Zkus najít alespoň business_name, industry, location
+          const partialData: any = {
+            business_name: null,
+            industry: null,
+            location: null,
+            services: [],
+            usp: [],
+            contact: {}
+          };
+          
+          // Zkus extrahovat alespoň business_name z raw response
+          const nameMatch = jsonStr.match(/\"business_name\"\\s*:\\s*\"([^\"]+)\"/);\n          if (nameMatch) partialData.business_name = nameMatch[1];\n          \n          const industryMatch = jsonStr.match(/\"industry\"\\s*:\\s*\"([^\"]+)\"/);\n          if (industryMatch) partialData.industry = industryMatch[1];\n          \n          const locationMatch = jsonStr.match(/\"location\"\\s*:\\s*\"([^\"]+)\"/);\n          if (locationMatch) partialData.location = locationMatch[1];\n          \n          console.log('✅ Partial extraction succeeded:', partialData);\n          return { analysis: partialData, rawResponse: aiResponse };\n        } catch (thirdError) {\n          console.error('❌ Even partial extraction failed');\n          throw parseError;\n        }\n      }
     }
 
   } catch (error) {
     console.error('AI analysis error:', error.message);
     console.log('⚠️ Falling back to basic extraction');
-    return extractBasicInfo(scrapedData[0].html, scrapedData[0].url);
+    const basicAnalysis = extractBasicInfo(scrapedData[0].html, scrapedData[0].url);
+    return { analysis: basicAnalysis, rawResponse: `Error: ${error.message}` };
   }
 }
 

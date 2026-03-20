@@ -71,10 +71,12 @@ const CreateAgentPage = () => {
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
+    "AI Webař": { newName: "AI Webař", order: 0 },
     "AI Grafik": { newName: "AI Grafik", order: 1 },
     "AI Analytik": { newName: "AI Analytik", order: 2 },
     "Monstera Agent": { newName: "Monstera Agent", order: 3 },
     "Marketplace Prodejce": { newName: "Monstera Agent", order: 3 },
+    "AI Sales Agent": { newName: "AI Sales Agent", order: 3.5 },
     "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 4 },
     "Sociální Showman": { newName: "Sociální showman", order: 5 },
     "E-shop Copy Architect": { newName: "E-shop Mág", order: 6 },
@@ -157,8 +159,7 @@ const CreateAgentPage = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('agents')
-        .select('*')
-        .order('created_at', { ascending: true });
+        .select('*');
 
       if (error) {
         console.error('Error fetching agents:', error);
@@ -170,15 +171,21 @@ const CreateAgentPage = () => {
         return;
       }
 
-      // Apply name mappings and sort
+      // Apply name mappings and sort by order
       const processedAgents = (data || []).map(agent => {
         const mapping = agentNameMappings[agent.name];
         return {
           ...agent,
           name: mapping?.newName || agent.name,
-          order: mapping?.order || 999
+          order: mapping?.order !== undefined ? mapping.order : 999
         };
-      }).sort((a, b) => a.order - b.order);
+      }).sort((a, b) => {
+        // Sort by order first, then by created_at for agents with same order
+        if (a.order !== b.order) {
+          return a.order - b.order;
+        }
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      });
 
       setAgents(processedAgents);
     } catch (error) {
@@ -220,8 +227,12 @@ const CreateAgentPage = () => {
   const isAgentAvailable = (agent: Agent) => {
     return agent.name === "Monstera Agent" || 
            agent.name === "AI Grafik" ||
+           agent.name === "AI Webař" ||
+           agent.name === "AI Sales Agent" ||
            agent.slug === "ai-grafik" ||
-           agent.slug === "analytik";
+           agent.slug === "analytik" ||
+           agent.slug === "webare" ||
+           agent.slug === "sales";
   };
 
   // Spotify-style Agent Tile Card

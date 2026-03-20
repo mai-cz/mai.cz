@@ -1,0 +1,37 @@
+export interface SalesAgentProps {
+  agentSlug: string;
+  onBack: () => void;
+}
+
+export interface SalesEmailRequest {
+  customer_email: string;
+  website_url: string;
+  user_id?: string;
+}
+
+export interface PreparedEmail {
+  id: string;
+  sender: string;
+  recipient: string;
+  subject: string;
+  message: string;
+  website_url: string;
+  created_at: string;
+  metadata: {
+    generation_time: number;
+    email_length: number;
+    subject_length: number;
+  };
+}
+
+export interface SalesHistoryRecord {
+  id: string;
+  user_id: string;
+  customer_email: string;
+  website_url: string;
+  subject: string;
+  message: string;
+  sent: boolean;
+  sent_at?: string;
+  created_at: string;
+}

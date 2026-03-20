@@ -37,6 +37,8 @@ import { useToast } from "@/hooks/use-toast";
 import MarketplaceProdejceAgent from "./MarketplaceProdejceAgent";
 import GrafikAgent from "./GrafikAgent";
 import AnalytikAgent from "./AnalytikAgent";
+import WebareAgent from "./WebareAgent";
+import SalesAgent from "./SalesAgent";
 
 
 interface Agent {
@@ -304,6 +306,26 @@ const ConfigureAgentPage = () => {
   if (agent && agent.slug === 'analytik') {
     return (
       <AnalytikAgent 
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
+    );
+  }
+
+  // Speciální handling pro Webař Agenta
+  if (agent && agent.slug === 'webare') {
+    return (
+      <WebareAgent 
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
+    );
+  }
+
+  // Speciální handling pro Sales Agenta
+  if (agent && agent.slug === 'sales') {
+    return (
+      <SalesAgent 
         agentSlug={agent.slug}
         onBack={() => navigate("/dashboard/vytvorit-agenta")}
       />

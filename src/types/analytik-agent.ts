@@ -152,9 +152,13 @@ export interface AnalysisOutput {
   source_urls: string[];
   analysis_metadata: {
     total_pages_analyzed: number;
+    total_pages_discovered?: number;
+    discovered_urls?: string[];
     analysis_time: number;
     confidence_score: number;
     last_updated: string;
+    raw_ai_response?: string;
+    scraped_content_length?: number;
   };
   created_at: string;
 }

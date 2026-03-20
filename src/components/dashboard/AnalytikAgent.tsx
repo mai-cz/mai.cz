@@ -54,6 +54,7 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
   const [isProcessOpen, setIsProcessOpen] = useState(false);
   const [isScreenshotsOpen, setIsScreenshotsOpen] = useState(true);
   const [isSitemapOpen, setIsSitemapOpen] = useState(true);
+  const [isRawAiOpen, setIsRawAiOpen] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -670,7 +671,7 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
 
                   {/* Metadata */}
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4 p-4 bg-muted rounded-lg">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 p-4 bg-muted rounded-lg">
                     <div>
                       <p className="text-xs text-muted-foreground">Nalezeno stránek</p>
                       <p className="text-lg font-bold text-blue-600">
@@ -683,6 +684,14 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                         {analysisResult.analysis_metadata.total_pages_analyzed}
                       </p>
                     </div>
+                    {analysisResult.analysis_metadata.scraped_content_length && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Scraping data</p>
+                        <p className="text-lg font-bold text-cyan-600">
+                          {(analysisResult.analysis_metadata.scraped_content_length / 1000).toFixed(0)}K
+                        </p>
+                      </div>
+                    )}
                     <div>
                       <p className="text-xs text-muted-foreground">Screenshoty</p>
                       <p className="text-lg font-bold text-purple-600">
@@ -1351,6 +1360,57 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                     ))}
                   </CardContent>
                 </Card>
+              )}
+
+              {/* Raw AI Response - Debug Section */}
+              {analysisResult.analysis_metadata?.raw_ai_response && (
+                <Collapsible open={isRawAiOpen} onOpenChange={setIsRawAiOpen}>
+                  <Card className="border-orange-200 bg-orange-50/50">
+                    <CollapsibleTrigger className="w-full">
+                      <CardHeader className="cursor-pointer hover:bg-orange-100/50 transition-colors">
+                        <CardTitle className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-orange-700">
+                            <Sparkles className="w-5 h-5" />
+                            Raw AI Output (Debug)
+                          </span>
+                          <ChevronDown className={`w-5 h-5 transition-transform ${isRawAiOpen ? 'rotate-180' : ''}`} />
+                        </CardTitle>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm text-muted-foreground">
+                              Přímý výstup z AI modelu (Gemini 2.0 Flash)
+                            </p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                navigator.clipboard.writeText(analysisResult.analysis_metadata.raw_ai_response || '');
+                                toast({ title: 'Zkopírováno do schránky' });
+                              }}
+                            >
+                              <Copy className="w-4 h-4 mr-2" />
+                              Kopírovat
+                            </Button>
+                          </div>
+                          <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto">
+                            <pre className="text-xs font-mono whitespace-pre-wrap break-words">
+                              {analysisResult.analysis_metadata.raw_ai_response}
+                            </pre>
+                          </div>
+                          {analysisResult.analysis_metadata.scraped_content_length && (
+                            <p className="text-xs text-muted-foreground">
+                              Scraping stats: {analysisResult.analysis_metadata.scraped_content_length.toLocaleString()} znaků z {analysisResult.analysis_metadata.total_pages_analyzed} stránek
+                            </p>
+                          )}
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
               )}
 
               {/* Additional Business Info */}
