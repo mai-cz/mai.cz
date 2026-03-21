@@ -3,9 +3,17 @@ export interface WebareAgentProps {
   onBack: () => void;
 }
 
+export type WebType = 
+  | 'business_identity'
+  | 'design_focused'
+  | 'conversion_focused'
+  | 'portfolio'
+  | 'ecommerce';
+
 export interface WebareRequest {
   text_input: string;
   image_urls?: string[];
+  web_type: WebType;
   user_id?: string;
 }
 
@@ -14,6 +22,7 @@ export interface LovableOutput {
   optimized_prompt: string;
   lovable_link: string;
   image_urls: string[];
+  web_type: WebType;
   created_at: string;
   metadata: {
     input_text_length: number;
@@ -28,6 +37,7 @@ export interface WebareHistoryRecord {
   text_input: string;
   optimized_prompt: string;
   lovable_link: string;
+  web_type: WebType;
   image_count: number;
   created_at: string;
 }

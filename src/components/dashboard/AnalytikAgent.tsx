@@ -17,7 +17,7 @@ import {
   Clock, Target, Lightbulb, History, Trash2, Sparkles, 
   ChevronDown, Building2, MapPin, Phone, Mail, Users,
   Award, Briefcase, Monitor, Smartphone, Tablet, Download,
-  ExternalLink, Copy, ArrowLeft
+  ExternalLink, Copy, ArrowLeft, FileJson, MoreVertical
 } from 'lucide-react';
 import { 
   AnalytikAgentProps, 
@@ -55,6 +55,7 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
   const [isScreenshotsOpen, setIsScreenshotsOpen] = useState(true);
   const [isSitemapOpen, setIsSitemapOpen] = useState(true);
   const [isRawAiOpen, setIsRawAiOpen] = useState(false);
+  const [isRawHtmlOpen, setIsRawHtmlOpen] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -343,15 +344,49 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
 
   const downloadAsJson = () => {
     if (!analysisResult) return;
-    
-    const dataStr = JSON.stringify(analysisResult.business_analysis, null, 2);
+
+    // Vytvoř kompletní export se všemi daty
+    const completeExport = {
+      analysis_id: analysisResult.id,
+      created_at: analysisResult.created_at,
+      business_analysis: analysisResult.business_analysis,
+      source_urls: analysisResult.source_urls,
+      screenshots: analysisResult.screenshots.map(ss => ({
+        url: ss.url,
+        page_type: ss.page_type,
+        device_type: ss.device_type,
+        storage_url: ss.storage_url,
+        width: ss.width,
+        height: ss.height
+      })),
+      sitemap: {
+        total_pages_discovered: analysisResult.analysis_metadata.total_pages_discovered,
+        total_pages_analyzed: analysisResult.analysis_metadata.total_pages_analyzed,
+        discovered_urls: analysisResult.analysis_metadata.discovered_urls || []
+      },
+      metadata: {
+        scraped_content_length: analysisResult.analysis_metadata.scraped_content_length,
+        analysis_time_ms: analysisResult.analysis_metadata.analysis_time,
+        confidence_score: analysisResult.analysis_metadata.confidence_score,
+        last_updated: analysisResult.analysis_metadata.last_updated
+      },
+      raw_ai_response: analysisResult.analysis_metadata.raw_ai_response,
+      raw_html_content: analysisResult.analysis_metadata.raw_html_content
+    };
+
+    const dataStr = JSON.stringify(completeExport, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${analysisResult.business_analysis.business_name.replace(/[^a-z0-9]/gi, '_')}_analysis.json`;
+    link.download = `${analysisResult.business_analysis.business_name.replace(/[^a-z0-9]/gi, '_')}_complete_export.json`;
     link.click();
     URL.revokeObjectURL(url);
+    
+    toast({
+      title: "Export dokončen",
+      description: "Kompletní data byla stažena jako JSON",
+    });
   };
 
   return (
@@ -650,22 +685,62 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                       </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 flex-wrap">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={downloadAsJson}
+                        className="gap-2"
                       >
-                        <Download className="w-4 h-4 mr-2" />
-                        Export JSON
+                        <Download className="w-4 h-4" />
+                        Export
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const completeExport = {
+                            analysis_id: analysisResult.id,
+                            created_at: analysisResult.created_at,
+                            business_analysis: analysisResult.business_analysis,
+                            source_urls: analysisResult.source_urls,
+                            screenshots: analysisResult.screenshots.map(ss => ({
+                              url: ss.url,
+                              page_type: ss.page_type,
+                              device_type: ss.device_type,
+                              storage_url: ss.storage_url,
+                              width: ss.width,
+                              height: ss.height
+                            })),
+                            sitemap: {
+                              total_pages_discovered: analysisResult.analysis_metadata.total_pages_discovered,
+                              total_pages_analyzed: analysisResult.analysis_metadata.total_pages_analyzed,
+                              discovered_urls: analysisResult.analysis_metadata.discovered_urls || []
+                            },
+                            metadata: {
+                              scraped_content_length: analysisResult.analysis_metadata.scraped_content_length,
+                              analysis_time_ms: analysisResult.analysis_metadata.analysis_time,
+                              confidence_score: analysisResult.analysis_metadata.confidence_score,
+                              last_updated: analysisResult.analysis_metadata.last_updated
+                            },
+                            raw_ai_response: analysisResult.analysis_metadata.raw_ai_response,
+                            raw_html_content: analysisResult.analysis_metadata.raw_html_content
+                          };
+                          copyToClipboard(JSON.stringify(completeExport, null, 2));
+                        }}
+                        className="gap-2"
+                      >
+                        <Copy className="w-4 h-4" />
+                        Kopírovat vše
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => copyToClipboard(JSON.stringify(analysisResult.business_analysis, null, 2))}
+                        className="gap-2"
                       >
-                        <Copy className="w-4 h-4 mr-2" />
-                        Kopírovat
+                        <FileJson className="w-4 h-4" />
+                        Kopírovat analýzu
                       </Button>
                     </div>
                   </div>
@@ -1406,6 +1481,55 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                               Scraping stats: {analysisResult.analysis_metadata.scraped_content_length.toLocaleString()} znaků z {analysisResult.analysis_metadata.total_pages_analyzed} stránek
                             </p>
                           )}
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
+              )}
+
+              {/* Raw HTML Content (Debug) */}
+              {analysisResult.analysis_metadata.raw_html_content && (
+                <Collapsible open={isRawHtmlOpen} onOpenChange={setIsRawHtmlOpen}>
+                  <Card className="border-blue-200 bg-blue-50/50">
+                    <CollapsibleTrigger className="w-full">
+                      <CardHeader className="cursor-pointer hover:bg-blue-100/50 transition-colors">
+                        <CardTitle className="flex items-center justify-between text-blue-900">
+                          <span className="flex items-center gap-2">
+                            <FileJson className="w-5 h-5" />
+                            Raw HTML Scrape Output (Debug)
+                          </span>
+                          <ChevronDown className={`w-5 h-5 transition-transform ${isRawHtmlOpen ? 'rotate-180' : ''}`} />
+                        </CardTitle>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm text-muted-foreground">
+                              Vyčištěný HTML obsah odeslaný do AI (bez tagů, scriptů, stylů)
+                            </p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                navigator.clipboard.writeText(analysisResult.analysis_metadata.raw_html_content || '');
+                                toast({ title: 'Zkopírováno do schránky' });
+                              }}
+                            >
+                              <Copy className="w-4 h-4 mr-2" />
+                              Kopírovat
+                            </Button>
+                          </div>
+                          <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto max-h-96 overflow-y-auto">
+                            <pre className="text-xs font-mono whitespace-pre-wrap break-words">
+                              {analysisResult.analysis_metadata.raw_html_content}
+                            </pre>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Celková délka: {analysisResult.analysis_metadata.raw_html_content.length.toLocaleString()} znaků
+                          </p>
                         </div>
                       </CardContent>
                     </CollapsibleContent>

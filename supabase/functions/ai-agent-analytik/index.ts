@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
 
     // AI analýza pomocí OpenRouter + Gemini Flash 2.0
     console.log('🤖 Running AI analysis...');
-    const { analysis: businessAnalysis, rawResponse } = await analyzeBusinessWithAI(scrapedData);
+    const { analysis: businessAnalysis, rawResponse, rawHtmlContent } = await analyzeBusinessWithAI(scrapedData);
 
     // Vytvoření screenshotů
     let screenshots: Screenshot[] = [];
@@ -104,7 +104,8 @@ Deno.serve(async (req: Request) => {
           analysis_time: Date.now() - startTime,
           confidence_score: 85,
           last_updated: new Date().toISOString(),
-          raw_ai_response: rawResponse
+          raw_ai_response: rawResponse,
+          raw_html_content: rawHtmlContent
         }
       });
 
@@ -158,7 +159,8 @@ Deno.serve(async (req: Request) => {
         analysis_time: Date.now() - startTime,
         confidence_score: 85,
         screenshot_count: screenshots.length,
-        raw_ai_response: rawResponse
+        raw_ai_response: rawResponse,
+        raw_html_content: rawHtmlContent
       }
     }), {
       status: 200,
@@ -340,14 +342,15 @@ async function scrapeUrls(urls: string[]): Promise<Array<{ url: string; html: st
   return results;
 }
 
-async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: string; title: string }>): Promise<{ analysis: any; rawResponse: string }> {
+async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: string; title: string }>): Promise<{ analysis: any; rawResponse: string; rawHtmlContent: string }> {
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
   
   if (!OPENROUTER_API_KEY) {
     console.warn('⚠️ OPENROUTER_API_KEY not configured - using basic extraction');
     return {
       analysis: extractBasicInfo(scrapedData[0].html, scrapedData[0].url),
-      rawResponse: 'Basic extraction - no AI used'
+      rawResponse: 'Basic extraction - no AI used',
+      rawHtmlContent: 'No HTML content available'
     };
   }
 
@@ -371,7 +374,12 @@ async function analyzeBusinessWithAI(scrapedData: Array<{ url: string; html: str
       .trim()
       .substring(0, 50000);                              // Max 50000 znaků
     
-    console.log(`  Prepared page ${index + 1}: ${data.url} - ${cleanHtml.length} chars after cleaning`);\n    return `URL: ${data.url}\\nTITLE: ${data.title}\\n\\nCONTENT:\\n${cleanHtml}`;\n  }).join('\\n\\n---\\n\\n');
+    console.log(`  Prepared page ${index + 1}: ${data.url} - ${cleanHtml.length} chars after cleaning`);
+    return `URL: ${data.url}\nTITLE: ${data.title}\n\nCONTENT:\n${cleanHtml}`;
+  }).join('\n\n---\n\n');
+
+  // Uložíme raw HTML content pro debug
+  const rawHtmlContent = htmlContent;
 
   console.log(`📤 Sending to AI: ${htmlContent.length} total characters`);
 
@@ -632,8 +640,8 @@ KRITICKY DŮLEŽITÉ:
           console.log(`  ✗ ${field}: missing`);
         }
       });
-      
-      return { analysis, rawResponse: aiResponse };
+
+      return { analysis, rawResponse: aiResponse, rawHtmlContent };
     } catch (parseError) {
       console.error('❌ JSON parse error:', parseError.message);
       console.error('📄 Full AI response length:', aiResponse.length);
@@ -656,7 +664,7 @@ KRITICKY DŮLEŽITÉ:
         
         const analysis = JSON.parse(cleanedJson);
         console.log('✅ Aggressive extraction succeeded!');
-        return { analysis, rawResponse: aiResponse };
+        return { analysis, rawResponse: aiResponse, rawHtmlContent };
       } catch (secondError) {
         console.error('❌ Aggressive extraction also failed:', secondError.message);
         
@@ -674,14 +682,29 @@ KRITICKY DŮLEŽITÉ:
           };
           
           // Zkus extrahovat alespoň business_name z raw response
-          const nameMatch = jsonStr.match(/\"business_name\"\\s*:\\s*\"([^\"]+)\"/);\n          if (nameMatch) partialData.business_name = nameMatch[1];\n          \n          const industryMatch = jsonStr.match(/\"industry\"\\s*:\\s*\"([^\"]+)\"/);\n          if (industryMatch) partialData.industry = industryMatch[1];\n          \n          const locationMatch = jsonStr.match(/\"location\"\\s*:\\s*\"([^\"]+)\"/);\n          if (locationMatch) partialData.location = locationMatch[1];\n          \n          console.log('✅ Partial extraction succeeded:', partialData);\n          return { analysis: partialData, rawResponse: aiResponse };\n        } catch (thirdError) {\n          console.error('❌ Even partial extraction failed');\n          throw parseError;\n        }\n      }
+          const nameMatch = jsonStr.match(/"business_name\"\s*:\s*\"([^\"]+)\"/);
+          if (nameMatch) partialData.business_name = nameMatch[1];
+          
+          const industryMatch = jsonStr.match(/"industry\"\s*:\s*\"([^\"]+)\"/);
+          if (industryMatch) partialData.industry = industryMatch[1];
+          
+          const locationMatch = jsonStr.match(/"location\"\s*:\s*\"([^\"]+)\"/);
+          if (locationMatch) partialData.location = locationMatch[1];
+          
+          console.log('✅ Partial extraction succeeded:', partialData);
+          return { analysis: partialData, rawResponse: aiResponse, rawHtmlContent };
+        } catch (thirdError) {
+          console.error('❌ Even partial extraction failed');
+          throw parseError;
+        }
+      }
     }
 
   } catch (error) {
     console.error('AI analysis error:', error.message);
     console.log('⚠️ Falling back to basic extraction');
     const basicAnalysis = extractBasicInfo(scrapedData[0].html, scrapedData[0].url);
-    return { analysis: basicAnalysis, rawResponse: `Error: ${error.message}` };
+    return { analysis: basicAnalysis, rawResponse: `Error: ${error.message}`, rawHtmlContent: 'Error during scraping' };
   }
 }
 

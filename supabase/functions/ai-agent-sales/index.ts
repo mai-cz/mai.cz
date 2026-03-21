@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { Resend } from 'npm:resend@2.0.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -11,6 +12,9 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const supabase = createClient(supabaseUrl!, supabaseServiceKey!);
 
+const resendApiKey = Deno.env.get('RESEND_API_KEY');
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -18,6 +22,13 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json();
+    
+    // Check if this is a send action
+    if (body.action === 'send') {
+      return await handleSendEmail(body);
+    }
+
+    // Původní endpoint pro generování emailu
     const customerEmail = body.customer_email || '';
     const websiteUrl = body.website_url || '';
     const userId = body.user_id;
@@ -122,101 +133,118 @@ async function generateSalesEmail(customerEmail: string, websiteUrl: string): Pr
 
   const systemPrompt = `Jsi expert na cold email copywriting a prodejní komunikaci v českém jazyce.
 
-Tvým úkolem je vytvořit MAXIMÁLNĚ KONVERZNÍ cold email, který:
+Tvým úkolem je vytvořit KONVERZNÍ cold email s MAXIMÁLNÍM CTR a DOPAMIN HITEM.
 
 🎯 KLÍČOVÉ PRINCIPY:
-1. VYSOKÝ CTR - Email musí ihned zaujmout a vyvolat zvědavost
-2. DOPAMIN HIT - Vzbudit okamžitý zájem a touhu kliknout na web
-3. JEDNODUCHOST - Jasná, stručná, přímočará komunikace
-4. DŮVĚRYHODNOST - Profesionální, ale přátelský tón
-5. URGENCE - Jemná motivace k akci bez agresivity
-6. HODNOTA - Jasně komunikovat benefit pro zákazníka
+1. DOPAMIN HIT PŘEDMĚT - Musí vyvolat okamžitou zvědavost a touhu otevřít
+2. LINK NAHOŘE - URL webu vidět hned v prvních 2-3 řádcích
+3. FRIENDLY & PŘÍMÝ - Přátelský tón, ale bez zbytečné omáčky
+4. HODNOTA - Jasně komunikovat benefit
+5. KONTAKTY - Usnadnit další komunikaci
 
 📋 STRUKTURA EMAILU:
 
 PŘEDMĚT (Subject):
 - 30-50 znaků
-- Vzbudit zvědavost a zájem
-- Personalizovaný (pokud možno)
-- Vyvolat FOMO nebo hodnotu
-- BEZ clickbait, ale s vysokým CTR
-- Příklady dobrých předmětů:
-  * "Váš nový web je připravený 🚀"
-  * "Podívejte se, co jsme pro vás vytvořili"
-  * "Překvapení: Váš web je hotový"
-  * "Máme pro vás dárek - nový web"
+- MAXIMÁLNÍ DOPAMIN HIT a CTR
+- Vyvolat zvědavost, FOMO nebo překvapení
+- Použít emoji pro vizuální dopad
+- Příklady TOP předmětů:
+  * "Váš nový web je tady 🎉"
+  * "Překvapení: vytvořili jsme vám web 🚀"
+  * "Podívejte se, co jsme pro vás udělali ✨"
+  * "Hotovo! Váš web čeká 🎨"
+  * "Máte nový web (a je krásný) 😍"
 
-TĚLO EMAILU:
-1. OTEVŘENÍ (1-2 věty)
-   - Přátelské oslovení
-   - Okamžitě sdělit hlavní zprávu
-   - Vyvolat pozitivní emoce
+TĚLO EMAILU (120-150 slov):
 
-2. HODNOTA (2-3 věty)
-   - Co jsme vytvořili
-   - Jaký to má pro ně benefit
-   - Proč by se měli podívat
+1. ÚVODNÍ ŘÁDEK (1 věta)
+   - Přímé, přátelské sdělení
+   - Příklad: "Vytvořili jsme pro vás nový web! 🎉"
 
-3. CTA (1-2 věty)
-   - Jasná výzva k akci
-   - Odkaz na web
-   - Jednoduchý další krok
+2. LINK (hned na 2.-3. řádku!)
+   - Viditelný odkaz s výzvou
+   - Příklad: "👉 Podívejte se: [URL]"
 
-4. ZÁVĚR (1 věta)
+3. HODNOTA & POPIS (2-3 věty)
+   - Co to je, jak vypadá, co umí
+   - Přátelsky, ale stručně
+   - Příklad: "Je moderní, responzivní a připravený k použití. Navrhli jsme ho tak, aby skvěle reprezentoval vaše podnikání a přilákal zákazníky."
+
+4. DALŠÍ KROKY (1-2 věty)
+   - Co může udělat, pokud se mu líbí
+   - Příklad: "Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email."
+
+5. KONTAKTY & PODPIS
+   - Jméno/tým
+   - Email a případně telefon
    - Přátelské ukončení
-   - Nabídka pomoci nebo další komunikace
+   - Příklad: 
+     "S pozdravem,
+     Tým Mai.cz
+     📧 web@mai.cz
+     🌐 mai.cz"
 
 ⚡ TONE OF VOICE:
-- Přátelský, ale profesionální
-- Nadšený, ale ne přehnaný
-- Důvěryhodný a seriózní
-- Optimistický a pozitivní
-- Český jazyk - přirozený, ne přeložený
+- Přátelský a přístupný
+- Nadšený (ale ne přehnaný)
+- Profesionální
+- Přímý a věcný
+- Český jazyk - přirozený
+- Emoji pro vizuální dopad (2-4x v emailu)
 
-🚫 CO NEPOUŽÍVAT:
-- Agresivní prodejní techniky
-- Příliš dlouhé texty
-- Složité formulace
-- Clickbait nebo zavádějící informace
-- Spam slova (ZDARMA, AKCE, TEĎ HNED, atd.)
+✅ KRITICKY DŮLEŽITÉ:
+- PŘEDMĚT = MAXIMÁLNÍ DOPAMIN HIT (emoji, zvědavost, FOMO)
+- LINK NA 2.-3. ŘÁDKU (ne dole!)
+- 120-150 slov celkem
+- Přátelský, ale přímý
+- Jasné kontakty
+- Email v ČEŠTINĚ`;
 
-✅ DŮLEŽITÉ:
-- Email musí být v ČEŠTINĚ
-- Maximální délka: 150-200 slov
-- Jasná struktura s odstavci
-- Jeden hlavní CTA
-- Odkaz na web musí být viditelný
-- Profesionální podpis`;
-
-  const userPrompt = `Vytvoř prodejní cold email pro:
+  const userPrompt = `Vytvoř cold email s MAXIMÁLNÍM CTR:
 
 📧 Email zákazníka: ${customerEmail}
-🌐 URL nového webu: ${websiteUrl}
+🌐 URL webu: ${websiteUrl}
 
 Kontext:
-- Vytvořili jsme pro tohoto zákazníka nový web
-- Web je hotový a nasazený na uvedené URL
-- Zákazník o tom ještě neví (cold email)
-- Chceme, aby si web prohlédl
-- Pokud se mu bude líbit, může ho zakoupit a nasadíme na jeho doménu
+- Vytvořili jsme web pro tohoto zákazníka
+- Chceme, aby si ho prohlédl a klikl na link
+- Pokud se mu líbí, může ho zakoupit
 
 🎯 TVŮJ ÚKOL:
 Vytvoř email, který:
-1. Vzbudí okamžitý zájem a zvědavost
-2. Motivuje zákazníka kliknout na odkaz a prohlédnout si web
-3. Je maximálně konverzní a má vysoký CTR
-4. Je jednoduchý, přátelský a důvěryhodný
-5. Jasně komunikuje hodnotu a benefit
-6. Obsahuje silné CTA k prohlédnutí webu
+1. Má PŘEDMĚT s MAXIMÁLNÍM DOPAMIN HITEM (emoji, zvědavost, FOMO)
+2. Má LINK HNED NAHOŘE (2.-3. řádek s emoji 👉)
+3. Je FRIENDLY ale PŘÍMÝ (120-150 slov)
+4. Má VYSOKÝ CTR - zákazník MUSÍ kliknout
+5. Obsahuje KONTAKTY (email, web)
 
 📝 VÝSTUP:
-Vrať POUZE JSON ve formátu:
+Vrať POUZE JSON:
 {
-  "subject": "Předmět emailu (30-50 znaků, vysoký CTR)",
-  "message": "Tělo emailu (150-200 slov, strukturované, s CTA a odkazem na web)"
+  "subject": "Předmět s DOPAMIN HITEM (30-50 znaků, emoji, zvědavost)",
+  "message": "Email (120-150 slov, link na 2.-3. řádku s 👉, friendly, kontakty s emoji)"
 }
 
-Maximalizuj konverzi, CTR a dopamin hit! Email musí být tak dobrý, že zákazník MUSÍ kliknout na web.`;
+PŘÍKLAD DOBRÉ STRUKTURY:
+"Vytvořili jsme pro vás nový web! 🎉
+
+👉 Podívejte se: [URL]
+
+Je moderní, responzivní a připravený k použití. Navrhli jsme ho tak, aby skvěle reprezentoval vaše podnikání a přilákal nové zákazníky.
+
+Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email nebo nás kontaktovat.
+
+S pozdravem,
+Tým Mai.cz
+📧 web@mai.cz
+🌐 mai.cz"
+
+KRITICKÉ: 
+- Předmět = MAXIMÁLNÍ DOPAMIN HIT (emoji!)
+- Link viditelný HNED (2.-3. řádek s 👉)
+- Friendly tón
+- Jasné kontakty s emoji`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -282,23 +310,131 @@ Maximalizuj konverzi, CTR a dopamin hit! Email musí být tak dobrý, že zákaz
 }
 
 function createFallbackEmail(customerEmail: string, websiteUrl: string): { subject: string; message: string } {
-  const subject = "Váš nový web je připravený 🚀";
+  const subject = "Váš nový web je tady 🎉";
   
-  const message = `Dobrý den,
+  const message = `Vytvořili jsme pro vás nový web!
 
-mám pro vás skvělou zprávu - vytvořili jsme pro vás nový web a je připravený k prohlédnutí!
+👉 Podívejte se: ${websiteUrl}
 
-Podívejte se na něj zde: ${websiteUrl}
+Je moderní, responzivní a připravený k použití. Navrhli jsme ho tak, aby skvěle reprezentoval vaše podnikání a přilákal nové zákazníky.
 
-Web je moderní, responzivní a optimalizovaný pro všechna zařízení. Navrhli jsme ho tak, aby co nejlépe reprezentoval vaše podnikání a přilákal nové zákazníky.
-
-Pokud se vám bude líbit a budete mít zájem, rádi vám ho nasadíme na vaši vlastní doménu. Stačí odpovědět na tento email nebo nás kontaktovat.
-
-Těšíme se na vaši zpětnou vazbu!
+Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email nebo nás kontaktovat.
 
 S pozdravem,
 Tým Mai.cz
-web@mai.cz`;
+📧 web@mai.cz
+🌐 mai.cz`;
 
   return { subject, message };
+}
+
+async function handleSendEmail(body: any): Promise<Response> {
+  try {
+    const emailId = body.email_id;
+
+    if (!emailId) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email ID je povinné' 
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (!resend) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Resend API není nakonfigurováno. Kontaktujte administrátora.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Sending email:', emailId);
+
+    const { data: emailData, error: fetchError } = await supabase
+      .from('sales_emails')
+      .select('*')
+      .eq('id', emailId)
+      .single();
+
+    if (fetchError || !emailData) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email nenalezen v databázi' 
+      }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (emailData.sent) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email již byl odeslán' 
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Sending via Resend to:', emailData.customer_email);
+
+    const { data: resendData, error: resendError } = await resend.emails.send({
+      from: emailData.sender,
+      to: emailData.customer_email,
+      subject: emailData.subject,
+      text: emailData.message,
+    });
+
+    if (resendError) {
+      console.error('Resend error:', resendError);
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Chyba při odesílání emailu: ' + resendError.message 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Email sent successfully via Resend:', resendData.id);
+
+    const { error: updateError } = await supabase
+      .from('sales_emails')
+      .update({ 
+        sent: true, 
+        sent_at: new Date().toISOString(),
+        metadata: {
+          ...emailData.metadata,
+          resend_id: resendData.id
+        }
+      })
+      .eq('id', emailId);
+
+    if (updateError) {
+      console.error('Error updating email status:', updateError);
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
+      resend_id: resendData.id,
+      message: 'Email byl úspěšně odeslán'
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+
+  } catch (error) {
+    console.error('Error sending email:', error);
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: error.message || 'Chyba při odesílání emailu'
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
 }

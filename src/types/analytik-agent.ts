@@ -158,6 +158,7 @@ export interface AnalysisOutput {
     confidence_score: number;
     last_updated: string;
     raw_ai_response?: string;
+    raw_html_content?: string;
     scraped_content_length?: number;
   };
   created_at: string;

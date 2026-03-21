@@ -35,6 +35,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [result, setResult] = useState<PreparedEmail | null>(null);
   const [history, setHistory] = useState<SalesHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -259,6 +260,59 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     });
   };
 
+  const handleSendDirectly = async () => {
+    if (!result) return;
+    
+    setIsSending(true);
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
+        body: { 
+          action: 'send',
+          email_id: result.id 
+        }
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Chyba při odesílání');
+      }
+
+      if (!data.success) {
+        throw new Error(data.error || 'Odeslání selhalo');
+      }
+
+      toast({
+        title: "Email odeslán",
+        description: `Email byl úspěšně odeslán na ${result.recipient}`,
+      });
+
+      // Aktualizuj result jako odeslaný
+      setResult({
+        ...result,
+        metadata: {
+          ...result.metadata,
+          sent: true,
+          sent_at: new Date().toISOString()
+        }
+      });
+
+      // Reload historie
+      if (activeTab === 'history') {
+        loadHistory();
+      }
+
+    } catch (error: any) {
+      console.error('Send error:', error);
+      toast({
+        title: "Chyba při odesílání",
+        description: error.message || 'Nepodařilo se odeslat email',
+        variant: "destructive"
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="mb-8">
@@ -444,11 +498,11 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
         <TabsContent value="results" className="space-y-6">
           {result && (
             <>
-              <Card className="border-orange-200 bg-orange-50/50 dark:bg-orange-950/20">
+              <Card className={`border-orange-200 ${result.metadata.sent ? 'bg-green-50/50 dark:bg-green-950/20' : 'bg-orange-50/50 dark:bg-orange-950/20'}`}>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-orange-700 dark:text-orange-400">
+                  <CardTitle className={`flex items-center gap-2 ${result.metadata.sent ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'}`}>
                     <CheckCircle className="w-5 h-5" />
-                    Email připraven k odeslání
+                    {result.metadata.sent ? 'Email byl odeslán' : 'Email připraven k odeslání'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -463,16 +517,43 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={handleSendEmail}
-                      className="flex-1 bg-orange-600 hover:bg-orange-700"
-                      size="lg"
-                    >
-                      <Send className="w-5 h-5 mr-2" />
-                      Otevřít v emailovém klientu
-                    </Button>
-                  </div>
+                  {result.metadata.sent ? (
+                    <div className="flex items-center justify-center gap-2 p-4 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <span className="font-medium text-green-700 dark:text-green-400">
+                        Email byl odeslán {result.metadata.sent_at && `dne ${new Date(result.metadata.sent_at).toLocaleString('cs-CZ')}`}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleSendDirectly}
+                        disabled={isSending}
+                        className="flex-1 bg-orange-600 hover:bg-orange-700"
+                        size="lg"
+                      >
+                        {isSending ? (
+                          <>
+                            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                            Odesílám...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-5 h-5 mr-2" />
+                            Odeslat email
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        onClick={handleSendEmail}
+                        variant="outline"
+                        size="lg"
+                      >
+                        <Mail className="w-5 h-5 mr-2" />
+                        Otevřít v klientu
+                      </Button>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
                     <div>

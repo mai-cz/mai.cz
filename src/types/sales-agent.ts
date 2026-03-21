@@ -21,6 +21,9 @@ export interface PreparedEmail {
     generation_time: number;
     email_length: number;
     subject_length: number;
+    sent?: boolean;
+    sent_at?: string;
+    resend_id?: string;
   };
 }
 

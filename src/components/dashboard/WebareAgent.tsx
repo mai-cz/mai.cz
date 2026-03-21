@@ -20,7 +20,8 @@ import {
 import { 
   WebareAgentProps, 
   LovableOutput,
-  WebareHistoryRecord 
+  WebareHistoryRecord,
+  WebType
 } from '@/types/webare-agent';
 
 const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
@@ -32,6 +33,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [textInput, setTextInput] = useState('');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [currentImageUrl, setCurrentImageUrl] = useState('');
+  const [webType, setWebType] = useState<WebType>('business_identity');
   
   const [result, setResult] = useState<LovableOutput | null>(null);
   const [history, setHistory] = useState<WebareHistoryRecord[]>([]);
@@ -111,10 +113,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
       setCurrentStep('Generování optimalizovaného promptu...');
       
-      const { data, error } = await supabase.functions.invoke('ai-agent-webare', {
+      // Volání správné edge funkce podle typu webu
+      const functionName = webType === 'design_focused' 
+        ? 'ai-agent-webare-design'
+        : 'ai-agent-webare'; // business_identity a ostatní (zatím)
+      
+      const { data, error } = await supabase.functions.invoke(functionName, {
         body: {
           text_input: textInput.trim(),
           image_urls: imageUrls,
+          web_type: webType,
           user_id: user.id
         }
       });
@@ -141,6 +149,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         optimized_prompt: data.optimized_prompt,
         lovable_link: data.lovable_link,
         image_urls: imageUrls,
+        web_type: webType,
         created_at: new Date().toISOString(),
         metadata: data.metadata
       });
@@ -186,6 +195,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         text_input: record.text_input,
         optimized_prompt: record.optimized_prompt,
         lovable_link: record.lovable_link,
+        web_type: record.web_type || 'business_identity',
         image_count: record.image_count,
         created_at: record.created_at
       }));
@@ -301,6 +311,75 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="space-y-3">
+                <Label className="text-base font-semibold">
+                  Typ webu
+                  <span className="text-red-500 ml-1">*</span>
+                </Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <Button
+                    variant={webType === 'business_identity' ? 'default' : 'outline'}
+                    onClick={() => setWebType('business_identity')}
+                    className="h-auto py-4 flex flex-col items-start gap-1"
+                  >
+                    <span className="font-semibold">Business Identity</span>
+                    <span className="text-xs opacity-80 text-left">
+                      Maximální personalizace, USP, hodnoty, důvěryhodnost
+                    </span>
+                  </Button>
+                  
+                  <Button
+                    variant={webType === 'design_focused' ? 'default' : 'outline'}
+                    onClick={() => setWebType('design_focused')}
+                    className="h-auto py-4 flex flex-col items-start gap-1"
+                  >
+                    <span className="font-semibold">Design-focused</span>
+                    <span className="text-xs opacity-80 text-left">
+                      Vizuálně působivý, kreativní, portfolio
+                    </span>
+                  </Button>
+                  
+                  <Button
+                    variant={webType === 'conversion_focused' ? 'default' : 'outline'}
+                    onClick={() => setWebType('conversion_focused')}
+                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    disabled
+                  >
+                    <span className="font-semibold">Conversion-focused</span>
+                    <span className="text-xs opacity-80 text-left">
+                      Optimalizovaný pro prodej, lead generation
+                    </span>
+                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
+                  </Button>
+                  
+                  <Button
+                    variant={webType === 'portfolio' ? 'default' : 'outline'}
+                    onClick={() => setWebType('portfolio')}
+                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    disabled
+                  >
+                    <span className="font-semibold">Portfolio</span>
+                    <span className="text-xs opacity-80 text-left">
+                      Prezentace prací, projektů, case studies
+                    </span>
+                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
+                  </Button>
+                  
+                  <Button
+                    variant={webType === 'ecommerce' ? 'default' : 'outline'}
+                    onClick={() => setWebType('ecommerce')}
+                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    disabled
+                  >
+                    <span className="font-semibold">E-commerce</span>
+                    <span className="text-xs opacity-80 text-left">
+                      Online obchod, produkty, košík
+                    </span>
+                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
+                  </Button>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="text-input">
                   Popis webu / Analýza firmy / Data zákazníka
@@ -507,7 +586,17 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-muted rounded-lg">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Typ webu</p>
+                      <p className="text-sm font-bold text-emerald-600">
+                        {result.web_type === 'business_identity' && 'Business Identity'}
+                        {result.web_type === 'design_focused' && 'Design-focused'}
+                        {result.web_type === 'conversion_focused' && 'Conversion'}
+                        {result.web_type === 'portfolio' && 'Portfolio'}
+                        {result.web_type === 'ecommerce' && 'E-commerce'}
+                      </p>
+                    </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Vstupní text</p>
                       <p className="text-lg font-bold text-blue-600">
@@ -617,6 +706,13 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                             {record.text_input.substring(0, 150)}...
                           </p>
                           <div className="flex gap-2 flex-wrap mb-2">
+                            <Badge variant="default" className="text-xs">
+                              {record.web_type === 'business_identity' && 'Business Identity'}
+                              {record.web_type === 'design_focused' && 'Design-focused'}
+                              {record.web_type === 'conversion_focused' && 'Conversion-focused'}
+                              {record.web_type === 'portfolio' && 'Portfolio'}
+                              {record.web_type === 'ecommerce' && 'E-commerce'}
+                            </Badge>
                             <Badge variant="outline" className="text-xs">
                               {record.image_count} obrázků
                             </Badge>
@@ -645,6 +741,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                 optimized_prompt: record.optimized_prompt,
                                 lovable_link: record.lovable_link,
                                 image_urls: [],
+                                web_type: record.web_type,
                                 created_at: record.created_at,
                                 metadata: {
                                   input_text_length: record.text_input.length,
