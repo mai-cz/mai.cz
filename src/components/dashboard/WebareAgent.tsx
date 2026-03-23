@@ -546,6 +546,30 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         <TabsContent value="results" className="space-y-6">
           {result && (
             <>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="w-5 h-5" />
+                    Optimalizovaný prompt pro Lovable
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto max-h-96 overflow-y-auto">
+                    <pre className="text-xs font-mono whitespace-pre-wrap break-words">
+                      {result.optimized_prompt}
+                    </pre>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(result.optimized_prompt)}
+                  >
+                    <Copy className="w-4 h-4 mr-2" />
+                    Kopírovat prompt
+                  </Button>
+                </CardContent>
+              </Card>
+
               <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
@@ -563,9 +587,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       href={result.lovable_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 underline break-all font-mono text-sm"
+                      className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 underline font-mono text-sm"
                     >
-                      {result.lovable_link}
+                      {result.lovable_link.length > 100 
+                        ? `${result.lovable_link.substring(0, 100)}...` 
+                        : result.lovable_link}
                     </a>
                   </div>
 
@@ -616,30 +642,6 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       </p>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5" />
-                    Optimalizovaný prompt pro Lovable
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto max-h-96 overflow-y-auto">
-                    <pre className="text-xs font-mono whitespace-pre-wrap break-words">
-                      {result.optimized_prompt}
-                    </pre>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(result.optimized_prompt)}
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    Kopírovat prompt
-                  </Button>
                 </CardContent>
               </Card>
 

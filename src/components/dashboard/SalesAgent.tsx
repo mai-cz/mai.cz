@@ -136,7 +136,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
       }
 
       if (!isAdmin) {
-        await deductCredits(totalCredits, 'AI Sales Agent - Cold email generator');
+        await deductCredits(totalCredits, 'ai-agent-sales', 'AI Sales Agent - Cold email generator');
       }
 
       setProgress(100);

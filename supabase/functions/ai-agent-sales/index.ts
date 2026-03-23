@@ -147,14 +147,15 @@ Tvým úkolem je vytvořit KONVERZNÍ cold email s MAXIMÁLNÍM CTR a DOPAMIN HI
 PŘEDMĚT (Subject):
 - 30-50 znaků
 - MAXIMÁLNÍ DOPAMIN HIT a CTR
+- PERSONALIZACE - použij jméno z emailu (adam@seznam.cz → "Adame")
 - Vyvolat zvědavost, FOMO nebo překvapení
-- Použít emoji pro vizuální dopad
+- Použít emoji ✅ pro vizuální dopad
 - Příklady TOP předmětů:
-  * "Váš nový web je tady 🎉"
-  * "Překvapení: vytvořili jsme vám web 🚀"
-  * "Podívejte se, co jsme pro vás udělali ✨"
-  * "Hotovo! Váš web čeká 🎨"
-  * "Máte nový web (a je krásný) 😍"
+  * "Adame, váš web je hotový ✅"
+  * "Petře, máte nový web ✅"
+  * "Váš nový web je připravený ✅"
+  * "Hotovo! Váš web čeká ✅"
+  * "Podívejte se na váš nový web ✅"
 
 TĚLO EMAILU (120-150 slov):
 
@@ -206,6 +207,11 @@ TĚLO EMAILU (120-150 slov):
 📧 Email zákazníka: ${customerEmail}
 🌐 URL webu: ${websiteUrl}
 
+PERSONALIZACE:
+- Extrahuj jméno z emailu (část před @)
+- Pokud je to jméno (adam, petr, jana), použij ho v 5. pádu (Adame, Petře, Jano)
+- Pokud to není jméno (info, kontakt, obchod), nepoužívej personalizaci
+
 Kontext:
 - Vytvořili jsme web pro tohoto zákazníka
 - Chceme, aby si ho prohlédl a klikl na link
@@ -213,18 +219,24 @@ Kontext:
 
 🎯 TVŮJ ÚKOL:
 Vytvoř email, který:
-1. Má PŘEDMĚT s MAXIMÁLNÍM DOPAMIN HITEM (emoji, zvědavost, FOMO)
+1. Má PŘEDMĚT s PERSONALIZACÍ a emoji ✅ (pokud je jméno v emailu)
 2. Má LINK HNED NAHOŘE (2.-3. řádek s emoji 👉)
 3. Je FRIENDLY ale PŘÍMÝ (120-150 slov)
 4. Má VYSOKÝ CTR - zákazník MUSÍ kliknout
-5. Obsahuje KONTAKTY (email, web)
+5. Obsahuje KONTAKTY (email, web s emoji)
 
 📝 VÝSTUP:
 Vrať POUZE JSON:
 {
-  "subject": "Předmět s DOPAMIN HITEM (30-50 znaků, emoji, zvědavost)",
+  "subject": "Předmět s PERSONALIZACÍ + emoji ✅ (30-50 znaků)",
   "message": "Email (120-150 slov, link na 2.-3. řádku s 👉, friendly, kontakty s emoji)"
 }
+
+PŘÍKLADY DOBRÝCH PŘEDMĚTŮ:
+- Pokud email: adam@seznam.cz → "Adame, váš web je hotový ✅"
+- Pokud email: petr.novak@firma.cz → "Petře, máte nový web ✅"
+- Pokud email: info@firma.cz → "Váš nový web je připravený ✅"
+- Pokud email: jana@email.cz → "Jano, podívejte se na váš web ✅"
 
 PŘÍKLAD DOBRÉ STRUKTURY:
 "Vytvořili jsme pro vás nový web! 🎉
@@ -241,7 +253,7 @@ Tým Mai.cz
 🌐 mai.cz"
 
 KRITICKÉ: 
-- Předmět = MAXIMÁLNÍ DOPAMIN HIT (emoji!)
+- Předmět = PERSONALIZACE (pokud možno) + emoji ✅
 - Link viditelný HNED (2.-3. řádek s 👉)
 - Friendly tón
 - Jasné kontakty s emoji`;
@@ -310,9 +322,32 @@ KRITICKÉ:
 }
 
 function createFallbackEmail(customerEmail: string, websiteUrl: string): { subject: string; message: string } {
-  const subject = "Váš nový web je tady 🎉";
+  // Extrakce jména z emailu pro personalizaci
+  const emailPrefix = customerEmail.split('@')[0].toLowerCase();
+  const commonNames: { [key: string]: string } = {
+    'adam': 'Adame',
+    'petr': 'Petře',
+    'jan': 'Jane',
+    'jana': 'Jano',
+    'martin': 'Martine',
+    'tomas': 'Tomáši',
+    'jakub': 'Jakube',
+    'lukas': 'Lukáši',
+    'david': 'Davide',
+    'ondrej': 'Ondřeji',
+    'michal': 'Michale',
+    'pavel': 'Pavle',
+    'jiri': 'Jiří',
+    'marek': 'Marku',
+    'vojtech': 'Vojtěchu'
+  };
   
-  const message = `Vytvořili jsme pro vás nový web!
+  const personalizedName = commonNames[emailPrefix];
+  const subject = personalizedName 
+    ? `${personalizedName}, váš web je hotový ✅`
+    : "Váš nový web je připravený ✅";
+  
+  const message = `Vytvořili jsme pro vás nový web! 🎉
 
 👉 Podívejte se: ${websiteUrl}
 
