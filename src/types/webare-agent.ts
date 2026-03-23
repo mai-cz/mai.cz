@@ -41,3 +41,33 @@ export interface WebareHistoryRecord {
   image_count: number;
   created_at: string;
 }
+
+export interface DNSRecord {
+  ID?: string;
+  name: string;
+  ttl: number;
+  rdtype: string;
+  rdata: string;
+  author_comment?: string;
+  changed_date?: string;
+}
+
+export interface DNSAddRequest {
+  domain: string;
+  subdomain: string;
+  ttl: number;
+  type: string;
+  rdata: string;
+  auth_comment?: string;
+}
+
+export interface DNSListResponse {
+  success: boolean;
+  records?: DNSRecord[];
+  error?: string;
+}
+
+export interface DNSAddResponse {
+  success: boolean;
+  error?: string;
+}

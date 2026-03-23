@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,7 +16,7 @@ import {
   Mail, Loader2, Sparkles, 
   History, Trash2, ArrowLeft, Copy,
   ExternalLink, Send, Target, 
-  Lightbulb, Zap, CheckCircle
+  Lightbulb, Zap, CheckCircle, RotateCcw
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
@@ -36,6 +37,10 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [history, setHistory] = useState<SalesHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedMessage, setEditedMessage] = useState('');
+  const [isEdited, setIsEdited] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -142,7 +147,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
       setProgress(100);
       setCurrentStep('Hotovo!');
       
-      setResult({
+      const newResult = {
         id: data.email_id,
         sender: data.sender,
         recipient: data.recipient,
@@ -151,7 +156,12 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
         website_url: validatedUrl,
         created_at: new Date().toISOString(),
         metadata: data.metadata
-      });
+      };
+      
+      setResult(newResult);
+      setEditedSubject(data.subject);
+      setEditedMessage(data.message);
+      setIsEdited(false);
 
       setActiveTab('results');
 
@@ -249,8 +259,8 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const handleSendEmail = () => {
     if (!result) return;
     
-    // Připravíme mailto link s předvyplněnými daty
-    const mailtoLink = `mailto:${result.recipient}?subject=${encodeURIComponent(result.subject)}&body=${encodeURIComponent(result.message)}`;
+    // Připravíme mailto link s editovanými daty
+    const mailtoLink = `mailto:${result.recipient}?subject=${encodeURIComponent(editedSubject)}&body=${encodeURIComponent(editedMessage)}`;
     
     window.location.href = mailtoLink;
     
@@ -260,12 +270,40 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     });
   };
 
+  const handleResetEdits = () => {
+    if (!result) return;
+    
+    setEditedSubject(result.subject);
+    setEditedMessage(result.message);
+    setIsEdited(false);
+    
+    toast({
+      title: "Změny zrušeny",
+      description: "Email byl obnoven na původní verzi",
+    });
+  };
+
   const handleSendDirectly = async () => {
     if (!result) return;
     
     setIsSending(true);
     
     try {
+      // Pokud byl email upraven, nejprve aktualizuj v databázi
+      if (isEdited) {
+        const { error: updateError } = await supabase
+          .from('sales_emails')
+          .update({
+            subject: editedSubject,
+            message: editedMessage
+          })
+          .eq('id', result.id);
+
+        if (updateError) {
+          throw new Error('Chyba při ukládání úprav: ' + updateError.message);
+        }
+      }
+
       const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
         body: { 
           action: 'send',
@@ -559,13 +597,13 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                     <div>
                       <p className="text-xs text-muted-foreground">Délka předmětu</p>
                       <p className="text-lg font-bold text-blue-600">
-                        {result.metadata.subject_length}
+                        {editedSubject.length}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Délka zprávy</p>
                       <p className="text-lg font-bold text-purple-600">
-                        {result.metadata.email_length}
+                        {editedMessage.length}
                       </p>
                     </div>
                     <div>
@@ -580,25 +618,54 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Mail className="w-5 h-5" />
-                    Předmět emailu
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <Mail className="w-5 h-5" />
+                      Předmět emailu
+                    </span>
+                    {isEdited && (
+                      <Badge variant="secondary" className="bg-yellow-100 dark:bg-yellow-900">
+                        Upraveno
+                      </Badge>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border-2 border-slate-200 dark:border-slate-800">
-                    <p className="font-semibold text-base">
-                      {result.subject}
+                  <div className="space-y-2">
+                    <Input
+                      value={editedSubject}
+                      onChange={(e) => {
+                        setEditedSubject(e.target.value);
+                        setIsEdited(true);
+                      }}
+                      className="font-semibold text-base"
+                      placeholder="Předmět emailu"
+                      disabled={result.metadata.sent}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {editedSubject.length} znaků
                     </p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(result.subject)}
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    Kopírovat předmět
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => copyToClipboard(editedSubject)}
+                    >
+                      <Copy className="w-4 h-4 mr-2" />
+                      Kopírovat předmět
+                    </Button>
+                    {isEdited && !result.metadata.sent && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleResetEdits}
+                      >
+                        <RotateCcw className="w-4 h-4 mr-2" />
+                        Obnovit původní
+                      </Button>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -610,16 +677,27 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="bg-white dark:bg-slate-900 p-6 rounded-lg border-2 border-slate-200 dark:border-slate-800 max-h-96 overflow-y-auto">
-                    <pre className="text-sm whitespace-pre-wrap break-words font-sans">
-                      {result.message}
-                    </pre>
+                  <div className="space-y-2">
+                    <Textarea
+                      value={editedMessage}
+                      onChange={(e) => {
+                        setEditedMessage(e.target.value);
+                        setIsEdited(true);
+                      }}
+                      rows={12}
+                      className="font-sans text-sm"
+                      placeholder="Zpráva emailu"
+                      disabled={result.metadata.sent}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {editedMessage.length} znaků
+                    </p>
                   </div>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => copyToClipboard(result.message)}
+                      onClick={() => copyToClipboard(editedMessage)}
                     >
                       <Copy className="w-4 h-4 mr-2" />
                       Kopírovat zprávu
@@ -701,7 +779,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              setResult({
+                              const loadedResult = {
                                 id: record.id,
                                 sender: 'web@mai.cz',
                                 recipient: record.customer_email,
@@ -712,9 +790,15 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                                 metadata: {
                                   generation_time: 0,
                                   email_length: record.message.length,
-                                  subject_length: record.subject.length
+                                  subject_length: record.subject.length,
+                                  sent: record.sent,
+                                  sent_at: record.sent_at
                                 }
-                              });
+                              };
+                              setResult(loadedResult);
+                              setEditedSubject(record.subject);
+                              setEditedMessage(record.message);
+                              setIsEdited(false);
                               setActiveTab('results');
                             }}
                           >

@@ -15,14 +15,23 @@ import {
   Globe, Loader2, Sparkles, 
   History, Trash2, ArrowLeft, Copy,
   ExternalLink, Image as ImageIcon, X, Upload,
-  Lightbulb, Zap, Target
+  Lightbulb, Zap, Target, Server, Plus, Check
 } from 'lucide-react';
 import { 
   WebareAgentProps, 
   LovableOutput,
   WebareHistoryRecord,
-  WebType
+  WebType,
+  DNSRecord
 } from '@/types/webare-agent';
+import { Input } from '@/components/ui/input';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [activeTab, setActiveTab] = useState('input');
@@ -39,6 +48,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [history, setHistory] = useState<WebareHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
+  const [dnsRecords, setDnsRecords] = useState<DNSRecord[]>([]);
+  const [dnsLoading, setDnsLoading] = useState(false);
+  const [newSubdomain, setNewSubdomain] = useState('');
+  const [newRecordType, setNewRecordType] = useState('A');
+  const [newRecordData, setNewRecordData] = useState('');
+  const [newTTL, setNewTTL] = useState(3600);
+  const [isAddingRecord, setIsAddingRecord] = useState(false);
+  const [dnsPassword, setDnsPassword] = useState('');
+  const [isDnsUnlocked, setIsDnsUnlocked] = useState(false);
+
   const { toast } = useToast();
   const { user } = useAuth();
   const { hasCredits, deductCredits } = useCredits();
@@ -47,6 +66,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   useEffect(() => {
     if (user && activeTab === 'history') {
       loadHistory();
+    }
+    if (user && activeTab === 'domain') {
+      loadDNSRecords();
     }
   }, [user, activeTab]);
 
@@ -213,6 +235,152 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
+  const loadDNSRecords = async () => {
+    setDnsLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+        body: {
+          action: 'list',
+          domain: 'mai.cz'
+        }
+      });
+
+      if (error) throw error;
+
+      if (!data.success) {
+        throw new Error(data.error || 'Chyba při načítání DNS záznamů');
+      }
+
+      const allRecords = data.records || [];
+      console.log('=== DNS Records Debug ===');
+      console.log('Total records from API:', allRecords.length);
+      
+      setDnsRecords(allRecords);
+    } catch (error: any) {
+      console.error('Error loading DNS records:', error);
+      toast({
+        title: "Chyba",
+        description: error.message || "Nepodařilo se načíst DNS záznamy",
+        variant: "destructive"
+      });
+    } finally {
+      setDnsLoading(false);
+    }
+  };
+
+  const addDNSRecord = async () => {
+    if (!newSubdomain.trim() || !newRecordData.trim()) {
+      toast({
+        title: "Chybí údaje",
+        description: "Vyplňte subdoménu a data záznamu",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsAddingRecord(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+        body: {
+          action: 'add',
+          domain: 'mai.cz',
+          subdomain: newSubdomain.trim(),
+          ttl: newTTL,
+          type: newRecordType,
+          rdata: newRecordData.trim(),
+          auth_comment: `Přidáno přes AI Webař - ${new Date().toLocaleString('cs-CZ')}`
+        }
+      });
+
+      if (error) throw error;
+
+      if (!data.success) {
+        throw new Error(data.error || 'Chyba při přidávání DNS záznamu');
+      }
+
+      const commitResult = await supabase.functions.invoke('wedos-dns', {
+        body: {
+          action: 'commit',
+          domain: 'mai.cz'
+        }
+      });
+
+      if (commitResult.error || !commitResult.data.success) {
+        throw new Error('Záznam přidán, ale nepodařilo se uložit změny');
+      }
+
+      toast({
+        title: "DNS záznam přidán",
+        description: `Subdoména ${newSubdomain}.mai.cz byla úspěšně vytvořena`,
+      });
+
+      setNewSubdomain('');
+      setNewRecordData('');
+      setNewRecordType('A');
+      setNewTTL(3600);
+
+      await loadDNSRecords();
+
+    } catch (error: any) {
+      console.error('Error adding DNS record:', error);
+      toast({
+        title: "Chyba",
+        description: error.message || "Nepodařilo se přidat DNS záznam",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAddingRecord(false);
+    }
+  };
+
+  const deleteDNSRecord = async (rowId: string, recordName: string) => {
+    if (!confirm(`Opravdu chcete smazat DNS záznam ${recordName}.mai.cz?`)) {
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+        body: {
+          action: 'delete',
+          domain: 'mai.cz',
+          row_id: rowId
+        }
+      });
+
+      if (error) throw error;
+
+      if (!data.success) {
+        throw new Error(data.error || 'Chyba při mazání DNS záznamu');
+      }
+
+      const commitResult = await supabase.functions.invoke('wedos-dns', {
+        body: {
+          action: 'commit',
+          domain: 'mai.cz'
+        }
+      });
+
+      if (commitResult.error || !commitResult.data.success) {
+        throw new Error('Záznam smazán, ale nepodařilo se uložit změny');
+      }
+
+      toast({
+        title: "DNS záznam smazán",
+        description: `Subdoména ${recordName}.mai.cz byla úspěšně odstraněna`,
+      });
+
+      await loadDNSRecords();
+
+    } catch (error: any) {
+      console.error('Error deleting DNS record:', error);
+      toast({
+        title: "Chyba",
+        description: error.message || "Nepodařilo se smazat DNS záznam",
+        variant: "destructive"
+      });
+    }
+  };
+
   const deleteGeneration = async (generationId: string) => {
     try {
       const { error } = await supabase
@@ -287,7 +455,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="input">
             <Target className="w-4 h-4 mr-2" />
             Vstup
@@ -295,6 +463,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           <TabsTrigger value="results" disabled={!result}>
             <Sparkles className="w-4 h-4 mr-2" />
             Výsledek
+          </TabsTrigger>
+          <TabsTrigger value="domain">
+            <Server className="w-4 h-4 mr-2" />
+            Doména
           </TabsTrigger>
           <TabsTrigger value="history">
             <History className="w-4 h-4 mr-2" />
@@ -768,6 +940,314 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     </div>
                   ))}
                 </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="domain" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Server className="w-5 h-5" />
+                DNS záznamy pro mai.cz
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {!isDnsUnlocked ? (
+                <div className="max-w-md mx-auto py-12">
+                  <div className="text-center mb-6">
+                    <Server className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold mb-2">Přístup k DNS správě</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Pro přístup k DNS záznamům zadejte heslo
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="dns-password">Heslo</Label>
+                      <Input
+                        id="dns-password"
+                        type="password"
+                        placeholder="Zadejte heslo"
+                        value={dnsPassword}
+                        onChange={(e) => setDnsPassword(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            if (dnsPassword === 'pepa') {
+                              setIsDnsUnlocked(true);
+                              loadDNSRecords();
+                              toast({
+                                title: "Přístup povolen",
+                                description: "Můžete spravovat DNS záznamy"
+                              });
+                            } else {
+                              toast({
+                                title: "Nesprávné heslo",
+                                description: "Zkuste to znovu",
+                                variant: "destructive"
+                              });
+                            }
+                          }
+                        }}
+                      />
+                    </div>
+                    
+                    <Button 
+                      className="w-full"
+                      onClick={() => {
+                        if (dnsPassword === 'pepa') {
+                          setIsDnsUnlocked(true);
+                          loadDNSRecords();
+                          toast({
+                            title: "Přístup povolen",
+                            description: "Můžete spravovat DNS záznamy"
+                          });
+                        } else {
+                          toast({
+                            title: "Nesprávné heslo",
+                            description: "Zkuste to znovu",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                    >
+                      Odemknout
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                      <p className="text-sm text-blue-800 dark:text-blue-200">
+                        <Server className="w-4 h-4 inline mr-2" />
+                        Zde můžete spravovat DNS záznamy (subdomény) pro doménu mai.cz
+                      </p>
+                    </div>
+                    
+                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+                      <p className="text-sm text-amber-800 dark:text-amber-200 font-medium mb-2">
+                        ℹ️ Informace:
+                      </p>
+                      <ul className="text-xs text-amber-700 dark:text-amber-300 space-y-1 ml-4 list-disc">
+                        <li>Zobrazují se pouze DNS záznamy vytvořené v posledních 5 minutách</li>
+                        <li>Systémové záznamy (email, www, api, atd.) jsou skryté a chráněné</li>
+                        <li>Po 5 minutách budou záznamy stále funkční, ale zmizí ze seznamu</li>
+                      </ul>
+                    </div>
+                  </div>
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Přidat nový DNS záznam</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="subdomain">
+                      Subdoména
+                      <span className="text-red-500 ml-1">*</span>
+                    </Label>
+                    <div className="flex gap-2 items-center">
+                      <Input
+                        id="subdomain"
+                        placeholder="app"
+                        value={newSubdomain}
+                        onChange={(e) => setNewSubdomain(e.target.value)}
+                        className="flex-1"
+                      />
+                      <span className="text-sm text-muted-foreground">.mai.cz</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Např. "app" vytvoří app.mai.cz
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="recordType">
+                      Typ záznamu
+                      <span className="text-red-500 ml-1">*</span>
+                    </Label>
+                    <Select value={newRecordType} onValueChange={setNewRecordType}>
+                      <SelectTrigger id="recordType">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="A">A (IPv4 adresa)</SelectItem>
+                        <SelectItem value="AAAA">AAAA (IPv6 adresa)</SelectItem>
+                        <SelectItem value="CNAME">CNAME (Alias)</SelectItem>
+                        <SelectItem value="TXT">TXT (Text)</SelectItem>
+                        <SelectItem value="MX">MX (Mail server)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="recordData">
+                      Data záznamu
+                      <span className="text-red-500 ml-1">*</span>
+                    </Label>
+                    <Input
+                      id="recordData"
+                      placeholder={
+                        newRecordType === 'A' ? '192.168.1.1' :
+                        newRecordType === 'CNAME' ? 'target.example.com' :
+                        newRecordType === 'TXT' ? 'verification-code' :
+                        'hodnota záznamu'
+                      }
+                      value={newRecordData}
+                      onChange={(e) => setNewRecordData(e.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {newRecordType === 'A' && 'IPv4 adresa serveru'}
+                      {newRecordType === 'AAAA' && 'IPv6 adresa serveru'}
+                      {newRecordType === 'CNAME' && 'Cílová doména (alias)'}
+                      {newRecordType === 'TXT' && 'Textový záznam'}
+                      {newRecordType === 'MX' && 'Mail server (např. 10 mail.example.com)'}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="ttl">TTL (Time To Live)</Label>
+                    <Select value={newTTL.toString()} onValueChange={(v) => setNewTTL(parseInt(v))}>
+                      <SelectTrigger id="ttl">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="300">5 minut (300s)</SelectItem>
+                        <SelectItem value="1800">30 minut (1800s)</SelectItem>
+                        <SelectItem value="3600">1 hodina (3600s)</SelectItem>
+                        <SelectItem value="14400">4 hodiny (14400s)</SelectItem>
+                        <SelectItem value="86400">1 den (86400s)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={addDNSRecord}
+                  disabled={isAddingRecord || !newSubdomain.trim() || !newRecordData.trim()}
+                  className="w-full"
+                >
+                  {isAddingRecord ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Přidávám...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Přidat DNS záznam
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              <div className="border-t pt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold">Existující DNS záznamy</h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={loadDNSRecords}
+                    disabled={dnsLoading}
+                  >
+                    {dnsLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Obnovit'
+                    )}
+                  </Button>
+                </div>
+
+                {dnsLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : dnsRecords.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Server className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                    <p className="text-muted-foreground">
+                      Žádné DNS záznamy nenalezeny
+                    </p>
+                  </div>
+                ) : (() => {
+                  const now = new Date();
+                  const recentThreshold = new Date(now.getTime() - 5 * 60 * 1000);
+                  
+                  const userRecords = dnsRecords.filter((record) => {
+                    const comment = (record.author_comment || '').toLowerCase();
+                    const changedDate = record.changed_date ? new Date(record.changed_date) : null;
+                    const isRecent = changedDate && changedDate > recentThreshold;
+                    const hasAIComment = comment.includes('ai webař') || 
+                                        comment.includes('přidáno přes') ||
+                                        comment.includes('mai.cz ai') ||
+                                        comment.includes('added via');
+                    return hasAIComment || isRecent;
+                  });
+                  
+                  return userRecords.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Server className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                      <p className="text-muted-foreground">
+                        Zatím jste nevytvořili žádné DNS záznamy
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Přidejte první záznam pomocí formuláře výše
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-12 gap-2 px-4 py-2 bg-muted rounded-t-lg text-xs font-semibold">
+                        <div className="col-span-3">Subdoména</div>
+                        <div className="col-span-2">Typ</div>
+                        <div className="col-span-1">TTL</div>
+                        <div className="col-span-4">Data</div>
+                        <div className="col-span-2 text-right">Akce</div>
+                      </div>
+                      {userRecords.map((record) => (
+                        <div
+                          key={record.ID}
+                          className="grid grid-cols-12 gap-2 px-4 py-3 border rounded-lg hover:bg-muted/50 transition-colors items-center"
+                        >
+                          <div className="col-span-3 font-mono text-sm">
+                            {record.name || '@'}.mai.cz
+                          </div>
+                          <div className="col-span-2">
+                            <Badge variant="outline" className="text-xs">
+                              {record.rdtype}
+                            </Badge>
+                          </div>
+                          <div className="col-span-1 text-xs text-muted-foreground">
+                            {record.ttl}s
+                          </div>
+                          <div className="col-span-4 font-mono text-xs truncate" title={record.rdata}>
+                            {record.rdata}
+                          </div>
+                          <div className="col-span-2 flex justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => copyToClipboard(record.rdata)}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteDNSRecord(record.ID!, record.name)}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+              </>
               )}
             </CardContent>
           </Card>
