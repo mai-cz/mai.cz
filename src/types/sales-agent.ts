@@ -27,6 +27,8 @@ export interface PreparedEmail {
   };
 }
 
+export type LeadStatus = 'draft' | 'sent' | 'opened' | 'replied' | 'paid';
+
 export interface SalesHistoryRecord {
   id: string;
   user_id: string;
@@ -37,4 +39,6 @@ export interface SalesHistoryRecord {
   sent: boolean;
   sent_at?: string;
   created_at: string;
+  status?: LeadStatus;
+  customer_name?: string;
 }

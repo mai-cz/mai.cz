@@ -16,13 +16,37 @@ import {
   Mail, Loader2, Sparkles, 
   History, Trash2, ArrowLeft, Copy,
   ExternalLink, Send, Target, 
-  Lightbulb, Zap, CheckCircle, RotateCcw
+  Lightbulb, Zap, CheckCircle, RotateCcw,
+  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
   PreparedEmail,
-  SalesHistoryRecord 
+  SalesHistoryRecord,
+  LeadStatus
 } from '@/types/sales-agent';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [activeTab, setActiveTab] = useState('input');
@@ -41,6 +65,12 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [editedSubject, setEditedSubject] = useState('');
   const [editedMessage, setEditedMessage] = useState('');
   const [isEdited, setIsEdited] = useState(false);
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | 'all'>('all');
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
+  const [editingNameValue, setEditingNameValue] = useState('');
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -283,9 +313,223 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     });
   };
 
-  const handleSendDirectly = async () => {
+  const extractCustomerName = (email: string): string => {
+    const localPart = email.split('@')[0];
+    const name = localPart
+      .replace(/[._-]/g, ' ')
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+    return name || email;
+  };
+
+  const getStatusBadge = (record: SalesHistoryRecord) => {
+    const status = record.status || (record.sent ? 'sent' : 'draft');
+    
+    const statusConfig = {
+      paid: { 
+        label: 'Zaplaceno', 
+        icon: DollarSign, 
+        className: 'bg-green-600 hover:bg-green-700 cursor-pointer' 
+      },
+      replied: { 
+        label: 'Odpověděl', 
+        icon: Mail, 
+        className: 'bg-blue-600 hover:bg-blue-700 cursor-pointer' 
+      },
+      opened: { 
+        label: 'Otevřeno', 
+        icon: Eye, 
+        className: 'bg-purple-600 hover:bg-purple-700 cursor-pointer' 
+      },
+      sent: { 
+        label: 'Odesláno', 
+        icon: Send, 
+        className: 'bg-orange-600 hover:bg-orange-700 cursor-pointer' 
+      },
+      draft: { 
+        label: 'Koncept', 
+        icon: Clock, 
+        className: 'cursor-pointer' 
+      }
+    };
+
+    const config = statusConfig[status as LeadStatus] || statusConfig.draft;
+    const Icon = config.icon;
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Badge className={config.className}>
+            <Icon className="w-3 h-3 mr-1" />
+            {config.label}
+          </Badge>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'draft')}>
+            <Clock className="w-4 h-4 mr-2" />
+            Koncept
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'sent')}>
+            <Send className="w-4 h-4 mr-2" />
+            Odesláno
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'opened')}>
+            <Eye className="w-4 h-4 mr-2" />
+            Otevřeno
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'replied')}>
+            <Mail className="w-4 h-4 mr-2" />
+            Odpověděl
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'paid')}>
+            <DollarSign className="w-4 h-4 mr-2" />
+            Zaplaceno
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
+  const updateLeadStatus = async (emailId: string, newStatus: LeadStatus) => {
+    try {
+      const { error } = await supabase
+        .from('sales_emails')
+        .update({ 
+          status: newStatus,
+          // Pokud nastavujeme na 'sent', aktualizujeme i sent flag
+          ...(newStatus === 'sent' && { sent: true, sent_at: new Date().toISOString() })
+        })
+        .eq('id', emailId);
+
+      if (error) throw error;
+
+      // Aktualizujeme lokální stav
+      setHistory(prev => 
+        prev.map(record => 
+          record.id === emailId 
+            ? { ...record, status: newStatus, ...(newStatus === 'sent' && { sent: true, sent_at: new Date().toISOString() }) }
+            : record
+        )
+      );
+
+      const statusLabels: Record<LeadStatus, string> = {
+        draft: 'Koncept',
+        sent: 'Odesláno',
+        opened: 'Otevřeno',
+        replied: 'Odpověděl',
+        paid: 'Zaplaceno'
+      };
+
+      toast({
+        title: "Status aktualizován",
+        description: `Lead byl označen jako: ${statusLabels[newStatus]}`,
+      });
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se aktualizovat status leadu",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const filteredHistory = history.filter(record => {
+    // Filtr podle statusu
+    if (statusFilter !== 'all') {
+      const recordStatus = record.status || (record.sent ? 'sent' : 'draft');
+      if (recordStatus !== statusFilter) return false;
+    }
+
+    // Filtr podle vyhledávání
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      const customerName = (record.customer_name || extractCustomerName(record.customer_email)).toLowerCase();
+      const email = record.customer_email.toLowerCase();
+      const url = record.website_url.toLowerCase();
+      const subject = record.subject.toLowerCase();
+
+      return customerName.includes(query) || 
+             email.includes(query) || 
+             url.includes(query) ||
+             subject.includes(query);
+    }
+
+    return true;
+  });
+
+  const getLeadStats = () => {
+    const stats = {
+      draft: 0,
+      sent: 0,
+      opened: 0,
+      replied: 0,
+      paid: 0
+    };
+
+    history.forEach(record => {
+      const status = record.status || (record.sent ? 'sent' : 'draft');
+      stats[status as LeadStatus]++;
+    });
+
+    return stats;
+  };
+
+  const leadStats = getLeadStats();
+
+  const startEditingName = (record: SalesHistoryRecord) => {
+    setEditingNameId(record.id);
+    setEditingNameValue(record.customer_name || extractCustomerName(record.customer_email));
+  };
+
+  const cancelEditingName = () => {
+    setEditingNameId(null);
+    setEditingNameValue('');
+  };
+
+  const saveCustomerName = async (emailId: string) => {
+    try {
+      const { error } = await supabase
+        .from('sales_emails')
+        .update({ customer_name: editingNameValue })
+        .eq('id', emailId);
+
+      if (error) throw error;
+
+      setHistory(prev => 
+        prev.map(record => 
+          record.id === emailId 
+            ? { ...record, customer_name: editingNameValue }
+            : record
+        )
+      );
+
+      setEditingNameId(null);
+      setEditingNameValue('');
+
+      toast({
+        title: "Jméno aktualizováno",
+        description: "Jméno klienta bylo úspěšně uloženo",
+      });
+    } catch (error) {
+      console.error('Error updating name:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se aktualizovat jméno",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleOpenPreview = () => {
+    setShowPreviewModal(true);
+  };
+
+  const handleConfirmSend = async () => {
     if (!result) return;
     
+    setShowPreviewModal(false);
     setIsSending(true);
     
     try {
@@ -565,22 +809,13 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                   ) : (
                     <div className="flex gap-2">
                       <Button
-                        onClick={handleSendDirectly}
+                        onClick={handleOpenPreview}
                         disabled={isSending}
                         className="flex-1 bg-orange-600 hover:bg-orange-700"
                         size="lg"
                       >
-                        {isSending ? (
-                          <>
-                            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                            Odesílám...
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-5 h-5 mr-2" />
-                            Odeslat email
-                          </>
-                        )}
+                        <Send className="w-5 h-5 mr-2" />
+                        Odeslat email
                       </Button>
                       <Button
                         onClick={handleSendEmail}
@@ -717,13 +952,82 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
           )}
         </TabsContent>
 
-        <TabsContent value="history" className="space-y-6">
+        <TabsContent value="history" className="space-y-4">
+          {history.length > 0 && (
+            <div className="grid grid-cols-5 gap-3">
+              <Card className="border-l-4 border-l-slate-400">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Koncepty</p>
+                      <p className="text-2xl font-bold">{leadStats.draft}</p>
+                    </div>
+                    <Clock className="w-8 h-8 text-slate-400" />
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-l-4 border-l-orange-500">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Odesláno</p>
+                      <p className="text-2xl font-bold">{leadStats.sent}</p>
+                    </div>
+                    <Send className="w-8 h-8 text-orange-500" />
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-l-4 border-l-purple-500">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Otevřeno</p>
+                      <p className="text-2xl font-bold">{leadStats.opened}</p>
+                    </div>
+                    <Eye className="w-8 h-8 text-purple-500" />
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-l-4 border-l-blue-500">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Odpověděl</p>
+                      <p className="text-2xl font-bold">{leadStats.replied}</p>
+                    </div>
+                    <Mail className="w-8 h-8 text-blue-500" />
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-l-4 border-l-green-500">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Zaplaceno</p>
+                      <p className="text-2xl font-bold">{leadStats.paid}</p>
+                    </div>
+                    <DollarSign className="w-8 h-8 text-green-500" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <History className="w-5 h-5" />
-                Historie emailů
-              </CardTitle>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Target className="w-5 h-5" />
+                  Cold Mailing Leads
+                </CardTitle>
+                <Badge variant="secondary" className="text-sm">
+                  {filteredHistory.length} / {history.length} {history.length === 1 ? 'lead' : 'leadů'}
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent>
               {historyLoading ? (
@@ -732,95 +1036,383 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                 </div>
               ) : history.length === 0 ? (
                 <div className="text-center py-12">
-                  <Mail className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                  <Target className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
                   <p className="text-muted-foreground">
-                    Zatím nemáte žádné vygenerované emaily
+                    Zatím nemáte žádné leady
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Začněte generováním prvního cold emailu
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {history.map((record) => (
-                    <div
-                      key={record.id}
-                      className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium mb-2">
-                            {record.subject}
-                          </p>
-                          <div className="flex gap-2 flex-wrap mb-2">
-                            <Badge variant="outline" className="text-xs">
-                              {record.customer_email}
-                            </Badge>
-                            {record.sent && (
-                              <Badge variant="secondary" className="text-xs bg-green-100 dark:bg-green-900">
-                                <CheckCircle className="w-3 h-3 mr-1" />
-                                Odesláno
-                              </Badge>
-                            )}
-                            <Badge variant="secondary" className="text-xs">
-                              {new Date(record.created_at).toLocaleDateString('cs-CZ')}
-                            </Badge>
-                          </div>
-                          <a 
-                            href={record.website_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-orange-600 hover:underline flex items-center gap-1"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                            {record.website_url}
-                          </a>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              const loadedResult = {
-                                id: record.id,
-                                sender: 'web@mai.cz',
-                                recipient: record.customer_email,
-                                subject: record.subject,
-                                message: record.message,
-                                website_url: record.website_url,
-                                created_at: record.created_at,
-                                metadata: {
-                                  generation_time: 0,
-                                  email_length: record.message.length,
-                                  subject_length: record.subject.length,
-                                  sent: record.sent,
-                                  sent_at: record.sent_at
-                                }
-                              };
-                              setResult(loadedResult);
-                              setEditedSubject(record.subject);
-                              setEditedMessage(record.message);
-                              setIsEdited(false);
-                              setActiveTab('results');
-                            }}
-                          >
-                            <Sparkles className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => deleteEmail(record.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
+                <>
+                  <div className="flex gap-3 mb-4">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Vyhledat podle jména, emailu, webu..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-9"
+                      />
                     </div>
-                  ))}
-                </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="gap-2">
+                          <Filter className="w-4 h-4" />
+                          {statusFilter === 'all' ? 'Všechny stavy' : 
+                            statusFilter === 'draft' ? 'Koncept' :
+                            statusFilter === 'sent' ? 'Odesláno' :
+                            statusFilter === 'opened' ? 'Otevřeno' :
+                            statusFilter === 'replied' ? 'Odpověděl' :
+                            'Zaplaceno'}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setStatusFilter('all')}>
+                          Všechny stavy
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('draft')}>
+                          <Clock className="w-4 h-4 mr-2" />
+                          Koncept
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('sent')}>
+                          <Send className="w-4 h-4 mr-2" />
+                          Odesláno
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('opened')}>
+                          <Eye className="w-4 h-4 mr-2" />
+                          Otevřeno
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('replied')}>
+                          <Mail className="w-4 h-4 mr-2" />
+                          Odpověděl
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('paid')}>
+                          <DollarSign className="w-4 h-4 mr-2" />
+                          Zaplaceno
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  {filteredHistory.length === 0 ? (
+                    <div className="text-center py-12 border rounded-lg">
+                      <Search className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                      <p className="text-muted-foreground">
+                        Žádné výsledky pro zadané filtry
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/50">
+                            <TableHead className="font-semibold">Klient</TableHead>
+                            <TableHead className="font-semibold">Email</TableHead>
+                            <TableHead className="font-semibold">Web</TableHead>
+                            <TableHead className="font-semibold">Datum</TableHead>
+                            <TableHead className="font-semibold">Stav</TableHead>
+                            <TableHead className="text-right font-semibold">Akce</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredHistory.map((record) => (
+                        <TableRow 
+                          key={record.id}
+                          className="hover:bg-muted/30 transition-colors"
+                        >
+                          <TableCell className="font-medium">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+                                {extractCustomerName(record.customer_email).charAt(0).toUpperCase()}
+                              </div>
+                              {editingNameId === record.id ? (
+                                <div className="flex items-center gap-1 flex-1">
+                                  <Input
+                                    value={editingNameValue}
+                                    onChange={(e) => setEditingNameValue(e.target.value)}
+                                    className="h-7 text-sm"
+                                    autoFocus
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') saveCustomerName(record.id);
+                                      if (e.key === 'Escape') cancelEditingName();
+                                    }}
+                                  />
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => saveCustomerName(record.id)}
+                                    className="h-7 w-7 p-0"
+                                  >
+                                    <Check className="w-3 h-3 text-green-600" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={cancelEditingName}
+                                    className="h-7 w-7 p-0"
+                                  >
+                                    <X className="w-3 h-3 text-red-600" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1 group">
+                                  <span className="text-sm">
+                                    {record.customer_name || extractCustomerName(record.customer_email)}
+                                  </span>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => startEditingName(record)}
+                                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <Edit2 className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                              <Mail className="w-3 h-3" />
+                              {record.customer_email}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <a 
+                              href={record.website_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-orange-600 hover:underline flex items-center gap-1 max-w-[200px] truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                              <span className="truncate">{record.website_url.replace(/https?:\/\//, '')}</span>
+                            </a>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-sm">
+                                {new Date(record.created_at).toLocaleDateString('cs-CZ', { 
+                                  day: '2-digit', 
+                                  month: '2-digit',
+                                  year: 'numeric'
+                                })}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {new Date(record.created_at).toLocaleTimeString('cs-CZ', { 
+                                  hour: '2-digit', 
+                                  minute: '2-digit'
+                                })}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {getStatusBadge(record)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex gap-1 justify-end">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const loadedResult = {
+                                    id: record.id,
+                                    sender: 'web@mai.cz',
+                                    recipient: record.customer_email,
+                                    subject: record.subject,
+                                    message: record.message,
+                                    website_url: record.website_url,
+                                    created_at: record.created_at,
+                                    metadata: {
+                                      generation_time: 0,
+                                      email_length: record.message.length,
+                                      subject_length: record.subject.length,
+                                      sent: record.sent,
+                                      sent_at: record.sent_at
+                                    }
+                                  };
+                                  setResult(loadedResult);
+                                  setEditedSubject(record.subject);
+                                  setEditedMessage(record.message);
+                                  setIsEdited(false);
+                                  setActiveTab('results');
+                                }}
+                                className="h-8 w-8 p-0"
+                              >
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => deleteEmail(record.id)}
+                                className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={showPreviewModal} onOpenChange={setShowPreviewModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
+          <div className="flex flex-col h-full">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Eye className="w-5 h-5" />
+                    Preview emailu
+                  </DialogTitle>
+                  <DialogDescription>
+                    Náhled, jak bude email vypadat v emailovém klientu příjemce
+                  </DialogDescription>
+                </div>
+                
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowPreviewModal(false)}
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Zrušit
+                  </Button>
+                  <Button
+                    onClick={handleConfirmSend}
+                    disabled={isSending}
+                    className="bg-orange-600 hover:bg-orange-700"
+                  >
+                    {isSending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Odesílám...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 mr-2" />
+                        Odeslat
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </DialogHeader>
+
+            {result && (
+              <div className="flex-1 overflow-y-auto px-6 py-4 bg-slate-100 dark:bg-slate-800">
+                {/* Gmail/Seznam-like email preview - ALWAYS light background */}
+                <div className="bg-white rounded-lg border border-slate-300 shadow-lg overflow-hidden">
+                  {/* Email Header - Gmail style */}
+                  <div className="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                    <div className="flex items-start gap-4">
+                      {/* Avatar */}
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                        {result.sender.charAt(0).toUpperCase()}
+                      </div>
+                      
+                      {/* Email info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline gap-2 mb-1">
+                          <span className="font-semibold text-slate-900">
+                            Mai.cz Web
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            &lt;{result.sender}&gt;
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                          <span>komu:</span>
+                          <span className="font-medium text-slate-900">{result.recipient}</span>
+                        </div>
+                      </div>
+
+                      {/* Date/Time */}
+                      <div className="text-xs text-slate-500">
+                        {new Date().toLocaleString('cs-CZ', { 
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Subject line - prominent */}
+                  <div className="px-6 py-4 bg-white border-b border-slate-100">
+                    <h2 className="text-xl font-semibold text-slate-900">
+                      {editedSubject}
+                    </h2>
+                  </div>
+
+                  {/* Email body - realistic styling with LIGHT background */}
+                  <div className="px-6 py-6 bg-white min-h-[300px]">
+                    <div className="text-slate-900" style={{
+                      fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                      fontSize: '14px',
+                      lineHeight: '1.6'
+                    }}>
+                      <div className="whitespace-pre-wrap break-words font-sans text-slate-900" style={{
+                        fontFamily: 'inherit',
+                        fontSize: 'inherit',
+                        lineHeight: 'inherit',
+                        color: '#0f172a'
+                      }}>
+                        {editedMessage.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+                          if (part.match(/^https?:\/\//)) {
+                            return (
+                              <a
+                                key={index}
+                                href={part}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:underline"
+                                style={{ color: '#1d4ed8' }}
+                              >
+                                {part}
+                              </a>
+                            );
+                          }
+                          return <span key={index}>{part}</span>;
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Email footer - Gmail style */}
+                  <div className="px-6 py-3 bg-slate-50 border-t border-slate-200">
+                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                      <span>📧 {result.sender}</span>
+                      <span>•</span>
+                      <span>🌐 mai.cz</span>
+                    </div>
+                  </div>
+                </div>
+
+                {isEdited && (
+                  <div className="flex items-center gap-2 p-3 mt-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <Lightbulb className="w-4 h-4 text-yellow-600 flex-shrink-0" />
+                    <p className="text-sm text-yellow-800">
+                      Email byl upraven. Změny budou uloženy před odesláním.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
