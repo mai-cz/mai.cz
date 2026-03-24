@@ -229,10 +229,12 @@ const CreateAgentPage = () => {
            agent.name === "AI Grafik" ||
            agent.name === "AI Webař" ||
            agent.name === "AI Sales Agent" ||
+           agent.name === "AI Leads" ||
            agent.slug === "ai-grafik" ||
            agent.slug === "analytik" ||
            agent.slug === "webare" ||
-           agent.slug === "sales";
+           agent.slug === "sales" ||
+           agent.slug === "ai-leads";
   };
 
   // Spotify-style Agent Tile Card

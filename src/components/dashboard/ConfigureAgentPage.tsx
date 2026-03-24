@@ -39,6 +39,7 @@ import GrafikAgent from "./GrafikAgent";
 import AnalytikAgent from "./AnalytikAgent";
 import WebareAgent from "./WebareAgent";
 import SalesAgent from "./SalesAgent";
+import LeadsAgent from "./LeadsAgent";
 
 
 interface Agent {
@@ -325,7 +326,17 @@ const ConfigureAgentPage = () => {
   // Speciální handling pro Sales Agenta
   if (agent && agent.slug === 'sales') {
     return (
-      <SalesAgent 
+      <SalesAgent
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
+    );
+  }
+
+  // Speciální handling pro AI Leads Agenta
+  if (agent && agent.slug === 'ai-leads') {
+    return (
+      <LeadsAgent
         agentSlug={agent.slug}
         onBack={() => navigate("/dashboard/vytvorit-agenta")}
       />

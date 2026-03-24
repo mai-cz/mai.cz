@@ -1267,7 +1267,21 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
       <Dialog open={showPreviewModal} onOpenChange={setShowPreviewModal}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col h-full relative">
+            {/* Loading Overlay */}
+            {isSending && (
+              <div className="absolute inset-0 bg-white/95 dark:bg-slate-950/95 z-50 flex flex-col items-center justify-center gap-4">
+                <div className="relative">
+                  <div className="w-16 h-16 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
+                  <Send className="w-6 h-6 text-orange-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+                </div>
+                <div className="text-center">
+                  <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">Odesílám email...</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Prosím vyčkejte</p>
+                </div>
+              </div>
+            )}
+
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1284,6 +1298,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant="outline"
                     onClick={() => setShowPreviewModal(false)}
+                    disabled={isSending}
                   >
                     <X className="w-4 h-4 mr-2" />
                     Zrušit
@@ -1293,17 +1308,8 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                     disabled={isSending}
                     className="bg-orange-600 hover:bg-orange-700"
                   >
-                    {isSending ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Odesílám...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4 mr-2" />
-                        Odeslat
-                      </>
-                    )}
+                    <Send className="w-4 h-4 mr-2" />
+                    Odeslat
                   </Button>
                 </div>
               </div>
