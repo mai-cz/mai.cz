@@ -488,14 +488,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   Typ webu
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Button
                     variant={webType === 'business_identity' ? 'default' : 'outline'}
                     onClick={() => setWebType('business_identity')}
-                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
                   >
-                    <span className="font-semibold">Business Identity</span>
-                    <span className="text-xs opacity-80 text-left">
+                    <span className="font-semibold text-left w-full">Business Identity</span>
+                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
                       Maximální personalizace, USP, hodnoty, důvěryhodnost
                     </span>
                   </Button>
@@ -503,10 +503,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'design_focused' ? 'default' : 'outline'}
                     onClick={() => setWebType('design_focused')}
-                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
                   >
-                    <span className="font-semibold">Design-focused</span>
-                    <span className="text-xs opacity-80 text-left">
+                    <span className="font-semibold text-left w-full">Design-focused</span>
+                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
                       Vizuálně působivý, kreativní, portfolio
                     </span>
                   </Button>
@@ -514,11 +514,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'conversion_focused' ? 'default' : 'outline'}
                     onClick={() => setWebType('conversion_focused')}
-                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
                     disabled
                   >
-                    <span className="font-semibold">Conversion-focused</span>
-                    <span className="text-xs opacity-80 text-left">
+                    <span className="font-semibold text-left w-full">Conversion-focused</span>
+                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
                       Optimalizovaný pro prodej, lead generation
                     </span>
                     <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
@@ -527,11 +527,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'portfolio' ? 'default' : 'outline'}
                     onClick={() => setWebType('portfolio')}
-                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
                     disabled
                   >
-                    <span className="font-semibold">Portfolio</span>
-                    <span className="text-xs opacity-80 text-left">
+                    <span className="font-semibold text-left w-full">Portfolio</span>
+                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
                       Prezentace prací, projektů, case studies
                     </span>
                     <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
@@ -540,11 +540,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'ecommerce' ? 'default' : 'outline'}
                     onClick={() => setWebType('ecommerce')}
-                    className="h-auto py-4 flex flex-col items-start gap-1"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
                     disabled
                   >
-                    <span className="font-semibold">E-commerce</span>
-                    <span className="text-xs opacity-80 text-left">
+                    <span className="font-semibold text-left w-full">E-commerce</span>
+                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
                       Online obchod, produkty, košík
                     </span>
                     <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
@@ -1197,52 +1197,54 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-12 gap-2 px-4 py-2 bg-muted rounded-t-lg text-xs font-semibold">
-                        <div className="col-span-3">Subdoména</div>
-                        <div className="col-span-2">Typ</div>
-                        <div className="col-span-1">TTL</div>
-                        <div className="col-span-4">Data</div>
-                        <div className="col-span-2 text-right">Akce</div>
-                      </div>
-                      {userRecords.map((record) => (
-                        <div
-                          key={record.ID}
-                          className="grid grid-cols-12 gap-2 px-4 py-3 border rounded-lg hover:bg-muted/50 transition-colors items-center"
-                        >
-                          <div className="col-span-3 font-mono text-sm">
-                            {record.name || '@'}.mai.cz
-                          </div>
-                          <div className="col-span-2">
-                            <Badge variant="outline" className="text-xs">
-                              {record.rdtype}
-                            </Badge>
-                          </div>
-                          <div className="col-span-1 text-xs text-muted-foreground">
-                            {record.ttl}s
-                          </div>
-                          <div className="col-span-4 font-mono text-xs truncate" title={record.rdata}>
-                            {record.rdata}
-                          </div>
-                          <div className="col-span-2 flex justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => copyToClipboard(record.rdata)}
-                            >
-                              <Copy className="w-3 h-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteDNSRecord(record.ID!, record.name)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </Button>
-                          </div>
+                    <div className="space-y-2 overflow-x-auto">
+                      <div className="min-w-[600px]">
+                        <div className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-2 bg-muted rounded-t-lg text-xs font-semibold">
+                          <div>Subdoména</div>
+                          <div>Typ</div>
+                          <div>TTL</div>
+                          <div>Data</div>
+                          <div className="text-right">Akce</div>
                         </div>
-                      ))}
+                        {userRecords.map((record) => (
+                          <div
+                            key={record.ID}
+                            className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-3 border rounded-lg hover:bg-muted/50 transition-colors items-center"
+                          >
+                            <div className="font-mono text-sm break-all">
+                              {record.name || '@'}.mai.cz
+                            </div>
+                            <div>
+                              <Badge variant="outline" className="text-xs whitespace-nowrap">
+                                {record.rdtype}
+                              </Badge>
+                            </div>
+                            <div className="text-xs text-muted-foreground whitespace-nowrap">
+                              {record.ttl}s
+                            </div>
+                            <div className="font-mono text-xs break-all" title={record.rdata}>
+                              {record.rdata}
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => copyToClipboard(record.rdata)}
+                              >
+                                <Copy className="w-3 h-3" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => deleteDNSRecord(record.ID!, record.name)}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   );
                 })()}
