@@ -77,6 +77,7 @@ const CreateAgentPage = () => {
     "Monstera Agent": { newName: "Monstera Agent", order: 3 },
     "Marketplace Prodejce": { newName: "Monstera Agent", order: 3 },
     "AI Sales Agent": { newName: "AI Sales Agent", order: 3.5 },
+    "AI Leads": { newName: "AI Leads", order: 3.6 },
     "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 4 },
     "Sociální Showman": { newName: "Sociální showman", order: 5 },
     "E-shop Copy Architect": { newName: "E-shop Mág", order: 6 },
