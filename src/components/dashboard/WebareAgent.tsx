@@ -63,6 +63,65 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const { hasCredits, deductCredits } = useCredits();
   const { isAdmin } = useUserRoles();
 
+  const extractKeyInfo = (text: string) => {
+    try {
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const data = JSON.parse(jsonMatch[0]);
+        
+        const businessAnalysis = data.business_analysis || data;
+        const basicInfo = businessAnalysis.basic_info || businessAnalysis;
+        
+        const businessName = basicInfo.business_name || 
+                            basicInfo.company_name || 
+                            basicInfo.name || 
+                            data.business_name ||
+                            data.company_name ||
+                            data.name ||
+                            null;
+        
+        const industry = basicInfo.industry || 
+                        basicInfo.obor || 
+                        data.industry || 
+                        data.obor ||
+                        null;
+        
+        const location = basicInfo.location || 
+                        basicInfo.city || 
+                        basicInfo.lokace || 
+                        basicInfo.mesto ||
+                        data.location ||
+                        data.city ||
+                        null;
+        
+        const description = basicInfo.description || 
+                           basicInfo.popis ||
+                           businessAnalysis.value_proposition ||
+                           data.description ||
+                           null;
+        
+        return {
+          businessName,
+          industry,
+          services: null,
+          location,
+          description: description ? String(description).substring(0, 150) : null
+        };
+      }
+    } catch (e) {
+      console.log('Failed to parse JSON from text');
+    }
+    
+    const lines = text.split('\n').filter(l => l.trim());
+    return {
+      businessName: lines[0]?.substring(0, 100) || 'Web generace',
+      industry: null,
+      services: null,
+      location: null,
+      description: lines.slice(1, 3).join(' ').substring(0, 150) || null
+    };
+  };
+
   useEffect(() => {
     if (user && activeTab === 'history') {
       loadHistory();
@@ -869,76 +928,112 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {history.map((record) => (
-                    <div
-                      key={record.id}
-                      className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium mb-2 line-clamp-2">
-                            {record.text_input.substring(0, 150)}...
-                          </p>
-                          <div className="flex gap-2 flex-wrap mb-2">
-                            <Badge variant="default" className="text-xs">
-                              {record.web_type === 'business_identity' && 'Business Identity'}
-                              {record.web_type === 'design_focused' && 'Design-focused'}
-                              {record.web_type === 'conversion_focused' && 'Conversion-focused'}
-                              {record.web_type === 'portfolio' && 'Portfolio'}
-                              {record.web_type === 'ecommerce' && 'E-commerce'}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {record.image_count} obrázků
-                            </Badge>
-                            <Badge variant="secondary" className="text-xs">
-                              {new Date(record.created_at).toLocaleDateString('cs-CZ')}
-                            </Badge>
-                          </div>
-                          <a 
-                            href={record.lovable_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-emerald-600 hover:underline flex items-center gap-1"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                            Otevřít v Lovable
-                          </a>
-                        </div>
+                  {history.map((record) => {
+                    const keyInfo = extractKeyInfo(record.text_input);
+                    return (
+                      <div
+                        key={record.id}
+                        className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            {keyInfo.businessName && (
+                              <h4 className="text-base font-semibold mb-2 flex items-center gap-2">
+                                <Globe className="w-4 h-4 text-emerald-600" />
+                                {keyInfo.businessName}
+                              </h4>
+                            )}
+                            
+                            <div className="space-y-1 mb-3 text-sm">
+                              {keyInfo.industry && (
+                                <p className="text-muted-foreground">
+                                  <span className="font-medium">Obor:</span> {keyInfo.industry}
+                                </p>
+                              )}
+                              {keyInfo.location && (
+                                <p className="text-muted-foreground">
+                                  <span className="font-medium">Lokace:</span> {keyInfo.location}
+                                </p>
+                              )}
+                              {keyInfo.description && (
+                                <p className="text-muted-foreground line-clamp-2">
+                                  {keyInfo.description}
+                                </p>
+                              )}
+                              {!keyInfo.businessName && !keyInfo.industry && !keyInfo.location && (
+                                <p className="text-sm text-muted-foreground line-clamp-2">
+                                  {record.text_input.substring(0, 150)}...
+                                </p>
+                              )}
+                            </div>
 
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setResult({
-                                id: record.id,
-                                optimized_prompt: record.optimized_prompt,
-                                lovable_link: record.lovable_link,
-                                image_urls: [],
-                                web_type: record.web_type,
-                                created_at: record.created_at,
-                                metadata: {
-                                  input_text_length: record.text_input.length,
-                                  image_count: record.image_count,
-                                  generation_time: 0
-                                }
-                              });
-                              setActiveTab('results');
-                            }}
-                          >
-                            <Sparkles className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => deleteGeneration(record.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                            <div className="flex gap-2 flex-wrap mb-2">
+                              <Badge variant="default" className="text-xs">
+                                {record.web_type === 'business_identity' && 'Business Identity'}
+                                {record.web_type === 'design_focused' && 'Design-focused'}
+                                {record.web_type === 'conversion_focused' && 'Conversion-focused'}
+                                {record.web_type === 'portfolio' && 'Portfolio'}
+                                {record.web_type === 'ecommerce' && 'E-commerce'}
+                              </Badge>
+                              {record.image_count > 0 && (
+                                <Badge variant="outline" className="text-xs">
+                                  {record.image_count} obrázků
+                                </Badge>
+                              )}
+                              <Badge variant="secondary" className="text-xs">
+                                {new Date(record.created_at).toLocaleDateString('cs-CZ', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric'
+                                })}
+                              </Badge>
+                            </div>
+                            <a 
+                              href={record.lovable_link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-emerald-600 hover:underline flex items-center gap-1"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              Otevřít v Lovable
+                            </a>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setResult({
+                                  id: record.id,
+                                  optimized_prompt: record.optimized_prompt,
+                                  lovable_link: record.lovable_link,
+                                  image_urls: [],
+                                  web_type: record.web_type,
+                                  created_at: record.created_at,
+                                  metadata: {
+                                    input_text_length: record.text_input.length,
+                                    image_count: record.image_count,
+                                    generation_time: 0
+                                  }
+                                });
+                                setActiveTab('results');
+                              }}
+                            >
+                              <Sparkles className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteGeneration(record.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>
