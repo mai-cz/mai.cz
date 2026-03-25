@@ -86,6 +86,37 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     }
   }, [user, activeTab]);
 
+  // Helper function to generate SMS preview (matches backend logic)
+  const generateSMSPreview = (customerEmail: string, websiteUrl: string): string => {
+    const emailPrefix = customerEmail.split('@')[0].toLowerCase();
+    const commonNames: { [key: string]: string } = {
+      'adam': 'Adame',
+      'petr': 'Petre',
+      'jan': 'Jane',
+      'jana': 'Jano',
+      'martin': 'Martine',
+      'tomas': 'Tomasi',
+      'jakub': 'Jakube',
+      'lukas': 'Lukasi',
+      'david': 'Davide',
+      'ondrej': 'Ondreji',
+      'michal': 'Michale',
+      'pavel': 'Pavle',
+      'jiri': 'Jiri',
+      'marek': 'Marku',
+      'vojtech': 'Vojtechu'
+    };
+    
+    const personalizedName = commonNames[emailPrefix];
+    const greeting = personalizedName ? `Ahoj ${personalizedName.slice(0, -1)}e!` : "Ahoj!";
+    
+    const message = `${greeting} Vytvorili jsme pro vas novy web: ${websiteUrl}
+Libi se? Do 24h jen 10.000 Kc!
+Mai.cz 777896955`;
+
+    return message;
+  };
+
   const handleGenerate = async () => {
     if (!user) {
       toast({
@@ -971,150 +1002,170 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
           </Card>
         </TabsContent>
 
-        <TabsContent value="results" className="space-y-6">
+        <TabsContent value="results" className="space-y-4">
           {result && (
             <>
-              <Card className={`border-orange-200 ${result.metadata.sent ? 'bg-green-50/50 dark:bg-green-950/20' : 'bg-orange-50/50 dark:bg-orange-950/20'}`}>
+              {/* Email Card */}
+              <Card className={`${result.metadata.sent ? 'border-green-200 bg-green-50/30 dark:bg-green-950/10' : 'border-orange-200 bg-orange-50/30 dark:bg-orange-950/10'}`}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className={`flex items-center gap-2 ${result.metadata.sent ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'}`}>
-                      <CheckCircle className="w-5 h-5" />
-                      {result.metadata.sent ? 'Email byl odeslán' : 'Email připraven k odeslání'}
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <Mail className="w-5 h-5 text-orange-600" />
+                      Email
+                      {result.is_follow_up && (
+                        <Badge variant="outline" className="ml-2 border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-300">
+                          <Reply className="w-3 h-3 mr-1" />
+                          Follow-up
+                          {(() => {
+                            const num = getFollowUpNumber({ 
+                              ...result, 
+                              customer_email: result.recipient,
+                              user_id: user?.id || '',
+                              sent: result.metadata.sent || false,
+                              sent_at: result.metadata.sent_at
+                            } as SalesHistoryRecord);
+                            return num > 0 ? ` #${num}` : '';
+                          })()}
+                        </Badge>
+                      )}
                     </CardTitle>
-                    {result.is_follow_up && (
-                      <Badge className="bg-blue-600 hover:bg-blue-700 text-white">
-                        <Reply className="w-3.5 h-3.5 mr-1.5" />
-                        Follow-up email
-                        {(() => {
-                          const num = getFollowUpNumber({ 
-                            ...result, 
-                            customer_email: result.recipient,
-                            user_id: user?.id || '',
-                            sent: result.metadata.sent || false,
-                            sent_at: result.metadata.sent_at
-                          } as SalesHistoryRecord);
-                          return num > 0 ? ` #${num}` : '';
-                        })()}
+                    {result.metadata.sent && (
+                      <Badge className="bg-green-600 text-white">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Odesláno
                       </Badge>
                     )}
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
+                  <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <p className="text-xs text-muted-foreground">Od</p>
-                      <p className="text-sm font-medium">{result.sender}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Od</p>
+                      <p className="font-medium">{result.sender}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Komu</p>
-                      <p className="text-sm font-medium">{result.recipient}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Komu</p>
+                      <p className="font-medium">{result.recipient}</p>
                     </div>
                   </div>
 
                   {result.metadata.sent ? (
-                    <div className="flex items-center justify-center gap-2 p-4 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                      <span className="font-medium text-green-700 dark:text-green-400">
-                        Email byl odeslán {result.metadata.sent_at && `dne ${new Date(result.metadata.sent_at).toLocaleString('cs-CZ')}`}
+                    <div className="flex items-center gap-2 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                      <CheckCircle className="w-4 h-4 text-green-600" />
+                      <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                        Odesláno {result.metadata.sent_at && new Date(result.metadata.sent_at).toLocaleString('cs-CZ')}
                       </span>
                     </div>
                   ) : (
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={handleOpenPreview}
-                        disabled={isSending}
-                        className="flex-1 bg-orange-600 hover:bg-orange-700"
-                        size="lg"
-                      >
-                        <Send className="w-5 h-5 mr-2" />
-                        Odeslat email
-                      </Button>
-                      <Button
-                        onClick={handleSendEmail}
-                        variant="outline"
-                        size="lg"
-                      >
-                        <Mail className="w-5 h-5 mr-2" />
-                        Otevřít v klientu
-                      </Button>
-                    </div>
+                    <Button
+                      onClick={handleOpenPreview}
+                      disabled={isSending}
+                      className="w-full bg-orange-600 hover:bg-orange-700"
+                    >
+                      <Send className="w-4 h-4 mr-2" />
+                      Odeslat email
+                    </Button>
                   )}
 
-                  <div className="grid grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Délka předmětu</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {editedSubject.length}
-                      </p>
+                  <div className="grid grid-cols-3 gap-3 text-xs">
+                    <div className="text-center p-2 bg-muted rounded">
+                      <p className="text-muted-foreground mb-1">Předmět</p>
+                      <p className="font-bold text-blue-600">{editedSubject.length}</p>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Délka zprávy</p>
-                      <p className="text-lg font-bold text-purple-600">
-                        {editedMessage.length}
-                      </p>
+                    <div className="text-center p-2 bg-muted rounded">
+                      <p className="text-muted-foreground mb-1">Zpráva</p>
+                      <p className="font-bold text-purple-600">{editedMessage.length}</p>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Čas generace</p>
-                      <p className="text-lg font-bold text-orange-600">
-                        {Math.round(result.metadata.generation_time / 1000)}s
-                      </p>
+                    <div className="text-center p-2 bg-muted rounded">
+                      <p className="text-muted-foreground mb-1">Čas</p>
+                      <p className="font-bold text-orange-600">{Math.round(result.metadata.generation_time / 1000)}s</p>
                     </div>
                   </div>
+                </CardContent>
+              </Card>
 
-                  {/* SMS Section */}
-                  <div className="pt-4 border-t mt-4">
-                    <div className="flex items-center gap-2 mb-3">
+              {/* SMS Card */}
+              <Card className={`${result.metadata.sms_sent ? 'border-green-200 bg-green-50/30 dark:bg-green-950/10' : 'border-blue-200 bg-blue-50/30 dark:bg-blue-950/10'}`}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2 text-base">
                       <MessageSquare className="w-5 h-5 text-blue-600" />
-                      <h3 className="font-semibold">Odeslat i SMS</h3>
-                    </div>
-                    
-                    {result.metadata.sms_sent ? (
-                      <div className="p-3 bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg">
-                        <div className="flex items-center gap-2 text-green-700 dark:text-green-300 mb-2">
-                          <Check className="w-4 h-4" />
-                          <span className="font-medium">SMS byla odeslána</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Na číslo: {result.customer_phone}
-                        </p>
-                        {result.sms_message && (
-                          <div className="mt-2 p-2 bg-white dark:bg-slate-900 rounded text-sm">
+                      SMS notifikace
+                    </CardTitle>
+                    {result.metadata.sms_sent && (
+                      <Badge className="bg-green-600 text-white">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Odesláno
+                      </Badge>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {result.metadata.sms_sent ? (
+                    <>
+                      <div className="flex items-center gap-2 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                          SMS odeslána na {result.customer_phone}
+                        </span>
+                      </div>
+                      {result.sms_message && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-2">Odeslaná zpráva:</p>
+                          <div className="p-3 bg-white dark:bg-slate-900 border rounded-lg text-sm font-mono">
                             {result.sms_message}
                           </div>
-                        )}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg space-y-3">
+                        <div>
+                          <p className="text-xs font-medium text-blue-700 dark:text-blue-300 mb-2">
+                            📱 Náhled zprávy
+                          </p>
+                          <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border text-sm font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                            {generateSMSPreview(result.recipient, result.website_url || websiteUrl)}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>Délka: {generateSMSPreview(result.recipient, result.website_url || websiteUrl).length} znaků</span>
+                          <span className="text-green-600">✓ Vejde se do 1 SMS</span>
+                        </div>
                       </div>
-                    ) : (
-                      <div className="space-y-3">
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="sms-phone" className="text-sm">Telefonní číslo zákazníka</Label>
                         <Input
+                          id="sms-phone"
                           type="tel"
                           placeholder="777 123 456 nebo +420 777 123 456"
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           disabled={isSendingSMS}
                         />
-                        <Button
-                          onClick={handleSendSMS}
-                          disabled={isSendingSMS || !customerPhone.trim()}
-                          className="w-full bg-blue-600 hover:bg-blue-700"
-                        >
-                          {isSendingSMS ? (
-                            <>
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              Odesílám SMS...
-                            </>
-                          ) : (
-                            <>
-                              <MessageSquare className="w-4 h-4 mr-2" />
-                              Odeslat SMS
-                            </>
-                          )}
-                        </Button>
-                        <p className="text-xs text-muted-foreground">
-                          💡 SMS bude zkrácená na max. 160 znaků (1 zpráva)
-                        </p>
                       </div>
-                    )}
-                  </div>
+                      
+                      <Button
+                        onClick={handleSendSMS}
+                        disabled={isSendingSMS || !customerPhone.trim()}
+                        className="w-full bg-blue-600 hover:bg-blue-700"
+                      >
+                        {isSendingSMS ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Odesílám SMS...
+                          </>
+                        ) : (
+                          <>
+                            <MessageSquare className="w-4 h-4 mr-2" />
+                            Odeslat SMS
+                          </>
+                        )}
+                      </Button>
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
