@@ -181,7 +181,11 @@ TĚLO EMAILU (120-150 slov):
    - Co může udělat, pokud se mu líbí
    - Příklad: "Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email."
 
-5. KONTAKTY & PODPIS (VŽDY STEJNÝ - NEMĚŇ!)
+5. CENOVÁ NABÍDKA (1-2 věty, jednoduše a přátelsky)
+   - Zvýhodněná cena při rychlém rozhodnutí
+   - Příklad: "Pokud se rozhodnete do 24 hodin, cena je 10 000 Kč včetně dalších úprav na míru zdarma. Poté bude cena 20 000 Kč."
+
+6. KONTAKTY & PODPIS (VŽDY STEJNÝ - NEMĚŇ!)
    - DŮLEŽITÉ: Podpis musí být VŽDY přesně tento:
      "S pozdravem,
      Tým Mai.cz
@@ -226,9 +230,10 @@ Kontext:
 Vytvoř email, který:
 1. Má PŘEDMĚT s PERSONALIZACÍ a emoji ✅ (pokud je jméno v emailu)
 2. Má LINK HNED NAHOŘE (2.-3. řádek s emoji 👉)
-3. Je FRIENDLY ale PŘÍMÝ (120-150 slov)
+3. Je FRIENDLY ale PŘÍMÝ (150-180 slov)
 4. Má VYSOKÝ CTR - zákazník MUSÍ kliknout
-5. Obsahuje KONTAKTY (email, web s emoji)
+5. Obsahuje CENOVOU NABÍDKU před podpisem
+6. Obsahuje KONTAKTY (email, web s emoji)
 
 📝 VÝSTUP:
 Vrať POUZE JSON:
@@ -252,6 +257,8 @@ Je moderní, responzivní a připravený k použití. Navrhli jsme ho tak, aby s
 
 Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email nebo nás kontaktovat.
 
+💰 Pokud se rozhodnete do 24 hodin, cena je 10 000 Kč včetně dalších úprav na míru zdarma. Poté bude cena 20 000 Kč.
+
 S pozdravem,
 Tým Mai.cz
 📞 777 89 69 55
@@ -262,6 +269,7 @@ KRITICKÉ:
 - Předmět = PERSONALIZACE (pokud možno) + emoji ✅
 - Link viditelný HNED (2.-3. řádek s 👉)
 - Friendly tón
+- CENOVÁ NABÍDKA před podpisem: "Pokud se rozhodnete do 24 hodin, cena je 10 000 Kč včetně dalších úprav na míru zdarma. Poté bude cena 20 000 Kč."
 - PODPIS MUSÍ BÝT VŽDY: "S pozdravem, Tým Mai.cz" + telefon 777 89 69 55 + email + web
 - NIKDY nepoužívej údaje zákazníka v podpisu!`;
 
@@ -361,6 +369,8 @@ function createFallbackEmail(customerEmail: string, websiteUrl: string): { subje
 Je moderní, responzivní a připravený k použití. Navrhli jsme ho tak, aby skvěle reprezentoval vaše podnikání a přilákal nové zákazníky.
 
 Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email nebo nás kontaktovat.
+
+💰 Pokud se rozhodnete do 24 hodin, cena je 10 000 Kč včetně dalších úprav na míru zdarma. Poté bude cena 20 000 Kč.
 
 S pozdravem,
 Tým Mai.cz
