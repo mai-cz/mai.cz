@@ -220,12 +220,18 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     
     setHistoryLoading(true);
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('sales_emails')
         .select('*')
-        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(20);
+
+      // Pro non-admin uživatele filtruj pouze jejich emaily
+      if (!isAdmin) {
+        query = query.eq('user_id', user.id);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
 
