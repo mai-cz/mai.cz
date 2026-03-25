@@ -19,6 +19,8 @@ export interface PreparedEmail {
   created_at: string;
   is_follow_up?: boolean;
   original_email_id?: string;
+  customer_phone?: string;
+  sms_message?: string;
   metadata: {
     generation_time: number;
     email_length: number;
@@ -26,6 +28,9 @@ export interface PreparedEmail {
     sent?: boolean;
     sent_at?: string;
     resend_id?: string;
+    sms_sent?: boolean;
+    sms_sent_at?: string;
+    sms_id?: string;
   };
 }
 
@@ -45,4 +50,9 @@ export interface SalesHistoryRecord {
   customer_name?: string;
   is_follow_up?: boolean;
   original_email_id?: string;
+  customer_phone?: string;
+  sms_sent?: boolean;
+  sms_sent_at?: string;
+  sms_message?: string;
+  sms_id?: string;
 }

@@ -17,7 +17,7 @@ import {
   History, Copy,
   ExternalLink, Send, Target, 
   Lightbulb, Zap, CheckCircle, RotateCcw,
-  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply
+  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply, MessageSquare
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
@@ -55,9 +55,11 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [currentStep, setCurrentStep] = useState('');
   
   const [customerEmail, setCustomerEmail] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
-  
+
   const [result, setResult] = useState<PreparedEmail | null>(null);
+  const [isSendingSMS, setIsSendingSMS] = useState(false);
   const [history, setHistory] = useState<SalesHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -226,7 +228,14 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
       // Reload historie
       await loadHistory();
 
-      setActiveTab(results.length > 0 ? 'history' : 'input');
+      // Při jednom emailu jdi na results, při více emailech na history
+      if (results.length === 1) {
+        setActiveTab('results');
+      } else if (results.length > 1) {
+        setActiveTab('history');
+      } else {
+        setActiveTab('input');
+      }
 
       toast({
         title: results.length > 0 ? "Emaily připraveny" : "Chyba",
@@ -322,9 +331,71 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     });
   };
 
+  const handleSendSMS = async () => {
+    if (!result || !customerPhone.trim()) {
+      toast({
+        title: "Chybí telefonní číslo",
+        description: "Zadejte telefonní číslo pro odeslání SMS",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSendingSMS(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
+        body: {
+          action: 'send_sms',
+          email_id: result.id,
+          phone_number: customerPhone.trim()
+        }
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Chyba při odesílání SMS');
+      }
+
+      if (!data.success) {
+        throw new Error(data.error || 'Odeslání SMS selhalo');
+      }
+
+      toast({
+        title: "SMS odeslána",
+        description: `SMS byla úspěšně odeslána na ${customerPhone}`,
+      });
+
+      // Aktualizuj result
+      setResult({
+        ...result,
+        customer_phone: customerPhone,
+        sms_message: data.sms_message,
+        metadata: {
+          ...result.metadata,
+          sms_sent: true,
+          sms_sent_at: new Date().toISOString(),
+          sms_id: data.sms_id
+        }
+      });
+
+      // Reload historie
+      await loadHistory();
+
+    } catch (error: any) {
+      console.error('SMS send error:', error);
+      toast({
+        title: "Chyba při odesílání SMS",
+        description: error.message || "Nepodařilo se odeslat SMS",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSendingSMS(false);
+    }
+  };
+
   const handleResetEdits = () => {
     if (!result) return;
-    
+
     setEditedSubject(result.subject);
     setEditedMessage(result.message);
     setIsEdited(false);
@@ -782,6 +853,22 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="customer-phone">
+                  Telefonní číslo zákazníka (pro SMS)
+                </Label>
+                <Input
+                  id="customer-phone"
+                  type="tel"
+                  placeholder="777 123 456 nebo +420 777 123 456"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  📱 Volitelné - pokud chcete odeslat i SMS zprávu
+                </p>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="website-url">
                   URL nově vytvořeného webu
                   <span className="text-red-500 ml-1">*</span>
@@ -972,6 +1059,61 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                         {Math.round(result.metadata.generation_time / 1000)}s
                       </p>
                     </div>
+                  </div>
+
+                  {/* SMS Section */}
+                  <div className="pt-4 border-t mt-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <MessageSquare className="w-5 h-5 text-blue-600" />
+                      <h3 className="font-semibold">Odeslat i SMS</h3>
+                    </div>
+                    
+                    {result.metadata.sms_sent ? (
+                      <div className="p-3 bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg">
+                        <div className="flex items-center gap-2 text-green-700 dark:text-green-300 mb-2">
+                          <Check className="w-4 h-4" />
+                          <span className="font-medium">SMS byla odeslána</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Na číslo: {result.customer_phone}
+                        </p>
+                        {result.sms_message && (
+                          <div className="mt-2 p-2 bg-white dark:bg-slate-900 rounded text-sm">
+                            {result.sms_message}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <Input
+                          type="tel"
+                          placeholder="777 123 456 nebo +420 777 123 456"
+                          value={customerPhone}
+                          onChange={(e) => setCustomerPhone(e.target.value)}
+                          disabled={isSendingSMS}
+                        />
+                        <Button
+                          onClick={handleSendSMS}
+                          disabled={isSendingSMS || !customerPhone.trim()}
+                          className="w-full bg-blue-600 hover:bg-blue-700"
+                        >
+                          {isSendingSMS ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Odesílám SMS...
+                            </>
+                          ) : (
+                            <>
+                              <MessageSquare className="w-4 h-4 mr-2" />
+                              Odeslat SMS
+                            </>
+                          )}
+                        </Button>
+                        <p className="text-xs text-muted-foreground">
+                          💡 SMS bude zkrácená na max. 160 znaků (1 zpráva)
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>

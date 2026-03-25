@@ -15,6 +15,9 @@ const supabase = createClient(supabaseUrl!, supabaseServiceKey!);
 const resendApiKey = Deno.env.get('RESEND_API_KEY');
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
+const smsbranaLogin = Deno.env.get('SMSBRANA_LOGIN');
+const smsbranaPassword = Deno.env.get('SMSBRANA_PASSWORD');
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -26,6 +29,11 @@ Deno.serve(async (req: Request) => {
     // Check if this is a send action
     if (body.action === 'send') {
       return await handleSendEmail(body);
+    }
+
+    // Check if this is a send SMS action
+    if (body.action === 'send_sms') {
+      return await handleSendSMS(body);
     }
 
     // Check if this is a follow-up generation
@@ -625,4 +633,207 @@ Tým Mai.cz
 🌐 mai.cz`;
 
   return { subject, message };
+}
+
+async function handleSendSMS(body: any): Promise<Response> {
+  try {
+    const emailId = body.email_id;
+    const phoneNumber = body.phone_number;
+
+    if (!emailId || !phoneNumber) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email ID a telefonní číslo jsou povinné' 
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (!smsbranaLogin || !smsbranaPassword) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'SMSBrana API není nakonfigurováno. Kontaktujte administrátora.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Sending SMS:', emailId, phoneNumber);
+
+    const { data: emailData, error: fetchError } = await supabase
+      .from('sales_emails')
+      .select('*')
+      .eq('id', emailId)
+      .single();
+
+    if (fetchError || !emailData) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email nenalezen v databázi' 
+      }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (emailData.sms_sent) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'SMS již byla odeslána' 
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const smsMessage = createSMSMessage(emailData.customer_email, emailData.website_url);
+
+    console.log('Sending SMS via SMSBrana to:', phoneNumber);
+    console.log('SMS message:', smsMessage);
+
+    const smsResult = await sendSMSViaSMSBrana(phoneNumber, smsMessage);
+
+    if (!smsResult.success) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Chyba při odesílání SMS: ' + smsResult.error 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('SMS sent successfully via SMSBrana:', smsResult.sms_id);
+
+    const { error: updateError } = await supabase
+      .from('sales_emails')
+      .update({ 
+        customer_phone: phoneNumber,
+        sms_sent: true, 
+        sms_sent_at: new Date().toISOString(),
+        sms_message: smsMessage,
+        sms_id: smsResult.sms_id
+      })
+      .eq('id', emailId);
+
+    if (updateError) {
+      console.error('Error updating SMS status:', updateError);
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
+      sms_id: smsResult.sms_id,
+      message: 'SMS byla úspěšně odeslána',
+      sms_message: smsMessage
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+
+  } catch (error) {
+    console.error('Error sending SMS:', error);
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: error.message || 'Chyba při odesílání SMS'
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
+}
+
+function createSMSMessage(customerEmail: string, websiteUrl: string): string {
+  const emailPrefix = customerEmail.split('@')[0].toLowerCase();
+  const commonNames: { [key: string]: string } = {
+    'adam': 'Adame',
+    'petr': 'Petre',
+    'jan': 'Jane',
+    'jana': 'Jano',
+    'martin': 'Martine',
+    'tomas': 'Tomasi',
+    'jakub': 'Jakube',
+    'lukas': 'Lukasi',
+    'david': 'Davide',
+    'ondrej': 'Ondreji',
+    'michal': 'Michale',
+    'pavel': 'Pavle',
+    'jiri': 'Jiri',
+    'marek': 'Marku',
+    'vojtech': 'Vojtechu'
+  };
+  
+  const personalizedName = commonNames[emailPrefix];
+  const greeting = personalizedName ? `Ahoj ${personalizedName.slice(0, -1)}e!` : "Ahoj!";
+  
+  const message = `${greeting} Vytvorili jsme pro vas novy web: ${websiteUrl}
+Libi se? Do 24h jen 10.000 Kc!
+Mai.cz 777896955`;
+
+  return message;
+}
+
+async function sendSMSViaSMSBrana(phoneNumber: string, message: string): Promise<{ success: boolean; sms_id?: string; error?: string }> {
+  try {
+    let normalizedPhone = phoneNumber.replace(/[\s\-]/g, '');
+    
+    if (normalizedPhone.startsWith('+420')) {
+      normalizedPhone = normalizedPhone.substring(4);
+    } else if (normalizedPhone.startsWith('00420')) {
+      normalizedPhone = normalizedPhone.substring(5);
+    }
+
+    const url = `https://api.smsbrana.cz/smsconnect/http.php?login=${encodeURIComponent(smsbranaLogin!)}&password=${encodeURIComponent(smsbranaPassword!)}&action=send_sms&number=${encodeURIComponent(normalizedPhone)}&message=${encodeURIComponent(message)}`;
+    
+    const response = await fetch(url);
+    const responseText = await response.text();
+    
+    console.log('SMSBrana response:', responseText);
+
+    const errMatch = responseText.match(/<err>(\d+)<\/err>/);
+    const smsIdMatch = responseText.match(/<sms_id>(\d+)<\/sms_id>/);
+    
+    if (!errMatch) {
+      return { success: false, error: 'Neplatná odpověď z SMSBrana' };
+    }
+
+    const errCode = parseInt(errMatch[1]);
+    
+    if (errCode !== 0) {
+      const errorMessages: { [key: number]: string } = {
+        1: 'Neznámá chyba',
+        2: 'Neplatný login',
+        3: 'Neplatné heslo',
+        4: 'Neplatný čas',
+        5: 'Nepovolená IP adresa',
+        6: 'Neplatný název akce',
+        7: 'Duplicitní požadavek',
+        8: 'Chyba databáze',
+        9: 'Nedostatečný kredit',
+        10: 'Neplatné číslo příjemce',
+        11: 'Prázdný text zprávy',
+        12: 'SMS je příliš dlouhá'
+      };
+      
+      return { 
+        success: false, 
+        error: errorMessages[errCode] || `Chyba ${errCode}` 
+      };
+    }
+
+    const smsId = smsIdMatch ? smsIdMatch[1] : undefined;
+    
+    return { 
+      success: true, 
+      sms_id: smsId 
+    };
+
+  } catch (error) {
+    console.error('SMSBrana API error:', error);
+    return { 
+      success: false, 
+      error: error.message || 'Chyba při komunikaci s SMSBrana' 
+    };
+  }
 }
