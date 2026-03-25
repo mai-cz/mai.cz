@@ -103,12 +103,29 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
       return;
     }
 
-    // Validace emailu
+    // Parsování více emailů (oddělené čárkou nebo novým řádkem)
+    const emailList = customerEmail
+      .split(/[\n,]+/)
+      .map(e => e.trim())
+      .filter(e => e.length > 0);
+
+    // Validace všech emailů
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(customerEmail.trim())) {
+    const invalidEmails = emailList.filter(email => !emailRegex.test(email));
+    
+    if (invalidEmails.length > 0) {
       toast({
-        title: "Neplatný email",
-        description: "Zadejte platnou emailovou adresu",
+        title: "Neplatné emaily",
+        description: `Tyto emaily mají neplatný formát: ${invalidEmails.join(', ')}`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (emailList.length === 0) {
+      toast({
+        title: "Chybí email",
+        description: "Zadejte alespoň jeden email",
         variant: "destructive"
       });
       return;
@@ -131,12 +148,13 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
       return;
     }
 
-    const totalCredits = 8;
+    const creditsPerEmail = 8;
+    const totalCredits = creditsPerEmail * emailList.length;
 
     if (!isAdmin && !hasCredits(totalCredits)) {
       toast({
         title: "Nedostatek kreditů",
-        description: `Pro tuto generaci potřebujete ${totalCredits} kreditů`,
+        description: `Pro generování ${emailList.length} emailů potřebujete ${totalCredits} kreditů (${creditsPerEmail} kreditů/email)`,
         variant: "destructive"
       });
       return;
@@ -144,61 +162,78 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
     setIsGenerating(true);
     setProgress(0);
-    setCurrentStep('Příprava dat...');
+    setCurrentStep(`Příprava ${emailList.length} emailů...`);
 
     try {
-      const progressInterval = setInterval(() => {
-        setProgress(prev => Math.min(prev + 5, 90));
-      }, 500);
+      const results = [];
+      let successCount = 0;
+      let failCount = 0;
 
-      setCurrentStep('Generování prodejního emailu...');
-      
-      const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
-        body: {
-          customer_email: customerEmail.trim(),
-          website_url: validatedUrl,
-          user_id: user.id
+      for (let i = 0; i < emailList.length; i++) {
+        const email = emailList[i];
+        setCurrentStep(`Generování emailu ${i + 1}/${emailList.length} (${email})...`);
+        setProgress((i / emailList.length) * 90);
+
+        try {
+          const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
+            body: {
+              customer_email: email,
+              website_url: validatedUrl,
+              user_id: user.id
+            }
+          });
+
+          if (error || !data.success) {
+            console.error(`Failed to generate email for ${email}:`, error || data.error);
+            failCount++;
+            continue;
+          }
+
+          results.push({
+            id: data.email_id,
+            sender: data.sender,
+            recipient: data.recipient,
+            subject: data.subject,
+            message: data.message,
+            website_url: validatedUrl,
+            created_at: new Date().toISOString(),
+            metadata: data.metadata
+          });
+          
+          successCount++;
+        } catch (err) {
+          console.error(`Error generating email for ${email}:`, err);
+          failCount++;
         }
-      });
-
-      clearInterval(progressInterval);
-
-      if (error) {
-        throw new Error(error.message || 'Chyba při generování');
       }
 
-      if (!data.success) {
-        throw new Error(data.error || 'Generování selhalo');
-      }
-
-      if (!isAdmin) {
-        await deductCredits(totalCredits, 'ai-agent-sales', 'AI Sales Agent - Cold email generator');
+      if (!isAdmin && successCount > 0) {
+        await deductCredits(successCount * creditsPerEmail, 'ai-agent-sales', `AI Sales Agent - ${successCount} cold emails`);
       }
 
       setProgress(100);
       setCurrentStep('Hotovo!');
-      
-      const newResult = {
-        id: data.email_id,
-        sender: data.sender,
-        recipient: data.recipient,
-        subject: data.subject,
-        message: data.message,
-        website_url: validatedUrl,
-        created_at: new Date().toISOString(),
-        metadata: data.metadata
-      };
-      
-      setResult(newResult);
-      setEditedSubject(data.subject);
-      setEditedMessage(data.message);
-      setIsEdited(false);
 
-      setActiveTab('results');
+      // Zobraz poslední vygenerovaný email
+      if (results.length > 0) {
+        const lastResult = results[results.length - 1];
+        setResult(lastResult);
+        setEditedSubject(lastResult.subject);
+        setEditedMessage(lastResult.message);
+        setIsEdited(false);
+      }
+
+      // Reload historie
+      await loadHistory();
+
+      setActiveTab(results.length > 0 ? 'history' : 'input');
 
       toast({
-        title: "Email připraven",
-        description: "Prodejní email byl úspěšně vygenerován",
+        title: results.length > 0 ? "Emaily připraveny" : "Chyba",
+        description: results.length > 0 
+          ? `Úspěšně vygenerováno ${successCount} emailů${failCount > 0 ? `, ${failCount} selhalo` : ''}`
+          : "Nepodařilo se vygenerovat žádný email",
+        variant: results.length > 0 ? "default" : "destructive"
       });
 
     } catch (error: any) {
@@ -733,13 +768,17 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                   Email potenciálního zákazníka
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
-                <Input
+                <Textarea
                   id="customer-email"
-                  type="email"
-                  placeholder="zakaznik@example.com"
+                  placeholder="zakaznik@example.com&#10;dalsi@example.com&#10;treti@example.com&#10;&#10;(můžete zadat více emailů, každý na nový řádek nebo oddělené čárkou)"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
+                  rows={4}
+                  className="font-mono text-sm"
                 />
+                <p className="text-xs text-muted-foreground">
+                  💡 Můžete zadat více emailů najednou - každý na nový řádek nebo oddělené čárkou
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -813,7 +852,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                 <div>
                   <p className="font-medium">Zadejte kontaktní údaje</p>
                   <p className="text-sm text-muted-foreground">
-                    Email zákazníka a URL jeho nového webu
+                    Email zákazníka (nebo více emailů) a URL jeho nového webu
                   </p>
                 </div>
               </div>
