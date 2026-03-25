@@ -28,6 +28,7 @@ export interface LovableOutput {
     input_text_length: number;
     image_count: number;
     generation_time: number;
+    original_input?: string;
   };
 }
 

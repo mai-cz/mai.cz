@@ -47,6 +47,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [result, setResult] = useState<LovableOutput | null>(null);
   const [history, setHistory] = useState<WebareHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [historyHasMore, setHistoryHasMore] = useState(true);
+  const HISTORY_PAGE_SIZE = 50;
 
   const [dnsRecords, setDnsRecords] = useState<DNSRecord[]>([]);
   const [dnsLoading, setDnsLoading] = useState(false);
@@ -124,7 +127,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
   useEffect(() => {
     if (user && activeTab === 'history') {
-      loadHistory();
+      setHistoryPage(0);
+      loadHistory(0, false);
     }
     if (user && activeTab === 'domain') {
       loadDNSRecords();
@@ -245,7 +249,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         image_urls: imageUrls,
         web_type: webType,
         created_at: new Date().toISOString(),
-        metadata: data.metadata
+        metadata: {
+          ...data.metadata,
+          original_input: textInput.trim()
+        }
       });
 
       setActiveTab('results');
@@ -269,7 +276,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
-  const loadHistory = async () => {
+  const loadHistory = async (page: number = 0, append: boolean = false) => {
     if (!user) return;
 
     setHistoryLoading(true);
@@ -278,9 +285,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         .from('webare_generations')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .range(page * HISTORY_PAGE_SIZE, (page + 1) * HISTORY_PAGE_SIZE - 1);
 
-      // Pro non-admin uživatele filtruj pouze jejich generace
       if (!isAdmin) {
         query = query.eq('user_id', user.id);
       }
@@ -300,7 +306,13 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         created_at: record.created_at
       }));
 
-      setHistory(historyRecords);
+      setHistoryHasMore(historyRecords.length === HISTORY_PAGE_SIZE);
+      
+      if (append) {
+        setHistory(prev => [...prev, ...historyRecords]);
+      } else {
+        setHistory(historyRecords);
+      }
     } catch (error: any) {
       console.error('Error loading history:', error);
       toast({
@@ -311,6 +323,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     } finally {
       setHistoryLoading(false);
     }
+  };
+
+  const loadMoreHistory = () => {
+    const nextPage = historyPage + 1;
+    setHistoryPage(nextPage);
+    loadHistory(nextPage, true);
   };
 
   const loadDNSRecords = async () => {
@@ -769,7 +787,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5" />
-                    Optimalizovaný prompt pro Lovable
+                    {(() => {
+                      const keyInfo = extractKeyInfo((result.metadata as any)?.original_input || '');
+                      return keyInfo.businessName 
+                        ? `${keyInfo.businessName} - Lovable prompt`
+                        : 'Lovable prompt';
+                    })()}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -778,87 +801,19 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       {result.optimized_prompt}
                     </pre>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(result.optimized_prompt)}
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    Kopírovat prompt
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                    <Sparkles className="w-5 h-5" />
-                    Lovable Link
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border-2 border-emerald-300">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Globe className="w-4 h-4 text-emerald-600" />
-                      <Label className="text-sm font-semibold">Klikněte pro vytvoření webu:</Label>
-                    </div>
-                    <a 
-                      href={result.lovable_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 underline font-mono text-sm"
-                    >
-                      {result.lovable_link.length > 100 
-                        ? `${result.lovable_link.substring(0, 100)}...` 
-                        : result.lovable_link}
-                    </a>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => window.open(result.lovable_link, '_blank')}
-                      className="flex-1"
-                      size="lg"
-                    >
-                      <ExternalLink className="w-5 h-5 mr-2" />
-                      Otevřít v Lovable
-                    </Button>
+                  
+                  <div className="flex items-center justify-between">
                     <Button
                       variant="outline"
-                      onClick={() => copyToClipboard(result.lovable_link)}
+                      size="sm"
+                      onClick={() => copyToClipboard(result.optimized_prompt)}
                     >
-                      <Copy className="w-4 h-4" />
+                      <Copy className="w-4 h-4 mr-2" />
+                      Kopírovat prompt
                     </Button>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-muted rounded-lg">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Typ webu</p>
-                      <p className="text-sm font-bold text-emerald-600">
-                        {result.web_type === 'business_identity' && 'Business Identity'}
-                        {result.web_type === 'design_focused' && 'Design-focused'}
-                        {result.web_type === 'conversion_focused' && 'Conversion'}
-                        {result.web_type === 'portfolio' && 'Portfolio'}
-                        {result.web_type === 'ecommerce' && 'E-commerce'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Vstupní text</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {result.metadata.input_text_length}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Obrázky</p>
-                      <p className="text-lg font-bold text-purple-600">
-                        {result.metadata.image_count}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Čas generace</p>
-                      <p className="text-lg font-bold text-orange-600">
-                        {Math.round(result.metadata.generation_time / 1000)}s
-                      </p>
+                    
+                    <div className="text-sm text-muted-foreground">
+                      {result.optimized_prompt.length.toLocaleString('cs-CZ')} znaků
                     </div>
                   </div>
                 </CardContent>
@@ -915,109 +870,105 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {history.map((record) => {
-                    const keyInfo = extractKeyInfo(record.text_input);
-                    return (
-                      <div
-                        key={record.id}
-                        className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1 min-w-0">
-                            {keyInfo.businessName && (
-                              <h4 className="text-base font-semibold mb-2 flex items-center gap-2">
-                                <Globe className="w-4 h-4 text-emerald-600" />
-                                {keyInfo.businessName}
-                              </h4>
-                            )}
-                            
-                            <div className="space-y-1 mb-3 text-sm">
-                              {keyInfo.industry && (
-                                <p className="text-muted-foreground">
-                                  <span className="font-medium">Obor:</span> {keyInfo.industry}
-                                </p>
-                              )}
-                              {keyInfo.location && (
-                                <p className="text-muted-foreground">
-                                  <span className="font-medium">Lokace:</span> {keyInfo.location}
-                                </p>
-                              )}
-                              {keyInfo.description && (
-                                <p className="text-muted-foreground line-clamp-2">
-                                  {keyInfo.description}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex gap-2 flex-wrap mb-2">
-                              <Badge variant="default" className="text-xs">
-                                {record.web_type === 'business_identity' && 'Business Identity'}
-                                {record.web_type === 'design_focused' && 'Design-focused'}
-                                {record.web_type === 'conversion_focused' && 'Conversion-focused'}
-                                {record.web_type === 'portfolio' && 'Portfolio'}
-                                {record.web_type === 'ecommerce' && 'E-commerce'}
-                              </Badge>
-                              {record.image_count > 0 && (
-                                <Badge variant="outline" className="text-xs">
-                                  {record.image_count} obrázků
+                <>
+                  <div className="space-y-2">
+                    {history.map((record) => {
+                      const keyInfo = extractKeyInfo(record.text_input);
+                      return (
+                        <div
+                          key={record.id}
+                          className="border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer"
+                          onClick={() => {
+                            setResult({
+                              id: record.id,
+                              optimized_prompt: record.optimized_prompt,
+                              lovable_link: record.lovable_link,
+                              image_urls: [],
+                              web_type: record.web_type,
+                              created_at: record.created_at,
+                              metadata: {
+                                input_text_length: record.text_input.length,
+                                image_count: record.image_count,
+                                generation_time: 0,
+                                original_input: record.text_input
+                              }
+                            });
+                            setActiveTab('results');
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                {keyInfo.businessName && (
+                                  <h4 className="text-sm font-semibold truncate">
+                                    {keyInfo.businessName}
+                                  </h4>
+                                )}
+                                <Badge variant="outline" className="text-xs shrink-0">
+                                  {record.web_type === 'business_identity' && 'Business'}
+                                  {record.web_type === 'design_focused' && 'Design'}
+                                  {record.web_type === 'ecommerce' && 'E-shop'}
                                 </Badge>
-                              )}
-                              <Badge variant="secondary" className="text-xs">
-                                {new Date(record.created_at).toLocaleDateString('cs-CZ', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric'
-                                })}
-                              </Badge>
+                              </div>
+                              
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                {keyInfo.industry && (
+                                  <span className="truncate">{keyInfo.industry}</span>
+                                )}
+                                {keyInfo.industry && keyInfo.location && (
+                                  <span>•</span>
+                                )}
+                                {keyInfo.location && (
+                                  <span className="truncate">{keyInfo.location}</span>
+                                )}
+                                {(keyInfo.industry || keyInfo.location) && (
+                                  <span>•</span>
+                                )}
+                                <span className="shrink-0">
+                                  {new Date(record.created_at).toLocaleDateString('cs-CZ', {
+                                    day: 'numeric',
+                                    month: 'short'
+                                  })}
+                                </span>
+                                {record.image_count > 0 && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="shrink-0">{record.image_count} img</span>
+                                  </>
+                                )}
+                              </div>
                             </div>
-                            <a 
-                              href={record.lovable_link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-emerald-600 hover:underline flex items-center gap-1"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                              Otevřít v Lovable
-                            </a>
-                          </div>
 
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setResult({
-                                  id: record.id,
-                                  optimized_prompt: record.optimized_prompt,
-                                  lovable_link: record.lovable_link,
-                                  image_urls: [],
-                                  web_type: record.web_type,
-                                  created_at: record.created_at,
-                                  metadata: {
-                                    input_text_length: record.text_input.length,
-                                    image_count: record.image_count,
-                                    generation_time: 0
-                                  }
-                                });
-                                setActiveTab('results');
-                              }}
-                            >
-                              <Sparkles className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteGeneration(record.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            <div className="shrink-0 text-xs text-muted-foreground">
+                              {record.optimized_prompt.length.toLocaleString('cs-CZ')} znaků
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                  
+                  {historyHasMore && (
+                    <div className="flex justify-center pt-4">
+                      <Button
+                        variant="outline"
+                        onClick={loadMoreHistory}
+                        disabled={historyLoading}
+                      >
+                        {historyLoading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Načítání...
+                          </>
+                        ) : (
+                          <>
+                            Načíst více ({history.length} načteno)
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>
