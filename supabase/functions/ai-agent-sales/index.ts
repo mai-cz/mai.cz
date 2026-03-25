@@ -28,6 +28,11 @@ Deno.serve(async (req: Request) => {
       return await handleSendEmail(body);
     }
 
+    // Check if this is a follow-up generation
+    if (body.action === 'generate_followup') {
+      return await handleGenerateFollowUp(body);
+    }
+
     // Původní endpoint pro generování emailu
     const customerEmail = body.customer_email || '';
     const websiteUrl = body.website_url || '';
@@ -176,15 +181,15 @@ TĚLO EMAILU (120-150 slov):
    - Co může udělat, pokud se mu líbí
    - Příklad: "Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět na tento email."
 
-5. KONTAKTY & PODPIS
-   - Jméno/tým
-   - Email a případně telefon
-   - Přátelské ukončení
-   - Příklad: 
+5. KONTAKTY & PODPIS (VŽDY STEJNÝ - NEMĚŇ!)
+   - DŮLEŽITÉ: Podpis musí být VŽDY přesně tento:
      "S pozdravem,
      Tým Mai.cz
+     📞 777 89 69 55
      📧 web@mai.cz
      🌐 mai.cz"
+   - NEPOUŽÍVEJ údaje zákazníka v podpisu!
+   - Podpis je náš, ne jejich!
 
 ⚡ TONE OF VOICE:
 - Přátelský a přístupný
@@ -249,6 +254,7 @@ Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět n
 
 S pozdravem,
 Tým Mai.cz
+📞 777 89 69 55
 📧 web@mai.cz
 🌐 mai.cz"
 
@@ -256,7 +262,8 @@ KRITICKÉ:
 - Předmět = PERSONALIZACE (pokud možno) + emoji ✅
 - Link viditelný HNED (2.-3. řádek s 👉)
 - Friendly tón
-- Jasné kontakty s emoji`;
+- PODPIS MUSÍ BÝT VŽDY: "S pozdravem, Tým Mai.cz" + telefon 777 89 69 55 + email + web
+- NIKDY nepoužívej údaje zákazníka v podpisu!`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -357,6 +364,7 @@ Líbí se vám? Můžeme ho hned nasadit na vaši doménu. Stačí odpovědět n
 
 S pozdravem,
 Tým Mai.cz
+📞 777 89 69 55
 📧 web@mai.cz
 🌐 mai.cz`;
 
@@ -442,6 +450,7 @@ async function handleSendEmail(body: any): Promise<Response> {
       .update({ 
         sent: true, 
         sent_at: new Date().toISOString(),
+        status: 'sent',
         metadata: {
           ...emailData.metadata,
           resend_id: resendData.id
@@ -472,4 +481,138 @@ async function handleSendEmail(body: any): Promise<Response> {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
   }
+}
+
+async function handleGenerateFollowUp(body: any): Promise<Response> {
+  try {
+    const customerEmail = body.customer_email || '';
+    const websiteUrl = body.website_url || '';
+    const userId = body.user_id;
+    const originalEmailId = body.original_email_id;
+
+    if (!customerEmail.trim() || !websiteUrl.trim()) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Email zákazníka a URL webu jsou povinné' 
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Generating follow-up email...');
+    const startTime = Date.now();
+
+    const { subject, message } = createFollowUpEmail(customerEmail, websiteUrl);
+    
+    const emailId = crypto.randomUUID();
+    const sender = 'web@mai.cz';
+    
+    const { error: insertError } = await supabase
+      .from('sales_emails')
+      .insert({
+        id: emailId,
+        user_id: userId,
+        customer_email: customerEmail.trim(),
+        website_url: websiteUrl.trim(),
+        sender: sender,
+        subject: subject,
+        message: message,
+        sent: false,
+        is_follow_up: true,
+        original_email_id: originalEmailId,
+        metadata: {
+          generation_time: Date.now() - startTime,
+          email_length: message.length,
+          subject_length: subject.length
+        }
+      });
+
+    if (insertError) {
+      console.error('DB error:', insertError);
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Chyba při ukládání: ' + insertError.message 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    console.log('Follow-up email saved:', emailId);
+
+    return new Response(JSON.stringify({
+      success: true,
+      email_id: emailId,
+      sender: sender,
+      recipient: customerEmail.trim(),
+      subject: subject,
+      message: message,
+      metadata: {
+        generation_time: Date.now() - startTime,
+        email_length: message.length,
+        subject_length: subject.length
+      }
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+
+  } catch (error) {
+    console.error('Error generating follow-up:', error);
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: error.message || 'Chyba při generování follow-up emailu'
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
+}
+
+function createFollowUpEmail(customerEmail: string, websiteUrl: string): { subject: string; message: string } {
+  // Extrakce jména z emailu pro personalizaci
+  const emailPrefix = customerEmail.split('@')[0].toLowerCase();
+  const commonNames: { [key: string]: string } = {
+    'adam': 'Adame',
+    'petr': 'Petře',
+    'jan': 'Jane',
+    'jana': 'Jano',
+    'martin': 'Martine',
+    'tomas': 'Tomáši',
+    'jakub': 'Jakube',
+    'lukas': 'Lukáši',
+    'david': 'Davide',
+    'ondrej': 'Ondřeji',
+    'michal': 'Michale',
+    'pavel': 'Pavle',
+    'jiri': 'Jiří',
+    'marek': 'Marku',
+    'vojtech': 'Vojtěchu'
+  };
+  
+  const personalizedName = commonNames[emailPrefix];
+  const subject = personalizedName 
+    ? `${personalizedName}, stále čeká váš web 🌐`
+    : "Váš web stále čeká 🌐";
+  
+  const greeting = personalizedName ? `Ahoj ${personalizedName.slice(0, -1)}e,` : "Dobrý den,";
+  
+  const message = `${greeting}
+
+před pár dny jsme vám psali o vašem novém webu. Chtěli jsme se jen ujistit, že jste si ho stihli prohlédnout:
+
+👉 ${websiteUrl}
+
+Web je stále připravený a čeká na vás. Pokud se vám líbí a chtěli byste ho nasadit na vaši doménu, stačí nám napsat zpět.
+
+Rádi vám s tím pomůžeme! 😊
+
+S pozdravem,
+Tým Mai.cz
+📞 777 89 69 55
+📧 web@mai.cz
+🌐 mai.cz`;
+
+  return { subject, message };
 }

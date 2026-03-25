@@ -476,14 +476,6 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="mb-8">
-        <Button 
-          variant="ghost" 
-          onClick={onBack}
-          className="mb-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Zpět na přehled
-        </Button>
         
         <div className="flex items-center gap-4 mb-4">
           <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl">

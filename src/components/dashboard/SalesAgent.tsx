@@ -14,10 +14,10 @@ import { useUserRoles } from '@/hooks/useUserRoles';
 import { supabase } from '@/lib/supabase';
 import { 
   Mail, Loader2, Sparkles, 
-  History, Trash2, ArrowLeft, Copy,
+  History, Copy,
   ExternalLink, Send, Target, 
   Lightbulb, Zap, CheckCircle, RotateCcw,
-  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X
+  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
@@ -71,6 +71,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editingNameValue, setEditingNameValue] = useState('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [isGeneratingFollowUp, setIsGeneratingFollowUp] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -237,7 +238,11 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
         message: record.message,
         sent: record.sent || false,
         sent_at: record.sent_at,
-        created_at: record.created_at
+        created_at: record.created_at,
+        status: record.status,
+        customer_name: record.customer_name,
+        is_follow_up: record.is_follow_up || false,
+        original_email_id: record.original_email_id
       }));
 
       setHistory(historyRecords);
@@ -253,30 +258,6 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
-  const deleteEmail = async (emailId: string) => {
-    try {
-      const { error } = await supabase
-        .from('sales_emails')
-        .delete()
-        .eq('id', emailId);
-
-      if (error) throw error;
-
-      setHistory(history.filter(h => h.id !== emailId));
-      
-      toast({
-        title: "Smazáno",
-        description: "Email byl úspěšně smazán",
-      });
-    } catch (error: any) {
-      console.error('Error deleting email:', error);
-      toast({
-        title: "Chyba",
-        description: "Nepodařilo se smazat email",
-        variant: "destructive"
-      });
-    }
-  };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -522,6 +503,96 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
+  const handleGenerateFollowUp = async (originalEmail: SalesHistoryRecord) => {
+    setIsGeneratingFollowUp(true);
+    
+    try {
+      const totalCredits = 5;
+      const canProceed = await deductCredits(totalCredits, 'ai-agent-sales-followup', 'AI Sales Agent - Follow-up email');
+      
+      if (!canProceed) {
+        toast({
+          title: "Nedostatek kreditů",
+          description: `Pro vygenerování follow-up emailu potřebujete ${totalCredits} kreditů`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Spočítáme kolikátý follow-up to je
+      const { count: followUpCount } = await supabase
+        .from('sales_emails')
+        .select('id', { count: 'exact', head: true })
+        .eq('original_email_id', originalEmail.id)
+        .eq('is_follow_up', true);
+
+      const followUpNumber = (followUpCount || 0) + 1;
+
+      const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
+        body: { 
+          action: 'generate_followup',
+          customer_email: originalEmail.customer_email,
+          website_url: originalEmail.website_url,
+          original_email_id: originalEmail.id,
+          follow_up_number: followUpNumber,
+          user_id: user?.id
+        }
+      });
+
+      if (error) throw error;
+      if (!data.success) throw new Error(data.error);
+
+      const newFollowUp = {
+        id: data.email_id,
+        sender: data.sender,
+        recipient: data.recipient,
+        subject: data.subject,
+        message: data.message,
+        website_url: originalEmail.website_url,
+        created_at: new Date().toISOString(),
+        is_follow_up: true,
+        original_email_id: originalEmail.id,
+        metadata: data.metadata
+      };
+      
+      setResult(newFollowUp);
+      setEditedSubject(data.subject);
+      setEditedMessage(data.message);
+      setIsEdited(false);
+      setActiveTab('results');
+
+      // Refresh history
+      await loadHistory();
+
+      toast({
+        title: `Follow-up #${followUpNumber} vygenerován`,
+        description: "Připomínkový email byl úspěšně vytvořen",
+      });
+
+    } catch (error) {
+      console.error('Error generating follow-up:', error);
+      toast({
+        title: "Chyba",
+        description: error instanceof Error ? error.message : "Nepodařilo se vygenerovat follow-up email",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingFollowUp(false);
+    }
+  };
+
+  const getFollowUpNumber = (record: SalesHistoryRecord): number => {
+    if (!record.is_follow_up || !record.original_email_id) return 0;
+
+    // Spočítáme kolikátý follow-up to je podle data vytvoření
+    const followUps = history
+      .filter(h => h.original_email_id === record.original_email_id && h.is_follow_up)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+    const index = followUps.findIndex(h => h.id === record.id);
+    return index >= 0 ? index + 1 : 1;
+  };
+
   const handleOpenPreview = () => {
     setShowPreviewModal(true);
   };
@@ -598,15 +669,6 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="mb-8">
-        <Button 
-          variant="ghost" 
-          onClick={onBack}
-          className="mb-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Zpět na přehled
-        </Button>
-        
         <div className="flex items-center gap-4 mb-4">
           <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl">
             <Mail className="w-8 h-8 text-white" />
@@ -782,10 +844,28 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
             <>
               <Card className={`border-orange-200 ${result.metadata.sent ? 'bg-green-50/50 dark:bg-green-950/20' : 'bg-orange-50/50 dark:bg-orange-950/20'}`}>
                 <CardHeader>
-                  <CardTitle className={`flex items-center gap-2 ${result.metadata.sent ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'}`}>
-                    <CheckCircle className="w-5 h-5" />
-                    {result.metadata.sent ? 'Email byl odeslán' : 'Email připraven k odeslání'}
-                  </CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className={`flex items-center gap-2 ${result.metadata.sent ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'}`}>
+                      <CheckCircle className="w-5 h-5" />
+                      {result.metadata.sent ? 'Email byl odeslán' : 'Email připraven k odeslání'}
+                    </CardTitle>
+                    {result.is_follow_up && (
+                      <Badge className="bg-blue-600 hover:bg-blue-700 text-white">
+                        <Reply className="w-3.5 h-3.5 mr-1.5" />
+                        Follow-up email
+                        {(() => {
+                          const num = getFollowUpNumber({ 
+                            ...result, 
+                            customer_email: result.recipient,
+                            user_id: user?.id || '',
+                            sent: result.metadata.sent || false,
+                            sent_at: result.metadata.sent_at
+                          } as SalesHistoryRecord);
+                          return num > 0 ? ` #${num}` : '';
+                        })()}
+                      </Badge>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
@@ -1120,7 +1200,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                           {filteredHistory.map((record) => (
                         <TableRow 
                           key={record.id}
-                          className="hover:bg-muted/30 transition-colors"
+                          className={`hover:bg-muted/30 transition-colors ${record.is_follow_up ? 'bg-blue-50/30 dark:bg-blue-950/10' : ''}`}
                         >
                           <TableCell className="font-medium">
                             <div className="flex items-center gap-2">
@@ -1174,9 +1254,15 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                              <Mail className="w-3 h-3" />
-                              {record.customer_email}
+                            <div className="flex items-center gap-1.5">
+                              <Mail className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                              <span className="text-sm text-muted-foreground">{record.customer_email}</span>
+                              {record.is_follow_up && getFollowUpNumber(record) > 0 && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                                  <Reply className="w-2.5 h-2.5" />
+                                  #{getFollowUpNumber(record)}
+                                </span>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -1211,7 +1297,25 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                             {getStatusBadge(record)}
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex gap-1 justify-end">
+                            <div className="flex gap-1.5 justify-end items-center">
+                              {record.sent && !record.is_follow_up && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleGenerateFollowUp(record)}
+                                  disabled={isGeneratingFollowUp}
+                                  className="h-8 px-3 border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:border-blue-800 dark:hover:bg-blue-950"
+                                >
+                                  {isGeneratingFollowUp ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <>
+                                      <Reply className="w-3.5 h-3.5 mr-1.5" />
+                                      <span className="text-xs font-medium">Follow-up</span>
+                                    </>
+                                  )}
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -1224,6 +1328,8 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                                     message: record.message,
                                     website_url: record.website_url,
                                     created_at: record.created_at,
+                                    is_follow_up: record.is_follow_up,
+                                    original_email_id: record.original_email_id,
                                     metadata: {
                                       generation_time: 0,
                                       email_length: record.message.length,
@@ -1238,17 +1344,10 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
                                   setIsEdited(false);
                                   setActiveTab('results');
                                 }}
-                                className="h-8 w-8 p-0"
+                                className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                title="Zobrazit email"
                               >
                                 <Eye className="w-4 h-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => deleteEmail(record.id)}
-                                className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30"
-                              >
-                                <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
                           </TableCell>
@@ -1284,11 +1383,29 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Eye className="w-5 h-5" />
-                    Preview emailu
-                  </DialogTitle>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <DialogTitle className="flex items-center gap-2">
+                      <Eye className="w-5 h-5" />
+                      Preview emailu
+                    </DialogTitle>
+                    {result?.is_follow_up && (() => {
+                      const num = getFollowUpNumber({ 
+                        ...result, 
+                        customer_email: result.recipient,
+                        user_id: user?.id || '',
+                        sent: result.metadata.sent || false,
+                        sent_at: result.metadata.sent_at
+                      } as SalesHistoryRecord);
+                      
+                      return num > 0 ? (
+                        <Badge className="bg-blue-600 text-white">
+                          <Reply className="w-3.5 h-3.5 mr-1" />
+                          Follow-up #{num}
+                        </Badge>
+                      ) : null;
+                    })()}
+                  </div>
                   <DialogDescription>
                     Náhled, jak bude email vypadat v emailovém klientu příjemce
                   </DialogDescription>
@@ -1317,6 +1434,28 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
             {result && (
               <div className="flex-1 overflow-y-auto px-6 py-4 bg-slate-100 dark:bg-slate-800">
+                {/* Follow-up indicator banner */}
+                {result.is_follow_up && (() => {
+                  const num = getFollowUpNumber({ 
+                    ...result, 
+                    customer_email: result.recipient,
+                    user_id: user?.id || '',
+                    sent: result.metadata.sent || false,
+                    sent_at: result.metadata.sent_at
+                  } as SalesHistoryRecord);
+                  
+                  return (
+                    <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                      <div className="flex items-center gap-2">
+                        <Reply className="w-4 h-4 text-blue-600" />
+                        <span className="text-sm font-medium text-blue-900">
+                          {num > 0 ? `Follow-up email #${num}` : 'Follow-up email'} - Připomínka pro zákazníka
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Gmail/Seznam-like email preview - ALWAYS light background */}
                 <div className="bg-white rounded-lg border border-slate-300 shadow-lg overflow-hidden">
                   {/* Email Header - Gmail style */}
@@ -1398,7 +1537,9 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
                   {/* Email footer - Gmail style */}
                   <div className="px-6 py-3 bg-slate-50 border-t border-slate-200">
-                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                    <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+                      <span>📞 777 89 69 55</span>
+                      <span>•</span>
                       <span>📧 {result.sender}</span>
                       <span>•</span>
                       <span>🌐 mai.cz</span>

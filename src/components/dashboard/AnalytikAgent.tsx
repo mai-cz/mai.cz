@@ -393,14 +393,6 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       {/* Header */}
       <div className="mb-8">
-        <Button 
-          variant="ghost" 
-          onClick={onBack}
-          className="mb-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Zpět na přehled
-        </Button>
         
         <div className="flex items-center gap-4 mb-4">
           <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl">

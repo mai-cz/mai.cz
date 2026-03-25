@@ -17,6 +17,8 @@ export interface PreparedEmail {
   message: string;
   website_url: string;
   created_at: string;
+  is_follow_up?: boolean;
+  original_email_id?: string;
   metadata: {
     generation_time: number;
     email_length: number;
@@ -41,4 +43,6 @@ export interface SalesHistoryRecord {
   created_at: string;
   status?: LeadStatus;
   customer_name?: string;
+  is_follow_up?: boolean;
+  original_email_id?: string;
 }
