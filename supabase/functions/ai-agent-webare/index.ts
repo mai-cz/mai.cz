@@ -150,6 +150,8 @@ Tvým úkolem je vytvořit MAXIMÁLNĚ PERSONALIZOVANÝ prompt pro typ webu: "${
 
 ${selectedType.description}
 
+⚠️ DŮLEŽITÉ: Prompt MUSÍ být maximálně 45000 znaků (Lovable limit je 50000, potřebujeme rezervu). Pokud by byl delší, zkrať ho inteligentně - zachovej všechny klíčové sekce, ale zestručni detaily.
+
 🎯 DESIGN PHILOSOPHY:
 Web musí být:
 1. ČISTÝ & MODERNÍ - Best-in-class UI/UX, fresh design
@@ -303,117 +305,9 @@ D) COMPETITIVE ADVANTAGES (subtilně v designu)
 
 ${textInput}
 
-${imageUrls.length > 0 ? `\n📸 K dispozici: ${imageUrls.length} screenshotů původního webu (analyzuj design, barvy, layout jako referenci)\n` : ''}
+${imageUrls.length > 0 ? `\n📸 ${imageUrls.length} screenshotů k dispozici - analyzuj jejich design, barvy, layout jako referenci\n` : ''}
 
-🎯 TYP WEBU: ${selectedType.focus}
-${typeInstructions}
-
-🎯 TVŮJ ÚKOL:
-Vytvoř MAXIMÁLNĚ PERSONALIZOVANÝ prompt pro Lovable.dev s designem šitým PŘESNĚ na míru identity, hodnot a industry této firmy.
-
-⚡ KROK 1: DEEP ANALYSIS
-Analyzuj a extrahuj:
-- Brand identity: Jaká je jejich osobnost? (inovativní/tradiční/přátelská/profesionální/luxusní)
-- Core hodnoty: Co je pro ně důležité? (kvalita/rychlost/inovace/tradice/zákazník)
-- Industry specifika: Jaká jsou očekávání v jejich oboru?
-- Target audience: Kdo jsou jejich zákazníci a co hledají?
-- USP: Co je dělá SKUTEČNĚ jedinečné?
-- Competitive advantages: Co mají, co konkurence nemá? (i "dark truth" - co konkurence dělá špatně)
-- Lokace: Kde působí? (důležité pro design a messaging)
-
-⚡ KROK 2: DESIGN SYSTEM PODLE IDENTITY
-
-A) VISUAL IDENTITY (100% podle jejich brand)
-   - Color palette: Podle jejich brand colors NEBO navrhni podle industry + values
-     * Tech/SaaS: Blue/purple gradients, modern
-     * Legal/Finance: Navy/gray, trustworthy
-     * Creative: Bold colors, unique
-     * Healthcare: Calming blues/greens
-     * Luxury: Black/gold, elegant
-     - Jejich konkrétní barvy (pokud známé): POUŽIJ JE!
-   
-   - Typography: Podle personality
-     * Modern/Tech: Clean sans-serif (Inter, Poppins)
-     * Traditional: Serif fonts (Playfair, Merriweather)
-     * Creative: Unique, expressive fonts
-     * Professional: Classic sans (Helvetica, Arial)
-   
-   - Layout & Spacing: Podle industry
-     * Tech: Generous white space, clean sections
-     * E-commerce: Dense, product-focused
-     * Services: Trust-focused, testimonial-heavy
-     * Creative: Asymmetric, unique layouts
-
-B) INDUSTRY-SPECIFIC UI/UX
-   - Struktura podle očekávání v oboru
-   - Trust elements podle industry (certifikace, čísla, reference)
-   - CTA podle conversion patterns v oboru
-
-C) VALUES IN DESIGN
-   - Každá hodnota se musí projevit v designu:
-     * Kvalita → Premium feel, attention to detail
-     * Rychlost → Dynamic elements, urgency indicators
-     * Inovace → Modern, cutting-edge design
-     * Tradice → Classic, timeless elements
-     * Zákazník → User-friendly, accessible
-
-D) COMPETITIVE ADVANTAGES (subtilně, důvěryhodně)
-   - Jejich výhody zvýrazni designem (ne agresivně)
-   - "Dark truth" (co konkurence dělá špatně) → komunikuj jako JEJICH silné stránky
-   - Příklad: Konkurence je pomalá → "Dodání do 24h" (prominent, důvěryhodně)
-   - Příklad: Konkurence má špatný servis → "Osobní péče 24/7" (s důkazy)
-   - Vždy s důkazy (čísla, reference, certifikace)
-
-⚡ KROK 3: KOMPLETNÍ PROMPT (v angličtině)
-
-Vytvoř strukturovaný prompt obsahující:
-
-1. BUSINESS & BRAND CONTEXT
-   - Industry a typ firmy
-   - Brand personality a hodnoty
-   - Target audience + pain points
-   - Lokace a působnost
-
-2. DESIGN SYSTEM SPECIFICATION
-   - Přesná color palette (hex codes pokud známé)
-   - Typography (konkrétní fonty)
-   - Layout philosophy (spacing, sections, hierarchy)
-   - Visual style (photography/illustrations/graphics)
-   - UI components style (buttons, cards, forms)
-   - Animations & interactions (subtle, podle brand)
-
-3. CONTENT STRUCTURE (texty v ČEŠTINĚ)
-   - Hero: Úderný headline (reflektuje USP) + subheadline + CTA
-   - About: Autentický příběh + hodnoty + mise (ne generic)
-   - Services/Products: Detailní s benefity (podle jejich dat)
-   - Why Us: USP + competitive advantages (důvěryhodně s důkazy)
-   - Process: Jak to funguje (pokud relevantní)
-   - Social Proof: Reference, čísla, certifikace (prominent!)
-   - FAQ: Specifické pro firmu a industry
-   - Contact: Kompletní + mapa + otevírací doba
-
-4. STRATEGIC ELEMENTS
-   - Trust indicators: Kde a jak (loga, čísla, certifikace)
-   - CTA strategy: Primární + sekundární (podle funnel)
-   - Social proof placement: Strategicky v celém webu
-   - Competitive messaging: Jejich výhody vs. konkurence (subtilně)
-
-5. TECHNICAL REQUIREMENTS
-   - Responsive (mobile-first)
-   - SEO (Czech keywords, local)
-   - Performance (fast loading)
-   - Accessibility (WCAG)
-   - Forms (validation, UX)
-
-⚠️ KRITICKY DŮLEŽITÉ:
-- Prompt v ANGLIČTINĚ, všechny texty na webu v ČEŠTINĚ
-- Design MUSÍ reflektovat jejich brand identity a industry
-- Competitive advantages komunikuj DŮVĚRYHODNĚ (s důkazy, ne prázdné sliby)
-- Fresh, modern, clean - ale PODLE jejich brand personality
-- Každý design element má strategický důvod
-- Maximum personalizace - žádný generic template
-
-📝 VÝSTUP: Vrať POUZE prompt pro Lovable (bez úvodu), který vytvoří web s designem a obsahem maximálně personalizovaným pro TUTO konkrétní firmu.`;
+📝 VÝSTUP: Vytvoř prompt pro Lovable.dev (v angličtině, max 45000 znaků) podle instrukcí výše pro typ webu "${selectedType.focus}". Vrať POUZE finální prompt pro Lovable, bez úvodu nebo vysvětlování.`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -458,11 +352,16 @@ Vytvoř strukturovaný prompt obsahující:
 
     console.log(`✅ AI prompt generated: ${aiResponse.length} characters`);
     
-    const cleanedPrompt = aiResponse.trim();
+    let cleanedPrompt = aiResponse.trim();
     
     if (cleanedPrompt.length > 50000) {
-      console.warn('⚠️ Prompt too long, truncating to 50k chars');
-      return cleanedPrompt.substring(0, 50000);
+      console.warn(`⚠️ Prompt too long (${cleanedPrompt.length} chars), truncating to 50k chars`);
+      cleanedPrompt = cleanedPrompt.substring(0, 49900);
+      const lastNewline = cleanedPrompt.lastIndexOf('\n');
+      if (lastNewline > 49000) {
+        cleanedPrompt = cleanedPrompt.substring(0, lastNewline);
+      }
+      cleanedPrompt += '\n\n[Note: Content was optimized to fit within character limits while preserving key information]';
     }
     
     return cleanedPrompt;

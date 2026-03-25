@@ -195,10 +195,20 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       setCurrentStep('Generování optimalizovaného promptu...');
       
       // Volání správné edge funkce podle typu webu
-      const functionName = webType === 'design_focused' 
-        ? 'ai-agent-webare-design'
-        : 'ai-agent-webare'; // business_identity a ostatní (zatím)
+      let functionName = 'ai-agent-webare';
+      if (webType === 'design_focused') {
+        functionName = 'ai-agent-webare-design';
+      } else if (webType === 'ecommerce') {
+        functionName = 'ai-agent-webare-ecommerce';
+      } // business_identity a ostatní (zatím)
       
+      console.log('Calling edge function:', functionName, {
+        text_input_length: textInput.trim().length,
+        image_urls_count: imageUrls.length,
+        web_type: webType,
+        user_id: user.id
+      });
+
       const { data, error } = await supabase.functions.invoke(functionName, {
         body: {
           text_input: textInput.trim(),
@@ -210,7 +220,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
       clearInterval(progressInterval);
 
+      console.log('Edge function response:', { data, error });
+
       if (error) {
+        console.error('Edge function error details:', error);
         throw new Error(error.message || 'Chyba při generování');
       }
 
@@ -219,7 +232,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       }
 
       if (!isAdmin) {
-        await deductCredits(totalCredits, 'AI Webař - Lovable web generator');
+        await deductCredits(totalCredits, 'ai-agent-webare', 'AI Webař - Lovable web generator');
       }
 
       setProgress(100);
@@ -598,13 +611,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     variant={webType === 'ecommerce' ? 'default' : 'outline'}
                     onClick={() => setWebType('ecommerce')}
                     className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
-                    disabled
                   >
                     <span className="font-semibold text-left w-full">E-commerce</span>
                     <span className="text-xs opacity-80 text-left w-full leading-relaxed">
-                      Online obchod, produkty, košík
+                      Max konverze, prodej, dopamin, clean UI
                     </span>
-                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
                   </Button>
                 </div>
               </div>
@@ -623,7 +634,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   className="font-mono text-sm"
                 />
                 <p className="text-xs text-muted-foreground">
-                  {textInput.length} / 50,000 znaků
+                  {textInput.length.toLocaleString('cs-CZ')} znaků
                 </p>
               </div>
 
@@ -956,11 +967,6 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                               {keyInfo.description && (
                                 <p className="text-muted-foreground line-clamp-2">
                                   {keyInfo.description}
-                                </p>
-                              )}
-                              {!keyInfo.businessName && !keyInfo.industry && !keyInfo.location && (
-                                <p className="text-sm text-muted-foreground line-clamp-2">
-                                  {record.text_input.substring(0, 150)}...
                                 </p>
                               )}
                             </div>

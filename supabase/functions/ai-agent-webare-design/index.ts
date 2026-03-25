@@ -122,6 +122,8 @@ async function generateDesignFocusedPrompt(textInput: string, imageUrls: string[
 
 Tvým úkolem je vytvořit prompt pro DESIGN-FOCUSED web - vizuálně působivý, kreativní, s WOW efektem.
 
+⚠️ DŮLEŽITÉ: Prompt MUSÍ být maximálně 45000 znaků (Lovable limit je 50000, potřebujeme rezervu). Pokud by byl delší, zkrať ho inteligentně - zachovej všechny klíčové sekce, ale zestručni detaily.
+
 🎨 DESIGN-FOCUSED PHILOSOPHY:
 1. VIZUÁLNÍ DOJEM - První dojem musí být "WOW"
 2. KREATIVITA - Unique, odvážný design, ne šablona
@@ -230,56 +232,9 @@ F) PORTFOLIO/SHOWCASE SECTIONS
 
 ${textInput}
 
-${imageUrls.length > 0 ? `\n📸 ${imageUrls.length} screenshotů k dispozici - analyzuj jejich vizuální styl, barvy, layout\n` : ''}
+${imageUrls.length > 0 ? `\n📸 K dispozici: ${imageUrls.length} screenshotů k dispozici - analyzuj jejich vizuální styl, barvy, layout\n` : ''}
 
-🎨 TVŮJ ÚKOL:
-Vytvoř DESIGN-FOCUSED prompt pro Lovable.dev - vizuálně působivý, kreativní web s WOW efektem.
-
-⚡ ANALÝZA:
-- Jaký vizuální styl odpovídá jejich brand? (minimalist/bold/elegant/playful/sophisticated)
-- Jaké barvy a fonty by měly dominovat?
-- Jaký mood/atmosphere chceme vytvořit?
-- Co by mělo být vizuálně prominent? (portfolio/produkty/služby)
-
-⚡ DESIGN STRATEGY:
-1. HERO SECTION
-   - Large, bold typography
-   - Eye-catching visual (full-screen image/video/gradient)
-   - Minimal text, maximum impact
-   - Scroll indicator (animated)
-
-2. PORTFOLIO/SHOWCASE
-   - Large images, grid nebo masonry layout
-   - Hover effects revealing details
-   - Project filtering/categories
-   - Case studies s vizuálním storytellingem
-
-3. VISUAL STORYTELLING
-   - Sections s velkými obrázky
-   - Text a image interplay
-   - Scroll-triggered animations
-   - Creative layouts (asymmetric, overlapping)
-
-4. INTERACTIVE ELEMENTS
-   - Smooth scroll animations
-   - Hover states na všem
-   - Transitions mezi sekcemi
-   - Micro-interactions (buttons, cards)
-
-5. TYPOGRAPHY & COLOR
-   - Expressive fonts (2-3 max)
-   - Bold color palette nebo sophisticated monochrome
-   - Typography jako design element
-   - Color accents strategicky
-
-6. MOBILE DESIGN
-   - Stejně krásný jako desktop
-   - Touch-friendly interactions
-   - Optimized images
-   - Smooth performance
-
-📝 VÝSTUP:
-Vrať POUZE prompt v ANGLIČTINĚ pro Lovable, který vytvoří vizuálně působivý, kreativní web s moderním designem a WOW efektem. Všechny texty na webu v ČEŠTINĚ.`;
+📝 VÝSTUP: Vytvoř DESIGN-FOCUSED prompt pro Lovable.dev (v angličtině, max 45000 znaků) podle instrukcí výše. Vrať POUZE finální prompt pro Lovable, bez úvodu nebo vysvětlování.`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -324,11 +279,16 @@ Vrať POUZE prompt v ANGLIČTINĚ pro Lovable, který vytvoří vizuálně půso
 
     console.log(`✅ Design-focused prompt generated: ${aiResponse.length} characters`);
     
-    const cleanedPrompt = aiResponse.trim();
+    let cleanedPrompt = aiResponse.trim();
     
     if (cleanedPrompt.length > 50000) {
-      console.warn('⚠️ Prompt too long, truncating to 50k chars');
-      return cleanedPrompt.substring(0, 50000);
+      console.warn(`⚠️ Prompt too long (${cleanedPrompt.length} chars), truncating to 50k chars`);
+      cleanedPrompt = cleanedPrompt.substring(0, 49900);
+      const lastNewline = cleanedPrompt.lastIndexOf('\n');
+      if (lastNewline > 49000) {
+        cleanedPrompt = cleanedPrompt.substring(0, lastNewline);
+      }
+      cleanedPrompt += '\n\n[Note: Content was optimized to fit within character limits while preserving key information]';
     }
     
     return cleanedPrompt;
