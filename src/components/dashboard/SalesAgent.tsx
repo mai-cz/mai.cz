@@ -254,6 +254,7 @@ Mai.cz 777896955`;
         setEditedSubject(lastResult.subject);
         setEditedMessage(lastResult.message);
         setIsEdited(false);
+        setCustomerPhone(''); // Reset phone for new email
       }
 
       // Reload historie
@@ -323,7 +324,12 @@ Mai.cz 777896955`;
         status: record.status,
         customer_name: record.customer_name,
         is_follow_up: record.is_follow_up || false,
-        original_email_id: record.original_email_id
+        original_email_id: record.original_email_id,
+        customer_phone: record.customer_phone,
+        sms_sent: record.sms_sent || false,
+        sms_sent_at: record.sms_sent_at,
+        sms_message: record.sms_message,
+        sms_id: record.sms_id
       }));
 
       setHistory(historyRecords);
@@ -372,9 +378,20 @@ Mai.cz 777896955`;
       return;
     }
 
+    if (!result.id) {
+      toast({
+        title: "Chyba",
+        description: "Email ID není dostupné. Zkuste znovu načíst email.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsSendingSMS(true);
 
     try {
+      console.log('Sending SMS for email:', result.id, 'to phone:', customerPhone.trim());
+      
       const { data, error } = await supabase.functions.invoke('ai-agent-sales', {
         body: {
           action: 'send_sms',
@@ -384,11 +401,13 @@ Mai.cz 777896955`;
       });
 
       if (error) {
+        console.error('Supabase function error:', error);
         throw new Error(error.message || 'Chyba při odesílání SMS');
       }
 
-      if (!data.success) {
-        throw new Error(data.error || 'Odeslání SMS selhalo');
+      if (!data || !data.success) {
+        console.error('SMS send failed:', data);
+        throw new Error(data?.error || 'Odeslání SMS selhalo');
       }
 
       toast({
@@ -702,6 +721,7 @@ Mai.cz 777896955`;
       setEditedSubject(data.subject);
       setEditedMessage(data.message);
       setIsEdited(false);
+      setCustomerPhone(''); // Reset phone for follow-up
       setActiveTab('results');
 
       // Refresh history
@@ -1568,18 +1588,24 @@ Mai.cz 777896955`;
                                     created_at: record.created_at,
                                     is_follow_up: record.is_follow_up,
                                     original_email_id: record.original_email_id,
+                                    customer_phone: record.customer_phone,
+                                    sms_message: record.sms_message,
                                     metadata: {
                                       generation_time: 0,
                                       email_length: record.message.length,
                                       subject_length: record.subject.length,
                                       sent: record.sent,
-                                      sent_at: record.sent_at
+                                      sent_at: record.sent_at,
+                                      sms_sent: record.sms_sent,
+                                      sms_sent_at: record.sms_sent_at,
+                                      sms_id: record.sms_id
                                     }
                                   };
                                   setResult(loadedResult);
                                   setEditedSubject(record.subject);
                                   setEditedMessage(record.message);
                                   setIsEdited(false);
+                                  setCustomerPhone(record.customer_phone || ''); // Load phone if exists
                                   setActiveTab('results');
                                 }}
                                 className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800"
