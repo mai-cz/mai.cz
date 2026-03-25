@@ -877,7 +877,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       return (
                         <div
                           key={record.id}
-                          className="border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer"
+                          className="group border rounded-lg p-4 hover:border-emerald-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition-all cursor-pointer"
                           onClick={() => {
                             setResult({
                               id: record.id,
@@ -896,51 +896,63 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                             setActiveTab('results');
                           }}
                         >
-                          <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-start justify-between gap-4">
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                {keyInfo.businessName && (
+                              <div className="flex items-center gap-2 mb-2">
+                                <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
+                                {keyInfo.businessName ? (
                                   <h4 className="text-sm font-semibold truncate">
                                     {keyInfo.businessName}
                                   </h4>
+                                ) : (
+                                  <h4 className="text-sm font-semibold text-muted-foreground">
+                                    Generace webu
+                                  </h4>
                                 )}
-                                <Badge variant="outline" className="text-xs shrink-0">
+                                <Badge variant="secondary" className="text-xs shrink-0">
                                   {record.web_type === 'business_identity' && 'Business'}
                                   {record.web_type === 'design_focused' && 'Design'}
                                   {record.web_type === 'ecommerce' && 'E-shop'}
                                 </Badge>
                               </div>
                               
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
                                 {keyInfo.industry && (
-                                  <span className="truncate">{keyInfo.industry}</span>
-                                )}
-                                {keyInfo.industry && keyInfo.location && (
-                                  <span>•</span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <Target className="w-3 h-3" />
+                                    {keyInfo.industry}
+                                  </span>
                                 )}
                                 {keyInfo.location && (
-                                  <span className="truncate">{keyInfo.location}</span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <Globe className="w-3 h-3" />
+                                    {keyInfo.location}
+                                  </span>
                                 )}
-                                {(keyInfo.industry || keyInfo.location) && (
-                                  <span>•</span>
-                                )}
-                                <span className="shrink-0">
+                                <span className="inline-flex items-center gap-1 shrink-0">
+                                  <History className="w-3 h-3" />
                                   {new Date(record.created_at).toLocaleDateString('cs-CZ', {
                                     day: 'numeric',
-                                    month: 'short'
+                                    month: 'short',
+                                    year: 'numeric'
                                   })}
                                 </span>
                                 {record.image_count > 0 && (
-                                  <>
-                                    <span>•</span>
-                                    <span className="shrink-0">{record.image_count} img</span>
-                                  </>
+                                  <span className="inline-flex items-center gap-1 shrink-0">
+                                    <ImageIcon className="w-3 h-3" />
+                                    {record.image_count}
+                                  </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-xs text-muted-foreground">
-                              {record.optimized_prompt.length.toLocaleString('cs-CZ')} znaků
+                            <div className="shrink-0 text-right">
+                              <div className="text-sm font-semibold text-emerald-600 group-hover:text-emerald-700">
+                                {record.optimized_prompt.length.toLocaleString('cs-CZ')}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                znaků
+                              </div>
                             </div>
                           </div>
                         </div>
