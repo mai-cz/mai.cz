@@ -229,15 +229,21 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
 
   const loadHistory = async () => {
     if (!user) return;
-    
+
     setHistoryLoading(true);
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('business_analyses')
         .select('*')
-        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(20);
+
+      // Pro non-admin uživatele filtruj pouze jejich analýzy
+      if (!isAdmin) {
+        query = query.eq('user_id', user.id);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
 
