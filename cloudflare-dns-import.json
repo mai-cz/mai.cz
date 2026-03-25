@@ -1,0 +1,383 @@
+[
+  {
+    "type": "A",
+    "name": "mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 300,
+    "comment": "Root domain - imported from Wedos"
+  },
+  {
+    "type": "MX",
+    "name": "mai.cz",
+    "content": "575228c855f1aa67.mx2.emailprofi.seznam.cz",
+    "priority": 10,
+    "ttl": 300,
+    "comment": "Email MX2 - imported from Wedos"
+  },
+  {
+    "type": "MX",
+    "name": "mai.cz",
+    "content": "575228c855f1aa67.mx1.emailprofi.seznam.cz",
+    "priority": 20,
+    "ttl": 300,
+    "comment": "Email MX1 - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "mai.cz",
+    "content": "google-site-verification=KQfx_1oRRALcvXlNeJtYsaNlTskDxeySknW7k1jCiLY",
+    "ttl": 300,
+    "comment": "Google verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "mai.cz",
+    "content": "_acme-challenge.auth.mai.cz=PVpxs_43DeCaqnwAJmSTdyVrpLDbmAvzga0vtZ60h8U",
+    "ttl": 300,
+    "comment": "ACME challenge - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "2es.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "2kautoservis.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "3rservice.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "4car.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "4mycamp.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "abmetalrecycling.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 300,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "agenti.mai.cz",
+    "content": "46.36.38.245",
+    "ttl": 300,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "api.mai.cz",
+    "content": "rfqtmyzhzfibmtxuzgpl.supabase.co",
+    "ttl": 300,
+    "comment": "Supabase API - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "auth.mai.cz",
+    "content": "rfqtmyzhzfibmtxuzgpl.supabase.co",
+    "ttl": 300,
+    "comment": "Supabase Auth - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "autobezobalu.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "autoservissos.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "autoskola-chrudim.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "ftp.mai.cz",
+    "content": "327179.w79.wedos.net",
+    "ttl": 300,
+    "comment": "FTP - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "horejsek-moto.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "imap.mai.cz",
+    "content": "imap-70305.m5.wedos.net",
+    "ttl": 1800,
+    "comment": "Email IMAP - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "key1.wedos-dkim._domainkey.mai.cz",
+    "content": "key1.dkim-we.wedos.net",
+    "ttl": 300,
+    "comment": "DKIM key1 - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "key2.wedos-dkim._domainkey.mai.cz",
+    "content": "key2.dkim-we.wedos.net",
+    "ttl": 300,
+    "comment": "DKIM key2 - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "likvidace-turnov.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "motopujcovna-u-george.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "pop3.mai.cz",
+    "content": "pop-70305.m5.wedos.net",
+    "ttl": 1800,
+    "comment": "Email POP3 - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "pujkaravanplzen.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 300,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "resend._domainkey.mai.cz",
+    "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDR0UYjmZYVslOdbWM9A7vZ0HxzDqwfaGAMUPRtSO30s8Q7VmUCQHyk/I2v9Pwx0MHtdio2rztVEI+SlRtuORLQIjjmBohn97qLSR1eAk68RRZvg2AsIA7e7MpsA8ADOYM4IfousLbUFyvmaLihkb+c13Safhc4vbs4azilGo0tVwIDAQAB",
+    "ttl": 300,
+    "comment": "Resend DKIM - imported from Wedos"
+  },
+  {
+    "type": "MX",
+    "name": "send.mai.cz",
+    "content": "feedback-smtp.eu-west-1.amazonses.com",
+    "priority": 10,
+    "ttl": 300,
+    "comment": "Amazon SES - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "send.mai.cz",
+    "content": "v=spf1 include:amazonses.com ~all",
+    "ttl": 300,
+    "comment": "SPF for Amazon SES - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "slezskastrojni.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 3600,
+    "comment": "Subdomain - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "smtp.mai.cz",
+    "content": "smtp-70305.m5.wedos.net",
+    "ttl": 1800,
+    "comment": "Email SMTP - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "testagent.mai.cz",
+    "content": "8.8.8.8",
+    "ttl": 3600,
+    "comment": "Test subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "www.mai.cz",
+    "content": "185.158.133.1",
+    "ttl": 300,
+    "comment": "WWW subdomain - imported from Wedos"
+  },
+  {
+    "type": "A",
+    "name": "www.agenti.mai.cz",
+    "content": "46.36.38.245",
+    "ttl": 300,
+    "comment": "WWW.agenti subdomain - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_acme-challenge.api.mai.cz",
+    "content": "aNonozr7XxeKO4Z_T6JF-PaJ7jFD3BYCQNbXeaZXaYo",
+    "ttl": 300,
+    "comment": "ACME challenge API - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_acme-challenge.auth.mai.cz",
+    "content": "PVpxs_43DeCaqnwAJmSTdyVrpLDbmAvzga0vtZ60h8U",
+    "ttl": 300,
+    "comment": "ACME challenge Auth - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.mai.cz",
+    "content": "v=DMARC1; p=none;",
+    "ttl": 300,
+    "comment": "DMARC policy - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.2es.mai.cz",
+    "content": "lovable_verify=bf3cfdba6920a8f1bfdc27a94413c018c51383f1274c9d8f69e07e225f2ee946",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.2kautoservis.mai.cz",
+    "content": "lovable_verify=6b1bd46dae515ead8baf6107cae4d1127a074648dedf4ac85040c16cadb24595",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.3rservice.mai.cz",
+    "content": "lovable_verify=3beb4acec50f1c9a9bda25c0155b0cf6f1b84d4a0c8f62911a305bba5cc0e4cc",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.4car.mai.cz",
+    "content": "lovable_verify=590ad4214ddbfe30c746524159b728ead6b82f2aa9c83997c0e1f9bf1f93cc89",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.4mycamp.mai.cz",
+    "content": "lovable_verify=9154f2bbda89ffabddfddb1640fc4a2a84703b887582c9923b2ea0df5641f421",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.abmetalrecycling.mai.cz",
+    "content": "lovable_verify=fb9c3bc3456858d16022ebc36f8a37c8b2f1e2e34c097874ff90967037f654a8",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.autobezobalu.mai.cz",
+    "content": "lovable_verify=a40e858fb58e9a5eb75cd8298e2f154cef60ddde6bfdd4663fe967f4a9999aa7",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.autoservissos.mai.cz",
+    "content": "lovable_verify=d65f1923d087ff369b7a8fe14bf93633d2e49f703b8f84d79c8c1fd17dda8d48",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.autoskola-chrudim.mai.cz",
+    "content": "lovable_verify=33e6874681a7a954c335061a24f3ff708e185511c8831200494d83f52f1b232e",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.horejsek-moto.mai.cz",
+    "content": "lovable_verify=e0fdb35d1904ed9e9d873c18a67b29be6833652a50ad6fdfb56e16a5bb85320b",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.motopujcovna-u-george.mai.cz",
+    "content": "lovable_verify=5a69033bca8a552afe6d64b124573e815fe3453e89037eca4d0f801661fe9e87",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.pujkaravanplzen.mai.cz",
+    "content": "lovable_verify=8190282806e9516ed276578d62b3291bcba1717231b38c85c74f0d939f0be2d7",
+    "ttl": 300,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.slezskastrojni.mai.cz",
+    "content": "lovable_verify=0475ba48fe722407bc7b46e19b2e96d3ee6e366bffad51c966fe0539a6d806f4",
+    "ttl": 3600,
+    "comment": "Lovable verification - imported from Wedos"
+  },
+  {
+    "type": "TXT",
+    "name": "_lovable.www.mai.cz",
+    "content": "lovable_verify=6ec51b089b9defdc07fb614c00c02137feb31982a4ea3b3af09936b7ffd0c5ab",
+    "ttl": 300,
+    "comment": "Lovable verification WWW - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "ftp.mai.cz",
+    "content": "327179.w79.wedos.net",
+    "ttl": 300,
+    "comment": "FTP - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "pop3.mai.cz",
+    "content": "pop-70305.m5.wedos.net",
+    "ttl": 1800,
+    "comment": "Email POP3 - imported from Wedos"
+  },
+  {
+    "type": "CNAME",
+    "name": "smtp.mai.cz",
+    "content": "smtp-70305.m5.wedos.net",
+    "ttl": 1800,
+    "comment": "Email SMTP - imported from Wedos"
+  }
+]

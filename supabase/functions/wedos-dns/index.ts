@@ -151,7 +151,7 @@ async function callWAPI(command: string, data: any) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      request: `request=${encodeURIComponent(JSON.stringify(requestBody))}`
+      request: JSON.stringify(requestBody)
     })
   });
 

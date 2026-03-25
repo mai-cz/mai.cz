@@ -316,10 +316,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const loadDNSRecords = async () => {
     setDnsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+      const { data, error } = await supabase.functions.invoke('cloudflare-dns', {
         body: {
-          action: 'list',
-          domain: 'mai.cz'
+          action: 'list'
         }
       });
 
@@ -358,10 +357,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
     setIsAddingRecord(true);
     try {
-      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+      const { data, error } = await supabase.functions.invoke('cloudflare-dns', {
         body: {
           action: 'add',
-          domain: 'mai.cz',
           subdomain: newSubdomain.trim(),
           ttl: newTTL,
           type: newRecordType,
@@ -376,16 +374,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         throw new Error(data.error || 'Chyba při přidávání DNS záznamu');
       }
 
-      const commitResult = await supabase.functions.invoke('wedos-dns', {
-        body: {
-          action: 'commit',
-          domain: 'mai.cz'
-        }
-      });
-
-      if (commitResult.error || !commitResult.data.success) {
-        throw new Error('Záznam přidán, ale nepodařilo se uložit změny');
-      }
+      // Cloudflare doesn't need commit - changes are immediate
 
       toast({
         title: "DNS záznam přidán",
@@ -417,10 +406,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     }
 
     try {
-      const { data, error } = await supabase.functions.invoke('wedos-dns', {
+      const { data, error } = await supabase.functions.invoke('cloudflare-dns', {
         body: {
           action: 'delete',
-          domain: 'mai.cz',
           row_id: rowId
         }
       });
@@ -431,16 +419,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         throw new Error(data.error || 'Chyba při mazání DNS záznamu');
       }
 
-      const commitResult = await supabase.functions.invoke('wedos-dns', {
-        body: {
-          action: 'commit',
-          domain: 'mai.cz'
-        }
-      });
-
-      if (commitResult.error || !commitResult.data.success) {
-        throw new Error('Záznam smazán, ale nepodařilo se uložit změny');
-      }
+      // Cloudflare doesn't need commit - changes are immediate
 
       toast({
         title: "DNS záznam smazán",
