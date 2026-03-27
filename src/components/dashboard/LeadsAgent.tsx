@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase';
 import { 
   ArrowLeft, Search, Filter, Building2, Phone, Globe, 
-  Edit2, Trash2, Plus, X, Check, ExternalLink
+  Edit2, Trash2, Plus, X, Check, ExternalLink, RefreshCw
 } from 'lucide-react';
 import { 
   LeadsAgentProps, 
@@ -67,10 +67,14 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   const [editedStatus, setEditedStatus] = useState<LeadStatus>('new');
   
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageInput, setPageInput] = useState('');
   const itemsPerPage = 50;
   
   const { toast } = useToast();
   const { user } = useAuth();
+
+  const CACHE_KEY = 'ai-leads-cache';
+  const CACHE_DURATION = 30 * 60 * 1000; // 30 minut
 
   useEffect(() => {
     if (user) {
@@ -82,9 +86,31 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
     applyFilters();
   }, [filters, leads]);
 
-  const loadLeads = async () => {
+  const loadLeads = async (forceRefresh = false) => {
     setLoading(true);
     try {
+      // Zkontroluj cache, pokud není force refresh
+      if (!forceRefresh) {
+        const cachedData = localStorage.getItem(CACHE_KEY);
+        if (cachedData) {
+          const { data: cachedLeads, timestamp } = JSON.parse(cachedData);
+          const now = Date.now();
+          
+          // Pokud je cache mladší než 30 minut, použij ji
+          if (now - timestamp < CACHE_DURATION) {
+            console.log('📦 Načítám leady z cache');
+            setLeads(cachedLeads);
+            calculateStats(cachedLeads);
+            setLoading(false);
+            return;
+          } else {
+            console.log('🕐 Cache vypršela (30 min), načítám z DB');
+          }
+        }
+      }
+
+      console.log('🔄 Načítám leady z databáze...');
+      
       // Nejdřív zjistíme celkový počet
       const { count } = await supabase
         .from('leads')
@@ -114,6 +140,13 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
           console.log(`✅ Načtena dávka ${page + 1}/${totalPages}: ${data.length} leadů (celkem: ${allLeads.length})`);
         }
       }
+
+      // Ulož do cache
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        data: allLeads,
+        timestamp: Date.now()
+      }));
+      console.log('💾 Leady uloženy do cache');
 
       setLeads(allLeads);
       calculateStats(allLeads);
@@ -198,7 +231,9 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
       });
 
       setIsEditModalOpen(false);
-      loadLeads();
+      
+      // Reload dat z DB a aktualizuj cache
+      await loadLeads(true);
     } catch (error: any) {
       toast({
         title: "Chyba při ukládání",
@@ -224,7 +259,8 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
         description: "Lead byl úspěšně odstraněn"
       });
 
-      loadLeads();
+      // Reload dat z DB a aktualizuj cache
+      await loadLeads(true);
     } catch (error: any) {
       toast({
         title: "Chyba při mazání",
@@ -239,6 +275,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
       case 'new': return 'secondary';
       case 'contacted': return 'outline';
       case 'qualified': return 'outline';
+      case 'disqualified': return 'destructive';
       case 'proposal': return 'outline';
       case 'negotiation': return 'outline';
       case 'won': return 'default';
@@ -252,12 +289,35 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
       'new': 'Nový',
       'contacted': 'Kontaktován',
       'qualified': 'Kvalifikován',
+      'disqualified': 'Nekvalifikován',
       'proposal': 'Nabídka',
       'negotiation': 'Jednání',
       'won': 'Získán',
       'lost': 'Ztracen'
     };
     return labels[status] || status;
+  };
+
+  const getRowBackgroundClass = (status: LeadStatus) => {
+    switch (status) {
+      case 'won': return 'bg-emerald-50/30 dark:bg-emerald-950/10 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20';
+      case 'qualified': return 'bg-blue-50/30 dark:bg-blue-950/10 hover:bg-blue-50/50 dark:hover:bg-blue-950/20';
+      case 'proposal': return 'bg-purple-50/30 dark:bg-purple-950/10 hover:bg-purple-50/50 dark:hover:bg-purple-950/20';
+      case 'negotiation': return 'bg-amber-50/30 dark:bg-amber-950/10 hover:bg-amber-50/50 dark:hover:bg-amber-950/20';
+      case 'disqualified': return 'bg-red-50/30 dark:bg-red-950/10 hover:bg-red-50/50 dark:hover:bg-red-950/20';
+      case 'lost': return 'bg-gray-50/50 dark:bg-gray-900/20 hover:bg-gray-100/50 dark:hover:bg-gray-900/30';
+      case 'contacted': return 'bg-cyan-50/30 dark:bg-cyan-950/10 hover:bg-cyan-50/50 dark:hover:bg-cyan-950/20';
+      default: return 'hover:bg-muted/50';
+    }
+  };
+
+  const handleRefreshCache = async () => {
+    localStorage.removeItem(CACHE_KEY);
+    await loadLeads(true);
+    toast({
+      title: "Data obnovena",
+      description: "Leady byly znovu načteny z databáze"
+    });
   };
 
   const paginatedLeads = filteredLeads.slice(
@@ -270,14 +330,26 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9">
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">AI Leads</h1>
-          <p className="text-sm text-muted-foreground">Databáze potenciálních zákazníků</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">AI Leads</h1>
+            <p className="text-sm text-muted-foreground">Databáze potenciálních zákazníků</p>
+          </div>
         </div>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={handleRefreshCache}
+          disabled={loading}
+          className="gap-2"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          Obnovit data
+        </Button>
       </div>
 
       {/* Stats Cards - Kompaktnější */}
@@ -359,6 +431,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                   <SelectItem value="new">Nový</SelectItem>
                   <SelectItem value="contacted">Kontaktován</SelectItem>
                   <SelectItem value="qualified">Kvalifikován</SelectItem>
+                  <SelectItem value="disqualified">Nekvalifikován</SelectItem>
                   <SelectItem value="proposal">Nabídka</SelectItem>
                   <SelectItem value="negotiation">Jednání</SelectItem>
                   <SelectItem value="won">Získán</SelectItem>
@@ -418,7 +491,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                   </TableRow>
                 ) : (
                   paginatedLeads.map((lead) => (
-                    <TableRow key={lead.id} className="hover:bg-muted/50">
+                    <TableRow key={lead.id} className={getRowBackgroundClass(lead.status)}>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -495,53 +568,80 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
           
           {/* Paginace */}
           {filteredLeads.length > itemsPerPage && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t">
               <div className="text-sm text-muted-foreground">
                 Stránka {currentPage} z {totalPages}
               </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                >
-                  Předchozí
-                </Button>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-                    
-                    return (
-                      <Button
-                        key={pageNum}
-                        variant={currentPage === pageNum ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setCurrentPage(pageNum)}
-                        className="h-8 w-8 p-0"
-                      >
-                        {pageNum}
-                      </Button>
-                    );
-                  })}
+              
+              <div className="flex items-center gap-3">
+                {/* Skok na stránku */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">Jít na:</span>
+                  <Input
+                    type="number"
+                    min="1"
+                    max={totalPages}
+                    value={pageInput}
+                    onChange={(e) => setPageInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        const page = parseInt(pageInput);
+                        if (page >= 1 && page <= totalPages) {
+                          setCurrentPage(page);
+                          setPageInput('');
+                        }
+                      }
+                    }}
+                    placeholder={currentPage.toString()}
+                    className="w-16 h-8 text-center"
+                  />
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                >
-                  Další
-                </Button>
+                
+                {/* Navigace */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Předchozí
+                  </Button>
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+                      
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={currentPage === pageNum ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCurrentPage(pageNum)}
+                          className="h-8 w-8 p-0"
+                        >
+                          {pageNum}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Další
+                  </Button>
+                </div>
               </div>
             </div>
           )}
@@ -588,6 +688,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                   <SelectItem value="new">🆕 Nový</SelectItem>
                   <SelectItem value="contacted">📞 Kontaktován</SelectItem>
                   <SelectItem value="qualified">✅ Kvalifikován</SelectItem>
+                  <SelectItem value="disqualified">⛔ Nekvalifikován</SelectItem>
                   <SelectItem value="proposal">📄 Nabídka</SelectItem>
                   <SelectItem value="negotiation">💬 Jednání</SelectItem>
                   <SelectItem value="won">🎉 Získán</SelectItem>

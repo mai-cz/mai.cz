@@ -16,7 +16,7 @@ export interface Lead {
   user_id: string | null;
 }
 
-export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost';
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'disqualified' | 'proposal' | 'negotiation' | 'won' | 'lost';
 
 export interface LeadFilters {
   search: string;
