@@ -50,7 +50,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   const [stats, setStats] = useState<LeadStats>({
     total: 0,
     new: 0,
-    contacted: 0,
+    proposal: 0,
     qualified: 0,
     won: 0
   });
@@ -172,7 +172,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
     const stats: LeadStats = {
       total: leadsData.length,
       new: leadsData.filter(l => l.status === 'new').length,
-      contacted: leadsData.filter(l => l.status === 'contacted').length,
+      proposal: leadsData.filter(l => l.status === 'proposal').length,
       qualified: leadsData.filter(l => l.status === 'qualified').length,
       won: leadsData.filter(l => l.status === 'won').length
     };
@@ -368,8 +368,8 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
         </Card>
         <Card className="border-l-4 border-l-yellow-500">
           <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Kontaktované</div>
-            <div className="text-2xl font-bold">{stats.contacted.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground mb-1">Nabídka</div>
+            <div className="text-2xl font-bold">{stats.proposal.toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card className="border-l-4 border-l-purple-500">
