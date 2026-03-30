@@ -88,6 +88,16 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const { hasCredits, deductCredits } = useCredits();
   const { isAdmin } = useUserRoles();
 
+  useEffect(() => {
+    if (activeTab === 'history' && user) {
+      const timer = setTimeout(() => {
+        setHistoryPage(0);
+        loadHistory(0, false, searchQuery);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [searchQuery, activeTab, user]);
+
   // Helper function to generate SMS preview (matches backend logic)
   const generateSMSPreview = (customerEmail: string, websiteUrl: string): string => {
     const emailPrefix = customerEmail.split('@')[0].toLowerCase();
@@ -293,7 +303,7 @@ Mai.cz 777896955`;
     }
   };
 
-  const loadHistory = async (page: number = 0, append: boolean = false) => {
+  const loadHistory = async (page: number = 0, append: boolean = false, search: string = '') => {
     if (!user) return;
 
     setHistoryLoading(true);
@@ -304,12 +314,18 @@ Mai.cz 777896955`;
       let query = supabase
         .from('sales_emails')
         .select('*')
-        .order('created_at', { ascending: false })
-        .range(from, to);
+        .order('created_at', { ascending: false });
 
       if (!isAdmin) {
         query = query.eq('user_id', user.id);
       }
+
+      if (search.trim()) {
+        const searchTerm = search.toLowerCase().trim();
+        query = query.or(`customer_email.ilike.%${searchTerm}%,customer_name.ilike.%${searchTerm}%,website_url.ilike.%${searchTerm}%,subject.ilike.%${searchTerm}%,customer_phone.ilike.%${searchTerm}%`);
+      }
+
+      query = query.range(from, to);
 
       const { data, error } = await query;
 
@@ -360,7 +376,7 @@ Mai.cz 777896955`;
   const loadMoreHistory = () => {
     const nextPage = historyPage + 1;
     setHistoryPage(nextPage);
-    loadHistory(nextPage, true);
+    loadHistory(nextPage, true, searchQuery);
   };
 
   const fetchLeadsStatusMap = async (records: SalesHistoryRecord[]) => {
@@ -731,22 +747,6 @@ Mai.cz 777896955`;
       }
     }
 
-    // Filtr podle vyhledávání
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      const customerName = (record.customer_name || extractCustomerName(record.customer_email)).toLowerCase();
-      const email = record.customer_email.toLowerCase();
-      const url = record.website_url.toLowerCase();
-      const subject = record.subject.toLowerCase();
-      const phone = (record.customer_phone || '').toLowerCase().replace(/\s/g, '');
-
-      return customerName.includes(query) || 
-             email.includes(query) || 
-             url.includes(query) ||
-             subject.includes(query) ||
-             (phone && phone.includes(query.replace(/\s/g, '')));
-    }
-
     return true;
   });
 
@@ -1020,7 +1020,8 @@ Mai.cz 777896955`;
         if (tab === 'history' && user) {
           setHistoryPage(0);
           setLeadsStatusMap({});
-          loadHistory(0, false);
+          setSearchQuery('');
+          loadHistory(0, false, '');
         }
       }} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
@@ -1595,11 +1596,11 @@ Mai.cz 777896955`;
               </div>
             </CardHeader>
             <CardContent>
-              {historyLoading ? (
+              {historyLoading && history.length === 0 && !searchQuery.trim() ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                 </div>
-              ) : history.length === 0 ? (
+              ) : history.length === 0 && !searchQuery.trim() && statusFilter === 'all' ? (
                 <div className="text-center py-12">
                   <Target className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
                   <p className="text-muted-foreground">
@@ -1666,12 +1667,9 @@ Mai.cz 777896955`;
                     </DropdownMenu>
                   </div>
 
-                  {filteredHistory.length === 0 ? (
-                    <div className="text-center py-12 border rounded-lg">
-                      <Search className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                      <p className="text-muted-foreground">
-                        Žádné výsledky pro zadané filtry
-                      </p>
+                  {historyLoading && history.length === 0 && searchQuery.trim() ? (
+                    <div className="flex items-center justify-center py-16 border rounded-md">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                     </div>
                   ) : (
                     <>
@@ -1688,7 +1686,22 @@ Mai.cz 777896955`;
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {filteredHistory.map((record) => (
+                          {filteredHistory.length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={6} className="h-32 text-center align-middle text-muted-foreground">
+                                <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                                <p className="text-sm">
+                                  {searchQuery.trim()
+                                    ? 'Žádné záznamy pro toto vyhledávání'
+                                    : 'Žádné záznamy pro zvolený stav'}
+                                </p>
+                                <p className="text-xs mt-1 opacity-80">
+                                  Upravte vyhledávání nebo filtr
+                                </p>
+                              </TableCell>
+                            </TableRow>
+                          ) : (
+                          filteredHistory.map((record) => (
                         <TableRow 
                           key={record.id}
                           className={`hover:bg-muted/30 transition-colors ${record.is_follow_up ? 'bg-blue-50/30 dark:bg-blue-950/10' : ''}`}
@@ -1860,11 +1873,11 @@ Mai.cz 777896955`;
                             </div>
                           </TableCell>
                         </TableRow>
-                          ))}
+                          )))}
                         </TableBody>
                       </Table>
                     </div>
-                    {historyHasMore && (
+                    {historyHasMore && history.length > 0 && (
                       <div className="flex justify-center pt-4">
                         <Button
                           variant="outline"
