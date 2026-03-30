@@ -17,13 +17,15 @@ import {
   History, Copy,
   ExternalLink, Send, Target, 
   Lightbulb, Zap, CheckCircle, RotateCcw,
-  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply, MessageSquare, Phone
+  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply, MessageSquare, Phone,
+  Globe, Briefcase, ArrowRight
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
   PreparedEmail,
   SalesHistoryRecord,
-  LeadStatus
+  LeadStatus,
+  SalesFilterStatus
 } from '@/types/sales-agent';
 import {
   Table,
@@ -65,6 +67,9 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [historyPage, setHistoryPage] = useState(0);
   const [historyHasMore, setHistoryHasMore] = useState(true);
   const HISTORY_PAGE_SIZE = 20;
+  const [leadsStatusMap, setLeadsStatusMap] = useState<Record<string, string>>({});
+  const [negotiationCount, setNegotiationCount] = useState(0);
+  const [globalStats, setGlobalStats] = useState<{draft: number, sent: number, followup1: number, followup2: number, paid: number} | null>(null);
   const [isSending, setIsSending] = useState(false);
   
   const [editedSubject, setEditedSubject] = useState('');
@@ -72,7 +77,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [isEdited, setIsEdited] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<LeadStatus | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<SalesFilterStatus>('all');
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editingNameValue, setEditingNameValue] = useState('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -82,13 +87,6 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const { user } = useAuth();
   const { hasCredits, deductCredits } = useCredits();
   const { isAdmin } = useUserRoles();
-
-  useEffect(() => {
-    if (user && activeTab === 'history') {
-      setHistoryPage(0);
-      loadHistory(0, false);
-    }
-  }, [user, activeTab]);
 
   // Helper function to generate SMS preview (matches backend logic)
   const generateSMSPreview = (customerEmail: string, websiteUrl: string): string => {
@@ -345,6 +343,8 @@ Mai.cz 777896955`;
       } else {
         setHistory(historyRecords);
       }
+
+      fetchLeadsStatusMap(historyRecords);
     } catch (error: any) {
       console.error('Error loading history:', error);
       toast({
@@ -363,6 +363,94 @@ Mai.cz 777896955`;
     loadHistory(nextPage, true);
   };
 
+  const fetchLeadsStatusMap = async (records: SalesHistoryRecord[]) => {
+    try {
+      const { data: allLeads } = await supabase
+        .from('leads')
+        .select('id, phone, website, status');
+      
+      if (!allLeads) return;
+
+      const negotiationLeads = allLeads.filter(l => l.status === 'negotiation');
+      setNegotiationCount(negotiationLeads.length);
+
+      if (isAdmin) {
+        const { data: allEmails } = await supabase
+          .from('sales_emails')
+          .select('id, status, sent, is_follow_up, original_email_id, created_at');
+        
+        if (allEmails) {
+          const gStats = {
+            draft: 0,
+            sent: 0,
+            followup1: 0,
+            followup2: 0,
+            paid: 0
+          };
+
+          const followUpMap = new Map<string, number>();
+          allEmails
+            .filter(e => e.is_follow_up && e.original_email_id)
+            .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+            .forEach(email => {
+              const key = email.original_email_id!;
+              followUpMap.set(email.id, (followUpMap.get(key) || 0) + 1);
+              followUpMap.set(key, (followUpMap.get(key) || 0) + 1);
+            });
+
+          allEmails.forEach(record => {
+            const status = record.status || (record.sent ? 'sent' : 'draft');
+            
+            if (status === 'paid') {
+              gStats.paid++;
+            } else if (record.is_follow_up) {
+              if (status === 'draft') return;
+              const fuNum = followUpMap.get(record.id) || 1;
+              if (fuNum === 1) gStats.followup1++;
+              else if (fuNum >= 2) gStats.followup2++;
+            } else {
+              if (status === 'draft') {
+                gStats.draft++;
+              } else if (['sent', 'opened', 'replied'].includes(status)) {
+                gStats.sent++;
+              }
+            }
+          });
+
+          setGlobalStats(gStats);
+        }
+      }
+
+      const map: Record<string, string> = {};
+      
+      for (const record of records) {
+        const normalizedPhone = record.customer_phone?.replace(/[\s\-+]/g, '');
+        const emailDomain = record.customer_email.split('@')[1]?.toLowerCase();
+        
+        const matchedLead = allLeads.find(lead => {
+          const leadPhone = lead.phone?.replace(/[\s\-+]/g, '');
+          const leadWebsite = lead.website?.toLowerCase();
+          
+          if (normalizedPhone && leadPhone) {
+            if (leadPhone.includes(normalizedPhone) || normalizedPhone.includes(leadPhone)) return true;
+          }
+          
+          if (emailDomain && leadWebsite?.includes(emailDomain)) return true;
+          
+          return false;
+        });
+        
+        if (matchedLead) {
+          const key = `${record.customer_email}|${record.customer_phone || ''}`;
+          map[key] = matchedLead.status;
+        }
+      }
+      
+      setLeadsStatusMap(map);
+    } catch (err) {
+      console.error('Error fetching leads status map:', err);
+    }
+  };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -484,9 +572,27 @@ Mai.cz 777896955`;
     return name || email;
   };
 
+  const getFollowUpNumber = (record: SalesHistoryRecord): number => {
+    if (!record.is_follow_up || !record.original_email_id) return 0;
+
+    const followUps = history
+      .filter(h => h.original_email_id === record.original_email_id && h.is_follow_up)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+    const index = followUps.findIndex(h => h.id === record.id);
+    return index >= 0 ? index + 1 : 1;
+  };
+
   const getStatusBadge = (record: SalesHistoryRecord) => {
     const status = record.status || (record.sent ? 'sent' : 'draft');
     
+    const mapKey = `${record.customer_email}|${record.customer_phone || ''}`;
+    const leadStatus = leadsStatusMap[mapKey];
+    const isInNegotiation = leadStatus === 'negotiation';
+
+    const fuNum = record.is_follow_up ? getFollowUpNumber(record) : 0;
+    const isSentFollowUp = record.is_follow_up && (status === 'sent' || status === 'opened' || status === 'replied');
+
     const statusConfig = {
       paid: { 
         label: 'Zaplaceno', 
@@ -504,9 +610,9 @@ Mai.cz 777896955`;
         className: 'bg-purple-600 hover:bg-purple-700 cursor-pointer' 
       },
       sent: { 
-        label: 'Odesláno', 
-        icon: Send, 
-        className: 'bg-orange-600 hover:bg-orange-700 cursor-pointer' 
+        label: isSentFollowUp ? `Follow-up #${fuNum}` : 'Odesláno', 
+        icon: isSentFollowUp ? Reply : Send, 
+        className: isSentFollowUp ? 'bg-blue-500 hover:bg-blue-600 cursor-pointer' : 'bg-orange-600 hover:bg-orange-700 cursor-pointer'
       },
       draft: { 
         label: 'Koncept', 
@@ -519,36 +625,44 @@ Mai.cz 777896955`;
     const Icon = config.icon;
 
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Badge className={config.className}>
-            <Icon className="w-3 h-3 mr-1" />
-            {config.label}
+      <div className="flex flex-col gap-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Badge className={config.className}>
+              <Icon className="w-3 h-3 mr-1" />
+              {config.label}
+            </Badge>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'draft')}>
+              <Clock className="w-4 h-4 mr-2" />
+              Koncept
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'sent')}>
+              <Send className="w-4 h-4 mr-2" />
+              Odesláno
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'opened')}>
+              <Eye className="w-4 h-4 mr-2" />
+              Otevřeno
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'replied')}>
+              <Mail className="w-4 h-4 mr-2" />
+              Odpověděl
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'paid')}>
+              <DollarSign className="w-4 h-4 mr-2" />
+              Zaplaceno
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {isInNegotiation && (
+          <Badge className="bg-amber-500 hover:bg-amber-500 text-white text-[10px] px-1.5 py-0.5 w-fit">
+            <Briefcase className="w-2.5 h-2.5 mr-1" />
+            V jednání
           </Badge>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'draft')}>
-            <Clock className="w-4 h-4 mr-2" />
-            Koncept
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'sent')}>
-            <Send className="w-4 h-4 mr-2" />
-            Odesláno
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'opened')}>
-            <Eye className="w-4 h-4 mr-2" />
-            Otevřeno
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'replied')}>
-            <Mail className="w-4 h-4 mr-2" />
-            Odpověděl
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => updateLeadStatus(record.id, 'paid')}>
-            <DollarSign className="w-4 h-4 mr-2" />
-            Zaplaceno
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        )}
+      </div>
     );
   };
 
@@ -600,7 +714,21 @@ Mai.cz 777896955`;
     // Filtr podle statusu
     if (statusFilter !== 'all') {
       const recordStatus = record.status || (record.sent ? 'sent' : 'draft');
-      if (recordStatus !== statusFilter) return false;
+      
+      if (statusFilter === 'draft') {
+        if (recordStatus !== 'draft' || record.is_follow_up) return false;
+      } else if (statusFilter === 'sent') {
+        if (record.is_follow_up || !['sent', 'opened', 'replied'].includes(recordStatus)) return false;
+      } else if (statusFilter === 'followup1') {
+        if (!record.is_follow_up || getFollowUpNumber(record) !== 1) return false;
+      } else if (statusFilter === 'followup2') {
+        if (!record.is_follow_up || getFollowUpNumber(record) < 2) return false;
+      } else if (statusFilter === 'negotiation') {
+        const mapKey = `${record.customer_email}|${record.customer_phone || ''}`;
+        if (leadsStatusMap[mapKey] !== 'negotiation') return false;
+      } else if (statusFilter === 'paid') {
+        if (recordStatus !== 'paid') return false;
+      }
     }
 
     // Filtr podle vyhledávání
@@ -626,20 +754,39 @@ Mai.cz 777896955`;
     const stats = {
       draft: 0,
       sent: 0,
-      opened: 0,
-      replied: 0,
+      followup1: 0,
+      followup2: 0,
+      negotiation: negotiationCount,
       paid: 0
     };
 
     history.forEach(record => {
       const status = record.status || (record.sent ? 'sent' : 'draft');
-      stats[status as LeadStatus]++;
+      
+      if (status === 'paid') {
+        stats.paid++;
+        return;
+      }
+      
+      if (record.is_follow_up) {
+        if (status === 'draft') return;
+        const fuNum = getFollowUpNumber(record);
+        if (fuNum === 1) stats.followup1++;
+        else if (fuNum >= 2) stats.followup2++;
+      } else {
+        if (status === 'draft') {
+          stats.draft++;
+        } else if (['sent', 'opened', 'replied'].includes(status)) {
+          stats.sent++;
+        }
+      }
     });
 
     return stats;
   };
 
-  const leadStats = getLeadStats();
+  const localStats = getLeadStats();
+  const leadStats = isAdmin && globalStats ? { ...globalStats, negotiation: negotiationCount } : localStats;
 
   const startEditingName = (record: SalesHistoryRecord) => {
     setEditingNameId(record.id);
@@ -764,18 +911,6 @@ Mai.cz 777896955`;
     }
   };
 
-  const getFollowUpNumber = (record: SalesHistoryRecord): number => {
-    if (!record.is_follow_up || !record.original_email_id) return 0;
-
-    // Spočítáme kolikátý follow-up to je podle data vytvoření
-    const followUps = history
-      .filter(h => h.original_email_id === record.original_email_id && h.is_follow_up)
-      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-
-    const index = followUps.findIndex(h => h.id === record.id);
-    return index >= 0 ? index + 1 : 1;
-  };
-
   const handleOpenPreview = () => {
     setShowPreviewModal(true);
   };
@@ -880,7 +1015,14 @@ Mai.cz 777896955`;
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs value={activeTab} onValueChange={(tab) => {
+        setActiveTab(tab);
+        if (tab === 'history' && user) {
+          setHistoryPage(0);
+          setLeadsStatusMap({});
+          loadHistory(0, false);
+        }
+      }} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="input">
             <Target className="w-4 h-4 mr-2" />
@@ -1124,6 +1266,36 @@ Mai.cz 777896955`;
                 </CardContent>
               </Card>
 
+              {/* Website Card */}
+              {result.website_url && (
+                <a
+                  href={result.website_url.startsWith('http') ? result.website_url : `https://${result.website_url}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block group"
+                >
+                  <Card className="border-2 border-dashed border-orange-200 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-600 hover:bg-orange-50/40 dark:hover:bg-orange-950/20 transition-all duration-200 cursor-pointer">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow flex-shrink-0">
+                          <Globe className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Web zákazníka</p>
+                          <p className="text-sm font-bold text-foreground truncate group-hover:text-orange-600 transition-colors">
+                            {result.website_url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5 truncate">{result.website_url}</p>
+                        </div>
+                        <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center group-hover:bg-orange-200 dark:group-hover:bg-orange-900/60 transition-colors">
+                          <ExternalLink className="w-4 h-4 text-orange-600" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </a>
+              )}
+
               {/* SMS Card */}
               <Card className={`${result.metadata.sms_sent ? 'border-green-200 bg-green-50/30 dark:bg-green-950/10' : 'border-blue-200 bg-blue-50/30 dark:bg-blue-950/10'}`}>
                 <CardHeader>
@@ -1312,63 +1484,93 @@ Mai.cz 777896955`;
 
         <TabsContent value="history" className="space-y-4">
           {history.length > 0 && (
-            <div className="grid grid-cols-5 gap-3">
-              <Card className="border-l-4 border-l-slate-400">
-                <CardContent className="p-4">
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+              <Card 
+                className={`border-l-4 border-l-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors ${statusFilter === 'draft' ? 'ring-2 ring-slate-400' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'draft' ? 'all' : 'draft')}
+              >
+                <CardContent className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Koncepty</p>
-                      <p className="text-2xl font-bold">{leadStats.draft}</p>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Koncepty</p>
+                      <p className="text-xl font-bold">{leadStats.draft}</p>
                     </div>
-                    <Clock className="w-8 h-8 text-slate-400" />
+                    <Clock className="w-6 h-6 text-slate-400" />
                   </div>
                 </CardContent>
               </Card>
-              
-              <Card className="border-l-4 border-l-orange-500">
-                <CardContent className="p-4">
+
+              <Card 
+                className={`border-l-4 border-l-orange-500 cursor-pointer hover:bg-orange-50 dark:hover:bg-orange-900/50 transition-colors ${statusFilter === 'sent' ? 'ring-2 ring-orange-500' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'sent' ? 'all' : 'sent')}
+              >
+                <CardContent className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Odesláno</p>
-                      <p className="text-2xl font-bold">{leadStats.sent}</p>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Odesláno</p>
+                      <p className="text-xl font-bold">{leadStats.sent}</p>
                     </div>
-                    <Send className="w-8 h-8 text-orange-500" />
+                    <Send className="w-6 h-6 text-orange-500" />
                   </div>
                 </CardContent>
               </Card>
-              
-              <Card className="border-l-4 border-l-purple-500">
-                <CardContent className="p-4">
+
+              <Card 
+                className={`border-l-4 border-l-blue-400 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors ${statusFilter === 'followup1' ? 'ring-2 ring-blue-400' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'followup1' ? 'all' : 'followup1')}
+              >
+                <CardContent className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Otevřeno</p>
-                      <p className="text-2xl font-bold">{leadStats.opened}</p>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Follow-up #1</p>
+                      <p className="text-xl font-bold">{leadStats.followup1}</p>
                     </div>
-                    <Eye className="w-8 h-8 text-purple-500" />
+                    <Reply className="w-6 h-6 text-blue-400" />
                   </div>
                 </CardContent>
               </Card>
-              
-              <Card className="border-l-4 border-l-blue-500">
-                <CardContent className="p-4">
+
+              <Card 
+                className={`border-l-4 border-l-indigo-500 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/50 transition-colors ${statusFilter === 'followup2' ? 'ring-2 ring-indigo-500' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'followup2' ? 'all' : 'followup2')}
+              >
+                <CardContent className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Odpověděl</p>
-                      <p className="text-2xl font-bold">{leadStats.replied}</p>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Follow-up #2</p>
+                      <p className="text-xl font-bold">{leadStats.followup2}</p>
                     </div>
-                    <Mail className="w-8 h-8 text-blue-500" />
+                    <ArrowRight className="w-6 h-6 text-indigo-500" />
                   </div>
                 </CardContent>
               </Card>
-              
-              <Card className="border-l-4 border-l-green-500">
-                <CardContent className="p-4">
+
+              <Card 
+                className={`border-l-4 border-l-amber-500 cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-900/50 transition-colors ${statusFilter === 'negotiation' ? 'ring-2 ring-amber-500' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'negotiation' ? 'all' : 'negotiation')}
+              >
+                <CardContent className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Zaplaceno</p>
-                      <p className="text-2xl font-bold">{leadStats.paid}</p>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Jednání</p>
+                      <p className="text-xl font-bold">{leadStats.negotiation}</p>
                     </div>
-                    <DollarSign className="w-8 h-8 text-green-500" />
+                    <Briefcase className="w-6 h-6 text-amber-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card 
+                className={`border-l-4 border-l-green-500 cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/50 transition-colors ${statusFilter === 'paid' ? 'ring-2 ring-green-500' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'paid' ? 'all' : 'paid')}
+              >
+                <CardContent className="p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-[11px] text-muted-foreground mb-0.5">Zaplaceno</p>
+                      <p className="text-xl font-bold">{leadStats.paid}</p>
+                    </div>
+                    <DollarSign className="w-6 h-6 text-green-500" />
                   </div>
                 </CardContent>
               </Card>
@@ -1424,10 +1626,11 @@ Mai.cz 777896955`;
                         <Button variant="outline" className="gap-2">
                           <Filter className="w-4 h-4" />
                           {statusFilter === 'all' ? 'Všechny stavy' : 
-                            statusFilter === 'draft' ? 'Koncept' :
+                            statusFilter === 'draft' ? 'Koncepty' :
                             statusFilter === 'sent' ? 'Odesláno' :
-                            statusFilter === 'opened' ? 'Otevřeno' :
-                            statusFilter === 'replied' ? 'Odpověděl' :
+                            statusFilter === 'followup1' ? 'Follow-up #1' :
+                            statusFilter === 'followup2' ? 'Follow-up #2' :
+                            statusFilter === 'negotiation' ? 'Jednání' :
                             'Zaplaceno'}
                         </Button>
                       </DropdownMenuTrigger>
@@ -1437,19 +1640,23 @@ Mai.cz 777896955`;
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStatusFilter('draft')}>
                           <Clock className="w-4 h-4 mr-2" />
-                          Koncept
+                          Koncepty
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStatusFilter('sent')}>
                           <Send className="w-4 h-4 mr-2" />
                           Odesláno
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setStatusFilter('opened')}>
-                          <Eye className="w-4 h-4 mr-2" />
-                          Otevřeno
+                        <DropdownMenuItem onClick={() => setStatusFilter('followup1')}>
+                          <Reply className="w-4 h-4 mr-2" />
+                          Follow-up #1
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setStatusFilter('replied')}>
-                          <Mail className="w-4 h-4 mr-2" />
-                          Odpověděl
+                        <DropdownMenuItem onClick={() => setStatusFilter('followup2')}>
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Follow-up #2
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('negotiation')}>
+                          <Briefcase className="w-4 h-4 mr-2" />
+                          Jednání
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStatusFilter('paid')}>
                           <DollarSign className="w-4 h-4 mr-2" />

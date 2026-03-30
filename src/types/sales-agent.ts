@@ -35,6 +35,7 @@ export interface PreparedEmail {
 }
 
 export type LeadStatus = 'draft' | 'sent' | 'opened' | 'replied' | 'paid';
+export type SalesFilterStatus = 'all' | 'draft' | 'sent' | 'followup1' | 'followup2' | 'negotiation' | 'paid';
 
 export interface SalesHistoryRecord {
   id: string;
