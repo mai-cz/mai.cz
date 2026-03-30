@@ -17,7 +17,7 @@ import {
   History, Copy,
   ExternalLink, Send, Target, 
   Lightbulb, Zap, CheckCircle, RotateCcw,
-  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply, MessageSquare
+  Eye, Clock, DollarSign, User, Search, Filter, Edit2, Check, X, Reply, MessageSquare, Phone
 } from 'lucide-react';
 import { 
   SalesAgentProps, 
@@ -610,11 +610,13 @@ Mai.cz 777896955`;
       const email = record.customer_email.toLowerCase();
       const url = record.website_url.toLowerCase();
       const subject = record.subject.toLowerCase();
+      const phone = (record.customer_phone || '').toLowerCase().replace(/\s/g, '');
 
       return customerName.includes(query) || 
              email.includes(query) || 
              url.includes(query) ||
-             subject.includes(query);
+             subject.includes(query) ||
+             (phone && phone.includes(query.replace(/\s/g, '')));
     }
 
     return true;
@@ -1411,7 +1413,7 @@ Mai.cz 777896955`;
                     <div className="relative flex-1">
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
-                        placeholder="Vyhledat podle jména, emailu, webu..."
+                        placeholder="Jméno, email, telefon, web..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9"
@@ -1471,7 +1473,7 @@ Mai.cz 777896955`;
                         <TableHeader>
                           <TableRow className="bg-muted/50">
                             <TableHead className="font-semibold">Klient</TableHead>
-                            <TableHead className="font-semibold">Email</TableHead>
+                            <TableHead className="font-semibold min-w-[200px]">Kontakt</TableHead>
                             <TableHead className="font-semibold">Web</TableHead>
                             <TableHead className="font-semibold">Datum</TableHead>
                             <TableHead className="font-semibold">Stav</TableHead>
@@ -1536,15 +1538,26 @@ Mai.cz 777896955`;
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex items-center gap-1.5">
-                              <Mail className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                              <span className="text-sm text-muted-foreground">{record.customer_email}</span>
-                              {record.is_follow_up && getFollowUpNumber(record) > 0 && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
-                                  <Reply className="w-2.5 h-2.5" />
-                                  #{getFollowUpNumber(record)}
-                                </span>
-                              )}
+                            <div className="flex flex-col gap-1.5 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <Mail className="w-3 h-3 text-muted-foreground flex-shrink-0 mt-0.5" />
+                                <span className="text-sm text-muted-foreground break-all">{record.customer_email}</span>
+                                {record.is_follow_up && getFollowUpNumber(record) > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 shrink-0">
+                                    <Reply className="w-2.5 h-2.5" />
+                                    #{getFollowUpNumber(record)}
+                                  </span>
+                                )}
+                              </div>
+                              {record.customer_phone?.trim() ? (
+                                <a
+                                  href={`tel:${record.customer_phone.replace(/\s/g, '')}`}
+                                  className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-orange-600 transition-colors w-fit max-w-full"
+                                >
+                                  <Phone className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                                  <span className="whitespace-nowrap tabular-nums">{record.customer_phone.trim()}</span>
+                                </a>
+                              ) : null}
                             </div>
                           </TableCell>
                           <TableCell>
