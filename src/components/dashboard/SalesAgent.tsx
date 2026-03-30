@@ -1089,7 +1089,7 @@ Mai.cz 777896955`;
                 <Input
                   id="website-url"
                   type="url"
-                  placeholder="https://novy-web.lovable.app"
+                  placeholder="novy-web.mai.cz"
                   value={websiteUrl}
                   onChange={(e) => setWebsiteUrl(e.target.value)}
                 />
