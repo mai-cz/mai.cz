@@ -62,6 +62,9 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [isSendingSMS, setIsSendingSMS] = useState(false);
   const [history, setHistory] = useState<SalesHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [historyHasMore, setHistoryHasMore] = useState(true);
+  const HISTORY_PAGE_SIZE = 20;
   const [isSending, setIsSending] = useState(false);
   
   const [editedSubject, setEditedSubject] = useState('');
@@ -82,7 +85,8 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
 
   useEffect(() => {
     if (user && activeTab === 'history') {
-      loadHistory();
+      setHistoryPage(0);
+      loadHistory(0, false);
     }
   }, [user, activeTab]);
 
@@ -258,7 +262,7 @@ Mai.cz 777896955`;
       }
 
       // Reload historie
-      await loadHistory();
+      await loadHistory(0, false);
 
       // Při jednom emailu jdi na results, při více emailech na history
       if (results.length === 1) {
@@ -291,18 +295,20 @@ Mai.cz 777896955`;
     }
   };
 
-  const loadHistory = async () => {
+  const loadHistory = async (page: number = 0, append: boolean = false) => {
     if (!user) return;
-    
+
     setHistoryLoading(true);
     try {
+      const from = page * HISTORY_PAGE_SIZE;
+      const to = from + HISTORY_PAGE_SIZE - 1;
+
       let query = supabase
         .from('sales_emails')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .range(from, to);
 
-      // Pro non-admin uživatele filtruj pouze jejich emaily
       if (!isAdmin) {
         query = query.eq('user_id', user.id);
       }
@@ -332,7 +338,13 @@ Mai.cz 777896955`;
         sms_id: record.sms_id
       }));
 
-      setHistory(historyRecords);
+      setHistoryHasMore(historyRecords.length === HISTORY_PAGE_SIZE);
+
+      if (append) {
+        setHistory(prev => [...prev, ...historyRecords]);
+      } else {
+        setHistory(historyRecords);
+      }
     } catch (error: any) {
       console.error('Error loading history:', error);
       toast({
@@ -343,6 +355,12 @@ Mai.cz 777896955`;
     } finally {
       setHistoryLoading(false);
     }
+  };
+
+  const loadMoreHistory = () => {
+    const nextPage = historyPage + 1;
+    setHistoryPage(nextPage);
+    loadHistory(nextPage, true);
   };
 
 
@@ -429,7 +447,7 @@ Mai.cz 777896955`;
       });
 
       // Reload historie
-      await loadHistory();
+      await loadHistory(0, false);
 
     } catch (error: any) {
       console.error('SMS send error:', error);
@@ -725,7 +743,7 @@ Mai.cz 777896955`;
       setActiveTab('results');
 
       // Refresh history
-      await loadHistory();
+      await loadHistory(0, false);
 
       toast({
         title: `Follow-up #${followUpNumber} vygenerován`,
@@ -814,7 +832,7 @@ Mai.cz 777896955`;
 
       // Reload historie
       if (activeTab === 'history') {
-        loadHistory();
+        loadHistory(0, false);
       }
 
     } catch (error: any) {
@@ -1354,6 +1372,11 @@ Mai.cz 777896955`;
               </Card>
             </div>
           )}
+          {history.length > 0 && historyHasMore && (
+            <p className="text-xs text-muted-foreground text-center -mt-2 mb-1">
+              Statistiky výše odpovídají pouze načteným záznamům — starší načtěte tlačítkem dole.
+            </p>
+          )}
 
           <Card>
             <CardHeader className="pb-3">
@@ -1442,6 +1465,7 @@ Mai.cz 777896955`;
                       </p>
                     </div>
                   ) : (
+                    <>
                     <div className="rounded-md border">
                       <Table>
                         <TableHeader>
@@ -1620,6 +1644,25 @@ Mai.cz 777896955`;
                         </TableBody>
                       </Table>
                     </div>
+                    {historyHasMore && (
+                      <div className="flex justify-center pt-4">
+                        <Button
+                          variant="outline"
+                          onClick={loadMoreHistory}
+                          disabled={historyLoading}
+                        >
+                          {historyLoading ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Načítání...
+                            </>
+                          ) : (
+                            <>Načíst starší ({history.length} načteno)</>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                    </>
                   )}
                 </>
               )}

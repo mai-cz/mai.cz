@@ -26,8 +26,8 @@ export interface LeadFilters {
 
 export interface LeadStats {
   total: number;
-  new: number;
-  proposal: number;
   qualified: number;
+  proposal: number;
+  negotiation: number;
   won: number;
 }

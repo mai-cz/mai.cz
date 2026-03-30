@@ -18,6 +18,98 @@ const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const smsbranaLogin = Deno.env.get('SMSBRANA_LOGIN');
 const smsbranaPassword = Deno.env.get('SMSBRANA_PASSWORD');
 
+// Funkce pro propojení AI Sales s AI Leads
+async function updateLeadStatusFromEmail(customerEmail: string, websiteUrl: string, customerPhone?: string) {
+  try {
+    console.log('🔗 Propojuji AI Sales s AI Leads...');
+    
+    // Extrahuj doménu z emailu (např. honza@htsystem.cz -> htsystem.cz)
+    const emailDomain = customerEmail.split('@')[1]?.toLowerCase();
+    
+    // Normalizuj website URL (odstraň http://, https://, www.)
+    const normalizedWebsite = websiteUrl
+      .replace(/^https?:\/\//, '')
+      .replace(/^www\./, '')
+      .toLowerCase()
+      .split('/')[0]; // Vezmi jen doménu bez path
+    
+    // Normalizuj telefon (odstraň mezery, pomlčky)
+    const normalizedPhone = customerPhone?.replace(/[\s\-]/g, '');
+    
+    // Hledej lead podle:
+    // 1. Shoda domény z emailu s webem v leads
+    // 2. Shoda webu
+    // 3. Shoda telefonu
+    let query = supabase
+      .from('leads')
+      .select('*');
+    
+    // Nejdřív zkus najít podle domény z emailu
+    if (emailDomain) {
+      const { data: leadsByEmail } = await query.ilike('website', `%${emailDomain}%`);
+      
+      if (leadsByEmail && leadsByEmail.length > 0) {
+        console.log(`✅ Nalezen lead podle emailové domény: ${emailDomain}`);
+        await updateLeadStatus(leadsByEmail[0].id);
+        return;
+      }
+    }
+    
+    // Zkus najít podle webu
+    if (normalizedWebsite) {
+      const { data: leadsByWebsite } = await supabase
+        .from('leads')
+        .select('*')
+        .ilike('website', `%${normalizedWebsite}%`);
+      
+      if (leadsByWebsite && leadsByWebsite.length > 0) {
+        console.log(`✅ Nalezen lead podle webu: ${normalizedWebsite}`);
+        await updateLeadStatus(leadsByWebsite[0].id);
+        return;
+      }
+    }
+    
+    // Zkus najít podle telefonu
+    if (normalizedPhone) {
+      const { data: leadsByPhone } = await supabase
+        .from('leads')
+        .select('*')
+        .ilike('phone', `%${normalizedPhone}%`);
+      
+      if (leadsByPhone && leadsByPhone.length > 0) {
+        console.log(`✅ Nalezen lead podle telefonu: ${normalizedPhone}`);
+        await updateLeadStatus(leadsByPhone[0].id);
+        return;
+      }
+    }
+    
+    console.log('ℹ️ Lead nenalezen v databázi AI Leads');
+    
+  } catch (error) {
+    console.error('❌ Chyba při propojování s AI Leads:', error);
+  }
+}
+
+async function updateLeadStatus(leadId: string) {
+  try {
+    const { error } = await supabase
+      .from('leads')
+      .update({ 
+        status: 'negotiation',
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', leadId);
+    
+    if (error) {
+      console.error('Chyba při aktualizaci lead statusu:', error);
+    } else {
+      console.log('✅ Lead status aktualizován na "negotiation"');
+    }
+  } catch (error) {
+    console.error('Chyba při aktualizaci lead statusu:', error);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -479,6 +571,9 @@ async function handleSendEmail(body: any): Promise<Response> {
     if (updateError) {
       console.error('Error updating email status:', updateError);
     }
+
+    // Propojení s AI Leads - aktualizuj status leadu na 'negotiation'
+    await updateLeadStatusFromEmail(emailData.customer_email, emailData.website_url, emailData.customer_phone);
 
     return new Response(JSON.stringify({
       success: true,

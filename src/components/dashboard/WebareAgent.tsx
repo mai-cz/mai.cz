@@ -49,7 +49,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyPage, setHistoryPage] = useState(0);
   const [historyHasMore, setHistoryHasMore] = useState(true);
-  const HISTORY_PAGE_SIZE = 50;
+  const HISTORY_PAGE_SIZE = 20;
 
   const [dnsRecords, setDnsRecords] = useState<DNSRecord[]>([]);
   const [dnsLoading, setDnsLoading] = useState(false);
@@ -974,7 +974,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                           </>
                         ) : (
                           <>
-                            Načíst více ({history.length} načteno)
+                            Načíst starší ({history.length} načteno)
                           </>
                         )}
                       </Button>

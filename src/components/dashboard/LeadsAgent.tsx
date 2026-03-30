@@ -49,9 +49,9 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<LeadStats>({
     total: 0,
-    new: 0,
-    proposal: 0,
     qualified: 0,
+    proposal: 0,
+    negotiation: 0,
     won: 0
   });
   
@@ -171,9 +171,9 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   const calculateStats = (leadsData: Lead[]) => {
     const stats: LeadStats = {
       total: leadsData.length,
-      new: leadsData.filter(l => l.status === 'new').length,
-      proposal: leadsData.filter(l => l.status === 'proposal').length,
       qualified: leadsData.filter(l => l.status === 'qualified').length,
+      proposal: leadsData.filter(l => l.status === 'proposal').length,
+      negotiation: leadsData.filter(l => l.status === 'negotiation').length,
       won: leadsData.filter(l => l.status === 'won').length
     };
     setStats(stats);
@@ -360,10 +360,10 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
             <div className="text-2xl font-bold">{stats.total.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-green-500">
+        <Card className="border-l-4 border-l-purple-500">
           <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Nové</div>
-            <div className="text-2xl font-bold">{stats.new.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground mb-1">Kvalifikované</div>
+            <div className="text-2xl font-bold">{stats.qualified.toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card className="border-l-4 border-l-yellow-500">
@@ -372,10 +372,10 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
             <div className="text-2xl font-bold">{stats.proposal.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-purple-500">
+        <Card className="border-l-4 border-l-orange-500">
           <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Kvalifikované</div>
-            <div className="text-2xl font-bold">{stats.qualified.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground mb-1">Jednání</div>
+            <div className="text-2xl font-bold">{stats.negotiation.toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card className="border-l-4 border-l-emerald-500">

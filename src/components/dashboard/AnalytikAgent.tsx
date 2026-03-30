@@ -46,6 +46,9 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
   // History state
   const [history, setHistory] = useState<AnalysisHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [historyHasMore, setHistoryHasMore] = useState(true);
+  const HISTORY_PAGE_SIZE = 20;
   
   // Collapsible sections
   const [isContactOpen, setIsContactOpen] = useState(true);
@@ -65,7 +68,8 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
   // Load history on mount
   useEffect(() => {
     if (user && activeTab === 'history') {
-      loadHistory();
+      setHistoryPage(0);
+      loadHistory(0, false);
     }
   }, [user, activeTab]);
 
@@ -227,18 +231,20 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
     }
   };
 
-  const loadHistory = async () => {
+  const loadHistory = async (page: number = 0, append: boolean = false) => {
     if (!user) return;
 
     setHistoryLoading(true);
     try {
+      const from = page * HISTORY_PAGE_SIZE;
+      const to = from + HISTORY_PAGE_SIZE - 1;
+
       let query = supabase
         .from('business_analyses')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .range(from, to);
 
-      // Pro non-admin uživatele filtruj pouze jejich analýzy
       if (!isAdmin) {
         query = query.eq('user_id', user.id);
       }
@@ -265,7 +271,13 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
         }
       }));
 
-      setHistory(historyRecords);
+      setHistoryHasMore(historyRecords.length === HISTORY_PAGE_SIZE);
+
+      if (append) {
+        setHistory(prev => [...prev, ...historyRecords]);
+      } else {
+        setHistory(historyRecords);
+      }
     } catch (error: any) {
       console.error('Error loading history:', error);
       toast({
@@ -276,6 +288,12 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
     } finally {
       setHistoryLoading(false);
     }
+  };
+
+  const loadMoreHistory = () => {
+    const nextPage = historyPage + 1;
+    setHistoryPage(nextPage);
+    loadHistory(nextPage, true);
   };
 
   const loadAnalysisFromHistory = async (historyRecord: AnalysisHistoryRecord) => {
@@ -1643,50 +1661,70 @@ const AnalytikAgent: React.FC<AnalytikAgentProps> = ({ agentSlug, onBack }) => {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {history.map((record) => (
-                    <div
-                      key={record.id}
-                      className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <h3 className="font-semibold mb-1">
-                            {record.business_name}
-                          </h3>
-                          <div className="flex gap-2 flex-wrap mb-2">
-                            <Badge variant="secondary" className="text-xs">
-                              {record.industry}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {record.screenshot_count} screenshotů
-                            </Badge>
+                <>
+                  <div className="space-y-3">
+                    {history.map((record) => (
+                      <div
+                        key={record.id}
+                        className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h3 className="font-semibold mb-1">
+                              {record.business_name}
+                            </h3>
+                            <div className="flex gap-2 flex-wrap mb-2">
+                              <Badge variant="secondary" className="text-xs">
+                                {record.industry}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {record.screenshot_count} screenshotů
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(record.created_at).toLocaleString('cs-CZ')}
+                            </p>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(record.created_at).toLocaleString('cs-CZ')}
-                          </p>
-                        </div>
 
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => loadAnalysisFromHistory(record)}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => deleteAnalysis(record.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => loadAnalysisFromHistory(record)}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteAnalysis(record.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                  {historyHasMore && (
+                    <div className="flex justify-center pt-4">
+                      <Button
+                        variant="outline"
+                        onClick={loadMoreHistory}
+                        disabled={historyLoading}
+                      >
+                        {historyLoading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Načítání...
+                          </>
+                        ) : (
+                          <>Načíst starší ({history.length} načteno)</>
+                        )}
+                      </Button>
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>
