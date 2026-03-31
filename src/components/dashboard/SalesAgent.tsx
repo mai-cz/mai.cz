@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -50,7 +52,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+const SALES_GENERATE_FOLLOWUP_QUERY = 'salesGenerateFollowUp';
+
 const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const followUpFromUrlLockRef = useRef(false);
+  const salesGenerateFollowUpParam = searchParams.get(SALES_GENERATE_FOLLOWUP_QUERY);
+
   const [activeTab, setActiveTab] = useState('input');
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -910,6 +919,83 @@ Mai.cz 777896955`;
       setIsGeneratingFollowUp(false);
     }
   };
+
+  useEffect(() => {
+    const id = salesGenerateFollowUpParam;
+    if (!id || !user) return;
+    if (followUpFromUrlLockRef.current) return;
+    followUpFromUrlLockRef.current = true;
+
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete(SALES_GENERATE_FOLLOWUP_QUERY);
+        return next;
+      },
+      { replace: true }
+    );
+
+    void (async () => {
+      try {
+        let query = supabase.from('sales_emails').select('*').eq('id', id);
+        if (!isAdmin) {
+          query = query.eq('user_id', user.id);
+        }
+        const { data, error } = await query.maybeSingle();
+
+        if (error) throw error;
+        if (!data) {
+          toast({
+            title: 'Záznam nenalezen',
+            description: 'Email v historii neexistuje nebo k němu nemáte přístup.',
+            variant: 'destructive',
+          });
+          return;
+        }
+        if (!data.sent || data.is_follow_up) {
+          toast({
+            title: 'Follow-up nelze vygenerovat',
+            description: 'Lze ho vytvořit jen z odeslaného původního emailu (ne z follow-upu).',
+            variant: 'destructive',
+          });
+          return;
+        }
+
+        const originalEmail: SalesHistoryRecord = {
+          id: data.id,
+          user_id: data.user_id,
+          customer_email: data.customer_email,
+          website_url: data.website_url,
+          subject: data.subject,
+          message: data.message,
+          sent: data.sent || false,
+          sent_at: data.sent_at,
+          created_at: data.created_at,
+          status: data.status,
+          customer_name: data.customer_name,
+          is_follow_up: data.is_follow_up || false,
+          original_email_id: data.original_email_id,
+          customer_phone: data.customer_phone,
+          sms_sent: data.sms_sent || false,
+          sms_sent_at: data.sms_sent_at,
+          sms_message: data.sms_message,
+          sms_id: data.sms_id,
+        };
+
+        await handleGenerateFollowUp(originalEmail);
+      } catch (e) {
+        console.error('Follow-up from URL:', e);
+        toast({
+          title: 'Chyba',
+          description: e instanceof Error ? e.message : 'Nepodařilo se načíst záznam pro follow-up.',
+          variant: 'destructive',
+        });
+      } finally {
+        followUpFromUrlLockRef.current = false;
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- jednorázová akce podle query; handleGenerateFollowUp je stabilní vůči tomuto toku
+  }, [salesGenerateFollowUpParam, user, isAdmin]);
 
   const handleOpenPreview = () => {
     setShowPreviewModal(true);
@@ -1814,12 +1900,21 @@ Mai.cz 777896955`;
                           <TableCell className="text-right">
                             <div className="flex gap-1.5 justify-end items-center">
                               {record.sent && !record.is_follow_up && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleGenerateFollowUp(record)}
-                                  disabled={isGeneratingFollowUp}
-                                  className="h-8 px-3 border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:border-blue-800 dark:hover:bg-blue-950"
+                                <a
+                                  href={`${pathname}?${SALES_GENERATE_FOLLOWUP_QUERY}=${encodeURIComponent(record.id)}`}
+                                  onClick={(e) => {
+                                    if (e.button !== 0) return;
+                                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                    e.preventDefault();
+                                    if (isGeneratingFollowUp) return;
+                                    void handleGenerateFollowUp(record);
+                                  }}
+                                  className={cn(
+                                    buttonVariants({ variant: 'outline', size: 'sm' }),
+                                    'h-8 px-3 border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:border-blue-800 dark:hover:bg-blue-950 no-underline',
+                                    isGeneratingFollowUp && 'opacity-50'
+                                  )}
+                                  aria-disabled={isGeneratingFollowUp}
                                 >
                                   {isGeneratingFollowUp ? (
                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1829,7 +1924,7 @@ Mai.cz 777896955`;
                                       <span className="text-xs font-medium">Follow-up</span>
                                     </>
                                   )}
-                                </Button>
+                                </a>
                               )}
                               <Button
                                 variant="ghost"

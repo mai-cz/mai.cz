@@ -95,7 +95,7 @@ async function updateLeadStatus(leadId: string) {
     const { error } = await supabase
       .from('leads')
       .update({ 
-        status: 'negotiation',
+        status: 'proposal',
         updated_at: new Date().toISOString()
       })
       .eq('id', leadId);
@@ -103,7 +103,7 @@ async function updateLeadStatus(leadId: string) {
     if (error) {
       console.error('Chyba při aktualizaci lead statusu:', error);
     } else {
-      console.log('✅ Lead status aktualizován na "negotiation"');
+      console.log('✅ Lead status aktualizován na "proposal" (Nabídka)');
     }
   } catch (error) {
     console.error('Chyba při aktualizaci lead statusu:', error);
@@ -572,7 +572,7 @@ async function handleSendEmail(body: any): Promise<Response> {
       console.error('Error updating email status:', updateError);
     }
 
-    // Propojení s AI Leads - aktualizuj status leadu na 'negotiation'
+    // Propojení s AI Leads - aktualizuj status leadu na Nabídka (proposal)
     await updateLeadStatusFromEmail(emailData.customer_email, emailData.website_url, emailData.customer_phone);
 
     return new Response(JSON.stringify({
