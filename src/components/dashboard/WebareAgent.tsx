@@ -949,36 +949,6 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {generatedWebUrl && (
-                  <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
-                          Uloženo v Supabase Storage
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-emerald-700 dark:text-emerald-300">
-                          {(generatedWebHtml?.length || 0).toLocaleString('cs-CZ')} znaků
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(generatedWebUrl)}
-                          className="shrink-0"
-                        >
-                          <Copy className="w-3 h-3 mr-1" />
-                          URL
-                        </Button>
-                      </div>
-                    </div>
-                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1 font-mono truncate">
-                      {generatedWebUrl}
-                    </p>
-                  </div>
-                )}
-
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex gap-2">
                     <Button
@@ -988,14 +958,6 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     >
                       <Monitor className="w-4 h-4 mr-2" />
                       Otevřít fullscreen
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => copyToClipboard(generatedWebHtml)}
-                    >
-                      <Copy className="w-4 h-4 mr-2" />
-                      Kopírovat HTML
                     </Button>
                     {generatedWebUrl && (
                       <Button
@@ -1014,31 +976,28 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('desktop')}
-                      className="px-3"
+                      className="px-2"
                       title="Desktop (Full-screen)"
                     >
-                      <Monitor className="w-4 h-4 mr-1.5" />
-                      <span className="text-xs">Desktop</span>
+                      <Monitor className="w-4 h-4" />
                     </Button>
                     <Button
                       variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('tablet')}
-                      className="px-3"
+                      className="px-2"
                       title="Tablet (768px)"
                     >
-                      <Tablet className="w-4 h-4 mr-1.5" />
-                      <span className="text-xs">Tablet</span>
+                      <Tablet className="w-4 h-4" />
                     </Button>
                     <Button
                       variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('mobile')}
-                      className="px-3"
+                      className="px-2"
                       title="Mobile (375px)"
                     >
-                      <Smartphone className="w-4 h-4 mr-1.5" />
-                      <span className="text-xs">Mobil</span>
+                      <Smartphone className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
