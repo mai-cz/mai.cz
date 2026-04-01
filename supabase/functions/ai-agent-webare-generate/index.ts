@@ -11,6 +11,120 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const supabase = createClient(supabaseUrl!, supabaseServiceKey!);
 
+// Post-processing funkce pro vylepšení HTML
+function enhanceHTML(html: string): string {
+  let enhanced = html;
+
+  // 1. Přidat smooth scroll pokud chybí
+  if (!enhanced.includes('scroll-behavior')) {
+    enhanced = enhanced.replace('</head>', `
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>`);
+  }
+
+  // 2. Přidat globální transitions pokud chybí
+  if (!enhanced.includes('* {') && !enhanced.includes('*{')) {
+    enhanced = enhanced.replace('<style>', `<style>
+    * {
+      transition: all 0.3s ease;
+    }
+    `);
+  }
+
+  // 3. Přidat fade-in animaci na body (bez sections opacity 0)
+  if (!enhanced.includes('@keyframes fadeIn')) {
+    enhanced = enhanced.replace('</style>', `
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    body {
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    section.animate-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    
+    section.animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>`);
+  }
+
+  // 4. Přidat scroll-triggered animations JavaScript (bezpečnější verze)
+  if (!enhanced.includes('IntersectionObserver')) {
+    enhanced = enhanced.replace('</body>', `
+  <script>
+    (function() {
+      // Scroll-triggered fade-in animations
+      const observerOptions = {
+        threshold: 0.15,
+        rootMargin: '0px 0px -100px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, observerOptions);
+
+      // Observe sections when DOM is ready
+      function initScrollAnimations() {
+        const sections = document.querySelectorAll('section');
+        if (sections.length > 0) {
+          sections.forEach((section, index) => {
+            // Přidat class pro animaci (ne na první section - hero)
+            if (index > 0) {
+              section.classList.add('animate-on-scroll');
+            }
+            observer.observe(section);
+          });
+          console.log('Scroll animations initialized for', sections.length, 'sections');
+        }
+      }
+
+      // Spustit když je DOM ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScrollAnimations);
+      } else {
+        initScrollAnimations();
+      }
+    })();
+  </script>
+</body>`);
+  }
+
+  return enhanced;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -68,15 +182,15 @@ Deno.serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'Jsi expert na tvorbu webových stránek. Vytvoř kompletní, funkční a moderní HTML stránku s inline CSS a JavaScript. Stránka musí být plně responzivní, vizuálně atraktivní a ready-to-use. Vrať pouze čistý HTML kód bez jakýchkoliv markdown bloků nebo vysvětlení.'
+            content: 'Jsi expert na tvorbu webových stránek. Vytvoř kompletní, funkční a VIZUÁLNĚ OHROMUJÍCÍ HTML stránku s inline CSS a JavaScript. Stránka musí být plně responzivní, profesionální a ready-to-use. Cíl: Klient musí být UNEŠEN kvalitou. Vrať pouze čistý HTML kód bez jakýchkoliv markdown bloků nebo vysvětlení.'
           },
           {
             role: 'user',
-            content: `Na základě tohoto popisu vytvoř kompletní HTML stránku:\n\n${prompt}${imageInstructions}\n\nPOŽADAVKY NA STRUKTURU:\n- Kompletní HTML dokument s <!DOCTYPE html>\n- Moderní, čistý design s inline CSS v <style> tagu\n- Plně responzivní (mobile-first)\n- Použij moderní CSS (flexbox, grid, transitions)\n- Přidej interaktivní prvky s vanilla JavaScript pokud to dává smysl\n- Použij moderní fonty (Google Fonts)\n- Kvalitní UX/UI s důrazem na čitelnost\n- Bez externích závislostí (vše inline)\n\nPOŽADAVKY NA DESIGN:\n- Professional color scheme (primary, secondary, accent)\n- Consistent spacing system (8px base unit)\n- Typography hierarchy (headings, body, captions)\n- Smooth hover effects and transitions\n- Modern UI patterns (cards, gradients, shadows)\n- Visual hierarchy (size, color, spacing)\n- White space for breathing room\n\nVrať pouze HTML kód, nic jiného.`
+            content: `Na základě tohoto popisu vytvoř kompletní HTML stránku:\n\n${prompt}${imageInstructions}\n\n=== POŽADAVKY NA STRUKTURU ===\n✅ Kompletní HTML dokument s <!DOCTYPE html>\n✅ Meta tags (viewport, description, charset)\n✅ Moderní, čistý design s inline CSS v <style> tagu\n✅ Plně responzivní (mobile-first approach)\n✅ Semantic HTML5 (header, nav, main, section, footer)\n✅ Použij moderní fonty z Google Fonts (Inter, Poppins, nebo Montserrat)\n✅ Kvalitní UX/UI s důrazem na čitelnost a flow\n✅ Bez externích závislostí (vše inline)\n\n=== VIZUÁLNÍ EXCELENCE (KRITICKÉ!) ===\n🎨 COLOR SCHEME:\n- Profesionální barevná paleta (ne náhodné barvy!)\n- Primary color (hlavní brand barva)\n- Secondary color (doplňková)\n- Accent color (pro CTA a důležité prvky)\n- Neutral colors (gray scale pro text a backgrounds)\n- Použij CSS variables pro snadnou změnu barev\n- Gradients pro depth a premium feel\n\n✨ TYPOGRAFIE:\n- Font hierarchy: h1 (48-64px) → h2 (32-40px) → h3 (24-28px) → body (16-18px)\n- Line height: 1.6-1.8 pro čitelnost\n- Letter spacing: -0.02em pro headings\n- Font weight: 700 headings, 400-500 body\n- Proper text colors (high contrast)\n\n📐 SPACING SYSTEM:\n- Consistent 8px base unit\n- Section padding: 80px-120px (desktop), 40px-60px (mobile)\n- Element spacing: 16px, 24px, 32px, 48px\n- Container max-width: 1200px\n- Generous white space (breathing room!)\n\n🎭 MODERN UI PATTERNS:\n- Rounded corners: 12px-16px na cards, 8px na buttons\n- Box shadows: 0 4px 20px rgba(0,0,0,0.08) pro cards\n- Hover shadows: 0 8px 30px rgba(0,0,0,0.12)\n- Glassmorphism efekty (backdrop-filter: blur(10px))\n- Gradient backgrounds (subtle, ne křiklavé)\n- Cards s hover lift efektem\n\n=== ANIMACE & INTERAKTIVITA (POVINNÉ!) ===\n✨ ZÁKLADNÍ ANIMACE:\n1. Fade-in při načtení stránky (opacity 0 → 1)\n2. Sections fade-up při scrollu (IntersectionObserver)\n3. Smooth scroll behavior (scroll-behavior: smooth)\n4. Hero parallax efekt (optional, pokud je background image)\n\n🎯 HOVER EFEKTY (NA VŠEM!):\n- Buttons: scale(1.05) + shadow increase\n- Cards: translateY(-8px) + shadow increase\n- Links: color change + underline\n- Images: slight zoom (scale(1.05))\n- All transitions: 300ms ease\n\n⚡ MICRO-INTERACTIONS:\n- Button press animation\n- Form input focus states\n- Smooth color transitions\n- Loading states (pokud jsou formuláře)\n\n=== RESPONZIVITA (KRITICKÁ!) ===\n📱 MOBILE (< 768px):\n- Stack všechno vertikálně\n- Font sizes: 80% of desktop\n- Padding: 50% of desktop\n- Touch-friendly buttons (min 44px height)\n- Hamburger menu (pokud je nav)\n\n💻 TABLET (768px - 1024px):\n- 2 column layouts\n- Optimized spacing\n- Readable font sizes\n\n🖥️ DESKTOP (> 1024px):\n- 3-4 column layouts\n- Full spacing\n- Large hero sections\n- Sticky navigation\n\n=== PROFESSIONAL DETAILS ===\n💎 PREMIUM TOUCHES:\n- Subtle gradient overlays\n- Professional photography treatment (filters)\n- Consistent icon style\n- Proper visual hierarchy (size, color, spacing)\n- CTA buttons prominently placed\n- Social proof (testimonials, logos)\n- Trust signals (badges, certifications)\n\n🚀 PERFORMANCE:\n- Lazy loading: loading=\"lazy\" na všech obrázcích\n- Optimized CSS (no duplicates)\n- Minimal JavaScript (only what's needed)\n- Fast loading animations\n\n♿ ACCESSIBILITY:\n- Alt texty na všech obrázcích (popisné, česky)\n- Proper heading hierarchy (h1 → h2 → h3)\n- Focus states na interactive elements\n- Sufficient color contrast (WCAG AA)\n- Keyboard navigation support\n\n=== INSPIRACE (STYLE) ===\nVytvoř web ve stylu: Stripe.com, Linear.app, Vercel.com\n- Clean, minimal, professional\n- Generous white space\n- Bold typography\n- Subtle animations\n- Premium feel\n\n⚠️ KRITICKÉ POŽADAVKY:\n1. KAŽDÝ element musí mít hover efekt\n2. VŠECHNY obrázky musí být použité\n3. Smooth transitions NA VŠEM (300ms ease)\n4. Professional color scheme (ne random barvy!)\n5. Generous spacing (ne natlačené)\n6. Modern UI patterns (cards, gradients, shadows)\n\nVrať pouze HTML kód, nic jiného. Kód musí být PRODUCTION-READY a vizuálně OHROMUJÍCÍ.`
           }
         ],
         temperature: 0.7,
-        max_tokens: 8000
+        max_tokens: 20000
       })
     });
 
@@ -121,6 +235,9 @@ Deno.serve(async (req) => {
     }
 
     console.log('Web generated successfully, HTML length:', htmlContent.length);
+
+    // Post-processing enhancements pro maximální WOW efekt
+    htmlContent = enhanceHTML(htmlContent);
 
     // Uložit HTML do Supabase Storage
     const fileName = `${generation_id || crypto.randomUUID()}.html`;
