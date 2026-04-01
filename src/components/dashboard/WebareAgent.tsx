@@ -61,6 +61,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [dnsPassword, setDnsPassword] = useState('');
   const [isDnsUnlocked, setIsDnsUnlocked] = useState(false);
 
+  const [isGeneratingWeb, setIsGeneratingWeb] = useState(false);
+  const [generatedWebHtml, setGeneratedWebHtml] = useState<string | null>(null);
+
   const { toast } = useToast();
   const { user } = useAuth();
   const { hasCredits, deductCredits } = useCredits();
@@ -489,6 +492,49 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     });
   };
 
+  const generateWebWithGemini = async () => {
+    if (!result?.optimized_prompt) return;
+
+    setIsGeneratingWeb(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-agent-webare-generate', {
+        body: {
+          prompt: result.optimized_prompt
+        }
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw new Error(error.message || 'Chyba při generování webu');
+      }
+
+      if (!data.success) {
+        throw new Error(data.error || 'Generování webu selhalo');
+      }
+
+      const cleanHtml = data.html;
+      setGeneratedWebHtml(cleanHtml);
+
+      // Přepnout na tab náhled
+      setActiveTab('preview');
+
+      toast({
+        title: "Web vygenerován",
+        description: "Náhled je připraven k zobrazení",
+      });
+
+    } catch (error: any) {
+      console.error('Error generating web with Gemini:', error);
+      toast({
+        title: "Chyba při generování webu",
+        description: error.message || 'Něco se pokazilo',
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingWeb(false);
+    }
+  };
+
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="mb-8">
@@ -522,7 +568,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="input">
             <Target className="w-4 h-4 mr-2" />
             Vstup
@@ -530,6 +576,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           <TabsTrigger value="results" disabled={!result}>
             <Sparkles className="w-4 h-4 mr-2" />
             Výsledek
+          </TabsTrigger>
+          <TabsTrigger value="preview" disabled={!generatedWebHtml}>
+            <Globe className="w-4 h-4 mr-2" />
+            Náhled
           </TabsTrigger>
           <TabsTrigger value="domain">
             <Server className="w-4 h-4 mr-2" />
@@ -816,6 +866,25 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       {result.optimized_prompt.length.toLocaleString('cs-CZ')} znaků
                     </div>
                   </div>
+
+                  <Button
+                    onClick={generateWebWithGemini}
+                    disabled={isGeneratingWeb}
+                    className="w-full"
+                    size="lg"
+                  >
+                    {isGeneratingWeb ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Generuji web s Gemini...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        Vygenerovat nový web
+                      </>
+                    )}
+                  </Button>
                 </CardContent>
               </Card>
 
@@ -846,6 +915,61 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </Card>
               )}
             </>
+          )}
+        </TabsContent>
+
+        <TabsContent value="preview" className="space-y-6">
+          {generatedWebHtml ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="w-5 h-5" />
+                  Náhled vygenerovaného webu
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex gap-2 mb-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const newWindow = window.open('', '_blank');
+                      if (newWindow) {
+                        newWindow.document.write(generatedWebHtml);
+                        newWindow.document.close();
+                      }
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Otevřít v novém okně
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(generatedWebHtml)}
+                  >
+                    <Copy className="w-4 h-4 mr-2" />
+                    Kopírovat HTML
+                  </Button>
+                </div>
+                
+                <div className="border rounded-lg overflow-hidden bg-white" style={{ height: '70vh' }}>
+                  <iframe
+                    srcDoc={generatedWebHtml}
+                    className="w-full h-full"
+                    title="Náhled webu"
+                    sandbox="allow-scripts allow-same-origin"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="text-center py-12">
+              <Globe className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-muted-foreground">
+                Zatím nebyl vygenerován žádný web
+              </p>
+            </div>
           )}
         </TabsContent>
 
