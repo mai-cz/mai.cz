@@ -15,11 +15,12 @@ import {
   Globe, Loader2, Sparkles, 
   History, Trash2, ArrowLeft, Copy,
   ExternalLink, Image as ImageIcon, X, Upload,
-  Lightbulb, Zap, Target, Server, Plus, Check
+  Lightbulb, Zap, Target, Server, Plus, Check,
+  Monitor, Tablet, Smartphone
 } from 'lucide-react';
 import { 
   WebareAgentProps, 
-  LovableOutput,
+  WebareGenerationOutput,
   WebareHistoryRecord,
   WebType,
   DNSRecord
@@ -44,7 +45,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [currentImageUrl, setCurrentImageUrl] = useState('');
   const [webType, setWebType] = useState<WebType>('business_identity');
   
-  const [result, setResult] = useState<LovableOutput | null>(null);
+  const [result, setResult] = useState<WebareGenerationOutput | null>(null);
   const [history, setHistory] = useState<WebareHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyPage, setHistoryPage] = useState(0);
@@ -63,6 +64,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
   const [isGeneratingWeb, setIsGeneratingWeb] = useState(false);
   const [generatedWebHtml, setGeneratedWebHtml] = useState<string | null>(null);
+  const [generatedWebUrl, setGeneratedWebUrl] = useState<string | null>(null);
+  const [generatedWebPath, setGeneratedWebPath] = useState<string | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [isFullscreenModalOpen, setIsFullscreenModalOpen] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -137,6 +142,17 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       loadDNSRecords();
     }
   }, [user, activeTab]);
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreenModalOpen) {
+        setIsFullscreenModalOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isFullscreenModalOpen]);
 
   const addImageUrl = () => {
     if (currentImageUrl.trim() && imageUrls.length < 10) {
@@ -239,7 +255,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       }
 
       if (!isAdmin) {
-        await deductCredits(totalCredits, 'ai-agent-webare', 'AI Webař - Lovable web generator');
+        await deductCredits(totalCredits, 'ai-agent-webare', 'AI Webař - Web generátor');
       }
 
       setProgress(100);
@@ -261,8 +277,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       setActiveTab('results');
 
       toast({
-        title: "Lovable link vygenerován",
-        description: "Klikněte na link pro vytvoření webu v Lovable",
+        title: "Prompt vygenerován",
+        description: "Můžete nyní vygenerovat web",
       });
 
     } catch (error: any) {
@@ -493,13 +509,15 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   };
 
   const generateWebWithGemini = async () => {
-    if (!result?.optimized_prompt) return;
+    if (!result?.optimized_prompt || !user) return;
 
     setIsGeneratingWeb(true);
     try {
       const { data, error } = await supabase.functions.invoke('ai-agent-webare-generate', {
         body: {
-          prompt: result.optimized_prompt
+          prompt: result.optimized_prompt,
+          generation_id: result.id,
+          user_id: user.id
         }
       });
 
@@ -514,12 +532,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
       const cleanHtml = data.html;
       setGeneratedWebHtml(cleanHtml);
+      setGeneratedWebUrl(data.public_url || null);
+      setGeneratedWebPath(data.storage_path || null);
 
       // Přepnout na tab náhled
       setActiveTab('preview');
 
       toast({
-        title: "Web vygenerován",
+        title: "Web vygenerován a uložen",
         description: "Náhled je připraven k zobrazení",
       });
 
@@ -546,7 +566,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           <div>
             <h1 className="text-3xl font-bold">AI Webař</h1>
             <p className="text-muted-foreground">
-              Automatické vytváření webů přes Lovable.dev
+              Automatické vytváření webů pomocí AI
             </p>
           </div>
         </div>
@@ -558,7 +578,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           </Badge>
           <Badge variant="secondary">
             <Globe className="w-3 h-3 mr-1" />
-            Lovable.dev
+            Web generátor
           </Badge>
           <Badge variant="secondary">
             <Zap className="w-3 h-3 mr-1" />
@@ -767,7 +787,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5 mr-2" />
-                    Vygenerovat Lovable link
+                    Vygenerovat prompt
                   </>
                 )}
               </Button>
@@ -810,7 +830,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 <div>
                   <p className="font-medium">AI optimalizace</p>
                   <p className="text-sm text-muted-foreground">
-                    AI vytvoří profesionální prompt optimalizovaný pro Lovable.dev
+                    AI vytvoří profesionální prompt pro generování webu
                   </p>
                 </div>
               </div>
@@ -820,9 +840,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   3
                 </div>
                 <div>
-                  <p className="font-medium">Lovable link</p>
+                  <p className="font-medium">Generování webu</p>
                   <p className="text-sm text-muted-foreground">
-                    Získáte odkaz, který po kliknutí automaticky vytvoří web v Lovable
+                    Vygenerujte kompletní web pomocí AI
                   </p>
                 </div>
               </div>
@@ -840,8 +860,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     {(() => {
                       const keyInfo = extractKeyInfo((result.metadata as any)?.original_input || '');
                       return keyInfo.businessName 
-                        ? `${keyInfo.businessName} - Lovable prompt`
-                        : 'Lovable prompt';
+                        ? `${keyInfo.businessName} - Optimalizovaný prompt`
+                        : 'Optimalizovaný prompt';
                     })()}
                   </CardTitle>
                 </CardHeader>
@@ -928,38 +948,116 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex gap-2 mb-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      const newWindow = window.open('', '_blank');
-                      if (newWindow) {
-                        newWindow.document.write(generatedWebHtml);
-                        newWindow.document.close();
-                      }
-                    }}
-                  >
-                    <ExternalLink className="w-4 h-4 mr-2" />
-                    Otevřít v novém okně
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(generatedWebHtml)}
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    Kopírovat HTML
-                  </Button>
+                {generatedWebUrl && (
+                  <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
+                          Uloženo v Supabase Storage
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-emerald-700 dark:text-emerald-300">
+                          {(generatedWebHtml?.length || 0).toLocaleString('cs-CZ')} znaků
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(generatedWebUrl)}
+                          className="shrink-0"
+                        >
+                          <Copy className="w-3 h-3 mr-1" />
+                          URL
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1 font-mono truncate">
+                      {generatedWebUrl}
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsFullscreenModalOpen(true)}
+                    >
+                      <Monitor className="w-4 h-4 mr-2" />
+                      Otevřít fullscreen
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => copyToClipboard(generatedWebHtml)}
+                    >
+                      <Copy className="w-4 h-4 mr-2" />
+                      Kopírovat HTML
+                    </Button>
+                    {generatedWebUrl && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(generatedWebUrl, '_blank')}
+                      >
+                        <Globe className="w-4 h-4 mr-2" />
+                        Otevřít z Storage
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="flex gap-1 border rounded-lg p-1 bg-muted/50">
+                    <Button
+                      variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
+                      size="sm"
+                      onClick={() => setPreviewDevice('desktop')}
+                      className="px-3"
+                      title="Desktop (Full-screen)"
+                    >
+                      <Monitor className="w-4 h-4 mr-1.5" />
+                      <span className="text-xs">Desktop</span>
+                    </Button>
+                    <Button
+                      variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
+                      size="sm"
+                      onClick={() => setPreviewDevice('tablet')}
+                      className="px-3"
+                      title="Tablet (768px)"
+                    >
+                      <Tablet className="w-4 h-4 mr-1.5" />
+                      <span className="text-xs">Tablet</span>
+                    </Button>
+                    <Button
+                      variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
+                      size="sm"
+                      onClick={() => setPreviewDevice('mobile')}
+                      className="px-3"
+                      title="Mobile (375px)"
+                    >
+                      <Smartphone className="w-4 h-4 mr-1.5" />
+                      <span className="text-xs">Mobil</span>
+                    </Button>
+                  </div>
                 </div>
                 
-                <div className="border rounded-lg overflow-hidden bg-white" style={{ height: '70vh' }}>
-                  <iframe
-                    srcDoc={generatedWebHtml}
-                    className="w-full h-full"
-                    title="Náhled webu"
-                    sandbox="allow-scripts allow-same-origin"
-                  />
+                <div className="border rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center" style={{ height: '70vh' }}>
+                  <div 
+                    className="bg-white transition-all duration-300 ease-in-out shadow-xl"
+                    style={{
+                      width: previewDevice === 'desktop' ? '100%' : previewDevice === 'tablet' ? '768px' : '375px',
+                      height: '100%',
+                      maxWidth: '100%'
+                    }}
+                  >
+                    <iframe
+                      srcDoc={generatedWebHtml}
+                      className="w-full h-full"
+                      title="Náhled webu"
+                      sandbox="allow-scripts allow-same-origin"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -1002,7 +1100,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         <div
                           key={record.id}
                           className="group border rounded-lg p-4 hover:border-emerald-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition-all cursor-pointer"
-                          onClick={() => {
+                          onClick={async () => {
                             setResult({
                               id: record.id,
                               optimized_prompt: record.optimized_prompt,
@@ -1017,6 +1115,33 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                 original_input: record.text_input
                               }
                             });
+                            
+                            // Načíst vygenerovaný web, pokud existuje
+                            try {
+                              const { data: generatedWeb } = await supabase
+                                .from('webare_generated_webs')
+                                .select('*')
+                                .eq('generation_id', record.id)
+                                .order('created_at', { ascending: false })
+                                .limit(1)
+                                .single();
+
+                              if (generatedWeb) {
+                                setGeneratedWebHtml(generatedWeb.html_content);
+                                setGeneratedWebUrl(generatedWeb.public_url);
+                                setGeneratedWebPath(generatedWeb.storage_path);
+                              } else {
+                                setGeneratedWebHtml(null);
+                                setGeneratedWebUrl(null);
+                                setGeneratedWebPath(null);
+                              }
+                            } catch (error) {
+                              console.log('No generated web found for this generation');
+                              setGeneratedWebHtml(null);
+                              setGeneratedWebUrl(null);
+                              setGeneratedWebPath(null);
+                            }
+                            
                             setActiveTab('results');
                           }}
                         >
@@ -1420,6 +1545,70 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {isFullscreenModalOpen && generatedWebHtml && (
+        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col">
+          <div className="flex items-center justify-between p-4 bg-black/50 backdrop-blur-sm border-b border-white/10">
+            <div className="flex items-center gap-4">
+              <h3 className="text-white font-semibold">Náhled webu - Fullscreen</h3>
+              <div className="flex gap-1 border border-white/20 rounded-lg p-1 bg-black/30">
+                <Button
+                  variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setPreviewDevice('desktop')}
+                  className="px-3 text-white hover:text-white"
+                >
+                  <Monitor className="w-4 h-4 mr-1.5" />
+                  <span className="text-xs">Desktop</span>
+                </Button>
+                <Button
+                  variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setPreviewDevice('tablet')}
+                  className="px-3 text-white hover:text-white"
+                >
+                  <Tablet className="w-4 h-4 mr-1.5" />
+                  <span className="text-xs">Tablet</span>
+                </Button>
+                <Button
+                  variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setPreviewDevice('mobile')}
+                  className="px-3 text-white hover:text-white"
+                >
+                  <Smartphone className="w-4 h-4 mr-1.5" />
+                  <span className="text-xs">Mobil</span>
+                </Button>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsFullscreenModalOpen(false)}
+              className="text-white hover:text-white hover:bg-white/10"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
+          
+          <div className="flex-1 overflow-hidden flex items-center justify-center p-4">
+            <div 
+              className="bg-white transition-all duration-300 ease-in-out shadow-2xl h-full"
+              style={{
+                width: previewDevice === 'desktop' ? '100%' : previewDevice === 'tablet' ? '768px' : '375px',
+                maxWidth: '100%'
+              }}
+            >
+              <iframe
+                srcDoc={generatedWebHtml}
+                className="w-full h-full"
+                title="Fullscreen náhled webu"
+                sandbox="allow-scripts allow-same-origin"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

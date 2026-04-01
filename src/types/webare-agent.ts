@@ -17,7 +17,7 @@ export interface WebareRequest {
   user_id?: string;
 }
 
-export interface LovableOutput {
+export interface WebareGenerationOutput {
   id: string;
   optimized_prompt: string;
   lovable_link: string;
@@ -31,6 +31,9 @@ export interface LovableOutput {
     original_input?: string;
   };
 }
+
+// Alias pro zpětnou kompatibilitu
+export type LovableOutput = WebareGenerationOutput;
 
 export interface WebareHistoryRecord {
   id: string;

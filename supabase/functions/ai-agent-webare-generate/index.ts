@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -6,13 +7,17 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+const supabaseUrl = Deno.env.get('SUPABASE_URL');
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const supabase = createClient(supabaseUrl!, supabaseServiceKey!);
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const { prompt } = await req.json();
+    const { prompt, generation_id, user_id } = await req.json();
 
     if (!prompt || typeof prompt !== 'string') {
       return new Response(
@@ -112,10 +117,52 @@ Deno.serve(async (req) => {
 
     console.log('Web generated successfully, HTML length:', htmlContent.length);
 
+    // Uložit HTML do Supabase Storage
+    const fileName = `${generation_id || crypto.randomUUID()}.html`;
+    const filePath = `generated-webs/${fileName}`;
+    
+    const { error: storageError } = await supabase.storage
+      .from('webare-storage')
+      .upload(filePath, htmlContent, {
+        contentType: 'text/html',
+        upsert: true
+      });
+
+    if (storageError) {
+      console.error('Storage error:', storageError);
+    }
+
+    // Získat public URL
+    const { data: { publicUrl } } = supabase.storage
+      .from('webare-storage')
+      .getPublicUrl(filePath);
+
+    // Uložit záznam do databáze
+    if (generation_id && user_id) {
+      const { error: dbError } = await supabase
+        .from('webare_generated_webs')
+        .insert({
+          id: crypto.randomUUID(),
+          generation_id: generation_id,
+          user_id: user_id,
+          html_content: htmlContent,
+          storage_path: filePath,
+          public_url: publicUrl,
+          html_size: htmlContent.length,
+          created_at: new Date().toISOString()
+        });
+
+      if (dbError) {
+        console.error('Database error:', dbError);
+      }
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
-        html: htmlContent 
+        html: htmlContent,
+        storage_path: filePath,
+        public_url: publicUrl
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
