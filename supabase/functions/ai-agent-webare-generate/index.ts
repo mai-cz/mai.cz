@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { prompt, generation_id, user_id } = await req.json();
+    const { prompt, generation_id, user_id, image_urls } = await req.json();
 
     if (!prompt || typeof prompt !== 'string') {
       return new Response(
@@ -48,7 +48,12 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log('Generating web with Gemini Flash 3.0, prompt length:', prompt.length);
+    console.log('Generating web with Gemini Flash 3.0, prompt length:', prompt.length, 'images:', image_urls?.length || 0);
+
+    // Připrav instrukce pro obrázky
+    const imageInstructions = image_urls && image_urls.length > 0 
+      ? `\n\n=== DOSTUPNÉ OBRÁZKY Z PŮVODNÍHO WEBU ===\n\nMáš k dispozici ${image_urls.length} obrázků z původního webu. MUSÍŠ je VŠECHNY použít v novém designu:\n\n${image_urls.map((url, i) => `${i + 1}. <img src="${url}" alt="Obrázek ${i + 1}" loading="lazy" style="max-width: 100%; height: auto;">`).join('\n')}\n\n📋 PRAVIDLA PRO POUŽITÍ OBRÁZKŮ:\n✅ POUŽIJ VŠECHNY obrázky (${image_urls.length}/${image_urls.length})\n✅ První obrázek → Hero section (hlavní vizuál)\n✅ Další obrázky → Features, Galerie, About, nebo Services section\n✅ Zachovej PŘESNÉ URL adresy (nekopíruj je, použij přímo)\n✅ Přidaj popisné alt texty (česky)\n✅ Všechny obrázky musí být responsive: max-width: 100%; height: auto;\n✅ Použij lazy loading: loading="lazy"\n✅ Pokud je obrázků hodně, vytvoř galerii nebo grid\n\n⚠️ DŮLEŽITÉ: Každý obrázek MUSÍ být v HTML! Zkontroluj, že jsi použil všech ${image_urls.length} obrázků.\n`
+      : '';
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
           },
           {
             role: 'user',
-            content: `Na základě tohoto popisu vytvoř kompletní HTML stránku:\n\n${prompt}\n\nPožadavky:\n- Kompletní HTML dokument s <!DOCTYPE html>\n- Moderní, čistý design s inline CSS\n- Plně responzivní (mobile-first)\n- Použij moderní CSS (flexbox, grid, transitions)\n- Přidej interaktivní prvky s vanilla JavaScript pokud to dává smysl\n- Použij moderní fonty (Google Fonts)\n- Kvalitní UX/UI s důrazem na čitelnost\n- Bez externích závislostí (vše inline)\n\nVrať pouze HTML kód, nic jiného.`
+            content: `Na základě tohoto popisu vytvoř kompletní HTML stránku:\n\n${prompt}${imageInstructions}\n\nPOŽADAVKY NA STRUKTURU:\n- Kompletní HTML dokument s <!DOCTYPE html>\n- Moderní, čistý design s inline CSS v <style> tagu\n- Plně responzivní (mobile-first)\n- Použij moderní CSS (flexbox, grid, transitions)\n- Přidej interaktivní prvky s vanilla JavaScript pokud to dává smysl\n- Použij moderní fonty (Google Fonts)\n- Kvalitní UX/UI s důrazem na čitelnost\n- Bez externích závislostí (vše inline)\n\nPOŽADAVKY NA DESIGN:\n- Professional color scheme (primary, secondary, accent)\n- Consistent spacing system (8px base unit)\n- Typography hierarchy (headings, body, captions)\n- Smooth hover effects and transitions\n- Modern UI patterns (cards, gradients, shadows)\n- Visual hierarchy (size, color, spacing)\n- White space for breathing room\n\nVrať pouze HTML kód, nic jiného.`
           }
         ],
         temperature: 0.7,

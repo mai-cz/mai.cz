@@ -517,7 +517,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         body: {
           prompt: result.optimized_prompt,
           generation_id: result.id,
-          user_id: user.id
+          user_id: user.id,
+          image_urls: result.image_urls || []
         }
       });
 

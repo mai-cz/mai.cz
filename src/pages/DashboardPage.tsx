@@ -40,7 +40,9 @@ import {
   Heart,
   Share2,
   TrendingUp,
-  Calendar
+  Calendar,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { 
   UploadedFile,
@@ -149,7 +151,7 @@ const DashboardPage = () => {
   // Extract slide panel functionality to custom hook
   const { slidePanel, openSlidePanel, closeSlidePanel } = useSlidePanel();
 
-
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [selectedHistoryItem, setSelectedHistoryItem] = useState<QuickFunctionHistory | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [activeHistoryTab, setActiveHistoryTab] = useState("activities");
@@ -352,19 +354,37 @@ const DashboardPage = () => {
       {/* Main dashboard container - Spotify Style */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left sidebar - Spotify Premium */}
-        <div className="w-64 bg-white dark:bg-gray-950 flex flex-col border-r border-gray-100 dark:border-gray-900">
-          <div className="flex-shrink-0 px-6 py-6 border-b border-gray-100 dark:border-gray-900">
-              <h1 className="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-slate-100 dark:to-slate-300 bg-clip-text text-transparent">Dashboard</h1>
-              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 font-medium">AI Agenti a nástroje</p>
+        <div className={cn(
+          "bg-white dark:bg-gray-950 flex flex-col border-r border-gray-100 dark:border-gray-900 transition-all duration-300",
+          isSidebarCollapsed ? "w-20" : "w-64"
+        )}>
+          <div className={cn(
+            "flex-shrink-0 border-b border-gray-100 dark:border-gray-900 transition-all duration-300",
+            isSidebarCollapsed ? "px-4 py-6" : "px-6 py-6"
+          )}>
+            {!isSidebarCollapsed ? (
+              <>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-slate-100 dark:to-slate-300 bg-clip-text text-transparent">Dashboard</h1>
+                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 font-medium">AI Agenti a nástroje</p>
+              </>
+            ) : (
+              <div className="flex justify-center">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-800 to-slate-600 dark:from-slate-700 dark:to-slate-500 flex items-center justify-center">
+                  <Brain className="h-4 w-4 text-white" />
+                </div>
+              </div>
+            )}
           </div>
 
           <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent">
             <div className="space-y-6">
               {menuSections.map((section) => (
                 <div key={section.title}>
-                  <h2 className="text-[11px] font-bold text-gray-400 dark:text-gray-600 mb-3 px-3 uppercase tracking-wider">
-                    {section.title}
-                  </h2>
+                  {!isSidebarCollapsed && (
+                    <h2 className="text-[11px] font-bold text-gray-400 dark:text-gray-600 mb-3 px-3 uppercase tracking-wider">
+                      {section.title}
+                    </h2>
+                  )}
                   <div className="space-y-1">
                     {section.items.map((item) => {
                       const isActive = getCurrentPath(location.pathname) === item.id;
@@ -373,12 +393,14 @@ const DashboardPage = () => {
                           key={item.id}
                           to={item.path}
                           className={cn(
-                            "group flex items-center gap-3 px-3 py-2.5 rounded-full text-left transition-all duration-200",
+                            "group flex items-center gap-3 rounded-full text-left transition-all duration-200",
+                            isSidebarCollapsed ? "px-3 py-2.5 justify-center" : "px-3 py-2.5",
                             isActive
                               ? "bg-slate-800 dark:bg-slate-700 text-white shadow-sm"
                               : "text-gray-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-gray-50 dark:hover:bg-gray-900"
                           )}
                           onMouseEnter={() => handleMenuHover(item.id)}
+                          title={isSidebarCollapsed ? item.label : undefined}
                         >
                           <item.icon className={cn(
                             "h-[19px] w-[19px] flex-shrink-0 transition-colors",
@@ -386,10 +408,12 @@ const DashboardPage = () => {
                               ? "text-white" 
                               : "text-gray-400 dark:text-gray-600 group-hover:text-slate-700 dark:group-hover:text-slate-400"
                           )} />
-                          <span className={cn(
-                            "text-sm font-medium transition-colors",
-                            isActive ? "font-semibold" : ""
-                          )}>{item.label}</span>
+                          {!isSidebarCollapsed && (
+                            <span className={cn(
+                              "text-sm font-medium transition-colors",
+                              isActive ? "font-semibold" : ""
+                            )}>{item.label}</span>
+                          )}
                         </Link>
                       );
                     })}
@@ -398,6 +422,30 @@ const DashboardPage = () => {
               ))}
             </div>
           </nav>
+
+          <div className={cn(
+            "flex-shrink-0 border-t border-gray-100 dark:border-gray-900 p-4",
+            isSidebarCollapsed ? "justify-center" : ""
+          )}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+              className={cn(
+                "w-full hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200",
+                isSidebarCollapsed ? "justify-center px-2" : "justify-start"
+              )}
+            >
+              {isSidebarCollapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <>
+                  <ChevronLeft className="h-4 w-4 mr-2" />
+                  <span className="text-sm">Skrýt menu</span>
+                </>
+              )}
+            </Button>
+          </div>
         </div>
         
         {/* Main content area - Spotify Clean */}
