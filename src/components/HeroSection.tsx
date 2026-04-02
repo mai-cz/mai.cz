@@ -88,7 +88,7 @@ const HeroSection = () => {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
       
       <div className="container px-4 sm:px-6 md:px-8 relative z-10 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-20 sm:pb-24 md:pb-28">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-5xl mx-auto text-center">
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -103,7 +103,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[2.25rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-semibold mb-10 leading-[1.1] tracking-[-0.03em] px-2 text-gray-950 dark:text-white"
+            className="text-[2.565rem] sm:text-[2.85rem] md:text-[3.562rem] lg:text-[3.705rem] font-semibold mb-10 leading-[1.1] tracking-[-0.03em] px-2 text-gray-950 dark:text-white"
           >
             Agent, co myslí jako ty
             <br />
