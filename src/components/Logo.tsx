@@ -10,14 +10,14 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
   const { user } = useAuth();
   const location = useLocation();
   const iconSizeClasses = {
-    sm: "h-6 w-6",
-    md: "h-8 w-8",
+    sm: "h-5 w-5",
+    md: "h-7 w-7",
     lg: "h-10 w-10"
   };
   
   const textSizeClasses = {
-    sm: "text-xl",
-    md: "text-3xl",
+    sm: "text-lg",
+    md: "text-2xl",
     lg: "text-4xl"
   };
 
@@ -42,15 +42,15 @@ const Logo = ({ size = "md", showBeta = false }: LogoProps) => {
       <div className="relative">
         {/* Light mode text */}
         <span 
-          className={`font-black tracking-tight bg-gradient-to-r from-blue-800 via-blue-900 to-black bg-clip-text text-transparent ${textSizeClasses[size]} dark:hidden`} 
-          style={{backgroundImage: 'linear-gradient(to right, #1e40af 0%, #1e3a8a 10%, #000000 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+          className={`font-black tracking-tight text-gray-950 ${textSizeClasses[size]} dark:hidden`} 
+          style={{fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
         >
           MAI
         </span>
         {/* Dark mode text */}
         <span 
-          className={`font-black tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent ${textSizeClasses[size]} hidden dark:block`} 
-          style={{backgroundImage: 'linear-gradient(to right, #ffffff 0%, #f5f5f5 50%, #d1d5db 100%)', fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
+          className={`font-black tracking-tight text-white ${textSizeClasses[size]} hidden dark:block`} 
+          style={{fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif', letterSpacing: '-0.02em'}}
         >
           MAI
         </span>
