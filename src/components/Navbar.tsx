@@ -35,7 +35,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="py-4 border-b border-gray-200/50 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md sticky top-0 z-40" role="navigation" aria-label="Hlavní navigace">
+    <nav className="py-3 border-b border-gray-200/20 dark:border-gray-800/30 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl sticky top-0 z-40 shadow-sm" role="navigation" aria-label="Hlavní navigace">
       <div className="container flex items-center justify-between">
         {/* Logo vlevo */}
         <div className="flex items-center gap-2">
@@ -54,7 +54,7 @@ const Navbar = () => {
             <div className="hidden md:block">
               <Button 
                 onClick={() => navigate("/dashboard")}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold px-5 py-2 h-10 rounded-full shadow-md hover:shadow-lg transition-all duration-300"
                 size="sm"
               >
                 <LayoutDashboard className="mr-2 h-4 w-4" />

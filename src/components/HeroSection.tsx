@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
 import { heroColorSchemes, combineThemeClasses } from "@/lib/hero-themes";
 import { logErrorToDatabase } from "@/utils/errorLogging";
+import { motion } from "framer-motion";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -79,107 +80,130 @@ const HeroSection = () => {
   };
 
   return (
-    <div className="relative overflow-hidden pt-0 pb-16 md:pb-24 lg:pb-32 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
+    <div className="relative overflow-hidden bg-transparent">
+      {/* Subtle radial gradient for depth */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
       
-      <div className="container px-4 sm:px-6 md:px-8 lg:px-12 relative z-10 pt-16 sm:pt-20 md:pt-28 lg:pt-36 pb-12 sm:pb-16">
-        <div className="max-w-5xl mx-auto text-center animate-fade-in">
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-8 sm:mb-10">
-            <Sparkles className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />
-            <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Už nemusíš všechno dělat sám</span>
-          </div>
+      <div className="container px-4 sm:px-6 md:px-8 relative z-10 pt-20 sm:pt-24 md:pt-28 lg:pt-32 pb-20 sm:pb-24 md:pb-28">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-8 text-[12px] text-gray-700 dark:text-gray-300"
+          >
+            <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+            <span className="font-medium">Vaši noví digitální zaměstnanci</span>
+          </motion.div>
           
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold mb-6 sm:mb-8 leading-[1.1] sm:leading-[1.05] tracking-tight px-2">
-            <span className="text-blue-600 dark:text-blue-400">Agent, co myslí jako ty</span>
-            <br /> 
-            <span className="text-gray-900 dark:text-white">
-              A tvoří v pozadí
-            </span>
-          </h1>
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="text-[2.25rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-semibold mb-10 leading-[1.1] tracking-[-0.03em] px-2 text-gray-950 dark:text-white"
+          >
+            Agent, co myslí jako ty
+            <br />
+            a tvoří v pozadí
+          </motion.h1>
           
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 dark:text-gray-400 mb-10 sm:mb-12 leading-relaxed max-w-3xl mx-auto px-2">
-            Nepotřebuješ víc nástrojů. Potřebuješ systém, který ti uleví – a přitom ví, co dělá
-          </p>
-          
-          {/* Vzdušné Spotify-style CTA - Mobile optimized */}
-          <div className="max-w-3xl mx-auto mb-16 space-y-5 px-4 sm:px-0">
-            {/* CTA Buttons - Mobile friendly */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center">
-              <Button 
-                onClick={handleTryFree} 
-                size="lg"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-14 sm:h-14 px-8 sm:px-10 text-base rounded-full shadow-sm hover:shadow-md transition-all w-full sm:w-auto"
-              >
+          {/* CTA Buttons */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row gap-2.5 justify-center items-stretch sm:items-center mb-16 px-4 sm:px-0"
+          >
+            <Button 
+              onClick={handleTryFree} 
+              size="lg"
+              className="relative bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 font-medium h-10 px-5 text-sm rounded-md shadow-sm hover:shadow-md transition-all duration-200 w-full sm:w-auto group"
+            >
+              <span className="relative z-10 flex items-center justify-center">
                 Vyzkoušej zdarma
-                <ArrowRight className="h-5 w-5 ml-2" />
-              </Button>
-              
-              <Button 
-                variant="outline"
-                size="lg"
-                onClick={() => navigate('/platforma')}
-                className="border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-semibold h-14 sm:h-14 px-8 sm:px-10 text-base rounded-full transition-all w-full sm:w-auto"
-              >
-                Proč to funguje
-              </Button>
-            </div>
+                <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </span>
+            </Button>
             
-            {/* Search bar - Mobile optimized */}
-            <form onSubmit={handleSearch} className="relative max-w-xl mx-auto">
-              <div className="absolute inset-y-0 left-0 flex items-center pl-4 sm:pl-5 pointer-events-none">
-                <Search className="h-5 w-5 text-gray-400" />
-              </div>
-              <Input 
-                type="text" 
-                placeholder="Hledej funkci nebo agenta..." 
-                className="pl-12 sm:pl-14 pr-4 h-12 sm:h-14 text-sm sm:text-base border-0 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-white dark:hover:bg-gray-700 focus:bg-white dark:focus:bg-gray-800 shadow-sm hover:shadow-md transition-all"
-                value={searchQuery} 
-                onChange={e => setSearchQuery(e.target.value)} 
-              />
-            </form>
+            <Button 
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/platforma')}
+              className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 font-normal h-10 px-5 text-sm rounded-md transition-all duration-200 w-full sm:w-auto"
+            >
+              Proč to funguje
+            </Button>
+          </motion.div>
+
+          {/* Feature badges - subtle under CTA */}
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="flex flex-wrap justify-center gap-4 mb-16 px-4"
+          >
+            {[
+              { text: "AI Digitální zaměstnanci" },
+              { text: "Čeština 🇨🇿" },
+              { text: "Slovenčina 🇸🇰" },
+              { text: "Aktivace za 30s" }
+            ].map((badge, idx) => (
+              <span
+                key={idx}
+                className="text-[12px] text-gray-500 dark:text-gray-500 font-normal"
+              >
+                {badge.text}
+              </span>
+            ))}
+          </motion.div>
+
+          {/* Demo Video Preview - Compact */}
+          <div className="max-w-4xl mx-auto mb-0 px-4 sm:px-0">
+            <motion.div 
+              initial={{ opacity: 0, y: 30, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="relative rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+            >
+              <video 
+                src="/preview-fast.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-auto object-cover"
+                style={{ aspectRatio: '16/9' }}
+              >
+                <img 
+                  src="/platform-dashboard.png" 
+                  alt="MAI.cz platforma"
+                  className="w-full h-auto object-cover"
+                />
+              </video>
+            </motion.div>
           </div>
-          
-          {/* Feature badges - Mobile optimized */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 max-w-3xl mx-auto px-4">
-            <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 dark:bg-gray-800 rounded-full">
-              <Zap className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-xs sm:text-sm text-gray-900 dark:text-white font-medium">100+ AI Funkcí</span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 dark:bg-gray-800 rounded-full">
-              <Globe className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-xs sm:text-sm text-gray-900 dark:text-white font-medium">Čeština 🇨🇿</span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 dark:bg-gray-800 rounded-full">
-              <Globe className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-xs sm:text-sm text-gray-900 dark:text-white font-medium">Slovenčina 🇸🇰</span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 dark:bg-gray-800 rounded-full">
-              <Users className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-xs sm:text-sm text-gray-900 dark:text-white font-medium">AI Komunita</span>
-            </div>
-          </div>
-          
 
         </div>
       </div>
 
-      {/* Spotify-style Auth Modal */}
+      {/* Clean Auth Modal */}
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
-        <DialogContent className="sm:max-w-md border-0 bg-white dark:bg-gray-900 rounded-3xl p-0">
-          <div className="p-10">
-            <DialogHeader className="text-center mb-8">
-              <DialogTitle className="text-3xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight">
+        <DialogContent className="sm:max-w-md border border-gray-200/30 dark:border-gray-800/30 bg-white dark:bg-gray-950 rounded-2xl p-0 shadow-xl">
+          <div className="p-8">
+            <DialogHeader className="text-center mb-6">
+              <DialogTitle className="text-xl font-medium text-gray-900 dark:text-white mb-2 tracking-tight">
                 Začněte zdarma
               </DialogTitle>
-              <DialogDescription className="text-base text-gray-600 dark:text-gray-400">
+              <DialogDescription className="text-sm text-gray-600 dark:text-gray-400">
                 Vytvořte si účet a získejte přístup k AI agentům
               </DialogDescription>
             </DialogHeader>
 
             {!showRegistrationForm ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <Button
                   onClick={handleGoogleAuth}
-                  className="w-full bg-white border-2 border-gray-200 text-gray-900 hover:border-gray-300 hover:bg-gray-50 h-14 rounded-full font-semibold"
+                  className="w-full bg-white border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 h-10 rounded-full font-normal text-sm shadow-sm hover:shadow-md transition-all duration-300"
                   size="lg"
                 >
                   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
@@ -202,18 +226,18 @@ const HeroSection = () => {
                 
                 <Button
                   onClick={() => setShowRegistrationForm(true)}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-14 rounded-full font-semibold shadow-sm hover:shadow-md transition-all"
+                  className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 h-10 rounded-md font-medium text-sm shadow-sm hover:shadow-md transition-all duration-200"
                   size="lg"
                 >
                   Vytvořit účet emailem
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleRegistration} className="space-y-5">
+              <form onSubmit={handleRegistration} className="space-y-3">
                 <div>
-                  <Label htmlFor="email" className="text-sm font-semibold text-gray-900 dark:text-white">Email</Label>
-                  <div className="relative mt-2">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Label htmlFor="email" className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Email</Label>
+                  <div className="relative mt-1.5">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
                     <Input
                       id="email"
                       type="email"
@@ -221,14 +245,14 @@ const HeroSection = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="pl-10 h-12 rounded-xl border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
+                      className="pl-9 h-10 text-sm rounded-lg border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="password" className="text-sm font-semibold text-gray-900 dark:text-white">Heslo</Label>
-                  <div className="relative mt-2">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Label htmlFor="password" className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Heslo</Label>
+                  <div className="relative mt-1.5">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
                     <Input
                       id="password"
                       type="password"
@@ -237,19 +261,19 @@ const HeroSection = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       minLength={8}
-                      className="pl-10 h-12 rounded-xl border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
+                      className="pl-9 h-10 text-sm rounded-lg border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
                 <Button
                   type="submit"
                   disabled={isRegistering}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-14 rounded-full font-semibold shadow-sm hover:shadow-md transition-all"
+                  className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 h-10 rounded-md font-medium text-sm shadow-sm hover:shadow-md transition-all duration-200"
                   size="lg"
                 >
                   {isRegistering ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                       Vytváří se účet...
                     </>
                   ) : (
@@ -260,7 +284,7 @@ const HeroSection = () => {
                   type="button"
                   onClick={() => setShowRegistrationForm(false)}
                   variant="ghost"
-                  className="w-full h-12 rounded-full font-semibold"
+                  className="w-full h-9 rounded-full font-normal text-sm"
                 >
                   Zpět
                 </Button>

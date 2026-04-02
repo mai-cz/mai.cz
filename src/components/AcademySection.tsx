@@ -33,110 +33,97 @@ const AcademySection = () => {
   };
 
   return (
-    <section className="py-24 lg:py-32 bg-white dark:bg-gray-950 relative overflow-hidden">
-
-      <div className="container mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
-        <div className="max-w-5xl mx-auto text-center">
+    <section className="py-16 sm:py-20 bg-white dark:bg-gray-950 relative overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        <div className="max-w-3xl mx-auto text-center">
           
-          {/* Section header - Spotify style */}
-          <Badge variant="outline" className="mb-10 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-sm px-4 py-2 rounded-full">
-            <GraduationCap className="h-4 w-4 mr-2" />
-            AI Akademie
-          </Badge>
+          {/* Section header - minimalistická */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 mb-5">
+            <GraduationCap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+            <span className="text-xs font-medium text-blue-900 dark:text-blue-100">AI Akademie</span>
+          </div>
           
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-8 leading-tight tracking-tight">
+          <h2 className="text-[1.75rem] sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight tracking-tight">
             Vzdělávání v AI <span className="text-blue-600 dark:text-blue-400">připravujeme</span>
           </h2>
           
-          <p className="text-xl text-gray-600 dark:text-gray-400 mb-16 leading-relaxed max-w-3xl mx-auto">
-            Chystáme komplexní AI akademii s praktickými kurzy, certifikací a přímým vedením
-            <br/><strong className="text-gray-900 dark:text-white">Staňte se AI expertem s námi</strong>
+          <p className="text-[0.9375rem] sm:text-lg text-gray-600 dark:text-gray-400 mb-10 leading-relaxed">
+            Komplexní AI akademie s praktickými kurzy a certifikací
           </p>
 
-          {/* Feature preview - Spotify style */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
-            <div className="text-center group">
-              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <BookOpen className="h-7 w-7 text-white" />
+          {/* Feature preview - kompaktní grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div className="text-center">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
+                <BookOpen className="h-6 w-6 text-white" />
               </div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Praktické kurzy</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Od základů po pokročilé AI</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">Praktické kurzy</h3>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Od základů po pokročilé</p>
             </div>
             
-            <div className="text-center group">
-              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Target className="h-7 w-7 text-white" />
+            <div className="text-center">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
+                <Target className="h-6 w-6 text-white" />
               </div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Reálné projekty</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Praktické úkoly pro praxi</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">Reálné projekty</h3>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Praktické úkoly</p>
             </div>
             
-            <div className="text-center group">
-              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Award className="h-7 w-7 text-white" />
+            <div className="text-center">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
+                <Award className="h-6 w-6 text-white" />
               </div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Certifikace</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Oficiální potvrzení</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">Certifikace</h3>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Oficiální potvrzení</p>
             </div>
             
-            <div className="text-center group">
-              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Users className="h-7 w-7 text-white" />
+            <div className="text-center">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
+                <Users className="h-6 w-6 text-white" />
               </div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Komunita</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Spojení s experty</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">Komunita</h3>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Spojení s experty</p>
             </div>
           </div>
 
-          {/* Notification signup - Spotify style */}
+          {/* Notification signup - kompaktní */}
           {isSubmitted ? (
-            <div className="max-w-2xl mx-auto bg-gray-100 dark:bg-gray-800 rounded-3xl p-12">
-              <div className="w-16 h-16 mx-auto mb-6 bg-blue-600 rounded-2xl flex items-center justify-center">
-                <CheckCircle className="h-8 w-8 text-white" />
+            <div className="max-w-xl mx-auto bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-2xl p-8">
+              <div className="w-12 h-12 mx-auto mb-4 bg-blue-600 rounded-xl flex items-center justify-center">
+                <CheckCircle className="h-6 w-6 text-white" />
               </div>
-              <h3 className="text-3xl font-extrabold mb-4 text-gray-900 dark:text-white tracking-tight">
-                Děkujeme! 🎉
+              <h3 className="text-2xl font-bold mb-3 text-gray-900 dark:text-white tracking-tight">
+                Děkujeme!
               </h3>
-              <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
-                Váš email byl zaregistrován. Pošleme vám zprávu, jakmile bude AI Akademie spuštěna!
+              <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                Pošleme vám zprávu, jakmile bude AI Akademie spuštěna
               </p>
             </div>
           ) : (
-            <div className="max-w-2xl mx-auto">
-              <div className="w-16 h-16 mx-auto mb-8 bg-blue-600 rounded-2xl flex items-center justify-center">
-                <Bell className="h-8 w-8 text-white" />
-              </div>
-              
-              <h3 className="text-3xl sm:text-4xl font-extrabold mb-6 text-gray-900 dark:text-white tracking-tight">
-                Chci vědět první
-              </h3>
-              <p className="text-lg text-gray-600 dark:text-gray-400 mb-10 leading-relaxed">
-                Zanechte nám email a získáte přednostní přístup včetně speciálních slev a exkluzivních materiálů
-              </p>
-              
-              <form onSubmit={handleSubmit} className="mb-8">
-                <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-2xl mx-auto">
+            <div className="max-w-xl mx-auto">
+              <form onSubmit={handleSubmit} className="mb-6">
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <Input
                     type="email"
                     placeholder="vas@email.cz"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="flex-1 h-14 px-6 border-0 rounded-full text-base bg-white dark:bg-gray-800 shadow-sm focus:shadow-md transition-shadow"
+                    className="flex-1 h-11 px-5 border border-gray-200 dark:border-gray-800 rounded-full text-sm bg-white dark:bg-gray-950 shadow-sm focus:shadow-md transition-shadow"
                     disabled={isLoading}
                   />
                   <Button 
                     type="submit"
                     disabled={isLoading}
-                    className="bg-blue-600 hover:bg-blue-700 text-white h-14 px-8 rounded-full font-semibold text-base disabled:opacity-50 shadow-sm hover:shadow-md transition-all"
+                    className="bg-blue-600 hover:bg-blue-700 text-white h-11 px-6 rounded-full font-semibold text-sm disabled:opacity-50 shadow-sm hover:shadow-md transition-all"
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
                         Registruji...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 mr-2" />
+                        <Bell className="h-3.5 w-3.5 mr-2" />
                         Chci vědět první
                       </>
                     )}
@@ -144,22 +131,22 @@ const AcademySection = () => {
                 </div>
                 
                 {error && (
-                  <p className="text-red-500 dark:text-red-400 text-sm mt-4 bg-red-50 dark:bg-red-950/30 px-4 py-3 rounded-2xl border border-red-200 dark:border-red-700 max-w-lg mx-auto">{error}</p>
+                  <p className="text-red-500 dark:text-red-400 text-xs mt-3 bg-red-50 dark:bg-red-950/30 px-3 py-2 rounded-xl border border-red-200 dark:border-red-700">{error}</p>
                 )}
               </form>
               
-              <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600 dark:text-gray-400">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  <span className="font-medium">Žádný spam</span>
+              <div className="flex flex-wrap justify-center gap-4 text-xs text-gray-500 dark:text-gray-500">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <span>Žádný spam</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  <span className="font-medium">Speciální slevy</span>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <span>Speciální slevy</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  <span className="font-medium">Přednostní přístup</span>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <span>Přednostní přístup</span>
                 </div>
               </div>
             </div>

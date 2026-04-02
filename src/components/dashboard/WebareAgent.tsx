@@ -68,6 +68,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   const [generatedWebPath, setGeneratedWebPath] = useState<string | null>(null);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [isFullscreenModalOpen, setIsFullscreenModalOpen] = useState(false);
+  const [generatedWebVersions, setGeneratedWebVersions] = useState<any[]>([]);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+  const [userEmails, setUserEmails] = useState<Record<string, string>>({});
+  const [allGeneratedWebs, setAllGeneratedWebs] = useState<any[]>([]);
+  const [allWebsLoading, setAllWebsLoading] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -141,7 +146,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
     if (user && activeTab === 'domain') {
       loadDNSRecords();
     }
-  }, [user, activeTab]);
+    if (user && activeTab === 'all-webs' && isAdmin) {
+      loadAllGeneratedWebs();
+    }
+  }, [user, activeTab, isAdmin]);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -324,6 +332,23 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         image_count: record.image_count,
         created_at: record.created_at
       }));
+
+      // Pro admin načíst emaily uživatelů
+      if (isAdmin && historyRecords.length > 0) {
+        const userIds = [...new Set(historyRecords.map(r => r.user_id))];
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, email')
+          .in('id', userIds);
+        
+        if (profiles) {
+          const emailMap: Record<string, string> = {};
+          profiles.forEach(p => {
+            emailMap[p.id] = p.email;
+          });
+          setUserEmails(prev => ({ ...prev, ...emailMap }));
+        }
+      }
 
       setHistoryHasMore(historyRecords.length === HISTORY_PAGE_SIZE);
       
@@ -536,6 +561,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       setGeneratedWebUrl(data.public_url || null);
       setGeneratedWebPath(data.storage_path || null);
 
+      // Načíst všechny verze pro tuto generaci
+      await loadGeneratedWebVersions(result.id);
+
       // Přepnout na tab náhled
       setActiveTab('preview');
 
@@ -553,6 +581,75 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       });
     } finally {
       setIsGeneratingWeb(false);
+    }
+  };
+
+  // Načíst všechny verze vygenerovaných webů pro danou generaci
+  const loadGeneratedWebVersions = async (generationId: string) => {
+    try {
+      let query = supabase
+        .from('webare_generated_webs')
+        .select('*')
+        .eq('generation_id', generationId)
+        .order('created_at', { ascending: false });
+
+      const { data, error } = await query;
+
+      if (error) throw error;
+
+      setGeneratedWebVersions(data || []);
+      
+      // Automaticky vybrat nejnovější verzi
+      if (data && data.length > 0) {
+        setSelectedVersionId(data[0].id);
+      }
+    } catch (error) {
+      console.error('Error loading web versions:', error);
+    }
+  };
+
+  // Načíst všechny vygenerované weby (admin only)
+  const loadAllGeneratedWebs = async () => {
+    if (!isAdmin) return;
+
+    setAllWebsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('webare_generated_webs')
+        .select(`
+          *,
+          webare_generations (
+            text_input,
+            web_type
+          )
+        `)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+
+      setAllGeneratedWebs(data || []);
+
+      // Načíst emaily uživatelů
+      if (data && data.length > 0) {
+        const userIds = [...new Set(data.map(w => w.user_id))];
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, email')
+          .in('id', userIds);
+        
+        if (profiles) {
+          const emailMap: Record<string, string> = {};
+          profiles.forEach(p => {
+            emailMap[p.id] = p.email;
+          });
+          setUserEmails(prev => ({ ...prev, ...emailMap }));
+        }
+      }
+    } catch (error) {
+      console.error('Error loading all generated webs:', error);
+    } finally {
+      setAllWebsLoading(false);
     }
   };
 
@@ -589,7 +686,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
           <TabsTrigger value="input">
             <Target className="w-4 h-4 mr-2" />
             Vstup
@@ -610,6 +707,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
             <History className="w-4 h-4 mr-2" />
             Historie
           </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="all-webs">
+              <Globe className="w-4 h-4 mr-2" />
+              Všechny weby
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="input" className="space-y-6">
@@ -897,7 +1000,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     {isGeneratingWeb ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Generuji web s Gemini...
+                        Generuji web...
                       </>
                     ) : (
                       <>
@@ -949,6 +1052,43 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                {generatedWebVersions.length > 1 && (
+                  <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <History className="w-4 h-4 text-blue-600 shrink-0" />
+                        <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                          Verze webu ({generatedWebVersions.length})
+                        </span>
+                      </div>
+                      <div className="flex gap-1 flex-wrap">
+                        {generatedWebVersions.map((version, index) => (
+                          <Button
+                            key={version.id}
+                            variant={selectedVersionId === version.id ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => {
+                              setSelectedVersionId(version.id);
+                              setGeneratedWebHtml(version.html_content);
+                              setGeneratedWebUrl(version.public_url);
+                              setGeneratedWebPath(version.storage_path);
+                            }}
+                            className="px-3"
+                          >
+                            <span className="text-xs font-semibold">V{generatedWebVersions.length - index}</span>
+                            <span className="text-xs ml-1.5 opacity-70">
+                              {new Date(version.created_at).toLocaleTimeString('cs-CZ', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
+                            </span>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex gap-2">
                     <Button
@@ -1076,7 +1216,10 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                               }
                             });
                             
-                            // Načíst vygenerovaný web, pokud existuje
+                            // Načíst všechny verze vygenerovaných webů
+                            await loadGeneratedWebVersions(record.id);
+                            
+                            // Načíst nejnovější verzi
                             try {
                               const { data: generatedWeb } = await supabase
                                 .from('webare_generated_webs')
@@ -1090,16 +1233,19 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                 setGeneratedWebHtml(generatedWeb.html_content);
                                 setGeneratedWebUrl(generatedWeb.public_url);
                                 setGeneratedWebPath(generatedWeb.storage_path);
+                                setSelectedVersionId(generatedWeb.id);
                               } else {
                                 setGeneratedWebHtml(null);
                                 setGeneratedWebUrl(null);
                                 setGeneratedWebPath(null);
+                                setSelectedVersionId(null);
                               }
                             } catch (error) {
                               console.log('No generated web found for this generation');
                               setGeneratedWebHtml(null);
                               setGeneratedWebUrl(null);
                               setGeneratedWebPath(null);
+                              setSelectedVersionId(null);
                             }
                             
                             setActiveTab('results');
@@ -1107,7 +1253,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-2">
+                              <div className="flex items-center gap-2 mb-2 flex-wrap">
                                 <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
                                 {keyInfo.businessName ? (
                                   <h4 className="text-sm font-semibold truncate">
@@ -1123,6 +1269,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                   {record.web_type === 'design_focused' && 'Design'}
                                   {record.web_type === 'ecommerce' && 'E-shop'}
                                 </Badge>
+                                {isAdmin && record.user_id !== user.id && (
+                                  <Badge variant="outline" className="text-xs shrink-0 bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
+                                    {userEmails[record.user_id] || record.user_id.slice(0, 8)}
+                                  </Badge>
+                                )}
                               </div>
                               
                               <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
@@ -1504,6 +1655,114 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
             </CardContent>
           </Card>
         </TabsContent>
+        {isAdmin && (
+          <TabsContent value="all-webs" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="w-5 h-5" />
+                  Všechny vygenerované weby (Admin)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {allWebsLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : allGeneratedWebs.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Globe className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                    <p className="text-muted-foreground">
+                      Zatím nebyly vygenerovány žádné weby
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {allGeneratedWebs.map((web) => {
+                      const generation = web.webare_generations;
+                      const keyInfo = generation ? extractKeyInfo(generation.text_input) : { businessName: null, industry: null, location: null };
+                      
+                      return (
+                        <div
+                          key={web.id}
+                          className="group border rounded-lg p-4 hover:border-blue-300 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-all cursor-pointer"
+                          onClick={() => {
+                            setGeneratedWebHtml(web.html_content);
+                            setGeneratedWebUrl(web.public_url);
+                            setGeneratedWebPath(web.storage_path);
+                            setSelectedVersionId(web.id);
+                            setActiveTab('preview');
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                <Globe className="w-4 h-4 text-blue-600 shrink-0" />
+                                {keyInfo.businessName ? (
+                                  <h4 className="text-sm font-semibold truncate">
+                                    {keyInfo.businessName}
+                                  </h4>
+                                ) : (
+                                  <h4 className="text-sm font-semibold text-muted-foreground">
+                                    Vygenerovaný web
+                                  </h4>
+                                )}
+                                {generation && (
+                                  <Badge variant="secondary" className="text-xs shrink-0">
+                                    {generation.web_type === 'business_identity' && 'Business'}
+                                    {generation.web_type === 'design_focused' && 'Design'}
+                                    {generation.web_type === 'ecommerce' && 'E-shop'}
+                                  </Badge>
+                                )}
+                                <Badge variant="outline" className="text-xs shrink-0 bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
+                                  {userEmails[web.user_id] || web.user_id.slice(0, 8)}
+                                </Badge>
+                              </div>
+                              
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                                {keyInfo.industry && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <Target className="w-3 h-3" />
+                                    {keyInfo.industry}
+                                  </span>
+                                )}
+                                {keyInfo.location && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <Globe className="w-3 h-3" />
+                                    {keyInfo.location}
+                                  </span>
+                                )}
+                                <span className="inline-flex items-center gap-1 shrink-0">
+                                  <History className="w-3 h-3" />
+                                  {new Date(web.created_at).toLocaleDateString('cs-CZ', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 text-right">
+                              <div className="text-sm font-semibold text-blue-600 group-hover:text-blue-700">
+                                {(web.html_size || 0).toLocaleString('cs-CZ')}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                znaků
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
       </Tabs>
 
       {isFullscreenModalOpen && generatedWebHtml && (
@@ -1516,28 +1775,28 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('desktop')}
-                  className="px-3 text-white hover:text-white"
+                  className="px-2 text-white hover:text-white"
+                  title="Desktop (Full-screen)"
                 >
-                  <Monitor className="w-4 h-4 mr-1.5" />
-                  <span className="text-xs">Desktop</span>
+                  <Monitor className="w-4 h-4" />
                 </Button>
                 <Button
                   variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('tablet')}
-                  className="px-3 text-white hover:text-white"
+                  className="px-2 text-white hover:text-white"
+                  title="Tablet (768px)"
                 >
-                  <Tablet className="w-4 h-4 mr-1.5" />
-                  <span className="text-xs">Tablet</span>
+                  <Tablet className="w-4 h-4" />
                 </Button>
                 <Button
                   variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('mobile')}
-                  className="px-3 text-white hover:text-white"
+                  className="px-2 text-white hover:text-white"
+                  title="Mobile (375px)"
                 >
-                  <Smartphone className="w-4 h-4 mr-1.5" />
-                  <span className="text-xs">Mobil</span>
+                  <Smartphone className="w-4 h-4" />
                 </Button>
               </div>
             </div>

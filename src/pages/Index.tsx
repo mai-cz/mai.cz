@@ -4,7 +4,6 @@ import LayoutWrapper from "@/components/LayoutWrapper";
 import HeroSection from "@/components/HeroSection";
 import { Helmet } from "react-helmet";
 
-// Lazy load těžké sekce
 const AgentGrid = lazy(() => import("@/components/AgentGrid"));
 const AcademySection = lazy(() => import("@/components/AcademySection"));
 
@@ -73,16 +72,17 @@ const Index = () => {
       </Helmet>
       
       <LayoutWrapper>
-        <div className="bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+        <div className="bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
           <HeroSection />
           
-          <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
+          <Suspense fallback={<div className="h-64 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
             <AgentGrid />
           </Suspense>
           
-          <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
+          {/* Academy Section - dočasně skryto */}
+          {/* <Suspense fallback={<div className="h-48 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
             <AcademySection />
-          </Suspense>
+          </Suspense> */}
         </div>
       </LayoutWrapper>
     </>

@@ -9,6 +9,44 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Premium glass effect */
+  .glass-effect {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  
+  .glass-effect-dark {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  
+  /* Premium shadow layers */
+  .shadow-premium {
+    box-shadow: 
+      0 1px 2px 0 rgba(0, 0, 0, 0.03),
+      0 2px 4px 0 rgba(0, 0, 0, 0.03),
+      0 4px 8px 0 rgba(0, 0, 0, 0.03),
+      0 8px 16px 0 rgba(0, 0, 0, 0.03);
+  }
+  
+  .shadow-premium-hover {
+    box-shadow: 
+      0 2px 4px 0 rgba(0, 0, 0, 0.04),
+      0 4px 8px 0 rgba(0, 0, 0, 0.04),
+      0 8px 16px 0 rgba(0, 0, 0, 0.04),
+      0 16px 32px 0 rgba(0, 0, 0, 0.06),
+      0 24px 48px 0 rgba(0, 0, 0, 0.08);
+  }
 }
 
 @layer base {
@@ -29,15 +67,20 @@
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.5rem;
+    --border: 240 5.9% 92%;
+    --input: 240 5.9% 92%;
+    --ring: 217 91% 60%;
+    --radius: 0.75rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    
+    /* Jemnější modré odstíny */
+    --blue-50: 214 100% 97%;
+    --blue-600: 217 91% 60%;
+    --blue-700: 217 91% 54%;
   }
 
   .dark {
@@ -57,9 +100,9 @@
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --border: 240 3.7% 18%;
+    --input: 240 3.7% 18%;
+    --ring: 217 91% 60%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -74,6 +117,13 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
   }
 }
 
