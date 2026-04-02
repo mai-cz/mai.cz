@@ -312,7 +312,28 @@ const AgentGrid = () => {
           
           {/* Video Preview - compact */}
           <div className="relative aspect-video bg-gray-50 dark:bg-gray-900 overflow-hidden">
-            {agent.videoUrl ? (
+            {agent.name === "AI Grafik" ? (
+              <div className="flex h-full gap-0.5">
+                <div className="flex-1 bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/sByiQBl3Ty8?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                    title={`${agent.name} - Demo 1`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="flex-1 bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                    title={`${agent.name} - Demo 2`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            ) : agent.videoUrl ? (
               <iframe
                 src={agent.videoShort || agent.videoUrl}
                 title={`${agent.name} - Demo`}
@@ -393,7 +414,7 @@ const AgentGrid = () => {
                 <h3 className="text-base font-semibold text-gray-950 dark:text-white tracking-tight">
                   {agent.name}
                 </h3>
-                <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-0 px-2 py-0.5 text-[10px] font-medium rounded uppercase tracking-wider">
+                <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-0 px-2 py-0.5 text-[10px] font-medium rounded">
                   {agent.category}
                 </Badge>
               </div>
