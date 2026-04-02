@@ -66,7 +66,7 @@ const UserMenu = () => {
       <div className="flex items-center gap-2">
         <Button 
           variant="outline" 
-          className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-medium px-4 h-9 rounded-md transition-all duration-200 text-[13px]"
+          className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-medium px-4 h-9 rounded-lg transition-all duration-200 text-[14px] shadow-sm"
           onClick={() => navigate("/registrace")}
         >
           <Sparkles className="mr-1.5 h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
@@ -74,7 +74,7 @@ const UserMenu = () => {
         </Button>
         
         <Button 
-          className="hidden md:flex bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-4 h-9 rounded-md shadow-sm hover:shadow transition-all duration-200 text-[13px]"
+          className="hidden md:flex bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-4 h-9 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] hover:shadow-[0_2px_4px_0_rgba(0,0,0,0.1)] transition-all duration-200 text-[14px]"
           onClick={() => navigate("/prihlaseni")}
         >
           <User className="mr-1.5 h-3.5 w-3.5" />
@@ -88,8 +88,8 @@ const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="rounded-md h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-800">
-          <Avatar className="h-7 w-7">
+        <Button variant="ghost" className="rounded-lg h-9 w-9 p-0 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200">
+          <Avatar className="h-8 w-8">
             <AvatarImage src={getUserAvatarUrl()} alt="Uživatelský avatar" />
             <AvatarFallback className="bg-gray-900 dark:bg-white text-white dark:text-gray-950 border border-gray-200 dark:border-gray-800 shadow-sm font-medium text-[11px]">
               {getUserInitials()}
