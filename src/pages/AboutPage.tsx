@@ -29,9 +29,9 @@ const AboutPage = () => {
               <div className="container mx-auto px-6 max-w-5xl">
                 <div className="text-center space-y-12">
                   {/* Badge */}
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-blue-100 shadow-sm">
-                    <Sparkles className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm font-medium text-blue-700">Manifest budoucnosti AI</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">✨</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Manifest budoucnosti AI</span>
                   </div>
                   
                   {/* Title */}
@@ -75,9 +75,9 @@ const AboutPage = () => {
             <section className="relative">
               <div className="grid lg:grid-cols-2 gap-16 items-center">
                 <div className="space-y-8">
-                  <div className="inline-flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-50 to-purple-50 rounded-full border border-blue-100">
-                    <Target className="h-5 w-5 text-blue-600" />
-                    <span className="text-sm font-medium text-blue-700">Proč MAI vzniká</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">🎯</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Proč MAI vzniká</span>
                   </div>
                   
                   <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">

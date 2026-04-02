@@ -60,24 +60,24 @@ const UserMenu = () => {
     return user?.user_metadata?.avatar_url || null;
   };
 
-  // Show login/register buttons if user is not logged in - Spotify style
+  // Show login/register buttons if user is not logged in
   if (!user) {
     return (
       <div className="flex items-center gap-2">
         <Button 
           variant="outline" 
-          className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold px-6 h-10 rounded-full transition-all duration-200"
+          className="hidden md:flex border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-medium px-4 h-9 rounded-md transition-all duration-200 text-[13px]"
           onClick={() => navigate("/registrace")}
         >
-          <Sparkles className="mr-2 h-4 w-4 text-slate-700 dark:text-slate-300" />
+          <Sparkles className="mr-1.5 h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
           Zdarma začít
         </Button>
         
         <Button 
-          className="hidden md:flex bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold px-6 h-10 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
+          className="hidden md:flex bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-4 h-9 rounded-md shadow-sm hover:shadow transition-all duration-200 text-[13px]"
           onClick={() => navigate("/prihlaseni")}
         >
-          <User className="mr-2 h-4 w-4" />
+          <User className="mr-1.5 h-3.5 w-3.5" />
           Přihlášení
         </Button>
       </div>
@@ -88,42 +88,42 @@ const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="rounded-full h-10 w-10 p-0 hover:bg-gray-100 dark:hover:bg-gray-800">
-          <Avatar className="h-9 w-9">
+        <Button variant="ghost" className="rounded-md h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Avatar className="h-7 w-7">
             <AvatarImage src={getUserAvatarUrl()} alt="Uživatelský avatar" />
-            <AvatarFallback className="bg-slate-700 dark:bg-slate-600 text-white border-2 border-slate-700 dark:border-slate-600 shadow-sm font-bold">
+            <AvatarFallback className="bg-gray-900 dark:bg-white text-white dark:text-gray-950 border border-gray-200 dark:border-gray-800 shadow-sm font-medium text-[11px]">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <div className="px-2 py-1.5 text-sm text-gray-500 truncate">
+      <DropdownMenuContent align="end" className="w-52 rounded-lg border-gray-200 dark:border-gray-800">
+        <div className="px-2 py-1.5 text-[12px] text-gray-500 dark:text-gray-400 truncate font-normal">
           {user?.email}
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem 
-          className="cursor-pointer"
+          className="cursor-pointer text-[13px] rounded-md"
           onClick={() => navigate("/dashboard")}
         >
-          <Bookmark className="mr-2 h-4 w-4" />
+          <Bookmark className="mr-2 h-3.5 w-3.5" />
           <span>Dashboard</span>
         </DropdownMenuItem>
         <DropdownMenuItem 
-          className="cursor-pointer"
+          className="cursor-pointer text-[13px] rounded-md"
           onClick={() => setIsSettingsOpen(true)}
         >
-          <Settings className="mr-2 h-4 w-4" />
+          <Settings className="mr-2 h-3.5 w-3.5" />
           <span>Nastavení</span>
         </DropdownMenuItem>
         
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="cursor-pointer">
-            <Palette className="mr-2 h-4 w-4" />
+          <DropdownMenuSubTrigger className="cursor-pointer text-[13px] rounded-md">
+            <Palette className="mr-2 h-3.5 w-3.5" />
             <span>Téma</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
+            <DropdownMenuSubContent className="rounded-lg">
               <ThemeToggleMenuItem />
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
@@ -133,10 +133,10 @@ const UserMenu = () => {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem 
-              className="cursor-pointer"
+              className="cursor-pointer text-[13px] rounded-md"
               onClick={() => navigate("/administrace")}
             >
-              <Shield className="mr-2 h-4 w-4" />
+              <Shield className="mr-2 h-3.5 w-3.5" />
               <span>Administrace</span>
             </DropdownMenuItem>
           </>
@@ -144,8 +144,8 @@ const UserMenu = () => {
         
         <DropdownMenuSeparator />
         
-        {/* Verze platformy - jemný, subtilní design */}
-        <div className="px-3 py-2 text-xs text-muted-foreground/70 select-none">
+        {/* Verze platformy */}
+        <div className="px-2 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 select-none">
           <div className="flex items-center justify-center">
             <span className="font-mono tracking-wide opacity-60">
               {formatVersion(getAppVersion())}
@@ -154,10 +154,10 @@ const UserMenu = () => {
         </div>
         
         <DropdownMenuItem 
-          className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
+          className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30 cursor-pointer text-[13px] rounded-md"
           onClick={signOut}
         >
-          <LogOut className="mr-2 h-4 w-4" />
+          <LogOut className="mr-2 h-3.5 w-3.5" />
           <span>Odhlásit se</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

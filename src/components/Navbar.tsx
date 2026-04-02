@@ -35,7 +35,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="py-3 border-b border-gray-200/20 dark:border-gray-800/30 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl sticky top-0 z-40 shadow-sm" role="navigation" aria-label="Hlavní navigace">
+    <nav className="py-3 border-b border-gray-200/50 dark:border-gray-800/50 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md sticky top-0 z-40" role="navigation" aria-label="Hlavní navigace">
       <div className="container flex items-center justify-between">
         {/* Logo vlevo */}
         <div className="flex items-center gap-2">
@@ -43,21 +43,21 @@ const Navbar = () => {
         </div>
         
         {/* Desktop menu uprostřed (bez vyhledávání) */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden md:flex items-center gap-1">
           <DesktopNavMenu menuItems={menuItems} isAdmin={isAdmin} />
         </div>
         
         {/* Pravá část: Dashboard + Notifikace + UserMenu */}
-        <div className="flex items-center gap-3 w-[380px] justify-end">
+        <div className="flex items-center gap-2 w-[380px] justify-end">
           {/* Dashboard Button (Desktop) - pouze pro přihlášené uživatele */}
           {user && (
             <div className="hidden md:block">
               <Button 
                 onClick={() => navigate("/dashboard")}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold px-5 py-2 h-10 rounded-full shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-4 h-9 rounded-md shadow-sm hover:shadow transition-all duration-200 text-[13px]"
                 size="sm"
               >
-                <LayoutDashboard className="mr-2 h-4 w-4" />
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" />
                 Dashboard
               </Button>
             </div>
@@ -81,10 +81,10 @@ const Navbar = () => {
               <>
                 <Button 
                   onClick={() => navigate("/dashboard")}
-                  className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-9 w-9 p-0 shadow-sm"
+                  className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md h-8 w-8 p-0 shadow-sm"
                   size="sm"
                 >
-                  <LayoutDashboard className="h-4 w-4" />
+                  <LayoutDashboard className="h-3.5 w-3.5" />
                 </Button>
                 <NotificationDropdown />
                 <UserMenu />
@@ -92,10 +92,10 @@ const Navbar = () => {
             ) : (
               <Button 
                 size="sm" 
-                className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-9 px-4 font-medium shadow-sm"
+                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md h-8 px-3 font-medium shadow-sm text-[12px]"
                 onClick={() => navigate("/prihlaseni")}
               >
-                <Home className="mr-1.5 h-4 w-4" />
+                <Home className="mr-1 h-3.5 w-3.5" />
                 Přihlášení
               </Button>
             )}

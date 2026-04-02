@@ -55,9 +55,9 @@ const WebRedesignPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-semibold mb-8">
-              <Sparkles className="h-4 w-4" />
-              <span>Redesign webu poháněný AI</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50 mb-8">
+              <span className="text-base">🎨</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Redesign webu poháněný AI</span>
             </div>
             
             <h1 className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter mb-8 leading-[0.9]">

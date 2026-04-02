@@ -362,9 +362,9 @@ const PlatformPage = () => {
                   transition={{ duration: 0.5, ease: "easeOut" }}
                   className="text-center mb-16"
                 >
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-8 text-[12px] text-gray-700 dark:text-gray-300">
-                    <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium">Adaptivní AI platforma</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">⚡</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Adaptivní AI platforma</span>
                   </div>
                   
                   <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-semibold text-gray-950 dark:text-white mb-6 leading-[1.1] tracking-[-0.03em]">
@@ -518,9 +518,9 @@ const PlatformPage = () => {
               <div className="max-w-6xl mx-auto">
                 {/* Header */}
                 <div className="mb-10">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-6 text-[12px] text-gray-700 dark:text-gray-300">
-                    <Briefcase className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium">Pro profesionály</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">💼</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Pro profesionály</span>
                   </div>
                   <h3 className="text-[2rem] sm:text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-gray-950 dark:text-white mb-3 leading-[1.2] tracking-[-0.03em]">
                     Pro každou profesi
@@ -709,9 +709,9 @@ const PlatformPage = () => {
                 
                 {/* Header */}
                 <div className="mb-10">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-6 text-[12px] text-gray-700 dark:text-gray-300">
-                    <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium">Inteligentní výběr modelu</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">🧠</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Inteligentní výběr modelu</span>
                   </div>
                   
                   <h2 className="text-[2rem] sm:text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-gray-950 dark:text-white mb-3 leading-[1.2] tracking-[-0.03em]">
@@ -802,9 +802,9 @@ const PlatformPage = () => {
               <div className="max-w-6xl mx-auto">
                 {/* Header */}
                 <div className="mb-10">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-6 text-[12px] text-gray-700 dark:text-gray-300">
-                    <Users className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium">AI Zaměstnanci</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">👥</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">AI Zaměstnanci</span>
                   </div>
                   <h2 className="text-[2rem] sm:text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-gray-950 dark:text-white mb-3 leading-[1.2] tracking-[-0.03em]">
                     Práci za vás udělají AI zaměstnanci
@@ -1178,9 +1178,9 @@ const PlatformPage = () => {
                 </div>
 
                 <div className="text-center mt-10 pt-6 border-t border-gray-200 dark:border-gray-800">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-6 text-[12px] text-gray-700 dark:text-gray-300">
-                    <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium">Začněte zdarma</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base">✨</span>
+                    <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Začněte zdarma</span>
                   </div>
                   
                   <h3 className="text-xl sm:text-2xl font-semibold text-gray-950 dark:text-white mb-3 leading-tight tracking-[-0.02em]">
@@ -1220,9 +1220,9 @@ const PlatformPage = () => {
           <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
             <div className="container mx-auto px-4 sm:px-6 md:px-8">
               <div className="max-w-3xl mx-auto text-center">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-6 text-[12px] text-gray-700 dark:text-gray-300">
-                  <Rocket className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                  <span className="font-medium">Začněte dnes</span>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                  <span className="text-base">🚀</span>
+                  <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Začněte dnes</span>
                 </div>
                 
                 <h2 className="text-[2rem] sm:text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-gray-950 dark:text-white mb-3 leading-[1.2] tracking-[-0.03em]">

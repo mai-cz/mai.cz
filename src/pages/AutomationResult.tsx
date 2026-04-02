@@ -452,9 +452,9 @@ const AutomationResult = () => {
                 </div>
 
                 {/* AI Badge */}
-                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 px-4 py-2 rounded-full text-sm font-semibold text-purple-700 shadow-md">
-                  <Brain className="h-4 w-4" />
-                  Analýza na Mai.cz
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                  <span className="text-base">🧠</span>
+                  <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Analýza na Mai.cz</span>
                 </div>
               </CardContent>
             </Card>

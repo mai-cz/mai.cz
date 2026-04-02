@@ -161,13 +161,13 @@ const PricingPage = () => {
           {/* Subtle radial gradient for depth */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
           
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 relative z-10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-12 sm:py-14 md:py-16 relative z-10">
             <div className="text-center">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-5 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
-                <Sparkles className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-4 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-base">💎</span>
                 <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Transparentní ceník</span>
               </div>
-              <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.1]">
+              <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl font-semibold text-gray-950 dark:text-white mb-3.5 tracking-[-0.03em] leading-[1.1]">
                 Jednoduché cenové plány
               </h1>
               <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-normal leading-relaxed">
@@ -178,9 +178,9 @@ const PricingPage = () => {
         </div>
 
         {/* Cenové plány */}
-        <div className="bg-transparent py-12 sm:py-16">
+        <div className="bg-transparent py-10 sm:py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {plans.map((plan) => {
                 const IconComponent = plan.icon;
                 const isPopular = plan.badge === 'Nejoblíbenější';
@@ -275,7 +275,7 @@ const PricingPage = () => {
             </div>
             
             {/* CTA tlačítko */}
-            <div className="text-center mt-10">
+            <div className="text-center mt-8">
               <Button 
                 onClick={() => navigate('/registrace')}
                 className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-10 text-[13px] rounded-md shadow-sm hover:shadow transition-all"
@@ -283,7 +283,7 @@ const PricingPage = () => {
                 Vyzkoušet platformu
                 <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
-              <p className="text-gray-600 dark:text-gray-400 text-[13px] mt-3 font-normal">
+              <p className="text-gray-600 dark:text-gray-400 text-[13px] mt-2.5 font-normal">
                 Začněte s 50 kredity zdarma
               </p>
             </div>
@@ -291,14 +291,14 @@ const PricingPage = () => {
         </div>
 
         {/* Jak fungují kredity */}
-        <div className="bg-transparent py-12 sm:py-16 border-t border-gray-200/50 dark:border-gray-800/50">
+        <div className="bg-transparent py-10 sm:py-12 border-t border-gray-200/50 dark:border-gray-800/50">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
-            <div className="text-center mb-10">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-4 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
-                <Coins className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-3.5 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-base">🪙</span>
                 <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Systém kreditů</span>
               </div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-2.5 tracking-[-0.02em]">
                 Jak fungují kredity?
               </h2>
               <p className="text-[15px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
@@ -307,7 +307,7 @@ const PricingPage = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-8">
               {creditExamples.map((example, index) => (
                 <Card key={index} className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-all duration-200 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
                   <CardContent className="p-4">
@@ -324,7 +324,7 @@ const PricingPage = () => {
             </div>
 
             {/* Vysvětlení systému */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
               <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3 mb-3">
@@ -378,10 +378,10 @@ const PricingPage = () => {
         </div>
 
         {/* FAQ sekce */}
-        <div className="bg-transparent py-12 sm:py-16 border-t border-gray-200/50 dark:border-gray-800/50">
+        <div className="bg-transparent py-10 sm:py-12 border-t border-gray-200/50 dark:border-gray-800/50">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
-            <div className="text-center mb-10">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
+            <div className="text-center mb-8">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-2.5 tracking-[-0.02em]">
                 Často kladené otázky
               </h2>
               <p className="text-[15px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
@@ -389,7 +389,7 @@ const PricingPage = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
                 <CardContent className="p-5">
                   <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
@@ -467,30 +467,30 @@ const PricingPage = () => {
 
         {/* Finální CTA */}
         <div className="bg-transparent border-t border-gray-200/50 dark:border-gray-800/50">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-900 to-gray-800 dark:from-white dark:to-gray-50 text-white dark:text-gray-950 mb-5 shadow-sm">
-              <Sparkles className="h-3.5 w-3.5" />
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-12 sm:py-14 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-900 to-gray-800 dark:from-white dark:to-gray-50 text-white dark:text-gray-950 mb-4 shadow-sm border border-gray-800/50 dark:border-gray-200/50">
+              <span className="text-base">✨</span>
               <span className="text-[12px] font-medium tracking-[-0.01em]">Připraveni začít?</span>
             </div>
             
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.02em]">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
               Vstupte do platformy ještě dnes
             </h2>
-            <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto font-normal leading-relaxed">
+            <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto font-normal leading-relaxed">
               Zaregistrujte se a získejte 50 kreditů zdarma. Můžete začít hned a upgrade provést kdykoliv.
             </p>
             
-            <div className="mb-8">
+            <div className="mb-6">
               <Button 
                 onClick={() => navigate('/registrace')}
-                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-11 text-[14px] rounded-md shadow-sm hover:shadow transition-all"
+                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-10 text-[13px] rounded-md shadow-sm hover:shadow transition-all"
               >
                 Vstoupit do platformy
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-5">
               <div className="flex items-center gap-1.5">
                 <div className="w-1 h-1 rounded-full bg-gray-900 dark:bg-white"></div>
                 <span className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Bez závazků</span>

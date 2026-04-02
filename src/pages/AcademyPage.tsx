@@ -163,9 +163,9 @@ const AcademyPage = () => {
             </div>
             
             <div className="mb-16 text-center">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
-                <GraduationCap className="h-4 w-4 text-agent-purple" />
-                <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-4 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-base">🎓</span>
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">AI Akademie</span>
               </div>
               <h1 className="text-4xl font-bold mb-4 text-gray-800">AI Akademie</h1>
               <Skeleton className="h-5 w-3/4 mx-auto mb-4" />
@@ -211,9 +211,9 @@ const AcademyPage = () => {
       <main className="flex-grow py-16 bg-white">
         <div className="container max-w-7xl">
           <div className="mb-16 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 mb-4 border border-slate-100">
-              <GraduationCap className="h-4 w-4 text-agent-purple" />
-              <span className="text-sm font-medium text-gray-700">AI Akademie</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-4 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+              <span className="text-base">🎓</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">AI Akademie</span>
             </div>
             <h1 className="text-4xl font-bold mb-4 text-gray-800">AI Akademie</h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">Vzdělávejte se v oblasti umělé inteligence prostřednictvím našich kurzů, návodů a průvodců</p>

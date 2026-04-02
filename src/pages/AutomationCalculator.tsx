@@ -347,15 +347,10 @@ const AutomationCalculator = () => {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 px-6 py-3 rounded-full text-sm font-semibold mb-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50 mb-8"
             >
-              <motion.div
-                animate={{ rotate: [0, 15, -15, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <AlertTriangle className="h-4 w-4 text-red-600" />
-              </motion.div>
-              <span className="text-red-700">⚡ AI Analyzátor rizik</span>
+              <span className="text-base">⚡</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">AI Analyzátor rizik</span>
             </motion.div>
             
             {/* Hlavní nadpis */}

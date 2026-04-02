@@ -87,16 +87,16 @@ const HeroSection = () => {
       {/* Subtle radial gradient for depth */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
       
-      <div className="container px-4 sm:px-6 md:px-8 relative z-10 pt-20 sm:pt-24 md:pt-28 lg:pt-32 pb-20 sm:pb-24 md:pb-28">
+      <div className="container px-4 sm:px-6 md:px-8 relative z-10 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-20 sm:pb-24 md:pb-28">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-8 text-[12px] text-gray-700 dark:text-gray-300"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50"
           >
-            <Sparkles className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-            <span className="font-medium">Vaši noví digitální zaměstnanci</span>
+            <span className="text-base">🤖</span>
+            <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Vaši noví digitální zaměstnanci</span>
           </motion.div>
           
           <motion.h1 

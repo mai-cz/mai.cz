@@ -16,9 +16,9 @@ const CookiesPage = () => {
       <main className="container px-4 py-12 mx-auto">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 backdrop-blur-sm shadow-sm mb-6 border border-orange-100">
-              <Cookie className="h-5 w-5 text-orange-600" />
-              <span className="text-sm font-medium text-gray-700">Cookie Policy</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm mb-6 border border-gray-200/50 dark:border-gray-800/50">
+              <span className="text-base">🍪</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Cookie Policy</span>
             </div>
             <h1 className="text-4xl font-bold mb-4 text-gray-900 dark:text-foreground">Zásady použití cookies</h1>
             <p className="text-gray-600 dark:text-muted-foreground max-w-2xl mx-auto">
