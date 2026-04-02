@@ -218,7 +218,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     }
   };
 
-  // Spotify-style Agent Card Component
+  // Agent Card Component
   const AgentSection = ({ agent, index }: { agent: any; index: number }) => {
     const isEven = index % 2 === 0;
     const agentFeatures = getAgentFeatures(agent);
@@ -226,33 +226,33 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     
     return (
       <motion.section
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
         viewport={{ once: true }}
-        className="py-16"
+        className="py-12"
       >
-        <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="max-w-7xl mx-auto">
-            <div className={`grid lg:grid-cols-2 gap-12 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
+        <div className="container mx-auto px-4 sm:px-6 md:px-8">
+          <div className="max-w-6xl mx-auto">
+            <div className={`grid lg:grid-cols-2 gap-10 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
               
               {/* Content */}
               <div className={!isEven ? 'lg:col-start-2' : ''}>
-                <div className="flex items-center gap-3 mb-6">
-                  <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border-0 px-3 py-1 text-xs font-medium rounded-full">
+                <div className="flex items-center gap-2 mb-5">
+                  <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0 px-2.5 py-1 text-[11px] font-medium rounded">
                     {getCategoryEmoji(agent.category)} {agent.category}
                   </Badge>
                   {agent.rating && (
-                    <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <div className="flex items-center gap-1 text-[12px] text-gray-600 dark:text-gray-400">
+                      <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
                       <span className="font-medium">{agent.rating}</span>
                     </div>
                   )}
                 </div>
                 
-                <div className="flex items-center gap-4 mb-5">
+                <div className="flex items-center gap-3 mb-4">
                   {(agent.name === "AI Grafik" || agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-sm">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden shadow-sm">
                       <img 
                         src={
                           agent.name === "AI Grafik" ? "/ai-grafik.png" :
@@ -267,24 +267,24 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                       />
                     </div>
                   )}
-                  <h2 className="text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-gray-950 dark:text-white tracking-[-0.02em] leading-tight">
                     {agent.name}
                   </h2>
                 </div>
                 
-                <p className="text-lg text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
+                <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-6 leading-relaxed font-normal">
                   {agent.description}
                 </p>
 
                 {/* Real utility info from database */}
-                <div className="mb-8 space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
+                <div className="mb-6 space-y-5">
+                  <div className="grid md:grid-cols-2 gap-5">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Klíčové funkce</h4>
-                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                      <h4 className="text-[13px] font-medium text-gray-900 dark:text-white mb-2.5 tracking-[-0.01em]">Klíčové funkce</h4>
+                      <ul className="text-[13px] text-gray-600 dark:text-gray-400 space-y-1.5 font-normal">
                         {agentFeatures.slice(0, 3).map((func, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle className="h-4 w-4 text-green-500 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                            <CheckCircle className="h-3.5 w-3.5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                             <span>{func}</span>
                           </li>
                         ))}
@@ -292,11 +292,11 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                     </div>
                     
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Výstupy</h4>
-                      <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                      <h4 className="text-[13px] font-medium text-gray-900 dark:text-white mb-2.5 tracking-[-0.01em]">Výstupy</h4>
+                      <ul className="text-[13px] text-gray-600 dark:text-gray-400 space-y-1.5 font-normal">
                         {agentOutputs.slice(0, 3).map((output, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <div className="h-1.5 w-1.5 bg-blue-500 rounded-full flex-shrink-0 mt-2"></div>
+                            <div className="h-1.5 w-1.5 bg-blue-500 rounded-full flex-shrink-0 mt-1.5"></div>
                             <span>{output}</span>
                           </li>
                         ))}
@@ -305,55 +305,54 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                   </div>
                 </div>
 
-                {/* Value metrics - Spotify cards style */}
-                <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
-                    <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400 mb-2" />
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
+                {/* Value metrics */}
+                <div className="grid grid-cols-3 gap-3 mb-6">
+                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
+                    <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mb-1.5" />
+                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
                       {agent.timeSavingsPerMonth}h
                     </div>
-                    <div className="text-xs text-gray-600 dark:text-gray-400">měsíčně</div>
+                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">měsíčně</div>
                   </div>
                   
-                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
-                    <span className="text-xl font-bold text-blue-600 dark:text-blue-400 mb-2 block">Kč</span>
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
+                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
+                    <span className="text-base font-semibold text-blue-600 dark:text-blue-400 mb-1.5 block">Kč</span>
+                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
                       {agent.moneySavingsPerMonth.toLocaleString()}
                     </div>
-                    <div className="text-xs text-gray-600 dark:text-gray-400">úspora</div>
+                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">úspora</div>
                   </div>
                   
-                  <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
-                    <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400 mb-2" />
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-0.5">
+                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
+                    <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400 mb-1.5" />
+                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
                       {agent.roi}%
                     </div>
-                    <div className="text-xs text-gray-600 dark:text-gray-400">ROI</div>
+                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">ROI</div>
                   </div>
                 </div>
 
-                {/* CTA - Spotify button style */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                {/* CTA */}
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <Button 
-                    size="lg" 
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-full h-14 font-semibold shadow-sm hover:shadow-md transition-all"
+                    className="flex-1 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md h-10 font-medium text-[13px] shadow-sm hover:shadow transition-all"
                     onClick={handleTryAgent}
                   >
-                    <PlayCircle className="h-5 w-5 mr-2" />
+                    <PlayCircle className="h-4 w-4 mr-1.5" />
                     Vyzkoušet zdarma
                   </Button>
                   <Link to={`/agenti/${agent.slug}`} className="flex-1">
-                    <Button variant="outline" size="lg" className="w-full h-14 rounded-full border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 font-semibold transition-colors">
+                    <Button variant="outline" className="w-full h-10 rounded-md border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-medium text-[13px] transition-colors">
                       Více detailů
                     </Button>
                   </Link>
                 </div>
               </div>
 
-              {/* Visual placeholder / Video preview - Spotify card style */}
+              {/* Visual placeholder / Video preview */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
                 {(agent.name === "AI Grafik" || agent.name === "Monstera Agent") ? (
-                  <div className="aspect-video rounded-2xl overflow-hidden shadow-lg bg-gray-100 dark:bg-gray-800">
+                  <div className="aspect-video rounded-lg overflow-hidden shadow-md border border-gray-200/80 dark:border-gray-800/80 bg-gradient-to-br from-gray-900 to-black">
                     <iframe
                       src={
                         agent.name === "AI Grafik" 
@@ -367,10 +366,10 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                     />
                   </div>
                 ) : (
-                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800/50 dark:to-gray-700/50 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow">
+                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800/50 dark:to-gray-850/30 rounded-lg flex items-center justify-center shadow-md border border-gray-200/80 dark:border-gray-800/80">
                     <div className="text-center">
-                      <div className="text-7xl mb-3 opacity-80">{getCategoryEmoji(agent.category)}</div>
-                      <div className="text-gray-600 dark:text-gray-400 font-medium text-sm">Demo ukázka</div>
+                      <div className="text-6xl mb-2 opacity-70">{getCategoryEmoji(agent.category)}</div>
+                      <div className="text-gray-600 dark:text-gray-400 font-medium text-[12px]">Demo ukázka</div>
                     </div>
                   </div>
                 )}
@@ -382,30 +381,30 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     );
   };
 
-  // Loading state - Spotify style
+  // Loading state
   if (loading) {
     return (
-      <section className="bg-white dark:bg-gray-950 py-16">
-        <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="max-w-7xl mx-auto space-y-16">
+      <section className="bg-transparent py-12">
+        <div className="container mx-auto px-4 sm:px-6 md:px-8">
+          <div className="max-w-6xl mx-auto space-y-12">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="grid lg:grid-cols-2 gap-12 items-center">
-                  <div className="space-y-6">
-                    <Skeleton className="h-8 w-32 rounded-full" />
-                    <Skeleton className="h-14 w-3/4" />
-                    <Skeleton className="h-20 w-full" />
-                    <div className="grid grid-cols-3 gap-4">
-                      <Skeleton className="h-24 w-full rounded-2xl" />
-                      <Skeleton className="h-24 w-full rounded-2xl" />
-                      <Skeleton className="h-24 w-full rounded-2xl" />
+                <div className="grid lg:grid-cols-2 gap-10 items-center">
+                  <div className="space-y-5">
+                    <Skeleton className="h-6 w-28 rounded" />
+                    <Skeleton className="h-10 w-3/4" />
+                    <Skeleton className="h-16 w-full" />
+                    <div className="grid grid-cols-3 gap-3">
+                      <Skeleton className="h-20 w-full rounded-lg" />
+                      <Skeleton className="h-20 w-full rounded-lg" />
+                      <Skeleton className="h-20 w-full rounded-lg" />
                     </div>
-                    <div className="flex gap-3">
-                      <Skeleton className="h-14 flex-1 rounded-full" />
-                      <Skeleton className="h-14 flex-1 rounded-full" />
+                    <div className="flex gap-2.5">
+                      <Skeleton className="h-10 flex-1 rounded-md" />
+                      <Skeleton className="h-10 flex-1 rounded-md" />
                     </div>
                   </div>
-                  <Skeleton className="aspect-video w-full rounded-2xl" />
+                  <Skeleton className="aspect-video w-full rounded-lg" />
                 </div>
               </div>
             ))}
@@ -415,19 +414,19 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     );
   }
 
-  // No agents found - Spotify style
+  // No agents found
   if (filteredAgents.length === 0) {
     return (
-      <section className="bg-white dark:bg-gray-950 py-32">
-        <div className="container mx-auto px-6 sm:px-8 lg:px-12">
+      <section className="bg-transparent py-20">
+        <div className="container mx-auto px-4 sm:px-6 md:px-8">
           <div className="text-center max-w-md mx-auto">
-            <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Search className="h-10 w-10 text-gray-400" />
+            <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <Search className="h-7 w-7 text-gray-400" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2 tracking-[-0.01em]">
               Žádní agenti nenalezeni
             </h3>
-            <p className="text-base text-gray-600 dark:text-gray-400">
+            <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
               Zkuste upravit vyhledávací kritéria nebo filtery.
             </p>
           </div>
@@ -443,27 +442,26 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
         <AgentSection key={agent.id} agent={agent} index={index} />
       ))}
       
-      {/* Auth Modal - Spotify style */}
+      {/* Auth Modal */}
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
-        <DialogContent className="sm:max-w-md border-0 bg-white dark:bg-gray-900 rounded-3xl p-0">
-          <div className="p-10">
-            <DialogHeader className="text-center mb-8">
-              <DialogTitle className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <DialogContent className="sm:max-w-md border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-lg p-0">
+          <div className="p-8">
+            <DialogHeader className="text-center mb-6">
+              <DialogTitle className="text-xl font-semibold text-gray-900 dark:text-white mb-1.5 tracking-[-0.01em]">
                 Začněte zdarma
               </DialogTitle>
-              <DialogDescription className="text-base text-gray-600 dark:text-gray-400">
+              <DialogDescription className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                 Vytvořte si účet a vyzkoušejte AI agenty
               </DialogDescription>
             </DialogHeader>
 
             {!showRegistrationForm ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <Button
                   onClick={handleGoogleAuth}
-                  className="w-full h-14 bg-white border-2 border-gray-200 text-gray-900 hover:border-gray-300 hover:bg-gray-50 rounded-full font-semibold transition-all"
-                  size="lg"
+                  className="w-full h-10 bg-white border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md font-medium text-[13px] transition-all"
                 >
-                  <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -474,50 +472,48 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                 
                 <div className="relative py-2">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200 dark:border-gray-700" />
+                    <div className="w-full border-t border-gray-200 dark:border-gray-800" />
                   </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-3 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 font-medium">nebo</span>
+                  <div className="relative flex justify-center text-[12px]">
+                    <span className="px-2 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 font-normal">nebo</span>
                   </div>
                 </div>
                 
                 <Button
                   onClick={() => setShowRegistrationForm(true)}
-                  className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold shadow-sm hover:shadow-md transition-all"
-                  size="lg"
+                  className="w-full h-10 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md font-medium text-[13px] shadow-sm hover:shadow transition-all"
                 >
                   Vytvořit účet emailem
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleRegistration} className="space-y-5">
+              <form onSubmit={handleRegistration} className="space-y-4">
                 <div>
-                  <Label htmlFor="email" className="text-sm font-semibold text-gray-900 dark:text-white">Email</Label>
+                  <Label htmlFor="email" className="text-[13px] font-medium text-gray-900 dark:text-white">Email</Label>
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="mt-2 h-12 rounded-xl border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
+                    className="mt-1.5 h-9 text-[13px] rounded-md border-gray-300 dark:border-gray-700 focus:ring-1 focus:ring-gray-400"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="password" className="text-sm font-semibold text-gray-900 dark:text-white">Heslo</Label>
+                  <Label htmlFor="password" className="text-[13px] font-medium text-gray-900 dark:text-white">Heslo</Label>
                   <Input
                     id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="mt-2 h-12 rounded-xl border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-blue-500"
+                    className="mt-1.5 h-9 text-[13px] rounded-md border-gray-300 dark:border-gray-700 focus:ring-1 focus:ring-gray-400"
                   />
                 </div>
                 <Button
                   type="submit"
                   disabled={isRegistering}
-                  className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold shadow-sm hover:shadow-md transition-all"
-                  size="lg"
+                  className="w-full h-10 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md font-medium text-[13px] shadow-sm hover:shadow transition-all"
                 >
                   {isRegistering ? "Vytváření účtu..." : "Vytvořit účet"}
                 </Button>
@@ -525,7 +521,7 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                   type="button"
                   onClick={() => setShowRegistrationForm(false)}
                   variant="ghost"
-                  className="w-full h-12 rounded-full font-semibold"
+                  className="w-full h-9 rounded-md font-medium text-[13px]"
                 >
                   Zpět
                 </Button>

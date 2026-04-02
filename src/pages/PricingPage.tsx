@@ -151,30 +151,36 @@ const PricingPage = () => {
       </Helmet>
       
       <LayoutWrapper>
-      <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+      <div className="min-h-screen bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
         
-        {/* Hero sekce - Spotify clean */}
-        <div className="bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        {/* Hero sekce */}
+        <div className="bg-transparent border-b border-gray-200/50 dark:border-gray-800/50 relative overflow-hidden">
+          {/* Subtle grid pattern */}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+          
+          {/* Subtle radial gradient for depth */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+          
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 relative z-10">
             <div className="text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
-                <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">Transparentní ceník</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-5 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <Sparkles className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Transparentní ceník</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
+              <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.1]">
                 Jednoduché cenové plány
               </h1>
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-normal leading-relaxed">
                 Vyberte si plán podle vašich potřeb. Nevyužité kredity se přenášejí.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Cenové plány - Spotify style */}
-        <div className="bg-gray-50 dark:bg-gray-900 py-16 sm:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        {/* Cenové plány */}
+        <div className="bg-transparent py-12 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {plans.map((plan) => {
                 const IconComponent = plan.icon;
                 const isPopular = plan.badge === 'Nejoblíbenější';
@@ -183,81 +189,81 @@ const PricingPage = () => {
                 return (
                   <Card 
                     key={plan.id} 
-                    className={`relative group hover:shadow-lg transition-all duration-200 ${
-                      isPopular || isRecommended ? 'ring-2 ring-blue-500 dark:ring-blue-600' : ''
-                    } bg-white dark:bg-gray-900 shadow-md border-0 rounded-2xl`}
+                    className={`relative group hover:shadow-md transition-all duration-200 ${
+                      isPopular || isRecommended ? 'ring-1 ring-gray-900 dark:ring-white' : ''
+                    } bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg`}
                   >
                     {plan.badge && (
-                      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                      <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
                         <Badge 
-                          className="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white rounded-full"
+                          className="px-2.5 py-1 text-[11px] font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-950 rounded shadow-sm"
                         >
                           {plan.badge}
                         </Badge>
                       </div>
                     )}
                     
-                    <CardHeader className="text-center pb-6 pt-8">
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-600 flex items-center justify-center mb-4">
-                        <IconComponent className="h-7 w-7 text-white" />
+                    <CardHeader className="text-center pb-5 pt-6">
+                      <div className="w-11 h-11 mx-auto rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center mb-3.5 shadow-sm">
+                        <IconComponent className="h-5 w-5 text-white dark:text-gray-950" />
                       </div>
                       
-                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                      <CardTitle className="text-[17px] font-semibold text-gray-950 dark:text-white mb-1.5 tracking-[-0.01em]">
                         {plan.name}
                       </CardTitle>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 mb-4 font-normal">
                         {plan.description}
                       </p>
                       
-                      <div className="mb-5">
+                      <div className="mb-4">
                         <div className="flex items-baseline justify-center gap-1">
-                          <span className="text-4xl font-bold text-gray-900 dark:text-white">
+                          <span className="text-3xl font-semibold text-gray-950 dark:text-white tracking-[-0.02em]">
                             {plan.price === 0 ? '0' : `${plan.price},-`}
                           </span>
-                          <span className="text-gray-600 dark:text-gray-400 text-lg">
+                          <span className="text-gray-600 dark:text-gray-400 text-[15px] font-normal">
                             {plan.price !== 0 ? 'Kč' : ''}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">
+                        <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1 font-normal">
                           {plan.period}
                         </p>
                       </div>
 
-                      {/* Kredity - Spotify clean */}
-                      <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                        <div className="flex items-center justify-center gap-2 mb-1.5">
-                          <Coins className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          <span className="font-bold text-lg text-gray-900 dark:text-white">
+                      {/* Kredity */}
+                      <div className="p-3 bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 rounded-md border border-gray-200/50 dark:border-gray-800/50">
+                        <div className="flex items-center justify-center gap-1.5 mb-1">
+                          <Coins className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
+                          <span className="font-semibold text-base text-gray-900 dark:text-white tracking-[-0.01em]">
                             {plan.credits.toLocaleString()}
                           </span>
-                          <span className="text-gray-600 dark:text-gray-400 text-xs">kreditů</span>
+                          <span className="text-gray-600 dark:text-gray-400 text-[11px] font-normal">kreditů</span>
                         </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400 text-center font-normal">
                           {plan.creditsReset}
                         </p>
                       </div>
                     </CardHeader>
 
-                    <CardContent className="pt-0 pb-6">
-                      <div className="space-y-2.5">
+                    <CardContent className="pt-0 pb-5">
+                      <div className="space-y-2">
                         {plan.features.slice(0, 4).map((feature, index) => (
-                          <div key={index} className="flex items-center gap-2.5">
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
-                            <span className="text-sm text-gray-700 dark:text-gray-300">
+                          <div key={index} className="flex items-center gap-2">
+                            <div className="w-1 h-1 rounded-full bg-gray-900 dark:bg-white flex-shrink-0"></div>
+                            <span className="text-[13px] text-gray-700 dark:text-gray-300 font-normal">
                               {feature}
                             </span>
                           </div>
                         ))}
                         {plan.features.length > 4 && (
-                          <div className="text-center pt-2">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">+ {plan.features.length - 4} dalších</span>
+                          <div className="text-center pt-1.5">
+                            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">+ {plan.features.length - 4} dalších</span>
                           </div>
                         )}
                       </div>
 
                       {plan.id === 'free' && (
-                        <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                          <p className="text-xs text-gray-700 dark:text-gray-300 text-center font-medium">
+                        <div className="mt-3.5 p-2.5 bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 rounded-md border border-gray-200/50 dark:border-gray-800/50">
+                          <p className="text-[11px] text-gray-700 dark:text-gray-300 text-center font-normal">
                             Ideální pro vyzkoušení
                           </p>
                         </div>
@@ -268,87 +274,87 @@ const PricingPage = () => {
               })}
             </div>
             
-            {/* CTA tlačítko - Spotify style */}
-            <div className="text-center mt-12">
+            {/* CTA tlačítko */}
+            <div className="text-center mt-10">
               <Button 
                 onClick={() => navigate('/registrace')}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-10 h-14 text-base rounded-full shadow-sm hover:shadow-md transition-all"
+                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-10 text-[13px] rounded-md shadow-sm hover:shadow transition-all"
               >
                 Vyzkoušet platformu
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
-              <p className="text-gray-600 dark:text-gray-400 text-sm mt-4">
+              <p className="text-gray-600 dark:text-gray-400 text-[13px] mt-3 font-normal">
                 Začněte s 50 kredity zdarma
               </p>
             </div>
           </div>
         </div>
 
-        {/* Jak fungují kredity - Spotify clean */}
-        <div className="bg-white dark:bg-gray-950">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div className="text-center mb-12 sm:mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
-                <Coins className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">Systém kreditů</span>
+        {/* Jak fungují kredity */}
+        <div className="bg-transparent py-12 sm:py-16 border-t border-gray-200/50 dark:border-gray-800/50">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-4 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <Coins className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Systém kreditů</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
                 Jak fungují kredity?
               </h2>
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-[15px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
                 Každá AI funkce spotřebuje určitý počet kreditů podle složitosti úkolu. 
                 U placených plánů se nevyužité kredity přenášejí do dalšího měsíce.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
               {creditExamples.map((example, index) => (
-                <Card key={index} className="bg-gray-50 dark:bg-gray-900 hover:shadow-lg transition-all duration-200 shadow-md border-0 rounded-2xl group">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-bold text-gray-900 dark:text-white text-lg group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{example.action}</h3>
-                      <Badge className="bg-blue-600 text-white text-xs px-2.5 py-1 font-semibold rounded-full">
+                <Card key={index} className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-all duration-200 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-medium text-gray-950 dark:text-white text-[15px] tracking-[-0.01em]">{example.action}</h3>
+                      <Badge className="bg-gray-900 dark:bg-white text-white dark:text-gray-950 text-[11px] px-2 py-0.5 font-medium rounded">
                         {example.credits}
                       </Badge>
                     </div>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{example.description}</p>
+                    <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">{example.description}</p>
                   </CardContent>
                 </Card>
               ))}
             </div>
 
-            {/* Vysvětlení systému - Spotify clean */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mb-12">
-              <Card className="bg-gray-50 dark:bg-gray-900 shadow-md border-0 rounded-2xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center">
-                      <Star className="h-6 w-6 text-white" />
+            {/* Vysvětlení systému */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center shadow-sm">
+                      <Star className="h-5 w-5 text-white dark:text-gray-950" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900 dark:text-white text-lg">Free plán</h3>
-                      <p className="text-blue-600 dark:text-blue-400 font-medium text-sm">50 kreditů měsíčně</p>
+                      <h3 className="font-medium text-gray-950 dark:text-white text-[15px] tracking-[-0.01em]">Free plán</h3>
+                      <p className="text-gray-700 dark:text-gray-300 font-normal text-[12px]">50 kreditů měsíčně</p>
                     </div>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Kredity se resetují na začátku každého měsíce. Nevyužité kredity se neukládají.
                     Ideální pro vyzkoušení platformy.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="bg-gray-50 dark:bg-gray-900 shadow-md border-0 rounded-2xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center">
-                      <Crown className="h-6 w-6 text-white" />
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center shadow-sm">
+                      <Crown className="h-5 w-5 text-white dark:text-gray-950" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900 dark:text-white text-lg">Placené plány</h3>
-                      <p className="text-blue-600 dark:text-blue-400 font-medium text-sm">Kredity se přenášejí</p>
+                      <h3 className="font-medium text-gray-950 dark:text-white text-[15px] tracking-[-0.01em]">Placené plány</h3>
+                      <p className="text-gray-700 dark:text-gray-300 font-normal text-[12px]">Kredity se přenášejí</p>
                     </div>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Každý měsíc dostanete nové kredity + nevyužité z předchozího měsíce se přenesou.
                     Nikdy nepřijdete o zaplacené kredity.
                   </p>
@@ -359,100 +365,97 @@ const PricingPage = () => {
             <div className="text-center">
               <Button 
                 onClick={() => navigate('/registrace')}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-10 h-14 text-base rounded-full shadow-sm hover:shadow-md transition-all"
+                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-10 text-[13px] rounded-md shadow-sm hover:shadow transition-all"
               >
                 Vyzkoušet zdarma
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
-              <p className="text-gray-600 dark:text-gray-400 text-sm mt-4">
+              <p className="text-gray-600 dark:text-gray-400 text-[13px] mt-3 font-normal">
                 Začněte s 50 kredity zdarma, bez závazků
               </p>
             </div>
           </div>
         </div>
 
-        {/* FAQ sekce - Spotify clean */}
-        <div className="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div className="text-center mb-12 sm:mb-16">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
+        {/* FAQ sekce */}
+        <div className="bg-transparent py-12 sm:py-16 border-t border-gray-200/50 dark:border-gray-800/50">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
+            <div className="text-center mb-10">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
                 Často kladené otázky
               </h2>
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-[15px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
                 Odpovědi na nejčastější dotazy o našem ceníku a systému kreditů
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Přenášejí se nevyužité kredity?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Ano, u všech placených plánů se nevyužité kredity přenášejí do dalšího měsíce. 
                     U free plánu se kredity resetují každý měsíc na 50 kreditů.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Můžu změnit plán kdykoli?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Ano, plán můžete změnit kdykoli. Upgrade je okamžitý, downgrade se projeví 
                     na začátku dalšího fakturačního cyklu.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Jak se počítají kredity?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Každá AI funkce má přesně stanovenou spotřebu kreditů podle složitosti. 
                     Jednoduché funkce stojí 3-5 kreditů, komplexní až 15 kreditů.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Nabízíte slevy na roční platbu?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Ano, při roční platbě získáte 2 měsíce zdarma. To znamená úsporu 16,7% 
                     oproti měsíční platbě.
                   </p>
                 </CardContent>
               </Card>
-            </div>
 
-            {/* Dodatečné otázky - Spotify clean */}
-            <div className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Co když mi dojdou kredity?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Můžete upgradovat na vyšší plán nebo si dokoupit další kredity. 
                     Platforma vás upozorní, když se blížíte k limitu.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white dark:bg-gray-950 hover:shadow-lg transition-shadow shadow-md border-0 rounded-2xl group">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <Card className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 hover:shadow-md transition-shadow shadow-sm border border-gray-200/80 dark:border-gray-800/80 rounded-lg group">
+                <CardContent className="p-5">
+                  <h3 className="font-medium text-gray-950 dark:text-white text-[15px] mb-2 tracking-[-0.01em]">
                     Jak mohu zrušit předplatné?
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-400 text-[13px] leading-relaxed font-normal">
                     Předplatné můžete zrušit kdykoli v nastavení účtu. Zrušení se projeví 
                     na konci aktuálního fakturačního období.
                   </p>
@@ -462,43 +465,43 @@ const PricingPage = () => {
           </div>
         </div>
 
-        {/* Finální CTA - Spotify clean */}
-        <div className="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white mb-6 sm:mb-8">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm font-medium">Připraveni začít?</span>
+        {/* Finální CTA */}
+        <div className="bg-transparent border-t border-gray-200/50 dark:border-gray-800/50">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-900 to-gray-800 dark:from-white dark:to-gray-50 text-white dark:text-gray-950 mb-5 shadow-sm">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="text-[12px] font-medium tracking-[-0.01em]">Připraveni začít?</span>
             </div>
             
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.02em]">
               Vstupte do platformy ještě dnes
             </h2>
-            <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-8 sm:mb-10 max-w-2xl mx-auto">
+            <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto font-normal leading-relaxed">
               Zaregistrujte se a získejte 50 kreditů zdarma. Můžete začít hned a upgrade provést kdykoliv.
             </p>
             
-            <div className="mb-8 sm:mb-10">
+            <div className="mb-8">
               <Button 
                 onClick={() => navigate('/registrace')}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-12 h-16 text-lg rounded-full shadow-sm hover:shadow-md transition-all"
+                className="bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 font-medium px-8 h-11 text-[14px] rounded-md shadow-sm hover:shadow transition-all"
               >
                 Vstoupit do platformy
-                <ArrowRight className="ml-2 h-6 w-6" />
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Bez závazků</span>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+              <div className="flex items-center gap-1.5">
+                <div className="w-1 h-1 rounded-full bg-gray-900 dark:bg-white"></div>
+                <span className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Bez závazků</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Zrušte kdykoliv</span>
+              <div className="flex items-center gap-1.5">
+                <div className="w-1 h-1 rounded-full bg-gray-900 dark:bg-white"></div>
+                <span className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Zrušte kdykoliv</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Bez skrytých poplatků</span>
+              <div className="flex items-center gap-1.5">
+                <div className="w-1 h-1 rounded-full bg-gray-900 dark:bg-white"></div>
+                <span className="text-[13px] font-normal text-gray-700 dark:text-gray-300">Bez skrytých poplatků</span>
               </div>
             </div>
           </div>

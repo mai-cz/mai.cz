@@ -50,117 +50,122 @@ const CommunityPage = () => {
 
   return (
     <LayoutWrapper>
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
       <main className="flex-grow">
-        {/* Hero sekce - Spotify clean style */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
-          <div className="relative py-16 sm:py-20 md:py-28">
-            <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-              <div className="text-center mb-12 sm:mb-16">
-                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
-                  <span className="text-xl sm:text-2xl">🤖</span>
-                  <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">AI Komunita</span>
+        {/* Hero sekce */}
+        <div className="relative overflow-hidden bg-transparent">
+          {/* Subtle grid pattern */}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+          
+          {/* Subtle radial gradient for depth */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+          
+          <div className="relative py-16 sm:py-20 md:py-24 z-10">
+            <div className="container mx-auto px-4 sm:px-6 md:px-8 max-w-5xl">
+              <div className="text-center mb-10 sm:mb-12">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-5 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                  <span className="text-base">🤖</span>
+                  <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">AI Komunita</span>
                 </div>
                 
-                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 dark:text-white leading-tight tracking-tight mb-6 sm:mb-8">
-                  Připojte se k <br />
-                  <span className="text-blue-600 dark:text-blue-400">AI komunitě v ČR</span>
+                <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl font-semibold text-gray-950 dark:text-white leading-[1.1] tracking-[-0.03em] mb-5">
+                  Připojte se k AI komunitě v ČR
                 </h1>
                 
-                <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed px-4">
+                <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
                   Diskutujte s experty, sdílejte zkušenosti a objevte nekonečné možnosti umělé inteligence. 
                   Staňte se součástí komunity, která mění budoucnost práce.
                 </p>
               </div>
 
-              {/* Funkce komunity - Spotify clean cards */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-12 sm:mb-16">
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">💬</span>
+              {/* Funkce komunity */}
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10 sm:mb-12">
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">💬</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Live Diskuze</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Live Diskuze</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Zapojte se do živých konverzací s AI experty, podnikateli a nadšenci. Získejte odpovědi v reálném čase.
                   </p>
                 </div>
 
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">🎯</span>
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">🎯</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Reálné Use-casy</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Reálné Use-casy</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Sdílejte a objevujte konkrétní implementace AI v praxi. Od automatizace po kreativní projekty.
                   </p>
                 </div>
 
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">⚡</span>
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">⚡</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Pokročilé Automatizace</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Pokročilé Automatizace</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Objevte nejnovější trendy v automatizaci a naučte se vytvářet vlastní AI workflows.
                   </p>
                 </div>
 
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">📚</span>
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">📚</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Exkluzivní Vzdělávání</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Exkluzivní Vzdělávání</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Přístup k tutoriálům, webinářům a vzdělávacím materiálům od vedoucích AI expertů.
                   </p>
                 </div>
 
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">💡</span>
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">💡</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Praktické Rady</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Praktické Rady</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Získejte ověřené strategie a tipy od lidí, kteří AI používají denně ve svém byznysu.
                   </p>
                 </div>
 
-                <div className="group p-6 sm:p-8 bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-105 transition-transform duration-200">
-                    <span className="text-xl sm:text-2xl">🚀</span>
+                <div className="group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="w-10 h-10 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center mb-3.5 shadow-sm">
+                    <span className="text-lg">🚀</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">Networking</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                  <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Networking</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                     Propojte se s podobně smýšlejícími lidmi a budujte profesní kontakty v AI komunitě.
                   </p>
                 </div>
               </div>
 
-              {/* CTA sekce - Premium Spotify style */}
-              <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 rounded-3xl p-10 sm:p-16 text-center">
+              {/* CTA sekce */}
+              <div className="relative overflow-hidden bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-50 rounded-lg p-8 sm:p-12 text-center shadow-md border border-gray-800/50 dark:border-gray-200/50">
                 {/* Subtle background pattern */}
-                <div className="absolute inset-0 opacity-10">
+                <div className="absolute inset-0 opacity-5">
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
                 </div>
                 
                 <div className="relative z-10">
-                  <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white mb-5 sm:mb-6 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-white dark:text-gray-950 mb-4 tracking-[-0.02em]">
                     Začněte ještě dnes
                   </h2>
-                  <p className="text-lg sm:text-xl text-blue-50 mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed">
+                  <p className="text-[15px] text-gray-100 dark:text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed font-normal">
                     Registrace je zdarma a trvá méně než minutu. Připojte se k tisícům lidí, kteří již využívají sílu AI.
                   </p>
                   
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
                     <button 
                       onClick={() => navigate('/registrace')}
-                      className="w-full sm:w-auto bg-white hover:bg-gray-50 text-blue-600 font-bold px-10 h-14 text-base rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+                      className="w-full sm:w-auto bg-white dark:bg-gray-950 hover:bg-gray-50 dark:hover:bg-gray-900 text-gray-950 dark:text-white font-medium px-8 h-10 text-[13px] rounded-md shadow-sm hover:shadow transition-all duration-200"
                     >
                       Připojit se zdarma
                     </button>
                     <button 
                       onClick={() => navigate('/platforma')}
-                      className="w-full sm:w-auto bg-transparent hover:bg-white/10 text-white font-semibold px-10 h-14 text-base rounded-full border-2 border-white/30 hover:border-white/50 transition-all duration-200"
+                      className="w-full sm:w-auto bg-transparent hover:bg-white/10 dark:hover:bg-gray-950/10 text-white dark:text-gray-950 font-medium px-8 h-10 text-[13px] rounded-md border border-white/30 dark:border-gray-950/30 hover:border-white/50 dark:hover:border-gray-950/50 transition-all duration-200"
                     >
                       Prozkoumat platformu
                     </button>

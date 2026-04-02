@@ -81,14 +81,14 @@ const NovinkyContent = () => {
   const renderArticles = (articles: NewsArticle[]) => {
     if (loading) {
       return (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
-            <Card key={i} className="overflow-hidden rounded-lg animate-pulse">
-              <div className="aspect-[16/10] bg-gray-200"></div>
-              <CardHeader className="p-6">
-                <div className="h-4 bg-gray-200 rounded mb-3"></div>
-                <div className="h-6 bg-gray-200 rounded mb-3"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <Card key={i} className="overflow-hidden rounded-lg animate-pulse border border-gray-200 dark:border-gray-800">
+              <div className="aspect-[16/9] bg-gray-200 dark:bg-gray-800"></div>
+              <CardHeader className="p-3.5">
+                <div className="h-2.5 bg-gray-200 dark:bg-gray-800 rounded mb-1.5"></div>
+                <div className="h-3.5 bg-gray-200 dark:bg-gray-800 rounded mb-1.5"></div>
+                <div className="h-2.5 bg-gray-200 dark:bg-gray-800 rounded w-3/4"></div>
               </CardHeader>
             </Card>
           ))}
@@ -98,22 +98,22 @@ const NovinkyContent = () => {
 
     if (articles.length === 0) {
       return (
-        <div className="text-center py-16">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <Newspaper className="h-8 w-8 text-gray-400" />
+        <div className="text-center py-10">
+          <div className="w-11 h-11 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-2.5">
+            <Newspaper className="h-5 w-5 text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Žádné novinky nenalezeny</h3>
-          <p className="text-gray-600">Zkuste upravit vyhledávací výraz nebo se vraťte později</p>
+          <h3 className="text-[15px] font-medium text-gray-900 dark:text-white mb-1">Žádné novinky nenalezeny</h3>
+          <p className="text-[12px] text-gray-600 dark:text-gray-400">Zkuste upravit vyhledávací výraz nebo se vraťte později</p>
         </div>
       );
     }
 
     return (
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {articles.map((article, index) => (
           <Link key={article.id} to={`/novinky/${article.slug || article.id}`} className="block">
-            <Card className="group overflow-hidden rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer h-full">
-              <div className="aspect-[16/10] bg-gray-100 relative overflow-hidden">
+            <Card className="group overflow-hidden rounded-lg border border-gray-200/80 dark:border-gray-800/80 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer h-full bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30">
+              <div className="aspect-[16/9] bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-850 relative overflow-hidden">
                 {article.image_url ? (
                   <img
                     src={article.image_url}
@@ -125,14 +125,14 @@ const NovinkyContent = () => {
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                    <Newspaper className="h-12 w-12 text-gray-400" />
+                  <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+                    <Newspaper className="h-8 w-8 text-gray-400" />
                   </div>
                 )}
                 {/* Badge pro typ článku */}
                 {article.article_type === 'platform' && (
-                  <div className="absolute top-3 left-3">
-                    <Badge className="bg-blue-600 text-white text-xs">
+                  <div className="absolute top-2 left-2">
+                    <Badge className="bg-blue-600 text-white text-[11px] rounded">
                       <Building2 className="h-3 w-3 mr-1" />
                       Mai.cz
                     </Badge>
@@ -140,35 +140,35 @@ const NovinkyContent = () => {
                 )}
               </div>
 
-              <CardHeader className="p-4 md:p-6">
-                <div className="flex items-center justify-between mb-3">
-                  <Badge className="text-xs bg-gradient-to-r from-purple-500 to-pink-600 text-white border-0">
+              <CardHeader className="p-3.5">
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0 rounded h-4 px-1.5 font-medium">
                     {article.category || "Technologie"}
                   </Badge>
                   {/* Show date and read time info only on larger screens for cleaner mobile layout */}
-                  <div className="hidden sm:flex items-center gap-4 text-sm text-gray-500">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
+                  <div className="hidden sm:flex items-center gap-2 text-[10px] text-gray-500 font-normal">
+                    <div className="flex items-center gap-0.5">
+                      <Calendar className="h-2.5 w-2.5" />
                       {formatDate(article.published_at)}
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
+                    <div className="flex items-center gap-0.5">
+                      <Clock className="h-2.5 w-2.5" />
                       {formatReadTime(article.read_time)}
                     </div>
                   </div>
                 </div>
 
-                <CardTitle className="text-lg line-clamp-2 group-hover:text-gray-700 transition-colors duration-300 leading-tight">
+                <CardTitle className="text-[14px] line-clamp-2 font-medium leading-[1.3] mb-1.5 tracking-[-0.01em] text-gray-950 dark:text-white">
                   {article.title}
                 </CardTitle>
                 {article.excerpt && (
-                  <CardDescription className="line-clamp-2 text-gray-600 leading-relaxed mt-2">
+                  <CardDescription className="line-clamp-2 text-gray-600 dark:text-gray-400 leading-[1.5] text-[12px] font-normal">
                     {article.excerpt}
                   </CardDescription>
                 )}
                 
                 {/* Show simplified meta info on mobile */}
-                <div className="sm:hidden flex items-center gap-3 text-xs text-gray-500 mt-2">
+                <div className="sm:hidden flex items-center gap-1.5 text-[10px] text-gray-500 mt-1.5 font-normal">
                   <span>{formatDate(article.published_at)}</span>
                   <span>•</span>
                   <span>{formatReadTime(article.read_time)}</span>
@@ -182,78 +182,77 @@ const NovinkyContent = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-6 py-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Novinky o AI 🤖</h2>
-          <p className="text-gray-600">Sledujte nejnovější zprávy o Mai.cz platformě a světě AI.</p>
+          <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Sledujte nejnovější zprávy o Mai.cz platformě a světě AI</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-2">
           {/* Search for News */}
-          <div className="w-full sm:w-80">
+          <div className="w-full sm:w-64">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
               <Input
                 placeholder="Hledat v novinkách..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-3 border-gray-300 rounded-lg focus:border-gray-400 focus:ring-gray-400"
+                className="pl-9 pr-3 h-8 text-[12px] border-gray-300 dark:border-gray-700 rounded-md focus:border-gray-400 focus:ring-gray-400"
               />
             </div>
           </div>
-          <Button variant="outline" size="lg" asChild className="rounded-lg hover:bg-gray-50 transition-all duration-300 whitespace-nowrap">
+          <Button variant="outline" size="sm" asChild className="h-8 px-3 text-[12px] rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap border-gray-300 dark:border-gray-700">
             <Link to="/novinky">
               Všechny novinky
-              <ArrowRight className="h-4 w-4 ml-2" />
+              <ArrowRight className="h-3 w-3 ml-1.5" />
             </Link>
           </Button>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="platform" className="flex items-center gap-2">
-            <Building2 className="h-4 w-4" />
-            O platformě Mai.cz
+        <TabsList className="inline-flex w-auto h-8 bg-gray-100 dark:bg-gray-900 p-0.5 rounded-lg border border-gray-200 dark:border-gray-800">
+          <TabsTrigger value="platform" className="flex items-center gap-1.5 text-[12px] px-3 py-1.5 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-950 data-[state=active]:shadow-sm rounded-md">
+            <Building2 className="h-3 w-3" />
+            O platformě
             {platformArticles.length > 0 && (
-              <Badge variant="secondary" className="ml-2">
+              <span className="ml-1 text-[10px] text-gray-500">
                 {platformArticles.length}
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="world" className="flex items-center gap-2">
-            <Globe className="h-4 w-4" />
+          <TabsTrigger value="world" className="flex items-center gap-1.5 text-[12px] px-3 py-1.5 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-950 data-[state=active]:shadow-sm rounded-md">
+            <Globe className="h-3 w-3" />
             Ze světa AI
             {worldArticles.length > 0 && (
-              <Badge variant="secondary" className="ml-2">
+              <span className="ml-1 text-[10px] text-gray-500">
                 {worldArticles.length}
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="platform" className="mt-6">
+        <TabsContent value="platform" className="mt-5">
           {platformArticles.length === 0 && !loading ? (
-            <div className="text-center py-16">
-              <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Building2 className="h-8 w-8 text-blue-600" />
+            <div className="text-center py-10">
+              <div className="w-11 h-11 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-2.5">
+                <Building2 className="h-5 w-5 text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Zatím žádné novinky o platformě</h3>
-              <p className="text-gray-600">Brzy zde najdete články o novinkách a vylepšeních naší platformy Mai.cz</p>
+              <h3 className="text-[15px] font-medium text-gray-900 dark:text-white mb-1">Zatím žádné novinky o platformě</h3>
+              <p className="text-[12px] text-gray-600 dark:text-gray-400">Brzy zde najdete články o novinkách a vylepšeních naší platformy Mai.cz</p>
             </div>
           ) : (
             renderArticles(filteredPlatformNews)
           )}
         </TabsContent>
 
-        <TabsContent value="world" className="mt-6">
+        <TabsContent value="world" className="mt-5">
           {worldArticles.length === 0 && !loading ? (
-            <div className="text-center py-16">
-              <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Globe className="h-8 w-8 text-green-600" />
+            <div className="text-center py-10">
+              <div className="w-11 h-11 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-2.5">
+                <Globe className="h-5 w-5 text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Zatím žádné novinky ze světa</h3>
-              <p className="text-gray-600">Brzy zde najdete články o novinkách ze světa umělé inteligence</p>
+              <h3 className="text-[15px] font-medium text-gray-900 dark:text-white mb-1">Zatím žádné novinky ze světa</h3>
+              <p className="text-[12px] text-gray-600 dark:text-gray-400">Brzy zde najdete články o novinkách ze světa umělé inteligence</p>
             </div>
           ) : (
             renderArticles(filteredWorldNews)

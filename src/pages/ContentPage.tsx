@@ -1,19 +1,14 @@
 import { useState, useEffect } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { Helmet } from "react-helmet";
-import { Newspaper, GraduationCap, BookOpen, Wrench } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
+import { Newspaper, BookOpen } from "lucide-react";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
-import { commonThemeClasses } from "@/lib/theme-colors";
 
 // Import separated content components
 import NovinkyContent from "@/components/content/NovinkyContent";
-import AkademieContent from "@/components/content/AkademieContent";
 import TutorialyContent from "@/components/content/TutorialyContent";
-import NastrojeContent from "@/components/content/NastrojeContent";
-import DemoRychleFunkceContent from "@/components/content/DemoRychleFunkceContent";
 
 type NewsArticle = Tables<"news_articles">;
 type Course = Tables<"courses">;
@@ -127,7 +122,7 @@ const ContentPage = () => {
   // Handle URL hash navigation
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['demo-agenti', 'demo-rychle-funkce', 'novinky', 'akademie', 'nastroje'].includes(hash)) {
+    if (hash && ['demo-agenti', 'novinky'].includes(hash)) {
       setActiveTab(hash);
     }
   }, []);
@@ -199,19 +194,9 @@ const ContentPage = () => {
       icon: <BookOpen className="h-5 w-5" />,
       color: "green",
       gradient: "from-green-500 to-emerald-600",
-      count: "0",
-      countLabel: "ukázek",
-      comingSoon: true
-    },
-    {
-      id: "demo-rychle-funkce",
-      title: "Demo Rychlé Funkce",
-      description: "AI nástroje pro každodenní použití",
-      icon: <Wrench className="h-5 w-5" />,
-      color: "blue",
-      gradient: "from-blue-500 to-cyan-600",
-      count: "68",
-      countLabel: "funkcí"
+      count: "10",
+      countLabel: "videí",
+      comingSoon: false
     },
     {
       id: "novinky",
@@ -222,124 +207,98 @@ const ContentPage = () => {
       gradient: "from-purple-500 to-pink-600",
       count: `${newsArticles.length}`,
       countLabel: getCountLabel(newsArticles.length, "článek", "články", "článků")
-    },
-    {
-      id: "akademie", 
-      title: "Akademie",
-      description: "Kurzy a vzdělávací materiály",
-      icon: <GraduationCap className="h-5 w-5" />,
-      color: "blue",
-      gradient: "from-blue-500 to-cyan-600",
-      count: "0",
-      countLabel: "kurzů",
-      comingSoon: false
-    },
-    {
-      id: "nastroje",
-      title: "Nástroje", 
-      description: "Přehled nejlepších AI nástrojů",
-      icon: <Wrench className="h-5 w-5" />,
-      color: "orange",
-      gradient: "from-orange-500 to-red-600",
-      count: "105",
-      countLabel: "nástrojů"
     }
   ];
 
   return (
     <>
       <Helmet>
-        <title>Obsah - MAI.cz</title>
-        <meta name="description" content="Nejnovější obsah ze světa AI - novinky, kurzy a vzdělávací materiály pro práci s AI agenty." />
-        <meta property="og:title" content="Obsah - MAI.cz" />
-        <meta property="og:description" content="Nejnovější obsah ze světa AI - novinky, kurzy a vzdělávací materiály pro práci s AI agenty." />
+        <title>Sledujte AI agenty v akci | MAI.cz</title>
+        <meta name="description" content="Ukázky práce a novinky ze světa AI" />
+        <meta property="og:title" content="Sledujte AI agenty v akci | MAI.cz" />
+        <meta property="og:description" content="Ukázky práce a novinky ze světa AI" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       
       <LayoutWrapper>
-      <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+      <div className="min-h-screen flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
         <main className="flex-grow">
-          {/* Content Tabs - Spotify Style */}
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            {/* Hero Header */}
-            <div className="text-center mb-12">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
-                Obsah a <span className="text-blue-600 dark:text-blue-400">nástroje</span>
-              </h1>
-              <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                Vyzkoušejte AI agenty, prozkoumejte nástroje a sledujte nejnovější trendy
-              </p>
-            </div>
+          {/* Content Tabs */}
+          <div className="w-full px-4 sm:px-6 md:px-8 py-12 sm:py-16 relative">
+            {/* Subtle grid pattern */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+            
+            {/* Compact Header with Tabs */}
+            <div className="max-w-7xl mx-auto relative z-10">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                {/* Title & Subtitle */}
+                <div>
+                  <h1 className="text-[2.25rem] sm:text-4xl font-semibold text-gray-950 dark:text-white mb-1.5 leading-[1.1] tracking-[-0.03em]">
+                    Sledujte AI agenty v akci
+                  </h1>
+                  <p className="text-[15px] text-gray-600 dark:text-gray-400 font-normal leading-relaxed">
+                    Ukázky práce a novinky ze světa AI
+                  </p>
+                </div>
 
-            {/* Tab Navigation - Spotify Ultra Clean */}
-            <div className="mb-12 flex justify-center relative z-10">
-              <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-full shadow-sm">
-                {contentCategories.map((category) => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setActiveTab(category.id);
-                    }}
-                    className={`
-                      relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full z-10
-                      transition-all duration-200 font-medium text-sm whitespace-nowrap
-                      ${activeTab === category.id 
-                        ? 'bg-blue-600 text-white shadow-sm' 
-                        : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer'
-                      }
-                    `}
-                  >
-                    {/* Icon */}
-                    <div className={`flex items-center justify-center transition-all duration-200 ${
-                      activeTab === category.id ? 'scale-100' : 'scale-90 opacity-70'
-                    }`}>
-                      {category.icon}
-                    </div>
-                    
-                    {/* Title - desktop only */}
-                    <span className="hidden sm:inline">
-                      {category.title}
-                    </span>
-                    
-                    {/* Count Badge */}
-                    {activeTab === category.id && (
-                      <Badge 
-                        className="bg-white/20 text-white border-0 text-xs px-2 py-0 h-5 rounded-full font-semibold pointer-events-none"
-                      >
-                        {category.count}
-                      </Badge>
-                    )}
-                  </button>
-                ))}
+                {/* Tab Navigation - Inline with Header */}
+                <div className="flex items-center gap-1 bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-900 dark:to-gray-900/50 p-1 rounded-lg border border-gray-200/80 dark:border-gray-800/80 shadow-sm">
+                  {contentCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setActiveTab(category.id);
+                      }}
+                      className={`
+                        relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md
+                        transition-all duration-200 font-medium text-[12px] whitespace-nowrap
+                        ${activeTab === category.id 
+                          ? 'bg-white dark:bg-gray-950 text-gray-950 dark:text-white shadow-sm border border-gray-200/80 dark:border-gray-800/80' 
+                          : 'bg-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-950/50 cursor-pointer'
+                        }
+                      `}
+                    >
+                      {/* Icon */}
+                      <div className={`flex items-center justify-center transition-all duration-200 ${
+                        activeTab === category.id ? 'scale-100' : 'scale-90 opacity-70'
+                      }`}>
+                        {category.icon}
+                      </div>
+                      
+                      {/* Title - desktop only */}
+                      <span className="hidden sm:inline tracking-[-0.01em]">
+                        {category.title}
+                      </span>
+                      
+                      {/* Count Badge */}
+                      {activeTab === category.id && (
+                        <span className="text-[10px] text-gray-500 dark:text-gray-500 font-normal">
+                          {category.count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
+            {/* Tab Content - Full Width Flow */}
             <Tabs value={activeTab} className="w-full relative">
-
-              {/* Tab Content Components */}
-              <TabsContent value="demo-agenti">
-                <TutorialyContent />
+              <TabsContent value="demo-agenti" className="mt-0">
+                <div className="max-w-7xl mx-auto">
+                  <TutorialyContent />
+                </div>
               </TabsContent>
 
-              <TabsContent value="demo-rychle-funkce">
-                <DemoRychleFunkceContent />
-              </TabsContent>
-
-              <TabsContent value="novinky">
-                <NovinkyContent />
-              </TabsContent>
-
-              <TabsContent value="akademie">
-                <AkademieContent />
-              </TabsContent>
-
-              <TabsContent value="nastroje" data-section="nastroje">
-                <NastrojeContent />
+              <TabsContent value="novinky" className="mt-0">
+                <div className="max-w-7xl mx-auto">
+                  <NovinkyContent />
+                </div>
               </TabsContent>
             </Tabs>
           </div>

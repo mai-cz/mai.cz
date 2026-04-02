@@ -53,46 +53,52 @@ const AgentsPage = () => {
       </Helmet>
       
       <LayoutWrapper>
-      <div className="min-h-screen flex flex-col bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+      <div className="min-h-screen flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
         <main className="flex-grow">
-          {/* Spotify-style Hero Section */}
-          <section className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 py-24 lg:py-32">
-            <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-              <div className="max-w-5xl mx-auto">
+          {/* Hero Section */}
+          <section className="bg-transparent py-20 sm:py-24 md:py-28 relative overflow-hidden">
+            {/* Subtle grid pattern */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+            
+            {/* Subtle radial gradient for depth */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+            
+            <div className="container mx-auto px-4 sm:px-6 md:px-8 relative z-10">
+              <div className="max-w-4xl mx-auto">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="space-y-8"
+                  transition={{ duration: 0.5 }}
+                  className="space-y-6"
                 >
-                  <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 dark:text-white leading-tight tracking-tight">
-                    Najdi agenta, který ti <span className="text-blue-600 dark:text-blue-400">vrátí klid</span>
+                  <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-semibold text-gray-950 dark:text-white leading-[1.1] tracking-[-0.03em]">
+                    Najdi agenta, který ti vrátí klid
                   </h1>
-                  <p className="text-xl sm:text-2xl text-gray-600 dark:text-gray-300 max-w-2xl font-normal">
+                  <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl font-normal leading-relaxed">
                     Neřešíš. Nepíšeš. Netlačíš. Tvoříš.
                   </p>
                   
-                  {/* Spotify-style Search */}
-                  <div className="flex flex-col lg:flex-row gap-3 max-w-4xl pt-4">
+                  {/* Search & Filters */}
+                  <div className="flex flex-col lg:flex-row gap-2 max-w-3xl pt-2">
                     <div className="flex-1 relative">
-                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
                         type="text"
                         placeholder="Co dnes chceš pustit z hlavy?"
-                        className="pl-12 h-14 text-base bg-white dark:bg-gray-800 border-0 rounded-full shadow-sm hover:shadow-md transition-shadow focus:shadow-lg focus:ring-0 dark:text-white"
+                        className="pl-10 h-10 text-[13px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-md shadow-sm hover:shadow transition-shadow focus:shadow focus:ring-1 focus:ring-gray-300 dark:text-white"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                       />
                     </div>
                     
                     <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger className="w-full lg:w-52 h-14 border-0 rounded-full bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
+                      <SelectTrigger className="w-full lg:w-44 h-10 border border-gray-200 dark:border-gray-800 rounded-md bg-white dark:bg-gray-900 shadow-sm hover:shadow transition-shadow text-[13px]">
                         <SelectValue placeholder="Kategorie" />
                       </SelectTrigger>
-                      <SelectContent className="dark:bg-gray-800 rounded-2xl border-0 shadow-xl">
-                        <SelectItem value="all" className="dark:text-white rounded-lg">Všechny kategorie</SelectItem>
+                      <SelectContent className="dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg">
+                        <SelectItem value="all" className="dark:text-white rounded-md text-[13px]">Všechny kategorie</SelectItem>
                         {categories.map((category) => (
-                          <SelectItem key={category} value={category.toLowerCase()} className="dark:text-white rounded-lg">
+                          <SelectItem key={category} value={category.toLowerCase()} className="dark:text-white rounded-md text-[13px]">
                             {getCategoryEmoji(category)} {category}
                           </SelectItem>
                         ))}
@@ -100,15 +106,15 @@ const AgentsPage = () => {
                     </Select>
                     
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-full lg:w-52 h-14 border-0 rounded-full bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
+                      <SelectTrigger className="w-full lg:w-44 h-10 border border-gray-200 dark:border-gray-800 rounded-md bg-white dark:bg-gray-900 shadow-sm hover:shadow transition-shadow text-[13px]">
                         <SelectValue placeholder="Řadit podle" />
                       </SelectTrigger>
-                      <SelectContent className="dark:bg-gray-800 rounded-2xl border-0 shadow-xl">
-                        <SelectItem value="custom" className="dark:text-white rounded-lg">Doporučené</SelectItem>
-                        <SelectItem value="roi" className="dark:text-white rounded-lg">Nejvyšší ROI</SelectItem>
-                        <SelectItem value="time-savings" className="dark:text-white rounded-lg">Úspora času</SelectItem>
-                        <SelectItem value="money-savings" className="dark:text-white rounded-lg">Úspora peněz</SelectItem>
-                        <SelectItem value="popularity" className="dark:text-white rounded-lg">Nejpopulárnější</SelectItem>
+                      <SelectContent className="dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg">
+                        <SelectItem value="custom" className="dark:text-white rounded-md text-[13px]">Doporučené</SelectItem>
+                        <SelectItem value="roi" className="dark:text-white rounded-md text-[13px]">Nejvyšší ROI</SelectItem>
+                        <SelectItem value="time-savings" className="dark:text-white rounded-md text-[13px]">Úspora času</SelectItem>
+                        <SelectItem value="money-savings" className="dark:text-white rounded-md text-[13px]">Úspora peněz</SelectItem>
+                        <SelectItem value="popularity" className="dark:text-white rounded-md text-[13px]">Nejpopulárnější</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -117,35 +123,35 @@ const AgentsPage = () => {
             </div>
           </section>
 
-          {/* Spotify-style How it works */}
-          <section className="bg-white dark:bg-gray-950 py-20">
-            <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-              <div className="max-w-6xl mx-auto">
-                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-16">Jak to funguje</h2>
+          {/* How it works */}
+          <section className="bg-transparent py-16 sm:py-20">
+            <div className="container mx-auto px-4 sm:px-6 md:px-8">
+              <div className="max-w-5xl mx-auto">
+                <h2 className="text-xl sm:text-2xl font-medium text-gray-900 dark:text-white mb-10 tracking-[-0.01em]">Jak to funguje</h2>
                 
-                <div className="grid md:grid-cols-3 gap-12">
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-                      <span className="text-xl font-bold text-white">1</span>
+                <div className="grid md:grid-cols-3 gap-8">
+                  <div className="space-y-3">
+                    <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
+                      <span className="text-sm font-semibold text-white dark:text-gray-950">1</span>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Vyberte agenta</h3>
-                    <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">Najděte AI agenta pro váš úkol</p>
+                    <h3 className="text-[15px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Vyberte agenta</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Najděte AI agenta pro váš úkol</p>
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-                      <span className="text-xl font-bold text-white">2</span>
+                  <div className="space-y-3">
+                    <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
+                      <span className="text-sm font-semibold text-white dark:text-gray-950">2</span>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Spusťte zdarma</h3>
-                    <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">Vyzkoušejte bez závazků</p>
+                    <h3 className="text-[15px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Spusťte zdarma</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Vyzkoušejte bez závazků</p>
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-                      <span className="text-xl font-bold text-white">3</span>
+                  <div className="space-y-3">
+                    <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
+                      <span className="text-sm font-semibold text-white dark:text-gray-950">3</span>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Sledujte výsledky</h3>
-                    <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">Automatizujte a šetřete</p>
+                    <h3 className="text-[15px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Sledujte výsledky</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Automatizujte a šetřete</p>
                   </div>
                 </div>
               </div>

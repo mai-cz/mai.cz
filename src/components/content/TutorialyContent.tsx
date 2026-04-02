@@ -55,38 +55,30 @@ const shortsVideos = [
 const TutorialyContent = () => {
 
   return (
-    <div className="py-8">
-      <div className="container mx-auto px-4">
-        {/* Header - Spotify Style */}
-        <div className="mb-12">
-          <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full mb-4">
-            <Video className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <span className="text-sm font-medium text-gray-900 dark:text-white">Video Demo</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
-            Sledujte naše AI agenty <span className="text-blue-600 dark:text-blue-400">v akci</span>
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl">
-            Prozkoumejte ukázky práce našich AI agentů a rychlých funkcí
-          </p>
-        </div>
+    <div className="py-6">
+      {/* Compact Intro */}
+      <div className="mb-8">
+        <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
+          Prozkoumejte ukázky práce našich AI agentů a rychlých funkcí
+        </p>
+      </div>
 
-        {/* Long-form Videos Section - Horizontal */}
-        <div className="mb-16">
-          <div className="flex items-center gap-3 mb-6">
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Kompletní ukázky</h3>
-            <Badge className="bg-blue-600 text-white border-0 rounded-full">
-              {longFormVideos.length} videí
-            </Badge>
-          </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      {/* Long-form Videos Section */}
+      <div className="mb-10">
+        <div className="flex items-center gap-2.5 mb-4">
+          <h3 className="text-base font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Kompletní ukázky</h3>
+          <span className="text-[11px] text-gray-500 font-normal">
+            {longFormVideos.length} videí
+          </span>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {longFormVideos.map((video) => (
               <Card 
                 key={video.id}
-                className="group relative overflow-hidden bg-white dark:bg-gray-900 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 border-0"
+                className="group relative overflow-hidden bg-white dark:bg-gray-900 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80"
               >
-                <div className="relative aspect-video bg-black rounded-t-2xl overflow-hidden">
+                <div className="relative aspect-video bg-gradient-to-br from-gray-900 to-black rounded-t-lg overflow-hidden">
                   <iframe
                     src={`https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1`}
                     title={video.title}
@@ -95,81 +87,73 @@ const TutorialyContent = () => {
                     className="absolute inset-0 w-full h-full"
                   />
                 </div>
-                <div className="p-4">
-                  <h4 className="font-semibold text-gray-900 dark:text-white text-base group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                <div className="p-3 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30">
+                  <h4 className="font-medium text-gray-900 dark:text-white text-[13px] leading-tight tracking-[-0.01em]">
                     {video.title}
                   </h4>
                 </div>
               </Card>
             ))}
-          </div>
         </div>
+      </div>
 
-        {/* YouTube Shorts Section - Vertical */}
-        <div>
-          <div className="flex items-center gap-3 mb-6">
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Demos</h3>
-            <Badge className="bg-blue-600 text-white border-0 rounded-full">
-              {shortsVideos.length} shorts
-            </Badge>
-          </div>
-          
-          <div className="flex flex-wrap gap-4 justify-start">
-            {shortsVideos.map((video) => (
-              <div
-                key={video.id}
-                className="relative bg-black rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-200"
-                style={{
-                  width: '240px',
-                  height: '426px'
-                }}
-              >
-                <iframe
-                  src={`https://www.youtube.com/embed/${video.id}?autoplay=0&rel=0&modestbranding=1&playsinline=1`}
-                  title={`Short ${video.id}`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                />
-              </div>
-            ))}
-          </div>
+      {/* YouTube Shorts Section */}
+      <div className="mb-10">
+        <div className="flex items-center gap-2.5 mb-4">
+          <h3 className="text-base font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Quick Demos</h3>
+          <span className="text-[11px] text-gray-500 font-normal">
+            {shortsVideos.length} shorts
+          </span>
         </div>
-
-        {/* Call to Action - Spotify Style */}
-        <div className="mt-16 text-center">
-          <Card className="max-w-3xl mx-auto bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 border-0 rounded-3xl shadow-lg overflow-hidden">
-            <div className="p-8 sm:p-12 relative">
-              {/* Subtle pattern overlay */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,_rgba(255,255,255,0.05)_1px,_transparent_1px)] bg-[size:24px_24px]" />
-              
-              <div className="relative z-10">
-                <div className="w-16 h-16 mx-auto mb-6 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                  <Play className="h-8 w-8 text-white" />
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-4">
-                  Vyzkoušejte si to sami
-                </h3>
-                <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
-                  Zaregistrujte se zdarma a začněte používat AI agenty ještě dnes
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <a
-                    href="/registrace"
-                    className="inline-flex items-center justify-center bg-white text-blue-600 hover:bg-gray-50 rounded-full h-14 px-10 font-bold shadow-md hover:shadow-lg transition-all duration-200"
-                  >
-                    Začít zdarma
-                  </a>
-                  <a
-                    href="/agenti"
-                    className="inline-flex items-center justify-center border-2 border-white/30 text-white hover:bg-white/10 rounded-full h-14 px-10 font-semibold transition-all duration-200"
-                  >
-                    Prohlédnout agenty
-                  </a>
-                </div>
-              </div>
+        
+        <div className="flex flex-wrap gap-3 justify-start">
+          {shortsVideos.map((video) => (
+            <div
+              key={video.id}
+              className="relative bg-gradient-to-br from-gray-900 to-black rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 border border-gray-200/80 dark:border-gray-800/80"
+              style={{
+                width: '220px',
+                height: '391px'
+              }}
+            >
+              <iframe
+                src={`https://www.youtube.com/embed/${video.id}?autoplay=0&rel=0&modestbranding=1&playsinline=1`}
+                title={`Short ${video.id}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              />
             </div>
-          </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Call to Action */}
+      <div className="mt-10">
+        <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-900 dark:to-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden relative">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(59,130,246,0.03),_transparent_50%)]"></div>
+          <div className="p-8 text-center relative">
+            <h3 className="text-lg sm:text-xl font-semibold text-gray-950 dark:text-white mb-2 leading-tight tracking-[-0.02em]">
+              Vyzkoušejte si to sami
+            </h3>
+            <p className="text-[13px] text-gray-600 dark:text-gray-400 mb-5 max-w-xl mx-auto leading-relaxed font-normal">
+              Zaregistrujte se zdarma a začněte používat AI agenty ještě dnes
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center items-center">
+              <a
+                href="/registrace"
+                className="inline-flex items-center justify-center bg-gray-900 dark:bg-white text-white dark:text-gray-950 hover:bg-gray-800 dark:hover:bg-gray-100 rounded-md h-9 px-4 font-medium text-[13px] shadow-sm hover:shadow transition-all duration-200"
+              >
+                Začít zdarma
+              </a>
+              <a
+                href="/agenti"
+                className="inline-flex items-center justify-center border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md h-9 px-4 font-medium text-[13px] transition-all duration-200"
+              >
+                Prohlédnout agenty
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
