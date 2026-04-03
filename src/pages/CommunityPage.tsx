@@ -4,6 +4,7 @@ import LayoutWrapper from "@/components/LayoutWrapper";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import InteractiveGrid from "@/components/InteractiveGrid";
 
 const CommunityPage = () => {
   const navigate = useNavigate();
@@ -54,11 +55,7 @@ const CommunityPage = () => {
       <main className="flex-grow">
         {/* Hero sekce */}
         <div className="relative overflow-hidden bg-transparent">
-          {/* Subtle grid pattern */}
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.024)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.024)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-          
-          {/* Subtle radial gradient for depth */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+          <InteractiveGrid />
           
           <div className="relative py-16 sm:py-20 md:py-24 z-10">
             <div className="container mx-auto px-4 sm:px-6 md:px-8 max-w-4xl">

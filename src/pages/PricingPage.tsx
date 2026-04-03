@@ -6,6 +6,7 @@ import LayoutWrapper from '@/components/LayoutWrapper';
 import { Helmet } from 'react-helmet';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate } from 'react-router-dom';
+import InteractiveGrid from '@/components/InteractiveGrid';
 
 // Statická data převzatá z databáze
 const STATIC_SUBSCRIPTION_PLANS = [
@@ -155,11 +156,7 @@ const PricingPage = () => {
         
         {/* Hero sekce */}
         <div className="bg-transparent border-b border-gray-200/50 dark:border-gray-800/50 relative overflow-hidden">
-          {/* Subtle grid pattern */}
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.024)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.024)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-          
-          {/* Subtle radial gradient for depth */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+          <InteractiveGrid />
           
           <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-12 sm:py-14 md:py-16 relative z-10">
             <div className="text-center">

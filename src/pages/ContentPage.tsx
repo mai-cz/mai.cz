@@ -9,6 +9,7 @@ import { Tables } from "@/integrations/supabase/types";
 // Import separated content components
 import NovinkyContent from "@/components/content/NovinkyContent";
 import TutorialyContent from "@/components/content/TutorialyContent";
+import InteractiveGrid from "@/components/InteractiveGrid";
 
 type NewsArticle = Tables<"news_articles">;
 type Course = Tables<"courses">;
@@ -227,11 +228,7 @@ const ContentPage = () => {
         <main className="flex-grow">
           {/* Content Tabs */}
           <div className="w-full px-4 sm:px-6 md:px-8 py-12 sm:py-16 relative">
-            {/* Subtle grid pattern */}
-            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.024)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.024)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-            
-            {/* Subtle radial gradient for depth */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+            <InteractiveGrid />
             
             {/* Compact Header with Tabs */}
             <div className="max-w-7xl mx-auto relative z-10">
