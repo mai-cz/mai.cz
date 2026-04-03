@@ -73,7 +73,7 @@ const AgentGrid = () => {
       videoUrl: "https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1",
       videoShort: "https://www.youtube.com/embed/sByiQBl3Ty8?autoplay=0&rel=0&modestbranding=1&playsinline=1",
       timeSavingsPerMonth: 50,
-      moneySavingsPerMonth: 40000,
+      moneySavingsPerMonth: 40,
       roi: 760,
       icon: Palette,
       avatar: "/ai-grafik.png",
@@ -87,7 +87,7 @@ const AgentGrid = () => {
       slug: "monstera",
       videoUrl: "https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1",
       timeSavingsPerMonth: 32,
-      moneySavingsPerMonth: 15000,
+      moneySavingsPerMonth: 15,
       roi: 300,
       icon: ShoppingCart,
       avatar: "/monstera-agent.png",
@@ -100,7 +100,7 @@ const AgentGrid = () => {
       category: "Web Development",
       slug: "ai-webare",
       timeSavingsPerMonth: 60,
-      moneySavingsPerMonth: 50000,
+      moneySavingsPerMonth: 50,
       roi: 850,
       icon: Brain,
       avatar: "/ai-webare.png",
@@ -113,7 +113,7 @@ const AgentGrid = () => {
       category: "Analytics & Data",
       slug: "ai-analytik",
       timeSavingsPerMonth: 45,
-      moneySavingsPerMonth: 35000,
+      moneySavingsPerMonth: 35,
       roi: 650,
       icon: BarChart3,
       avatar: "/ai-analytik.png",
@@ -126,7 +126,7 @@ const AgentGrid = () => {
       category: "Sales & CRM",
       slug: "ai-sales",
       timeSavingsPerMonth: 55,
-      moneySavingsPerMonth: 45000,
+      moneySavingsPerMonth: 45,
       roi: 720,
       icon: TrendingUp,
       avatar: "/ai-sales.png",
@@ -139,7 +139,7 @@ const AgentGrid = () => {
       category: "Lead Generation",
       slug: "ai-leads",
       timeSavingsPerMonth: 40,
-      moneySavingsPerMonth: 30000,
+      moneySavingsPerMonth: 30,
       roi: 580,
       icon: Target,
       avatar: "/ai-leads.png",
@@ -308,7 +308,9 @@ const AgentGrid = () => {
         viewport={{ once: true, margin: "-50px" }}
         className="group"
       >
-        <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-md transition-all duration-200 rounded-lg overflow-hidden">
+        <div className="relative overflow-hidden border border-gray-200 dark:border-gray-800 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-950 dark:to-gray-900/30 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-lg transition-all duration-300 rounded-xl">
+          {/* Subtle decorative element */}
+          <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-full -mr-12 -mt-12 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           
           {/* Video Preview - compact */}
           <div className="relative aspect-video bg-gray-50 dark:bg-gray-900 overflow-hidden">
@@ -406,56 +408,67 @@ const AgentGrid = () => {
             )}
           </div>
 
-          {/* Content - compact and professional */}
-          <div className="p-5">
-            {/* Header */}
-            <div className="mb-3">
-              <div className="flex items-start justify-between mb-1.5">
-                <h3 className="text-base font-semibold text-gray-950 dark:text-white tracking-tight">
-                  {agent.name}
-                </h3>
-                <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-0 px-2 py-0.5 text-[10px] font-medium rounded">
-                  {agent.category}
-                </Badge>
+          {/* Content - visual and clean */}
+          <div className="p-5 relative z-10">
+            {/* Header with badge */}
+            <div className="mb-4">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50 mb-3">
+                <span className="text-sm">{getCategoryEmoji(agent.category)}</span>
+                <span className="text-[11px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">{agent.category}</span>
               </div>
+              
+              <h3 className="text-base font-semibold text-gray-950 dark:text-white tracking-tight mb-2">
+                {agent.name}
+              </h3>
               
               <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                 {agent.description}
               </p>
             </div>
 
-            {/* Value metrics - compact inline */}
-            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100 dark:border-gray-800 text-[12px] text-gray-500 dark:text-gray-500">
-              <div className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                <span>{agent.timeSavingsPerMonth}h</span>
+            {/* Value metrics - subtle with accent elements */}
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg p-2 border border-gray-200 dark:border-gray-800">
+                <div className="absolute top-0 right-0 w-8 h-8 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-full -mr-4 -mt-4"></div>
+                <Clock className="h-3 w-3 text-emerald-600 dark:text-emerald-400 mb-1 relative z-10" />
+                <div className="text-sm font-bold text-gray-950 dark:text-white tracking-tight relative z-10">
+                  {agent.timeSavingsPerMonth}h
+                </div>
               </div>
-              <div className="flex items-center gap-1">
-                <DollarSign className="h-3 w-3" />
-                <span>{(agent.moneySavingsPerMonth / 1000).toFixed(0)}k</span>
+              <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg p-2 border border-gray-200 dark:border-gray-800">
+                <div className="absolute top-0 right-0 w-8 h-8 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full -mr-4 -mt-4"></div>
+                <div className="text-[10px] font-medium text-blue-600 dark:text-blue-400 mb-1 relative z-10">Kč</div>
+                <div className="text-sm font-bold text-gray-950 dark:text-white tracking-tight relative z-10">
+                  {(agent.moneySavingsPerMonth * 1000).toLocaleString('cs-CZ')},-
+                </div>
               </div>
-              <div className="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium">
-                <TrendingUp className="h-3 w-3" />
-                <span>{agent.roi}%</span>
+              <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg p-2 border border-gray-200 dark:border-gray-800">
+                <div className="absolute top-0 right-0 w-8 h-8 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full -mr-4 -mt-4"></div>
+                <TrendingUp className="h-3 w-3 text-purple-600 dark:text-purple-400 mb-1 relative z-10" />
+                <div className="text-sm font-bold text-gray-950 dark:text-white tracking-tight relative z-10">
+                  {agent.roi}%
+                </div>
               </div>
             </div>
 
-            {/* CTA - subtle Stripe style */}
+            {/* CTA - gradient buttons */}
             <div className="flex gap-2">
               <Button 
                 size="sm" 
-                className="bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 rounded-md h-8 px-3 font-medium shadow-sm hover:shadow-md transition-all duration-200 text-[13px] flex-1"
+                className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 rounded-lg h-9 px-3 font-semibold shadow-md hover:shadow-lg transition-all duration-200 text-[13px] flex-1"
                 onClick={handleTryAgent}
               >
+                <PlayCircle className="h-3.5 w-3.5 mr-1.5" />
                 Vyzkoušet
               </Button>
               <Link to={`/agenti/${agent.slug}`}>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="h-8 px-3 rounded-md text-[13px] font-normal border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200"
+                  className="h-9 px-3 rounded-lg text-[13px] font-medium border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200"
                 >
                   Detaily
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </Link>
             </div>
@@ -485,8 +498,8 @@ const AgentGrid = () => {
           </p>
         </motion.div>
 
-        {/* Featured agents - Compact Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto mb-12">
+        {/* Featured agents - Full Width Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
           {featuredAgents.map((agent, index) => (
             <AgentCard key={agent.id} agent={agent} index={index} />
           ))}

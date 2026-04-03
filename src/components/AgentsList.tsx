@@ -230,122 +230,114 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
         viewport={{ once: true }}
-        className="py-12"
+        className="py-8 sm:py-10"
       >
         <div className="container mx-auto px-4 sm:px-6 md:px-8">
           <div className="max-w-6xl mx-auto">
-            <div className={`grid lg:grid-cols-2 gap-10 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
+            <div className={`grid lg:grid-cols-2 gap-8 items-center ${!isEven ? 'lg:grid-flow-col-dense' : ''}`}>
               
               {/* Content */}
-              <div className={!isEven ? 'lg:col-start-2' : ''}>
-                <div className="flex items-center gap-2 mb-5">
-                  <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-0 px-2.5 py-1 text-[11px] font-medium rounded">
-                    {getCategoryEmoji(agent.category)} {agent.category}
-                  </Badge>
-                  {agent.rating && (
-                    <div className="flex items-center gap-1 text-[12px] text-gray-600 dark:text-gray-400">
-                      <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                      <span className="font-medium">{agent.rating}</span>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex items-center gap-3 mb-4">
-                  {(agent.name === "AI Grafik" || agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
-                    <div className="w-12 h-12 rounded-lg overflow-hidden shadow-sm">
-                      <img 
-                        src={
-                          agent.name === "AI Grafik" ? "/ai-grafik.png" :
-                          agent.name === "Monstera Agent" ? "/monstera-agent.png" :
-                          agent.name === "Reality a Auto Asistent" ? "/automoto-agent.png" :
-                          agent.name === "Sociální showman" ? "/socialni-showman.png" :
-                          agent.name === "E-shop Mág" ? "/eshop-mag.png" :
-                          "/monstera-agent.png"
-                        }
-                        alt={agent.name} 
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-                  <h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-gray-950 dark:text-white tracking-[-0.02em] leading-tight">
-                    {agent.name}
-                  </h2>
-                </div>
-                
-                <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-6 leading-relaxed font-normal">
-                  {agent.description}
-                </p>
-
-                {/* Real utility info from database */}
-                <div className="mb-6 space-y-5">
-                  <div className="grid md:grid-cols-2 gap-5">
-                    <div>
-                      <h4 className="text-[13px] font-medium text-gray-900 dark:text-white mb-2.5 tracking-[-0.01em]">Klíčové funkce</h4>
-                      <ul className="text-[13px] text-gray-600 dark:text-gray-400 space-y-1.5 font-normal">
-                        {agentFeatures.slice(0, 3).map((func, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle className="h-3.5 w-3.5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                            <span>{func}</span>
-                          </li>
-                        ))}
-                      </ul>
+              <div className={`${!isEven ? 'lg:col-start-2' : ''}`}>
+                <div className="space-y-5">
+                  {/* Header - clean and visual */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      {(agent.name === "AI Grafik" || agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
+                        <div className="w-16 h-16 rounded-xl overflow-hidden shadow-lg border-2 border-white dark:border-gray-800">
+                          <img 
+                            src={
+                              agent.name === "AI Grafik" ? "/ai-grafik.png" :
+                              agent.name === "Monstera Agent" ? "/monstera-agent.png" :
+                              agent.name === "Reality a Auto Asistent" ? "/automoto-agent.png" :
+                              agent.name === "Sociální showman" ? "/socialni-showman.png" :
+                              agent.name === "E-shop Mág" ? "/eshop-mag.png" :
+                              "/monstera-agent.png"
+                            }
+                            alt={agent.name} 
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50 mb-2">
+                          <span className="text-sm">{getCategoryEmoji(agent.category)}</span>
+                          <span className="text-[11px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">{agent.category}</span>
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-semibold text-gray-950 dark:text-white tracking-[-0.02em] leading-tight">
+                          {agent.name}
+                        </h2>
+                      </div>
                     </div>
                     
-                    <div>
-                      <h4 className="text-[13px] font-medium text-gray-900 dark:text-white mb-2.5 tracking-[-0.01em]">Výstupy</h4>
-                      <ul className="text-[13px] text-gray-600 dark:text-gray-400 space-y-1.5 font-normal">
-                        {agentOutputs.slice(0, 3).map((output, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <div className="h-1.5 w-1.5 bg-blue-500 rounded-full flex-shrink-0 mt-1.5"></div>
-                            <span>{output}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <p className="text-[14px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
+                      {agent.description}
+                    </p>
                   </div>
-                </div>
 
-                {/* Value metrics */}
-                <div className="grid grid-cols-3 gap-3 mb-6">
-                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
-                    <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mb-1.5" />
-                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
-                      {agent.timeSavingsPerMonth}h
+                  {/* Value metrics - visual cards */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/10 rounded-xl p-3 border border-emerald-200/50 dark:border-emerald-800/50">
+                      <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-full -mr-8 -mt-8"></div>
+                      <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mb-2 relative z-10" />
+                      <div className="text-xl font-bold text-emerald-900 dark:text-emerald-100 mb-0.5 tracking-tight relative z-10">
+                        {agent.timeSavingsPerMonth}h
+                      </div>
+                      <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium relative z-10">měsíčně</div>
                     </div>
-                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">měsíčně</div>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
-                    <span className="text-base font-semibold text-blue-600 dark:text-blue-400 mb-1.5 block">Kč</span>
-                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
-                      {agent.moneySavingsPerMonth.toLocaleString()}
+                    
+                    <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/30 dark:to-blue-900/10 rounded-xl p-3 border border-blue-200/50 dark:border-blue-800/50">
+                      <div className="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 rounded-full -mr-8 -mt-8"></div>
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400 mb-2 block relative z-10">Kč</span>
+                      <div className="text-xl font-bold text-blue-900 dark:text-blue-100 mb-0.5 tracking-tight relative z-10">
+                        {agent.moneySavingsPerMonth.toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-blue-700 dark:text-blue-400 font-medium relative z-10">úspora</div>
                     </div>
-                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">úspora</div>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-800/10 rounded-lg p-3.5 border border-gray-200/50 dark:border-gray-800/50">
-                    <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400 mb-1.5" />
-                    <div className="text-xl font-semibold text-gray-900 dark:text-white mb-0.5 tracking-[-0.01em]">
-                      {agent.roi}%
+                    
+                    <div className="relative overflow-hidden bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/30 dark:to-purple-900/10 rounded-xl p-3 border border-purple-200/50 dark:border-purple-800/50">
+                      <div className="absolute top-0 right-0 w-16 h-16 bg-purple-500/10 rounded-full -mr-8 -mt-8"></div>
+                      <TrendingUp className="h-4 w-4 text-purple-600 dark:text-purple-400 mb-2 relative z-10" />
+                      <div className="text-xl font-bold text-purple-900 dark:text-purple-100 mb-0.5 tracking-tight relative z-10">
+                        {agent.roi}%
+                      </div>
+                      <div className="text-[10px] text-purple-700 dark:text-purple-400 font-medium relative z-10">ROI</div>
                     </div>
-                    <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">ROI</div>
                   </div>
-                </div>
 
-                {/* CTA */}
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <Button 
-                    className="flex-1 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-950 rounded-md h-10 font-medium text-[13px] shadow-sm hover:shadow transition-all"
-                    onClick={handleTryAgent}
-                  >
-                    <PlayCircle className="h-4 w-4 mr-1.5" />
-                    Vyzkoušet zdarma
-                  </Button>
-                  <Link to={`/agenti/${agent.slug}`} className="flex-1">
-                    <Button variant="outline" className="w-full h-10 rounded-md border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-medium text-[13px] transition-colors">
-                      Více detailů
+                  {/* Features - simplified with icons */}
+                  <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-xl p-4 border border-gray-200/80 dark:border-gray-800/80">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-6 h-6 rounded-md bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                        <CheckCircle className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />
+                      </div>
+                      <h4 className="text-[13px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">Co umí</h4>
+                    </div>
+                    <div className="space-y-2">
+                      {agentFeatures.slice(0, 3).map((func, idx) => (
+                        <div key={idx} className="flex items-start gap-2.5 text-[12px] text-gray-600 dark:text-gray-400">
+                          <span className="text-green-600 dark:text-green-400 font-bold">•</span>
+                          <span className="leading-relaxed">{func}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* CTA - prominent */}
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <Button 
+                      className="flex-1 bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-950 rounded-xl h-11 font-semibold text-[14px] shadow-lg hover:shadow-xl transition-all"
+                      onClick={handleTryAgent}
+                    >
+                      <PlayCircle className="h-4 w-4 mr-2" />
+                      Vyzkoušet zdarma
                     </Button>
-                  </Link>
+                    <Link to={`/agenti/${agent.slug}`} className="sm:w-auto">
+                      <Button variant="outline" className="w-full h-11 rounded-xl border-2 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold text-[14px] transition-all hover:border-gray-400 dark:hover:border-gray-600">
+                        Více detailů
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
 

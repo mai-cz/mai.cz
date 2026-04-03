@@ -124,13 +124,13 @@ const AgentsPage = () => {
           </section>
 
           {/* How it works */}
-          <section className="bg-transparent py-16 sm:py-20">
+          <section className="bg-transparent py-12 sm:py-16">
             <div className="container mx-auto px-4 sm:px-6 md:px-8">
-              <div className="max-w-5xl mx-auto">
-                <h2 className="text-xl sm:text-2xl font-medium text-gray-900 dark:text-white mb-10 tracking-[-0.01em]">Jak to funguje</h2>
+              <div className="max-w-4xl mx-auto">
+                <h2 className="text-lg sm:text-xl font-medium text-gray-900 dark:text-white mb-8 tracking-[-0.01em]">Jak to funguje</h2>
                 
-                <div className="grid md:grid-cols-3 gap-8">
-                  <div className="space-y-3">
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div className="space-y-2.5">
                     <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
                       <span className="text-sm font-semibold text-white dark:text-gray-950">1</span>
                     </div>
@@ -138,7 +138,7 @@ const AgentsPage = () => {
                     <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Najděte AI agenta pro váš úkol</p>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
                       <span className="text-sm font-semibold text-white dark:text-gray-950">2</span>
                     </div>
@@ -146,7 +146,7 @@ const AgentsPage = () => {
                     <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">Vyzkoušejte bez závazků</p>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center shadow-sm">
                       <span className="text-sm font-semibold text-white dark:text-gray-950">3</span>
                     </div>
