@@ -534,118 +534,118 @@ const PlatformPage = () => {
                 </div>
 
                 {/* AI Agents Business Coverage Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-10">
                   
                   {/* Marketing & Content */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/20 dark:to-emerald-900/10 border border-emerald-200/50 dark:border-emerald-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <TrendingUp className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <TrendingUp className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-emerald-950 dark:text-emerald-100 mb-2">Marketing & Obsah</h4>
-                      <p className="text-[13px] text-emerald-900/70 dark:text-emerald-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Marketing & Obsah</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         Monstera Agent vytvoří kompletní marketingový balíček z jedné fotky produktu
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-md font-medium">• Sociální sítě</span>
-                        <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-md font-medium">• Inzeráty</span>
-                        <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-md font-medium">• Reklamy</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Sociální sítě</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Inzeráty</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Reklamy</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Design & Vizuály */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/20 dark:to-purple-900/10 border border-purple-200/50 dark:border-purple-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-purple-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <Palette className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <Palette className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-purple-950 dark:text-purple-100 mb-2">Design & Vizuály</h4>
-                      <p className="text-[13px] text-purple-900/70 dark:text-purple-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Design & Vizuály</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         AI Grafik vytváří profesionální vizuály, produktové fotky a krátká videa
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-md font-medium">• Produktové fotky</span>
-                        <span className="text-[10px] bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-md font-medium">• Reklamy</span>
-                        <span className="text-[10px] bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-md font-medium">• Videa</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Produktové fotky</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Reklamy</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Videa</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Web Development */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/20 dark:to-blue-900/10 border border-blue-200/50 dark:border-blue-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <Globe className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <Globe className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-blue-950 dark:text-blue-100 mb-2">Web Development</h4>
-                      <p className="text-[13px] text-blue-900/70 dark:text-blue-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Web Development</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         AI Webař vytvoří kompletní weby, landing pages a e-shopy s moderním designem
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md font-medium">• Webové stránky</span>
-                        <span className="text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md font-medium">• E-shopy</span>
-                        <span className="text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md font-medium">• Landing pages</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Webové stránky</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• E-shopy</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Landing pages</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Data & Analytics */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-amber-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-orange-500/10 to-amber-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-orange-600 to-orange-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <PieChart className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <PieChart className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-orange-950 dark:text-orange-100 mb-2">Data & Analýza</h4>
-                      <p className="text-[13px] text-orange-900/70 dark:text-orange-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Data & Analýza</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         AI Analytik analyzuje data a poskytuje actionable insights pro růst byznysu
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-md font-medium">• Analýzy</span>
-                        <span className="text-[10px] bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-md font-medium">• Reporty</span>
-                        <span className="text-[10px] bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-md font-medium">• Insights</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Analýzy</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Reporty</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Insights</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Sales & CRM */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-rose-50 to-rose-100/50 dark:from-rose-950/20 dark:to-rose-900/10 border border-rose-200/50 dark:border-rose-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-rose-500/10 to-pink-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-rose-500/10 to-pink-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-rose-600 to-rose-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <ShoppingCart className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <ShoppingCart className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-rose-950 dark:text-rose-100 mb-2">Sales & Prodej</h4>
-                      <p className="text-[13px] text-rose-900/70 dark:text-rose-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Sales & Prodej</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         AI Sales automatizuje prodejní proces s personalizovanou komunikací
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 px-2 py-1 rounded-md font-medium">• Komunikace</span>
-                        <span className="text-[10px] bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 px-2 py-1 rounded-md font-medium">• Follow-up</span>
-                        <span className="text-[10px] bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 px-2 py-1 rounded-md font-medium">• Closing</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Komunikace</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Follow-up</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Closing</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Lead Generation */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-950/20 dark:to-indigo-900/10 border border-indigo-200/50 dark:border-indigo-800/50 rounded-xl p-5 hover:shadow-lg transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-full -mr-8 -mt-8"></div>
                     <div className="relative z-10">
-                      <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-indigo-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                        <Target className="h-5 w-5 text-white" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                        <Target className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
-                      <h4 className="text-base font-semibold text-indigo-950 dark:text-indigo-100 mb-2">Lead Generation</h4>
-                      <p className="text-[13px] text-indigo-900/70 dark:text-indigo-100/70 leading-relaxed mb-3">
+                      <h4 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2">Lead Generation</h4>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed mb-3 font-normal">
                         AI Leads vyhledává a kvalifikuje potenciální zákazníky s AI scoring
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-md font-medium">• Vyhledávání</span>
-                        <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-md font-medium">• Kvalifikace</span>
-                        <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-md font-medium">• Scoring</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Vyhledávání</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Kvalifikace</span>
+                        <span className="text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md font-normal">• Scoring</span>
                       </div>
                     </div>
                   </div>
