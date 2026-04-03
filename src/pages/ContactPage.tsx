@@ -91,214 +91,230 @@ const ContactPage = () => {
 
   return (
     <LayoutWrapper>
-    <div className="min-h-screen bg-gradient-to-br from-blue-50/40 via-white to-blue-100/50 dark:bg-gradient-to-br dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/30">
-      <main className="container px-4 py-12 mx-auto">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <h1 className="text-4xl font-bold mb-2 text-gray-900 dark:text-foreground">Kontakt</h1>
-            <p className="text-gray-600 dark:text-muted-foreground max-w-2xl mx-auto">
-              Máte dotaz nebo návrh na spolupráci? Neváhejte nás kontaktovat pomocí níže uvedeného formuláře nebo kontaktních údajů.
-            </p>
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <div className="relative overflow-hidden bg-transparent">
+          {/* Subtle grid pattern */}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.024)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.024)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+          
+          {/* Subtle radial gradient for depth */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.04),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.06),transparent_60%)]" />
+          
+          <div className="relative py-16 sm:py-20 md:py-24 z-10">
+            <div className="container mx-auto px-4 sm:px-6 md:px-8 max-w-4xl">
+              <div className="text-center space-y-6">
+                {/* Badge */}
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                  <span className="text-base">💬</span>
+                  <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Kontakt</span>
+                </div>
+                
+                {/* Title */}
+                <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl font-semibold text-gray-950 dark:text-white leading-[1.1] tracking-[-0.03em]">
+                  Pojďme si promluvit
+                </h1>
+                
+                {/* Subtitle */}
+                <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed font-normal max-w-2xl mx-auto">
+                  Máte otázky? Chcete spolupracovat? Napište nám a ozveme se vám co nejdříve.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Info Cards */}
+        <div className="container mx-auto px-4 sm:px-6 md:px-8 pb-12 max-w-5xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-12">
+            <div className="p-4 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm border border-gray-200/80 dark:border-gray-800/80">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center shadow-sm">
+                  <Mail className="h-4 w-4 text-white dark:text-gray-900" />
+                </div>
+                <div>
+                  <h3 className="text-[14px] font-medium text-gray-950 dark:text-white tracking-[-0.01em]">Email</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400">agent@mai.cz</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm border border-gray-200/80 dark:border-gray-800/80">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center shadow-sm">
+                  <MapPin className="h-4 w-4 text-white dark:text-gray-900" />
+                </div>
+                <div>
+                  <h3 className="text-[14px] font-medium text-gray-950 dark:text-white tracking-[-0.01em]">Adresa</h3>
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400">Praha, Česká republika</p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            <Card className="bg-white/90 backdrop-blur-sm border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="flex items-center space-x-3">
-                  <div className="rounded-full bg-blue-100 p-3">
-                    <Mail className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                    <p className="text-gray-600">agent@mai.cz</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {/* Contact Form */}
+            <div className="w-full bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm border border-gray-200/80 dark:border-gray-800/80 p-6">
+              <div className="mb-5">
+                <h2 className="text-lg font-medium text-gray-950 dark:text-white mb-1.5 tracking-[-0.01em]">Napište nám</h2>
+                <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
+                  Vyplňte formulář a my se vám co nejdříve ozveme
+                </p>
+              </div>
+              
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField 
+                    control={form.control} 
+                    name="name" 
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Jméno</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Vaše jméno" 
+                            className="h-9 rounded-lg border-gray-200 dark:border-gray-800 text-[13px]"
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} 
+                  />
 
-            <Card className="bg-white/90 backdrop-blur-sm border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="flex items-center space-x-3">
-                  <div className="rounded-full bg-green-100 p-3">
-                    <MapPin className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">Adresa</h3>
-                    <p className="text-gray-600">Praha, Česká republika</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                  <FormField 
+                    control={form.control} 
+                    name="email" 
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Email</FormLabel>
+                        <FormControl>
+                          <Input 
+                            className="h-9 rounded-lg border-gray-200 dark:border-gray-800 text-[13px]" 
+                            placeholder="vas@email.cz" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} 
+                  />
 
-          </div>
+                  <FormField 
+                    control={form.control} 
+                    name="subject" 
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Předmět</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Předmět zprávy" 
+                            className="h-9 rounded-lg border-gray-200 dark:border-gray-800 text-[13px]"
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} 
+                  />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            <Card className="w-full bg-white/95 backdrop-blur-sm border border-white/50 shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-gray-900">Napište nám</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Vyplňte formulář a my se vám co nejdříve ozveme.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <FormField 
-                      control={form.control} 
-                      name="name" 
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700">Jméno</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Vaše jméno" 
-                              className="border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-200"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} 
-                    />
+                  <FormField 
+                    control={form.control} 
+                    name="message" 
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Zpráva</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Napište nám své dotazy nebo návrhy..." 
+                            className="min-h-32 rounded-lg border-gray-200 dark:border-gray-800 text-[13px]" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} 
+                  />
 
-                    <FormField 
-                      control={form.control} 
-                      name="email" 
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700">Email</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <AtSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                              <Input 
-                                className="pl-10 border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-200" 
-                                placeholder="vas@email.cz" 
-                                {...field} 
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} 
-                    />
+                  <Button 
+                    type="submit" 
+                    className="w-full h-9 bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 rounded-lg text-[13px] font-medium shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] hover:shadow-[0_2px_4px_0_rgba(0,0,0,0.1)] transition-all duration-200" 
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="h-3.5 w-3.5 border-2 border-white dark:border-gray-900 border-t-transparent rounded-full animate-spin mr-2" />
+                        Odesílám...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-3.5 w-3.5 mr-2" />
+                        Odeslat zprávu
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            </div>
 
-                    <FormField 
-                      control={form.control} 
-                      name="subject" 
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700">Předmět</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Předmět zprávy" 
-                              className="border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-200"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} 
-                    />
-
-                    <FormField 
-                      control={form.control} 
-                      name="message" 
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700">Zpráva</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Napište nám své dotazy nebo návrhy..." 
-                              className="min-h-32 border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-200" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} 
-                    />
-
-                    <Button 
-                      type="submit" 
-                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200" 
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Odesílám...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="h-4 w-4 mr-2" />
-                          Odeslat zprávu
-                        </>
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-            </Card>
-
-            <div className="space-y-8">
-              <Card className="bg-white/95 backdrop-blur-sm border border-white/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-gray-900">Spolupráce</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-start space-x-4">
-                    <div className="rounded-full bg-blue-100 p-2 mt-1">
-                      <Briefcase className="h-4 w-4 text-blue-600" />
+            {/* Sidebar Info */}
+            <div className="space-y-4">
+              {/* Collaboration */}
+              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm border border-gray-200/80 dark:border-gray-800/80 p-5">
+                <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-4 tracking-[-0.01em]">Spolupráce</h3>
+                
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <Briefcase className="h-4 w-4 text-white dark:text-gray-900" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900">Firemní spolupráce</h3>
-                      <p className="text-gray-600 text-sm">
-                        Nabízíme řešení pro firmy všech velikostí. Ať již potřebujete integraci AI asistentů do vašich procesů nebo vývoj na míru.
+                      <h4 className="text-[13px] font-medium text-gray-950 dark:text-white mb-1 tracking-[-0.01em]">Firemní spolupráce</h4>
+                      <p className="text-[12px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
+                        Nabízíme řešení pro firmy všech velikostí. Integraci AI agentů i vývoj na míru.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start space-x-4">
-                    <div className="rounded-full bg-green-100 p-2 mt-1">
-                      <Users className="h-4 w-4 text-green-600" />
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gray-900 dark:bg-white rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <Users className="h-4 w-4 text-white dark:text-gray-900" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900">Kariéra</h3>
-                      <p className="text-gray-600 text-sm">
-                        Zajímá vás práce v oblasti umělé inteligence? Podívejte se na naše otevřené pozice nebo nám napište.
+                      <h4 className="text-[13px] font-medium text-gray-950 dark:text-white mb-1 tracking-[-0.01em]">Kariéra</h4>
+                      <p className="text-[12px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
+                        Zajímá vás práce v oblasti AI? Napište nám nebo se podívejte na otevřené pozice.
                       </p>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
-              <Card className="bg-white/95 backdrop-blur-sm border border-white/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-gray-900">Sledujte nás</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-4">
-                    <a 
-                      href="https://www.linkedin.com/in/agentmai/" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors"
-                    >
-                      <Linkedin className="h-5 w-5 text-blue-600" />
-                      <span className="text-gray-700">LinkedIn</span>
-                    </a>
-                    <a 
-                      href="https://www.youtube.com/@agentmai" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-gray-200 hover:border-red-300 hover:bg-red-50 transition-colors"
-                    >
-                      <Youtube className="h-5 w-5 text-red-600" />
-                      <span className="text-gray-700">YouTube</span>
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Social Links */}
+              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg shadow-sm border border-gray-200/80 dark:border-gray-800/80 p-5">
+                <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-4 tracking-[-0.01em]">Sledujte nás</h3>
+                
+                <div className="flex flex-wrap gap-2.5">
+                  <a 
+                    href="https://www.linkedin.com/in/agentmai/" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-[13px] font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                    LinkedIn
+                  </a>
+                  <a 
+                    href="https://www.youtube.com/@agentmai" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-[13px] font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    <Youtube className="h-4 w-4" />
+                    YouTube
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

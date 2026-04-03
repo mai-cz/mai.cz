@@ -5,6 +5,7 @@ import HeroSection from "@/components/HeroSection";
 import { Helmet } from "react-helmet";
 
 const AgentGrid = lazy(() => import("@/components/AgentGrid"));
+const QuickDemosSection = lazy(() => import("@/components/QuickDemosSection"));
 const AcademySection = lazy(() => import("@/components/AcademySection"));
 
 // Helper function for analytics
@@ -77,6 +78,10 @@ const Index = () => {
           
           <Suspense fallback={<div className="h-64 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
             <AgentGrid />
+          </Suspense>
+          
+          <Suspense fallback={<div className="h-64 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>}>
+            <QuickDemosSection />
           </Suspense>
           
           {/* Academy Section - dočasně skryto */}

@@ -368,7 +368,7 @@ const PlatformPage = () => {
                   </div>
                   
                   <h1 className="text-[2.25rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-semibold text-gray-950 dark:text-white mb-6 leading-[1.1] tracking-[-0.03em]">
-                    Živý systém, co se učí z tebe
+                    Živý systém, co se učí od tebe
                     <br />
                     a tvoří pro tebe
                   </h1>
@@ -826,16 +826,14 @@ const PlatformPage = () => {
                     className="group"
                   >
                     <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-md transition-all duration-200 rounded-lg overflow-hidden h-full flex flex-col">
-                      <div className="relative aspect-video bg-gray-50 dark:bg-gray-900 overflow-hidden p-6 flex items-center justify-center">
-                        <div className="w-14 h-14 text-gray-300 dark:text-gray-700">
-                          <svg viewBox="0 0 200 200" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="40" y="50" width="120" height="100" rx="8" stroke="currentColor" strokeWidth="2.5" />
-                            <circle cx="75" cy="90" r="15" stroke="currentColor" strokeWidth="2.5" />
-                            <path d="M 110 110 L 130 80 L 150 95 L 160 75" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                            <rect x="50" y="120" width="40" height="20" rx="4" fill="currentColor" opacity="0.3" />
-                            <rect x="100" y="120" width="50" height="20" rx="4" fill="currentColor" opacity="0.3" />
-                          </svg>
-                        </div>
+                      <div className="relative aspect-video bg-gray-50 dark:bg-gray-900 overflow-hidden">
+                        <iframe
+                          src="https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                          title="AI Grafik - Demo"
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
                       </div>
                       <div className="p-5 flex flex-col flex-grow">
                         <div className="mb-3">
@@ -886,7 +884,7 @@ const PlatformPage = () => {
                     <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-md transition-all duration-200 rounded-lg overflow-hidden h-full flex flex-col">
                       <div className="relative aspect-video bg-gray-50 dark:bg-gray-900 overflow-hidden">
                         <iframe
-                          src="https://www.youtube.com/embed/sByiQBl3Ty8?autoplay=0&rel=0&modestbranding=1&playsinline=1"
+                          src="https://www.youtube.com/embed/iYorPBnI9KU?autoplay=0&rel=0&modestbranding=1&playsinline=1"
                           title="Monstera Agent - Demo"
                           className="w-full h-full"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
