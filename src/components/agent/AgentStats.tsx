@@ -87,37 +87,33 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
     ];
 
     return (
-      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
+      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Header - Spotify clean */}
+          <div className="max-w-6xl mx-auto">
+            {/* Header - Stripe clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-12 sm:mb-16"
+              className="text-center mb-12 sm:mb-14"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 mb-6 sm:mb-8">
-                <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">Ověřené výsledky</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-sm">📊</span>
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Ověřené výsledky</span>
               </div>
               
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
-                Prokazatelné{" "}
-                <span className="text-blue-600 dark:text-blue-400">
-                  úspory
-                </span>
+              <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
+                Prokazatelné úspory
               </h2>
               
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                Efektivní AI nástroj pro automatizaci marketingového obsahu napříč platformami.
-                Ušetřete čas a zajistěte konzistentní kvalitu.
+              <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
+                Efektivní AI nástroj pro automatizaci marketingového obsahu
               </p>
             </motion.div>
 
-            {/* Main Stats Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            {/* Main Stats Grid - Stripe style */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12">
               {monsteraStats.map((stat, index) => (
                 <motion.div
                   key={index}
@@ -126,21 +122,21 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <Card className="h-full group hover:shadow-lg transition-all duration-300 border-gray-200/50 dark:border-gray-700/50">
-                    <CardContent className="p-8">
-                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${stat.bgColor}`}>
-                        <stat.icon className={`h-8 w-8 ${stat.iconColor}`} />
+                  <Card className="h-full group hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 rounded-lg shadow-sm">
+                    <CardContent className="p-5">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-4 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm`}>
+                        <stat.icon className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
                       
-                      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-1">
                         {stat.title}
                       </h3>
                       
-                      <p className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-3">
+                      <p className="text-[12px] font-medium text-gray-600 dark:text-gray-400 mb-2">
                         {stat.subtitle}
                       </p>
                       
-                      <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
+                      <p className="text-[12px] text-gray-500 dark:text-gray-500 leading-relaxed font-normal">
                         {stat.description}
                       </p>
                     </CardContent>
@@ -149,24 +145,25 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
               ))}
             </div>
 
-            {/* Achievements */}
+            {/* Achievements - Stripe style */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
               viewport={{ once: true }}
-              className="bg-gradient-to-br from-green-50 to-emerald-50/30 dark:from-green-900/10 dark:to-emerald-900/5 rounded-3xl p-8 lg:p-12"
+              className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-950 dark:to-gray-900/30 rounded-xl p-8 lg:p-10 border border-gray-200 dark:border-gray-800 shadow-sm"
             >
-              <div className="text-center mb-12">
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full -mr-16 -mt-16"></div>
+              <div className="text-center mb-10 relative z-10">
+                <h3 className="text-2xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
                   Proč si vybrat Monstera Agent
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                <p className="text-[14px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-normal">
                   Nejen že ušetříte čas a peníze, ale získáte i kvalitní a konzistentní marketing
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-8">
+              <div className="grid md:grid-cols-3 gap-4 relative z-10">
                 {achievements.map((achievement, index) => (
                   <motion.div
                     key={index}
@@ -176,13 +173,13 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
                     viewport={{ once: true }}
                     className="text-center"
                   >
-                    <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <achievement.icon className="h-8 w-8 text-white" />
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-sm">
+                      <achievement.icon className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                    <h4 className="text-sm font-semibold text-gray-950 dark:text-white mb-1.5">
                       {achievement.title}
                     </h4>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                       {achievement.description}
                     </p>
                   </motion.div>
@@ -190,48 +187,6 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
               </div>
             </motion.div>
 
-            {/* Usage Calculator */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="mt-16"
-            >
-              <Card className="bg-gradient-to-r from-green-600 to-emerald-600 border-0 text-white">
-                <CardContent className="p-8 lg:p-12">
-                  <div className="text-center">
-                    <Zap className="h-16 w-16 mx-auto mb-6 text-yellow-300" />
-                    <h3 className="text-3xl font-bold mb-4">Vypočítejte svou úsporu</h3>
-                    <p className="text-green-100 text-lg mb-8 max-w-2xl mx-auto">
-                      Pokud vytváříte obsah pro 3 platformy týdně a každá zabere 2 hodiny, 
-                      ušetříte <strong>24 hodin týdně</strong> = <strong>96 hodin měsíčně</strong>
-                    </p>
-                    
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 max-w-lg mx-auto">
-                      <div className="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">96h</div>
-                          <div className="text-sm text-green-100">ušetřeno měsíčně</div>
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">×</div>
-                          <div className="text-sm text-green-100">násobek</div>
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">300 Kč</div>
-                          <div className="text-sm text-green-100">hodinová sazba</div>
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-4 border-t border-white/20">
-                        <div className="text-3xl font-bold text-yellow-300">= 28 800 Kč</div>
-                        <div className="text-green-100">měsíční úspora</div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -307,37 +262,33 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
     ];
 
     return (
-      <section className="py-20 bg-white dark:bg-gray-950">
+      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Header */}
+          <div className="max-w-6xl mx-auto">
+            {/* Header - Stripe clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-16"
+              className="text-center mb-12 sm:mb-14"
             >
-              <Badge variant="outline" className="mb-6 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 px-4 py-2">
-                <TrendingUp className="h-4 w-4 mr-2" />
-                Ověřené výsledky
-              </Badge>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-sm">📊</span>
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Ověřené výsledky</span>
+              </div>
               
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
-                Prokazatelné{" "}
-                <span className="bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                  výsledky
-                </span>
+              <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
+                Prokazatelné výsledky
               </h2>
               
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                Efektivní AI asistent pro automobilový a realitní průmysl.
-                Automatizujte komunikaci a šetřete čas každý den.
+              <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
+                Efektivní AI asistent pro automobilový a realitní průmysl
               </p>
             </motion.div>
 
-            {/* Main Stats Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            {/* Main Stats Grid - Stripe style */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12">
               {automotiveStats.map((stat, index) => (
                 <motion.div
                   key={index}
@@ -346,21 +297,21 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <Card className="h-full group hover:shadow-lg transition-all duration-300 border-gray-200/50 dark:border-gray-700/50">
-                    <CardContent className="p-8">
-                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${stat.bgColor}`}>
-                        <stat.icon className={`h-8 w-8 ${stat.iconColor}`} />
+                  <Card className="h-full group hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 rounded-lg shadow-sm">
+                    <CardContent className="p-5">
+                      <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-4 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm">
+                        <stat.icon className="h-5 w-5 text-white dark:text-gray-900" />
                       </div>
                       
-                      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-1">
                         {stat.title}
                       </h3>
                       
-                      <p className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-3">
+                      <p className="text-[12px] font-medium text-gray-600 dark:text-gray-400 mb-2">
                         {stat.subtitle}
                       </p>
                       
-                      <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
+                      <p className="text-[12px] text-gray-500 dark:text-gray-500 leading-relaxed font-normal">
                         {stat.description}
                       </p>
                     </CardContent>
@@ -369,24 +320,25 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
               ))}
             </div>
 
-            {/* Achievements */}
+            {/* Achievements - Stripe style */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
               viewport={{ once: true }}
-              className="bg-gradient-to-br from-gray-50 to-blue-50/30 dark:from-gray-800 dark:to-blue-900/10 rounded-3xl p-8 lg:p-12"
+              className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-950 dark:to-gray-900/30 rounded-xl p-8 lg:p-10 border border-gray-200 dark:border-gray-800 shadow-sm"
             >
-              <div className="text-center mb-12">
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
+              <div className="text-center mb-10 relative z-10">
+                <h3 className="text-2xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
                   Ocenění a certifikace
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                  Uznání odborné veřejnosti a spokojenost uživatelů jsou pro nás nejdůležitější
+                <p className="text-[14px] text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-normal">
+                  Uznání odborné veřejnosti a spokojenost uživatelů
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-8">
+              <div className="grid md:grid-cols-3 gap-4 relative z-10">
                 {achievements.map((achievement, index) => (
                   <motion.div
                     key={index}
@@ -396,61 +348,18 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
                     viewport={{ once: true }}
                     className="text-center"
                   >
-                    <div className="w-16 h-16 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <achievement.icon className="h-8 w-8 text-white" />
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-sm">
+                      <achievement.icon className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                    <h4 className="text-sm font-semibold text-gray-950 dark:text-white mb-1.5">
                       {achievement.title}
                     </h4>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                       {achievement.description}
                     </p>
                   </motion.div>
                 ))}
               </div>
-            </motion.div>
-
-            {/* ROI Calculator */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="mt-16"
-            >
-              <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white">
-                <CardContent className="p-8 lg:p-12">
-                  <div className="text-center">
-                    <Calculator className="h-16 w-16 mx-auto mb-6 text-yellow-300" />
-                    <h3 className="text-3xl font-bold mb-4">Vypočítejte svou úsporu</h3>
-                    <p className="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">
-                      Pokud odpovídáte na 20 dotazů denně a každá odpověď vám zabere 5 minut, 
-                      ušetříte <strong>100 minut denně</strong> = <strong>35 hodin měsíčně</strong>
-                    </p>
-                    
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 max-w-lg mx-auto">
-                      <div className="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">35h</div>
-                          <div className="text-sm text-blue-100">ušetřeno měsíčně</div>
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">×</div>
-                          <div className="text-sm text-blue-100">násobek</div>
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-yellow-300">500 Kč</div>
-                          <div className="text-sm text-blue-100">hodinová sazba</div>
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-4 border-t border-white/20">
-                        <div className="text-3xl font-bold text-yellow-300">= 17 500 Kč</div>
-                        <div className="text-blue-100">měsíční úspora</div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
             </motion.div>
           </div>
         </div>
@@ -530,7 +439,7 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
   const statsToShow = hasRealData ? realStats : defaultStats;
 
   return (
-    <section className="py-20 bg-gray-50 dark:bg-gray-900">
+    <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <motion.div
@@ -538,27 +447,23 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-14"
           >
-            <Badge variant="outline" className={`mb-6 px-4 py-2 ${
-              hasRealData 
-                ? "text-green-600 dark:text-green-400 border-green-200 dark:border-green-800" 
-                : "text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800"
-            }`}>
-              <TrendingUp className="h-4 w-4 mr-2" />
-              {sectionTitle}
-            </Badge>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+              <span className="text-sm">📊</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">{sectionTitle}</span>
+            </div>
             
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+            <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
               {sectionTitle}
             </h2>
             
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
               {sectionDescription}
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {statsToShow.map((stat, index) => (
               <motion.div
                 key={index}
@@ -567,21 +472,21 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card className="text-center h-full bg-white dark:bg-gray-800 hover:shadow-lg transition-all duration-300">
-                  <CardContent className="p-8">
-                    <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <stat.icon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <Card className="text-center h-full bg-white dark:bg-gray-950 hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm">
+                  <CardContent className="p-5">
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                      <stat.icon className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
                     
-                    <div className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                    <div className="text-xl font-bold text-gray-950 dark:text-white mb-1">
                       {stat.value}
                     </div>
                     
-                    <div className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-3">
+                    <div className="text-[12px] font-medium text-gray-600 dark:text-gray-400 mb-2">
                       {stat.label}
                     </div>
                     
-                    <p className="text-gray-500 dark:text-gray-400 text-sm">
+                    <p className="text-[12px] text-gray-500 dark:text-gray-500 font-normal">
                       {stat.description}
                     </p>
                   </CardContent>

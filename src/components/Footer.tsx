@@ -19,8 +19,8 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-white dark:bg-background border-t border-gray-200/30 dark:border-gray-800/50 py-8 md:py-10 pb-24 md:pb-10">
-      <div className="container">
+    <footer className="bg-transparent py-8 md:py-10 pb-24 md:pb-10 px-4 sm:px-6 md:px-8">
+      <div className="container mx-auto bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border border-gray-200/60 dark:border-gray-800/60 shadow-[0_2px_12px_0_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_0_rgba(0,0,0,0.5)] rounded-2xl px-6 md:px-8 py-8 md:py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8">
           {/* Logo and social links */}
           <div className="col-span-1">

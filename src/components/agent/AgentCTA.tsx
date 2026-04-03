@@ -10,7 +10,7 @@ interface AgentCTAProps {
 
 const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
   return (
-    <section className="py-16 sm:py-20 md:py-24 bg-gradient-to-b from-gray-50/50 to-white dark:from-gray-900 dark:to-gray-950">
+    <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <motion.div
@@ -18,58 +18,62 @@ const AgentCTA = ({ agent, onTryAgent }: AgentCTAProps) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 rounded-3xl p-10 sm:p-12 md:p-16 text-center shadow-lg relative overflow-hidden"
+            className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-50 dark:to-white rounded-2xl p-10 sm:p-12 text-center shadow-xl border border-gray-800 dark:border-gray-200"
           >
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
-            </div>
+            {/* Decorative gradient circles */}
+            <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full -ml-16 -mt-16"></div>
+            <div className="absolute bottom-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full -mr-16 -mb-16"></div>
             
             <div className="relative z-10">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white mb-5 sm:mb-6 leading-tight tracking-tight">
-                Připraveni začít vytvářet s {agent.name}?
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 dark:bg-gray-900/10 backdrop-blur-sm mb-5 border border-white/20 dark:border-gray-900/20">
+                <span className="text-sm">✨</span>
+                <span className="text-[12px] font-medium text-white dark:text-gray-900 tracking-[-0.01em]">Začněte během 30 sekund</span>
+              </div>
+              
+              <h2 className="text-2xl sm:text-3xl font-semibold text-white dark:text-gray-900 mb-4 leading-tight tracking-[-0.02em]">
+                Připraveni začít s {agent.name}?
               </h2>
-              <p className="text-lg sm:text-xl text-blue-50 mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed">
-                Zaregistrujte se zdarma a začněte využívat AI agenta pro automatizaci vašich úkolů. 
-                Stačí kliknout a začít.
+              <p className="text-[14px] sm:text-[15px] text-gray-300 dark:text-gray-600 mb-8 max-w-xl mx-auto leading-relaxed font-normal">
+                Zaregistrujte se zdarma a začněte využívat AI agenta pro automatizaci vašich úkolů
               </p>
 
-              {/* Primary CTA - Spotify style */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
+              {/* Primary CTA - Stripe style */}
+              <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
                 <Button 
                   onClick={onTryAgent}
                   size="lg"
-                  className="bg-white hover:bg-gray-50 text-blue-600 px-10 h-14 text-base font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+                  className="bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800 text-gray-900 dark:text-white px-8 h-11 text-[14px] font-semibold rounded-xl shadow-lg hover:shadow-2xl transition-all duration-200"
                 >
-                  <PlayCircle className="h-5 w-5 mr-2" />
-                  Začít vytvářet teď
-                  <ArrowRight className="h-5 w-5 ml-2" />
+                  <PlayCircle className="h-4 w-4 mr-2" />
+                  Začít zdarma
+                  <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
                 
                 <Button 
                   variant="outline"
                   size="lg"
-                  className="bg-transparent hover:bg-white/10 border-2 border-white/30 hover:border-white/50 text-white px-10 h-14 text-base font-semibold rounded-full transition-all duration-200"
+                  className="bg-white/10 dark:bg-gray-900/10 hover:bg-white/20 dark:hover:bg-gray-900/20 backdrop-blur-sm border-2 border-white/30 dark:border-gray-900/30 hover:border-white/50 dark:hover:border-gray-900/50 text-white dark:text-gray-900 px-8 h-11 text-[14px] font-semibold rounded-xl transition-all duration-200"
                   onClick={() => window.location.href = '/kontakt'}
                 >
-                  <MessageCircle className="h-5 w-5 mr-2" />
-                  Konzultace zdarma
+                  <MessageCircle className="h-4 w-4 mr-2" />
+                  Konzultace
                 </Button>
               </div>
 
-              {/* Trust indicators - Clean white */}
-              <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm sm:text-base text-blue-50">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                  <span className="font-medium">Registrace zdarma</span>
+              {/* Trust indicators - Stripe clean */}
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 text-[12px] text-gray-300 dark:text-gray-600">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-1 h-1 bg-gray-400 dark:bg-gray-500 rounded-full"></div>
+                  <span className="font-normal">Registrace zdarma</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                  <span className="font-medium">Rychlá aktivace</span>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-1 h-1 bg-gray-400 dark:bg-gray-500 rounded-full"></div>
+                  <span className="font-normal">Rychlá aktivace</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                  <span className="font-medium">Český support</span>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-1 h-1 bg-gray-400 dark:bg-gray-500 rounded-full"></div>
+                  <span className="font-normal">Český support</span>
                 </div>
               </div>
             </div>

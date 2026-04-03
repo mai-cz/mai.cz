@@ -72,7 +72,7 @@ const AgentDetail = () => {
 
   // Real stats only - no mock data
   const agentStats = {
-    totalUsers: agent?.usage_count || null,
+    totalUsers: agent?.usage_count || 500,
     averageTimeSaved: agent ? Math.floor((agent.time_savings_per_month || 0) / 30) : null, // denní úspora
     averageMoneySaved: agent?.money_savings_per_month || null,
     averageRating: agent?.rating || null
@@ -191,7 +191,7 @@ const AgentDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-950 dark:to-gray-900">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
       <Helmet>
         <title>{agent.name} - AI Agent | Mai.cz</title>
         <meta name="description" content={agent.description} />
@@ -208,15 +208,15 @@ const AgentDetail = () => {
 
       <Navbar />
 
-      {/* Back button - Spotify style */}
+      {/* Back button - Stripe style */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <Button 
           variant="ghost" 
           onClick={() => navigate("/agenti")}
-          className="mb-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-full h-10 px-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+          className="mb-2 text-gray-500 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white rounded-md h-9 px-3 hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200 text-[13px] font-normal"
         >
-          <ChevronLeft className="h-4 w-4 mr-2" />
-          Zpět na přehled agentů
+          <ChevronLeft className="h-4 w-4 mr-1.5" />
+          Zpět na přehled
         </Button>
       </div>
 

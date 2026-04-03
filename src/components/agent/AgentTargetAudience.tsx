@@ -91,36 +91,33 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
     ];
 
     return (
-      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Header - Spotify clean */}
+          <div className="max-w-6xl mx-auto">
+            {/* Header - Stripe clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-12 sm:mb-16"
+              className="text-center mb-12 sm:mb-14"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
-                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">Pro koho je určen</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-sm">👥</span>
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Pro koho je určen</span>
               </div>
               
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
-                Kdo využije{" "}
-                <span className="text-blue-600 dark:text-blue-400">
-                  AI Grafik
-                </span>
+              <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
+                Kdo využije AI Grafik
               </h2>
               
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                Od malých e-shopů po marketingové agentury - kdokoli, kdo potřebuje kvalitní vizuály rychle a efektivně.
+              <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
+                Od malých e-shopů po marketingové agentury - kdokoli, kdo potřebuje kvalitní vizuály
               </p>
             </motion.div>
 
-            {/* Audiences Grid - Spotify style */}
-            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 mb-12 sm:mb-16">
+            {/* Audiences Grid - Stripe style */}
+            <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
               {grafikAudiences.map((audience, index) => (
                 <motion.div
                   key={audience.title}
@@ -128,39 +125,42 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className="p-6 rounded-2xl bg-white dark:bg-gray-950 shadow-md hover:shadow-lg transition-shadow"
+                  className="relative overflow-hidden p-5 rounded-lg bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow"
                 >
+                  {/* Subtle decorative element */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-500/10 to-blue-500/10 rounded-full -mr-10 -mt-10"></div>
+                  
                   {/* Icon and Title */}
-                  <div className="flex items-start gap-4 mb-5">
-                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-600">
-                      <audience.icon className="h-7 w-7 text-white" />
+                  <div className="flex items-start gap-3 mb-4 relative z-10">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm">
+                      <audience.icon className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
                     
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
+                      <h3 className="text-base font-semibold text-gray-950 dark:text-white mb-1.5">
                         {audience.title}
                       </h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                         {audience.description}
                       </p>
                     </div>
                   </div>
 
                   {/* Benefits */}
-                  <div className="space-y-2.5 mb-5">
+                  <div className="space-y-2 mb-4 relative z-10">
                     {audience.benefits.map((benefit, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
-                        <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
+                      <div key={idx} className="flex items-center gap-2">
+                        <div className="w-1 h-1 rounded-full bg-gray-400 dark:bg-gray-600 flex-shrink-0"></div>
+                        <span className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">{benefit}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Stats */}
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                  <div className="pt-3 border-t border-gray-200 dark:border-gray-800 relative z-10">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500 dark:text-gray-400">Typická úspora:</span>
-                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
+                      <span className="text-[11px] text-gray-500 dark:text-gray-500 font-normal">Typická úspora:</span>
+                      <span className="text-[12px] font-semibold text-gray-700 dark:text-gray-300">{audience.stats}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -237,37 +237,33 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
 
 
     return (
-      <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
+      <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Header - Spotify clean */}
+          <div className="max-w-6xl mx-auto">
+            {/* Header - Stripe clean */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mb-12 sm:mb-16"
+              className="text-center mb-12 sm:mb-14"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
-                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">Pro koho je určen</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+                <span className="text-sm">👥</span>
+                <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Pro koho je určen</span>
               </div>
               
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
-                Kdo s námi{" "}
-                <span className="text-blue-600 dark:text-blue-400">
-                  vytváří obsah
-                </span>
+              <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
+                Kdo s námi vytváří obsah
               </h2>
               
-              <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                Monstera Agent je navržen pro každého, kdo potřebuje rychle vytvářet kvalitní marketingový obsah. 
-                Od jednotlivců po větší týmy - všichni ušetří čas a zvýší produktivitu.
+              <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
+                Od jednotlivců po větší týmy - všichni ušetří čas a zvýší produktivitu
               </p>
             </motion.div>
 
-            {/* Target Audiences Grid - Spotify style */}
-            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+            {/* Target Audiences Grid - Stripe style */}
+            <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
               {monsteraAudiences.map((audience, index) => (
                 <motion.div
                   key={index}
@@ -275,37 +271,40 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className="p-6 rounded-2xl bg-white dark:bg-gray-950 shadow-md hover:shadow-lg transition-shadow"
+                  className="relative overflow-hidden p-5 rounded-lg bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <div className="flex items-start gap-4 mb-5">
-                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-600">
-                      <audience.icon className="h-7 w-7 text-white" />
+                  {/* Subtle decorative element */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-500/10 to-blue-500/10 rounded-full -mr-10 -mt-10"></div>
+                  
+                  <div className="flex items-start gap-3 mb-4 relative z-10">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm">
+                      <audience.icon className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
                     
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
+                      <h3 className="text-base font-semibold text-gray-950 dark:text-white mb-1.5">
                         {audience.title}
                       </h3>
                       
-                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                         {audience.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="space-y-2.5 mb-5">
+                  <div className="space-y-2 mb-4 relative z-10">
                     {audience.benefits.map((benefit, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"></div>
-                        <span className="text-sm text-gray-700 dark:text-gray-300">{benefit}</span>
+                      <div key={idx} className="flex items-center gap-2">
+                        <div className="w-1 h-1 rounded-full bg-gray-400 dark:bg-gray-600 flex-shrink-0"></div>
+                        <span className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">{benefit}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                  <div className="pt-3 border-t border-gray-200 dark:border-gray-800 relative z-10">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500 dark:text-gray-400">Typická úspora:</span>
-                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{audience.stats}</span>
+                      <span className="text-[11px] text-gray-500 dark:text-gray-500 font-normal">Typická úspora:</span>
+                      <span className="text-[12px] font-semibold text-gray-700 dark:text-gray-300">{audience.stats}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -496,7 +495,7 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
   const targetAudience = getTargetAudience(agent);
 
   return (
-    <section className="py-20 bg-white dark:bg-gray-950">
+    <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <motion.div
@@ -504,17 +503,23 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-14"
           >
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+              <span className="text-sm">👥</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Pro koho je určen</span>
+            </div>
+            
+            <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
               Pro koho je určen
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            
+            <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
               Tento agent je ideální pro následující skupiny uživatelů
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12">
             {targetAudience.map((audience, index) => (
               <motion.div
                 key={index}
@@ -523,13 +528,13 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card className="text-center h-full bg-gray-50 dark:bg-gray-800 hover:shadow-lg transition-all duration-300">
-                  <CardContent className="p-8">
-                    <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <Card className="text-center h-full bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm">
+                  <CardContent className="p-5">
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                      <Users className="h-5 w-5 text-white dark:text-gray-900" />
                     </div>
                     
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">
+                    <h3 className="text-sm font-semibold text-gray-950 dark:text-white">
                       {audience}
                     </h3>
                   </CardContent>
@@ -545,33 +550,36 @@ const AgentTargetAudience = ({ agent }: AgentTargetAudienceProps) => {
             viewport={{ once: true }}
             className="text-center"
           >
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-3xl p-8 lg:p-12">
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                Potřebujete poradit?
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-                Nejste si jisti, zda je tento agent pro vás? Rádi vám pomůžeme najít to pravé řešení.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button 
-                  size="lg"
-                  onClick={() => navigate('/kontakt')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
-                >
-                  <MessageCircle className="h-5 w-5 mr-2" />
-                  Konzultace zdarma
-                </Button>
+            <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-950 dark:to-gray-900/30 rounded-xl p-8 lg:p-10 border border-gray-200 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
+              <div className="relative z-10">
+                <h3 className="text-xl font-semibold text-gray-950 dark:text-white mb-3 tracking-[-0.02em]">
+                  Potřebujete poradit?
+                </h3>
+                <p className="text-[14px] text-gray-600 dark:text-gray-400 mb-6 max-w-xl mx-auto font-normal">
+                  Nejste si jisti, zda je tento agent pro vás? Rádi vám pomůžeme najít to pravé řešení.
+                </p>
                 
-                <Button 
-                  size="lg"
-                  variant="outline"
-                  onClick={() => navigate('/agenti')}
-                  className="border-blue-300 text-blue-600 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-400 dark:hover:bg-blue-900/20 px-8 py-3"
-                >
-                  Prohlédnout další agenty
-                  <ArrowRight className="h-5 w-5 ml-2" />
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button 
+                    size="lg"
+                    onClick={() => navigate('/kontakt')}
+                    className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 px-6 h-10 text-[14px] font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    <MessageCircle className="h-4 w-4 mr-2" />
+                    Konzultace zdarma
+                  </Button>
+                  
+                  <Button 
+                    size="lg"
+                    variant="outline"
+                    onClick={() => navigate('/agenti')}
+                    className="border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-900 px-6 h-10 text-[14px] font-medium rounded-lg transition-all duration-200"
+                  >
+                    Další agenty
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </div>
               </div>
             </div>
           </motion.div>

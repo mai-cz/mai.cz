@@ -36,35 +36,30 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
 
   const finalVideoUrl = getVideoUrl();
 
-  // Spotify clean design
+  // Stripe clean design
   return (
-    <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900">
+    <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header - Spotify clean */}
+        <div className="max-w-5xl mx-auto">
+          {/* Header - Stripe clean */}
           <div className="text-center mb-10 sm:mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 mb-6 sm:mb-8 shadow-sm">
-              <Play className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-sm font-medium text-gray-900 dark:text-white">Demo ukázka</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 mb-6 sm:mb-8 shadow-sm border border-gray-200/50 dark:border-gray-800/50">
+              <span className="text-sm">▶️</span>
+              <span className="text-[12px] font-medium text-gray-900 dark:text-white tracking-[-0.01em]">Demo ukázka</span>
             </div>
             
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-5 sm:mb-6 tracking-tight">
-              Podívejte se, jak{" "}
-              <span className="text-blue-600 dark:text-blue-400">
-                {agentName}
-              </span>{" "}
-              funguje
+            <h2 className="text-[2rem] sm:text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em] leading-[1.2]">
+              Podívejte se, jak funguje
             </h2>
             
-            <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
-              Praktická ukázka toho, jak agent řeší reálné problémy vašeho byznysu. 
-              Jednoduchý proces, který vám ušetří hodiny práce.
+            <p className="text-[15px] sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-normal">
+              Praktická ukázka toho, jak agent řeší reálné problémy vašeho byznysu
             </p>
           </div>
 
-          {/* Video Container - Spotify style */}
+          {/* Video Container - Stripe style */}
           <div className="relative max-w-4xl mx-auto">
-            <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg bg-white dark:bg-gray-900">
+            <div className="relative aspect-video rounded-xl overflow-hidden shadow-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
               {finalVideoUrl && finalVideoUrl.includes('youtube.com/embed/') ? (
                 <iframe
                   src={finalVideoUrl}
@@ -100,20 +95,20 @@ const AgentVideoSection = ({ videoUrl, agentName, agent }: AgentVideoSectionProp
 
           </div>
 
-          {/* Bottom content - Spotify clean */}
-          <div className="text-center mt-10 sm:mt-12">
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Registrace zdarma</span>
+          {/* Bottom content - Stripe clean */}
+          <div className="text-center mt-8 sm:mt-10">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center text-[12px] text-gray-500 dark:text-gray-500">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle className="h-3.5 w-3.5 text-gray-400 dark:text-gray-600" />
+                <span className="font-normal">Registrace zdarma</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Rychlá aktivace</span>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle className="h-3.5 w-3.5 text-gray-400 dark:text-gray-600" />
+                <span className="font-normal">Rychlá aktivace</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></div>
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Český support</span>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle className="h-3.5 w-3.5 text-gray-400 dark:text-gray-600" />
+                <span className="font-normal">Český support</span>
               </div>
             </div>
           </div>
