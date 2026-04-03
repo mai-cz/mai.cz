@@ -76,80 +76,80 @@ const CommunityPage = () => {
               </div>
 
               {/* Funkce komunity */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12 sm:mb-16">
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/30 dark:to-blue-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-blue-200/50 dark:border-blue-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-blue-500/10 rounded-full -mr-10 -mt-10"></div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-12 sm:mb-16">
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">💬</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">💬</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-blue-950 dark:text-blue-100 mb-2 tracking-[-0.01em]">Live Diskuze</h3>
-                    <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Live Diskuze</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Zapojte se do živých konverzací s AI experty, podnikateli a nadšenci. Získejte odpovědi v reálném čase.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/30 dark:to-purple-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-purple-200/50 dark:border-purple-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-purple-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">🎯</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">🎯</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-purple-950 dark:text-purple-100 mb-2 tracking-[-0.01em]">Reálné Use-casy</h3>
-                    <p className="text-[13px] text-purple-800 dark:text-purple-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Reálné Use-casy</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Sdílejte a objevujte konkrétní implementace AI v praxi. Od automatizace po kreativní projekty.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-emerald-200/50 dark:border-emerald-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full -mr-10 -mt-10"></div>
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">⚡</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">⚡</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-emerald-950 dark:text-emerald-100 mb-2 tracking-[-0.01em]">Pokročilé Automatizace</h3>
-                    <p className="text-[13px] text-emerald-800 dark:text-emerald-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Pokročilé Automatizace</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Objevte nejnovější trendy v automatizaci a naučte se vytvářet vlastní AI workflows.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/30 dark:to-orange-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-orange-200/50 dark:border-orange-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-orange-500/10 rounded-full -mr-10 -mt-10"></div>
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-orange-500/10 to-yellow-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-orange-600 to-orange-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">📚</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">📚</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-orange-950 dark:text-orange-100 mb-2 tracking-[-0.01em]">Exkluzivní Vzdělávání</h3>
-                    <p className="text-[13px] text-orange-800 dark:text-orange-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Exkluzivní Vzdělávání</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Přístup k tutoriálům, webinářům a vzdělávacím materiálům od vedoucích AI expertů.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-pink-50 to-pink-100/50 dark:from-pink-950/30 dark:to-pink-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-pink-200/50 dark:border-pink-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-pink-500/10 rounded-full -mr-10 -mt-10"></div>
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-pink-500/10 to-rose-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-pink-600 to-pink-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">💡</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">💡</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-pink-950 dark:text-pink-100 mb-2 tracking-[-0.01em]">Praktické Rady</h3>
-                    <p className="text-[13px] text-pink-800 dark:text-pink-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Praktické Rady</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Získejte ověřené strategie a tipy od lidí, kteří AI používají denně ve svém byznysu.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden group p-5 bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-950/30 dark:to-indigo-900/10 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-indigo-200/50 dark:border-indigo-800/50">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-indigo-500/10 rounded-full -mr-10 -mt-10"></div>
+                <div className="relative overflow-hidden group p-5 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 dark:border-gray-800">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-indigo-500/10 to-blue-500/10 rounded-full -mr-8 -mt-8"></div>
                   <div className="relative z-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-indigo-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                      <span className="text-xl">🚀</span>
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center mb-3 shadow-sm">
+                      <span className="text-base">🚀</span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-indigo-950 dark:text-indigo-100 mb-2 tracking-[-0.01em]">Networking</h3>
-                    <p className="text-[13px] text-indigo-800 dark:text-indigo-200 leading-relaxed font-normal">
+                    <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.01em]">Networking</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed font-normal">
                       Propojte se s podobně smýšlejícími lidmi a budujte profesní kontakty v AI komunitě.
                     </p>
                   </div>
