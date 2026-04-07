@@ -328,76 +328,91 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack} className="h-9 w-9">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">AI Leads</h1>
-            <p className="text-sm text-muted-foreground">Databáze potenciálních zákazníků</p>
+      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl px-5 py-3.5 border border-gray-200 dark:border-gray-800 shadow-sm">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+        
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8 rounded-md">
+              <ArrowLeft className="h-3.5 w-3.5" />
+            </Button>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+                <Building2 className="w-5 h-5 text-white dark:text-gray-900" />
+              </div>
+              <div>
+                <h1 className="text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em] leading-tight">AI Leads</h1>
+                <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-tight">
+                  Databáze potenciálních zákazníků
+                </p>
+              </div>
+            </div>
           </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleRefreshCache}
+            disabled={loading}
+            className="gap-2 h-8 rounded-lg text-[11px] font-normal"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Obnovit data
+          </Button>
         </div>
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={handleRefreshCache}
-          disabled={loading}
-          className="gap-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Obnovit data
-        </Button>
       </div>
 
       {/* Stats Cards - Kompaktnější */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <Card className="border-l-4 border-l-blue-500">
-          <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Celkem</div>
-            <div className="text-2xl font-bold">{stats.total.toLocaleString()}</div>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+        <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg">
+          <CardContent className="pt-3 pb-2.5">
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Celkem</div>
+            <div className="text-[17px] font-bold text-gray-950 dark:text-white">{stats.total.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-purple-500">
-          <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Kvalifikované</div>
-            <div className="text-2xl font-bold">{stats.qualified.toLocaleString()}</div>
+        <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg">
+          <CardContent className="pt-3 pb-2.5">
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Kvalifikované</div>
+            <div className="text-[17px] font-bold text-gray-950 dark:text-white">{stats.qualified.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-yellow-500">
-          <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Nabídka</div>
-            <div className="text-2xl font-bold">{stats.proposal.toLocaleString()}</div>
+        <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg">
+          <CardContent className="pt-3 pb-2.5">
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Nabídka</div>
+            <div className="text-[17px] font-bold text-gray-950 dark:text-white">{stats.proposal.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-orange-500">
-          <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Jednání</div>
-            <div className="text-2xl font-bold">{stats.negotiation.toLocaleString()}</div>
+        <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg">
+          <CardContent className="pt-3 pb-2.5">
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Jednání</div>
+            <div className="text-[17px] font-bold text-gray-950 dark:text-white">{stats.negotiation.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-emerald-500">
-          <CardContent className="pt-4 pb-3">
-            <div className="text-xs text-muted-foreground mb-1">Získané</div>
-            <div className="text-2xl font-bold">{stats.won.toLocaleString()}</div>
+        <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg">
+          <CardContent className="pt-3 pb-2.5">
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Získané</div>
+            <div className="text-[17px] font-bold text-gray-950 dark:text-white">{stats.won.toLocaleString()}</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Filtry - Kompaktnější design */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col md:flex-row gap-3">
+      <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+        {/* Subtle decorative element */}
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+        
+        <CardContent className="pt-4 pb-3.5 relative z-10">
+          <div className="flex flex-col md:flex-row gap-2">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
                 <Input
                   placeholder="Vyhledat firmu, telefon nebo web..."
                   value={filters.search}
                   onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                  className="pl-10"
+                  className="pl-8 rounded-lg text-[12px] h-9"
                 />
               </div>
             </div>
@@ -406,7 +421,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                 value={filters.industry}
                 onValueChange={(value) => setFilters({ ...filters, industry: value })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="h-9 rounded-lg text-[12px]">
                   <SelectValue placeholder="Odvětví" />
                 </SelectTrigger>
                 <SelectContent>
@@ -423,7 +438,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                 value={filters.status}
                 onValueChange={(value) => setFilters({ ...filters, status: value as LeadStatus | 'all' })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="h-9 rounded-lg text-[12px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -444,30 +459,36 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
       </Card>
 
       {/* Tabulka leadů */}
-      <Card>
-        <CardHeader className="pb-3">
+      <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+        {/* Subtle decorative element */}
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+        
+        <CardHeader className="pb-3 relative z-10">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">
+            <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+              <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                <Building2 className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+              </div>
               Leady ({filteredLeads.length.toLocaleString()})
             </CardTitle>
             {filteredLeads.length > 0 && (
-              <div className="text-sm text-muted-foreground">
+              <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                 Zobrazeno {((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, filteredLeads.length)} z {filteredLeads.length.toLocaleString()}
               </div>
             )}
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="rounded-md border">
+        <CardContent className="relative z-10">
+          <div className="rounded-lg border border-gray-200 dark:border-gray-800">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="w-[25%]">Firma</TableHead>
-                  <TableHead className="w-[13%]">Telefon</TableHead>
-                  <TableHead className="w-[22%]">Web</TableHead>
-                  <TableHead className="w-[12%]">Odvětví</TableHead>
-                  <TableHead className="w-[13%]">Status</TableHead>
-                  <TableHead className="text-right w-[15%]">Akce</TableHead>
+                <TableRow className="bg-gray-50 dark:bg-gray-800/50">
+                  <TableHead className="w-[25%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Firma</TableHead>
+                  <TableHead className="w-[13%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Telefon</TableHead>
+                  <TableHead className="w-[22%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Web</TableHead>
+                  <TableHead className="w-[12%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Odvětví</TableHead>
+                  <TableHead className="w-[13%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Status</TableHead>
+                  <TableHead className="text-right w-[15%] font-semibold text-[11px] text-gray-700 dark:text-gray-300">Akce</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -492,25 +513,25 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                 ) : (
                   paginatedLeads.map((lead) => (
                     <TableRow key={lead.id} className={getRowBackgroundClass(lead.status)}>
-                      <TableCell>
+                      <TableCell className="text-[12px]">
                         <div className="flex items-center gap-2">
-                          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="h-4 w-4 text-primary" />
+                          <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center flex-shrink-0">
+                            <Building2 className="h-3.5 w-3.5 text-white" />
                           </div>
-                          <span className="font-medium">{lead.company_name}</span>
+                          <span className="font-medium text-gray-950 dark:text-white">{lead.company_name}</span>
                         </div>
                       </TableCell>
                       <TableCell>
                         {lead.phone ? (
                           <a 
                             href={`tel:${lead.phone}`} 
-                            className="flex items-center gap-2 text-sm hover:text-primary transition-colors whitespace-nowrap"
+                            className="flex items-center gap-1.5 text-[11px] text-gray-950 dark:text-white hover:text-primary transition-colors whitespace-nowrap"
                           >
-                            <Phone className="h-3.5 w-3.5 flex-shrink-0" />
+                            <Phone className="h-3 w-3 flex-shrink-0 text-gray-400" />
                             <span className="whitespace-nowrap">{lead.phone}</span>
                           </a>
                         ) : (
-                          <span className="text-sm text-muted-foreground">-</span>
+                          <span className="text-[11px] text-gray-500 dark:text-gray-400">-</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -519,23 +540,23 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                             href={`https://${lead.website.replace(/^https?:\/\//, '')}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 text-sm hover:text-primary transition-colors max-w-xs truncate"
+                            className="flex items-center gap-1 text-[11px] hover:text-primary transition-colors max-w-xs truncate"
                           >
-                            <Globe className="h-3.5 w-3.5 flex-shrink-0" />
+                            <Globe className="h-3 w-3 flex-shrink-0 text-gray-400" />
                             <span className="truncate">{lead.website}</span>
-                            <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                            <ExternalLink className="h-2.5 w-2.5 flex-shrink-0" />
                           </a>
                         ) : (
-                          <span className="text-sm text-muted-foreground">-</span>
+                          <span className="text-[11px] text-gray-500 dark:text-gray-400">-</span>
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-xs">
+                        <Badge variant="outline" className="text-[10px] rounded-md font-normal px-2 py-0.5">
                           {lead.industry}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={getStatusBadgeVariant(lead.status)} className="text-xs">
+                        <Badge variant={getStatusBadgeVariant(lead.status)} className="text-[10px] rounded-md font-normal px-2 py-0.5">
                           {getStatusLabel(lead.status)}
                         </Badge>
                       </TableCell>
@@ -545,17 +566,17 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEditLead(lead)}
-                            className="h-8 w-8 p-0"
+                            className="h-7 w-7 p-0 rounded-md"
                           >
-                            <Edit2 className="h-3.5 w-3.5" />
+                            <Edit2 className="h-3 w-3" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeleteLead(lead.id)}
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            className="h-7 w-7 p-0 text-destructive hover:text-destructive rounded-md"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
                       </TableCell>
@@ -568,15 +589,15 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
           
           {/* Paginace */}
           {filteredLeads.length > itemsPerPage && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t">
-              <div className="text-sm text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
+              <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                 Stránka {currentPage} z {totalPages}
               </div>
               
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {/* Skok na stránku */}
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground whitespace-nowrap">Jít na:</span>
+                  <span className="text-[11px] text-gray-600 dark:text-gray-400 font-normal whitespace-nowrap">Jít na:</span>
                   <Input
                     type="number"
                     min="1"
@@ -593,17 +614,18 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                       }
                     }}
                     placeholder={currentPage.toString()}
-                    className="w-16 h-8 text-center"
+                    className="w-14 h-8 text-center rounded-md text-[11px]"
                   />
                 </div>
                 
                 {/* Navigace */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
+                    className="h-8 rounded-md text-[11px] font-normal"
                   >
                     Předchozí
                   </Button>
@@ -626,7 +648,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                           variant={currentPage === pageNum ? "default" : "outline"}
                           size="sm"
                           onClick={() => setCurrentPage(pageNum)}
-                          className="h-8 w-8 p-0"
+                          className={`h-8 w-8 p-0 rounded-md text-[11px] ${currentPage === pageNum ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900' : ''}`}
                         >
                           {pageNum}
                         </Button>
@@ -638,6 +660,7 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
                     size="sm"
                     onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
+                    className="h-8 rounded-md text-[11px] font-normal"
                   >
                     Další
                   </Button>
@@ -652,36 +675,36 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
+            <DialogTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white">
+              <Building2 className="h-4 w-4" />
               Upravit lead
             </DialogTitle>
-            <DialogDescription className="text-base font-medium">
+            <DialogDescription className="text-[13px] font-medium text-gray-950 dark:text-white">
               {selectedLead?.company_name}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          <div className="space-y-3.5 py-3">
             {selectedLead && (
-              <div className="space-y-3 p-3 bg-muted/50 rounded-lg text-sm">
+              <div className="space-y-2 p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg text-[11px]">
                 {selectedLead.phone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-muted-foreground" />
-                    <span>{selectedLead.phone}</span>
+                    <Phone className="h-3.5 w-3.5 text-gray-400" />
+                    <span className="text-gray-950 dark:text-white">{selectedLead.phone}</span>
                   </div>
                 )}
                 {selectedLead.website && (
                   <div className="flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-muted-foreground" />
-                    <span className="truncate">{selectedLead.website}</span>
+                    <Globe className="h-3.5 w-3.5 text-gray-400" />
+                    <span className="truncate text-gray-950 dark:text-white">{selectedLead.website}</span>
                   </div>
                 )}
               </div>
             )}
             
-            <div className="space-y-2">
-              <Label htmlFor="edit-status">Status</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-status" className="text-[12px] font-medium text-gray-950 dark:text-white">Status</Label>
               <Select value={editedStatus} onValueChange={(value) => setEditedStatus(value as LeadStatus)}>
-                <SelectTrigger id="edit-status">
+                <SelectTrigger id="edit-status" className="h-9 rounded-lg text-[12px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -697,25 +720,25 @@ const LeadsAgent: React.FC<LeadsAgentProps> = ({ agentSlug, onBack }) => {
               </Select>
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="edit-notes">Poznámky</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-notes" className="text-[12px] font-medium text-gray-950 dark:text-white">Poznámky</Label>
               <Textarea
                 id="edit-notes"
                 value={editedNotes}
                 onChange={(e) => setEditedNotes(e.target.value)}
                 rows={4}
                 placeholder="Přidejte poznámky k tomuto leadu..."
-                className="resize-none"
+                className="resize-none rounded-lg text-[11px]"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>
+            <Button variant="outline" onClick={() => setIsEditModalOpen(false)} className="h-9 rounded-lg text-[12px] font-normal">
               Zrušit
             </Button>
-            <Button onClick={handleSaveLead}>
-              <Check className="h-4 w-4 mr-2" />
-              Uložit změny
+            <Button onClick={handleSaveLead} className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 h-9 rounded-lg shadow-sm">
+              <Check className="h-3.5 w-3.5 mr-2" />
+              <span className="text-[12px] font-medium">Uložit změny</span>
             </Button>
           </DialogFooter>
         </DialogContent>

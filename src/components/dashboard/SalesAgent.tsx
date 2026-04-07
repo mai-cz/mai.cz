@@ -1071,33 +1071,38 @@ Mai.cz 777896955`;
   };
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-7xl">
-      <div className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl">
-            <Mail className="w-8 h-8 text-white" />
+    <div className="container mx-auto pb-6 px-4 max-w-7xl">
+      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl px-5 py-3.5 mb-6 border border-gray-200 dark:border-gray-800 shadow-sm">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-full -mr-10 -mt-10"></div>
+        
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+              <Mail className="w-5 h-5 text-white dark:text-gray-900" />
+            </div>
+            <div>
+              <h1 className="text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em] leading-tight">AI Sales Agent</h1>
+              <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-tight">
+                Automatické vytváření prodejních cold emailů
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-3xl font-bold">AI Sales Agent</h1>
-            <p className="text-muted-foreground">
-              Automatické vytváření prodejních cold emailů
-            </p>
-          </div>
-        </div>
 
-        <div className="flex gap-2 flex-wrap">
-          <Badge variant="secondary">
-            <Sparkles className="w-3 h-3 mr-1" />
-            AI-powered
-          </Badge>
-          <Badge variant="secondary">
-            <Mail className="w-3 h-3 mr-1" />
-            Cold emails
-          </Badge>
-          <Badge variant="secondary">
-            <Zap className="w-3 h-3 mr-1" />
-            High CTR
-          </Badge>
+          <div className="flex gap-1.5 flex-wrap">
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Sparkles className="w-2.5 h-2.5 mr-1" />
+              AI-powered
+            </Badge>
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Mail className="w-2.5 h-2.5 mr-1" />
+              Cold emails
+            </Badge>
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Zap className="w-2.5 h-2.5 mr-1" />
+              High CTR
+            </Badge>
+          </div>
         </div>
       </div>
 
@@ -1109,33 +1114,38 @@ Mai.cz 777896955`;
           setSearchQuery('');
           loadHistory(0, false, '');
         }
-      }} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="input">
+      }} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-3 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700">
+          <TabsTrigger value="input" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Target className="w-4 h-4 mr-2" />
             Vstup
           </TabsTrigger>
-          <TabsTrigger value="results" disabled={!result}>
+          <TabsTrigger value="results" disabled={!result} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Sparkles className="w-4 h-4 mr-2" />
             Výsledek
           </TabsTrigger>
-          <TabsTrigger value="history">
+          <TabsTrigger value="history" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <History className="w-4 h-4 mr-2" />
             Historie
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="input" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="w-5 h-5" />
+        <TabsContent value="input" className="space-y-4">
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10 pb-3">
+              <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Mail className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                </div>
                 Vstupní data
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="customer-email">
+            <CardContent className="space-y-3.5 relative z-10">
+              <div className="space-y-1.5">
+                <Label htmlFor="customer-email" className="text-[12px] font-medium text-gray-950 dark:text-white">
                   Email potenciálního zákazníka
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
@@ -1145,15 +1155,15 @@ Mai.cz 777896955`;
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   rows={4}
-                  className="font-mono text-sm"
+                  className="font-mono text-[11px] rounded-lg border-gray-200 dark:border-gray-700 resize-none"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                   💡 Můžete zadat více emailů najednou - každý na nový řádek nebo oddělené čárkou
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="customer-phone">
+              <div className="space-y-1.5">
+                <Label htmlFor="customer-phone" className="text-[12px] font-medium text-gray-950 dark:text-white">
                   Telefonní číslo zákazníka (pro SMS)
                 </Label>
                 <Input
@@ -1162,14 +1172,15 @@ Mai.cz 777896955`;
                   placeholder="777 123 456 nebo +420 777 123 456"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
+                  className="rounded-lg text-[12px] h-9"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                   📱 Volitelné - pokud chcete odeslat i SMS zprávu
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="website-url">
+              <div className="space-y-1.5">
+                <Label htmlFor="website-url" className="text-[12px] font-medium text-gray-950 dark:text-white">
                   URL nově vytvořeného webu
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
@@ -1179,16 +1190,17 @@ Mai.cz 777896955`;
                   placeholder="novy-web.mai.cz"
                   value={websiteUrl}
                   onChange={(e) => setWebsiteUrl(e.target.value)}
+                  className="rounded-lg text-[12px] h-9"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                   Zadejte URL webu, který jste vytvořili pro zákazníka
                 </p>
               </div>
 
-              <div className="bg-muted p-4 rounded-lg">
+              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Odhadovaná cena:</span>
-                  <Badge variant="secondary" className="text-base">
+                  <span className="text-[12px] font-medium text-gray-950 dark:text-white">Odhadovaná cena:</span>
+                  <Badge variant="secondary" className="text-[12px] rounded-md font-semibold px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800">
                     8 kreditů
                   </Badge>
                 </div>
@@ -1197,26 +1209,25 @@ Mai.cz 777896955`;
               <Button
                 onClick={handleGenerate}
                 disabled={isGenerating || !customerEmail.trim() || !websiteUrl.trim()}
-                className="w-full"
-                size="lg"
+                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm h-10"
               >
                 {isGenerating ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Generuji...
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <span className="text-[13px] font-medium">Generuji...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    Vygenerovat prodejní email
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    <span className="text-[13px] font-medium">Vygenerovat prodejní email</span>
                   </>
                 )}
               </Button>
 
               {isGenerating && (
-                <div className="space-y-2">
-                  <Progress value={progress} />
-                  <p className="text-sm text-center text-muted-foreground">
+                <div className="space-y-1.5">
+                  <Progress value={progress} className="h-1.5" />
+                  <p className="text-[11px] text-center text-gray-600 dark:text-gray-400 font-normal">
                     {currentStep}
                   </p>
                 </div>
@@ -1224,45 +1235,50 @@ Mai.cz 777896955`;
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Lightbulb className="w-5 h-5" />
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10 pb-3">
+              <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                </div>
                 Jak to funguje?
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900 flex items-center justify-center text-sm font-bold">
+            <CardContent className="space-y-2.5 relative z-10">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-orange-600 to-red-600 dark:from-orange-500 dark:to-red-500 flex items-center justify-center text-[11px] font-bold text-white shadow-sm">
                   1
                 </div>
                 <div>
-                  <p className="font-medium">Zadejte kontaktní údaje</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-[12px] text-gray-950 dark:text-white">Zadejte kontaktní údaje</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                     Email zákazníka (nebo více emailů) a URL jeho nového webu
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center text-sm font-bold">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-orange-600 to-red-600 dark:from-orange-500 dark:to-red-500 flex items-center justify-center text-[11px] font-bold text-white shadow-sm">
                   2
                 </div>
                 <div>
-                  <p className="font-medium">AI vytvoří prodejní email</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-[12px] text-gray-950 dark:text-white">AI vytvoří prodejní email</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                     Maximálně konverzní text s vysokým CTR
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-pink-100 dark:bg-pink-900 flex items-center justify-center text-sm font-bold">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-orange-600 to-red-600 dark:from-orange-500 dark:to-red-500 flex items-center justify-center text-[11px] font-bold text-white shadow-sm">
                   3
                 </div>
                 <div>
-                  <p className="font-medium">Odešlete email</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-[12px] text-gray-950 dark:text-white">Odešlete email</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                     Jedním kliknutím otevřete předvyplněný email
                   </p>
                 </div>
@@ -1271,19 +1287,24 @@ Mai.cz 777896955`;
           </Card>
         </TabsContent>
 
-        <TabsContent value="results" className="space-y-4">
+        <TabsContent value="results" className="space-y-3.5">
           {result && (
             <>
               {/* Email Card */}
-              <Card className={`${result.metadata.sent ? 'border-green-200 bg-green-50/30 dark:bg-green-950/10' : 'border-orange-200 bg-orange-50/30 dark:bg-orange-950/10'}`}>
-                <CardHeader>
+              <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                {/* Subtle decorative element */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                
+                <CardHeader className="relative z-10 pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <Mail className="w-5 h-5 text-orange-600" />
+                    <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                      <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                        <Mail className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                      </div>
                       Email
                       {result.is_follow_up && (
-                        <Badge variant="outline" className="ml-2 border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-300">
-                          <Reply className="w-3 h-3 mr-1" />
+                        <Badge variant="outline" className="ml-2 border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-300 rounded-md text-[10px] font-normal px-2 py-0.5">
+                          <Reply className="w-2.5 h-2.5 mr-1" />
                           Follow-up
                           {(() => {
                             const num = getFollowUpNumber({ 
@@ -1299,29 +1320,29 @@ Mai.cz 777896955`;
                       )}
                     </CardTitle>
                     {result.metadata.sent && (
-                      <Badge className="bg-green-600 text-white">
-                        <CheckCircle className="w-3 h-3 mr-1" />
+                      <Badge className="bg-green-600 text-white rounded-md text-[10px] font-normal px-2 py-0.5">
+                        <CheckCircle className="w-2.5 h-2.5 mr-1" />
                         Odesláno
                       </Badge>
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3 text-sm">
+                <CardContent className="space-y-3 relative z-10">
+                  <div className="grid grid-cols-2 gap-2.5 text-[12px]">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Od</p>
-                      <p className="font-medium">{result.sender}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1 font-normal">Od</p>
+                      <p className="font-medium text-gray-950 dark:text-white">{result.sender}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Komu</p>
-                      <p className="font-medium">{result.recipient}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1 font-normal">Komu</p>
+                      <p className="font-medium text-gray-950 dark:text-white">{result.recipient}</p>
                     </div>
                   </div>
 
                   {result.metadata.sent ? (
-                    <div className="flex items-center gap-2 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                      <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                    <div className="flex items-center gap-2 p-2.5 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                      <CheckCircle className="w-3.5 h-3.5 text-green-600 dark:text-green-500" />
+                      <span className="text-[12px] font-medium text-green-700 dark:text-green-400">
                         Odesláno {result.metadata.sent_at && new Date(result.metadata.sent_at).toLocaleString('cs-CZ')}
                       </span>
                     </div>
@@ -1329,25 +1350,25 @@ Mai.cz 777896955`;
                     <Button
                       onClick={handleOpenPreview}
                       disabled={isSending}
-                      className="w-full bg-orange-600 hover:bg-orange-700"
+                      className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm h-9"
                     >
-                      <Send className="w-4 h-4 mr-2" />
-                      Odeslat email
+                      <Send className="w-3.5 h-3.5 mr-2" />
+                      <span className="text-[12px] font-medium">Odeslat email</span>
                     </Button>
                   )}
 
-                  <div className="grid grid-cols-3 gap-3 text-xs">
-                    <div className="text-center p-2 bg-muted rounded">
-                      <p className="text-muted-foreground mb-1">Předmět</p>
-                      <p className="font-bold text-blue-600">{editedSubject.length}</p>
+                  <div className="grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="text-center p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+                      <p className="text-gray-500 dark:text-gray-400 mb-1 font-normal uppercase tracking-wider">Předmět</p>
+                      <p className="font-bold text-gray-950 dark:text-white">{editedSubject.length}</p>
                     </div>
-                    <div className="text-center p-2 bg-muted rounded">
-                      <p className="text-muted-foreground mb-1">Zpráva</p>
-                      <p className="font-bold text-purple-600">{editedMessage.length}</p>
+                    <div className="text-center p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+                      <p className="text-gray-500 dark:text-gray-400 mb-1 font-normal uppercase tracking-wider">Zpráva</p>
+                      <p className="font-bold text-gray-950 dark:text-white">{editedMessage.length}</p>
                     </div>
-                    <div className="text-center p-2 bg-muted rounded">
-                      <p className="text-muted-foreground mb-1">Čas</p>
-                      <p className="font-bold text-orange-600">{Math.round(result.metadata.generation_time / 1000)}s</p>
+                    <div className="text-center p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+                      <p className="text-gray-500 dark:text-gray-400 mb-1 font-normal uppercase tracking-wider">Čas</p>
+                      <p className="font-bold text-gray-950 dark:text-white">{Math.round(result.metadata.generation_time / 1000)}s</p>
                     </div>
                   </div>
                 </CardContent>
@@ -1361,21 +1382,21 @@ Mai.cz 777896955`;
                   rel="noopener noreferrer"
                   className="block group"
                 >
-                  <Card className="border-2 border-dashed border-orange-200 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-600 hover:bg-orange-50/40 dark:hover:bg-orange-950/20 transition-all duration-200 cursor-pointer">
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow flex-shrink-0">
-                          <Globe className="w-5 h-5 text-white" />
+                  <Card className="relative overflow-hidden border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-gradient-to-b from-gray-50/30 to-white dark:from-gray-800/20 dark:to-gray-900 hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-all duration-200 cursor-pointer rounded-xl shadow-sm">
+                    <CardContent className="p-3 relative z-10">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow flex-shrink-0">
+                          <Globe className="w-4 h-4 text-white dark:text-gray-900" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Web zákazníka</p>
-                          <p className="text-sm font-bold text-foreground truncate group-hover:text-orange-600 transition-colors">
+                          <p className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-0.5">Web zákazníka</p>
+                          <p className="text-[12px] font-bold text-gray-950 dark:text-white truncate group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
                             {result.website_url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                           </p>
-                          <p className="text-xs text-muted-foreground mt-0.5 truncate">{result.website_url}</p>
+                          <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">{result.website_url}</p>
                         </div>
-                        <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center group-hover:bg-orange-200 dark:group-hover:bg-orange-900/60 transition-colors">
-                          <ExternalLink className="w-4 h-4 text-orange-600" />
+                        <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                          <ExternalLink className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400" />
                         </div>
                       </div>
                     </CardContent>
@@ -1384,34 +1405,39 @@ Mai.cz 777896955`;
               )}
 
               {/* SMS Card */}
-              <Card className={`${result.metadata.sms_sent ? 'border-green-200 bg-green-50/30 dark:bg-green-950/10' : 'border-blue-200 bg-blue-50/30 dark:bg-blue-950/10'}`}>
-                <CardHeader>
+              <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                {/* Subtle decorative element */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+                
+                <CardHeader className="relative z-10 pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <MessageSquare className="w-5 h-5 text-blue-600" />
+                    <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                      <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                        <MessageSquare className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                      </div>
                       SMS notifikace
                     </CardTitle>
                     {result.metadata.sms_sent && (
-                      <Badge className="bg-green-600 text-white">
-                        <CheckCircle className="w-3 h-3 mr-1" />
+                      <Badge className="bg-green-600 text-white rounded-md text-[10px] font-normal px-2 py-0.5">
+                        <CheckCircle className="w-2.5 h-2.5 mr-1" />
                         Odesláno
                       </Badge>
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3 relative z-10">
                   {result.metadata.sms_sent ? (
                     <>
-                      <div className="flex items-center gap-2 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                        <CheckCircle className="w-4 h-4 text-green-600" />
-                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                      <div className="flex items-center gap-2 p-2.5 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                        <CheckCircle className="w-3.5 h-3.5 text-green-600 dark:text-green-500" />
+                        <span className="text-[12px] font-medium text-green-700 dark:text-green-400">
                           SMS odeslána na {result.customer_phone}
                         </span>
                       </div>
                       {result.sms_message && (
                         <div>
-                          <p className="text-xs text-muted-foreground mb-2">Odeslaná zpráva:</p>
-                          <div className="p-3 bg-white dark:bg-slate-900 border rounded-lg text-sm font-mono">
+                          <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-normal">Odeslaná zpráva:</p>
+                          <div className="p-2.5 bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 rounded-lg text-[11px] font-mono">
                             {result.sms_message}
                           </div>
                         </div>
@@ -1419,23 +1445,23 @@ Mai.cz 777896955`;
                     </>
                   ) : (
                     <>
-                      <div className="p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg space-y-3">
+                      <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg space-y-2.5">
                         <div>
-                          <p className="text-xs font-medium text-blue-700 dark:text-blue-300 mb-2">
+                          <p className="text-[10px] font-medium text-blue-700 dark:text-blue-300 mb-1.5">
                             📱 Náhled zprávy
                           </p>
-                          <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border text-sm font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                          <div className="p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-gray-800 text-[11px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
                             {generateSMSPreview(result.recipient, result.website_url || websiteUrl)}
                           </div>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400">
                           <span>Délka: {generateSMSPreview(result.recipient, result.website_url || websiteUrl).length} znaků</span>
                           <span className="text-green-600">✓ Vejde se do 1 SMS</span>
                         </div>
                       </div>
                       
-                      <div className="space-y-2">
-                        <Label htmlFor="sms-phone" className="text-sm">Telefonní číslo zákazníka</Label>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="sms-phone" className="text-[12px] font-medium text-gray-950 dark:text-white">Telefonní číslo zákazníka</Label>
                         <Input
                           id="sms-phone"
                           type="tel"
@@ -1443,23 +1469,24 @@ Mai.cz 777896955`;
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           disabled={isSendingSMS}
+                          className="rounded-lg text-[12px] h-9"
                         />
                       </div>
                       
                       <Button
                         onClick={handleSendSMS}
                         disabled={isSendingSMS || !customerPhone.trim()}
-                        className="w-full bg-blue-600 hover:bg-blue-700"
+                        className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm h-9"
                       >
                         {isSendingSMS ? (
                           <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Odesílám SMS...
+                            <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
+                            <span className="text-[12px] font-medium">Odesílám SMS...</span>
                           </>
                         ) : (
                           <>
-                            <MessageSquare className="w-4 h-4 mr-2" />
-                            Odeslat SMS
+                            <MessageSquare className="w-3.5 h-3.5 mr-2" />
+                            <span className="text-[12px] font-medium">Odeslat SMS</span>
                           </>
                         )}
                       </Button>
@@ -1468,33 +1495,38 @@ Mai.cz 777896955`;
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
+              <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                {/* Subtle decorative element */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                
+                <CardHeader className="relative z-10 pb-3">
+                  <CardTitle className="flex items-center justify-between text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
                     <span className="flex items-center gap-2">
-                      <Mail className="w-5 h-5" />
+                      <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                        <Mail className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                      </div>
                       Předmět emailu
                     </span>
                     {isEdited && (
-                      <Badge variant="secondary" className="bg-yellow-100 dark:bg-yellow-900">
+                      <Badge variant="secondary" className="bg-yellow-100 dark:bg-yellow-900 rounded-md text-[10px] font-normal px-2 py-0.5">
                         Upraveno
                       </Badge>
                     )}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
+                <CardContent className="space-y-2.5 relative z-10">
+                  <div className="space-y-1.5">
                     <Input
                       value={editedSubject}
                       onChange={(e) => {
                         setEditedSubject(e.target.value);
                         setIsEdited(true);
                       }}
-                      className="font-semibold text-base"
+                      className="font-semibold text-[13px] rounded-lg h-9"
                       placeholder="Předmět emailu"
                       disabled={result.metadata.sent}
                     />
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                       {editedSubject.length} znaků
                     </p>
                   </div>
@@ -1503,8 +1535,9 @@ Mai.cz 777896955`;
                       variant="outline"
                       size="sm"
                       onClick={() => copyToClipboard(editedSubject)}
+                      className="h-8 rounded-lg text-[11px] font-normal"
                     >
-                      <Copy className="w-4 h-4 mr-2" />
+                      <Copy className="w-3.5 h-3.5 mr-1.5" />
                       Kopírovat předmět
                     </Button>
                     {isEdited && !result.metadata.sent && (
@@ -1512,8 +1545,9 @@ Mai.cz 777896955`;
                         variant="outline"
                         size="sm"
                         onClick={handleResetEdits}
+                        className="h-8 rounded-lg text-[11px] font-normal"
                       >
-                        <RotateCcw className="w-4 h-4 mr-2" />
+                        <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
                         Obnovit původní
                       </Button>
                     )}
@@ -1521,15 +1555,20 @@ Mai.cz 777896955`;
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5" />
+              <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                {/* Subtle decorative element */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+                
+                <CardHeader className="relative z-10 pb-3">
+                  <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                    <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                      <Sparkles className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                    </div>
                     Zpráva emailu
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
+                <CardContent className="space-y-2.5 relative z-10">
+                  <div className="space-y-1.5">
                     <Textarea
                       value={editedMessage}
                       onChange={(e) => {
@@ -1537,11 +1576,11 @@ Mai.cz 777896955`;
                         setIsEdited(true);
                       }}
                       rows={12}
-                      className="font-sans text-sm"
+                      className="font-sans text-[11px] rounded-lg resize-none"
                       placeholder="Zpráva emailu"
                       disabled={result.metadata.sent}
                     />
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                       {editedMessage.length} znaků
                     </p>
                   </div>
@@ -1550,16 +1589,18 @@ Mai.cz 777896955`;
                       variant="outline"
                       size="sm"
                       onClick={() => copyToClipboard(editedMessage)}
+                      className="h-8 rounded-lg text-[11px] font-normal"
                     >
-                      <Copy className="w-4 h-4 mr-2" />
+                      <Copy className="w-3.5 h-3.5 mr-1.5" />
                       Kopírovat zprávu
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => window.open(result.website_url, '_blank')}
+                      className="h-8 rounded-lg text-[11px] font-normal"
                     >
-                      <ExternalLink className="w-4 h-4 mr-2" />
+                      <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
                       Otevřít web
                     </Button>
                   </div>
@@ -1569,119 +1610,124 @@ Mai.cz 777896955`;
           )}
         </TabsContent>
 
-        <TabsContent value="history" className="space-y-4">
+        <TabsContent value="history" className="space-y-3.5">
           {history.length > 0 && (
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5">
               <Card 
-                className={`border-l-4 border-l-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors ${statusFilter === 'draft' ? 'ring-2 ring-slate-400' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'draft' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'draft' ? 'all' : 'draft')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Koncepty</p>
-                      <p className="text-xl font-bold">{leadStats.draft}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Koncepty</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.draft}</p>
                     </div>
-                    <Clock className="w-6 h-6 text-slate-400" />
+                    <Clock className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card 
-                className={`border-l-4 border-l-orange-500 cursor-pointer hover:bg-orange-50 dark:hover:bg-orange-900/50 transition-colors ${statusFilter === 'sent' ? 'ring-2 ring-orange-500' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'sent' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'sent' ? 'all' : 'sent')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Odesláno</p>
-                      <p className="text-xl font-bold">{leadStats.sent}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Odesláno</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.sent}</p>
                     </div>
-                    <Send className="w-6 h-6 text-orange-500" />
+                    <Send className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card 
-                className={`border-l-4 border-l-blue-400 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors ${statusFilter === 'followup1' ? 'ring-2 ring-blue-400' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'followup1' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'followup1' ? 'all' : 'followup1')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Follow-up #1</p>
-                      <p className="text-xl font-bold">{leadStats.followup1}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Follow-up #1</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.followup1}</p>
                     </div>
-                    <Reply className="w-6 h-6 text-blue-400" />
+                    <Reply className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card 
-                className={`border-l-4 border-l-indigo-500 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/50 transition-colors ${statusFilter === 'followup2' ? 'ring-2 ring-indigo-500' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'followup2' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'followup2' ? 'all' : 'followup2')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Follow-up #2</p>
-                      <p className="text-xl font-bold">{leadStats.followup2}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Follow-up #2</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.followup2}</p>
                     </div>
-                    <ArrowRight className="w-6 h-6 text-indigo-500" />
+                    <ArrowRight className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card 
-                className={`border-l-4 border-l-amber-500 cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-900/50 transition-colors ${statusFilter === 'negotiation' ? 'ring-2 ring-amber-500' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'negotiation' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'negotiation' ? 'all' : 'negotiation')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Jednání</p>
-                      <p className="text-xl font-bold">{leadStats.negotiation}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Jednání</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.negotiation}</p>
                     </div>
-                    <Briefcase className="w-6 h-6 text-amber-500" />
+                    <Briefcase className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card 
-                className={`border-l-4 border-l-green-500 cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/50 transition-colors ${statusFilter === 'paid' ? 'ring-2 ring-green-500' : ''}`}
+                className={`relative overflow-hidden cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-lg ${statusFilter === 'paid' ? 'ring-2 ring-gray-400' : ''}`}
                 onClick={() => setStatusFilter(statusFilter === 'paid' ? 'all' : 'paid')}
               >
-                <CardContent className="p-3">
+                <CardContent className="p-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] text-muted-foreground mb-0.5">Zaplaceno</p>
-                      <p className="text-xl font-bold">{leadStats.paid}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 font-normal uppercase tracking-wider">Zaplaceno</p>
+                      <p className="text-[17px] font-bold text-gray-950 dark:text-white">{leadStats.paid}</p>
                     </div>
-                    <DollarSign className="w-6 h-6 text-green-500" />
+                    <DollarSign className="w-5 h-5 text-gray-400" />
                   </div>
                 </CardContent>
               </Card>
             </div>
           )}
           {history.length > 0 && historyHasMore && (
-            <p className="text-xs text-muted-foreground text-center -mt-2 mb-1">
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center -mt-1.5 mb-1 font-normal">
               Statistiky výše odpovídají pouze načteným záznamům — starší načtěte tlačítkem dole.
             </p>
           )}
 
-          <Card>
-            <CardHeader className="pb-3">
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="pb-3 relative z-10">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Target className="w-5 h-5" />
+                <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                  <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                    <Target className="w-3.5 h-3.5 text-white dark:text-gray-900" />
+                  </div>
                   Cold Mailing Leads
                 </CardTitle>
-                <Badge variant="secondary" className="text-sm">
+                <Badge variant="secondary" className="text-[12px] rounded-md font-semibold px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800">
                   {filteredHistory.length} / {history.length} {history.length === 1 ? 'lead' : 'leadů'}
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               {historyLoading && history.length === 0 && !searchQuery.trim() ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
@@ -1698,20 +1744,20 @@ Mai.cz 777896955`;
                 </div>
               ) : (
                 <>
-                  <div className="flex gap-3 mb-4">
+                  <div className="flex gap-2 mb-3">
                     <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                       <Input
                         placeholder="Jméno, email, telefon, web..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9"
+                        className="pl-8 rounded-lg text-[12px] h-9"
                       />
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="gap-2">
-                          <Filter className="w-4 h-4" />
+                        <Button variant="outline" className="gap-2 h-9 rounded-lg text-[12px] font-normal">
+                          <Filter className="w-3.5 h-3.5" />
                           {statusFilter === 'all' ? 'Všechny stavy' : 
                             statusFilter === 'draft' ? 'Koncepty' :
                             statusFilter === 'sent' ? 'Odesláno' :
@@ -1759,16 +1805,16 @@ Mai.cz 777896955`;
                     </div>
                   ) : (
                     <>
-                    <div className="rounded-md border">
+                    <div className="rounded-lg border border-gray-200 dark:border-gray-800">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-muted/50">
-                            <TableHead className="font-semibold">Klient</TableHead>
-                            <TableHead className="font-semibold min-w-[200px]">Kontakt</TableHead>
-                            <TableHead className="font-semibold">Web</TableHead>
-                            <TableHead className="font-semibold">Datum</TableHead>
-                            <TableHead className="font-semibold">Stav</TableHead>
-                            <TableHead className="text-right font-semibold">Akce</TableHead>
+                          <TableRow className="bg-gray-50 dark:bg-gray-800/50">
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Klient</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 min-w-[200px]">Kontakt</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Web</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Datum</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Stav</TableHead>
+                            <TableHead className="text-right font-semibold text-[11px] text-gray-700 dark:text-gray-300">Akce</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1790,11 +1836,11 @@ Mai.cz 777896955`;
                           filteredHistory.map((record) => (
                         <TableRow 
                           key={record.id}
-                          className={`hover:bg-muted/30 transition-colors ${record.is_follow_up ? 'bg-blue-50/30 dark:bg-blue-950/10' : ''}`}
+                          className={`hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors ${record.is_follow_up ? 'bg-blue-50/30 dark:bg-blue-950/10' : ''}`}
                         >
-                          <TableCell className="font-medium">
+                          <TableCell className="font-medium text-[12px]">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-orange-600 to-red-600 flex items-center justify-center text-white font-semibold text-[11px] flex-shrink-0">
                                 {extractCustomerName(record.customer_email).charAt(0).toUpperCase()}
                               </div>
                               {editingNameId === record.id ? (
@@ -1802,7 +1848,7 @@ Mai.cz 777896955`;
                                   <Input
                                     value={editingNameValue}
                                     onChange={(e) => setEditingNameValue(e.target.value)}
-                                    className="h-7 text-sm"
+                                    className="h-7 text-[11px] rounded-md"
                                     autoFocus
                                     onKeyDown={(e) => {
                                       if (e.key === 'Enter') saveCustomerName(record.id);
@@ -1813,7 +1859,7 @@ Mai.cz 777896955`;
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => saveCustomerName(record.id)}
-                                    className="h-7 w-7 p-0"
+                                    className="h-6 w-6 p-0 rounded-md"
                                   >
                                     <Check className="w-3 h-3 text-green-600" />
                                   </Button>
@@ -1821,35 +1867,35 @@ Mai.cz 777896955`;
                                     variant="ghost"
                                     size="sm"
                                     onClick={cancelEditingName}
-                                    className="h-7 w-7 p-0"
+                                    className="h-6 w-6 p-0 rounded-md"
                                   >
                                     <X className="w-3 h-3 text-red-600" />
                                   </Button>
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-1 group">
-                                  <span className="text-sm">
+                                  <span className="text-[12px]">
                                     {record.customer_name || extractCustomerName(record.customer_email)}
                                   </span>
                                   <Button
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => startEditingName(record)}
-                                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
                                   >
-                                    <Edit2 className="w-3 h-3" />
+                                    <Edit2 className="w-2.5 h-2.5" />
                                   </Button>
                                 </div>
                               )}
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col gap-1.5 min-w-0">
+                            <div className="flex flex-col gap-1 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <Mail className="w-3 h-3 text-muted-foreground flex-shrink-0 mt-0.5" />
-                                <span className="text-sm text-muted-foreground break-all">{record.customer_email}</span>
+                                <Mail className="w-3 h-3 text-gray-400 flex-shrink-0 mt-0.5" />
+                                <span className="text-[11px] text-gray-600 dark:text-gray-400 break-all">{record.customer_email}</span>
                                 {record.is_follow_up && getFollowUpNumber(record) > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 shrink-0">
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 shrink-0">
                                     <Reply className="w-2.5 h-2.5" />
                                     #{getFollowUpNumber(record)}
                                   </span>
@@ -1858,9 +1904,9 @@ Mai.cz 777896955`;
                               {record.customer_phone?.trim() ? (
                                 <a
                                   href={`tel:${record.customer_phone.replace(/\s/g, '')}`}
-                                  className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-orange-600 transition-colors w-fit max-w-full"
+                                  className="inline-flex items-center gap-1.5 text-[11px] text-gray-950 dark:text-white hover:text-orange-600 transition-colors w-fit max-w-full"
                                 >
-                                  <Phone className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                                  <Phone className="w-3 h-3 text-gray-400 flex-shrink-0" />
                                   <span className="whitespace-nowrap tabular-nums">{record.customer_phone.trim()}</span>
                                 </a>
                               ) : null}
@@ -1871,7 +1917,7 @@ Mai.cz 777896955`;
                               href={record.website_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-sm text-orange-600 hover:underline flex items-center gap-1 max-w-[200px] truncate"
+                              className="text-[11px] text-orange-600 hover:underline flex items-center gap-1 max-w-[200px] truncate"
                             >
                               <ExternalLink className="w-3 h-3 flex-shrink-0" />
                               <span className="truncate">{record.website_url.replace(/https?:\/\//, '')}</span>
@@ -1879,14 +1925,14 @@ Mai.cz 777896955`;
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col gap-0.5">
-                              <span className="text-sm">
+                              <span className="text-[11px] text-gray-950 dark:text-white">
                                 {new Date(record.created_at).toLocaleDateString('cs-CZ', { 
                                   day: '2-digit', 
                                   month: '2-digit',
                                   year: 'numeric'
                                 })}
                               </span>
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-[10px] text-gray-500 dark:text-gray-400">
                                 {new Date(record.created_at).toLocaleTimeString('cs-CZ', { 
                                   hour: '2-digit', 
                                   minute: '2-digit'
@@ -1911,17 +1957,17 @@ Mai.cz 777896955`;
                                   }}
                                   className={cn(
                                     buttonVariants({ variant: 'outline', size: 'sm' }),
-                                    'h-8 px-3 border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:border-blue-800 dark:hover:bg-blue-950 no-underline',
+                                    'h-7 px-2.5 rounded-lg text-[11px] font-normal border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:border-blue-800 dark:hover:bg-blue-950 no-underline',
                                     isGeneratingFollowUp && 'opacity-50'
                                   )}
                                   aria-disabled={isGeneratingFollowUp}
                                 >
                                   {isGeneratingFollowUp ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <Loader2 className="w-3 h-3 animate-spin" />
                                   ) : (
                                     <>
-                                      <Reply className="w-3.5 h-3.5 mr-1.5" />
-                                      <span className="text-xs font-medium">Follow-up</span>
+                                      <Reply className="w-3 h-3 mr-1" />
+                                      <span className="text-[11px] font-medium">Follow-up</span>
                                     </>
                                   )}
                                 </a>
@@ -1960,10 +2006,10 @@ Mai.cz 777896955`;
                                   setCustomerPhone(record.customer_phone || ''); // Load phone if exists
                                   setActiveTab('results');
                                 }}
-                                className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                className="h-7 w-7 p-0 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
                                 title="Zobrazit email"
                               >
-                                <Eye className="w-4 h-4" />
+                                <Eye className="w-3.5 h-3.5" />
                               </Button>
                             </div>
                           </TableCell>
@@ -1973,15 +2019,16 @@ Mai.cz 777896955`;
                       </Table>
                     </div>
                     {historyHasMore && history.length > 0 && (
-                      <div className="flex justify-center pt-4">
+                      <div className="flex justify-center pt-3">
                         <Button
                           variant="outline"
                           onClick={loadMoreHistory}
                           disabled={historyLoading}
+                          className="h-9 rounded-lg text-[12px] font-normal"
                         >
                           {historyLoading ? (
                             <>
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
                               Načítání...
                             </>
                           ) : (
@@ -2016,12 +2063,12 @@ Mai.cz 777896955`;
               </div>
             )}
 
-            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b border-gray-200 dark:border-gray-800">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <DialogTitle className="flex items-center gap-2">
-                      <Eye className="w-5 h-5" />
+                    <DialogTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white">
+                      <Eye className="w-4 h-4" />
                       Preview emailu
                     </DialogTitle>
                     {result?.is_follow_up && (() => {
@@ -2034,14 +2081,14 @@ Mai.cz 777896955`;
                       } as SalesHistoryRecord);
                       
                       return num > 0 ? (
-                        <Badge className="bg-blue-600 text-white">
-                          <Reply className="w-3.5 h-3.5 mr-1" />
+                        <Badge className="bg-blue-600 text-white rounded-md text-[10px] font-normal px-2 py-0.5">
+                          <Reply className="w-2.5 h-2.5 mr-1" />
                           Follow-up #{num}
                         </Badge>
                       ) : null;
                     })()}
                   </div>
-                  <DialogDescription>
+                  <DialogDescription className="text-[11px] text-gray-600 dark:text-gray-400">
                     Náhled, jak bude email vypadat v emailovém klientu příjemce
                   </DialogDescription>
                 </div>
@@ -2051,17 +2098,18 @@ Mai.cz 777896955`;
                     variant="outline"
                     onClick={() => setShowPreviewModal(false)}
                     disabled={isSending}
+                    className="h-9 rounded-lg text-[12px] font-normal"
                   >
-                    <X className="w-4 h-4 mr-2" />
+                    <X className="w-3.5 h-3.5 mr-2" />
                     Zrušit
                   </Button>
                   <Button
                     onClick={handleConfirmSend}
                     disabled={isSending}
-                    className="bg-orange-600 hover:bg-orange-700"
+                    className="bg-gradient-to-r from-orange-600 to-red-600 hover:opacity-90 text-white h-9 rounded-lg shadow-sm"
                   >
-                    <Send className="w-4 h-4 mr-2" />
-                    Odeslat
+                    <Send className="w-3.5 h-3.5 mr-2" />
+                    <span className="text-[12px] font-medium">Odeslat</span>
                   </Button>
                 </div>
               </div>
@@ -2080,10 +2128,10 @@ Mai.cz 777896955`;
                   } as SalesHistoryRecord);
                   
                   return (
-                    <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                    <div className="mb-3 p-2.5 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
                       <div className="flex items-center gap-2">
-                        <Reply className="w-4 h-4 text-blue-600" />
-                        <span className="text-sm font-medium text-blue-900">
+                        <Reply className="w-3.5 h-3.5 text-blue-600" />
+                        <span className="text-[12px] font-medium text-blue-900">
                           {num > 0 ? `Follow-up email #${num}` : 'Follow-up email'} - Připomínka pro zákazníka
                         </span>
                       </div>
@@ -2130,17 +2178,17 @@ Mai.cz 777896955`;
                   </div>
 
                   {/* Subject line - prominent */}
-                  <div className="px-6 py-4 bg-white border-b border-slate-100">
-                    <h2 className="text-xl font-semibold text-slate-900">
+                  <div className="px-6 py-3 bg-white border-b border-slate-100">
+                    <h2 className="text-[16px] font-semibold text-slate-900">
                       {editedSubject}
                     </h2>
                   </div>
 
                   {/* Email body - realistic styling with LIGHT background */}
-                  <div className="px-6 py-6 bg-white min-h-[300px]">
+                  <div className="px-6 py-5 bg-white min-h-[300px]">
                     <div className="text-slate-900" style={{
                       fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-                      fontSize: '14px',
+                      fontSize: '13px',
                       lineHeight: '1.6'
                     }}>
                       <div className="whitespace-pre-wrap break-words font-sans text-slate-900" style={{
@@ -2171,8 +2219,8 @@ Mai.cz 777896955`;
                   </div>
 
                   {/* Email footer - Gmail style */}
-                  <div className="px-6 py-3 bg-slate-50 border-t border-slate-200">
-                    <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+                  <div className="px-6 py-2.5 bg-slate-50 border-t border-slate-200">
+                    <div className="flex items-center gap-2.5 text-[10px] text-slate-500 flex-wrap">
                       <span>📞 777 89 69 55</span>
                       <span>•</span>
                       <span>📧 {result.sender}</span>
@@ -2183,9 +2231,9 @@ Mai.cz 777896955`;
                 </div>
 
                 {isEdited && (
-                  <div className="flex items-center gap-2 p-3 mt-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                    <Lightbulb className="w-4 h-4 text-yellow-600 flex-shrink-0" />
-                    <p className="text-sm text-yellow-800">
+                  <div className="flex items-center gap-2 p-2.5 mt-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <Lightbulb className="w-3.5 h-3.5 text-yellow-600 flex-shrink-0" />
+                    <p className="text-[11px] text-yellow-800">
                       Email byl upraven. Změny budou uloženy před odesláním.
                     </p>
                   </div>
