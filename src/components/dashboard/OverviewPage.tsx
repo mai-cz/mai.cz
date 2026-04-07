@@ -239,7 +239,11 @@ const OverviewPage = ({
       <div className="mb-8">
         <div className="max-w-7xl mx-auto">
           {/* Personalized Hero */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 p-8 lg:p-10 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 p-8 lg:p-10 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
+            {/* Subtle decorative elements - 25% more intense */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-16 -mt-16"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/8 to-cyan-500/8 rounded-full -ml-12 -mb-12"></div>
+            
             <div className="relative z-10">
               <PersonalizedGreeting 
                 user={user} 
@@ -249,18 +253,18 @@ const OverviewPage = ({
                 <Button 
                   onClick={() => navigate('/dashboard/rychle-funkce')}
                   size="lg"
-                  className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold px-8 h-12 rounded-full shadow-sm hover:shadow-md transition-all"
+                  className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 font-semibold px-8 h-11 rounded-lg shadow-sm hover:shadow-md transition-all"
                 >
-                  <Play className="h-5 w-5 mr-2" />
+                  <Play className="h-4 w-4 mr-2" />
                   Začít s AI
                 </Button>
                 <Button 
                   onClick={() => navigate('/dashboard/moje-data')}
                   size="lg"
                   variant="outline"
-                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-8 h-12 rounded-full"
+                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-8 h-11 rounded-lg"
                 >
-                  <Upload className="h-5 w-5 mr-2" />
+                  <Upload className="h-4 w-4 mr-2" />
                   Nahrát data
                 </Button>
               </div>
@@ -275,28 +279,27 @@ const OverviewPage = ({
                 <Card 
                   key={tile.id}
                   onClick={tile.action}
-                  className="group cursor-pointer transition-all duration-200 hover:shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl h-36 overflow-hidden"
+                  className="relative group cursor-pointer transition-all duration-200 hover:shadow-md bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-xl h-36 overflow-hidden shadow-sm"
                 >
-                  <CardContent className="p-6 h-full flex items-center justify-between">
-                    <div className="flex-1">
+                  {/* Subtle decorative element - more visible */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                  
+                  <CardContent className="p-6 h-full flex items-center relative z-10">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-4 mb-4">
-                        <div className={cn(
-                          "w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-sm",
-                          tile.iconBg
-                        )}>
-                          {tile.icon}
+                        <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm flex-shrink-0">
+                          {React.cloneElement(tile.icon, { className: "h-6 w-6" })}
                         </div>
-                        <div>
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{tile.title}</h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">{tile.subtitle}</p>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-base font-semibold text-gray-950 dark:text-white mb-1">{tile.title}</h3>
+                          <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">{tile.subtitle}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl font-bold text-gray-900 dark:text-white">{tile.count}</span>
-                        <span className="text-gray-600 dark:text-gray-400 text-xs">{tile.label}</span>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-bold text-gray-950 dark:text-white">{tile.count}</span>
+                        <span className="text-gray-600 dark:text-gray-400 text-[11px] font-normal">{tile.label}</span>
                       </div>
                     </div>
-                    <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                   </CardContent>
                 </Card>
               ))}
@@ -308,24 +311,23 @@ const OverviewPage = ({
                 <Card 
                   key={tile.id}
                   onClick={tile.action}
-                  className="group cursor-pointer transition-all duration-200 hover:shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl h-36 overflow-hidden"
+                  className="relative group cursor-pointer transition-all duration-200 hover:shadow-md bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-xl h-36 overflow-hidden shadow-sm"
                 >
-                  <CardContent className="p-5 h-full flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className={cn(
-                        "w-12 h-12 rounded-xl text-white flex items-center justify-center shadow-sm",
-                        tile.iconBg
-                      )}>
-                        {React.cloneElement(tile.icon, { className: "h-6 w-6" })}
+                  {/* Subtle decorative element - more visible */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                  
+                  <CardContent className="p-5 h-full flex flex-col relative z-10">
+                    <div className="flex items-start justify-between mb-auto">
+                      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm flex-shrink-0">
+                        {React.cloneElement(tile.icon, { className: "h-5 w-5" })}
                       </div>
-                      <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                     </div>
-                    <div className="flex-1 flex flex-col justify-end">
-                      <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">{tile.title}</h3>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{tile.subtitle}</p>
-                      <div className="flex items-center gap-1">
-                        <span className="text-xl font-bold text-gray-900 dark:text-white">{tile.count}</span>
-                        <span className="text-xs text-gray-600 dark:text-gray-400">{tile.label}</span>
+                    <div className="mt-auto">
+                      <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white mb-1">{tile.title}</h3>
+                      <p className="text-[12px] text-gray-600 dark:text-gray-400 mb-3 font-normal">{tile.subtitle}</p>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-xl font-bold text-gray-950 dark:text-white">{tile.count}</span>
+                        <span className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">{tile.label}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -359,15 +361,18 @@ const OverviewPage = ({
               ) : recentActivities.length > 0 ? (
                 <div className="space-y-3">
                   {recentActivities.map((activity) => (
-                    <Card key={activity.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors rounded-xl">
-                      <CardContent className="p-5">
+                    <Card key={activity.id} className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 hover:shadow-sm transition-all rounded-xl shadow-sm">
+                      {/* Subtle decorative element - 25% more intense */}
+                      <div className="absolute top-0 right-0 w-12 h-12 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-6 -mt-6"></div>
+                      
+                      <CardContent className="p-5 relative z-10">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-slate-700 dark:bg-slate-600 text-white flex items-center justify-center shadow-sm">
+                          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm">
                             <Sparkles className="h-5 w-5" />
                           </div>
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 dark:text-white mb-1">{activity.title}</h4>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                            <h4 className="font-semibold text-gray-950 dark:text-white mb-1 text-[14px]">{activity.title}</h4>
+                            <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                               {new Date(activity.created_at).toLocaleDateString('cs-CZ', {
                                 day: 'numeric',
                                 month: 'short',
@@ -413,18 +418,21 @@ const OverviewPage = ({
                     <Card 
                       key={index}
                       onClick={item.action}
-                      className="group cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:shadow-md transition-all duration-200 rounded-xl"
+                      className="relative group cursor-pointer overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 hover:shadow-sm transition-all duration-200 rounded-xl shadow-sm"
                     >
-                      <CardContent className="p-4">
+                      {/* Subtle decorative element - 25% more intense */}
+                      <div className="absolute top-0 right-0 w-12 h-12 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-6 -mt-6"></div>
+                      
+                      <CardContent className="p-4 relative z-10">
                         <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300">
-                            {item.icon}
+                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-white dark:text-gray-900 shadow-sm">
+                            {React.cloneElement(item.icon, { className: "h-4 w-4" })}
                           </div>
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 dark:text-white mb-1 text-sm">{item.title}</h4>
-                            <p className="text-xs text-gray-600 dark:text-gray-400">{item.description}</p>
+                            <h4 className="font-semibold text-gray-950 dark:text-white mb-1 text-[13px]">{item.title}</h4>
+                            <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">{item.description}</p>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
+                          <ArrowRight className="h-3.5 w-3.5 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                         </div>
                       </CardContent>
                     </Card>
@@ -432,20 +440,23 @@ const OverviewPage = ({
                 </div>
 
                 {/* Progress Card */}
-                <Card className="mt-5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl">
-                  <CardContent className="p-5">
+                <Card className="relative mt-5 overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm">
+                  {/* Subtle decorative element - 25% more intense */}
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-emerald-500/13 to-green-500/13 rounded-full -mr-8 -mt-8"></div>
+                  
+                  <CardContent className="p-5 relative z-10">
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 bg-slate-700 dark:bg-slate-600 rounded-xl flex items-center justify-center text-white shadow-sm">
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center text-white dark:text-gray-900 shadow-sm">
                         <Target className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900 dark:text-white">Váš pokrok</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{progress.percentageComplete}% dokončeno</p>
+                        <h3 className="font-semibold text-gray-950 dark:text-white text-[14px]">Váš pokrok</h3>
+                        <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">{progress.percentageComplete}% dokončeno</p>
                       </div>
                     </div>
                     <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
                       <div 
-                        className="bg-slate-700 dark:bg-slate-600 h-2 rounded-full transition-all duration-500"
+                        className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 h-2 rounded-full transition-all duration-500"
                         style={{ width: `${progress.percentageComplete}%` }}
                       ></div>
                     </div>

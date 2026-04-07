@@ -267,13 +267,16 @@ const CreateAgentPage = () => {
         onClick={handleUseAgent}
         className={cn(
           "group cursor-pointer transition-all duration-200",
-          "hover:bg-gray-50 dark:hover:bg-gray-800/50",
-          "bg-white dark:bg-gray-900",
-          "border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-md",
+          "hover:shadow-md",
+          "bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30",
+          "border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm",
           "relative overflow-hidden",
           !isAvailable && "opacity-60"
         )}
       >
+        {/* Subtle decorative element */}
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+        
         {/* Lock overlay for unavailable agents */}
         {!isAvailable && (
           <div className="absolute inset-0 bg-white/40 dark:bg-gray-900/40 backdrop-blur-[2px] z-10">
@@ -290,12 +293,12 @@ const CreateAgentPage = () => {
           </div>
         )}
         
-        <CardContent className="p-6 relative">
+        <CardContent className="p-6 relative z-10">
           <div className="flex items-start gap-4">
             {/* Icon */}
             <div className={cn(
-              "w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0",
-              "bg-slate-800 dark:bg-slate-700 shadow-sm",
+              "w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0",
+              "bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm",
               "overflow-hidden"
             )}>
               {agent.name === "AI Grafik" ? (
@@ -334,11 +337,11 @@ const CreateAgentPage = () => {
             </div>
             
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2 truncate">
+              <h3 className="font-semibold text-base text-gray-950 dark:text-white mb-2 truncate">
                 {agent.name}
               </h3>
               
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
+              <p className="text-[13px] text-gray-600 dark:text-gray-400 mb-3 line-clamp-2 font-normal">
                 {agent.description}
               </p>
               
@@ -346,28 +349,21 @@ const CreateAgentPage = () => {
               <div className="flex items-center justify-between gap-3 mt-3">
                 <Badge 
                   variant="secondary" 
-                  className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-medium px-3 py-1 rounded-full border-0"
+                  className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-[11px] font-normal px-2.5 py-1 rounded-md border-0"
                 >
                   {agent.category}
                 </Badge>
                 
                 <div className="text-right">
-                  <div className="text-base font-bold text-gray-900 dark:text-white">
+                  <div className="text-base font-bold text-gray-950 dark:text-white">
                     {agent.time_savings_per_month}h
                   </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                  <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                     úspora/měsíc
                   </div>
                 </div>
               </div>
             </div>
-            
-            {/* Hover Arrow */}
-            {isAvailable && (
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                <ArrowRight className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-              </div>
-            )}
           </div>
         </CardContent>
       </Card>
@@ -397,19 +393,23 @@ const CreateAgentPage = () => {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Spotify Hero Section */}
-        <div className="bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 rounded-2xl p-8 border border-gray-200 dark:border-gray-800">
-          <div className="flex items-center justify-between">
+        {/* Stripe Hero Section */}
+        <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl p-8 border border-gray-200 dark:border-gray-800 shadow-sm">
+          {/* Subtle decorative elements */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/10 to-cyan-500/10 rounded-full -ml-12 -mb-12"></div>
+          
+          <div className="flex items-center justify-between relative z-10">
             {/* Left side - Title */}
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-slate-800 dark:bg-slate-700 rounded-xl flex items-center justify-center shadow-sm">
-                <Brain className="h-7 w-7 text-white" />
+              <div className="w-12 h-12 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+                <Brain className="h-6 w-6 text-white dark:text-gray-900" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                <h1 className="text-xl font-semibold text-gray-950 dark:text-white mb-1">
                   Sestavte svůj AI tým
                 </h1>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                <p className="text-gray-600 dark:text-gray-400 text-[13px] font-normal">
                   Specializovaní agenti pro váš byznys
                 </p>
               </div>
@@ -418,7 +418,7 @@ const CreateAgentPage = () => {
             {/* Right side - Actions */}
             <div className="flex gap-3">
               <Button 
-                className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-full px-6 h-11 shadow-sm font-semibold"
+                className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 rounded-lg px-6 h-10 shadow-sm font-semibold"
               >
                   <Play className="h-4 w-4 mr-2" />
                   Začít
@@ -426,7 +426,7 @@ const CreateAgentPage = () => {
                 
                 <Button 
                   variant="outline"
-                  className="bg-white/20 hover:bg-white/30 text-slate-700 border-white/30 hover:border-white/50 dark:bg-slate-800/20 dark:hover:bg-slate-800/30 dark:text-white dark:border-slate-700/50 dark:hover:border-slate-600/50 backdrop-blur-sm shadow-lg transition-all duration-300 px-6 py-2.5 font-semibold"
+                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-6 h-10 rounded-lg font-normal"
                   onClick={handleHelpClick}
                 >
                   <HelpCircle className="w-4 h-4 mr-2" />
@@ -454,7 +454,7 @@ const CreateAgentPage = () => {
                 placeholder="Hledat agenty..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-11 h-11 rounded-full border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 focus:border-slate-700 dark:focus:border-slate-500 shadow-sm"
+                className="pl-11 h-10 rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 focus:border-gray-400 dark:focus:border-gray-600 shadow-sm"
               />
             </div>
           </div>
@@ -468,10 +468,10 @@ const CreateAgentPage = () => {
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
                   className={cn(
-                    "px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200",
+                    "px-4 py-2 rounded-lg text-[13px] font-medium transition-all duration-200",
                     "flex items-center gap-2 whitespace-nowrap",
                     selectedCategory === category.id
-                      ? 'bg-slate-800 dark:bg-slate-700 text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm'
                       : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                   )}
                 >

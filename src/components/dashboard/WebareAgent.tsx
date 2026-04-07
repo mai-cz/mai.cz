@@ -655,60 +655,65 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
-      <div className="mb-8">
+      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl p-6 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-12 -mt-12"></div>
+        <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -ml-10 -mb-10"></div>
         
-        <div className="flex items-center gap-4 mb-4">
-          <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl">
-            <Globe className="w-8 h-8 text-white" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+              <Globe className="w-6 h-6 text-white dark:text-gray-900" />
+            </div>
+            <div>
+              <h1 className="text-xl font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">AI Webař</h1>
+              <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+                Automatické vytváření webů pomocí AI
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-3xl font-bold">AI Webař</h1>
-            <p className="text-muted-foreground">
-              Automatické vytváření webů pomocí AI
-            </p>
-          </div>
-        </div>
 
-        <div className="flex gap-2 flex-wrap">
-          <Badge variant="secondary">
-            <Sparkles className="w-3 h-3 mr-1" />
-            AI-powered
-          </Badge>
-          <Badge variant="secondary">
-            <Globe className="w-3 h-3 mr-1" />
-            Web generátor
-          </Badge>
-          <Badge variant="secondary">
-            <Zap className="w-3 h-3 mr-1" />
-            Instant web
-          </Badge>
+          <div className="flex gap-2 flex-wrap">
+            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Sparkles className="w-3 h-3 mr-1" />
+              AI-powered
+            </Badge>
+            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Globe className="w-3 h-3 mr-1" />
+              Web generátor
+            </Badge>
+            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Zap className="w-3 h-3 mr-1" />
+              Instant web
+            </Badge>
+          </div>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
-          <TabsTrigger value="input">
+        <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'} bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700`}>
+          <TabsTrigger value="input" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Target className="w-4 h-4 mr-2" />
             Vstup
           </TabsTrigger>
-          <TabsTrigger value="results" disabled={!result}>
+          <TabsTrigger value="results" disabled={!result} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Sparkles className="w-4 h-4 mr-2" />
             Výsledek
           </TabsTrigger>
-          <TabsTrigger value="preview" disabled={!generatedWebHtml}>
+          <TabsTrigger value="preview" disabled={!generatedWebHtml} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Globe className="w-4 h-4 mr-2" />
             Náhled
           </TabsTrigger>
-          <TabsTrigger value="domain">
+          <TabsTrigger value="domain" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <Server className="w-4 h-4 mr-2" />
             Doména
           </TabsTrigger>
-          <TabsTrigger value="history">
+          <TabsTrigger value="history" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
             <History className="w-4 h-4 mr-2" />
             Historie
           </TabsTrigger>
           {isAdmin && (
-            <TabsTrigger value="all-webs">
+            <TabsTrigger value="all-webs" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm rounded-md text-[13px] font-medium">
               <Globe className="w-4 h-4 mr-2" />
               Všechny weby
             </TabsTrigger>
@@ -716,16 +721,21 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         </TabsList>
 
         <TabsContent value="input" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lightbulb className="w-5 h-5" />
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb className="w-4 h-4 text-white dark:text-gray-900" />
+                </div>
                 Vstupní informace
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 relative z-10">
               <div className="space-y-3">
-                <Label className="text-base font-semibold">
+                <Label className="text-[14px] font-semibold text-gray-950 dark:text-white">
                   Typ webu
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
@@ -733,10 +743,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'business_identity' ? 'default' : 'outline'}
                     onClick={() => setWebType('business_identity')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
+                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                      webType === 'business_identity' 
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
+                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                    }`}
                   >
-                    <span className="font-semibold text-left w-full">Business Identity</span>
-                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
+                    <span className="font-semibold text-left w-full text-[13px]">Business Identity</span>
+                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
                       Maximální personalizace, USP, hodnoty, důvěryhodnost
                     </span>
                   </Button>
@@ -744,10 +758,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'design_focused' ? 'default' : 'outline'}
                     onClick={() => setWebType('design_focused')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
+                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                      webType === 'design_focused' 
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
+                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                    }`}
                   >
-                    <span className="font-semibold text-left w-full">Design-focused</span>
-                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
+                    <span className="font-semibold text-left w-full text-[13px]">Design-focused</span>
+                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
                       Vizuálně působivý, kreativní, portfolio
                     </span>
                   </Button>
@@ -755,36 +773,40 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     variant={webType === 'conversion_focused' ? 'default' : 'outline'}
                     onClick={() => setWebType('conversion_focused')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50"
                     disabled
                   >
-                    <span className="font-semibold text-left w-full">Conversion-focused</span>
-                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
+                    <span className="font-semibold text-left w-full text-[13px]">Conversion-focused</span>
+                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
                       Optimalizovaný pro prodej, lead generation
                     </span>
-                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
+                    <Badge variant="secondary" className="text-[11px] mt-1 rounded-md font-normal">Připravujeme</Badge>
                   </Button>
                   
                   <Button
                     variant={webType === 'portfolio' ? 'default' : 'outline'}
                     onClick={() => setWebType('portfolio')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
+                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50"
                     disabled
                   >
-                    <span className="font-semibold text-left w-full">Portfolio</span>
-                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
+                    <span className="font-semibold text-left w-full text-[13px]">Portfolio</span>
+                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
                       Prezentace prací, projektů, case studies
                     </span>
-                    <Badge variant="secondary" className="text-xs mt-1">Připravujeme</Badge>
+                    <Badge variant="secondary" className="text-[11px] mt-1 rounded-md font-normal">Připravujeme</Badge>
                   </Button>
                   
                   <Button
                     variant={webType === 'ecommerce' ? 'default' : 'outline'}
                     onClick={() => setWebType('ecommerce')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start"
+                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                      webType === 'ecommerce' 
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
+                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                    }`}
                   >
-                    <span className="font-semibold text-left w-full">E-commerce</span>
-                    <span className="text-xs opacity-80 text-left w-full leading-relaxed">
+                    <span className="font-semibold text-left w-full text-[13px]">E-commerce</span>
+                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
                       Max konverze, prodej, dopamin, clean UI
                     </span>
                   </Button>
@@ -792,7 +814,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="text-input">
+                <Label htmlFor="text-input" className="text-[13px] font-medium text-gray-950 dark:text-white">
                   Popis webu / Analýza firmy / Data zákazníka
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
@@ -802,15 +824,15 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
                   rows={12}
-                  className="font-mono text-sm"
+                  className="font-mono text-[12px] rounded-lg border-gray-200 dark:border-gray-700"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                   {textInput.length.toLocaleString('cs-CZ')} znaků
                 </p>
               </div>
 
-              <div className="pt-4 border-t space-y-3">
-                <Label>
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+                <Label className="text-[13px] font-medium text-gray-950 dark:text-white">
                   Obrázky z původního webu (volitelné, max 10)
                 </Label>
                 
@@ -821,13 +843,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     value={currentImageUrl}
                     onChange={(e) => setCurrentImageUrl(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && addImageUrl()}
-                    className="flex-1 px-3 py-2 border rounded-md text-sm"
+                    className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-[12px] bg-white dark:bg-gray-950"
                     disabled={imageUrls.length >= 10}
                   />
                   <Button
                     onClick={addImageUrl}
                     disabled={!currentImageUrl.trim() || imageUrls.length >= 10}
                     size="sm"
+                    className="rounded-lg text-[12px] font-normal"
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     Přidat
@@ -837,7 +860,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 {imageUrls.length > 0 && (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                     {imageUrls.map((url, index) => (
-                      <div key={index} className="relative group border rounded-lg overflow-hidden">
+                      <div key={index} className="relative group border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                         <img
                           src={url}
                           alt={`Screenshot ${index + 1}`}
@@ -849,12 +872,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         <Button
                           variant="destructive"
                           size="icon"
-                          className="absolute top-1 right-1 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute top-1 right-1 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
                           onClick={() => removeImageUrl(index)}
                         >
                           <X className="w-3 h-3" />
                         </Button>
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 text-center">
+                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[11px] p-1 text-center font-normal">
                           {index + 1}
                         </div>
                       </div>
@@ -862,16 +885,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
                 )}
 
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                   <ImageIcon className="w-3 h-3 inline mr-1" />
                   {imageUrls.length} / 10 obrázků
                 </p>
               </div>
 
-              <div className="bg-muted p-4 rounded-lg">
+              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 p-4 rounded-lg border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Odhadovaná cena:</span>
-                  <Badge variant="secondary" className="text-base">
+                  <span className="text-[13px] font-medium text-gray-950 dark:text-white">Odhadovaná cena:</span>
+                  <Badge variant="secondary" className="text-[14px] rounded-md font-semibold px-3 py-1 bg-gray-100 dark:bg-gray-800">
                     {15 + imageUrls.length * 2} kreditů
                   </Badge>
                 </div>
@@ -880,7 +903,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               <Button
                 onClick={handleGenerate}
                 disabled={isGenerating || !textInput.trim()}
-                className="w-full"
+                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm"
                 size="lg"
               >
                 {isGenerating ? (
@@ -907,45 +930,50 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Lightbulb className="w-5 h-5" />
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb className="w-4 h-4 text-white dark:text-gray-900" />
+                </div>
                 Jak to funguje?
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 relative z-10">
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center text-sm font-bold">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
                   1
                 </div>
                 <div>
-                  <p className="font-medium">Zadejte informace</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">Zadejte informace</p>
+                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                     Vložte text s daty o firmě, službách, hodnotách. Můžete přidat i screenshoty původního webu.
                   </p>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-900 flex items-center justify-center text-sm font-bold">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
                   2
                 </div>
                 <div>
-                  <p className="font-medium">AI optimalizace</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">AI optimalizace</p>
+                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                     AI vytvoří profesionální prompt pro generování webu
                   </p>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-900 flex items-center justify-center text-sm font-bold">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
                   3
                 </div>
                 <div>
-                  <p className="font-medium">Generování webu</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">Generování webu</p>
+                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                     Vygenerujte kompletní web pomocí AI
                   </p>
                 </div>
@@ -957,10 +985,15 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         <TabsContent value="results" className="space-y-6">
           {result && (
             <>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5" />
+              <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                {/* Subtle decorative element */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+                
+                <CardHeader className="relative z-10">
+                  <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                    <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                      <Sparkles className="w-4 h-4 text-white dark:text-gray-900" />
+                    </div>
                     {(() => {
                       const keyInfo = extractKeyInfo((result.metadata as any)?.original_input || '');
                       return keyInfo.businessName 
@@ -969,9 +1002,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     })()}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto max-h-96 overflow-y-auto">
-                    <pre className="text-xs font-mono whitespace-pre-wrap break-words">
+                <CardContent className="space-y-3 relative z-10">
+                  <div className="bg-gray-900 dark:bg-gray-950 text-gray-100 dark:text-gray-200 p-4 rounded-lg overflow-x-auto max-h-96 overflow-y-auto border border-gray-700">
+                    <pre className="text-[11px] font-mono whitespace-pre-wrap break-words">
                       {result.optimized_prompt}
                     </pre>
                   </div>
@@ -981,12 +1014,13 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       variant="outline"
                       size="sm"
                       onClick={() => copyToClipboard(result.optimized_prompt)}
+                      className="rounded-lg text-[12px] font-normal"
                     >
                       <Copy className="w-4 h-4 mr-2" />
                       Kopírovat prompt
                     </Button>
                     
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
                       {result.optimized_prompt.length.toLocaleString('cs-CZ')} znaků
                     </div>
                   </div>
@@ -994,7 +1028,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   <Button
                     onClick={generateWebWithGemini}
                     disabled={isGeneratingWeb}
-                    className="w-full"
+                    className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm"
                     size="lg"
                   >
                     {isGeneratingWeb ? (
@@ -1013,23 +1047,28 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               </Card>
 
               {result.image_urls.length > 0 && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ImageIcon className="w-5 h-5" />
+                <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+                  {/* Subtle decorative element */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+                  
+                  <CardHeader className="relative z-10">
+                    <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                      <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                        <ImageIcon className="w-4 h-4 text-white dark:text-gray-900" />
+                      </div>
                       Použité obrázky ({result.image_urls.length})
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="relative z-10">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                       {result.image_urls.map((url, index) => (
-                        <div key={index} className="border rounded-lg overflow-hidden">
+                        <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                           <img
                             src={url}
                             alt={`Screenshot ${index + 1}`}
                             className="w-full h-32 object-cover"
                           />
-                          <div className="p-2 text-center text-xs text-muted-foreground">
+                          <div className="p-2 text-center text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                             Obrázek {index + 1}
                           </div>
                         </div>
@@ -1044,20 +1083,25 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
 
         <TabsContent value="preview" className="space-y-6">
           {generatedWebHtml ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="w-5 h-5" />
+            <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+              {/* Subtle decorative element */}
+              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+              
+              <CardHeader className="relative z-10">
+                <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                  <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                    <Globe className="w-4 h-4 text-white dark:text-gray-900" />
+                  </div>
                   Náhled vygenerovaného webu
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-3 relative z-10">
                 {generatedWebVersions.length > 1 && (
-                  <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                  <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <History className="w-4 h-4 text-blue-600 shrink-0" />
-                        <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        <History className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
+                        <span className="text-[13px] font-medium text-gray-950 dark:text-white">
                           Verze webu ({generatedWebVersions.length})
                         </span>
                       </div>
@@ -1073,10 +1117,14 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                               setGeneratedWebUrl(version.public_url);
                               setGeneratedWebPath(version.storage_path);
                             }}
-                            className="px-3"
+                            className={`px-3 rounded-lg ${
+                              selectedVersionId === version.id 
+                                ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900' 
+                                : ''
+                            }`}
                           >
-                            <span className="text-xs font-semibold">V{generatedWebVersions.length - index}</span>
-                            <span className="text-xs ml-1.5 opacity-70">
+                            <span className="text-[11px] font-semibold">V{generatedWebVersions.length - index}</span>
+                            <span className="text-[11px] ml-1.5 opacity-70 font-normal">
                               {new Date(version.created_at).toLocaleTimeString('cs-CZ', { 
                                 hour: '2-digit', 
                                 minute: '2-digit' 
@@ -1095,6 +1143,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       variant="outline"
                       size="sm"
                       onClick={() => setIsFullscreenModalOpen(true)}
+                      className="rounded-lg text-[12px] font-normal"
                     >
                       <Monitor className="w-4 h-4 mr-2" />
                       Otevřít fullscreen
@@ -1104,6 +1153,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         variant="outline"
                         size="sm"
                         onClick={() => window.open(generatedWebUrl, '_blank')}
+                        className="rounded-lg text-[12px] font-normal"
                       >
                         <Globe className="w-4 h-4 mr-2" />
                         Otevřít z Storage
@@ -1111,12 +1161,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     )}
                   </div>
 
-                  <div className="flex gap-1 border rounded-lg p-1 bg-muted/50">
+                  <div className="flex gap-1 border border-gray-200 dark:border-gray-700 rounded-lg p-1 bg-gray-100 dark:bg-gray-800">
                     <Button
                       variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('desktop')}
-                      className="px-2"
+                      className={`px-2 rounded-md ${
+                        previewDevice === 'desktop' 
+                          ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900' 
+                          : ''
+                      }`}
                       title="Desktop (Full-screen)"
                     >
                       <Monitor className="w-4 h-4" />
@@ -1125,7 +1179,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('tablet')}
-                      className="px-2"
+                      className={`px-2 rounded-md ${
+                        previewDevice === 'tablet' 
+                          ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900' 
+                          : ''
+                      }`}
                       title="Tablet (768px)"
                     >
                       <Tablet className="w-4 h-4" />
@@ -1134,7 +1192,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewDevice('mobile')}
-                      className="px-2"
+                      className={`px-2 rounded-md ${
+                        previewDevice === 'mobile' 
+                          ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900' 
+                          : ''
+                      }`}
                       title="Mobile (375px)"
                     >
                       <Smartphone className="w-4 h-4" />
@@ -1162,32 +1224,42 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               </CardContent>
             </Card>
           ) : (
-            <div className="text-center py-12">
-              <Globe className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
-                Zatím nebyl vygenerován žádný web
-              </p>
+            <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm text-center py-12">
+              {/* Subtle decorative element */}
+              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 rounded-full -mr-10 -mt-10"></div>
+              
+              <div className="relative z-10">
+                <Globe className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+                  Zatím nebyl vygenerován žádný web
+                </p>
+              </div>
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="history" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <History className="w-5 h-5" />
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <History className="w-4 h-4 text-white dark:text-gray-900" />
+                </div>
                 Historie generací
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10">
               {historyLoading ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                 </div>
               ) : history.length === 0 ? (
                 <div className="text-center py-12">
-                  <Globe className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <p className="text-muted-foreground">
+                  <Globe className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                  <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                     Zatím nemáte žádné generace
                   </p>
                 </div>
@@ -1199,7 +1271,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       return (
                         <div
                           key={record.id}
-                          className="group border rounded-lg p-4 hover:border-emerald-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition-all cursor-pointer"
+                          className="relative overflow-hidden group bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer shadow-sm"
                           onClick={async () => {
                             setResult({
                               id: record.id,
@@ -1251,32 +1323,35 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                             setActiveTab('results');
                           }}
                         >
-                          <div className="flex items-start justify-between gap-4">
+                          {/* Subtle decorative element */}
+                          <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-8 -mt-8"></div>
+                          
+                          <div className="flex items-start justify-between gap-4 relative z-10">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-500 shrink-0" />
                                 {keyInfo.businessName ? (
-                                  <h4 className="text-sm font-semibold truncate">
+                                  <h4 className="text-[13px] font-semibold truncate text-gray-950 dark:text-white">
                                     {keyInfo.businessName}
                                   </h4>
                                 ) : (
-                                  <h4 className="text-sm font-semibold text-muted-foreground">
+                                  <h4 className="text-[13px] font-semibold text-gray-600 dark:text-gray-400">
                                     Generace webu
                                   </h4>
                                 )}
-                                <Badge variant="secondary" className="text-xs shrink-0">
+                                <Badge variant="secondary" className="text-[11px] shrink-0 rounded-md font-normal bg-gray-100 dark:bg-gray-800">
                                   {record.web_type === 'business_identity' && 'Business'}
                                   {record.web_type === 'design_focused' && 'Design'}
                                   {record.web_type === 'ecommerce' && 'E-shop'}
                                 </Badge>
                                 {isAdmin && record.user_id !== user.id && (
-                                  <Badge variant="outline" className="text-xs shrink-0 bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
+                                  <Badge variant="outline" className="text-[11px] shrink-0 rounded-md font-normal bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
                                     {userEmails[record.user_id] || record.user_id.slice(0, 8)}
                                   </Badge>
                                 )}
                               </div>
                               
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                              <div className="flex items-center gap-2 text-[11px] text-gray-600 dark:text-gray-400 flex-wrap font-normal">
                                 {keyInfo.industry && (
                                   <span className="inline-flex items-center gap-1">
                                     <Target className="w-3 h-3" />
@@ -1306,11 +1381,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-right">
-                              <div className="text-sm font-semibold text-emerald-600 group-hover:text-emerald-700">
+                            <div className="shrink-0 text-right relative z-10">
+                              <div className="text-[13px] font-semibold text-emerald-600 dark:text-emerald-500">
                                 {record.optimized_prompt.length.toLocaleString('cs-CZ')}
                               </div>
-                              <div className="text-xs text-muted-foreground">
+                              <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                                 znaků
                               </div>
                             </div>
@@ -1326,6 +1401,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         variant="outline"
                         onClick={loadMoreHistory}
                         disabled={historyLoading}
+                        className="rounded-lg text-[12px] font-normal"
                       >
                         {historyLoading ? (
                           <>
@@ -1347,27 +1423,32 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         </TabsContent>
 
         <TabsContent value="domain" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Server className="w-5 h-5" />
+          <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+            {/* Subtle decorative element */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+            
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Server className="w-4 h-4 text-white dark:text-gray-900" />
+                </div>
                 DNS záznamy pro mai.cz
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 relative z-10">
               {!isDnsUnlocked ? (
                 <div className="max-w-md mx-auto py-12">
                   <div className="text-center mb-6">
-                    <Server className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2">Přístup k DNS správě</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <Server className="w-16 h-16 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                    <h3 className="text-[15px] font-semibold mb-2 text-gray-950 dark:text-white">Přístup k DNS správě</h3>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                       Pro přístup k DNS záznamům zadejte heslo
                     </p>
                   </div>
                   
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="dns-password">Heslo</Label>
+                      <Label htmlFor="dns-password" className="text-[13px] font-medium text-gray-950 dark:text-white">Heslo</Label>
                       <Input
                         id="dns-password"
                         type="password"
@@ -1392,11 +1473,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                             }
                           }
                         }}
+                        className="rounded-lg text-[12px]"
                       />
                     </div>
                     
                     <Button 
-                      className="w-full"
+                      className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm"
                       onClick={() => {
                         if (dnsPassword === 'pepa') {
                           setIsDnsUnlocked(true);
@@ -1421,18 +1503,18 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               ) : (
                 <>
                   <div className="space-y-3">
-                    <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                      <p className="text-sm text-blue-800 dark:text-blue-200">
+                    <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                      <p className="text-[12px] text-gray-700 dark:text-gray-300 font-normal">
                         <Server className="w-4 h-4 inline mr-2" />
                         Zde můžete spravovat DNS záznamy (subdomény) pro doménu mai.cz
                       </p>
                     </div>
                     
-                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
-                      <p className="text-sm text-amber-800 dark:text-amber-200 font-medium mb-2">
+                    <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                      <p className="text-[12px] text-gray-950 dark:text-white font-medium mb-2">
                         ℹ️ Informace:
                       </p>
-                      <ul className="text-xs text-amber-700 dark:text-amber-300 space-y-1 ml-4 list-disc">
+                      <ul className="text-[11px] text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc font-normal">
                         <li>Zobrazují se pouze DNS záznamy vytvořené v posledních 5 minutách</li>
                         <li>Systémové záznamy (email, www, api, atd.) jsou skryté a chráněné</li>
                         <li>Po 5 minutách budou záznamy stále funkční, ale zmizí ze seznamu</li>
@@ -1441,11 +1523,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
 
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Přidat nový DNS záznam</h3>
+                <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white">Přidat nový DNS záznam</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="subdomain">
+                    <Label htmlFor="subdomain" className="text-[13px] font-medium text-gray-950 dark:text-white">
                       Subdoména
                       <span className="text-red-500 ml-1">*</span>
                     </Label>
@@ -1455,22 +1537,22 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         placeholder="app"
                         value={newSubdomain}
                         onChange={(e) => setNewSubdomain(e.target.value)}
-                        className="flex-1"
+                        className="flex-1 rounded-lg text-[12px]"
                       />
-                      <span className="text-sm text-muted-foreground">.mai.cz</span>
+                      <span className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">.mai.cz</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                       Např. "app" vytvoří app.mai.cz
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="recordType">
+                    <Label htmlFor="recordType" className="text-[13px] font-medium text-gray-950 dark:text-white">
                       Typ záznamu
                       <span className="text-red-500 ml-1">*</span>
                     </Label>
                     <Select value={newRecordType} onValueChange={setNewRecordType}>
-                      <SelectTrigger id="recordType">
+                      <SelectTrigger id="recordType" className="rounded-lg text-[12px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1484,7 +1566,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="recordData">
+                    <Label htmlFor="recordData" className="text-[13px] font-medium text-gray-950 dark:text-white">
                       Data záznamu
                       <span className="text-red-500 ml-1">*</span>
                     </Label>
@@ -1498,8 +1580,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       }
                       value={newRecordData}
                       onChange={(e) => setNewRecordData(e.target.value)}
+                      className="rounded-lg text-[12px]"
                     />
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                       {newRecordType === 'A' && 'IPv4 adresa serveru'}
                       {newRecordType === 'AAAA' && 'IPv6 adresa serveru'}
                       {newRecordType === 'CNAME' && 'Cílová doména (alias)'}
@@ -1509,9 +1592,9 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="ttl">TTL (Time To Live)</Label>
+                    <Label htmlFor="ttl" className="text-[13px] font-medium text-gray-950 dark:text-white">TTL (Time To Live)</Label>
                     <Select value={newTTL.toString()} onValueChange={(v) => setNewTTL(parseInt(v))}>
-                      <SelectTrigger id="ttl">
+                      <SelectTrigger id="ttl" className="rounded-lg text-[12px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1528,7 +1611,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 <Button
                   onClick={addDNSRecord}
                   disabled={isAddingRecord || !newSubdomain.trim() || !newRecordData.trim()}
-                  className="w-full"
+                  className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm"
                 >
                   {isAddingRecord ? (
                     <>
@@ -1544,14 +1627,15 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                 </Button>
               </div>
 
-              <div className="border-t pt-6">
+              <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold">Existující DNS záznamy</h3>
+                  <h3 className="text-[15px] font-semibold text-gray-950 dark:text-white">Existující DNS záznamy</h3>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={loadDNSRecords}
                     disabled={dnsLoading}
+                    className="rounded-lg text-[12px] font-normal"
                   >
                     {dnsLoading ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1567,8 +1651,8 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
                 ) : dnsRecords.length === 0 ? (
                   <div className="text-center py-12">
-                    <Server className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                    <p className="text-muted-foreground">
+                    <Server className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                       Žádné DNS záznamy nenalezeny
                     </p>
                   </div>
@@ -1589,18 +1673,18 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   
                   return userRecords.length === 0 ? (
                     <div className="text-center py-12">
-                      <Server className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                      <p className="text-muted-foreground">
+                      <Server className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                         Zatím jste nevytvořili žádné DNS záznamy
                       </p>
-                      <p className="text-xs text-muted-foreground mt-2">
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2 font-normal">
                         Přidejte první záznam pomocí formuláře výše
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-2 overflow-x-auto">
                       <div className="min-w-[600px]">
-                        <div className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-2 bg-muted rounded-t-lg text-xs font-semibold">
+                        <div className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-t-lg text-[11px] font-semibold text-gray-950 dark:text-white">
                           <div>Subdoména</div>
                           <div>Typ</div>
                           <div>TTL</div>
@@ -1610,20 +1694,20 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         {userRecords.map((record) => (
                           <div
                             key={record.ID}
-                            className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-3 border rounded-lg hover:bg-muted/50 transition-colors items-center"
+                            className="grid grid-cols-[2fr_auto_auto_3fr_auto] gap-3 px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors items-center"
                           >
-                            <div className="font-mono text-sm break-all">
+                            <div className="font-mono text-[12px] break-all text-gray-950 dark:text-white">
                               {record.name || '@'}.mai.cz
                             </div>
                             <div>
-                              <Badge variant="outline" className="text-xs whitespace-nowrap">
+                              <Badge variant="outline" className="text-[11px] whitespace-nowrap rounded-md font-normal">
                                 {record.rdtype}
                               </Badge>
                             </div>
-                            <div className="text-xs text-muted-foreground whitespace-nowrap">
+                            <div className="text-[11px] text-gray-600 dark:text-gray-400 whitespace-nowrap font-normal">
                               {record.ttl}s
                             </div>
-                            <div className="font-mono text-xs break-all" title={record.rdata}>
+                            <div className="font-mono text-[11px] break-all text-gray-700 dark:text-gray-300" title={record.rdata}>
                               {record.rdata}
                             </div>
                             <div className="flex justify-end gap-2">
@@ -1631,6 +1715,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => copyToClipboard(record.rdata)}
+                                className="rounded-md"
                               >
                                 <Copy className="w-3 h-3" />
                               </Button>
@@ -1638,7 +1723,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => deleteDNSRecord(record.ID!, record.name)}
-                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md"
                               >
                                 <Trash2 className="w-3 h-3" />
                               </Button>
@@ -1657,22 +1742,27 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         </TabsContent>
         {isAdmin && (
           <TabsContent value="all-webs" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="w-5 h-5" />
+            <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
+              {/* Subtle decorative element */}
+              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
+              
+              <CardHeader className="relative z-10">
+                <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                  <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                    <Globe className="w-4 h-4 text-white dark:text-gray-900" />
+                  </div>
                   Všechny vygenerované weby (Admin)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 {allWebsLoading ? (
                   <div className="flex items-center justify-center py-12">
                     <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                   </div>
                 ) : allGeneratedWebs.length === 0 ? (
                   <div className="text-center py-12">
-                    <Globe className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                    <p className="text-muted-foreground">
+                    <Globe className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-gray-600" />
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
                       Zatím nebyly vygenerovány žádné weby
                     </p>
                   </div>
@@ -1685,7 +1775,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                       return (
                         <div
                           key={web.id}
-                          className="group border rounded-lg p-4 hover:border-blue-300 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-all cursor-pointer"
+                          className="relative overflow-hidden group bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer shadow-sm"
                           onClick={() => {
                             setGeneratedWebHtml(web.html_content);
                             setGeneratedWebUrl(web.public_url);
@@ -1694,32 +1784,35 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                             setActiveTab('preview');
                           }}
                         >
-                          <div className="flex items-start justify-between gap-4">
+                          {/* Subtle decorative element */}
+                          <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-8 -mt-8"></div>
+                          
+                          <div className="flex items-start justify-between gap-4 relative z-10">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                <Globe className="w-4 h-4 text-blue-600 shrink-0" />
+                                <Globe className="w-4 h-4 text-blue-600 dark:text-blue-500 shrink-0" />
                                 {keyInfo.businessName ? (
-                                  <h4 className="text-sm font-semibold truncate">
+                                  <h4 className="text-[13px] font-semibold truncate text-gray-950 dark:text-white">
                                     {keyInfo.businessName}
                                   </h4>
                                 ) : (
-                                  <h4 className="text-sm font-semibold text-muted-foreground">
+                                  <h4 className="text-[13px] font-semibold text-gray-600 dark:text-gray-400">
                                     Vygenerovaný web
                                   </h4>
                                 )}
                                 {generation && (
-                                  <Badge variant="secondary" className="text-xs shrink-0">
+                                  <Badge variant="secondary" className="text-[11px] shrink-0 rounded-md font-normal bg-gray-100 dark:bg-gray-800">
                                     {generation.web_type === 'business_identity' && 'Business'}
                                     {generation.web_type === 'design_focused' && 'Design'}
                                     {generation.web_type === 'ecommerce' && 'E-shop'}
                                   </Badge>
                                 )}
-                                <Badge variant="outline" className="text-xs shrink-0 bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
+                                <Badge variant="outline" className="text-[11px] shrink-0 rounded-md font-normal bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800">
                                   {userEmails[web.user_id] || web.user_id.slice(0, 8)}
                                 </Badge>
                               </div>
                               
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                              <div className="flex items-center gap-2 text-[11px] text-gray-600 dark:text-gray-400 flex-wrap font-normal">
                                 {keyInfo.industry && (
                                   <span className="inline-flex items-center gap-1">
                                     <Target className="w-3 h-3" />
@@ -1745,11 +1838,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-right">
-                              <div className="text-sm font-semibold text-blue-600 group-hover:text-blue-700">
+                            <div className="shrink-0 text-right relative z-10">
+                              <div className="text-[13px] font-semibold text-blue-600 dark:text-blue-500">
                                 {(web.html_size || 0).toLocaleString('cs-CZ')}
                               </div>
-                              <div className="text-xs text-muted-foreground">
+                              <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
                                 znaků
                               </div>
                             </div>
@@ -1769,13 +1862,17 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
         <div className="fixed inset-0 z-50 bg-black/95 flex flex-col">
           <div className="flex items-center justify-between p-4 bg-black/50 backdrop-blur-sm border-b border-white/10">
             <div className="flex items-center gap-4">
-              <h3 className="text-white font-semibold">Náhled webu - Fullscreen</h3>
+              <h3 className="text-white font-semibold text-[14px]">Náhled webu - Fullscreen</h3>
               <div className="flex gap-1 border border-white/20 rounded-lg p-1 bg-black/30">
                 <Button
                   variant={previewDevice === 'desktop' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('desktop')}
-                  className="px-2 text-white hover:text-white"
+                  className={`px-2 text-white hover:text-white rounded-md ${
+                    previewDevice === 'desktop' 
+                      ? 'bg-white/20' 
+                      : ''
+                  }`}
                   title="Desktop (Full-screen)"
                 >
                   <Monitor className="w-4 h-4" />
@@ -1784,7 +1881,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   variant={previewDevice === 'tablet' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('tablet')}
-                  className="px-2 text-white hover:text-white"
+                  className={`px-2 text-white hover:text-white rounded-md ${
+                    previewDevice === 'tablet' 
+                      ? 'bg-white/20' 
+                      : ''
+                  }`}
                   title="Tablet (768px)"
                 >
                   <Tablet className="w-4 h-4" />
@@ -1793,7 +1894,11 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
                   size="sm"
                   onClick={() => setPreviewDevice('mobile')}
-                  className="px-2 text-white hover:text-white"
+                  className={`px-2 text-white hover:text-white rounded-md ${
+                    previewDevice === 'mobile' 
+                      ? 'bg-white/20' 
+                      : ''
+                  }`}
                   title="Mobile (375px)"
                 >
                   <Smartphone className="w-4 h-4" />
@@ -1804,7 +1909,7 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               variant="ghost"
               size="sm"
               onClick={() => setIsFullscreenModalOpen(false)}
-              className="text-white hover:text-white hover:bg-white/10"
+              className="text-white hover:text-white hover:bg-white/10 rounded-md"
             >
               <X className="w-5 h-5" />
             </Button>

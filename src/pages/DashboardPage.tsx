@@ -351,41 +351,45 @@ const DashboardPage = () => {
         </div>
       </nav>
       
-      {/* Main dashboard container - Spotify Style */}
+      {/* Main dashboard container - Stripe Style */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left sidebar - Spotify Premium */}
+        {/* Left sidebar - Stripe Clean */}
         <div className={cn(
-          "bg-white dark:bg-gray-950 flex flex-col border-r border-gray-100 dark:border-gray-900 transition-all duration-300",
+          "relative bg-gray-50 dark:bg-gray-900 flex flex-col border-r border-gray-200 dark:border-gray-800 transition-all duration-300 overflow-hidden",
           isSidebarCollapsed ? "w-20" : "w-64"
         )}>
+          {/* Subtle decorative background elements */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-full -mr-16 -mt-16 pointer-events-none"></div>
+          <div className="absolute bottom-20 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 rounded-full -ml-12 pointer-events-none"></div>
+          
           <div className={cn(
-            "flex-shrink-0 border-b border-gray-100 dark:border-gray-900 transition-all duration-300",
+            "flex-shrink-0 border-b border-gray-200 dark:border-gray-800 transition-all duration-300 relative z-10",
             isSidebarCollapsed ? "px-4 py-6" : "px-6 py-6"
           )}>
             {!isSidebarCollapsed ? (
               <>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-slate-100 dark:to-slate-300 bg-clip-text text-transparent">Dashboard</h1>
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 font-medium">AI Agenti a nástroje</p>
+                <h1 className="text-lg font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">Dashboard</h1>
+                <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 font-normal">AI Agenti a nástroje</p>
               </>
             ) : (
               <div className="flex justify-center">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-800 to-slate-600 dark:from-slate-700 dark:to-slate-500 flex items-center justify-center">
-                  <Brain className="h-4 w-4 text-white" />
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center shadow-sm">
+                  <Brain className="h-4 w-4 text-white dark:text-gray-900" />
                 </div>
               </div>
             )}
           </div>
 
-          <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent">
+          <nav className="flex-1 px-3 py-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent relative z-10">
             <div className="space-y-6">
               {menuSections.map((section) => (
                 <div key={section.title}>
                   {!isSidebarCollapsed && (
-                    <h2 className="text-[11px] font-bold text-gray-400 dark:text-gray-600 mb-3 px-3 uppercase tracking-wider">
+                    <h2 className="text-[10px] font-semibold text-gray-500 dark:text-gray-500 mb-2 px-3 uppercase tracking-wider">
                       {section.title}
                     </h2>
                   )}
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {section.items.map((item) => {
                       const isActive = getCurrentPath(location.pathname) === item.id;
                       return (
@@ -393,25 +397,25 @@ const DashboardPage = () => {
                           key={item.id}
                           to={item.path}
                           className={cn(
-                            "group flex items-center gap-3 rounded-full text-left transition-all duration-200",
-                            isSidebarCollapsed ? "px-3 py-2.5 justify-center" : "px-3 py-2.5",
+                            "group flex items-center gap-3 rounded-lg text-left transition-all duration-200",
+                            isSidebarCollapsed ? "px-3 py-2.5 justify-center" : "px-3 py-2",
                             isActive
-                              ? "bg-slate-800 dark:bg-slate-700 text-white shadow-sm"
-                              : "text-gray-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-gray-50 dark:hover:bg-gray-900"
+                              ? "bg-white dark:bg-gray-800 text-gray-950 dark:text-white shadow-sm border border-gray-200 dark:border-gray-700"
+                              : "text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-800/50"
                           )}
                           onMouseEnter={() => handleMenuHover(item.id)}
                           title={isSidebarCollapsed ? item.label : undefined}
                         >
                           <item.icon className={cn(
-                            "h-[19px] w-[19px] flex-shrink-0 transition-colors",
+                            "h-[18px] w-[18px] flex-shrink-0 transition-colors",
                             isActive 
-                              ? "text-white" 
-                              : "text-gray-400 dark:text-gray-600 group-hover:text-slate-700 dark:group-hover:text-slate-400"
+                              ? "text-gray-950 dark:text-white" 
+                              : "text-gray-400 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
                           )} />
                           {!isSidebarCollapsed && (
                             <span className={cn(
-                              "text-sm font-medium transition-colors",
-                              isActive ? "font-semibold" : ""
+                              "text-[13px] transition-colors",
+                              isActive ? "font-semibold" : "font-normal"
                             )}>{item.label}</span>
                           )}
                         </Link>
@@ -424,7 +428,7 @@ const DashboardPage = () => {
           </nav>
 
           <div className={cn(
-            "flex-shrink-0 border-t border-gray-100 dark:border-gray-900 p-4",
+            "flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-4 relative z-10",
             isSidebarCollapsed ? "justify-center" : ""
           )}>
             <Button
@@ -432,7 +436,7 @@ const DashboardPage = () => {
               size="sm"
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
               className={cn(
-                "w-full hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200",
+                "w-full hover:bg-white/50 dark:hover:bg-gray-800/50 transition-all duration-200 text-gray-600 dark:text-gray-400 h-9 rounded-lg",
                 isSidebarCollapsed ? "justify-center px-2" : "justify-start"
               )}
             >
@@ -441,7 +445,7 @@ const DashboardPage = () => {
               ) : (
                 <>
                   <ChevronLeft className="h-4 w-4 mr-2" />
-                  <span className="text-sm">Skrýt menu</span>
+                  <span className="text-[12px] font-normal">Skrýt menu</span>
                 </>
               )}
             </Button>

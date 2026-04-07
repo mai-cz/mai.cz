@@ -293,35 +293,40 @@ const HistoryPage = ({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Historie aktivit</h2>
-          <p className="text-gray-600 dark:text-gray-400">Přehled vašich rozpracovaných a dokončených aktivit</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={async () => {
-              toast({
-                title: "Info",
-                description: "Manuální fetch je dostupný přímo v AI Grafik agentovi",
-              });
-            }}
-            className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-full h-9 px-4 text-xs font-medium"
-          >
-            📥 Načíst z fronty
-          </Button>
+      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-12 -mt-12"></div>
+        
+        <div className="flex items-center justify-between relative z-10">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-950 dark:text-white mb-1 tracking-[-0.01em]">Historie aktivit</h2>
+            <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">Přehled vašich rozpracovaných a dokončených aktivit</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                toast({
+                  title: "Info",
+                  description: "Manuální fetch je dostupný přímo v AI Grafik agentovi",
+                });
+              }}
+              className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg h-9 px-4 text-[12px] font-normal"
+            >
+              📥 Načíst z fronty
+            </Button>
+          </div>
         </div>
       </div>
 
       <Tabs value={activeHistoryTab} onValueChange={setActiveHistoryTab} className="w-full">
-        <TabsList className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-full mb-6">
-          <TabsTrigger value="activities" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-700 data-[state=active]:dark:bg-slate-600 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
+        <TabsList className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg mb-6 border border-gray-200 dark:border-gray-700">
+          <TabsTrigger value="activities" className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <Brain className="h-4 w-4" />
             Aktivity ({userActivities.length})
           </TabsTrigger>
-          <TabsTrigger value="outputs" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-700 data-[state=active]:dark:bg-slate-600 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
+          <TabsTrigger value="outputs" className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-900 data-[state=active]:to-gray-800 data-[state=active]:dark:from-white data-[state=active]:dark:to-gray-100 data-[state=active]:text-white data-[state=active]:dark:text-gray-900 data-[state=active]:shadow-sm data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <FileText className="h-4 w-4" />
             Výstupy ({getOutputItems().length})
           </TabsTrigger>
@@ -334,37 +339,43 @@ const HistoryPage = ({
               <p className="text-gray-600 dark:text-gray-400 text-sm">Načítám aktivity...</p>
             </div>
           ) : userActivities.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
-              <Brain className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-              <p className="text-gray-900 dark:text-white font-semibold mb-2">Zatím nemáte žádné aktivity</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Aktivity se zde zobrazí po nahrání souborů, vytvoření agentů a dalších akcích
-              </p>
+            <div className="relative overflow-hidden text-center py-12 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-full -mr-12 -mt-12"></div>
+              <div className="relative z-10">
+                <Brain className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+                <p className="text-gray-950 dark:text-white font-semibold mb-2 text-[15px]">Zatím nemáte žádné aktivity</p>
+                <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+                  Aktivity se zde zobrazí po nahrání souborů, vytvoření agentů a dalších akcích
+                </p>
+              </div>
             </div>
           ) : (
             <div className="space-y-3">
               {userActivities.map((activity) => (
-                <Card key={activity.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200 rounded-xl cursor-pointer hover:shadow-md">
-                  <CardContent className="p-5">
+                <Card key={activity.id} className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 rounded-xl cursor-pointer shadow-sm">
+                  {/* Subtle decorative element */}
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-8 -mt-8"></div>
+                  
+                  <CardContent className="p-5 relative z-10">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4 flex-1">
-                        <div className="flex-shrink-0 w-12 h-12 bg-slate-700 dark:bg-slate-600 rounded-xl flex items-center justify-center shadow-sm">
-                          {getActivityIcon(activity.activity_type)}
+                        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+                          {React.cloneElement(getActivityIcon(activity.activity_type), { className: "h-5 w-5 text-white dark:text-gray-900" })}
                         </div>
                         
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="font-semibold text-gray-900 dark:text-white">{activity.title}</h3>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                            <h3 className="font-semibold text-gray-950 dark:text-white text-[14px]">{activity.title}</h3>
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-normal bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                               Dokončeno
                             </span>
                           </div>
                           
                           {activity.description && (
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{activity.description}</p>
+                            <p className="text-[13px] text-gray-600 dark:text-gray-400 mb-3 font-normal">{activity.description}</p>
                           )}
                           
-                          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center gap-4 text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                             <div className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               <span>
@@ -376,7 +387,7 @@ const HistoryPage = ({
                                 })}
                               </span>
                             </div>
-                            <span className={`${commonThemeClasses.textMuted}/60`}>•</span>
+                            <span className="text-gray-400">•</span>
                             <span className="capitalize">{activity.activity_type.replace('_', ' ')}</span>
                           </div>
                         </div>
@@ -388,7 +399,7 @@ const HistoryPage = ({
                             size="sm" 
                             variant="default"
                             onClick={() => handleActivityClick(activity)}
-                            className="bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white rounded-full h-9 px-4"
+                            className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 rounded-lg h-9 px-4 shadow-sm text-[12px] font-semibold"
                           >
                             <Brain className="h-4 w-4 mr-1.5" />
                             Otevřít analýzu
@@ -398,7 +409,7 @@ const HistoryPage = ({
                             size="sm" 
                             variant="ghost"
                             onClick={() => handleActivityClick(activity)}
-                            className="rounded-full h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800"
+                            className="rounded-lg h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800 text-[12px] font-normal"
                           >
                             <Eye className="h-4 w-4 mr-1.5" />
                             Zobrazit výsledek
@@ -408,7 +419,7 @@ const HistoryPage = ({
                             size="sm" 
                             variant="ghost"
                             onClick={() => handleActivityClick(activity)}
-                            className="rounded-full h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800"
+                            className="rounded-lg h-9 px-4 hover:bg-gray-100 dark:hover:bg-gray-800 text-[12px] font-normal"
                           >
                             <Eye className="h-4 w-4 mr-1.5" />
                             Detail
@@ -430,34 +441,40 @@ const HistoryPage = ({
               <p className="text-gray-600 dark:text-gray-400 text-sm">Načítám výstupy...</p>
             </div>
           ) : getOutputItems().length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
-              <FileText className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-              <p className="text-gray-900 dark:text-white font-semibold mb-2">Zatím nemáte žádné výstupy</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Výstupy z agentů a rychlých funkcí se zde zobrazí po jejich použití
-              </p>
+            <div className="relative overflow-hidden text-center py-12 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-full -mr-12 -mt-12"></div>
+              <div className="relative z-10">
+                <FileText className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+                <p className="text-gray-950 dark:text-white font-semibold mb-2 text-[15px]">Zatím nemáte žádné výstupy</p>
+                <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+                  Výstupy z agentů a rychlých funkcí se zde zobrazí po jejich použití
+                </p>
+              </div>
             </div>
           ) : (
                          <div className="space-y-3">
                {getOutputItems().map((item) => (
-                 <Card key={item.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200 rounded-xl hover:shadow-md">
-                   <CardContent className="p-5">
+                 <Card key={item.id} className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 rounded-xl shadow-sm">
+                   {/* Subtle decorative element */}
+                   <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-8 -mt-8"></div>
+                   
+                   <CardContent className="p-5 relative z-10">
                      <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 bg-slate-700 dark:bg-slate-600 rounded-lg flex items-center justify-center shadow-sm">
-                        {getOutputIcon(item.source_type)}
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+                        {React.cloneElement(getOutputIcon(item.source_type), { className: "h-4 w-4 text-white dark:text-gray-900" })}
                       </div>
                       
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3 mb-3">
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-gray-900 dark:text-white text-sm truncate mb-2">
+                            <h3 className="font-semibold text-gray-950 dark:text-white text-[14px] truncate mb-2">
                               {item.title}
                             </h3>
                             <div className="flex items-center gap-2">
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-normal bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                                 {item.type === 'agent_output' ? 'Agent' : 'Rychlá funkce'}
                               </span>
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
                                 {new Date(item.created_at).toLocaleDateString('cs-CZ', {
                                   day: 'numeric',
                                   month: 'short',
@@ -473,7 +490,7 @@ const HistoryPage = ({
                               size="sm" 
                               variant="ghost"
                               onClick={() => viewOutputDetail(item)}
-                              className="text-xs h-8 px-3 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                              className="text-[12px] h-8 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 font-normal"
                             >
                               {item.type === 'quick_function' ? 'Detail' : 'Kopírovat'}
                             </Button>
@@ -488,7 +505,7 @@ const HistoryPage = ({
                                     description: "Obsah byl zkopírován do schránky"
                                   });
                                 }}
-                                className="text-xs h-8 w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 p-0"
+                                className="text-[12px] h-8 w-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 p-0"
                               >
                                 <Copy className="h-3.5 w-3.5" />
                               </Button>
@@ -496,8 +513,8 @@ const HistoryPage = ({
                           </div>
                         </div>
                         
-                                                 <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-                           <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed overflow-hidden" style={{ 
+                                                 <div className="bg-white dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                           <p className="text-[12px] text-gray-600 dark:text-gray-400 leading-relaxed overflow-hidden font-normal" style={{ 
                              display: '-webkit-box', 
                              WebkitLineClamp: 2, 
                              WebkitBoxOrient: 'vertical' 
