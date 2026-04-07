@@ -654,36 +654,35 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
   };
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-7xl">
-      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl p-6 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
+    <div className="container mx-auto pb-6 px-4 max-w-7xl">
+      <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl px-5 py-3.5 mb-6 border border-gray-200 dark:border-gray-800 shadow-sm">
         {/* Subtle decorative elements */}
-        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-12 -mt-12"></div>
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -ml-10 -mb-10"></div>
+        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
         
-        <div className="relative z-10">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
-              <Globe className="w-6 h-6 text-white dark:text-gray-900" />
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
+              <Globe className="w-5 h-5 text-white dark:text-gray-900" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">AI Webař</h1>
-              <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+              <h1 className="text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em] leading-tight">AI Webař</h1>
+              <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-tight">
                 Automatické vytváření webů pomocí AI
               </p>
             </div>
           </div>
 
-          <div className="flex gap-2 flex-wrap">
-            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-              <Sparkles className="w-3 h-3 mr-1" />
+          <div className="flex gap-1.5 flex-wrap">
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Sparkles className="w-2.5 h-2.5 mr-1" />
               AI-powered
             </Badge>
-            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-              <Globe className="w-3 h-3 mr-1" />
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Globe className="w-2.5 h-2.5 mr-1" />
               Web generátor
             </Badge>
-            <Badge variant="secondary" className="rounded-md text-[11px] font-normal px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-              <Zap className="w-3 h-3 mr-1" />
+            <Badge variant="secondary" className="rounded-md text-[10px] font-normal px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <Zap className="w-2.5 h-2.5 mr-1" />
               Instant web
             </Badge>
           </div>
@@ -720,101 +719,97 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
           )}
         </TabsList>
 
-        <TabsContent value="input" className="space-y-6">
+        <TabsContent value="input" className="space-y-4">
           <Card className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border-gray-200 dark:border-gray-800 shadow-sm rounded-xl">
             {/* Subtle decorative element */}
             <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full -mr-10 -mt-10"></div>
             
-            <CardHeader className="relative z-10">
-              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
-                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
-                  <Lightbulb className="w-4 h-4 text-white dark:text-gray-900" />
+            <CardHeader className="relative z-10 pb-3">
+              <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb className="w-3.5 h-3.5 text-white dark:text-gray-900" />
                 </div>
                 Vstupní informace
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 relative z-10">
-              <div className="space-y-3">
-                <Label className="text-[14px] font-semibold text-gray-950 dark:text-white">
+            <CardContent className="space-y-3.5 relative z-10">
+              <div className="space-y-2">
+                <Label className="text-[12px] font-medium text-gray-950 dark:text-white">
                   Typ webu
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Button
-                    variant={webType === 'business_identity' ? 'default' : 'outline'}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  <button
+                    type="button"
                     onClick={() => setWebType('business_identity')}
-                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                    className={`relative overflow-hidden px-3 py-2.5 rounded-lg border transition-all text-left ${
                       webType === 'business_identity' 
-                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 border-transparent shadow-sm' 
+                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
                     }`}
                   >
-                    <span className="font-semibold text-left w-full text-[13px]">Business Identity</span>
-                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
-                      Maximální personalizace, USP, hodnoty, důvěryhodnost
-                    </span>
-                  </Button>
+                    <div className="text-[12px] font-semibold mb-0.5">Business Identity</div>
+                    <div className={`text-[10px] leading-tight ${webType === 'business_identity' ? 'opacity-90' : 'text-gray-600 dark:text-gray-400'}`}>
+                      USP, hodnoty, důvěryhodnost
+                    </div>
+                  </button>
                   
-                  <Button
-                    variant={webType === 'design_focused' ? 'default' : 'outline'}
+                  <button
+                    type="button"
                     onClick={() => setWebType('design_focused')}
-                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                    className={`relative overflow-hidden px-3 py-2.5 rounded-lg border transition-all text-left ${
                       webType === 'design_focused' 
-                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 border-transparent shadow-sm' 
+                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
                     }`}
                   >
-                    <span className="font-semibold text-left w-full text-[13px]">Design-focused</span>
-                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
-                      Vizuálně působivý, kreativní, portfolio
-                    </span>
-                  </Button>
+                    <div className="text-[12px] font-semibold mb-0.5">Design-focused</div>
+                    <div className={`text-[10px] leading-tight ${webType === 'design_focused' ? 'opacity-90' : 'text-gray-600 dark:text-gray-400'}`}>
+                      Kreativní, portfolio
+                    </div>
+                  </button>
                   
-                  <Button
-                    variant={webType === 'conversion_focused' ? 'default' : 'outline'}
-                    onClick={() => setWebType('conversion_focused')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                    disabled
-                  >
-                    <span className="font-semibold text-left w-full text-[13px]">Conversion-focused</span>
-                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
-                      Optimalizovaný pro prodej, lead generation
-                    </span>
-                    <Badge variant="secondary" className="text-[11px] mt-1 rounded-md font-normal">Připravujeme</Badge>
-                  </Button>
-                  
-                  <Button
-                    variant={webType === 'portfolio' ? 'default' : 'outline'}
-                    onClick={() => setWebType('portfolio')}
-                    className="h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                    disabled
-                  >
-                    <span className="font-semibold text-left w-full text-[13px]">Portfolio</span>
-                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
-                      Prezentace prací, projektů, case studies
-                    </span>
-                    <Badge variant="secondary" className="text-[11px] mt-1 rounded-md font-normal">Připravujeme</Badge>
-                  </Button>
-                  
-                  <Button
-                    variant={webType === 'ecommerce' ? 'default' : 'outline'}
+                  <button
+                    type="button"
                     onClick={() => setWebType('ecommerce')}
-                    className={`h-auto py-4 px-4 flex flex-col items-start gap-1.5 justify-start rounded-lg ${
+                    className={`relative overflow-hidden px-3 py-2.5 rounded-lg border transition-all text-left ${
                       webType === 'ecommerce' 
-                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm' 
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                        ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 border-transparent shadow-sm' 
+                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
                     }`}
                   >
-                    <span className="font-semibold text-left w-full text-[13px]">E-commerce</span>
-                    <span className="text-[11px] opacity-80 text-left w-full leading-relaxed font-normal">
-                      Max konverze, prodej, dopamin, clean UI
-                    </span>
-                  </Button>
+                    <div className="text-[12px] font-semibold mb-0.5">E-commerce</div>
+                    <div className={`text-[10px] leading-tight ${webType === 'ecommerce' ? 'opacity-90' : 'text-gray-600 dark:text-gray-400'}`}>
+                      Konverze, prodej, clean UI
+                    </div>
+                  </button>
+                  
+                  <button
+                    type="button"
+                    disabled
+                    className="relative overflow-hidden px-3 py-2.5 rounded-lg border transition-all text-left bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700 opacity-50 cursor-not-allowed"
+                  >
+                    <div className="text-[12px] font-semibold mb-0.5">Conversion</div>
+                    <div className="text-[10px] leading-tight text-gray-600 dark:text-gray-400">
+                      Připravujeme
+                    </div>
+                  </button>
+                  
+                  <button
+                    type="button"
+                    disabled
+                    className="relative overflow-hidden px-3 py-2.5 rounded-lg border transition-all text-left bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700 opacity-50 cursor-not-allowed"
+                  >
+                    <div className="text-[12px] font-semibold mb-0.5">Portfolio</div>
+                    <div className="text-[10px] leading-tight text-gray-600 dark:text-gray-400">
+                      Připravujeme
+                    </div>
+                  </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="text-input" className="text-[13px] font-medium text-gray-950 dark:text-white">
+              <div className="space-y-1.5">
+                <Label htmlFor="text-input" className="text-[12px] font-medium text-gray-950 dark:text-white">
                   Popis webu / Analýza firmy / Data zákazníka
                   <span className="text-red-500 ml-1">*</span>
                 </Label>
@@ -823,16 +818,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   placeholder="Zadejte informace o firmě, její služby, cílovou skupinu, hodnoty, kontakty... Můžete vložit i JSON výstup z AI Analytika nebo jakýkoliv jiný text."
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  rows={12}
-                  className="font-mono text-[12px] rounded-lg border-gray-200 dark:border-gray-700"
+                  rows={10}
+                  className="font-mono text-[11px] rounded-lg border-gray-200 dark:border-gray-700 resize-none"
                 />
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
                   {textInput.length.toLocaleString('cs-CZ')} znaků
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
-                <Label className="text-[13px] font-medium text-gray-950 dark:text-white">
+              <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-2">
+                <Label className="text-[12px] font-medium text-gray-950 dark:text-white">
                   Obrázky z původního webu (volitelné, max 10)
                 </Label>
                 
@@ -843,28 +838,28 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                     value={currentImageUrl}
                     onChange={(e) => setCurrentImageUrl(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && addImageUrl()}
-                    className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-[12px] bg-white dark:bg-gray-950"
+                    className="flex-1 px-2.5 py-1.5 border border-gray-200 dark:border-gray-700 rounded-lg text-[11px] bg-white dark:bg-gray-950"
                     disabled={imageUrls.length >= 10}
                   />
                   <Button
                     onClick={addImageUrl}
                     disabled={!currentImageUrl.trim() || imageUrls.length >= 10}
                     size="sm"
-                    className="rounded-lg text-[12px] font-normal"
+                    className="rounded-lg text-[11px] font-normal px-3 h-8"
                   >
-                    <Upload className="w-4 h-4 mr-2" />
+                    <Upload className="w-3.5 h-3.5 mr-1.5" />
                     Přidat
                   </Button>
                 </div>
 
                 {imageUrls.length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2">
                     {imageUrls.map((url, index) => (
                       <div key={index} className="relative group border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                         <img
                           src={url}
                           alt={`Screenshot ${index + 1}`}
-                          className="w-full h-32 object-cover"
+                          className="w-full h-20 object-cover"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = 'https://via.placeholder.com/300x200/e5e7eb/6b7280?text=Invalid+URL';
                           }}
@@ -872,12 +867,12 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                         <Button
                           variant="destructive"
                           size="icon"
-                          className="absolute top-1 right-1 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
+                          className="absolute top-0.5 right-0.5 w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
                           onClick={() => removeImageUrl(index)}
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-2.5 h-2.5" />
                         </Button>
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[11px] p-1 text-center font-normal">
+                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[9px] py-0.5 text-center font-normal">
                           {index + 1}
                         </div>
                       </div>
@@ -885,16 +880,16 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
                   </div>
                 )}
 
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 font-normal">
-                  <ImageIcon className="w-3 h-3 inline mr-1" />
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-normal flex items-center gap-1">
+                  <ImageIcon className="w-3 h-3" />
                   {imageUrls.length} / 10 obrázků
                 </p>
               </div>
 
-              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 p-4 rounded-lg border border-gray-200 dark:border-gray-800">
+              <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-medium text-gray-950 dark:text-white">Odhadovaná cena:</span>
-                  <Badge variant="secondary" className="text-[14px] rounded-md font-semibold px-3 py-1 bg-gray-100 dark:bg-gray-800">
+                  <span className="text-[12px] font-medium text-gray-950 dark:text-white">Odhadovaná cena:</span>
+                  <Badge variant="secondary" className="text-[12px] rounded-md font-semibold px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800">
                     {15 + imageUrls.length * 2} kreditů
                   </Badge>
                 </div>
@@ -903,26 +898,25 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
               <Button
                 onClick={handleGenerate}
                 disabled={isGenerating || !textInput.trim()}
-                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm"
-                size="lg"
+                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 hover:opacity-90 rounded-lg shadow-sm h-10"
               >
                 {isGenerating ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Generuji...
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <span className="text-[13px] font-medium">Generuji...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    Vygenerovat prompt
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    <span className="text-[13px] font-medium">Vygenerovat prompt</span>
                   </>
                 )}
               </Button>
 
               {isGenerating && (
-                <div className="space-y-2">
-                  <Progress value={progress} />
-                  <p className="text-sm text-center text-muted-foreground">
+                <div className="space-y-1.5">
+                  <Progress value={progress} className="h-1.5" />
+                  <p className="text-[11px] text-center text-gray-600 dark:text-gray-400 font-normal">
                     {currentStep}
                   </p>
                 </div>
@@ -934,46 +928,46 @@ const WebareAgent: React.FC<WebareAgentProps> = ({ agentSlug, onBack }) => {
             {/* Subtle decorative element */}
             <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
             
-            <CardHeader className="relative z-10">
-              <CardTitle className="flex items-center gap-2 text-[15px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
-                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
-                  <Lightbulb className="w-4 h-4 text-white dark:text-gray-900" />
+            <CardHeader className="relative z-10 pb-3">
+              <CardTitle className="flex items-center gap-2 text-[14px] font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">
+                <div className="w-7 h-7 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb className="w-3.5 h-3.5 text-white dark:text-gray-900" />
                 </div>
                 Jak to funguje?
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 relative z-10">
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
+            <CardContent className="space-y-2.5 relative z-10">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[11px] font-bold text-white dark:text-gray-900">
                   1
                 </div>
                 <div>
-                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">Zadejte informace</p>
-                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
+                  <p className="font-semibold text-[12px] text-gray-950 dark:text-white mb-0.5">Zadejte informace</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-relaxed">
                     Vložte text s daty o firmě, službách, hodnotách. Můžete přidat i screenshoty původního webu.
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[11px] font-bold text-white dark:text-gray-900">
                   2
                 </div>
                 <div>
-                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">AI optimalizace</p>
-                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
+                  <p className="font-semibold text-[12px] text-gray-950 dark:text-white mb-0.5">AI optimalizace</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-relaxed">
                     AI vytvoří profesionální prompt pro generování webu
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[12px] font-bold text-white dark:text-gray-900">
+              <div className="flex gap-2.5">
+                <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center text-[11px] font-bold text-white dark:text-gray-900">
                   3
                 </div>
                 <div>
-                  <p className="font-semibold text-[13px] text-gray-950 dark:text-white">Generování webu</p>
-                  <p className="text-[12px] text-gray-600 dark:text-gray-400 font-normal">
+                  <p className="font-semibold text-[12px] text-gray-950 dark:text-white mb-0.5">Generování webu</p>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 font-normal leading-relaxed">
                     Vygenerujte kompletní web pomocí AI
                   </p>
                 </div>
