@@ -75,7 +75,7 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyPage, setHistoryPage] = useState(0);
   const [historyHasMore, setHistoryHasMore] = useState(true);
-  const HISTORY_PAGE_SIZE = 20;
+  const HISTORY_PAGE_SIZE = 100;
   const [leadsStatusMap, setLeadsStatusMap] = useState<Record<string, string>>({});
   const [negotiationCount, setNegotiationCount] = useState(0);
   const [globalStats, setGlobalStats] = useState<{draft: number, sent: number, followup1: number, followup2: number, paid: number} | null>(null);
@@ -89,6 +89,8 @@ const SalesAgent: React.FC<SalesAgentProps> = ({ agentSlug, onBack }) => {
   const [statusFilter, setStatusFilter] = useState<SalesFilterStatus>('all');
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editingNameValue, setEditingNameValue] = useState('');
+  const [editingNotesId, setEditingNotesId] = useState<string | null>(null);
+  const [editingNotesValue, setEditingNotesValue] = useState('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [isGeneratingFollowUp, setIsGeneratingFollowUp] = useState(false);
 
@@ -358,7 +360,8 @@ Mai.cz 777896955`;
         sms_sent: record.sms_sent || false,
         sms_sent_at: record.sms_sent_at,
         sms_message: record.sms_message,
-        sms_id: record.sms_id
+        sms_id: record.sms_id,
+        notes: record.notes
       }));
 
       setHistoryHasMore(historyRecords.length === HISTORY_PAGE_SIZE);
@@ -836,6 +839,50 @@ Mai.cz 777896955`;
       toast({
         title: "Chyba",
         description: "Nepodařilo se aktualizovat jméno",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const startEditingNotes = (record: SalesHistoryRecord) => {
+    setEditingNotesId(record.id);
+    setEditingNotesValue(record.notes || '');
+  };
+
+  const cancelEditingNotes = () => {
+    setEditingNotesId(null);
+    setEditingNotesValue('');
+  };
+
+  const saveNotes = async (emailId: string) => {
+    try {
+      const { error } = await supabase
+        .from('sales_emails')
+        .update({ notes: editingNotesValue })
+        .eq('id', emailId);
+
+      if (error) throw error;
+
+      setHistory(prev => 
+        prev.map(record => 
+          record.id === emailId 
+            ? { ...record, notes: editingNotesValue }
+            : record
+        )
+      );
+
+      setEditingNotesId(null);
+      setEditingNotesValue('');
+
+      toast({
+        title: "Poznámka uložena",
+        description: "Poznámka byla úspěšně uložena",
+      });
+    } catch (error) {
+      console.error('Error updating notes:', error);
+      toast({
+        title: "Chyba",
+        description: "Nepodařilo se uložit poznámku",
         variant: "destructive",
       });
     }
@@ -1809,18 +1856,19 @@ Mai.cz 777896955`;
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-gray-50 dark:bg-gray-800/50">
-                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Klient</TableHead>
-                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 min-w-[200px]">Kontakt</TableHead>
-                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Web</TableHead>
-                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Datum</TableHead>
-                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300">Stav</TableHead>
-                            <TableHead className="text-right font-semibold text-[11px] text-gray-700 dark:text-gray-300">Akce</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[140px]">Klient</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[180px]">Kontakt</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[140px]">Web</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[90px]">Datum</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[100px]">Stav</TableHead>
+                            <TableHead className="font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[180px]">Poznámka</TableHead>
+                            <TableHead className="text-right font-semibold text-[11px] text-gray-700 dark:text-gray-300 w-[140px]">Akce</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {filteredHistory.length === 0 ? (
                             <TableRow>
-                              <TableCell colSpan={6} className="h-32 text-center align-middle text-muted-foreground">
+                              <TableCell colSpan={7} className="h-32 text-center align-middle text-muted-foreground">
                                 <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
                                 <p className="text-sm">
                                   {searchQuery.trim()
@@ -1942,6 +1990,62 @@ Mai.cz 777896955`;
                           </TableCell>
                           <TableCell>
                             {getStatusBadge(record)}
+                          </TableCell>
+                          <TableCell>
+                            {editingNotesId === record.id ? (
+                              <div className="flex items-center gap-1">
+                                <Textarea
+                                  value={editingNotesValue}
+                                  onChange={(e) => setEditingNotesValue(e.target.value)}
+                                  className="h-20 text-[11px] rounded-md resize-none"
+                                  placeholder="Např. zavolal jsem, klient má zájem..."
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && e.ctrlKey) saveNotes(record.id);
+                                    if (e.key === 'Escape') cancelEditingNotes();
+                                  }}
+                                />
+                                <div className="flex flex-col gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => saveNotes(record.id)}
+                                    className="h-6 w-6 p-0 rounded-md"
+                                    title="Uložit (Ctrl+Enter)"
+                                  >
+                                    <Check className="w-3 h-3 text-green-600" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={cancelEditingNotes}
+                                    className="h-6 w-6 p-0 rounded-md"
+                                    title="Zrušit (Esc)"
+                                  >
+                                    <X className="w-3 h-3 text-red-600" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div 
+                                className="group cursor-pointer min-h-[32px] flex items-center"
+                                onClick={() => startEditingNotes(record)}
+                              >
+                                {record.notes ? (
+                                  <div className="flex items-start gap-1.5 w-full">
+                                    <p className="text-[11px] text-gray-700 dark:text-gray-300 whitespace-pre-wrap max-h-20 overflow-y-auto flex-1 leading-relaxed">
+                                      {record.notes}
+                                    </p>
+                                    <Edit2 className="w-3 h-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5" />
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-1.5 text-gray-400 group-hover:text-gray-500 transition-colors">
+                                    <Edit2 className="w-3 h-3 flex-shrink-0" />
+                                    <span className="text-[11px]">Přidat poznámku</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex gap-1.5 justify-end items-center">

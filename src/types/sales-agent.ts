@@ -56,4 +56,5 @@ export interface SalesHistoryRecord {
   sms_sent_at?: string;
   sms_message?: string;
   sms_id?: string;
+  notes?: string;
 }
