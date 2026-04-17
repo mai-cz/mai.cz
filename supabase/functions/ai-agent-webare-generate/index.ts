@@ -162,11 +162,83 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log('Generating web with Gemini Flash 3.0, prompt length:', prompt.length, 'images:', image_urls?.length || 0);
+    console.log('🚀 Generating web with Gemini Flash 3.0, prompt length:', prompt.length);
 
-    // Připrav instrukce pro obrázky
-    const imageInstructions = image_urls && image_urls.length > 0 
-      ? `\n\n🖼️ === REÁLNÉ FOTKY Z PŮVODNÍHO WEBU (POVINNÉ!) ===\n\n🎯 KRITICKÉ: Máš k dispozici ${image_urls.length} REÁLNÝCH FOTEK z původního webu klienta. Tyto fotky jsou NEJCENNĚJŠÍ část webu - MUSÍŠ je MAXIMÁLNĚ využít!\n\n📸 DOSTUPNÉ REÁLNÉ FOTKY:\n${image_urls.map((url, i) => `${i + 1}. ${url}`).join('\n')}\n\n⭐ ABSOLUTNÍ PRIORITA - POUŽITÍ REÁLNÝCH FOTEK:\n\n🔥 POVINNÉ UMÍSTĚNÍ (použij CO NEJVÍC fotek!):\n1️⃣ HERO SECTION:\n   - První fotka jako hlavní hero background nebo velký vizuál\n   - Pokud je více fotek, použij carousel/slideshow v hero\n   - Hero MUSÍ obsahovat minimálně 1 reálnou fotku\n\n2️⃣ FEATURES/SLUŽBY SECTION:\n   - Každá feature/služba MUSÍ mít reálnou fotku\n   - Pokud máš 3 služby a 5 fotek → použij 3 fotky pro služby\n   - Grid layout s fotkami jako vizuální podpora\n\n3️⃣ GALERIE SECTION (POVINNÁ pokud je 4+ fotek):\n   - Vytvoř dedicated galerie sekci\n   - Grid 2x2 nebo 3x3 podle počtu fotek\n   - Všechny zbývající fotky zde\n   - Hover efekty, lightbox optional\n\n4️⃣ ABOUT/O NÁS SECTION:\n   - Fotky týmu, prostor, produktů\n   - Split layout: text + fotka\n\n5️⃣ TESTIMONIALS/REFERENCE:\n   - Fotky projektů, zákazníků\n   - Carousel nebo grid\n\n6️⃣ CONTACT/FOOTER:\n   - Fotka pobočky, týmu, nebo produktu jako background\n\n📋 TECHNICKÁ PRAVIDLA:\n✅ POUŽIJ VŠECH ${image_urls.length} FOTEK - žádná nesmí chybět!\n✅ Zachovej PŘESNÉ URL adresy (copy-paste, bez změn!)\n✅ Každá fotka: <img src="EXACT_URL" alt="Popisný text česky" loading="lazy" style="width: 100%; height: auto; object-fit: cover;">\n✅ Responsive: object-fit: cover pro zachování poměru\n✅ Lazy loading: loading="lazy" na všech fotkách\n✅ Alt texty: popisné, relevantní, česky\n✅ Pokud je fotka vhodná jako background: background-image: url('EXACT_URL')\n\n🎨 STYLING REÁLNÝCH FOTEK:\n✅ Border-radius: 12px-16px pro moderní look\n✅ Box-shadow: 0 8px 30px rgba(0,0,0,0.12) pro depth\n✅ Hover efekt: scale(1.05) + shadow increase\n✅ Overlay gradient (optional): linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.1))\n✅ Aspect ratio: 16:9 pro landscape, 4:3 pro portrait, 1:1 pro square grid\n\n⚠️ KRITICKÁ KONTROLA PŘED ODEVZDÁNÍM:\n🔍 Zkontroluj HTML - MUSÍ obsahovat všech ${image_urls.length} URL adres!\n🔍 Každá fotka musí být viditelná a správně stylovaná\n🔍 Žádná placeholder image (unsplash, lorem picsum) - JEN reálné fotky!\n🔍 Fotky jsou hlavní vizuální element - ne text!\n\n💎 ZLATÉ PRAVIDLO:\nReálné fotky > Stock fotky > Ikony > Text\nČím více reálných fotek použiješ, tím lepší výsledek!\n\n🚨 ABSOLUTNÍ ZÁKAZ:\n❌ NEPOUŽÍVEJ žádné placeholder obrázky (unsplash.com, picsum.photos, placeholder.com)\n❌ NEPOUŽÍVEJ stock fotky pokud máš reálné\n❌ NEVYNECHÁVEJ žádnou reálnou fotku\n❌ NEMĚŇ URL adresy reálných fotek\n\n✅ FINÁLNÍ CHECK: Počet <img> nebo background-image s reálnými fotkami = ${image_urls.length}\n`
+    // === EXTRAKCE URL OBRÁZKŮ Z PROMPTU ===
+    // Pokud image_urls není poskytnuté, zkus extrahovat z promptu
+    let extractedImages: string[] = [];
+    if (!image_urls || image_urls.length === 0) {
+      extractedImages = extractImageUrlsFromPrompt(prompt);
+      console.log(`🔍 Extracted ${extractedImages.length} image URLs from prompt`);
+    }
+
+    // === SMART IMAGE STRATEGY ===
+    // 1. Analyzuj business context
+    const businessContext = analyzeBusinessContext(prompt);
+    console.log('📊 Business context:', businessContext);
+
+    // 2. Určit potřebné obrázky
+    const requiredImages = determineRequiredImages(prompt);
+    const totalRequired = requiredImages.hero + requiredImages.features + requiredImages.about + requiredImages.gallery;
+    console.log(`📸 Required images: ${totalRequired} (hero: ${requiredImages.hero}, features: ${requiredImages.features}, about: ${requiredImages.about}, gallery: ${requiredImages.gallery})`);
+
+    // 3. Máme reálné obrázky od klienta? (z image_urls nebo extrahované z promptu)
+    const clientImages = image_urls && image_urls.length > 0 ? image_urls : extractedImages;
+    console.log(`✅ Client provided ${clientImages.length} real images`);
+
+    // 4. Inteligentní distribuce obrázků
+    const imageDistribution = distributeImages(clientImages, requiredImages);
+    const missingImagesCount = countMissingImages(imageDistribution);
+    
+    console.log(`🎯 Image distribution: ${clientImages.length} client images, ${missingImagesCount} need AI generation`);
+
+    // 5. Vygeneruj pouze chybějící obrázky pomocí AI
+    let finalImageUrls = [...clientImages];
+    
+    if (missingImagesCount > 0 && generation_id && user_id) {
+      console.log(`🤖 Generating ${missingImagesCount} missing images with fal.ai...`);
+      
+      try {
+        const imageGenResponse = await supabase.functions.invoke('ai-agent-webare-image-generator', {
+          body: {
+            business_context: prompt,
+            industry: businessContext.industry,
+            style: businessContext.style,
+            required_images: getMissingImageTypes(imageDistribution),
+            generation_id: generation_id,
+            user_id: user_id
+          }
+        });
+        
+        if (imageGenResponse.data?.success && imageGenResponse.data.images) {
+          const generatedImages = imageGenResponse.data.images;
+          console.log(`✅ Generated ${generatedImages.length} images with fal.ai`);
+          
+          // Doplň vygenerované obrázky
+          fillMissingImages(imageDistribution, generatedImages);
+          finalImageUrls = flattenImageDistribution(imageDistribution);
+          
+          console.log(`🎨 Final image count: ${finalImageUrls.length} (${clientImages.length} client + ${generatedImages.length} AI-generated)`);
+        } else {
+          console.warn('⚠️ Image generation failed, continuing with client images only');
+          finalImageUrls = clientImages;
+        }
+      } catch (imageGenError) {
+        console.error('⚠️ Image generation error:', imageGenError);
+        console.log('Continuing with client images only');
+        finalImageUrls = clientImages;
+      }
+    } else {
+      console.log('✅ All images provided by client or no generation needed');
+      finalImageUrls = flattenImageDistribution(imageDistribution);
+    }
+
+    console.log(`📦 Total images for HTML generation: ${finalImageUrls.length}`);
+
+    // 6. Připrav instrukce pro obrázky s informací o reálných vs AI-generated
+    const aiGeneratedCount = finalImageUrls.length - clientImages.length;
+    const imageInstructions = finalImageUrls.length > 0
+      ? `\n\n🖼️ === FOTKY PRO WEB (POVINNÉ POUŽITÍ!) ===\n\n🎯 KRITICKÉ: Máš k dispozici ${finalImageUrls.length} FOTEK pro web!\n${clientImages.length > 0 ? `✨ ${clientImages.length} REÁLNÝCH FOTEK od klienta (NEJCENNĚJŠÍ - priorita #1!)\n` : ''}${aiGeneratedCount > 0 ? `🤖 ${aiGeneratedCount} AI-generated fotek (profesionální doplnění)\n` : ''}\n\n📸 DOSTUPNÉ FOTKY:\n${finalImageUrls.map((url, i) => `${i + 1}. ${url}${i < clientImages.length ? ' (REÁLNÁ fotka klienta!)' : ' (AI-generated)'}`).join('\n')}\n\n⭐ POVINNÉ UMÍSTĚNÍ FOTEK:\n\n🔥 POUŽIJ VŠECHNY FOTKY strategicky:\n1️⃣ HERO SECTION:\n   - První fotka jako hlavní hero background nebo velký vizuál\n   - ${clientImages.length > 0 ? 'Použij REÁLNOU fotku klienta pro hero!' : 'Použij AI-generated hero fotku'}\n   - Hero MUSÍ obsahovat minimálně 1 fotku\n\n2️⃣ FEATURES/SLUŽBY SECTION:\n   - Každá feature/služba MUSÍ mít fotku\n   - ${clientImages.length >= 3 ? 'Prioritizuj REÁLNÉ fotky klienta pro features!' : 'Použij dostupné fotky'}\n   - Grid layout s fotkami jako vizuální podpora\n\n3️⃣ GALERIE SECTION (pokud je 4+ fotek):\n   - Vytvoř dedicated galerie sekci\n   - Grid 2x2 nebo 3x3 podle počtu fotek\n   - Všechny zbývající fotky zde\n   - Hover efekty, lightbox optional\n\n4️⃣ ABOUT/O NÁS SECTION:\n   - Fotky týmu, prostor, produktů\n   - Split layout: text + fotka\n\n5️⃣ TESTIMONIALS/REFERENCE:\n   - Fotky projektů, zákazníků\n   - Carousel nebo grid\n\n6️⃣ CONTACT/FOOTER:\n   - Fotka pobočky, týmu, nebo produktu jako background\n\n📋 TECHNICKÁ PRAVIDLA:\n✅ POUŽIJ VŠECH ${finalImageUrls.length} FOTEK - žádná nesmí chybět!\n${clientImages.length > 0 ? `✅ ${clientImages.length} REÁLNÝCH FOTEK klienta = ABSOLUTNÍ PRIORITA!\n` : ''}✅ Zachovej PŘESNÉ URL adresy (copy-paste, bez změn!)\n✅ Každá fotka: <img src="EXACT_URL" alt="Popisný text česky" loading="lazy" style="width: 100%; height: auto; object-fit: cover;">\n✅ Responsive: object-fit: cover pro zachování poměru\n✅ Lazy loading: loading="lazy" na všech fotkách\n✅ Alt texty: popisné, relevantní, česky\n✅ Pokud je fotka vhodná jako background: background-image: url('EXACT_URL')\n\n🎨 STYLING FOTEK:\n✅ Border-radius: 12px-16px pro moderní look\n✅ Box-shadow: 0 8px 30px rgba(0,0,0,0.12) pro depth\n✅ Hover efekt: scale(1.05) + shadow increase\n✅ Overlay gradient (optional): linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.1))\n✅ Aspect ratio: 16:9 pro landscape, 4:3 pro portrait, 1:1 pro square grid\n\n⚠️ KRITICKÁ KONTROLA PŘED ODEVZDÁNÍM:\n🔍 Zkontroluj HTML - MUSÍ obsahovat všech ${finalImageUrls.length} URL adres!\n🔍 Každá fotka musí být viditelná a správně stylovaná\n🔍 Žádná placeholder image (unsplash, lorem picsum) - JEN poskytnuté fotky!\n🔍 Fotky jsou hlavní vizuální element - ne text!\n\n💎 ZLATÉ PRAVIDLO:\n${clientImages.length > 0 ? 'Reálné fotky klienta > AI-generated > Stock fotky > Ikony > Text\n' : 'Poskytnuté fotky > Stock fotky > Ikony > Text\n'}Použij VŠECHNY fotky co máš k dispozici!\n\n🚨 ABSOLUTNÍ ZÁKAZ:\n❌ NEPOUŽÍVEJ žádné placeholder obrázky (unsplash.com, picsum.photos, placeholder.com)\n❌ NEVYNECHÁVEJ žádnou poskytnutou fotku\n❌ NEMĚŇ URL adresy fotek\n\n✅ FINÁLNÍ CHECK: Počet <img> nebo background-image = ${finalImageUrls.length}\n${clientImages.length > 0 ? `   - ${clientImages.length} reálných fotek klienta (MUSÍ být použity!)\n` : ''}${aiGeneratedCount > 0 ? `   - ${aiGeneratedCount} AI-generated fotek (doplnění)\n` : ''}`
       : '';
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -305,3 +377,283 @@ Deno.serve(async (req) => {
     );
   }
 });
+
+// === HELPER FUNKCE PRO SMART IMAGE STRATEGY ===
+
+interface RequiredImages {
+  hero: number;
+  features: number;
+  about: number;
+  gallery: number;
+}
+
+interface ImageDistribution {
+  hero: string[];
+  features: string[];
+  about: string[];
+  gallery: string[];
+}
+
+interface GeneratedImage {
+  url: string;
+  type: 'hero' | 'feature' | 'about' | 'gallery';
+  aspect_ratio: string;
+  prompt_used: string;
+}
+
+// Extrahuj URL obrázků z promptu (JSON nebo plain text)
+function extractImageUrlsFromPrompt(prompt: string): string[] {
+  const urls: string[] = [];
+  
+  try {
+    // Pokus o parsování jako JSON
+    const jsonMatch = prompt.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const data = JSON.parse(jsonMatch[0]);
+      
+      // Hledej různé možné klíče pro obrázky
+      const possibleKeys = [
+        'image_urls', 'images', 'photos', 'fotky', 'obrazky',
+        'screenshots', 'snímky', 'urls', 'image_url', 'photo_urls'
+      ];
+      
+      for (const key of possibleKeys) {
+        if (data[key]) {
+          if (Array.isArray(data[key])) {
+            urls.push(...data[key].filter((url: any) => typeof url === 'string' && isValidUrl(url)));
+          } else if (typeof data[key] === 'string' && isValidUrl(data[key])) {
+            urls.push(data[key]);
+          }
+        }
+      }
+      
+      // Rekurzivně hledej v nested objektech
+      const findUrlsInObject = (obj: any) => {
+        for (const value of Object.values(obj)) {
+          if (typeof value === 'string' && isValidUrl(value)) {
+            urls.push(value);
+          } else if (typeof value === 'object' && value !== null) {
+            findUrlsInObject(value);
+          }
+        }
+      };
+      
+      if (urls.length === 0) {
+        findUrlsInObject(data);
+      }
+    }
+  } catch (e) {
+    console.log('Not a JSON prompt, trying plain text URL extraction');
+  }
+  
+  // Pokud JSON parsing selhal nebo nenašel URLs, zkus regex
+  if (urls.length === 0) {
+    const urlRegex = /https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(jpg|jpeg|png|gif|webp|svg)/gi;
+    const matches = prompt.match(urlRegex);
+    if (matches) {
+      urls.push(...matches.filter(url => isValidUrl(url)));
+    }
+  }
+  
+  // Deduplikace
+  return [...new Set(urls)];
+}
+
+// Validace URL
+function isValidUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && 
+           (url.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i) !== null);
+  } catch {
+    return false;
+  }
+}
+
+// Analyzuj business context z promptu
+function analyzeBusinessContext(prompt: string): { industry: string; style: string } {
+  const promptLower = prompt.toLowerCase();
+  
+  // Detekce industry
+  const industries: Record<string, string[]> = {
+    tech: ['software', 'tech', 'it', 'digital', 'app', 'saas', 'technolog'],
+    restaurant: ['restaurant', 'food', 'café', 'bistro', 'catering', 'jídlo', 'restaurace'],
+    legal: ['legal', 'law', 'attorney', 'právní', 'advokát', 'právo'],
+    healthcare: ['health', 'medical', 'doctor', 'clinic', 'hospital', 'zdraví', 'lékař'],
+    retail: ['shop', 'store', 'retail', 'obchod', 'e-shop', 'eshop'],
+    finance: ['finance', 'bank', 'investment', 'financial', 'finanční', 'banka'],
+    realestate: ['real estate', 'property', 'nemovitost', 'realit'],
+    fitness: ['fitness', 'gym', 'sport', 'wellness', 'cvičení'],
+    beauty: ['beauty', 'salon', 'spa', 'cosmetic', 'krásy', 'kosmetik'],
+    automotive: ['auto', 'car', 'vehicle', 'automotive', 'vozidlo'],
+    consulting: ['consulting', 'poradenství', 'konzultace', 'advisory']
+  };
+  
+  let detectedIndustry = 'business';
+  for (const [industry, keywords] of Object.entries(industries)) {
+    if (keywords.some(keyword => promptLower.includes(keyword))) {
+      detectedIndustry = industry;
+      break;
+    }
+  }
+  
+  // Detekce style
+  const styles: Record<string, string[]> = {
+    modern: ['modern', 'contemporary', 'fresh', 'minimalist', 'moderní'],
+    professional: ['professional', 'corporate', 'business', 'profesionální'],
+    creative: ['creative', 'artistic', 'unique', 'bold', 'kreativní'],
+    luxury: ['luxury', 'premium', 'elegant', 'high-end', 'luxusní']
+  };
+  
+  let detectedStyle = 'professional';
+  for (const [style, keywords] of Object.entries(styles)) {
+    if (keywords.some(keyword => promptLower.includes(keyword))) {
+      detectedStyle = style;
+      break;
+    }
+  }
+  
+  return {
+    industry: detectedIndustry,
+    style: detectedStyle
+  };
+}
+
+// Určí, kolik obrázků potřebujeme podle obsahu promptu
+function determineRequiredImages(prompt: string): RequiredImages {
+  const promptLower = prompt.toLowerCase();
+  
+  // Base requirements
+  let required: RequiredImages = {
+    hero: 1,
+    features: 3,
+    about: 1,
+    gallery: 0
+  };
+  
+  // Dynamická adjustace podle obsahu promptu
+  if (promptLower.includes('služby') || promptLower.includes('services') || promptLower.includes('produkty')) {
+    required.features = Math.max(required.features, 4);
+  }
+  
+  if (promptLower.includes('tým') || promptLower.includes('team') || promptLower.includes('o nás') || promptLower.includes('about')) {
+    required.about = 1;
+  }
+  
+  if (promptLower.includes('reference') || promptLower.includes('projekty') || promptLower.includes('portfolio') || promptLower.includes('galerie')) {
+    required.gallery = Math.max(required.gallery, 4);
+  }
+  
+  return required;
+}
+
+// Inteligentně rozdělí reálné obrázky klienta podle priorit
+function distributeImages(clientImages: string[], required: RequiredImages): ImageDistribution {
+  const distribution: ImageDistribution = {
+    hero: [],
+    features: [],
+    about: [],
+    gallery: []
+  };
+  
+  let availableImages = [...clientImages];
+  
+  // PRIORITA 1: Hero (nejdůležitější - první/nejlepší obrázek)
+  if (required.hero > 0 && availableImages.length > 0) {
+    distribution.hero.push(availableImages.shift()!);
+  }
+  
+  // PRIORITA 2: Features (služby/produkty)
+  for (let i = 0; i < required.features && availableImages.length > 0; i++) {
+    distribution.features.push(availableImages.shift()!);
+  }
+  
+  // PRIORITA 3: About (tým/firma)
+  if (required.about > 0 && availableImages.length > 0) {
+    distribution.about.push(availableImages.shift()!);
+  }
+  
+  // PRIORITA 4: Gallery (zbývající obrázky)
+  while (availableImages.length > 0 && distribution.gallery.length < required.gallery) {
+    distribution.gallery.push(availableImages.shift()!);
+  }
+  
+  // Označ chybějící obrázky
+  while (distribution.hero.length < required.hero) {
+    distribution.hero.push('NEED_AI');
+  }
+  while (distribution.features.length < required.features) {
+    distribution.features.push('NEED_AI');
+  }
+  while (distribution.about.length < required.about) {
+    distribution.about.push('NEED_AI');
+  }
+  while (distribution.gallery.length < required.gallery) {
+    distribution.gallery.push('NEED_AI');
+  }
+  
+  return distribution;
+}
+
+// Spočítá, kolik obrázků chybí
+function countMissingImages(distribution: ImageDistribution): number {
+  return Object.values(distribution)
+    .flat()
+    .filter(img => img === 'NEED_AI')
+    .length;
+}
+
+// Vytvoří request pro generování pouze chybějících obrázků
+function getMissingImageTypes(distribution: ImageDistribution): RequiredImages {
+  return {
+    hero: distribution.hero.filter(img => img === 'NEED_AI').length,
+    features: distribution.features.filter(img => img === 'NEED_AI').length,
+    about: distribution.about.filter(img => img === 'NEED_AI').length,
+    gallery: distribution.gallery.filter(img => img === 'NEED_AI').length
+  };
+}
+
+// Doplní vygenerované obrázky na chybějící místa
+function fillMissingImages(distribution: ImageDistribution, generatedImages: GeneratedImage[]): void {
+  const imagesByType = {
+    hero: generatedImages.filter(img => img.type === 'hero'),
+    feature: generatedImages.filter(img => img.type === 'feature'),
+    about: generatedImages.filter(img => img.type === 'about'),
+    gallery: generatedImages.filter(img => img.type === 'gallery')
+  };
+  
+  // Replace 'NEED_AI' s vygenerovanými obrázky
+  distribution.hero = distribution.hero.map(img => 
+    img === 'NEED_AI' && imagesByType.hero.length > 0 
+      ? imagesByType.hero.shift()!.url 
+      : img
+  );
+  
+  distribution.features = distribution.features.map(img => 
+    img === 'NEED_AI' && imagesByType.feature.length > 0 
+      ? imagesByType.feature.shift()!.url 
+      : img
+  );
+  
+  distribution.about = distribution.about.map(img => 
+    img === 'NEED_AI' && imagesByType.about.length > 0 
+      ? imagesByType.about.shift()!.url 
+      : img
+  );
+  
+  distribution.gallery = distribution.gallery.map(img => 
+    img === 'NEED_AI' && imagesByType.gallery.length > 0 
+      ? imagesByType.gallery.shift()!.url 
+      : img
+  );
+}
+
+// Flatten distribution do pole URL
+function flattenImageDistribution(distribution: ImageDistribution): string[] {
+  return [
+    ...distribution.hero,
+    ...distribution.features,
+    ...distribution.about,
+    ...distribution.gallery
+  ].filter(url => url !== 'NEED_AI');
+}

@@ -424,7 +424,7 @@ const AgentStats = ({ agentStats, agent }: AgentStatsProps) => {
     }] : []),
     ...(agentStats?.totalUsers ? [{
       icon: Users,
-      value: agentStats.totalUsers.toString(),
+      value: agentStats.totalUsers >= 500 ? '500+' : agentStats.totalUsers.toString(),
       label: "aktivních uživatelů",
       description: "Lidé, kteří agent používají"
     }] : []),
