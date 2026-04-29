@@ -91,6 +91,10 @@ const HistoryPage = lazy(() => import("@/components/dashboard/HistoryPage"));
 const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPage"));
 const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
 const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
+const StudioPage = lazy(() => import("@/components/studio/StudioPage"));
+const TextStudio = lazy(() => import("@/components/studio/text/TextStudio"));
+const ImageStudio = lazy(() => import("@/components/studio/image/ImageStudio"));
+const VideoStudio = lazy(() => import("@/components/studio/video/VideoStudio"));
 const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
 const BrandMemoryPage = lazy(() => import("@/components/dashboard/BrandMemoryPage"));
 const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
@@ -494,11 +498,28 @@ const DashboardPage = () => {
                     <ConfigureAgentPage />
                   </Suspense>
                 } />
-                <Route path="rychle-funkce" element={
-                  <Suspense fallback={<PageSuspenseLoading message="Načítám rychlé funkce..." />}>
-                    <QuickFunctionsPage openSlidePanel={openSlidePanel} userOnboardingData={userOnboardingData} />
+                <Route path="studio" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám AI Studio..." />}>
+                    <StudioPage />
                   </Suspense>
                 } />
+                <Route path="studio/text" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám Text Studio..." />}>
+                    <TextStudio />
+                  </Suspense>
+                } />
+                <Route path="studio/image" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám Obrázek Studio..." />}>
+                    <ImageStudio />
+                  </Suspense>
+                } />
+                <Route path="studio/video" element={
+                  <Suspense fallback={<PageSuspenseLoading message="Načítám Video Studio..." />}>
+                    <VideoStudio />
+                  </Suspense>
+                } />
+                <Route path="rychle-funkce" element={<Navigate to="/dashboard/studio" replace />} />
+                <Route path="rychle-funkce/*" element={<Navigate to="/dashboard/studio" replace />} />
                 <Route path="moje-data" element={
                   <Suspense fallback={<PageSuspenseLoading message="Načítám vaše data..." />}>
                     <MyDataPage 

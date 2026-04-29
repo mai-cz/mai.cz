@@ -2,7 +2,7 @@ import {
   Home,
   History,
   Plus,
-  Zap,
+  Wand2,
   Database,
   CreditCard,
   BookOpen,
@@ -42,11 +42,11 @@ export const menuSections: MenuSection[] = [
         path: "/dashboard/vytvorit-agenta"
       },
       {
-        id: "quick-functions",
-        label: "Rychlé funkce",
-        icon: Zap,
-        description: "AI šablony pro obsah",
-        path: "/dashboard/rychle-funkce"
+        id: "studio",
+        label: "AI Studio",
+        icon: Wand2,
+        description: "Tvorba textů, obrázků a videí",
+        path: "/dashboard/studio"
       }
     ]
   },
