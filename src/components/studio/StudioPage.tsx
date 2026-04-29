@@ -35,7 +35,7 @@ const tiles: StudioTile[] = [
   {
     id: "video",
     title: "Video",
-    description: "Kling 2.0, Veo - krátká videa z textu",
+    description: "Kling 2.1, Veo 3 - krátká videa z textu",
     icon: <Video className="h-6 w-6" />,
     examples: ["Reklamy", "Animace", "Promo"],
     path: "/dashboard/studio/video",

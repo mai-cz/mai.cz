@@ -56,6 +56,10 @@ const OutputCard = ({ output, onDelete, onRegenerate, className }: OutputCardPro
   const isFailed = output.status === "failed";
   const urls = output.output_urls ?? [];
   const isImageGrid = output.modality === "image" && urls.length > 1;
+  const isVideo = output.modality === "video";
+  const processingMessage = isVideo
+    ? "Renderuji video..."
+    : "Generuji...";
 
   return (
     <Card
@@ -120,14 +124,27 @@ const OutputCard = ({ output, onDelete, onRegenerate, className }: OutputCardPro
                 <div className="flex flex-col items-center gap-2">
                   <div className="w-6 h-6 border-2 border-gray-700 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    Generuji...
+                    {processingMessage}
                   </span>
+                  {isVideo && (
+                    <span className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                    Může to chvíli trvat (1-3 minuty)
+                    </span>
+                  )}
                 </div>
               </div>
             ) : isFailed ? (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-red-600 dark:text-red-400 px-4 text-center">
                 Generování selhalo
               </div>
+            ) : isVideo && urls[0] ? (
+              <video
+                src={urls[0]}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-contain bg-black"
+              />
             ) : urls[0] ? (
               <a href={urls[0]} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
                 <img

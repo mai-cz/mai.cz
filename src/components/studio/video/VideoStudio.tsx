@@ -37,7 +37,7 @@ const VideoStudio = () => {
     <StudioWorkspace
       modality="video"
       title="Tvorba videí"
-      subtitle="Krátká AI videa z textu - Kling 2.0, Veo"
+      subtitle="Krátká AI videa z textu - Kling 2.1, Veo 3"
       placeholder="Popište video. Např. 'Cinematický záběr na šálek kávy stoupající na dřevěném stole, pomalý zoom in, ranní světlo...'"
       presets={presets}
       defaultModel={modelLabels[model]}
@@ -46,6 +46,8 @@ const VideoStudio = () => {
         aspect,
         duration_seconds: Number(duration),
       })}
+      showBrandToggle={false}
+      showMemoryToggle={false}
       optionsArea={
         <div className="space-y-5">
           <OptionGroup
@@ -53,8 +55,8 @@ const VideoStudio = () => {
             value={model}
             onChange={(v) => setModel(v as VideoModel)}
             options={[
-              { value: "kling", label: "Kling 2.0", hint: "Vysoká kvalita pohybu" },
-              { value: "veo", label: "Veo", hint: "Google Veo - cinematický look" },
+              { value: "kling", label: "Kling 2.1", hint: "Vysoká kvalita pohybu" },
+              { value: "veo", label: "Veo 3", hint: "Google Veo 3 - cinematický look" },
             ]}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -85,8 +87,8 @@ const VideoStudio = () => {
 };
 
 const modelLabels: Record<VideoModel, string> = {
-  kling: "Kling 2.0",
-  veo: "Veo",
+  kling: "Kling 2.1",
+  veo: "Veo 3",
 };
 
 export default VideoStudio;

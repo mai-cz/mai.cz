@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./use-auth";
 import { supabase } from "@/lib/supabase";
 import type { StudioModality, StudioOutput } from "@/types/studio";
@@ -12,22 +12,21 @@ export interface GenerateInput {
   input_data?: Record<string, unknown>;
 }
 
-const MOCK_DELAY_MS = 1800;
-
-const VIDEO_MOCK_URL =
-  "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80";
-
 const STUDIO_FUNCTIONS: Record<StudioModality, string> = {
   text: "studio-text",
   image: "studio-image",
   video: "studio-video",
 };
 
+const VIDEO_POLL_INTERVAL_MS = 5000;
+const VIDEO_POLL_TIMEOUT_MS = 10 * 60 * 1000;
+
 export function useStudioOutputs() {
   const { user } = useAuth();
   const [outputs, setOutputs] = useState<StudioOutput[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const pollingRef = useRef<Map<string, { startedAt: number; timeoutId: number }>>(new Map());
 
   const loadOutputs = useCallback(async () => {
     if (!user?.id) {
@@ -55,39 +54,112 @@ export function useStudioOutputs() {
     loadOutputs();
   }, [loadOutputs]);
 
+  const updateOutput = useCallback((next: StudioOutput) => {
+    setOutputs((prev) => {
+      const exists = prev.some((o) => o.id === next.id);
+      return exists ? prev.map((o) => (o.id === next.id ? next : o)) : [next, ...prev];
+    });
+  }, []);
+
+  const stopPolling = useCallback((outputId: string) => {
+    const entry = pollingRef.current.get(outputId);
+    if (entry) {
+      window.clearTimeout(entry.timeoutId);
+      pollingRef.current.delete(outputId);
+    }
+  }, []);
+
+  const pollVideoStatus = useCallback(
+    async (outputId: string) => {
+      try {
+        const { data, error } = await supabase.functions.invoke("studio-video", {
+          body: { output_id: outputId },
+        });
+        if (error) throw new Error(error.message);
+        if (!data?.success || !data?.output) {
+          throw new Error(data?.error || "Status check selhal");
+        }
+        const updated = data.output as StudioOutput;
+        updateOutput(updated);
+
+        if (updated.status === "completed" || updated.status === "failed") {
+          stopPolling(outputId);
+          return;
+        }
+
+        const entry = pollingRef.current.get(outputId);
+        if (!entry) return;
+        if (Date.now() - entry.startedAt > VIDEO_POLL_TIMEOUT_MS) {
+          stopPolling(outputId);
+          return;
+        }
+
+        const timeoutId = window.setTimeout(() => pollVideoStatus(outputId), VIDEO_POLL_INTERVAL_MS);
+        pollingRef.current.set(outputId, { ...entry, timeoutId });
+      } catch (err) {
+        console.error("Video polling error", err);
+        stopPolling(outputId);
+      }
+    },
+    [stopPolling, updateOutput]
+  );
+
+  const startVideoPolling = useCallback(
+    (outputId: string) => {
+      if (pollingRef.current.has(outputId)) return;
+      const timeoutId = window.setTimeout(() => pollVideoStatus(outputId), VIDEO_POLL_INTERVAL_MS);
+      pollingRef.current.set(outputId, { startedAt: Date.now(), timeoutId });
+    },
+    [pollVideoStatus]
+  );
+
+  useEffect(() => {
+    outputs
+      .filter((o) => o.modality === "video" && o.status === "processing" && o.id && !o.id.startsWith("mock_"))
+      .forEach((o) => startVideoPolling(o.id));
+  }, [outputs, startVideoPolling]);
+
+  useEffect(() => {
+    return () => {
+      pollingRef.current.forEach((entry) => window.clearTimeout(entry.timeoutId));
+      pollingRef.current.clear();
+    };
+  }, []);
+
   const generate = useCallback(
     async (input: GenerateInput): Promise<StudioOutput> => {
       if (!user?.id) throw new Error("Uživatel není přihlášen");
 
       setIsGenerating(true);
       try {
-        if (input.modality === "video") {
-          const mocked = await generateMockVideo(input, user.id);
-          setOutputs((prev) => [mocked, ...prev]);
-          return mocked;
-        }
-
         const result = await invokeStudioFunction(input);
         setOutputs((prev) => [result, ...prev]);
+        if (input.modality === "video" && result.status === "processing") {
+          startVideoPolling(result.id);
+        }
         return result;
       } finally {
         setIsGenerating(false);
       }
     },
-    [user?.id]
+    [user?.id, startVideoPolling]
   );
 
-  const remove = useCallback(async (id: string) => {
-    setOutputs((prev) => prev.filter((o) => o.id !== id));
-    if (id.startsWith("mock_")) return;
-    try {
-      const { error } = await supabase.from("studio_outputs").delete().eq("id", id);
-      if (error) throw error;
-    } catch (err) {
-      console.error("Failed to delete studio output", err);
-      await loadOutputs();
-    }
-  }, [loadOutputs]);
+  const remove = useCallback(
+    async (id: string) => {
+      stopPolling(id);
+      setOutputs((prev) => prev.filter((o) => o.id !== id));
+      if (id.startsWith("mock_")) return;
+      try {
+        const { error } = await supabase.from("studio_outputs").delete().eq("id", id);
+        if (error) throw error;
+      } catch (err) {
+        console.error("Failed to delete studio output", err);
+        await loadOutputs();
+      }
+    },
+    [loadOutputs, stopPolling]
+  );
 
   const recent = useCallback(
     (modality?: StudioModality, limit = 12) =>
@@ -127,28 +199,4 @@ async function invokeStudioFunction(input: GenerateInput): Promise<StudioOutput>
   }
 
   return data.output as StudioOutput;
-}
-
-async function generateMockVideo(
-  input: GenerateInput,
-  userId: string
-): Promise<StudioOutput> {
-  await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
-
-  return {
-    id: `mock_${Date.now()}`,
-    user_id: userId,
-    modality: input.modality,
-    prompt: input.prompt,
-    model: input.model ?? null,
-    used_brand: input.used_brand,
-    used_memory: input.used_memory,
-    input_data: input.input_data ?? null,
-    output_text: null,
-    output_urls: [VIDEO_MOCK_URL],
-    status: "completed",
-    job_id: null,
-    credits_spent: 0,
-    created_at: new Date().toISOString(),
-  };
 }
