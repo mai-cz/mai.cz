@@ -165,34 +165,32 @@ const OverviewPage = ({
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - Clean Spotify Style */}
-      <div className="mb-8">
+      {/* Hero Section - Kompaktní */}
+      <div className="mb-6">
         <div className="max-w-7xl mx-auto">
           {/* Personalized Hero */}
-          <div className="relative overflow-hidden rounded-xl bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 p-8 lg:p-10 mb-8 border border-gray-200 dark:border-gray-800 shadow-sm">
-            {/* Subtle decorative elements - 25% more intense */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-16 -mt-16"></div>
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/8 to-cyan-500/8 rounded-full -ml-12 -mb-12"></div>
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 p-6 lg:p-8 mb-6 border border-gray-200 dark:border-gray-800 shadow-sm">
+            {/* Subtle decorative elements */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-12 -mt-12"></div>
+            <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-br from-emerald-500/8 to-cyan-500/8 rounded-full -ml-10 -mb-10"></div>
             
             <div className="relative z-10">
               <PersonalizedGreeting 
                 user={user} 
                 quickFunctionCount={stats.quickFunctions}
               />
-              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
                 <Button
                   onClick={() => navigate('/dashboard/studio')}
-                  size="lg"
-                  className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 font-semibold px-8 h-11 rounded-lg shadow-sm hover:shadow-md transition-all"
+                  className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 font-semibold px-6 h-10 rounded-lg shadow-sm hover:shadow-md transition-all"
                 >
                   <Play className="h-4 w-4 mr-2" />
                   Začít s AI
                 </Button>
                 <Button 
                   onClick={() => navigate('/dashboard/moje-data')}
-                  size="lg"
                   variant="outline"
-                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-8 h-11 rounded-lg"
+                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-6 h-10 rounded-lg"
                 >
                   <Upload className="h-4 w-4 mr-2" />
                   Nahrát data
@@ -201,29 +199,29 @@ const OverviewPage = ({
             </div>
           </div>
 
-          {/* Main Tiles - 2 Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          {/* Main Tiles - 2 Column Grid - Kompaktní design */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
             {mainTiles.map((tile) => (
               <Card 
                 key={tile.id}
                 onClick={tile.action}
-                className="relative group cursor-pointer transition-all duration-200 hover:shadow-md bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-xl h-44 overflow-hidden shadow-sm"
+                className="relative group cursor-pointer transition-all duration-200 hover:shadow-md bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-xl h-32 overflow-hidden shadow-sm"
               >
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-12 -mt-12"></div>
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
                 
-                <CardContent className="p-8 h-full flex flex-col justify-between relative z-10">
-                  <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm flex-shrink-0">
-                      {React.cloneElement(tile.icon, { className: "h-8 w-8" })}
+                <CardContent className="p-6 h-full flex items-center justify-between relative z-10">
+                  <div className="flex items-center gap-4 flex-1">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm flex-shrink-0">
+                      {React.cloneElement(tile.icon, { className: "h-6 w-6" })}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-2">{tile.title}</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">{tile.subtitle}</p>
+                      <h3 className="text-base font-bold text-gray-950 dark:text-white mb-1">{tile.title}</h3>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 font-normal">{tile.subtitle}</p>
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-2 mt-4">
-                    <span className="text-3xl font-bold text-gray-950 dark:text-white">{tile.count}</span>
-                    <span className="text-gray-600 dark:text-gray-400 text-xs font-normal">{tile.label}</span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-2xl font-bold text-gray-950 dark:text-white">{tile.count}</span>
+                    <span className="text-gray-600 dark:text-gray-400 text-[10px] font-normal">{tile.label}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -232,8 +230,8 @@ const OverviewPage = ({
 
           {/* AI Studio Recent Outputs - Full Width */}
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">AI Studio · Nedávné výstupy</h2>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">AI Studio · Nedávné výstupy</h2>
               <Button 
                 variant="ghost" 
                 onClick={() => navigate('/dashboard/studio')}
@@ -261,17 +259,17 @@ const OverviewPage = ({
               </div>
             ) : (
               <Card className="bg-white dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
-                <CardContent className="p-12 text-center">
-                  <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Zap className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+                <CardContent className="p-8 text-center">
+                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Zap className="h-6 w-6 text-gray-400 dark:text-gray-500" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Zatím žádné výstupy</h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-6">Vytvořte svůj první text, obrázek nebo video v AI Studiu</p>
+                  <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2">Zatím žádné výstupy</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Vytvořte svůj první text, obrázek nebo video v AI Studiu</p>
                   <Button
                     onClick={() => navigate('/dashboard/studio')}
-                    className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-full h-10 px-6 font-semibold"
+                    className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-full h-9 px-5 font-semibold"
                   >
-                    <Play className="h-4 w-4 mr-2" />
+                    <Play className="h-3.5 w-3.5 mr-2" />
                     Začít teď
                   </Button>
                 </CardContent>

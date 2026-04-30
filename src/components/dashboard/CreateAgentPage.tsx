@@ -1,22 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, Sparkles, TrendingUp, Clock, ArrowRight, DollarSign, HelpCircle, Filter, Star, Play, Pause, CheckCircle, Users, Zap, Brain, Search, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, ChevronRight, MousePointer, Rocket, Lock } from "lucide-react";
+import { Bot, Sparkles, Brain, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, Lock, ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { commonThemeClasses, themeColors } from "@/lib/theme-colors";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
-import { UnifiedHelpModal } from "@/components/ui/unified-help-modal";
 
 interface Agent {
   id: string;
@@ -54,20 +46,10 @@ interface NewAgentForm {
 const CreateAgentPage = () => {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(false);
-  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
-  
-  // Create agent onboarding logic - odstraněno, používáme pouze UnifiedHelpModal
-  
-  // Handler pro kliknutí na tlačítko Pomoc
-  const handleHelpClick = () => {
-    setIsHelpDialogOpen(true);
-  };
 
   // Agent name mappings according to required order and renames from /agenti page
   const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
@@ -205,7 +187,7 @@ const CreateAgentPage = () => {
     return categories.find(cat => cat.id === category) || categories[0];
   };
 
-  // Get real agent data functions
+  // Get real agent data functions with smart truncation
   const getAgentFeatures = (agent: Agent) => {
     if (agent.features) {
       return agent.features.split(' • ').filter(feature => feature.trim().length > 0);
@@ -215,6 +197,21 @@ const CreateAgentPage = () => {
       "Instantní odpovědi", 
       "Učení z vašich dat"
     ];
+  };
+
+  // Smart truncate for pills - keep it short and clean
+  const truncateFeature = (text: string, maxLength: number = 20): string => {
+    if (text.length <= maxLength) return text;
+    
+    // Try to truncate at word boundary
+    const truncated = text.substring(0, maxLength);
+    const lastSpace = truncated.lastIndexOf(' ');
+    
+    if (lastSpace > maxLength * 0.6) {
+      return truncated.substring(0, lastSpace) + '...';
+    }
+    
+    return truncated + '...';
   };
 
   const getAgentOutputs = (agent: Agent) => {
@@ -238,13 +235,11 @@ const CreateAgentPage = () => {
            agent.slug === "ai-leads";
   };
 
-  // Spotify-style Agent Tile Card
   const AgentTile = ({ agent }: { agent: Agent }) => {
     const isAvailable = isAgentAvailable(agent);
     
     const handleUseAgent = () => {
       if (isAvailable) {
-        // Speciální handling pro AI Grafik agenta
         if (agent.name === "AI Grafik" || agent.slug === "ai-grafik") {
           navigate(`/dashboard/agent/ai-grafik`);
         } else {
@@ -263,41 +258,33 @@ const CreateAgentPage = () => {
     const IconComponent = categoryData.icon;
 
     return (
-      <Card 
+      <button
         onClick={handleUseAgent}
-        className={cn(
-          "group cursor-pointer transition-all duration-200",
-          "hover:shadow-md",
-          "bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30",
-          "border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm",
-          "relative overflow-hidden",
-          !isAvailable && "opacity-60"
-        )}
+        className="text-left group focus:outline-none"
       >
-        {/* Subtle decorative element */}
-        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-10 -mt-10"></div>
-        
-        {/* Lock overlay for unavailable agents */}
-        {!isAvailable && (
-          <div className="absolute inset-0 bg-white/40 dark:bg-gray-900/40 backdrop-blur-[2px] z-10">
-            <div className="absolute top-4 right-4">
-              <div className="w-9 h-9 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm">
-                <Lock className="w-4 h-4 text-gray-500" />
-              </div>
-            </div>
-            <div className="absolute top-4 left-4">
-              <div className="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400">
+        <Card 
+          className={cn(
+            "relative overflow-hidden h-full transition-all duration-200",
+            "bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30",
+            "border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm",
+            "hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 hover:-translate-y-0.5",
+            !isAvailable && "opacity-60"
+          )}
+        >
+          <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-14 -mt-14 transition-opacity group-hover:from-blue-500/15 group-hover:to-purple-500/15"></div>
+          
+          {!isAvailable && (
+            <div className="absolute top-4 right-4 z-20">
+              <div className="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                <Lock className="w-3 h-3" />
                 Připravujeme
               </div>
             </div>
-          </div>
-        )}
-        
-        <CardContent className="p-6 relative z-10">
-          <div className="flex items-start gap-4">
-            {/* Icon */}
+          )}
+          
+          <CardContent className="relative z-10 p-7 flex flex-col h-full min-h-[280px]">
             <div className={cn(
-              "w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0",
+              "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 mb-5",
               "bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 shadow-sm",
               "overflow-hidden"
             )}>
@@ -332,213 +319,129 @@ const CreateAgentPage = () => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <IconComponent className="w-7 h-7 text-white" />
+                <IconComponent className="w-6 h-6 text-white dark:text-gray-900" />
               )}
             </div>
             
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base text-gray-950 dark:text-white mb-2 truncate">
-                {agent.name}
-              </h3>
-              
-              <p className="text-[13px] text-gray-600 dark:text-gray-400 mb-3 line-clamp-2 font-normal">
-                {agent.description}
-              </p>
-              
-              {/* Stats Row */}
-              <div className="flex items-center justify-between gap-3 mt-3">
-                <Badge 
-                  variant="secondary" 
-                  className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-[11px] font-normal px-2.5 py-1 rounded-md border-0"
+            <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-2">
+              {agent.name}
+            </h3>
+            
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 leading-relaxed line-clamp-2 min-h-[2.5rem]">
+              {agent.description}
+            </p>
+            
+            <div className="flex flex-wrap gap-1.5 mb-5">
+              {getAgentFeatures(agent).slice(0, 3).map((feature, i) => (
+                <span 
+                  key={i}
+                  className="px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full"
+                  title={feature.length > 20 ? feature : undefined}
                 >
+                  {truncateFeature(feature, 20)}
+                </span>
+              ))}
+            </div>
+            
+            <div className="mt-auto pt-4 border-t border-gray-200 dark:border-gray-800">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-gray-500 dark:text-gray-400 font-medium">
                   {agent.category}
-                </Badge>
-                
-                <div className="text-right">
-                  <div className="text-base font-bold text-gray-950 dark:text-white">
-                    {agent.time_savings_per_month}h
-                  </div>
-                  <div className="text-[11px] text-gray-600 dark:text-gray-400 font-normal">
-                    úspora/měsíc
-                  </div>
+                </span>
+                <div className="flex items-center gap-1 text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                  <span className="font-semibold">Otevřít</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </button>
     );
   };
 
-  // Spotify loading skeleton
   const TileSkeleton = () => (
-    <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl h-44 animate-pulse" />
+    <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl h-[280px] animate-pulse" />
   );
 
-  const toggleVideoPlayback = () => {
-    setIsVideoPlaying(!isVideoPlaying);
-  };
-
-  // Filter agents based on selected category and search query
   const filteredAgents = agents.filter(agent => {
+    const isAvailable = isAgentAvailable(agent);
     const matchesCategory = selectedCategory === "all" || agent.category === selectedCategory;
-    const matchesSearch = searchQuery === "" || 
-      agent.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      agent.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      agent.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+    return isAvailable && matchesCategory;
   });
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Stripe Hero Section */}
-        <div className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 rounded-xl p-8 border border-gray-200 dark:border-gray-800 shadow-sm">
-          {/* Subtle decorative elements */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/10 to-cyan-500/10 rounded-full -ml-12 -mb-12"></div>
-          
-          <div className="flex items-center justify-between relative z-10">
-            {/* Left side - Title */}
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 rounded-lg flex items-center justify-center shadow-sm">
-                <Brain className="h-6 w-6 text-white dark:text-gray-900" />
-              </div>
-              <div>
-                <h1 className="text-xl font-semibold text-gray-950 dark:text-white mb-1">
-                  Sestavte svůj AI tým
-                </h1>
-                <p className="text-gray-600 dark:text-gray-400 text-[13px] font-normal">
-                  Specializovaní agenti pro váš byznys
-                </p>
-              </div>
-            </div>
-            
-            {/* Right side - Actions */}
-            <div className="flex gap-3">
-              <Button 
-                className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 hover:from-gray-800 hover:to-gray-700 dark:hover:from-gray-100 dark:hover:to-white text-white dark:text-gray-900 rounded-lg px-6 h-10 shadow-sm font-semibold"
-              >
-                  <Play className="h-4 w-4 mr-2" />
-                  Začít
-                </Button>
-                
-                <Button 
-                  variant="outline"
-                  className="border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 px-6 h-10 rounded-lg font-normal"
-                  onClick={handleHelpClick}
-                >
-                  <HelpCircle className="w-4 h-4 mr-2" />
-                  Pomoc
-                </Button>
-                
-                <UnifiedHelpModal
-                  isOpen={isHelpDialogOpen}
-                  onOpenChange={setIsHelpDialogOpen}
-                  type="create-agent"
-                  onVideoPlay={toggleVideoPlayback}
-                  isVideoPlaying={isVideoPlaying}
-                />
-              </div>
-            </div>
-        </div>
-
-        {/* Spotify Search & Filter */}
-        <div className="flex flex-col sm:flex-row gap-4 items-start">
-          {/* Search Bar */}
-          <div className="w-full sm:max-w-md">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-              <Input
-                placeholder="Hledat agenty..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-11 h-10 rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 focus:border-gray-400 dark:focus:border-gray-600 shadow-sm"
-              />
-            </div>
+    <div className="max-w-6xl mx-auto pb-12">
+      {/* Hero */}
+      <div className="mb-10">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm">
+            <Brain className="h-4 w-4" />
           </div>
-
-          {/* Categories Filter - Spotify Pills */}
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => {
-              const IconComponent = category.icon;
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => setSelectedCategory(category.id)}
-                  className={cn(
-                    "px-4 py-2 rounded-lg text-[13px] font-medium transition-all duration-200",
-                    "flex items-center gap-2 whitespace-nowrap",
-                    selectedCategory === category.id
-                      ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  )}
-                >
-                  <IconComponent className="w-3.5 h-3.5" />
-                  {category.name}
-                </button>
-              );
-            })}
-          </div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            AI Agenti
+          </span>
         </div>
+        <h1 className="text-3xl md:text-4xl font-bold text-gray-950 dark:text-white tracking-tight">
+          Sestavte svůj AI tým
+        </h1>
+        <p className="text-base text-gray-600 dark:text-gray-400 mt-2 font-normal max-w-2xl">
+          Specializovaní agenti pro váš byznys - marketing, prodej, analýzy a podporu.
+        </p>
+      </div>
 
-        {/* Compact Section Header */}
-        <div className="text-center">
-          <h2 className="text-lg font-bold text-foreground">
-            {selectedCategory === "all" ? "Všichni agenti" : categories.find(c => c.id === selectedCategory)?.name}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {filteredAgents.length} {filteredAgents.length === 1 ? 'agent' : filteredAgents.length < 5 ? 'agenti' : 'agentů'}
-            {searchQuery && ` pro "${searchQuery}"`}
-          </p>
-        </div>
-
-        {/* Premium Agents Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {loading ? (
-            Array.from({ length: 6 }).map((_, i) => <TileSkeleton key={i} />)
-          ) : filteredAgents.length > 0 ? (
-            filteredAgents.map((agent) => (
-              <AgentTile key={agent.id} agent={agent} />
-            ))
-          ) : (
-            <div className="col-span-full text-center py-12">
-              <div className="w-16 h-16 bg-transparent dark:bg-slate-800/20 border border-border/30 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Search className="h-8 w-8 text-muted-foreground/60" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground mb-2">
-                {searchQuery ? "Žádné výsledky" : "Žádní agenti"}
-              </h3>
-              <p className="text-muted-foreground mb-4 max-w-md mx-auto">
-                {searchQuery 
-                  ? `Nenašli jsme žádné agenty pro "${searchQuery}". Zkuste jiný výraz.`
-                  : "Zkuste vybrat jinou kategorii nebo resetovat filtr."
-                }
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                {searchQuery && (
-                  <Button 
-                    onClick={() => setSearchQuery("")}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Vymazat hledání
-                  </Button>
+      {/* Categories Filter - Horizontal Pills */}
+      <div className="mb-8">
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category) => {
+            const IconComponent = category.icon;
+            return (
+              <button
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={cn(
+                  "px-4 py-2 rounded-full text-[13px] font-medium transition-all duration-200",
+                  "flex items-center gap-2 whitespace-nowrap",
+                  selectedCategory === category.id
+                    ? 'bg-gradient-to-r from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 shadow-sm'
+                    : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                 )}
-                <Button 
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setSearchQuery("");
-                  }}
-                  size="sm"
-                >
-                  Zobrazit všechny agenty
-                </Button>
-              </div>
-            </div>
-          )}
+              >
+                <IconComponent className="w-3.5 h-3.5" />
+                {category.name}
+              </button>
+            );
+          })}
         </div>
+      </div>
+
+      {/* Agents Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+        {loading ? (
+          Array.from({ length: 6 }).map((_, i) => <TileSkeleton key={i} />)
+        ) : filteredAgents.length > 0 ? (
+          filteredAgents.map((agent) => (
+            <AgentTile key={agent.id} agent={agent} />
+          ))
+        ) : (
+          <div className="col-span-full text-center py-12">
+            <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <Brain className="h-8 w-8 text-gray-400" />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+              Žádní agenti
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
+              Zkuste vybrat jinou kategorii.
+            </p>
+            <Button 
+              onClick={() => setSelectedCategory("all")}
+              variant="outline"
+            >
+              Zobrazit všechny agenty
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
