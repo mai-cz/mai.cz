@@ -169,44 +169,23 @@ const MyDataPage = ({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Spotify Header */}
-      <div className="bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-slate-800 dark:bg-slate-700 flex items-center justify-center shadow-sm">
-            <Brain className="h-6 w-6 text-white" />
+    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+      {/* Hero - AI Studio Style */}
+      <div className="mb-10">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm">
+            <Brain className="h-4 w-4" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-              Personalizujte AI agenty
-            </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Nahrajte svá data a AI agenti se naučí váš styl komunikace
-            </p>
-          </div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            MOJE PAMĚŤ
+          </span>
         </div>
-        
-        {/* Values */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="text-center">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
-              <Target className="h-5 w-5 text-slate-700 dark:text-slate-400" />
-            </div>
-            <p className="text-xs font-medium text-gray-900 dark:text-white">Váš styl</p>
-          </div>
-          <div className="text-center">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
-              <Heart className="h-5 w-5 text-slate-700 dark:text-slate-400" />
-            </div>
-            <p className="text-xs font-medium text-gray-900 dark:text-white">Autentické</p>
-          </div>
-          <div className="text-center">
-            <div className="w-10 h-10 mx-auto rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
-              <Sparkles className="h-5 w-5 text-slate-700 dark:text-slate-400" />
-            </div>
-            <p className="text-xs font-medium text-gray-900 dark:text-white">Přizpůsobené</p>
-          </div>
-        </div>
+        <h1 className="text-3xl md:text-4xl font-bold text-gray-950 dark:text-white tracking-tight">
+          Personalizujte AI agenty
+        </h1>
+        <p className="text-base text-gray-600 dark:text-gray-400 mt-2 font-normal max-w-2xl">
+          Nahrajte svá data a AI agenti se naučí váš styl komunikace
+        </p>
         
         {/* Info button */}
         <Dialog open={isInfoModalOpen} onOpenChange={setIsInfoModalOpen}>
@@ -354,27 +333,27 @@ const MyDataPage = ({
             </p>
           </div>
           
-      {/* Upload Tabs - Spotify Pills */}
+      {/* Upload Tabs - Simple Style */}
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 p-1.5 rounded-full mb-6">
-          <TabsTrigger value="upload" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-800 data-[state=active]:dark:bg-slate-700 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
+        <TabsList className="inline-flex p-1 bg-gray-100 dark:bg-gray-800 rounded-md mb-6">
+          <TabsTrigger value="upload" className="relative flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <Upload className="h-4 w-4" />
             Soubory
           </TabsTrigger>
-          <TabsTrigger value="url" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-800 data-[state=active]:dark:bg-slate-700 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
+          <TabsTrigger value="url" className="relative flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <LinkIcon className="h-4 w-4" />
             URL
           </TabsTrigger>
-          <TabsTrigger value="text" className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium data-[state=active]:bg-slate-800 data-[state=active]:dark:bg-slate-700 data-[state=active]:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
+          <TabsTrigger value="text" className="relative flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
             <Type className="h-4 w-4" />
             Text
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload" className="space-y-4">
-          <Card className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-2xl">
+          <Card className="border-gray-200 dark:border-gray-800 transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm">
             <CardContent className="p-6">
-              <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-8 text-center hover:border-gray-400 dark:hover:border-gray-600 transition-colors">
+              <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-8 text-center hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
                 <div className="flex flex-col items-center gap-4">
                   <div className="flex gap-2">
                     <File className="h-8 w-8 text-gray-400 dark:text-gray-500" />
@@ -414,7 +393,7 @@ const MyDataPage = ({
             </TabsContent>
 
             <TabsContent value="url" className="space-y-4">
-              <Card>
+              <Card className="border-gray-200 dark:border-gray-800 transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm">
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <div className="flex gap-2">
@@ -438,7 +417,7 @@ const MyDataPage = ({
             </TabsContent>
 
             <TabsContent value="text" className="space-y-4">
-              <Card>
+              <Card className="border-gray-200 dark:border-gray-800 transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm">
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <Textarea
@@ -480,30 +459,30 @@ const MyDataPage = ({
           </Tabs>
 
           {/* Reálná uložená data */}
-          <Card>
+          <Card className="border-gray-200 dark:border-gray-800 transition-all duration-200">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center justify-between text-base">
+              <CardTitle className="flex items-center justify-between text-lg font-bold">
                 <div className="flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-blue-600" />
+                  <Shield className="h-5 w-5 text-gray-900 dark:text-white" />
                   <span>Vaše uložená data</span>
                 </div>
-                <span className={`text-sm font-normal ${commonThemeClasses.textMuted}`}>
+                <span className="text-sm font-normal text-gray-600 dark:text-gray-400">
                   {uploadedFiles.length + userUrls.length + userTexts.length} celkem
                 </span>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Tabs defaultValue="files" className="w-full">
-                <TabsList className={`grid w-full grid-cols-3 ${commonThemeClasses.card}`}>
-                  <TabsTrigger value="files" className="flex items-center gap-2">
+                <TabsList className="inline-flex p-1 bg-gray-100 dark:bg-gray-800 rounded-md mb-4 w-full">
+                  <TabsTrigger value="files" className="relative flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium flex-1 transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
                     <File className="h-4 w-4" />
                     Soubory ({uploadedFiles.length})
                   </TabsTrigger>
-                  <TabsTrigger value="urls" className="flex items-center gap-2">
+                  <TabsTrigger value="urls" className="relative flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium flex-1 transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
                     <LinkIcon className="h-4 w-4" />
                     URL ({userUrls.length})
                   </TabsTrigger>
-                  <TabsTrigger value="texts" className="flex items-center gap-2">
+                  <TabsTrigger value="texts" className="relative flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium flex-1 transition-all data-[state=active]:bg-white data-[state=active]:dark:bg-gray-900 data-[state=active]:text-gray-900 data-[state=active]:dark:text-white data-[state=inactive]:text-gray-600 dark:data-[state=inactive]:text-gray-400">
                     <Type className="h-4 w-4" />
                     Texty ({userTexts.length})
                   </TabsTrigger>

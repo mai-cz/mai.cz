@@ -1,11 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Clock, TrendingUp, CheckCircle, Star, PlayCircle, ArrowRight } from "lucide-react";
+import { Search, Clock, TrendingUp, CheckCircle, Star, PlayCircle, ArrowRight, Palette, ShoppingCart, Brain, BarChart3, Target, Bot } from "lucide-react";
 import { motion } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
-import { Tables } from "@/integrations/supabase/types";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
@@ -22,9 +19,6 @@ interface AgentsListProps {
 }
 
 const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCategories }: AgentsListProps) => {
-  const [agents, setAgents] = useState<any[]>([]);
-  const [filteredAgents, setFilteredAgents] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [email, setEmail] = useState("");
@@ -34,26 +28,120 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
   const { user, signUpWithPassword, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
 
-  // Agent name mappings according to required order and renames
-  const agentNameMappings: { [key: string]: { newName: string; order: number } } = {
-    "AI Grafik": { newName: "AI Grafik", order: 1 },
-    "Monstera Agent": { newName: "Monstera Agent", order: 2 },
-    "Marketplace Prodejce": { newName: "Monstera Agent", order: 2 },
-    "Reality & Auto Asistent": { newName: "Reality a Auto Asistent", order: 3 },
-    "Sociální Showman": { newName: "Sociální showman", order: 4 },
-    "E-shop Copy Architect": { newName: "E-shop Mág", order: 5 },
-    "Reklamní Komando": { newName: "Reklamní komando", order: 6 },
-    "AI Výkupář / Sběrač příležitostí": { newName: "AI Výkupář / Sběrač příležitostí", order: 7 },
-    "Zákaznický AI Supporter": { newName: "Zákaznický AI Supporťák", order: 8 },
-    "Tržní Analytik & Konkurence Radar": { newName: "Tržní analytik a konkurence radar", order: 9 },
-    "Rok v prodeji – Sezónní Plánovač": { newName: "Byznys stratég", order: 10 },
-    "AI Recenzní Architekt": { newName: "Recenzní architekt", order: 11 }
-  };
+  // Hardcoded agents data for performance - no database, no useEffect
+  const allAgents = [
+    {
+      id: 1,
+      name: "AI Grafik",
+      description: "Profesionální AI vizuální designér pro scroll-stopping obsah. Vytváří hyperrealistické produktové fotky, sociální reklamy a krátká videa.",
+      category: "AI nástroje",
+      slug: "ai-grafik",
+      videoUrl: "https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1",
+      timeSavingsPerMonth: 50,
+      moneySavingsPerMonth: 40000,
+      roi: 760,
+      rating: 4.8,
+      features: "Hyperrealistické produktové fotky • Sociální média obsah • Video obsah • Brand konzistence",
+      outputs: "Produktové fotografie • Instagram posty • Facebook reklamy • Krátká videa"
+    },
+    {
+      id: 2,
+      name: "Monstera Agent",
+      description: "Chytrý asistent, který vezme fotografii nebo URL vašeho produktu a vytvoří na míru obsah pro různé platformy.",
+      category: "E-commerce & Prodej",
+      slug: "monstera",
+      videoUrl: "https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1",
+      timeSavingsPerMonth: 32,
+      moneySavingsPerMonth: 15000,
+      roi: 300,
+      rating: 4.9,
+      features: "Analýza produktu z fotky • Multi-platformní obsah • SEO optimalizace • Automatická kategorizace",
+      outputs: "Produktové popisy • Inzeráty • Blog články • Sociální média posty"
+    },
+    {
+      id: 3,
+      name: "AI Webař",
+      description: "Vytvoří kompletní webové stránky, landing pages a e-shopy s moderním designem a optimalizací pro konverze.",
+      category: "Vývoj a design",
+      slug: "webare",
+      timeSavingsPerMonth: 60,
+      moneySavingsPerMonth: 50000,
+      roi: 850,
+      rating: 4.9,
+      features: "Moderní design • Responzivní layout • SEO optimalizace • Rychlost načítání",
+      outputs: "Landing pages • E-shopy • Firemní weby • Portfolia"
+    },
+    {
+      id: 4,
+      name: "AI Analytik",
+      description: "Analyzuje data z vašeho byznysu a poskytuje actionable insights pro lepší rozhodování a růst.",
+      category: "Analýza & Výzkum",
+      slug: "analytik",
+      timeSavingsPerMonth: 15,
+      moneySavingsPerMonth: 25000,
+      roi: 450,
+      rating: 4.7,
+      features: "Web scraping • AI analýza dat • Automatické screenshoty • Strukturovaná data",
+      outputs: "Business insights • Konkurenční analýzy • Datové reporty • Trend analýzy"
+    },
+    {
+      id: 5,
+      name: "AI Sales Agent",
+      description: "Automatizuje prodejní proces od prvního kontaktu po uzavření obchodu s personalizovanou komunikací.",
+      category: "E-commerce & Prodej",
+      slug: "sales",
+      timeSavingsPerMonth: 55,
+      moneySavingsPerMonth: 45000,
+      roi: 720,
+      rating: 4.8,
+      features: "Lead qualification • Personalizovaná komunikace • Follow-up automatizace • CRM integrace",
+      outputs: "Prodejní emaily • Follow-up zprávy • Nabídky • Uzavření obchodů"
+    },
+    {
+      id: 6,
+      name: "AI Leads",
+      description: "Vyhledává a kvalifikuje potenciální zákazníky s AI-powered lead generation a scoring systémem.",
+      category: "Prodej & Marketing",
+      slug: "ai-leads",
+      timeSavingsPerMonth: 40,
+      moneySavingsPerMonth: 30000,
+      roi: 580,
+      rating: 4.6,
+      features: "AI lead generation • Lead scoring • Kvalifikace kontaktů • Database building",
+      outputs: "Kvalifikované leady • Kontaktní databáze • Lead scoring reporty • Prospecting seznamy"
+    }
+  ];
+
+  // Filter and sort directly (no useEffect needed)
+  let filteredAgents = [...allAgents];
+  
+  if (searchQuery.trim()) {
+    const query = searchQuery.toLowerCase();
+    filteredAgents = filteredAgents.filter(
+      (agent) =>
+        agent.name.toLowerCase().includes(query) ||
+        agent.description.toLowerCase().includes(query) ||
+        agent.category.toLowerCase().includes(query)
+    );
+  }
+  
+  if (selectedCategory !== "all") {
+    filteredAgents = filteredAgents.filter(
+      (agent) => agent.category.toLowerCase() === selectedCategory.toLowerCase()
+    );
+  }
+  
+  // Sort by selected criteria
+  if (sortBy === "popular") {
+    filteredAgents.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  } else if (sortBy === "roi") {
+    filteredAgents.sort((a, b) => (b.roi || 0) - (a.roi || 0));
+  }
 
   // Get real agent data functions
-  const getAgentFeatures = (agent: Tables<"agents">) => {
+  const getAgentFeatures = (agent: any) => {
     if (agent.features) {
-      return agent.features.split(' • ').filter(feature => feature.trim().length > 0);
+      return agent.features.split(' • ').filter((feature: string) => feature.trim().length > 0);
     }
     return [
       "24/7 dostupnost",
@@ -62,109 +150,12 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     ];
   };
 
-  const getAgentOutputs = (agent: Tables<"agents">) => {
+  const getAgentOutputs = (agent: any) => {
     if (agent.outputs) {
-      return agent.outputs.split(' • ').filter(output => output.trim().length > 0);
+      return agent.outputs.split(' • ').filter((output: string) => output.trim().length > 0);
     }
     return ["Připravený obsah pro použití"];
   };
-
-  // Fetch agents from Supabase
-  useEffect(() => {
-    const fetchAgents = async () => {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("agents")
-        .select("*");
-      if (!error && data) {
-        const agentsCamel = data.map((a: Tables<"agents">) => ({
-          id: a.id,
-          name: a.name,
-          description: a.description,
-          category: a.category,
-          roi: a.roi,
-          timeSavingsPerMonth: a.time_savings_per_month,
-          moneySavingsPerMonth: a.money_savings_per_month,
-          imageUrl: a.image_url,
-          color: a.color,
-          rating: a.rating ?? null,
-          usageCount: a.usage_count ?? null,
-          createdAt: a.created_at,
-          updatedAt: a.updated_at ?? undefined,
-          slug: a.slug,
-          features: a.features,
-          inputs: a.inputs,
-          outputs: a.outputs,
-        }));
-
-        // Apply name mappings and sort by required order
-        const mappedAgents = agentsCamel.map(agent => {
-          const mapping = agentNameMappings[agent.name];
-          if (mapping) {
-            return {
-              ...agent,
-              name: mapping.newName,
-              originalName: agent.name,
-              sortOrder: mapping.order
-            };
-          }
-          return { ...agent, sortOrder: 999 }; // Put unmapped agents at the end
-        });
-
-        // Sort by required order
-        mappedAgents.sort((a, b) => a.sortOrder - b.sortOrder);
-
-        setAgents(mappedAgents);
-        setCategories(Array.from(new Set(mappedAgents.map((ag) => ag.category))));
-      }
-      setLoading(false);
-    };
-    fetchAgents();
-  }, [setCategories]);
-
-  // Filter and sort agents
-  useEffect(() => {
-    let filtered = [...agents];
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (agent) =>
-          agent.name.toLowerCase().includes(query) ||
-          agent.description.toLowerCase().includes(query) ||
-          agent.category.toLowerCase().includes(query)
-      );
-    }
-    
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter(
-        (agent) => agent.category.toLowerCase() === selectedCategory.toLowerCase()
-      );
-    }
-    
-    // Sort by selected criteria - custom order is preserved from initial sort
-    if (sortBy !== "custom") {
-      filtered.sort((a, b) => {
-        switch (sortBy) {
-          case "roi":
-            return b.roi - a.roi;
-          case "time-savings":
-            return b.timeSavingsPerMonth - a.timeSavingsPerMonth;
-          case "money-savings":
-            return b.moneySavingsPerMonth - a.moneySavingsPerMonth;
-          case "popularity":
-            return b.usageCount - a.usageCount;
-          default:
-            return 0;
-        }
-      });
-    } else {
-      // For custom order, maintain the sortOrder from mapping
-      filtered.sort((a, b) => a.sortOrder - b.sortOrder);
-    }
-    
-    setFilteredAgents(filtered);
-  }, [searchQuery, selectedCategory, sortBy, agents]);
 
   // Get category emoji
   const getCategoryEmoji = (category: string) => {
@@ -242,22 +233,23 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
                   {/* Header - clean and visual */}
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      {(agent.name === "AI Grafik" || agent.name === "Monstera Agent" || agent.name === "Reality a Auto Asistent" || agent.name === "Sociální showman" || agent.name === "E-shop Mág") && (
-                        <div className="w-16 h-16 rounded-xl overflow-hidden shadow-lg border-2 border-white dark:border-gray-800">
-                          <img 
-                            src={
-                              agent.name === "AI Grafik" ? "/ai-grafik.png" :
-                              agent.name === "Monstera Agent" ? "/monstera-agent.png" :
-                              agent.name === "Reality a Auto Asistent" ? "/automoto-agent.png" :
-                              agent.name === "Sociální showman" ? "/socialni-showman.png" :
-                              agent.name === "E-shop Mág" ? "/eshop-mag.png" :
-                              "/monstera-agent.png"
-                            }
-                            alt={agent.name} 
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
+                      <div className="w-16 h-16 rounded-xl overflow-hidden shadow-lg border-2 border-white dark:border-gray-800 bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
+                        {agent.name === "AI Grafik" ? (
+                          <Palette className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                        ) : agent.name === "Monstera Agent" ? (
+                          <ShoppingCart className="w-8 h-8 text-green-600 dark:text-green-400" />
+                        ) : agent.name === "AI Webař" ? (
+                          <Brain className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+                        ) : agent.name === "AI Analytik" ? (
+                          <BarChart3 className="w-8 h-8 text-orange-600 dark:text-orange-400" />
+                        ) : agent.name === "AI Sales Agent" ? (
+                          <TrendingUp className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+                        ) : agent.name === "AI Leads" ? (
+                          <Target className="w-8 h-8 text-pink-600 dark:text-pink-400" />
+                        ) : (
+                          <Bot className="w-8 h-8 text-gray-600 dark:text-gray-400" />
+                        )}
+                      </div>
                       <div>
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-gradient-to-b from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-800/50 shadow-sm border border-gray-200/50 dark:border-gray-800/50 mb-2">
                           <span className="text-sm">{getCategoryEmoji(agent.category)}</span>
@@ -343,18 +335,15 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
 
               {/* Visual placeholder / Video preview */}
               <div className={`${!isEven ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-                {(agent.name === "AI Grafik" || agent.name === "Monstera Agent") ? (
-                  <div className="aspect-video rounded-lg overflow-hidden shadow-md border border-gray-200/80 dark:border-gray-800/80 bg-gradient-to-br from-gray-900 to-black">
+                {agent.videoUrl ? (
+                  <div className="aspect-video rounded-lg overflow-hidden shadow-md border border-gray-200/80 dark:border-gray-800/80 bg-gradient-to-br from-gray-900 to-black flex items-center justify-center">
                     <iframe
-                      src={
-                        agent.name === "AI Grafik" 
-                          ? "https://www.youtube.com/embed/q8iy2YO6pnc?autoplay=0&rel=0&modestbranding=1"
-                          : "https://www.youtube.com/embed/iYorPBnI9KU?start=147&autoplay=0&rel=0&modestbranding=1"
-                      }
+                      src={agent.videoUrl}
                       title={`${agent.name} - Demo ukázka`}
-                      className="w-full h-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      className="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
+                      loading="lazy"
                     />
                   </div>
                 ) : (
@@ -373,66 +362,32 @@ const AgentsList = ({ searchQuery, selectedCategory, sortBy, categories, setCate
     );
   };
 
-  // Loading state
-  if (loading) {
-    return (
-      <section className="bg-transparent py-12">
-        <div className="container mx-auto px-4 sm:px-6 md:px-8">
-          <div className="max-w-6xl mx-auto space-y-12">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="grid lg:grid-cols-2 gap-10 items-center">
-                  <div className="space-y-5">
-                    <Skeleton className="h-6 w-28 rounded" />
-                    <Skeleton className="h-10 w-3/4" />
-                    <Skeleton className="h-16 w-full" />
-                    <div className="grid grid-cols-3 gap-3">
-                      <Skeleton className="h-20 w-full rounded-lg" />
-                      <Skeleton className="h-20 w-full rounded-lg" />
-                      <Skeleton className="h-20 w-full rounded-lg" />
-                    </div>
-                    <div className="flex gap-2.5">
-                      <Skeleton className="h-10 flex-1 rounded-md" />
-                      <Skeleton className="h-10 flex-1 rounded-md" />
-                    </div>
-                  </div>
-                  <Skeleton className="aspect-video w-full rounded-lg" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // No agents found
-  if (filteredAgents.length === 0) {
-    return (
-      <section className="bg-transparent py-20">
-        <div className="container mx-auto px-4 sm:px-6 md:px-8">
-          <div className="text-center max-w-md mx-auto">
-            <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <Search className="h-7 w-7 text-gray-400" />
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2 tracking-[-0.01em]">
-              Žádní agenti nenalezeni
-            </h3>
-            <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
-              Zkuste upravit vyhledávací kritéria nebo filtery.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   // Agents list
   return (
     <>
-      {filteredAgents.map((agent, index) => (
-        <AgentSection key={agent.id} agent={agent} index={index} />
-      ))}
+      {filteredAgents.length === 0 ? (
+        <section className="bg-transparent py-20">
+          <div className="container mx-auto px-4 sm:px-6 md:px-8">
+            <div className="text-center max-w-md mx-auto">
+              <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Search className="h-7 w-7 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2 tracking-[-0.01em]">
+                Žádní agenti nenalezeni
+              </h3>
+              <p className="text-[13px] text-gray-600 dark:text-gray-400 font-normal">
+                Zkuste upravit vyhledávací kritéria nebo filtery.
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
+          {filteredAgents.map((agent, index) => (
+            <AgentSection key={agent.id} agent={agent} index={index} />
+          ))}
+        </>
+      )}
       
       {/* Auth Modal */}
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
