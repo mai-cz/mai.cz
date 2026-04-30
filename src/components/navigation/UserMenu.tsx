@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Sparkles, Bookmark, Shield, Palette, Settings } from "lucide-react";
+import { User, LogOut, Sparkles, Bookmark, Shield, Palette, Settings, FileText } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { 
@@ -138,6 +138,13 @@ const UserMenu = () => {
             >
               <Shield className="mr-2 h-3.5 w-3.5" />
               <span>Administrace</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              className="cursor-pointer text-[13px] rounded-md"
+              onClick={() => navigate("/dokumentace")}
+            >
+              <FileText className="mr-2 h-3.5 w-3.5" />
+              <span>Dokumentace</span>
             </DropdownMenuItem>
           </>
         )}

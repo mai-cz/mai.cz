@@ -1,7 +1,5 @@
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Link, useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Shield, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MenuItem {
@@ -62,24 +60,6 @@ export const DesktopNavMenu = ({ menuItems, isAdmin }: DesktopNavMenuProps) => {
           ))}
         </NavigationMenuList>
       </NavigationMenu>
-      
-      {/* Admin button pouze pro administrátory */}
-      {isAdmin && (
-        <div className="flex items-center space-x-1 ml-3">
-          <Button variant="outline" asChild className="flex items-center gap-1.5 rounded-lg h-9 px-3.5 text-[14px] border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm">
-            <Link to="/administrace">
-              <Shield className="h-3.5 w-3.5" />
-              Administrace
-            </Link>
-          </Button>
-          <Button variant="outline" asChild className="flex items-center gap-1.5 rounded-lg h-9 px-3.5 text-[14px] border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm">
-            <Link to="/dokumentace">
-              <FileText className="h-3.5 w-3.5" />
-              Dokumentace
-            </Link>
-          </Button>
-        </div>
-      )}
     </div>
   );
 };
