@@ -688,7 +688,7 @@ const DemoRychleFunkceContent = () => {
 
   const handleFunctionClick = (func: any) => {
     if (user) {
-      navigate('/dashboard/rychle-funkce');
+      navigate('/dashboard/studio');
     } else {
       navigate('/registrace');
     }
@@ -846,7 +846,7 @@ const DemoRychleFunkceContent = () => {
             
             {user && (
               <Button 
-                onClick={() => navigate('/dashboard/rychle-funkce')}
+                onClick={() => navigate('/dashboard/studio')}
                 variant="outline"
                 className="h-9 px-4 text-[13px] font-medium rounded-md border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200"
               >

@@ -36,7 +36,7 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         id: "create-agent",
-        label: "Vytvořit Agenta",
+        label: "AI Agenti",
         icon: Plus,
         description: "Vytvoř vlastního AI agenta",
         path: "/dashboard/vytvorit-agenta"

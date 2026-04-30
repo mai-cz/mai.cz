@@ -109,13 +109,8 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
     ];
 
     const handleTryFunction = (functionId?: string) => {
-      if (functionId === 'product-photos') {
-        // Redirect to new product photo quick function
-        navigate('/dashboard/rychle-funkce?kategorie=ai-tools&openFunction=product-photo');
-      } else {
-        // Default to AI Grafik agent for other functions
-        navigate(`/dashboard/agent/ai-grafik`);
-      }
+      // Redirect to AI Studio - product-photos není dostupná v quick functions
+      navigate('/dashboard/studio');
     };
 
     return (
@@ -521,7 +516,8 @@ const AgentFeatures = ({ agent }: AgentFeaturesProps) => {
     ];
 
     const handleTryFunction = (functionId: string) => {
-      navigate(`/dashboard/rychle-funkce?kategorie=auto-moto&funkce=${functionId}`);
+      // Redirect to AI Studio
+      navigate('/dashboard/studio');
     };
 
     return (

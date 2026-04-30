@@ -80,8 +80,8 @@ export const DevToolsTab: React.FC<DevToolsTabProps> = ({ onResetOnboarding }) =
                 </p>
                 <Button 
                   onClick={() => {
-                    // Redirect to quick functions page with reset parameter
-                    window.location.href = '/dashboard/rychle-funkce?resetQuickFunctionsOnboarding=true';
+                    // Redirect to studio page
+                    window.location.href = '/dashboard/studio';
                   }}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 >

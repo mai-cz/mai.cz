@@ -11,12 +11,10 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { ErrorLogsManagement } from "@/components/admin/ErrorLogsManagement";
-import { QuickFunctionsTodayCard } from "@/components/admin/QuickFunctionsTodayCard";
 import { TopActiveUsersCard } from "@/components/admin/TopActiveUsersCard";
 import { useAdminStats } from "@/hooks/useAdminStats";
 import AutomationAnalysisListAdmin from "@/components/admin/AutomationAnalysisListAdmin";
 import TestManagement from "@/components/admin/TestManagement";
-import QuickFunctionManagement from "@/components/admin/QuickFunctionManagement";
 import NotificationManagement from "@/components/admin/NotificationManagement";
 import { AdminLoadingSimple } from "@/components/ui/admin-loading";
 
@@ -242,7 +240,9 @@ const AdminPage = () => {
 
             {activeTab === 'quick-functions' && (
               <div className="mb-16">
-                <QuickFunctionManagement />
+                <div className="text-center p-8 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <p className="text-gray-600 dark:text-gray-400">Quick Functions byly nahrazeny AI Studiem</p>
+                </div>
               </div>
             )}
 

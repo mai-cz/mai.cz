@@ -34,7 +34,7 @@ const modelLabels: Record<ModelId, string> = {
 };
 
 const falModelPaths: Record<ModelId, string> = {
-  kling: "fal-ai/kling-video/v2.1/standard/text-to-video",
+  kling: "fal-ai/kling-video/v2/pro/text-to-video",
   veo: "fal-ai/veo3",
 };
 

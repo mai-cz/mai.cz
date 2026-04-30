@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatsCards } from "./StatsCards";
 import { AdminCharts } from "./AdminCharts";
-import { QuickFunctionsTodayCard } from "./QuickFunctionsTodayCard";
 import { TopActiveUsersCard } from "./TopActiveUsersCard";
 import { AdminStats, ChartData, UserActivity } from "@/hooks/useAdminData";
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle } from "lucide-react";
@@ -190,12 +189,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
         </Card>
       </div>
 
-      {/* Quick Actions & Active Users - Third Priority */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        <QuickFunctionsTodayCard 
-          stats={quickFunctionsToday} 
-          isLoading={isLoadingAdminStats} 
-        />
+      {/* Active Users - Third Priority */}
+      <div className="grid grid-cols-1 gap-8 mb-8">
         <TopActiveUsersCard 
           users={adminTopUsers} 
           isLoading={isLoadingAdminStats} 

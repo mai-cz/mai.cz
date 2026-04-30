@@ -80,8 +80,6 @@ import CreditsBalance from "@/components/credits/CreditsBalance";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 
 
-import { QuickFunctionSlidePanel } from '../components/QuickFunctionSlidePanel';
-import { QuickFunctionDetailModal } from '../components/QuickFunctionDetailModal';
 import { DashboardLoading } from "@/components/ui/dashboard-loading";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
@@ -90,7 +88,6 @@ const OverviewPage = lazy(() => import("@/components/dashboard/OverviewPage"));
 const HistoryPage = lazy(() => import("@/components/dashboard/HistoryPage"));
 const CreateAgentPage = lazy(() => import("@/components/dashboard/CreateAgentPage"));
 const ConfigureAgentPage = lazy(() => import("@/components/dashboard/ConfigureAgentPage"));
-const QuickFunctionsPage = lazy(() => import("@/components/dashboard/QuickFunctionsPage"));
 const StudioPage = lazy(() => import("@/components/studio/StudioPage"));
 const TextStudio = lazy(() => import("@/components/studio/text/TextStudio"));
 const ImageStudio = lazy(() => import("@/components/studio/image/ImageStudio"));
@@ -152,12 +149,7 @@ const DashboardPage = () => {
     loadQuickFunctionHistory
   } = useUserActivities();
 
-  // Extract slide panel functionality to custom hook
-  const { slidePanel, openSlidePanel, closeSlidePanel } = useSlidePanel();
-
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [selectedHistoryItem, setSelectedHistoryItem] = useState<QuickFunctionHistory | null>(null);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [activeHistoryTab, setActiveHistoryTab] = useState("activities");
   const location = useLocation();
   const navigate = useNavigate();
@@ -284,11 +276,8 @@ const DashboardPage = () => {
           }
           break;
           
-        case "rychle-funkce":
-          // Pro rychlé funkce stačí jen history
-          if (quickFunctionHistory.length === 0) {
-            loadQuickFunctionHistory(user.id).catch(console.error);
-          }
+        case "studio":
+          // Studio nepotřebuje načítat historii quick functions
           break;
           
         // Ostatní stránky načtou data podle potřeby
@@ -478,13 +467,11 @@ const DashboardPage = () => {
                 } />
                 <Route path="historie" element={
                   <Suspense fallback={<PageSuspenseLoading message="Načítám historii..." />}>
-                    <HistoryPage 
+                    <HistoryPage
                       userActivities={userActivities}
                       quickFunctionHistory={quickFunctionHistory}
                       isLoadingActivities={isLoadingActivities}
                       isLoadingHistory={isLoadingHistory}
-                      setSelectedHistoryItem={setSelectedHistoryItem}
-                      setIsDetailModalOpen={setIsDetailModalOpen}
                     />
                   </Suspense>
                 } />
@@ -576,28 +563,9 @@ const DashboardPage = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Chat Widget */}
       <ChatWidget />
-      
-      {/* Quick Function Detail Modal */}
-      <QuickFunctionDetailModal
-        isOpen={isDetailModalOpen}
-        onOpenChange={setIsDetailModalOpen}
-        item={selectedHistoryItem}
-      />
-
-      {/* Quick Function Slide Panel */}
-      <QuickFunctionSlidePanel
-        type={slidePanel.type as any}
-        title={slidePanel.title}
-        description={slidePanel.description}
-        icon={slidePanel.icon}
-        isOpen={slidePanel.isOpen}
-        onClose={closeSlidePanel}
-        onContentGenerated={() => user && loadQuickFunctionHistory(user.id)}
-        preFilledData={slidePanel.preFilledData}
-      />
 
     </div>
   );

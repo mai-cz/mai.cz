@@ -52,25 +52,9 @@ const SearchResults = () => {
         setAgents(filteredAgents);
       }
 
-      // Search functions
-      try {
-        const { quickFunctionRegistry } = await import("@/components/quick-functions/registry");
-        if (quickFunctionRegistry) {
-          const filteredFunctions = quickFunctionRegistry.filter((func: any) => {
-            const searchText = [
-              func.title || '',
-              func.description || '',
-              func.category || ''
-            ].join(' ').toLowerCase();
-            return searchText.includes(query.toLowerCase());
-          });
-          
-          console.log('Found functions:', filteredFunctions.length);
-          setFunctions(filteredFunctions);
-        }
-      } catch (err) {
-        console.warn('Could not load functions:', err);
-      }
+      // Quick functions were removed - AI Studio is now the replacement
+      // No need to search for individual functions anymore
+      setFunctions([]);
 
     } catch (error) {
       console.error('Search error:', error);
@@ -277,7 +261,7 @@ const SearchResults = () => {
                       <div
                         key={func.id || index}
                         className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden backdrop-blur-sm"
-                        onClick={() => navigate(`/dashboard/rychle-funkce?funkce=${func.id}`)}
+                        onClick={() => navigate('/dashboard/studio')}
                       >
                         {/* Image Header */}
                         <div className="h-48 overflow-hidden relative">
@@ -456,9 +440,9 @@ const SearchResults = () => {
                   <Bot className="h-5 w-5 mr-2" />
                   Všichni agenti
                 </Button>
-                <Button 
+                <Button
                   variant="outline"
-                  onClick={() => navigate('/dashboard/rychle-funkce')}
+                  onClick={() => navigate('/dashboard/studio')}
                   className="border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
                 >
                   <Zap className="h-5 w-5 mr-2" />

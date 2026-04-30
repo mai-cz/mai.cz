@@ -30,12 +30,12 @@ const presets: StudioPreset[] = [
   },
 ];
 
-type ImageModel = "flux" | "imagen" | "ideogram" | "gpt-image";
+type ImageModel = "nano-banana" | "gpt-image";
 type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3";
 type ImageCount = "1" | "4";
 
 const ImageStudio = () => {
-  const [model, setModel] = useState<ImageModel>("flux");
+  const [model, setModel] = useState<ImageModel>("nano-banana");
   const [aspect, setAspect] = useState<AspectRatio>("1:1");
   const [count, setCount] = useState<ImageCount>("1");
 
@@ -43,7 +43,7 @@ const ImageStudio = () => {
     <StudioWorkspace
       modality="image"
       title="Tvorba obrázků"
-      subtitle="Profesionální vizuály z textu - FLUX, Imagen, Ideogram, GPT Image"
+      subtitle="Profesionální vizuály z textu - Nano Banana 2, GPT Image"
       placeholder="Popište obrázek. Např. 'Produktové foto kávy v keramickém hrnku, minimalistická bílá kuchyně, ranní světlo...'"
       presets={presets}
       defaultModel={modelLabels[model]}
@@ -58,9 +58,7 @@ const ImageStudio = () => {
             value={model}
             onChange={(v) => setModel(v as ImageModel)}
             options={[
-              { value: "flux", label: "FLUX 1.1 Pro", hint: "Vysoká kvalita, fotorealismus" },
-              { value: "imagen", label: "Imagen 4", hint: "Google Imagen, kreativní vizuály" },
-              { value: "ideogram", label: "Ideogram", hint: "Skvělé pro typografii a loga" },
+              { value: "nano-banana", label: "Nano Banana 2", hint: "Rychlý a efektivní" },
               { value: "gpt-image", label: "GPT Image", hint: "OpenAI image generation" },
             ]}
           />
@@ -93,9 +91,7 @@ const ImageStudio = () => {
 };
 
 const modelLabels: Record<ImageModel, string> = {
-  flux: "FLUX 1.1 Pro",
-  imagen: "Imagen 4",
-  ideogram: "Ideogram",
+  "nano-banana": "Nano Banana 2",
   "gpt-image": "GPT Image",
 };
 

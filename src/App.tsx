@@ -32,7 +32,6 @@ import CookiesPage from "./pages/CookiesPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
-import QuickFunctionResultPage from "./pages/QuickFunctionResultPage";
 import DocumentationPage from "./pages/DocumentationPage";
 import MarketplaceSharedPost from "./pages/MarketplaceSharedPost";
 import MarketplaceAnalysisDetail from "./pages/MarketplaceAnalysisDetail";
@@ -133,7 +132,6 @@ function App() {
               <Route path="/soukromi" element={<PrivacyPage />} />
               <Route path="/podminky" element={<TermsPage />} />
               <Route path="/dashboard/*" element={<DashboardPage />} />
-              <Route path="/quick-function-result/:id" element={<QuickFunctionResultPage />} />
               <Route path="/dokumentace" element={<DocumentationPage />} />
               <Route path="/marketplace/post/:id" element={<MarketplaceSharedPost />} />
               <Route path="/marketplace/shared/:shareToken" element={<MarketplaceSharedPost />} />

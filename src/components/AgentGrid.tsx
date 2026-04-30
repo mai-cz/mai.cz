@@ -250,7 +250,7 @@ const AgentGrid = () => {
 
   const handleTryQuickFunction = (functionId: string) => {
     if (user) {
-      navigate('/dashboard/rychle-funkce');
+      navigate('/dashboard/studio');
     } else {
       setIsAuthModalOpen(true);
       setShowRegistrationForm(false);

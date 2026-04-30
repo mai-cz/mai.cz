@@ -70,17 +70,13 @@ interface HistoryPageProps {
   quickFunctionHistory: QuickFunctionHistory[];
   isLoadingActivities: boolean;
   isLoadingHistory: boolean;
-  setSelectedHistoryItem: (item: QuickFunctionHistory | null) => void;
-  setIsDetailModalOpen: (open: boolean) => void;
 }
 
 const HistoryPage = ({
   userActivities,
   quickFunctionHistory,
   isLoadingActivities,
-  isLoadingHistory,
-  setSelectedHistoryItem,
-  setIsDetailModalOpen
+  isLoadingHistory
 }: HistoryPageProps) => {
   const [activeHistoryTab, setActiveHistoryTab] = useState("activities");
   const { toast } = useToast();

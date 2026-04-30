@@ -120,7 +120,7 @@ const VehicleListingsPage: React.FC<VehicleListingsPageProps> = ({ onCreateNew }
         listingId: listing.id
       }))
     });
-    navigate(`/dashboard/rychle-funkce?${params.toString()}`);
+    navigate('/dashboard/studio');
   };
 
   const handleView = (listing: VehicleListing) => {

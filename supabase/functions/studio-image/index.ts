@@ -11,7 +11,7 @@ const STORAGE_BUCKET = "studio-outputs";
 const CREDIT_COST_PER_IMAGE = 5;
 const MAX_COUNT = 4;
 
-type ModelId = "flux" | "imagen" | "ideogram" | "gpt-image";
+type ModelId = "nano-banana" | "gpt-image";
 type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3";
 
 interface RequestBody {
@@ -26,16 +26,12 @@ interface RequestBody {
 }
 
 const modelLabels: Record<ModelId, string> = {
-  flux: "FLUX 1.1 Pro",
-  imagen: "Imagen 4",
-  ideogram: "Ideogram",
+  "nano-banana": "Nano Banana 2",
   "gpt-image": "GPT Image",
 };
 
 const falModelPaths: Record<Exclude<ModelId, "gpt-image">, string> = {
-  flux: "fal-ai/flux-pro/v1.1",
-  imagen: "fal-ai/imagen4/preview",
-  ideogram: "fal-ai/ideogram/v2",
+  "nano-banana": "fal-ai/nano-banana-2",
 };
 
 const falImageSize: Record<AspectRatio, string> = {
@@ -90,7 +86,7 @@ serve(async (req: Request) => {
       return errorResponse("Prompt nesmí být prázdný", 400);
     }
 
-    const model: ModelId = (body.input_data?.model as ModelId) || "flux";
+    const model: ModelId = (body.input_data?.model as ModelId) || "nano-banana";
     const aspect: AspectRatio = (body.input_data?.aspect as AspectRatio) || "1:1";
     const requestedCount = Math.max(1, Math.min(body.input_data?.count ?? 1, MAX_COUNT));
     const usedBrand = !!body.used_brand;
