@@ -54,6 +54,7 @@ export interface MenuItem {
   icon: any;
   description: string;
   path: string;
+  color?: string;
 }
 
 export interface UserOnboardingData {

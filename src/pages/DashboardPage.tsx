@@ -355,34 +355,16 @@ const DashboardPage = () => {
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-full -mr-16 -mt-16 pointer-events-none"></div>
           <div className="absolute bottom-20 left-0 w-24 h-24 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 rounded-full -ml-12 pointer-events-none"></div>
           
-          <div className={cn(
-            "flex-shrink-0 border-b border-gray-200 dark:border-gray-800 transition-all duration-300 relative z-10",
-            isSidebarCollapsed ? "px-4 py-6" : "px-6 py-6"
-          )}>
-            {!isSidebarCollapsed ? (
-              <>
-                <h1 className="text-lg font-semibold text-gray-950 dark:text-white tracking-[-0.01em]">Dashboard</h1>
-                <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 font-normal">AI Agenti a nástroje</p>
-              </>
-            ) : (
-              <div className="flex justify-center">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center shadow-sm">
-                  <Brain className="h-4 w-4 text-white dark:text-gray-900" />
-                </div>
-              </div>
-            )}
-          </div>
-
-          <nav className="flex-1 px-3 py-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent relative z-10">
-            <div className="space-y-6">
+          <nav className="flex-1 px-3 pt-6 pb-6 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent relative z-10">
+            <div className="space-y-8">
               {menuSections.map((section) => (
                 <div key={section.title}>
                   {!isSidebarCollapsed && (
-                    <h2 className="text-[10px] font-semibold text-gray-500 dark:text-gray-500 mb-2 px-3 uppercase tracking-wider">
+                    <h2 className="text-[11px] font-bold text-gray-500 dark:text-gray-500 mb-3 px-3 uppercase tracking-[0.08em]">
                       {section.title}
                     </h2>
                   )}
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {section.items.map((item) => {
                       const isActive = getCurrentPath(location.pathname) === item.id;
                       return (
@@ -390,25 +372,35 @@ const DashboardPage = () => {
                           key={item.id}
                           to={item.path}
                           className={cn(
-                            "group flex items-center gap-3 rounded-lg text-left transition-all duration-200",
-                            isSidebarCollapsed ? "px-3 py-2.5 justify-center" : "px-3 py-2",
+                            "group relative flex items-center gap-3 rounded-xl text-left transition-all duration-200",
+                            isSidebarCollapsed ? "px-3 py-3 justify-center" : "px-3 py-2.5",
                             isActive
-                              ? "bg-white dark:bg-gray-800 text-gray-950 dark:text-white shadow-sm border border-gray-200 dark:border-gray-700"
-                              : "text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-800/50"
+                              ? "bg-gradient-to-br from-white to-gray-50/50 dark:from-gray-800 dark:to-gray-800/50 text-gray-950 dark:text-white shadow-md shadow-gray-200/50 dark:shadow-black/20"
+                              : "text-gray-700 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-gray-800/40 hover:shadow-sm"
                           )}
                           onMouseEnter={() => handleMenuHover(item.id)}
                           title={isSidebarCollapsed ? item.label : undefined}
                         >
-                          <item.icon className={cn(
-                            "h-[18px] w-[18px] flex-shrink-0 transition-colors",
+                          {isActive && (
+                            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-gradient-to-b from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 rounded-r-full" />
+                          )}
+                          <div className={cn(
+                            "flex items-center justify-center rounded-lg transition-all duration-200",
                             isActive 
-                              ? "text-gray-950 dark:text-white" 
-                              : "text-gray-400 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
-                          )} />
+                              ? "w-9 h-9 bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-700 dark:to-gray-600 shadow-inner"
+                              : "w-9 h-9"
+                          )}>
+                            <item.icon className={cn(
+                              "h-5 w-5 flex-shrink-0 transition-all duration-200",
+                              isActive 
+                                ? item.color || "text-gray-950 dark:text-white"
+                                : item.color || "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200"
+                            )} />
+                          </div>
                           {!isSidebarCollapsed && (
                             <span className={cn(
-                              "text-[13px] transition-colors",
-                              isActive ? "font-semibold" : "font-normal"
+                              "text-sm transition-all duration-200",
+                              isActive ? "font-semibold" : "font-medium"
                             )}>{item.label}</span>
                           )}
                         </Link>
