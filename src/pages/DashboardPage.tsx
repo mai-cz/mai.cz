@@ -93,7 +93,6 @@ const TextStudio = lazy(() => import("@/components/studio/text/TextStudio"));
 const ImageStudio = lazy(() => import("@/components/studio/image/ImageStudio"));
 const VideoStudio = lazy(() => import("@/components/studio/video/VideoStudio"));
 const MyDataPage = lazy(() => import("@/components/dashboard/MyDataPage"));
-const BrandMemoryPage = lazy(() => import("@/components/dashboard/BrandMemoryPage"));
 const GuidesPage = lazy(() => import("@/components/dashboard/GuidesPage"));
 const SubscriptionPage = lazy(() => import("@/components/dashboard/SubscriptionPage"));
 const CommunityPage = lazy(() => import("@/components/dashboard/CommunityPage"));
@@ -247,18 +246,19 @@ const DashboardPage = () => {
     const loadPageData = async () => {
       switch (currentPath) {
         case "moje-data":
-          // Data načti postupně, ne všechno najednou
-          if (uploadedFiles.length === 0 && !isLoadingFiles) {
+          // **FIX**: Vždy načti data při změně cesty nebo při mountu, bez ohledu na délku pole
+          // Podmínka je nyní jen na loading state, aby se nepřepisovala data během načítání
+          if (!isLoadingFiles) {
             loadUserFiles(user.id).catch(console.error);
           }
           // URL a texty s mírným zpožděním
           setTimeout(() => {
-            if (userUrls.length === 0 && !isLoadingUrls) {
+            if (!isLoadingUrls) {
               loadUserUrls(user.id).catch(console.error);
             }
           }, 200);
           setTimeout(() => {
-            if (userTexts.length === 0 && !isLoadingTexts) {
+            if (!isLoadingTexts) {
               loadUserTexts(user.id).catch(console.error);
             }
           }, 400);
@@ -509,37 +509,7 @@ const DashboardPage = () => {
                 <Route path="rychle-funkce/*" element={<Navigate to="/dashboard/studio" replace />} />
                 <Route path="moje-data" element={
                   <Suspense fallback={<PageSuspenseLoading message="Načítám vaše data..." />}>
-                    <MyDataPage 
-                      uploadedFiles={uploadedFiles}
-                      userUrls={userUrls}
-                      userTexts={userTexts}
-                      urlInput={urlInput}
-                      textInput={textInput}
-                      uploadProgress={uploadProgress}
-                      isUploading={isUploading}
-                      isLoadingFiles={isLoadingFiles}
-                      isLoadingUrls={isLoadingUrls}
-                      isLoadingTexts={isLoadingTexts}
-                      isSavingUrl={isSavingUrl}
-                      isSavingText={isSavingText}
-                      setUrlInput={setUrlInput}
-                      setTextInput={setTextInput}
-                      handleUrlSubmit={handleUrlSubmit}
-                      handleTextSubmit={handleTextSubmit}
-                      handleFileUpload={handleFileUpload}
-                      downloadFile={downloadFile}
-                      deleteFile={deleteFile}
-                      deleteUrl={deleteUrl}
-                      deleteText={deleteText}
-                      formatFileSize={formatFileSize}
-                      getFileIcon={getFileIcon}
-                      updateText={updateText}
-                    />
-                  </Suspense>
-                } />
-                <Route path="moje-znacka" element={
-                  <Suspense fallback={<PageSuspenseLoading message="Načítám Moji Značku..." />}>
-                    <BrandMemoryPage />
+                    <MyDataPage />
                   </Suspense>
                 } />
                 <Route path="navody" element={

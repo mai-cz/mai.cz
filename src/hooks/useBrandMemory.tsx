@@ -236,6 +236,35 @@ export function useBrandMemory() {
     }
   }, [user?.id]);
 
+  // Získej full context pro test chat
+  const getFullContext = useCallback(async () => {
+    if (!user?.id) return null;
+
+    try {
+      // Načti všechna data
+      const [filesRes, urlsRes, textsRes, personalizationRes] = await Promise.all([
+        supabase.from('user_files').select('*').eq('user_id', user.id),
+        supabase.from('user_urls').select('*').eq('user_id', user.id),
+        supabase.from('user_texts').select('*').eq('user_id', user.id),
+        supabase.from('user_onboarding')
+          .select('business_type, communication_style, target_customers')
+          .eq('user_id', user.id)
+          .maybeSingle()
+      ]);
+
+      return {
+        files: filesRes.data || [],
+        urls: urlsRes.data || [],
+        texts: textsRes.data || [],
+        brandContext: brandContext,
+        personalization: personalizationRes.data
+      };
+    } catch (err) {
+      console.error('Error getting full context:', err);
+      return null;
+    }
+  }, [user?.id, brandContext]);
+
   return {
     brandContext,
     loading,
@@ -246,6 +275,7 @@ export function useBrandMemory() {
     generateBrandProfile,
     deleteBrandContext,
     analyzeImage,
+    getFullContext,
     // Helper hodnoty
     hasBrandContext: !!brandContext,
     hasAnalyzedProfile: !!(brandContext?.tone_summary && brandContext?.keywords?.length > 0),

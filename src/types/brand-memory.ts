@@ -33,6 +33,9 @@ export interface UserBrandContext {
   competitive_positioning?: string;
   // Výsledek analýzy
   analysis_result?: any;
+  // Nové - auto-detekce typu profilu
+  profile_type?: 'personal' | 'business' | 'auto_detected';
+  auto_detected_from?: string;
   created_at: string;
   updated_at: string;
 }
@@ -146,4 +149,57 @@ export const CTA_STYLES = [
 ] as const;
 
 export type ToneOption = typeof TONE_OPTIONS[number];
-export type CTAStyle = typeof CTA_STYLES[number]; 
+export type CTAStyle = typeof CTA_STYLES[number];
+
+// Nové typy pro unified MyData stránku
+export interface UnifiedDataContext {
+  profile_type: 'personal' | 'business' | 'auto_detected';
+  auto_detected_from?: string;
+  files: UploadedDocument[];
+  images: UploadedImage[];
+  urls: Array<{
+    id: string;
+    url: string;
+    title?: string;
+    content?: string;
+  }>;
+  texts: Array<{
+    id: string;
+    content: string;
+    title?: string;
+  }>;
+  brand_analysis?: BrandAnalysisResult;
+  personalization?: {
+    business_type?: string;
+    communication_style?: string;
+    target_customers?: string;
+  };
+}
+
+// Typy pro Test Chat
+export interface TestChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  sources?: string[];
+}
+
+export interface DataContextChatRequest {
+  user_id: string;
+  message: string;
+  conversation_history?: Array<{role: string, content: string}>;
+}
+
+export interface DataContextChatResponse {
+  success: boolean;
+  response: string;
+  context_used: {
+    files_count: number;
+    urls_count: number;
+    texts_count: number;
+    has_profile: boolean;
+    has_personalization: boolean;
+  };
+  error?: string;
+} 

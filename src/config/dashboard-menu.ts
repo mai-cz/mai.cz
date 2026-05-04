@@ -55,17 +55,10 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         id: "my-data",
-        label: "Moje Paměť",
+        label: "Moje Data",
         icon: Database,
-        description: "Správa souborů a dat",
+        description: "Nahrát data a personalizovat AI",
         path: "/dashboard/moje-data"
-      },
-      {
-        id: "moje-znacka",
-        label: "Moje Značka",
-        icon: Sparkles,
-        description: "Personalizace značky pro AI",
-        path: "/dashboard/moje-znacka"
       }
     ]
   },
