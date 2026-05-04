@@ -206,7 +206,7 @@ const platformFeatures = [
     detail: "Agent se naučí z vašich materiálů a bude odpovídat ve vašem stylu. Postupně si vybudujete vlastní knowledge base.",
     color: "from-orange-500 to-red-500",
     link: "/dashboard",
-    screenshot: "/platforma-moje-data.png"
+    screenshot: "/platforma-moje-data-new.png"
   },
   {
     icon: Users,
