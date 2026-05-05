@@ -41,6 +41,7 @@ export class DatabaseSync {
             .from('bazos_listings')
             .update({
               last_seen_at: new Date().toISOString(),
+              url: listing.url, // Aktualizuj i URL (pro případ opravy)
               title: listing.title,
               description: listing.description,
               price: listing.price,

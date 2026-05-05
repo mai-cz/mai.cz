@@ -35,7 +35,13 @@ Deno.serve(async (req: Request) => {
       const scraper = new BazosScraper(openrouterApiKey);
       const dbSync = new DatabaseSync(supabaseUrl, supabaseServiceKey);
 
-      const scrapeResult = await scraper.scrapePCCategory(1);
+      // Get pages parameter from URL (default 1, max 50)
+      const pagesParam = url.searchParams.get('pages');
+      const maxPages = Math.max(1, Math.min(50, parseInt(pagesParam || '1')));
+      
+      console.log(`Scraping ${maxPages} pages...`);
+
+      const scrapeResult = await scraper.scrapePCCategory(maxPages);
       
       console.log(`Scraping completed: ${scrapeResult.listings.length} listings found`);
       console.log(`Pages scraped: ${scrapeResult.pages_scraped}`);

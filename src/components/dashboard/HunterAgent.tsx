@@ -7,9 +7,12 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
 import { 
   Package, Play, RefreshCw, Search, TrendingUp, 
-  Clock, ExternalLink, MapPin, Eye, Image as ImageIcon, Loader2
+  Clock, ExternalLink, MapPin, Eye, Image as ImageIcon, Loader2, Settings, ChevronDown
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface HunterAgentProps {
   agentSlug: string;
@@ -38,6 +41,8 @@ const HunterAgent: React.FC<HunterAgentProps> = ({ agentSlug, onBack }) => {
   const [isScanning, setIsScanning] = useState(false);
   const [listings, setListings] = useState<BazosListing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [maxPages, setMaxPages] = useState(1);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [stats, setStats] = useState({
     total: 0,
     today: 0,
@@ -90,7 +95,7 @@ const HunterAgent: React.FC<HunterAgentProps> = ({ agentSlug, onBack }) => {
     setIsScanning(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/hunter-agent?action=scrape`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/hunter-agent?action=scrape&pages=${maxPages}`,
         {
           method: 'POST',
           headers: {
@@ -176,6 +181,46 @@ const HunterAgent: React.FC<HunterAgentProps> = ({ agentSlug, onBack }) => {
 
           {/* Dashboard Tab */}
           <TabsContent value="dashboard" className="space-y-6">
+            {/* Advanced Settings */}
+            <Collapsible open={showAdvanced} onOpenChange={setShowAdvanced}>
+              <Card>
+                <CardHeader>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="ghost" className="w-full justify-between p-0 hover:bg-transparent">
+                      <div className="flex items-center gap-2">
+                        <Settings className="w-4 h-4" />
+                        <CardTitle className="text-base">Nastavení skenování</CardTitle>
+                      </div>
+                      <ChevronDown className={`w-4 h-4 transition-transform ${showAdvanced ? 'rotate-180' : ''}`} />
+                    </Button>
+                  </CollapsibleTrigger>
+                </CardHeader>
+                <CollapsibleContent>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="maxPages" className="text-sm font-medium">
+                          Počet stránek ke skenování
+                        </Label>
+                        <Input
+                          id="maxPages"
+                          type="number"
+                          min="1"
+                          max="50"
+                          value={maxPages}
+                          onChange={(e) => setMaxPages(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
+                          className="mt-2"
+                        />
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                          Každá stránka obsahuje ~20 inzerátů. Doporučeno: 1-20 stránek.
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </CollapsibleContent>
+              </Card>
+            </Collapsible>
+
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
@@ -351,8 +396,30 @@ const HunterAgent: React.FC<HunterAgentProps> = ({ agentSlug, onBack }) => {
                               </div>
                               <div className="text-right flex-shrink-0">
                                 {listing.price && (
-                                  <div className="text-2xl font-bold text-gray-950 dark:text-white">
-                                    {listing.price.toLocaleString()} Kč
+                                  <div>
+                                    <div className="text-2xl font-bold text-gray-950 dark:text-white">
+                                      {listing.price.toLocaleString()} Kč
+                                    </div>
+                                    {listing.raw_data?.price_rating && (
+                                      <div className="mt-1">
+                                        {listing.raw_data.price_rating === 'good' && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <TrendingUp className="w-3 h-3" />
+                                            Výhodná cena
+                                          </span>
+                                        )}
+                                        {listing.raw_data.price_rating === 'average' && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            Průměrná cena
+                                          </span>
+                                        )}
+                                        {listing.raw_data.price_rating === 'high' && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                            Vyšší cena
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                               </div>
