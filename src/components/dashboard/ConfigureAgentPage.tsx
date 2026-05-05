@@ -40,6 +40,7 @@ import AnalytikAgent from "./AnalytikAgent";
 import WebareAgent from "./WebareAgent";
 import SalesAgent from "./SalesAgent";
 import LeadsAgent from "./LeadsAgent";
+import HunterAgent from "./HunterAgent";
 
 
 interface Agent {
@@ -287,6 +288,16 @@ const ConfigureAgentPage = () => {
       if (agent && agent.slug === 'monstera') {
     return (
       <MarketplaceProdejceAgent 
+        agentSlug={agent.slug}
+        onBack={() => navigate("/dashboard/vytvorit-agenta")}
+      />
+    );
+  }
+
+  // Speciální handling pro Hunter Agenta
+  if (agent && agent.slug === 'hunter') {
+    return (
+      <HunterAgent 
         agentSlug={agent.slug}
         onBack={() => navigate("/dashboard/vytvorit-agenta")}
       />

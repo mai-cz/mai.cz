@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bot, Sparkles, Brain, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, Lock, ArrowRight } from "lucide-react";
+import { Bot, Sparkles, Brain, Grid3X3, BarChart3, Target, Headphones, ShoppingCart, Megaphone, Lock, ArrowRight, Package } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -228,11 +228,13 @@ const CreateAgentPage = () => {
            agent.name === "AI Webař" ||
            agent.name === "AI Sales Agent" ||
            agent.name === "AI Leads" ||
+           agent.name === "AI Hunter" ||
            agent.slug === "ai-grafik" ||
            agent.slug === "analytik" ||
            agent.slug === "webare" ||
            agent.slug === "sales" ||
-           agent.slug === "ai-leads";
+           agent.slug === "ai-leads" ||
+           agent.slug === "hunter";
   };
 
   const AgentTile = ({ agent }: { agent: Agent }) => {
@@ -300,6 +302,8 @@ const CreateAgentPage = () => {
                   alt="Monstera Agent" 
                   className="w-full h-full object-cover"
                 />
+              ) : agent.name === "AI Hunter" || agent.slug === "hunter" ? (
+                <Package className="w-6 h-6 text-white dark:text-gray-900" />
               ) : agent.name === "Reality a Auto Asistent" ? (
                 <img 
                   src="/automoto-agent.png" 

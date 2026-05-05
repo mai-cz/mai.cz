@@ -206,7 +206,7 @@ ${fullContext.length === 0 ? '\n⚠️ UPOZORNĚNÍ: Uživatel ještě nenahrál
         'X-Title': 'Mai.cz Data Context Chat'
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.0-flash-exp:free',
+        model: 'google/gemini-3-flash-preview',
         messages: messages,
         max_tokens: 2000,
         temperature: 0.7,
