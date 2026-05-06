@@ -48,7 +48,7 @@ const TermsPage = () => {
                   </p>
                   
                   <p className="text-[13px] text-gray-500 dark:text-gray-500">
-                    Poslední aktualizace: 3. dubna 2026
+                    Poslední aktualizace: 6. května 2026
                   </p>
                 </div>
               </div>
@@ -380,7 +380,119 @@ const TermsPage = () => {
                   </div>
                 </section>
 
-                {/* Section 4: Vyloučení odpovědnosti */}
+                {/* Section 4: Platební podmínky */}
+                <section className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg p-6 sm:p-8 shadow-sm border border-gray-200/80 dark:border-gray-800/80">
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="w-10 h-10 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center flex-shrink-0">
+                      <Gavel className="h-5 w-5 text-white dark:text-gray-900" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.02em]">
+                        4. Platební podmínky a licence
+                      </h2>
+                      <p className="text-[13px] text-gray-600 dark:text-gray-400">Ceník, platby a užívací práva</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4 text-[14px] text-gray-700 dark:text-gray-300 leading-relaxed">
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.1 Cenové plány a fakturace</h3>
+                      <p>
+                        Služby poskytujeme ve <strong className="text-gray-950 dark:text-white">Free</strong> (zdarma) a <strong className="text-gray-950 dark:text-white">Premium</strong> (placených) verzích. Aktuální ceník je dostupný na webu.
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Ceny jsou uvedeny v CZK včetně DPH (21%)</li>
+                        <li>• Placené služby jsou fakturovány měsíčně nebo ročně předem</li>
+                        <li>• Platba probíhá bezpečnou platební bránou třetí strany</li>
+                        <li>• Fakturu obdržíte e-mailem do 3 pracovních dnů</li>
+                        <li>• Automatické prodloužení předplatného (lze vypnout v nastavení)</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.2 Odstoupení od smlouvy (spotřebitelé)</h3>
+                      <p>
+                        Spotřebitelé mají právo odstoupit od smlouvy do <strong className="text-gray-950 dark:text-white">14 dnů</strong> od uzavření bez udání důvodu (§1829 občanského zákoníku).
+                      </p>
+                      <p className="mt-2 text-[13px] bg-yellow-50 dark:bg-yellow-950/30 p-3 rounded-lg border border-yellow-200 dark:border-yellow-900">
+                        <strong className="text-gray-950 dark:text-white">Výjimka:</strong> Pokud začnete používat placenou službu před uplynutím 14 dní a výslovně s tím souhlasíte, ztrácíte právo na odstoupení (§1837 písm. l) občanského zákoníku).
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.3 Zrušení a vrácení peněz</h3>
+                      <p>Měsíční předplatné:</p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Lze zrušit kdykoliv v nastavení účtu</li>
+                        <li>• Zrušení nabude účinnosti ke konci aktuálního fakturačního období</li>
+                        <li>• Nevracíme poměrnou část za nevyužité dny v běžícím období</li>
+                      </ul>
+                      <p className="mt-3">Roční předplatné:</p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Lze zrušit do 30 dnů s vrácením poměrné části (mimo první 14 dní)</li>
+                        <li>• Po 30 dnech není možné vrácení peněz</li>
+                        <li>• Služby zůstávají aktivní do konce zaplaceného období</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.4 Licence k používání služeb</h3>
+                      <p>
+                        Poskytujeme vám <strong className="text-gray-950 dark:text-white">nevýhradní, nepřenosnou, odvolatelnou licenci</strong> k používání platformy v souladu s těmito podmínkami a zvoleným tarifem.
+                      </p>
+                      <p className="mt-2">Co <strong className="text-gray-950 dark:text-white">můžete</strong>:</p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>✓ Používat služby pro osobní nebo komerční účely</li>
+                        <li>✓ Vytvářet a ukládat AI výstupy</li>
+                        <li>✓ Sdílet AI výstupy s ostatními (vaše odpovědnost)</li>
+                        <li>✓ Používat API v rámci limitu vašeho tarifu</li>
+                      </ul>
+                      <p className="mt-2">Co <strong className="text-gray-950 dark:text-white">nesmíte</strong>:</p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>✗ Vytvářet konkurenční AI platformu</li>
+                        <li>✗ Provádět reverzní inženýrství</li>
+                        <li>✗ Prodávat nebo sublicencovat přístup třetím stranám</li>
+                        <li>✗ Obcházet technická omezení nebo limity</li>
+                        <li>✗ Extrahovat data pro trénování vlastních AI modelů</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.5 Vlastnictví AI výstupů</h3>
+                      <p>
+                        <strong className="text-gray-950 dark:text-white">Vstupní obsah:</strong> Zůstává vaším výhradním vlastnictvím.
+                      </p>
+                      <p className="mt-2">
+                        <strong className="text-gray-950 dark:text-white">AI výstupy:</strong> Převádíme na vás všechna práva k výstupům generovaným na základě vašich vstupů, pokud:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Dodržujete tyto podmínky</li>
+                        <li>• Výstupy neporušují práva třetích stran</li>
+                        <li>• Máte aktivní předplatné (u placených funkcí)</li>
+                      </ul>
+                      <p className="mt-2 text-[13px] bg-blue-50 dark:bg-blue-950/30 p-3 rounded-lg border border-blue-200 dark:border-blue-900">
+                        <strong className="text-gray-950 dark:text-white">Upozornění:</strong> AI výstupy mohou být podobné výstupům jiných uživatelů. Nemůžeme zaručit jedinečnost nebo ochrannou způsobilost obsahu.
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.6 Změny cen</h3>
+                      <p>
+                        Vyhrazujeme si právo změnit ceny s <strong className="text-gray-950 dark:text-white">30denní předchozí notifikací</strong>. Změny se vztahují:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Na nové předplatné okamžitě</li>
+                        <li>• Na stávající měsíční předplatné od příštího fakturačního období</li>
+                        <li>• Na roční předplatné až po skončení ročního závazku</li>
+                      </ul>
+                      <p className="mt-2">
+                        Pokud nesouhlasíte se změnou, můžete předplatné zrušit před nabytím účinnosti nové ceny.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Section 5: Vyloučení odpovědnosti */}
                 <section className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg p-6 sm:p-8 shadow-sm border border-gray-200/80 dark:border-gray-800/80">
                   <div className="flex items-start gap-4 mb-6">
                     <div className="w-10 h-10 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center flex-shrink-0">
@@ -388,7 +500,7 @@ const TermsPage = () => {
                     </div>
                     <div>
                       <h2 className="text-xl sm:text-2xl font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.02em]">
-                        4. Omezení odpovědnosti
+                        5. Omezení odpovědnosti
                       </h2>
                       <p className="text-[13px] text-gray-600 dark:text-gray-400">Rozsah a limity naší odpovědnosti</p>
                     </div>
@@ -396,71 +508,124 @@ const TermsPage = () => {
                   
                   <div className="space-y-4 text-[14px] text-gray-700 dark:text-gray-300 leading-relaxed">
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.1 Služby "tak jak jsou"</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.1 Služby "tak jak jsou" a SLA</h3>
                       <p>
-                        Služby poskytujeme v jejich <strong className="text-gray-950 dark:text-white">aktuálním stavu</strong> ("as is") bez jakýchkoliv výslovných nebo předpokládaných záruk, včetně záruk:
+                        Služby poskytujeme v jejich <strong className="text-gray-950 dark:text-white">aktuálním stavu</strong> ("as is") s cílem dosáhnout dostupnosti <strong className="text-gray-950 dark:text-white">99,5% ročně</strong> (mimo plánovanou údržbu). Nevylučujeme však:
                       </p>
                       <ul className="mt-2 space-y-1 ml-4 text-[13px]">
-                        <li>• Nepřetržité dostupnosti služeb</li>
-                        <li>• Bezchybnosti nebo přesnosti výstupů</li>
-                        <li>• Vhodnosti pro konkrétní účel</li>
-                        <li>• Obchodovatelnosti</li>
+                        <li>• Dočasné výpadky kvůli údržbě (oznámíme 48 hodin předem)</li>
+                        <li>• Technické problémy mimo naši kontrolu</li>
+                        <li>• Omezení rychlosti nebo funkcionality při vysokém zatížení</li>
+                        <li>• Možné nepřesnosti v AI výstupech</li>
                       </ul>
+                      <p className="mt-2 text-[13px]">
+                        Při nedosažení 99,5% dostupnosti v kalendářním měsíci máte nárok na poměrný kredit (ne finanční refundaci).
+                      </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.2 AI generované výstupy</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.2 AI generované výstupy</h3>
                       <p>
-                        AI generované obsahy <strong className="text-gray-950 dark:text-white">mohou obsahovat nepřesnosti, chyby nebo zastaralé informace</strong>. Uživatel je plně odpovědný za:
+                        AI generované obsahy <strong className="text-gray-950 dark:text-white">mohou obsahovat nepřesnosti, chyby, zastaralé informace nebo diskriminační bias</strong>. Uživatel je plně odpovědný za:
                       </p>
                       <ul className="mt-2 space-y-1 ml-4 text-[13px]">
                         <li>✓ Ověření faktické správnosti výstupů</li>
                         <li>✓ Kontrolu právní a etické přijatelnosti</li>
-                        <li>✓ Způsob použití AI výstupů</li>
-                        <li>✓ Důsledky použití AI výstupů</li>
+                        <li>✓ Dodržení autorských práv při použití výstupů</li>
+                        <li>✓ Způsob použití a důsledky použití AI výstupů</li>
+                        <li>✓ Ujištění, že výstupy neporušují práva třetích stran</li>
                       </ul>
                       <p className="mt-2 text-[13px] bg-orange-50 dark:bg-orange-950/30 p-3 rounded-lg border border-orange-200 dark:border-orange-900">
-                        <strong className="text-gray-950 dark:text-white">Upozornění:</strong> AI výstupy nejsou právním, finančním ani zdravotnickým poradenstvím. Pro tyto účely vždy konzultujte odborníka.
+                        <strong className="text-gray-950 dark:text-white">Kritické upozornění:</strong> AI výstupy nejsou právním, finančním, zdravotnickým ani daňovým poradenstvím. Pro tyto účely vždy konzultujte kvalifikovaného odborníka. Neneseme odpovědnost za rozhodnutí učiněná na základě AI výstupů.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.3 Omezení finanční odpovědnosti</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.3 Omezení finanční odpovědnosti</h3>
                       <p>
-                        Náš <strong className="text-gray-950 dark:text-white">maximální závazek za škody</strong> vzniklé v souvislosti s používáním služeb nepřesáhne částku, kterou jste za služby zaplatili v posledních 12 měsících, maximálně však 10 000 Kč.
+                        V maximálním rozsahu povoleném zákonem platí:
+                      </p>
+                      <div className="mt-3 space-y-2 ml-4">
+                        <p className="text-[13px]">
+                          <strong className="text-gray-950 dark:text-white">Pro spotřebitele:</strong> Naše odpovědnost za škodu způsobenou porušením smlouvy nebo nedbalostí je omezena na vyšší z těchto částek:
+                        </p>
+                        <ul className="space-y-1 ml-4 text-[13px]">
+                          <li>• Částka zaplacená za služby v posledních 12 měsících</li>
+                          <li>• 50 000 Kč</li>
+                        </ul>
+                        <p className="text-[13px] mt-2">
+                          <strong className="text-gray-950 dark:text-white">Pro podnikatele:</strong> Maximální náhrada je omezena na částku zaplacenou za služby v posledních 12 měsících, max. 25 000 Kč.
+                        </p>
+                      </div>
+                      <p className="mt-2 text-[13px]">
+                        Tato omezení se <strong className="text-gray-950 dark:text-white">nevztahují</strong> na škody způsobené úmyslně nebo hrubou nedbalostí, ani na újmu na zdraví.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.4 Vyloučení nepřímých škod</h3>
-                      <p>Neneseme odpovědnost za:</p>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.4 Vyloučení nepřímých škod</h3>
+                      <p>V maximálním rozsahu povoleném zákonem neneseme odpovědnost za:</p>
                       <ul className="mt-2 space-y-1 ml-4 text-[13px]">
-                        <li>• Nepřímé nebo následné škody</li>
-                        <li>• Ztrátu zisku nebo příjmů</li>
-                        <li>• Ztrátu dat nebo informací</li>
-                        <li>• Ztrátu obchodních příležitostí</li>
-                        <li>• Poškození dobré pověsti</li>
-                        <li>• Náklady na náhradní služby</li>
+                        <li>• Nepřímé, následné nebo náhodné škody</li>
+                        <li>• Ušlý zisk, ztrátu příjmů nebo obchodních příležitostí</li>
+                        <li>• Ztrátu nebo poškození dat (doporučujeme zálohy)</li>
+                        <li>• Poškození dobré pověsti nebo goodwillu</li>
+                        <li>• Náklady na získání náhradních služeb</li>
+                        <li>• Ztráty vyplývající z rozhodnutí na základě AI výstupů</li>
                       </ul>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.5 Služby třetích stran</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.5 Služby a obsah třetích stran</h3>
                       <p>
-                        Nejsme odpovědní za služby, obsah nebo jednání třetích stran integrovaných do platformy (např. AI poskytovatelé, platební brány, analytické nástroje). Tyto služby se řídí vlastními podmínkami.
+                        Nejsme odpovědní za služby, obsah, dostupnost nebo jednání třetích stran integrovaných do platformy:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• AI poskytovatelé (OpenAI, Anthropic, Google)</li>
+                        <li>• Platební brány a procesory</li>
+                        <li>• Externí API a integrace</li>
+                        <li>• Odkazy na webové stránky třetích stran</li>
+                      </ul>
+                      <p className="mt-2 text-[13px]">
+                        Tyto služby se řídí vlastními podmínkami. Doporučujeme si je přečíst.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">4.6 Vyšší moc</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.6 Vyšší moc a mimořádné události</h3>
                       <p>
-                        Neneseme odpovědnost za neplnění závazků způsobené <strong className="text-gray-950 dark:text-white">vyšší mocí</strong>, včetně přírodních katastrof, kybernetických útoků, výpadků infrastruktury třetích stran nebo legislativních změn.
+                        Neneseme odpovědnost za neplnění závazků způsobené <strong className="text-gray-950 dark:text-white">vyšší mocí nebo mimořádnými událostmi</strong> mimo naši přiměřenou kontrolu:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Přírodní katastrofy, pandemie, válečné konflikty</li>
+                        <li>• Kybernetické útoky, DDoS, ransomware</li>
+                        <li>• Výpadky infrastruktury třetích stran (AWS, hosting, AI API)</li>
+                        <li>• Legislativní změny, vládní nařízení, soudní příkazy</li>
+                        <li>• Stávky, výluky, energetické blackouty</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.7 Reklamace a záruky</h3>
+                      <p>
+                        <strong className="text-gray-950 dark:text-white">Pro spotřebitele:</strong> Máte právo uplatnit reklamaci vad služby do 24 měsíců od uzavření smlouvy (§2165 občanského zákoníku). Reklamaci vyřídíme do 30 dnů.
+                      </p>
+                      <p className="mt-2">
+                        Pokud vada znemožňuje řádné užívání služby, máte právo na:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Bezplatné odstranění vady</li>
+                        <li>• Přiměřenou slevu z ceny</li>
+                        <li>• Odstoupení od smlouvy (při podstatném porušení)</li>
+                      </ul>
+                      <p className="mt-2 text-[13px]">
+                        Reklamace zasílejte na: <strong className="text-gray-950 dark:text-white">agent@mai.cz</strong>
                       </p>
                     </div>
                   </div>
                 </section>
 
-                {/* Section 5: Další ustanovení */}
+                {/* Section 6: Další ustanovení */}
                 <section className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-lg p-6 sm:p-8 shadow-sm border border-gray-200/80 dark:border-gray-800/80">
                   <div className="flex items-start gap-4 mb-6">
                     <div className="w-10 h-10 rounded-lg bg-gray-900 dark:bg-white flex items-center justify-center flex-shrink-0">
@@ -468,7 +633,7 @@ const TermsPage = () => {
                     </div>
                     <div>
                       <h2 className="text-xl sm:text-2xl font-semibold text-gray-950 dark:text-white mb-2 tracking-[-0.02em]">
-                        5. Závěrečná ustanovení
+                        6. Závěrečná ustanovení
                       </h2>
                       <p className="text-[13px] text-gray-600 dark:text-gray-400">Právní rámec a kontaktní informace</p>
                     </div>
@@ -476,77 +641,141 @@ const TermsPage = () => {
                   
                   <div className="space-y-4 text-[14px] text-gray-700 dark:text-gray-300 leading-relaxed">
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.1 Ukončení služeb</h3>
-                      <p>Můžeme ukončit poskytování služeb nebo váš účet v případě:</p>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.1 Ukončení služeb</h3>
+                      <p>
+                        <strong className="text-gray-950 dark:text-white">Vámi:</strong> Můžete kdykoliv zrušit účet v nastavení nebo kontaktováním podpory. Zrušení nabude účinnosti ke konci fakturačního období.
+                      </p>
+                      <p className="mt-2">
+                        <strong className="text-gray-950 dark:text-white">Námi:</strong> Můžeme ukončit nebo pozastavit váš účet v těchto případech:
+                      </p>
                       <ul className="mt-2 space-y-1 ml-4 text-[13px]">
-                        <li>• Porušení těchto podmínek</li>
-                        <li>• Podezření na zneužití služeb</li>
-                        <li>• Neaktivity účtu po dobu delší než 24 měsíců</li>
-                        <li>• Ukončení provozu platformy (s 90denní výpovědní lhůtou)</li>
+                        <li>• Porušení těchto podmínek nebo zákona (okamžitě bez náhrady)</li>
+                        <li>• Opakované podezření na zneužití služeb (po upozornění)</li>
+                        <li>• Neuhrazení platby po dobu 30 dnů (pozastavení)</li>
+                        <li>• Neaktivita účtu po dobu delší než 24 měsíců (s upozorněním 30 dnů předem)</li>
+                        <li>• Ukončení provozu platformy (s 90denní výpovědní lhůtou a poměrným vrácením peněz)</li>
                       </ul>
                       <p className="mt-2">
-                        Při ukončení máte právo na <strong className="text-gray-950 dark:text-white">export vašich dat</strong> do 30 dnů od ukončení.
+                        Při ukončení máte právo na <strong className="text-gray-950 dark:text-white">export vašich dat</strong> do 30 dnů. Po této lhůtě můžeme data trvale smazat.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.2 Duševní vlastnictví</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.2 Duševní vlastnictví</h3>
                       <p>
-                        Veškerá práva k platformě, včetně designu, kódu, ochranných známek a obsahu, zůstávají naším výhradním vlastnictvím.
+                        <strong className="text-gray-950 dark:text-white">Platforma MAI.cz:</strong> Veškerá práva k platformě, včetně zdrojového kódu, designu, uživatelského rozhraní, log, ochranných známek ("MAI", "MAI.cz"), dokumentace a marketingového obsahu, jsou naším výhradním vlastnictvím a jsou chráněny:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• Autorským zákonem č. 121/2000 Sb.</li>
+                        <li>• Zákonem o ochranných známkách č. 441/2003 Sb.</li>
+                        <li>• Mezinárodními úmluvami (Bernská, WIPO)</li>
+                      </ul>
+                      <p className="mt-2">
+                        <strong className="text-gray-950 dark:text-white">Váš obsah:</strong> Zachováváte si všechna práva k obsahu, který na platformu nahrajete. Poskytujete nám pouze omezenou licenci k jeho zpracování za účelem poskytování služeb.
                       </p>
                       <p className="mt-2">
-                        <strong className="text-gray-950 dark:text-white">AI výstupy:</strong> Máte právo používat AI generované výstupy pro vaše obchodní i osobní účely, pokud neporušují práva třetích stran a tyto podmínky.
+                        <strong className="text-gray-950 dark:text-white">AI výstupy:</strong> Převádíme na vás všechna práva k AI generovaným výstupům vytvořeným na základě vašich vstupů, pokud:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>✓ Dodržujete tyto podmínky</li>
+                        <li>✓ Máte aktivní předplatné (u placených funkcí)</li>
+                        <li>✓ Výstupy neporušují práva třetích stran</li>
+                      </ul>
+                      <p className="mt-2 text-[13px] bg-yellow-50 dark:bg-yellow-950/30 p-3 rounded-lg border border-yellow-200 dark:border-yellow-900">
+                        <strong className="text-gray-950 dark:text-white">Upozornění k AI výstupům:</strong> AI může generovat podobný obsah pro různé uživatele. Nemůžeme zaručit jedinečnost, originalitu ani právní ochrannou způsobilost AI výstupů. Za ověření a právní ochranu výstupů odpovídáte vy.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.3 Rozhodné právo</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.3 Rozhodné právo a jurisdikce</h3>
                       <p>
-                        Tyto podmínky se řídí <strong className="text-gray-950 dark:text-white">právem České republiky</strong> a právními předpisy Evropské unie, zejména:
+                        Tyto podmínky se řídí a vykládají v souladu s <strong className="text-gray-950 dark:text-white">právním řádem České republiky</strong> a právními předpisy Evropské unie, zejména:
                       </p>
                       <ul className="mt-2 space-y-1 ml-4 text-[13px]">
                         <li>• Zákonem č. 89/2012 Sb., občanský zákoník</li>
+                        <li>• Zákonem č. 121/2000 Sb., autorský zákon</li>
                         <li>• Zákonem č. 110/2019 Sb. o zpracování osobních údajů</li>
                         <li>• Nařízením EU 2016/679 (GDPR)</li>
                         <li>• Nařízením EU 2024/1689 (AI Act)</li>
+                        <li>• Nařízením EU 2022/2065 (Digital Services Act)</li>
+                        <li>• Směrnicí 2011/83/EU (spotřebitelská práva)</li>
                       </ul>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.4 Řešení sporů</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.4 Řešení sporů</h3>
                       <p>
-                        Spory budou <strong className="text-gray-950 dark:text-white">přednostně řešeny smírnou cestou</strong>. Pokud nedojde k dohodě, spory budou řešeny u věcně a místně příslušného soudu v Ostravě.
+                        Vyzываme k <strong className="text-gray-950 dark:text-white">přednostnímu řešení sporů smírnou cestou</strong>. Pokud nedojde k dohodě do 30 dnů:
                       </p>
                       <p className="mt-2">
-                        Spotřebitelé mají právo obrátit se na <strong className="text-gray-950 dark:text-white">Českou obchodní inspekci</strong> nebo využít platformu pro řešení sporů online (ODR): https://ec.europa.eu/consumers/odr
+                        <strong className="text-gray-950 dark:text-white">Pro podnikatele:</strong> Věcně a místně příslušný soud v Praze.
                       </p>
+                      <p className="mt-2">
+                        <strong className="text-gray-950 dark:text-white">Pro spotřebitele:</strong> Máte právo obrátit se na:
+                      </p>
+                      <ul className="mt-2 space-y-2 ml-4 text-[13px]">
+                        <li>
+                          • <strong className="text-gray-950 dark:text-white">Českou obchodní inspekci</strong><br />
+                          <span className="text-[12px]">Štěpánská 567/15, 120 00 Praha 2 | www.coi.cz | podatelna@coi.cz</span>
+                        </li>
+                        <li>
+                          • <strong className="text-gray-950 dark:text-white">Online řešení sporů EU (ODR)</strong><br />
+                          <span className="text-[12px]">https://ec.europa.eu/consumers/odr</span>
+                        </li>
+                        <li>
+                          • Místně příslušný soud podle vašeho bydliště
+                        </li>
+                      </ul>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.5 Oddělitelnost ustanovení</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.5 Export kontrola a sankce</h3>
                       <p>
-                        Pokud je některé ustanovení těchto podmínek neplatné nebo nevymahatelné, ostatní ustanovení zůstávají v plné platnosti.
+                        AI technologie podléhají exportním kontrolám. Souhlasíte, že služby nebudete používat:
+                      </p>
+                      <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                        <li>• V zemích pod sankcemi EU nebo USA</li>
+                        <li>• Pro osoby na sankčních seznamech</li>
+                        <li>• Pro účely vývoje zbraní nebo vojenské technologie</li>
+                        <li>• V rozporu s exportními nařízeními ČR a EU</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.6 Oddělitelnost ustanovení</h3>
+                      <p>
+                        Pokud je některé ustanovení těchto podmínek shledáno neplatným, nezákonným nebo nevymahatelným, ostatní ustanovení zůstávají v plné platnosti a účinnosti. Neplatné ustanovení bude nahrazeno platným ustanovením s nejbližším právním a ekonomickým účinkem.
                       </p>
                     </div>
                     
                     <div>
-                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">5.6 Kontakt</h3>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.7 Celá dohoda</h3>
+                      <p>
+                        Tyto podmínky spolu s našimi <strong className="text-gray-950 dark:text-white">Zásadami ochrany osobních údajů</strong> a <strong className="text-gray-950 dark:text-white">Cookie Policy</strong> tvoří úplnou dohodu mezi vámi a Mai Digital s.r.o. ohledně používání služeb a nahrazují všechny předchozí nebo souběžné dohody.
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-medium text-gray-950 dark:text-white mb-2">6.8 Kontakt a podpora</h3>
                       <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg border border-gray-200 dark:border-gray-800">
                         <p className="text-[13px] space-y-1">
-                          <strong className="text-gray-950 dark:text-white block mb-2">Pro otázky nás kontaktujte:</strong>
+                          <strong className="text-gray-950 dark:text-white block mb-2">Pro otázky, podporu nebo právní záležitosti nás kontaktujte:</strong>
                           📧 E-mail: <strong className="text-gray-950 dark:text-white">agent@mai.cz</strong><br />
-                          📞 Telefon: <strong className="text-gray-950 dark:text-white">+420 777 89 69 55</strong><br />
+                          📞 Telefon: <strong className="text-gray-950 dark:text-white">+420 777 89 69 55</strong> (Po-Pá 9-17h)<br />
                           🌐 Web: <strong className="text-gray-950 dark:text-white">https://mai.cz</strong><br />
-                          📍 Adresa: <strong className="text-gray-950 dark:text-white">Školská 660/3, Nové Město, 110 00 Praha</strong>
+                          📍 Sídlo: <strong className="text-gray-950 dark:text-white">Školská 660/3, Nové Město, 110 00 Praha</strong><br />
+                          🏢 IČO: <strong className="text-gray-950 dark:text-white">23980851</strong> | DIČ: CZ23980851<br />
+                          🏦 Společnost zapsaná v OR vedená MS v Praze, odd. C, vl. 425189
                         </p>
                       </div>
                     </div>
 
                     <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
                       <p className="text-[13px] text-gray-700 dark:text-gray-300">
-                        <strong className="text-gray-950 dark:text-white">Datum účinnosti:</strong> 3. dubna 2026<br />
-                        <strong className="text-gray-950 dark:text-white">Verze:</strong> 2.0<br />
-                        <strong className="text-gray-950 dark:text-white">Poslední revize:</strong> Aktualizace v souladu s EU AI Act a DSA
+                        <strong className="text-gray-950 dark:text-white">Datum účinnosti:</strong> 6. května 2026<br />
+                        <strong className="text-gray-950 dark:text-white">Verze:</strong> 3.0<br />
+                        <strong className="text-gray-950 dark:text-white">Poslední revize:</strong> Komplexní aktualizace v souladu s EU AI Act, DSA, spotřebitelskými právy a finančními podmínkami<br />
+                        <strong className="text-gray-950 dark:text-white">Archiv předchozích verzí:</strong> Dostupný na vyžádání
                       </p>
                     </div>
                   </div>

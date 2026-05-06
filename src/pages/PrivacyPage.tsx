@@ -9,7 +9,7 @@ const PrivacyPage = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const lastUpdated = "3. dubna 2026";
+  const lastUpdated = "6. května 2026";
 
   return (
     <>
@@ -120,7 +120,7 @@ const PrivacyPage = () => {
                       <li>Generované odpovědi a výstupy AI</li>
                       <li>Nahraná data (dokumenty, obrázky, soubory)</li>
                       <li>Preference a nastavení AI agentů</li>
-                      <li>Historie konverzací a interakcí</li>
+                      <li>Historie konverzací a interakcí (max. 24 měsíců)</li>
                     </ul>
                   </div>
 
@@ -129,8 +129,23 @@ const PrivacyPage = () => {
                     <ul className="list-disc list-inside space-y-1.5 ml-2">
                       <li>Fakturační údaje (jméno, adresa, IČO, DIČ)</li>
                       <li>Historie plateb a objednávek</li>
-                      <li>Platební údaje (zpracovávány externím poskytovatelem)</li>
+                      <li>Platební údaje (zpracovávány externím poskytovatelem podle PCI DSS)</li>
+                      <li><strong>Neukládáme</strong> kompletní čísla platebních karet (pouze poslední 4 číslice)</li>
                     </ul>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-3">2.5 Cookies a sledovací technologie</h3>
+                    <p className="mb-2">Používáme následující typy cookies:</p>
+                    <ul className="list-disc list-inside space-y-1.5 ml-2">
+                      <li><strong>Nezbytné cookies</strong> - pro fungování platformy (session, autentizace)</li>
+                      <li><strong>Funkční cookies</strong> - pro uložení preferencí a nastavení</li>
+                      <li><strong>Analytické cookies</strong> - pro měření návštěvnosti (Google Analytics) - vyžaduje souhlas</li>
+                      <li><strong>Marketingové cookies</strong> - pro cílenou reklamu - vyžaduje souhlas</li>
+                    </ul>
+                    <p className="mt-2 text-[13px]">
+                      Své preference můžete kdykoliv změnit v nastavení cookies. Bez souhlasu používáme pouze nezbytné cookies.
+                    </p>
                   </div>
                 </div>
               </section>
@@ -210,8 +225,30 @@ const PrivacyPage = () => {
                   <div>
                     <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-3">4.3 Trénování AI modelů</h3>
                     <p>
-                      Vaše konverzace a interakce můžeme použít k vylepšování našich AI modelů, ale pouze s vaším souhlasem. 
-                      Před použitím pro trénování anonymizujeme data a odstraňujeme osobní identifikátory. Můžete kdykoli odvolat souhlas.
+                      Vaše konverzace a interakce můžeme použít k vylepšování našich AI modelů, ale <strong>pouze s vaším výslovným souhlasem</strong>. 
+                    </p>
+                    <ul className="mt-2 list-disc list-inside space-y-1 ml-2 text-[13px]">
+                      <li>Před použitím pro trénování anonymizujeme data</li>
+                      <li>Odstraňujeme všechny osobní identifikátory</li>
+                      <li>Data předáváme AI poskytovatelům v anonymizované formě</li>
+                      <li>Můžete kdykoli odvolat souhlas v nastavení účtu</li>
+                      <li>Po odvolání přestaneme vaše nová data používat (stará anonymizovaná data již nelze odvolat)</li>
+                    </ul>
+                    <p className="mt-2 text-[13px] bg-green-50 dark:bg-green-950/30 p-3 rounded-lg border border-green-200 dark:border-green-900">
+                      <strong>Transparentnost:</strong> Pokud nám nedáte souhlas k trénování, vaše data nebudou použita pro zlepšování AI modelů. Služby budou fungovat stejně dobře.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-3">4.4 Práva dětí a mladistvých</h3>
+                    <p>
+                      Služby jsou určeny osobám starším <strong>16 let</strong>. Děti ve věku 13-16 let mohou platformu používat pouze se souhlasem zákonného zástupce.
+                    </p>
+                    <p className="mt-2">
+                      Osoby mladší 13 let nemohou služby používat. Pokud zjistíme, že jsme nedopatřením shromáždili údaje od dítěte mladšího 13 let, neprodleně je smažeme.
+                    </p>
+                    <p className="mt-2 text-[13px]">
+                      Zákonní zástupci mohou kdykoliv požádat o přístup k údajům dítěte, jejich opravu nebo smazání na agent@mai.cz.
                     </p>
                   </div>
                 </div>
@@ -327,29 +364,46 @@ const PrivacyPage = () => {
                 </div>
                 
                 <div className="space-y-3 text-[14px] text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <p className="mb-3">
+                    Osobní údaje uchováváme pouze po dobu nezbytně nutnou pro účely, pro které byly shromážděny, nebo po dobu stanovenou zákonem:
+                  </p>
+                  
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
-                    <p className="font-medium text-gray-950 dark:text-white mb-1">Registrační údaje</p>
-                    <p>Po dobu existence účtu + 3 roky po zrušení (pro vyřízení případných reklamací)</p>
+                    <p className="font-medium text-gray-950 dark:text-white mb-1">Registrační a kontaktní údaje</p>
+                    <p>Po dobu existence účtu + 3 roky po zrušení (pro vyřízení případných reklamací a záručních nároků)</p>
                   </div>
 
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
                     <p className="font-medium text-gray-950 dark:text-white mb-1">Provozní logy a technická data</p>
-                    <p>12 měsíců (pro bezpečnost a technickou podporu)</p>
+                    <p>12 měsíců (pro bezpečnost, detekci anomálií a technickou podporu)</p>
                   </div>
 
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
                     <p className="font-medium text-gray-950 dark:text-white mb-1">AI konverzace a interakce</p>
                     <p>24 měsíců (pro zlepšování služeb, s možností dřívějšího smazání na požádání)</p>
+                    <p className="text-[13px] mt-1">Můžete kdykoli požádat o smazání konkrétních konverzací nebo všech historických dat.</p>
                   </div>
 
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
                     <p className="font-medium text-gray-950 dark:text-white mb-1">Účetní a daňové doklady</p>
-                    <p>10 let (zákonná povinnost podle zákona o účetnictví č. 563/1991 Sb.)</p>
+                    <p>10 let od konce účetního období (zákonná povinnost podle zákona č. 563/1991 Sb. o účetnictví)</p>
                   </div>
 
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
                     <p className="font-medium text-gray-950 dark:text-white mb-1">Marketingové souhlasy</p>
-                    <p>Do odvolání souhlasu nebo 5 let od posledního kontaktu</p>
+                    <p>Do odvolání souhlasu nebo 5 let od posledního kontaktu (pak se automaticky mažou)</p>
+                  </div>
+                  
+                  <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
+                    <p className="font-medium text-gray-950 dark:text-white mb-1">Anonymizovaná data pro analytics</p>
+                    <p>Neomezeně (anonymní data nejsou osobními údaji podle GDPR)</p>
+                  </div>
+                  
+                  <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-4 border border-blue-200/50 dark:border-blue-800/50 mt-4">
+                    <p className="text-blue-900 dark:text-blue-200 text-[13px]">
+                      <strong>Automatické mazání:</strong> Máme implementované automatické mazací procedury, které pravidelně kontrolují a mažou data po uplynutí retention period. 
+                      Po smazání účtu máte 30 dnů na export dat, poté jsou trvale a nevratně smazána.
+                    </p>
                   </div>
                 </div>
               </section>
@@ -402,11 +456,16 @@ const PrivacyPage = () => {
                     <div className="flex gap-2">
                       <AlertCircle className="h-5 w-5 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-orange-900 dark:text-orange-200 font-medium mb-1">Oznamování narušení bezpečnosti</p>
+                        <p className="text-orange-900 dark:text-orange-200 font-medium mb-1">Oznamování narušení bezpečnosti (Data Breach)</p>
                         <p className="text-orange-800 dark:text-orange-300 text-[13px]">
-                          V případě narušení bezpečnosti údajů vás informujeme do 72 hodin, pokud představuje vysoké riziko pro vaše práva a svobody. 
-                          Současně oznámíme incident Úřadu pro ochranu osobních údajů.
+                          V případě narušení bezpečnosti údajů postupujeme podle čl. 33 a 34 GDPR:
                         </p>
+                        <ul className="mt-2 space-y-1 text-orange-800 dark:text-orange-300 text-[13px]">
+                          <li>• Oznamujeme Úřadu pro ochranu osobních údajů do <strong>72 hodin</strong> od zjištění incidentu</li>
+                          <li>• Informujeme dotčené uživatele <strong>bez zbytečného odkladu</strong>, pokud incident představuje vysoké riziko</li>
+                          <li>• Sdělujeme povahu incidentu, rozsah, dopad a přijatá opatření</li>
+                          <li>• Poskytujeme doporučení k minimalizaci možných následků</li>
+                        </ul>
                       </div>
                     </div>
                   </div>
@@ -454,27 +513,62 @@ const PrivacyPage = () => {
                   <div>
                     <p className="font-medium text-gray-950 dark:text-white mb-2">Změny tohoto prohlášení</p>
                     <p>
-                      Vyhrazujeme si právo aktualizovat toto prohlášení. O významných změnách vás budeme informovat e-mailem 
-                      nebo oznámením na platformě alespoň 30 dní předem. Doporučujeme pravidelně kontrolovat tuto stránku.
+                      Vyhrazujeme si právo aktualizovat toto prohlášení v souladu se změnami legislativy, našich služeb nebo zpracovatelských operací.
+                    </p>
+                    <p className="mt-2">
+                      O <strong className="text-gray-950 dark:text-white">významných změnách</strong> (které ovlivňují vaše práva nebo způsob zpracování) vás budeme informovat:
+                    </p>
+                    <ul className="mt-2 space-y-1 ml-4 text-[13px]">
+                      <li>✓ E-mailem na registrovanou adresu</li>
+                      <li>✓ Oznámením na platformě při přihlášení</li>
+                      <li>✓ Minimálně 30 dní před nabytím účinnosti změn</li>
+                    </ul>
+                    <p className="mt-2">
+                      Pokračováním v používání služeb po nabytí účinnosti změn vyjadřujete souhlas s aktualizovaným prohlášením. Pokud nesouhlasíte, můžete účet zrušit.
                     </p>
                   </div>
 
                   <div>
+                    <p className="font-medium text-gray-950 dark:text-white mb-2">Pověřenec pro ochranu osobních údajů (DPO)</p>
+                    <p>
+                      Pro dotazy týkající se zpracování osobních údajů můžete kontaktovat:
+                    </p>
+                    <div className="mt-2 bg-white dark:bg-gray-950 rounded-lg p-3 border border-gray-200/80 dark:border-gray-800/80 text-[13px]">
+                      <p><strong>E-mail:</strong> dpo@mai.cz nebo agent@mai.cz</p>
+                      <p className="mt-1"><strong>Poštovní adresa:</strong> Mai Digital s.r.o., Školská 660/3, 110 00 Praha</p>
+                      <p className="mt-1"><strong>Telefon:</strong> +420 777 89 69 55</p>
+                    </div>
+                  </div>
+
+                  <div>
                     <p className="font-medium text-gray-950 dark:text-white mb-2">Platné právní předpisy</p>
-                    <ul className="list-disc list-inside space-y-1 ml-2">
+                    <p className="mb-2">Toto prohlášení je v souladu s:</p>
+                    <ul className="list-disc list-inside space-y-1 ml-2 text-[13px]">
                       <li>Nařízení (EU) 2016/679 (GDPR)</li>
                       <li>Zákon č. 110/2019 Sb., o zpracování osobních údajů</li>
                       <li>Zákon č. 480/2004 Sb., o některých službách informační společnosti</li>
-                      <li>EU AI Act (Nařízení o umělé inteligenci)</li>
-                      <li>Digital Services Act (DSA)</li>
+                      <li>Zákon č. 563/1991 Sb., o účetnictví</li>
+                      <li>Nařízení EU 2024/1689 (AI Act)</li>
+                      <li>Nařízení EU 2022/2065 (Digital Services Act)</li>
+                      <li>Směrnice ePrivacy 2002/58/ES</li>
                     </ul>
+                  </div>
+                  
+                  <div>
+                    <p className="font-medium text-gray-950 dark:text-white mb-2">Mezinárodní převody a standardní doložky</p>
+                    <p>
+                      Při předávání dat mimo EU používáme standardní smluvní doložky schválené Evropskou komisí (Commission Implementing Decision (EU) 2021/914). 
+                      Kopie těchto doložek jsou k dispozici na vyžádání.
+                    </p>
                   </div>
 
                   <div className="bg-green-50 dark:bg-green-950/20 rounded-lg p-4 border border-green-200/50 dark:border-green-800/50 mt-6">
                     <p className="text-green-900 dark:text-green-200 text-[13px]">
                       <strong>Datum poslední aktualizace:</strong> {lastUpdated}<br />
-                      <strong>Verze:</strong> 2.0<br />
-                      <strong>Účinnost:</strong> Toto prohlášení je platné od data poslední aktualizace
+                      <strong>Verze:</strong> 3.0<br />
+                      <strong>Účinnost:</strong> Toto prohlášení je platné a účinné od data poslední aktualizace<br />
+                      <strong>Archiv předchozích verzí:</strong> Dostupný na vyžádání<br />
+                      <strong>Certifikace:</strong> Naše zpracovatelské operace jsou v souladu s ISO 27001 a SOC 2 standardy našich poskytovatelů infrastruktury
                     </p>
                   </div>
                 </div>

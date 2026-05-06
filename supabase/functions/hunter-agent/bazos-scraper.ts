@@ -3,7 +3,7 @@ import { BazosListing, ListingUrl, ScrapeResult } from './types.ts';
 export class BazosScraper {
   private baseUrl = 'https://pc.bazos.cz';
   private openrouterApiKey: string;
-  private maxConcurrent = 3; // Paralelní zpracování AI requestů
+  private maxConcurrent = 5; // Zvýšeno z 3 na 5 pro rychlejší zpracování
   
   constructor(openrouterApiKey: string) {
     this.openrouterApiKey = openrouterApiKey;
@@ -38,32 +38,49 @@ export class BazosScraper {
       const fetchedPages = (await Promise.all(fetchPromises)).filter(p => p !== null);
       console.log(`Fetched ${fetchedPages.length} pages successfully`);
       
-      // Zpracovat AI v dávkách (optimalizované pro rychlost)
-      console.log(`Processing pages with AI in batches of ${this.maxConcurrent}...`);
+      // Extrahuj URLs ze všech stránek pomocí regex (rychlé a spolehlivé)
+      const allListingUrls: { url: string; external_id: string }[] = [];
       
-      for (let i = 0; i < fetchedPages.length; i += this.maxConcurrent) {
-        const batch = fetchedPages.slice(i, i + this.maxConcurrent);
-        const aiPromises = batch.map(({ page, html }) => 
-          this.extractListingsWithAI(html, page)
-            .catch(err => {
-              console.error(`AI extraction error for page ${page}:`, err);
-              result.errors.push(`AI page ${page}: ${err.message}`);
-              return [];
-            })
-        );
+      for (const { page, html } of fetchedPages) {
+        const urlPattern = /href="(\/inzerat\/(\d+)\/[^"]+)"/g;
+        let match;
         
-        const batchResults = await Promise.all(aiPromises);
-        
-        for (const listings of batchResults) {
-          if (listings.length > 0) {
-            result.pages_scraped++;
-            result.listings_found += listings.length;
-            result.listings.push(...listings);
+        while ((match = urlPattern.exec(html)) !== null) {
+          const url = `https://pc.bazos.cz${match[1]}`;
+          const external_id = match[2];
+          
+          if (!allListingUrls.find(l => l.external_id === external_id)) {
+            allListingUrls.push({ url, external_id });
           }
         }
         
-        console.log(`Batch complete. Total: ${result.listings.length} listings so far`);
+        result.pages_scraped++;
       }
+      
+      console.log(`Extracted ${allListingUrls.length} unique listing URLs`);
+      result.listings_found = allListingUrls.length;
+      
+      // Zpracuj základní data bez AI - jen URL a ID
+      result.listings = allListingUrls.map(({ url, external_id }) => ({
+        external_id,
+        url,
+        title: 'Načítání...',
+        description: null,
+        price: null,
+        location: null,
+        zip_code: null,
+        contact_name: null,
+        contact_phone: null,
+        contact_email: null,
+        images: [],
+        view_count: 0,
+        raw_data: {
+          scraped_at: new Date().toISOString(),
+          from_ai: false,
+          needs_detail_scrape: true,
+        },
+      }));
+      
     } catch (error) {
       console.error('Error in scrapePCCategory:', error);
       result.errors.push(`Fatal error: ${error.message}`);
@@ -74,26 +91,44 @@ export class BazosScraper {
 
   private async extractListingsWithAI(html: string, pageNum: number = 0): Promise<BazosListing[]> {
     try {
-      // Optimalizovaný prompt - kratší, stručnější
-      const prompt = `Extrahuj VŠECHNY inzeráty z HTML Bazoš.cz (stránka ${pageNum}).
+      // Nejdřív extrahuj všechny URL inzerátů pomocí regex (spolehlivé)
+      const listingUrls: string[] = [];
+      const urlPattern = /href="(\/inzerat\/\d+\/[^"]+)"/g;
+      let match;
+      
+      while ((match = urlPattern.exec(html)) !== null) {
+        const fullUrl = `https://pc.bazos.cz${match[1]}`;
+        if (!listingUrls.includes(fullUrl)) {
+          listingUrls.push(fullUrl);
+        }
+      }
+      
+      console.log(`Found ${listingUrls.length} listing URLs on page ${pageNum}`);
+      
+      if (listingUrls.length === 0) {
+        return [];
+      }
+      
+      // Pak použij AI jen pro strukturované data z menšího kousku HTML
+      // Pro rychlost zpracuj jen část HTML s inzeráty
+      const prompt = `Extract data for these ${listingUrls.length} ads from Bazoš.cz HTML. Return JSON array with ALL ${listingUrls.length} ads:
+[{
+  "external_id": "123",
+  "url": "https://pc.bazos.cz/inzerat/123/...",
+  "title": "...",
+  "description": "...",
+  "price": 1000,
+  "location": "...",
+  "zip_code": "...",
+  "images": ["..."],
+  "view_count": 0,
+  "price_rating": "average"
+}]
 
-Pro KAŽDÝ inzerát vrať:
-- external_id: ID z URL (číslo)
-- url: URL začínající https://pc.bazos.cz/
-- title: Název
-- description: Popis (zkrácený na 200 znaků)
-- price: Cena (číslo, nebo null)
-- location: Lokalita
-- zip_code: PSČ
-- images: URL obrázků (pole)
-- contact_name, contact_phone, contact_email: kontakty (nebo null)
-- view_count: zobrazení (číslo)
-- price_rating: "good"/"average"/"high" dle tržní ceny
-
-Vrať čistý JSON array bez markdown.
+Known URLs: ${listingUrls.slice(0, 5).join(', ')}...
 
 HTML:
-${html.substring(0, 20000)}`;
+${html.substring(0, 40000)}`;
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -112,7 +147,7 @@ ${html.substring(0, 20000)}`;
             },
           ],
           temperature: 0.1,
-          max_tokens: 8000,
+          max_tokens: 16000, // Zvýšeno z 8000 pro více inzerátů
         }),
       });
 
