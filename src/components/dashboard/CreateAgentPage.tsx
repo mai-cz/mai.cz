@@ -125,16 +125,6 @@ const CreateAgentPage = () => {
 
   useEffect(() => {
     fetchAgents();
-    
-    // Zkontroluj, zda je to první návštěva této stránky
-    const hasVisitedCreateAgentPage = localStorage.getItem('hasVisitedCreateAgentPage');
-    
-    if (!hasVisitedCreateAgentPage) {
-      // Otevři modal při první návštěvě
-      setIsHelpDialogOpen(true);
-      // Označ, že uživatel navštívil stránku
-      localStorage.setItem('hasVisitedCreateAgentPage', 'true');
-    }
   }, []);
 
   const fetchAgents = async () => {
