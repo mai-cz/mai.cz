@@ -18,7 +18,8 @@ import {
   CheckCircle,
   Loader2,
   Info,
-  Wand2
+  Wand2,
+  ShoppingBag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -31,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { PersonalizationSection } from "./PersonalizationSection";
 import { TestChatDialog } from "./TestChatDialog";
+import { ShopifyConnectionTab } from "./ShopifyConnectionTab";
 import { useBrandMemory } from "@/hooks/useBrandMemory";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
@@ -538,7 +540,7 @@ const UnifiedMyDataPage = () => {
       </div>
 
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+        <TabsList className="grid w-full grid-cols-3 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
           <TabsTrigger 
             value="upload" 
             className="gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
@@ -552,6 +554,13 @@ const UnifiedMyDataPage = () => {
           >
             <Brain className="h-4 w-4" />
             Můj AI Profil
+          </TabsTrigger>
+          <TabsTrigger 
+            value="connections" 
+            className="gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Napojení
           </TabsTrigger>
         </TabsList>
 
@@ -1005,6 +1014,11 @@ const UnifiedMyDataPage = () => {
           </Card>
 
           <PersonalizationSection />
+        </TabsContent>
+
+        {/* Tab: Napojení */}
+        <TabsContent value="connections" className="mt-6">
+          <ShopifyConnectionTab />
         </TabsContent>
       </Tabs>
 
