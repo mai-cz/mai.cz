@@ -1,1034 +1,384 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
-  Upload,
-  LinkIcon,
-  Type,
-  File,
-  Image as ImageIcon,
-  FileSpreadsheet,
-  Trash2,
-  ExternalLink,
-  Edit2,
-  Save,
-  X,
-  Brain,
-  Sparkles,
-  MessageCircle,
-  Database,
-  CheckCircle,
-  Loader2,
-  Info,
-  Wand2,
-  ShoppingBag
+  ShoppingBag,
+  BarChart2,
+  FileText,
+  Mail,
+  Youtube,
+  Megaphone,
+  Globe,
+  Store,
+  Instagram,
+  Facebook,
+  HardDrive,
+  Plug2,
+  CheckCircle2,
+  ArrowRight,
+  ChevronRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { PersonalizationSection } from "./PersonalizationSection";
-import { TestChatDialog } from "./TestChatDialog";
-import { ShopifyConnectionTab } from "./ShopifyConnectionTab";
-import { useBrandMemory } from "@/hooks/useBrandMemory";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { ShopifyConnectionContent } from "./ShopifyConnectionTab";
+import { useShopifyConnection } from "@/hooks/useShopifyConnection";
 
-interface UploadedFile {
+// ─── Platform definitions ──────────────────────────────────────────────────
+
+type PlatformStatus = "available" | "coming_soon";
+type PlatformCategory = "input" | "output";
+
+interface Platform {
   id: string;
   name: string;
-  path: string;
-  size: number;
-  type: string;
-  created_at: string;
+  description: string;
+  category: PlatformCategory;
+  status: PlatformStatus;
+  icon: React.ReactNode;
+  iconBg: string;
+  tags?: string[];
 }
 
-interface UserUrl {
-  id: string;
-  url: string;
-  title?: string;
-  content?: string;
-  status: string;
-  created_at: string;
+const INPUT_PLATFORMS: Platform[] = [
+  {
+    id: "shopify",
+    name: "Shopify",
+    description: "Produkty, zákazníci, objednávky a analytika",
+    category: "input",
+    status: "available",
+    icon: <ShoppingBag className="w-5 h-5" />,
+    iconBg: "bg-[#96bf48]/15 text-[#5a8a00]",
+    tags: ["e-shop", "produkty"],
+  },
+  {
+    id: "shoptet",
+    name: "Shoptet",
+    description: "Český e-shop — produkty, objednávky, zákazníci",
+    category: "input",
+    status: "coming_soon",
+    icon: <Store className="w-5 h-5" />,
+    iconBg: "bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400",
+    tags: ["e-shop"],
+  },
+  {
+    id: "woocommerce",
+    name: "WooCommerce",
+    description: "WordPress e-shop — produkty a objednávky",
+    category: "input",
+    status: "coming_soon",
+    icon: <Globe className="w-5 h-5" />,
+    iconBg: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
+    tags: ["e-shop"],
+  },
+  {
+    id: "google_analytics",
+    name: "Google Analytics",
+    description: "Traffic, konverze, chování uživatelů",
+    category: "input",
+    status: "coming_soon",
+    icon: <BarChart2 className="w-5 h-5" />,
+    iconBg: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
+    tags: ["analytika"],
+  },
+  {
+    id: "google_drive",
+    name: "Google Drive",
+    description: "Dokumenty a tabulky jako kontext pro agenty",
+    category: "input",
+    status: "coming_soon",
+    icon: <HardDrive className="w-5 h-5" />,
+    iconBg: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    tags: ["dokumenty"],
+  },
+  {
+    id: "hubspot",
+    name: "HubSpot CRM",
+    description: "Kontakty, dealy a pipeline pro Sales agenta",
+    category: "input",
+    status: "coming_soon",
+    icon: <FileText className="w-5 h-5" />,
+    iconBg: "bg-orange-100 text-orange-500 dark:bg-orange-900/30 dark:text-orange-400",
+    tags: ["CRM"],
+  },
+];
+
+const OUTPUT_PLATFORMS: Platform[] = [
+  {
+    id: "meta",
+    name: "Meta (FB & Instagram)",
+    description: "Posty, stories a reklamy na Facebook a Instagram",
+    category: "output",
+    status: "coming_soon",
+    icon: <Facebook className="w-5 h-5" />,
+    iconBg: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    tags: ["sociální sítě", "reklama"],
+  },
+  {
+    id: "instagram",
+    name: "Instagram",
+    description: "Příspěvky, reels a stories přímo z agenta",
+    category: "output",
+    status: "coming_soon",
+    icon: <Instagram className="w-5 h-5" />,
+    iconBg: "bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400",
+    tags: ["sociální sítě"],
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    description: "Nahrávání videí a optimalizace popisků",
+    category: "output",
+    status: "coming_soon",
+    icon: <Youtube className="w-5 h-5" />,
+    iconBg: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
+    tags: ["video"],
+  },
+  {
+    id: "google_ads",
+    name: "Google Ads",
+    description: "Reklamní texty a kampaně generované AI",
+    category: "output",
+    status: "coming_soon",
+    icon: <Megaphone className="w-5 h-5" />,
+    iconBg: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
+    tags: ["reklama"],
+  },
+  {
+    id: "mailchimp",
+    name: "Mailchimp",
+    description: "Email kampaně a newslettery",
+    category: "output",
+    status: "coming_soon",
+    icon: <Mail className="w-5 h-5" />,
+    iconBg: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
+    tags: ["email"],
+  },
+  {
+    id: "wordpress",
+    name: "WordPress",
+    description: "Blogové články a landing pages",
+    category: "output",
+    status: "coming_soon",
+    icon: <Globe className="w-5 h-5" />,
+    iconBg: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    tags: ["obsah"],
+  },
+];
+
+// ─── Platform Card ─────────────────────────────────────────────────────────
+
+interface PlatformCardProps {
+  platform: Platform;
+  isConnected?: boolean;
+  productsCount?: number;
+  onClick: () => void;
 }
 
-interface UserText {
-  id: string;
-  title?: string;
-  content: string;
-  status: string;
-  created_at: string;
-}
-
-const UnifiedMyDataPage = () => {
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const { brandContext, generateBrandProfile, hasAnalyzedProfile, loading: brandLoading } = useBrandMemory();
-  
-  // Data state
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-  const [userUrls, setUserUrls] = useState<UserUrl[]>([]);
-  const [userTexts, setUserTexts] = useState<UserText[]>([]);
-  
-  // Input state
-  const [urlInput, setUrlInput] = useState("");
-  const [textInput, setTextInput] = useState("");
-  const [textTitle, setTextTitle] = useState("");
-  
-  // Loading state
-  const [isLoadingFiles, setIsLoadingFiles] = useState(false);
-  const [isLoadingUrls, setIsLoadingUrls] = useState(false);
-  const [isLoadingTexts, setIsLoadingTexts] = useState(false);
-  const [isSavingUrl, setIsSavingUrl] = useState(false);
-  const [isSavingText, setIsSavingText] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  
-  // UI state
-  const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [editingContent, setEditingContent] = useState<string>("");
-  const [isTestChatOpen, setIsTestChatOpen] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-
-  // Load data when component mounts
-  useEffect(() => {
-    if (user?.id) {
-      loadAllData();
-    }
-  }, [user?.id]);
-
-  const loadAllData = async () => {
-    if (!user?.id) return;
-    
-    await Promise.all([
-      loadFiles(),
-      loadUrls(),
-      loadTexts()
-    ]);
-  };
-
-  const loadFiles = async () => {
-    if (!user?.id) return;
-    
-    setIsLoadingFiles(true);
-    try {
-      const { data: files, error } = await supabase.storage
-        .from('user-files')
-        .list(user.id, {
-          limit: 50,
-          sortBy: { column: 'created_at', order: 'desc' }
-        });
-
-      if (error) throw error;
-
-      const formattedFiles: UploadedFile[] = files?.map(file => ({
-        id: file.id || crypto.randomUUID(),
-        name: file.name,
-        path: `${user.id}/${file.name}`,
-        size: file.metadata?.size || 0,
-        type: file.metadata?.mimetype || '',
-        created_at: file.created_at || new Date().toISOString(),
-      })) || [];
-
-      setUploadedFiles(formattedFiles);
-    } catch (error: any) {
-      console.error('Error loading files:', error);
-      toast({
-        title: "Chyba při načítání souborů",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoadingFiles(false);
-    }
-  };
-
-  const loadUrls = async () => {
-    if (!user?.id) return;
-    
-    setIsLoadingUrls(true);
-    try {
-      const { data, error } = await supabase
-        .from('user_urls')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(50);
-
-      if (error) throw error;
-      setUserUrls(data || []);
-    } catch (error: any) {
-      console.error('Error loading URLs:', error);
-      toast({
-        title: "Chyba při načítání URL",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoadingUrls(false);
-    }
-  };
-
-  const loadTexts = async () => {
-    if (!user?.id) return;
-    
-    setIsLoadingTexts(true);
-    try {
-      const { data, error } = await supabase
-        .from('user_texts')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(50);
-
-      if (error) throw error;
-      
-      console.log('Loaded texts:', data);
-      setUserTexts(data || []);
-    } catch (error: any) {
-      console.error('Error loading texts:', error);
-      toast({
-        title: "Chyba při načítání textů",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoadingTexts(false);
-    }
-  };
-
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files || files.length === 0 || !user?.id) return;
-
-    setIsUploading(true);
-    setUploadProgress(0);
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const filePath = `${user.id}/${Date.now()}-${file.name}`;
-
-        const { error } = await supabase.storage
-          .from('user-files')
-          .upload(filePath, file, {
-            cacheControl: '3600',
-            upsert: false
-          });
-
-        if (error) throw error;
-        setUploadProgress(((i + 1) / files.length) * 100);
-      }
-
-      toast({
-        title: "Soubory nahrány",
-        description: `${files.length} soubor(ů) bylo úspěšně nahráno`
-      });
-
-      await loadFiles();
-    } catch (error: any) {
-      console.error('Upload error:', error);
-      toast({
-        title: "Chyba při nahrávání",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsUploading(false);
-      setUploadProgress(0);
-      if (event.target) event.target.value = '';
-    }
-  };
-
-  const handleUrlSubmit = async () => {
-    if (!urlInput.trim() || !user?.id) {
-      toast({
-        title: "Chyba",
-        description: "Prosím zadejte URL adresu",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsSavingUrl(true);
-    try {
-      const { data, error } = await supabase
-        .from('user_urls')
-        .insert({
-          user_id: user.id,
-          url: urlInput,
-          title: new URL(urlInput).hostname,
-          status: 'processed'
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      toast({
-        title: "URL přidána",
-        description: "URL byla úspěšně přidána"
-      });
-
-      setUrlInput("");
-      await loadUrls();
-    } catch (error: any) {
-      console.error('Error saving URL:', error);
-      toast({
-        title: "Chyba při ukládání URL",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsSavingUrl(false);
-    }
-  };
-
-  const handleTextSubmit = async () => {
-    if (!textInput.trim() || !user?.id) {
-      toast({
-        title: "Chyba",
-        description: "Prosím zadejte text",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsSavingText(true);
-    try {
-      const title = textTitle.trim() || textInput.split(' ').slice(0, 5).join(' ') + '...';
-      
-      const { data, error } = await supabase
-        .from('user_texts')
-        .insert({
-          user_id: user.id,
-          title: title,
-          content: textInput,
-          status: 'processed'
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      console.log('Text saved:', data);
-
-      toast({
-        title: "Text uložen",
-        description: "Text byl úspěšně uložen"
-      });
-
-      setTextInput("");
-      setTextTitle("");
-      await loadTexts();
-    } catch (error: any) {
-      console.error('Error saving text:', error);
-      toast({
-        title: "Chyba při ukládání textu",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsSavingText(false);
-    }
-  };
-
-  const deleteFile = async (filePath: string) => {
-    try {
-      const { error } = await supabase.storage
-        .from('user-files')
-        .remove([filePath]);
-
-      if (error) throw error;
-
-      toast({
-        title: "Soubor smazán",
-        description: "Soubor byl úspěšně smazán"
-      });
-
-      await loadFiles();
-    } catch (error: any) {
-      console.error('Delete error:', error);
-      toast({
-        title: "Chyba při mazání",
-        description: error.message,
-        variant: "destructive"
-      });
-    }
-  };
-
-  const deleteUrl = async (urlId: string) => {
-    try {
-      const { error } = await supabase
-        .from('user_urls')
-        .delete()
-        .eq('id', urlId);
-
-      if (error) throw error;
-
-      toast({
-        title: "URL smazána",
-        description: "URL byla úspěšně smazána"
-      });
-
-      await loadUrls();
-    } catch (error: any) {
-      console.error('Delete error:', error);
-      toast({
-        title: "Chyba při mazání",
-        description: error.message,
-        variant: "destructive"
-      });
-    }
-  };
-
-  const deleteText = async (textId: string) => {
-    try {
-      const { error } = await supabase
-        .from('user_texts')
-        .delete()
-        .eq('id', textId);
-
-      if (error) throw error;
-
-      toast({
-        title: "Text smazán",
-        description: "Text byl úspěšně smazán"
-      });
-
-      await loadTexts();
-    } catch (error: any) {
-      console.error('Delete error:', error);
-      toast({
-        title: "Chyba při mazání",
-        description: error.message,
-        variant: "destructive"
-      });
-    }
-  };
-
-  const updateText = async (textId: string, content: string) => {
-    if (!user?.id) return;
-    
-    setIsSavingText(true);
-    try {
-      const title = content.split(' ').slice(0, 5).join(' ') + '...';
-      
-      const { error } = await supabase
-        .from('user_texts')
-        .update({
-          title: title,
-          content: content
-        })
-        .eq('id', textId);
-
-      if (error) throw error;
-
-      toast({
-        title: "Text upraven",
-        description: "Text byl úspěšně upraven"
-      });
-
-      await loadTexts();
-    } catch (error: any) {
-      console.error('Error updating text:', error);
-      toast({
-        title: "Chyba při úpravě textu",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsSavingText(false);
-    }
-  };
-
-  const startEditing = (textId: string, content: string) => {
-    setEditingTextId(textId);
-    setEditingContent(content);
-    setTextInput(content);
-  };
-
-  const cancelEditing = () => {
-    setEditingTextId(null);
-    setEditingContent("");
-    setTextInput("");
-  };
-
-  const saveEdit = async () => {
-    if (editingTextId) {
-      await updateText(editingTextId, textInput);
-      setEditingTextId(null);
-      setEditingContent("");
-      setTextInput("");
-    }
-  };
-
-  const handleGenerateProfile = async () => {
-    setIsGenerating(true);
-    try {
-      await generateBrandProfile(true);
-      toast({
-        title: "AI Profil vygenerován!",
-        description: "Váš personalizovaný AI profil byl úspěšně vytvořen",
-        duration: 4000
-      });
-      setShowProfile(true);
-    } catch (err: any) {
-      toast({
-        title: "Chyba",
-        description: err.message || "Nepodařilo se vygenerovat profil",
-        variant: "destructive"
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-  };
-
-  const getFileIcon = (fileType: string) => {
-    if (fileType.includes('image')) return <ImageIcon className="h-4 w-4" />;
-    if (fileType.includes('spreadsheet') || fileType.includes('excel')) return <FileSpreadsheet className="h-4 w-4" />;
-    return <File className="h-4 w-4" />;
-  };
-
-  const hasData = uploadedFiles.length > 0 || userUrls.length > 0 || userTexts.length > 0;
+const PlatformCard = ({ platform, isConnected, productsCount, onClick }: PlatformCardProps) => {
+  const isAvailable = platform.status === "available";
 
   return (
-    <div className="max-w-6xl mx-auto pb-12">
-      {/* Header - AI Studio style */}
-      <div className="mb-10">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm">
-            <Database className="h-4 w-4" />
-          </div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            Moje Data
-          </span>
+    <button
+      onClick={isAvailable ? onClick : undefined}
+      disabled={!isAvailable}
+      className={`
+        group relative w-full text-left rounded-2xl border p-5 transition-all duration-200
+        ${isAvailable
+          ? "bg-card border-border/60 hover:border-border hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+          : "bg-muted/30 border-border/30 cursor-default opacity-60"
+        }
+        ${isConnected ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10" : ""}
+      `}
+    >
+      {/* Connected indicator */}
+      {isConnected && (
+        <div className="absolute top-3 right-3">
+          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
         </div>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-950 dark:text-white tracking-tight">
-              Nahrajte vaše data
-            </h1>
-            <p className="text-base text-gray-600 dark:text-gray-400 mt-2 font-normal max-w-2xl">
-              Dokumenty, URL a texty - automaticky propojená s AI agenty pro personalizovanou zkušenost
-            </p>
-          </div>
-          {hasData && (
-            <Button
-              onClick={() => setIsTestChatOpen(true)}
-              size="lg"
-              className="gap-2 bg-gray-950 dark:bg-white text-white dark:text-gray-950 hover:bg-gray-800 dark:hover:bg-gray-100 shadow-sm"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Otestovat AI
-            </Button>
-          )}
-        </div>
+      )}
+
+      {/* Icon */}
+      <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl mb-4 ${platform.iconBg}`}>
+        {platform.icon}
       </div>
 
-      <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
-          <TabsTrigger 
-            value="upload" 
-            className="gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-          >
-            <Upload className="h-4 w-4" />
-            Nahrát data
-          </TabsTrigger>
-          <TabsTrigger 
-            value="profile" 
-            className="gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-          >
-            <Brain className="h-4 w-4" />
-            Můj AI Profil
-          </TabsTrigger>
-          <TabsTrigger 
-            value="connections" 
-            className="gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            Napojení
-          </TabsTrigger>
-        </TabsList>
+      {/* Name + description */}
+      <p className="font-semibold text-sm mb-1">{platform.name}</p>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{platform.description}</p>
 
-        {/* Tab: Nahrát data */}
-        <TabsContent value="upload" className="space-y-6 mt-6">
-          {/* Upload Cards - AI Studio style */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Soubory */}
-            <Card className="relative overflow-hidden h-full transition-all duration-200 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 hover:-translate-y-0.5">
-              <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full -mr-14 -mt-14"></div>
-              
-              <CardContent className="relative z-10 p-7 flex flex-col h-full min-h-[280px]">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm mb-5">
-                  <File className="h-6 w-6" />
-                </div>
+      {/* Footer */}
+      <div className="flex items-center justify-between">
+        {isConnected ? (
+          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+            {productsCount != null ? `${productsCount} produktů` : "Připojeno"}
+          </span>
+        ) : platform.status === "coming_soon" ? (
+          <span className="text-xs text-muted-foreground/60">Brzy dostupné</span>
+        ) : (
+          <span className="text-xs text-muted-foreground">Nepřipojeno</span>
+        )}
 
-                <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-1.5">
-                  Soubory
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 leading-relaxed">
-                  Nahrát soubory (PDF, DOC, TXT)
-                </p>
+        {isAvailable && !isConnected && (
+          <span className="text-xs text-primary font-medium group-hover:gap-1.5 flex items-center gap-1 transition-all">
+            Připojit <ArrowRight className="w-3 h-3" />
+          </span>
+        )}
+        {isAvailable && isConnected && (
+          <span className="text-xs text-muted-foreground flex items-center gap-1 group-hover:text-foreground transition-colors">
+            Detail <ChevronRight className="w-3 h-3" />
+          </span>
+        )}
+      </div>
+    </button>
+  );
+};
 
-                <div className="mt-auto space-y-3">
-                  <Input
-                    id="file-upload"
-                    type="file"
-                    multiple
-                    onChange={handleFileUpload}
-                    disabled={isUploading}
-                    className="file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 dark:file:bg-gray-800 file:text-gray-700 dark:file:text-gray-300 hover:file:bg-gray-200 dark:hover:file:bg-gray-700"
-                  />
-                  {isUploading && (
-                    <Progress value={uploadProgress} className="w-full h-2" />
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+// ─── Section ───────────────────────────────────────────────────────────────
 
-            {/* URL */}
-            <Card className="relative overflow-hidden h-full transition-all duration-200 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 hover:-translate-y-0.5">
-              <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-purple-500/8 to-pink-500/8 rounded-full -mr-14 -mt-14"></div>
-              
-              <CardContent className="relative z-10 p-7 flex flex-col h-full min-h-[280px]">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm mb-5">
-                  <LinkIcon className="h-6 w-6" />
-                </div>
+interface SectionProps {
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  platforms: Platform[];
+  onPlatformClick: (id: string) => void;
+  connectedPlatforms: Record<string, { connected: boolean; count?: number }>;
+}
 
-                <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-1.5">
-                  URL Adresa
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 leading-relaxed">
-                  Vložte URL odkaz
-                </p>
+const Section = ({ title, subtitle, icon, platforms, onPlatformClick, connectedPlatforms }: SectionProps) => (
+  <div>
+    <div className="flex items-center gap-3 mb-5">
+      <div className="w-8 h-8 rounded-lg bg-foreground/5 flex items-center justify-center">
+        {icon}
+      </div>
+      <div>
+        <h2 className="text-base font-semibold">{title}</h2>
+        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {platforms.map((platform) => (
+        <PlatformCard
+          key={platform.id}
+          platform={platform}
+          isConnected={connectedPlatforms[platform.id]?.connected}
+          productsCount={connectedPlatforms[platform.id]?.count}
+          onClick={() => onPlatformClick(platform.id)}
+        />
+      ))}
+    </div>
+  </div>
+);
 
-                <div className="mt-auto space-y-3">
-                  <Input
-                    id="url-input"
-                    type="url"
-                    placeholder="https://example.com"
-                    value={urlInput}
-                    onChange={(e) => setUrlInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleUrlSubmit()}
-                    className="border-gray-200 dark:border-gray-800"
-                  />
-                  <Button
-                    onClick={handleUrlSubmit}
-                    disabled={isSavingUrl || !urlInput.trim()}
-                    className="w-full bg-gray-950 dark:bg-white text-white dark:text-gray-950 hover:bg-gray-800 dark:hover:bg-gray-100 shadow-sm"
-                  >
-                    {isSavingUrl ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Ukládám...
-                      </>
-                    ) : (
-                      'Přidat URL'
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+// ─── Main page ─────────────────────────────────────────────────────────────
 
-            {/* Text */}
-            <Card className="relative overflow-hidden h-full transition-all duration-200 bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-800/30 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-700 hover:-translate-y-0.5">
-              <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-green-500/8 to-emerald-500/8 rounded-full -mr-14 -mt-14"></div>
-              
-              <CardContent className="relative z-10 p-7 flex flex-col h-full min-h-[280px]">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 text-white dark:text-gray-900 flex items-center justify-center shadow-sm mb-5">
-                  <Type className="h-6 w-6" />
-                </div>
+const ConnectionsPage = () => {
+  const [openSheet, setOpenSheet] = useState<string | null>(null);
+  const { connection } = useShopifyConnection();
 
-                <h3 className="text-xl font-bold text-gray-950 dark:text-white mb-1.5">
-                  Text
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 leading-relaxed">
-                  Název (nepovinný)
-                </p>
+  const connectedPlatforms: Record<string, { connected: boolean; count?: number }> = {
+    shopify: {
+      connected: !!connection,
+      count: connection?.products_count,
+    },
+  };
 
-                <div className="mt-auto space-y-3">
-                  <Input
-                    id="text-title"
-                    placeholder="Název textu..."
-                    value={textTitle}
-                    onChange={(e) => setTextTitle(e.target.value)}
-                    className="border-gray-200 dark:border-gray-800"
-                  />
-                  <Label htmlFor="text-input" className="text-sm text-gray-600 dark:text-gray-400">
-                    Vložte text
-                  </Label>
-                  <Textarea
-                    id="text-input"
-                    placeholder="Sem vložte svůj text..."
-                    value={textInput}
-                    onChange={(e) => setTextInput(e.target.value)}
-                    rows={3}
-                    className="border-gray-200 dark:border-gray-800 resize-none"
-                  />
-                  <Button
-                    onClick={handleTextSubmit}
-                    disabled={isSavingText || !textInput.trim()}
-                    className="w-full bg-gray-950 dark:bg-white text-white dark:text-gray-950 hover:bg-gray-800 dark:hover:bg-gray-100 shadow-sm"
-                  >
-                    {isSavingText ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Ukládám...
-                      </>
-                    ) : (
-                      'Uložit text'
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+  const totalConnected = Object.values(connectedPlatforms).filter((p) => p.connected).length;
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                <Plug2 className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight">Napojení</h1>
+            </div>
+            <p className="text-sm text-muted-foreground max-w-lg">
+              Propoj svůj business s AI agenty. Vstupuj s daty nebo publikuj výstupy přímo na platformy.
+            </p>
           </div>
+          {totalConnected > 0 && (
+            <Badge variant="outline" className="gap-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-400 self-start sm:self-auto">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {totalConnected} {totalConnected === 1 ? "napojení" : "napojení"} aktivní
+            </Badge>
+          )}
+        </div>
 
-          {/* Vaše uložená data */}
-          <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-gray-900 mt-8 rounded-2xl">
-            <CardHeader className="border-b border-gray-200 dark:border-gray-800 px-7 py-6">
-              <CardTitle className="flex items-center gap-3 text-xl">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 dark:from-white dark:to-gray-100 flex items-center justify-center shadow-sm">
-                  <Database className="h-5 w-5 text-white dark:text-gray-900" />
+        {/* Input section */}
+        <Section
+          title="Vstup dat"
+          subtitle="Platformy, ze kterých AI agenti čerpají data a kontext"
+          icon={<BarChart2 className="w-4 h-4 text-muted-foreground" />}
+          platforms={INPUT_PLATFORMS}
+          onPlatformClick={(id) => setOpenSheet(id)}
+          connectedPlatforms={connectedPlatforms}
+        />
+
+        {/* Output section */}
+        <Section
+          title="Výstup obsahu"
+          subtitle="Platformy, kam agenti publikují hotový obsah"
+          icon={<Megaphone className="w-4 h-4 text-muted-foreground" />}
+          platforms={OUTPUT_PLATFORMS}
+          onPlatformClick={(id) => setOpenSheet(id)}
+          connectedPlatforms={connectedPlatforms}
+        />
+      </div>
+
+      {/* Shopify Sheet */}
+      <Sheet open={openSheet === "shopify"} onOpenChange={(open) => !open && setOpenSheet(null)}>
+        <SheetContent className="w-full sm:max-w-[480px] overflow-y-auto">
+          <SheetHeader className="mb-6">
+            <SheetTitle>Shopify</SheetTitle>
+            <SheetDescription>
+              Napoj svůj Shopify store pro přístup k produktům, zákazníkům a objednávkám.
+            </SheetDescription>
+          </SheetHeader>
+          <ShopifyConnectionContent />
+        </SheetContent>
+      </Sheet>
+
+      {/* Coming soon sheets */}
+      {[...INPUT_PLATFORMS, ...OUTPUT_PLATFORMS]
+        .filter((p) => p.status === "coming_soon")
+        .map((platform) => (
+          <Sheet
+            key={platform.id}
+            open={openSheet === platform.id}
+            onOpenChange={(open) => !open && setOpenSheet(null)}
+          >
+            <SheetContent className="w-full sm:max-w-[420px]">
+              <SheetHeader className="mb-8">
+                <SheetTitle>{platform.name}</SheetTitle>
+                <SheetDescription>{platform.description}</SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-col items-center text-center py-8 gap-4">
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${platform.iconBg}`}>
+                  {React.cloneElement(platform.icon as React.ReactElement, { className: "w-8 h-8" })}
                 </div>
-                <span className="text-gray-950 dark:text-white font-bold">Vaše uložená data</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6 px-7">
-              <Tabs defaultValue="texts" className="w-full">
-                <TabsList className="grid w-full grid-cols-3 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl mb-6">
-                  <TabsTrigger 
-                    value="texts"
-                    className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-                  >
-                    <Type className="h-4 w-4 mr-2" />
-                    Texty ({userTexts.length})
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="urls"
-                    className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-                  >
-                    <LinkIcon className="h-4 w-4 mr-2" />
-                    URL ({userUrls.length})
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="files"
-                    className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-gray-950 dark:data-[state=active]:text-white text-gray-600 dark:text-gray-400 data-[state=active]:shadow-md rounded-lg transition-all font-medium"
-                  >
-                    <File className="h-4 w-4 mr-2" />
-                    Soubory ({uploadedFiles.length})
-                  </TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="texts" className="space-y-3">
-                  {isLoadingTexts ? (
-                    <div className="text-center py-12">
-                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-gray-900 dark:text-white" />
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">Načítám texty...</p>
-                    </div>
-                  ) : userTexts.length === 0 ? (
-                    <div className="text-center py-12 px-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-                      <Type className="h-12 w-12 mx-auto text-gray-400 mb-3" />
-                      <p className="text-gray-600 dark:text-gray-400 font-medium">Zatím nemáte žádné uložené texty</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Přidejte svůj první text výše</p>
-                    </div>
-                  ) : (
-                    userTexts.map((text) => (
-                      <Card key={text.id} className="border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 rounded-xl hover:-translate-y-0.5">
-                        <CardContent className="p-5">
-                          {editingTextId === text.id ? (
-                            <div className="space-y-3">
-                              <Textarea
-                                value={textInput}
-                                onChange={(e) => setTextInput(e.target.value)}
-                                rows={4}
-                                className="border-gray-300 dark:border-gray-700 focus:border-gray-900 dark:focus:border-white"
-                              />
-                              <div className="flex gap-2">
-                                <Button 
-                                  size="sm" 
-                                  onClick={saveEdit}
-                                  className="bg-gray-950 dark:bg-white text-white dark:text-gray-950 hover:bg-gray-800 dark:hover:bg-gray-100"
-                                >
-                                  <Save className="h-4 w-4 mr-1" />
-                                  Uložit
-                                </Button>
-                                <Button 
-                                  size="sm" 
-                                  variant="outline" 
-                                  onClick={cancelEditing}
-                                  className="border-gray-300 dark:border-gray-600"
-                                >
-                                  <X className="h-4 w-4 mr-1" />
-                                  Zrušit
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1 min-w-0">
-                                {text.title && (
-                                  <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{text.title}</h4>
-                                )}
-                                <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3 leading-relaxed">
-                                  {text.content}
-                                </p>
-                                <div className="flex items-center gap-2 mt-3">
-                                  <Badge variant="secondary" className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-                                    {new Date(text.created_at).toLocaleDateString('cs-CZ')}
-                                  </Badge>
-                                </div>
-                              </div>
-                              <div className="flex gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => startEditing(text.id, text.content)}
-                                  className="hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
-                                >
-                                  <Edit2 className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => deleteText(text.id)}
-                                  className="hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
-                </TabsContent>
-
-                <TabsContent value="urls" className="space-y-3">
-                  {isLoadingUrls ? (
-                    <div className="text-center py-12">
-                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-gray-900 dark:text-white" />
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">Načítám URL...</p>
-                    </div>
-                  ) : userUrls.length === 0 ? (
-                    <div className="text-center py-12 px-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-                      <LinkIcon className="h-12 w-12 mx-auto text-gray-400 mb-3" />
-                      <p className="text-gray-600 dark:text-gray-400 font-medium">Zatím nemáte žádné uložené URL</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Přidejte svůj první odkaz výše</p>
-                    </div>
-                  ) : (
-                    userUrls.map((url) => (
-                      <Card key={url.id} className="border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 rounded-xl hover:-translate-y-0.5">
-                        <CardContent className="p-5">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2 truncate">{url.title || url.url}</h4>
-                              <a
-                                href={url.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:underline flex items-center gap-1.5 truncate group"
-                              >
-                                <span className="truncate">{url.url}</span>
-                                <ExternalLink className="h-3.5 w-3.5 flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                              </a>
-                              <div className="flex items-center gap-2 mt-3">
-                                <Badge variant="secondary" className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-                                  {new Date(url.created_at).toLocaleDateString('cs-CZ')}
-                                </Badge>
-                              </div>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => deleteUrl(url.id)}
-                              className="hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
-                </TabsContent>
-
-                <TabsContent value="files" className="space-y-3">
-                  {isLoadingFiles ? (
-                    <div className="text-center py-12">
-                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-gray-900 dark:text-white" />
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">Načítám soubory...</p>
-                    </div>
-                  ) : uploadedFiles.length === 0 ? (
-                    <div className="text-center py-12 px-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-                      <File className="h-12 w-12 mx-auto text-gray-400 mb-3" />
-                      <p className="text-gray-600 dark:text-gray-400 font-medium">Zatím nemáte žádné nahrané soubory</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Nahrajte svůj první soubor výše</p>
-                    </div>
-                  ) : (
-                    uploadedFiles.map((file) => (
-                      <Card key={file.id} className="border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 rounded-xl hover:-translate-y-0.5">
-                        <CardContent className="p-5">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                              <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                                {getFileIcon(file.type)}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h4 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{file.name}</h4>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    {formatFileSize(file.size)}
-                                  </span>
-                                  <span className="text-gray-400">•</span>
-                                  <Badge variant="secondary" className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-                                    {new Date(file.created_at).toLocaleDateString('cs-CZ')}
-                                  </Badge>
-                                </div>
-                              </div>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => deleteFile(file.path)}
-                              className="hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Tab: AI Profil */}
-        <TabsContent value="profile" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                AI Profil
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {!hasData ? (
-                <div className="text-center py-8">
-                  <Info className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                  <h3 className="text-lg font-medium mb-2">Nahrajte data</h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Nejprve nahrajte soubory, URL nebo texty pro vytvoření AI profilu
+                <div>
+                  <p className="font-semibold mb-1">Brzy dostupné</p>
+                  <p className="text-sm text-muted-foreground">
+                    Integrace s {platform.name} je v přípravě. Dáme ti vědět, jakmile bude připravena.
                   </p>
                 </div>
-              ) : !hasAnalyzedProfile ? (
-                <div className="text-center py-8">
-                  <Button
-                    onClick={handleGenerateProfile}
-                    disabled={isGenerating}
-                    size="lg"
-                    className="gap-2"
-                  >
-                    {isGenerating ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Generuji profil...
-                      </>
-                    ) : (
-                      <>
-                        <Wand2 className="h-5 w-5" />
-                        Vygenerovat AI Profil
-                      </>
-                    )}
-                  </Button>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-4">
-                    AI analyzuje vaše data a vytvoří personalizovaný profil
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-green-600">
-                    <CheckCircle className="h-5 w-5" />
-                    <span className="font-medium">AI Profil vytvořen</span>
-                  </div>
-                  
-                  {brandContext && (
-                    <div className="space-y-3 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
-                      {brandContext.company_name && (
-                        <div>
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                            Název:
-                          </span>
-                          <p className="text-base">{brandContext.company_name}</p>
-                        </div>
-                      )}
-                      {brandContext.description && (
-                        <div>
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                            Popis:
-                          </span>
-                          <p className="text-base">{brandContext.description}</p>
-                        </div>
-                      )}
-                      {brandContext.tone_summary && (
-                        <div>
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                            Tón komunikace:
-                          </span>
-                          <p className="text-base">{brandContext.tone_summary}</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <Button
-                    onClick={handleGenerateProfile}
-                    disabled={isGenerating}
-                    variant="outline"
-                    className="gap-2"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    Přegenerovat profil
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <PersonalizationSection />
-        </TabsContent>
-
-        {/* Tab: Napojení */}
-        <TabsContent value="connections" className="mt-6">
-          <ShopifyConnectionTab />
-        </TabsContent>
-      </Tabs>
-
-      {/* Test Chat Dialog */}
-      <TestChatDialog
-        open={isTestChatOpen}
-        onOpenChange={setIsTestChatOpen}
-      />
+                <Badge variant="outline" className="text-muted-foreground">Coming soon</Badge>
+              </div>
+            </SheetContent>
+          </Sheet>
+        ))}
     </div>
   );
 };
 
-export default UnifiedMyDataPage;
+export default ConnectionsPage;

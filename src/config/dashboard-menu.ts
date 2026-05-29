@@ -3,7 +3,7 @@ import {
   History,
   Bot,
   Wand2,
-  Database,
+  Plug2,
   CreditCard,
   BookOpen,
   Users,
@@ -55,15 +55,15 @@ export const menuSections: MenuSection[] = [
     ]
   },
   {
-    title: "Správa dat",
+    title: "Data",
     items: [
       {
         id: "my-data",
-        label: "Moje Data",
-        icon: Database,
-        description: "Nahrát data a personalizovat AI",
+        label: "Napojení",
+        icon: Plug2,
+        description: "Připoj platformy a e-shopy",
         path: "/dashboard/moje-data",
-        color: "text-amber-700 dark:text-amber-400"
+        color: "text-violet-600 dark:text-violet-400"
       }
     ]
   },
