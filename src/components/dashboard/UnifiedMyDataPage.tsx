@@ -1,23 +1,6 @@
 import React, { useState } from "react";
-import {
-  ShoppingBag,
-  BarChart2,
-  FileText,
-  Mail,
-  Youtube,
-  Megaphone,
-  Globe,
-  Store,
-  Instagram,
-  Facebook,
-  HardDrive,
-  Plug2,
-  CheckCircle2,
-  ArrowRight,
-  ChevronRight,
-} from "lucide-react";
+import { BarChart2, Megaphone, Plug2, CheckCircle2, ArrowRight, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -27,6 +10,20 @@ import {
 } from "@/components/ui/sheet";
 import { ShopifyConnectionContent } from "./ShopifyConnectionTab";
 import { useShopifyConnection } from "@/hooks/useShopifyConnection";
+import {
+  ShopifyLogo,
+  ShoptetLogo,
+  WooCommerceLogo,
+  GoogleAnalyticsLogo,
+  GoogleDriveLogo,
+  HubSpotLogo,
+  MetaLogo,
+  InstagramLogo,
+  YoutubeLogo,
+  GoogleAdsLogo,
+  MailchimpLogo,
+  WordPressLogo,
+} from "./PlatformLogos";
 
 // ─── Platform definitions ──────────────────────────────────────────────────
 
@@ -39,9 +36,8 @@ interface Platform {
   description: string;
   category: PlatformCategory;
   status: PlatformStatus;
-  icon: React.ReactNode;
-  iconBg: string;
-  tags?: string[];
+  logo: React.ReactNode;
+  logoBg: string;
 }
 
 const INPUT_PLATFORMS: Platform[] = [
@@ -51,9 +47,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "Produkty, zákazníci, objednávky a analytika",
     category: "input",
     status: "available",
-    icon: <ShoppingBag className="w-5 h-5" />,
-    iconBg: "bg-[#96bf48]/15 text-[#5a8a00]",
-    tags: ["e-shop", "produkty"],
+    logo: <ShopifyLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#96bf48]/30",
   },
   {
     id: "shoptet",
@@ -61,9 +56,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "Český e-shop — produkty, objednávky, zákazníci",
     category: "input",
     status: "coming_soon",
-    icon: <Store className="w-5 h-5" />,
-    iconBg: "bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400",
-    tags: ["e-shop"],
+    logo: <ShoptetLogo size={36} />,
+    logoBg: "",
   },
   {
     id: "woocommerce",
@@ -71,9 +65,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "WordPress e-shop — produkty a objednávky",
     category: "input",
     status: "coming_soon",
-    icon: <Globe className="w-5 h-5" />,
-    iconBg: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
-    tags: ["e-shop"],
+    logo: <WooCommerceLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#96588a]/20",
   },
   {
     id: "google_analytics",
@@ -81,9 +74,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "Traffic, konverze, chování uživatelů",
     category: "input",
     status: "coming_soon",
-    icon: <BarChart2 className="w-5 h-5" />,
-    iconBg: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
-    tags: ["analytika"],
+    logo: <GoogleAnalyticsLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#e37400]/20",
   },
   {
     id: "google_drive",
@@ -91,9 +83,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "Dokumenty a tabulky jako kontext pro agenty",
     category: "input",
     status: "coming_soon",
-    icon: <HardDrive className="w-5 h-5" />,
-    iconBg: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
-    tags: ["dokumenty"],
+    logo: <GoogleDriveLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#4285f4]/20",
   },
   {
     id: "hubspot",
@@ -101,9 +92,8 @@ const INPUT_PLATFORMS: Platform[] = [
     description: "Kontakty, dealy a pipeline pro Sales agenta",
     category: "input",
     status: "coming_soon",
-    icon: <FileText className="w-5 h-5" />,
-    iconBg: "bg-orange-100 text-orange-500 dark:bg-orange-900/30 dark:text-orange-400",
-    tags: ["CRM"],
+    logo: <HubSpotLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#ff7a59]/20",
   },
 ];
 
@@ -114,9 +104,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Posty, stories a reklamy na Facebook a Instagram",
     category: "output",
     status: "coming_soon",
-    icon: <Facebook className="w-5 h-5" />,
-    iconBg: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
-    tags: ["sociální sítě", "reklama"],
+    logo: <MetaLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#0467df]/20",
   },
   {
     id: "instagram",
@@ -124,9 +113,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Příspěvky, reels a stories přímo z agenta",
     category: "output",
     status: "coming_soon",
-    icon: <Instagram className="w-5 h-5" />,
-    iconBg: "bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400",
-    tags: ["sociální sítě"],
+    logo: <InstagramLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#ff0069]/20",
   },
   {
     id: "youtube",
@@ -134,9 +122,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Nahrávání videí a optimalizace popisků",
     category: "output",
     status: "coming_soon",
-    icon: <Youtube className="w-5 h-5" />,
-    iconBg: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
-    tags: ["video"],
+    logo: <YoutubeLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#ff0000]/20",
   },
   {
     id: "google_ads",
@@ -144,9 +131,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Reklamní texty a kampaně generované AI",
     category: "output",
     status: "coming_soon",
-    icon: <Megaphone className="w-5 h-5" />,
-    iconBg: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
-    tags: ["reklama"],
+    logo: <GoogleAdsLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#4285f4]/20",
   },
   {
     id: "mailchimp",
@@ -154,9 +140,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Email kampaně a newslettery",
     category: "output",
     status: "coming_soon",
-    icon: <Mail className="w-5 h-5" />,
-    iconBg: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
-    tags: ["email"],
+    logo: <MailchimpLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#ffe01b]/30",
   },
   {
     id: "wordpress",
@@ -164,9 +149,8 @@ const OUTPUT_PLATFORMS: Platform[] = [
     description: "Blogové články a landing pages",
     category: "output",
     status: "coming_soon",
-    icon: <Globe className="w-5 h-5" />,
-    iconBg: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-    tags: ["obsah"],
+    logo: <WordPressLogo size={22} />,
+    logoBg: "bg-white dark:bg-zinc-800 border border-[#21759b]/20",
   },
 ];
 
@@ -190,26 +174,31 @@ const PlatformCard = ({ platform, isConnected, productsCount, onClick }: Platfor
         group relative w-full text-left rounded-2xl border p-5 transition-all duration-200
         ${isAvailable
           ? "bg-card border-border/60 hover:border-border hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
-          : "bg-muted/30 border-border/30 cursor-default opacity-60"
+          : "bg-muted/20 border-border/30 cursor-default"
         }
         ${isConnected ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10" : ""}
       `}
     >
-      {/* Connected indicator */}
       {isConnected && (
         <div className="absolute top-3 right-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-500" />
         </div>
       )}
 
-      {/* Icon */}
-      <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl mb-4 ${platform.iconBg}`}>
-        {platform.icon}
+      {/* Logo */}
+      <div className={`inline-flex items-center justify-center w-11 h-11 rounded-xl mb-4 overflow-hidden
+        ${platform.logoBg || "bg-transparent"}`}
+      >
+        {platform.logo}
       </div>
 
-      {/* Name + description */}
-      <p className="font-semibold text-sm mb-1">{platform.name}</p>
-      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{platform.description}</p>
+      {/* Text */}
+      <p className={`font-semibold text-sm mb-1 ${!isAvailable ? "text-muted-foreground" : ""}`}>
+        {platform.name}
+      </p>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+        {platform.description}
+      </p>
 
       {/* Footer */}
       <div className="flex items-center justify-between">
@@ -218,13 +207,15 @@ const PlatformCard = ({ platform, isConnected, productsCount, onClick }: Platfor
             {productsCount != null ? `${productsCount} produktů` : "Připojeno"}
           </span>
         ) : platform.status === "coming_soon" ? (
-          <span className="text-xs text-muted-foreground/60">Brzy dostupné</span>
+          <Badge variant="outline" className="text-[10px] py-0 px-1.5 text-muted-foreground/50 border-border/30">
+            Brzy dostupné
+          </Badge>
         ) : (
           <span className="text-xs text-muted-foreground">Nepřipojeno</span>
         )}
 
         {isAvailable && !isConnected && (
-          <span className="text-xs text-primary font-medium group-hover:gap-1.5 flex items-center gap-1 transition-all">
+          <span className="text-xs text-primary font-medium flex items-center gap-1 group-hover:gap-1.5 transition-all">
             Připojit <ArrowRight className="w-3 h-3" />
           </span>
         )}
@@ -290,7 +281,7 @@ const ConnectionsPage = () => {
   const totalConnected = Object.values(connectedPlatforms).filter((p) => p.connected).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
 
         {/* Header */}
@@ -363,8 +354,10 @@ const ConnectionsPage = () => {
                 <SheetDescription>{platform.description}</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col items-center text-center py-8 gap-4">
-                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${platform.iconBg}`}>
-                  {React.cloneElement(platform.icon as React.ReactElement, { className: "w-8 h-8" })}
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center overflow-hidden
+                  ${platform.logoBg || "bg-muted"}`}
+                >
+                  {React.cloneElement(platform.logo as React.ReactElement, { size: 36 })}
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Brzy dostupné</p>
