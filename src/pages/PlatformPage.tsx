@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { 
   Zap, 
   Bot, 
-  Database, 
+  Database,
+  Plug2,
   Users, 
   ArrowRight, 
   CheckCircle, 
@@ -45,6 +46,19 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
 import InteractiveGrid from "@/components/InteractiveGrid";
+import { BrandLogo, GoogleDriveLogo } from "@/components/dashboard/PlatformLogos";
+import {
+  siShopify,
+  siWoocommerce,
+  siGoogleanalytics,
+  siHubspot,
+  siMeta,
+  siInstagram,
+  siYoutube,
+  siGoogleads,
+  siMailchimp,
+} from "simple-icons";
+import type { SimpleIcon } from "simple-icons";
 
 // SEO metadata configuration
 const seoConfig = {
@@ -200,12 +214,12 @@ const platformFeatures = [
     screenshot: "/ai-studio-screenshot.png"
   },
   {
-    icon: Database,
-    title: "Vlastní data",
-    description: "Nahrajte dokumenty pro personalizaci",
-    detail: "Agent se naučí z vašich materiálů a bude odpovídat ve vašem stylu. Postupně si vybudujete vlastní knowledge base.",
-    color: "from-orange-500 to-red-500",
-    link: "/dashboard",
+    icon: Plug2,
+    title: "Napojení",
+    description: "Propoj e-shop, CRM a sociální sítě",
+    detail: "Připoj svůj Shopify, WooCommerce nebo Shoptet jedním kliknutím. AI agenti automaticky čerpají produkty, zákazníky a objednávky. Výstupy pak posílají přímo na Meta, YouTube nebo Google Ads — bez manuální práce.",
+    color: "from-violet-500 to-purple-500",
+    link: "/dashboard/moje-data",
     screenshot: "/platforma-moje-data-new.png"
   },
   {
@@ -325,6 +339,190 @@ const useModalHandlers = () => {
     handleImageClick
   };
 };
+
+// ─── Integrations Section ────────────────────────────────────────────────────
+
+interface IntegrationPlatform {
+  icon?: SimpleIcon;
+  customLogo?: React.ReactNode;
+  name: string;
+  available?: boolean;
+}
+
+const INPUT_INTEGRATIONS: IntegrationPlatform[] = [
+  { icon: siShopify, name: "Shopify", available: true },
+  { icon: siWoocommerce, name: "WooCommerce" },
+  { icon: siGoogleanalytics, name: "Google Analytics" },
+  { customLogo: <GoogleDriveLogo size={15} />, name: "Google Drive" },
+  { icon: siHubspot, name: "HubSpot CRM" },
+];
+
+const OUTPUT_INTEGRATIONS: IntegrationPlatform[] = [
+  { icon: siMeta, name: "Meta Ads" },
+  { icon: siInstagram, name: "Instagram" },
+  { icon: siYoutube, name: "YouTube" },
+  { icon: siGoogleads, name: "Google Ads" },
+  { icon: siMailchimp, name: "Mailchimp" },
+];
+
+const IntegrationChip = ({
+  platform,
+  fromLeft,
+  index,
+}: {
+  platform: IntegrationPlatform;
+  fromLeft: boolean;
+  index: number;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, x: fromLeft ? -24 : 24 }}
+    whileInView={{ opacity: 1, x: 0 }}
+    transition={{ delay: index * 0.08, duration: 0.45, ease: "easeOut" }}
+    viewport={{ once: true }}
+    className="flex items-center gap-3 px-3.5 py-2.5 bg-white dark:bg-gray-950 rounded-xl border border-gray-200/80 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm transition-all duration-200"
+  >
+    <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-gray-50 dark:bg-gray-900 flex-shrink-0">
+      {platform.customLogo ?? (platform.icon ? <BrandLogo icon={platform.icon} size={15} /> : null)}
+    </div>
+    <span className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex-1">{platform.name}</span>
+    {platform.available ? (
+      <motion.div
+        className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"
+        animate={{ opacity: [1, 0.4, 1] }}
+        transition={{ duration: 2, repeat: Infinity }}
+      />
+    ) : (
+      <span className="text-[10px] text-gray-400 flex-shrink-0">Brzy</span>
+    )}
+  </motion.div>
+);
+
+const FlowDots = () => (
+  <div className="hidden lg:flex items-center gap-1.5 px-2">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <motion.div
+        key={i}
+        className="w-1.5 h-1.5 rounded-full bg-violet-300 dark:bg-violet-700"
+        animate={{ opacity: [0.15, 1, 0.15] }}
+        transition={{ duration: 1.6, delay: i * 0.22, repeat: Infinity }}
+      />
+    ))}
+  </div>
+);
+
+const IntegrationsSection = () => (
+  <section className="py-16 sm:py-20 md:py-24 bg-gray-50 dark:bg-gray-900/40">
+    <div className="container mx-auto px-4 sm:px-6 md:px-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-12">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-violet-50 dark:bg-violet-900/20 mb-6 shadow-sm border border-violet-200/60 dark:border-violet-800/40">
+            <Plug2 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+            <span className="text-[12px] font-medium text-violet-700 dark:text-violet-300 tracking-[-0.01em]">
+              Integrace
+            </span>
+          </div>
+          <h2 className="text-[2rem] sm:text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-gray-950 dark:text-white mb-3 leading-[1.2] tracking-[-0.03em]">
+            Propojeno s celým vaším businessem
+          </h2>
+          <p className="text-sm sm:text-[15px] text-gray-600 dark:text-gray-400 max-w-xl leading-normal">
+            Napoj jednou, používej pořád. Agenti čerpají data z vašich platforem a výstupy posílají přímo tam, kde je chcete mít.
+          </p>
+        </div>
+
+        {/* Hub visual */}
+        <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-3">
+          {/* Input column */}
+          <div className="w-full lg:flex-1 space-y-2">
+            <p className="text-[11px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-widest mb-3">
+              Vstup dat
+            </p>
+            {INPUT_INTEGRATIONS.map((p, i) => (
+              <IntegrationChip key={p.name} platform={p} fromLeft={true} index={i} />
+            ))}
+          </div>
+
+          <FlowDots />
+
+          {/* Central hub */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.75 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            viewport={{ once: true }}
+            className="flex-shrink-0 flex flex-col items-center py-4"
+          >
+            <div className="relative flex items-center justify-center w-24 h-24">
+              {/* Outer pulse */}
+              <motion.div
+                className="absolute inset-0 rounded-full bg-violet-200 dark:bg-violet-800"
+                animate={{ scale: [1, 1.45, 1], opacity: [0.25, 0, 0.25] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              />
+              {/* Mid pulse */}
+              <motion.div
+                className="absolute inset-0 rounded-full bg-violet-300 dark:bg-violet-700"
+                animate={{ scale: [1, 1.22, 1], opacity: [0.35, 0, 0.35] }}
+                transition={{ duration: 2.8, repeat: Infinity, delay: 0.4, ease: "easeInOut" }}
+              />
+              {/* Core */}
+              <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center shadow-xl shadow-violet-200/60 dark:shadow-violet-900/50">
+                <Zap className="w-9 h-9 text-white" />
+              </div>
+            </div>
+            <p className="text-[11px] font-medium text-gray-400 dark:text-gray-600 mt-3 tracking-wide">
+              AI Agent
+            </p>
+          </motion.div>
+
+          <FlowDots />
+
+          {/* Output column */}
+          <div className="w-full lg:flex-1 space-y-2">
+            <p className="text-[11px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-widest mb-3">
+              Výstup obsahu
+            </p>
+            {OUTPUT_INTEGRATIONS.map((p, i) => (
+              <IntegrationChip key={p.name} platform={p} fromLeft={false} index={i} />
+            ))}
+          </div>
+        </div>
+
+        {/* Logo strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          viewport={{ once: true }}
+          className="mt-12 flex flex-wrap items-center justify-center gap-2.5"
+        >
+          {[
+            { icon: siShopify },
+            { icon: siWoocommerce },
+            { icon: siGoogleanalytics },
+            { custom: <GoogleDriveLogo size={16} /> },
+            { icon: siHubspot },
+            { icon: siMeta },
+            { icon: siInstagram },
+            { icon: siYoutube },
+            { icon: siGoogleads },
+            { icon: siMailchimp },
+          ].map((item, i) => (
+            <div
+              key={i}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 flex items-center justify-center opacity-60 hover:opacity-100 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm transition-all duration-200"
+            >
+              {"custom" in item ? item.custom : <BrandLogo icon={item.icon!} size={16} />}
+            </div>
+          ))}
+          <span className="text-[12px] text-gray-400 dark:text-gray-600 ml-1">+ další brzy</span>
+        </motion.div>
+      </div>
+    </div>
+  </section>
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Honest Platform page - realistic for a startup
@@ -461,6 +659,9 @@ const PlatformPage = () => {
               </div>
             </div>
           </section>
+
+          {/* Integrations hub */}
+          <IntegrationsSection />
 
           {/* Platform Features */}
           <section className="py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-950">

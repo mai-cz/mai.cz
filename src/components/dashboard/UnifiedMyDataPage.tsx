@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { BarChart2, Megaphone, Plug2, CheckCircle2, ArrowRight, ChevronRight } from "lucide-react";
+import { Plug2, CheckCircle2, ArrowRight, ChevronRight, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
 import {
   Sheet,
   SheetContent,
@@ -25,74 +26,68 @@ import {
   WordPressLogo,
 } from "./PlatformLogos";
 
-// ─── Platform definitions ──────────────────────────────────────────────────
+// ─── Types ─────────────────────────────────────────────────────────────────
 
 type PlatformStatus = "available" | "coming_soon";
-type PlatformCategory = "input" | "output";
 
 interface Platform {
   id: string;
   name: string;
   description: string;
-  category: PlatformCategory;
   status: PlatformStatus;
   logo: React.ReactNode;
   logoBg: string;
 }
 
+// ─── Platform config ────────────────────────────────────────────────────────
+
 const INPUT_PLATFORMS: Platform[] = [
   {
     id: "shopify",
     name: "Shopify",
-    description: "Produkty, zákazníci, objednávky a analytika",
-    category: "input",
+    description: "Produkty, zákazníci, objednávky",
     status: "available",
-    logo: <ShopifyLogo size={22} />,
+    logo: <ShopifyLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#96bf48]/30",
   },
   {
     id: "shoptet",
     name: "Shoptet",
-    description: "Český e-shop — produkty, objednávky, zákazníci",
-    category: "input",
+    description: "Český e-shop — produkty a objednávky",
     status: "coming_soon",
-    logo: <ShoptetLogo size={36} />,
+    logo: <ShoptetLogo size={34} />,
     logoBg: "",
   },
   {
     id: "woocommerce",
     name: "WooCommerce",
-    description: "WordPress e-shop — produkty a objednávky",
-    category: "input",
+    description: "WordPress e-shop",
     status: "coming_soon",
-    logo: <WooCommerceLogo size={22} />,
+    logo: <WooCommerceLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#96588a]/20",
   },
   {
     id: "google_analytics",
     name: "Google Analytics",
     description: "Traffic, konverze, chování uživatelů",
-    category: "input",
     status: "coming_soon",
-    logo: <GoogleAnalyticsLogo size={22} />,
+    logo: <GoogleAnalyticsLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#e37400]/20",
   },
   {
     id: "google_drive",
     name: "Google Drive",
-    description: "Dokumenty a tabulky jako kontext pro agenty",
-    category: "input",
+    description: "Dokumenty jako kontext pro agenty",
     status: "coming_soon",
-    logo: <GoogleDriveLogo size={22} />,
+    logo: <GoogleDriveLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#4285f4]/20",
   },
   {
     id: "hubspot",
     name: "HubSpot CRM",
-    description: "Kontakty, dealy a pipeline pro Sales agenta",
-    category: "input",
+    description: "Kontakty, dealy a pipeline",
     status: "coming_soon",
-    logo: <HubSpotLogo size={22} />,
+    logo: <HubSpotLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#ff7a59]/20",
   },
 ];
@@ -100,168 +95,167 @@ const INPUT_PLATFORMS: Platform[] = [
 const OUTPUT_PLATFORMS: Platform[] = [
   {
     id: "meta",
-    name: "Meta (FB & Instagram)",
-    description: "Posty, stories a reklamy na Facebook a Instagram",
-    category: "output",
+    name: "Meta Ads",
+    description: "Posty a reklamy na FB a Instagram",
     status: "coming_soon",
-    logo: <MetaLogo size={22} />,
+    logo: <MetaLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#0467df]/20",
   },
   {
     id: "instagram",
     name: "Instagram",
-    description: "Příspěvky, reels a stories přímo z agenta",
-    category: "output",
+    description: "Příspěvky, reels a stories",
     status: "coming_soon",
-    logo: <InstagramLogo size={22} />,
+    logo: <InstagramLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#ff0069]/20",
   },
   {
     id: "youtube",
     name: "YouTube",
-    description: "Nahrávání videí a optimalizace popisků",
-    category: "output",
+    description: "Videa a optimalizace popisků",
     status: "coming_soon",
-    logo: <YoutubeLogo size={22} />,
+    logo: <YoutubeLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#ff0000]/20",
   },
   {
     id: "google_ads",
     name: "Google Ads",
-    description: "Reklamní texty a kampaně generované AI",
-    category: "output",
+    description: "Reklamní texty a kampaně",
     status: "coming_soon",
-    logo: <GoogleAdsLogo size={22} />,
+    logo: <GoogleAdsLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#4285f4]/20",
   },
   {
     id: "mailchimp",
     name: "Mailchimp",
     description: "Email kampaně a newslettery",
-    category: "output",
     status: "coming_soon",
-    logo: <MailchimpLogo size={22} />,
+    logo: <MailchimpLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#ffe01b]/30",
   },
   {
     id: "wordpress",
     name: "WordPress",
     description: "Blogové články a landing pages",
-    category: "output",
     status: "coming_soon",
-    logo: <WordPressLogo size={22} />,
+    logo: <WordPressLogo size={20} />,
     logoBg: "bg-white dark:bg-zinc-800 border border-[#21759b]/20",
   },
 ];
 
-// ─── Platform Card ─────────────────────────────────────────────────────────
+// ─── Platform card ──────────────────────────────────────────────────────────
 
 interface PlatformCardProps {
   platform: Platform;
   isConnected?: boolean;
   productsCount?: number;
+  index: number;
+  fromLeft: boolean;
   onClick: () => void;
 }
 
-const PlatformCard = ({ platform, isConnected, productsCount, onClick }: PlatformCardProps) => {
+const PlatformCard = ({ platform, isConnected, productsCount, index, fromLeft, onClick }: PlatformCardProps) => {
   const isAvailable = platform.status === "available";
 
   return (
-    <button
+    <motion.button
+      initial={{ opacity: 0, x: fromLeft ? -20 : 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.07, duration: 0.4, ease: "easeOut" }}
       onClick={isAvailable ? onClick : undefined}
       disabled={!isAvailable}
       className={`
-        group relative w-full text-left rounded-2xl border p-5 transition-all duration-200
+        group w-full text-left flex items-center gap-3 px-4 py-3.5 rounded-2xl border transition-all duration-200
         ${isAvailable
-          ? "bg-card border-border/60 hover:border-border hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
-          : "bg-muted/20 border-border/30 cursor-default"
+          ? isConnected
+            ? "bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-200 dark:border-emerald-800 hover:border-emerald-300 hover:shadow-sm cursor-pointer"
+            : "bg-card border-border/60 hover:border-border hover:shadow-sm hover:-translate-y-px cursor-pointer"
+          : "bg-muted/15 border-border/25 cursor-default opacity-55"
         }
-        ${isConnected ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10" : ""}
       `}
     >
-      {isConnected && (
-        <div className="absolute top-3 right-3">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-        </div>
-      )}
-
       {/* Logo */}
-      <div className={`inline-flex items-center justify-center w-11 h-11 rounded-xl mb-4 overflow-hidden
-        ${platform.logoBg || "bg-transparent"}`}
-      >
+      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${platform.logoBg || "bg-transparent"}`}>
         {platform.logo}
       </div>
 
       {/* Text */}
-      <p className={`font-semibold text-sm mb-1 ${!isAvailable ? "text-muted-foreground" : ""}`}>
-        {platform.name}
-      </p>
-      <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-        {platform.description}
-      </p>
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm font-semibold leading-tight ${!isAvailable ? "text-muted-foreground" : ""}`}>
+          {platform.name}
+        </p>
+        <p className="text-xs text-muted-foreground/70 truncate mt-0.5">{platform.description}</p>
+      </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between">
+      {/* Status / action */}
+      <div className="flex-shrink-0 flex items-center gap-1.5">
         {isConnected ? (
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-            {productsCount != null ? `${productsCount} produktů` : "Připojeno"}
-          </span>
-        ) : platform.status === "coming_soon" ? (
-          <Badge variant="outline" className="text-[10px] py-0 px-1.5 text-muted-foreground/50 border-border/30">
-            Brzy dostupné
-          </Badge>
-        ) : (
-          <span className="text-xs text-muted-foreground">Nepřipojeno</span>
-        )}
-
-        {isAvailable && !isConnected && (
-          <span className="text-xs text-primary font-medium flex items-center gap-1 group-hover:gap-1.5 transition-all">
+          <>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              {productsCount != null ? `${productsCount}` : ""}
+            </span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          </>
+        ) : isAvailable ? (
+          <span className="text-xs text-primary font-medium flex items-center gap-0.5 group-hover:gap-1 transition-all">
             Připojit <ArrowRight className="w-3 h-3" />
           </span>
-        )}
-        {isAvailable && isConnected && (
-          <span className="text-xs text-muted-foreground flex items-center gap-1 group-hover:text-foreground transition-colors">
-            Detail <ChevronRight className="w-3 h-3" />
-          </span>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/50 font-medium">Brzy</span>
         )}
       </div>
-    </button>
+    </motion.button>
   );
 };
 
-// ─── Section ───────────────────────────────────────────────────────────────
+// ─── Vertical flow dots ─────────────────────────────────────────────────────
 
-interface SectionProps {
-  title: string;
-  subtitle: string;
-  icon: React.ReactNode;
-  platforms: Platform[];
-  onPlatformClick: (id: string) => void;
-  connectedPlatforms: Record<string, { connected: boolean; count?: number }>;
-}
+const VerticalFlowDots = ({ direction }: { direction: "down" | "up" }) => (
+  <div className="flex flex-col items-center gap-1.5 py-2">
+    {[0, 1, 2, 3].map((i) => (
+      <motion.div
+        key={i}
+        className="w-1.5 h-1.5 rounded-full bg-violet-300 dark:bg-violet-700"
+        animate={{ opacity: [0.15, 1, 0.15] }}
+        transition={{
+          duration: 1.6,
+          delay: direction === "down" ? i * 0.2 : (3 - i) * 0.2,
+          repeat: Infinity,
+        }}
+      />
+    ))}
+  </div>
+);
 
-const Section = ({ title, subtitle, icon, platforms, onPlatformClick, connectedPlatforms }: SectionProps) => (
-  <div>
-    <div className="flex items-center gap-3 mb-5">
-      <div className="w-8 h-8 rounded-lg bg-foreground/5 flex items-center justify-center">
-        {icon}
-      </div>
-      <div>
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
+// ─── Hub circle ─────────────────────────────────────────────────────────────
+
+const HubCircle = () => (
+  <div className="flex flex-col items-center gap-1">
+    <div className="relative flex items-center justify-center w-16 h-16">
+      <motion.div
+        className="absolute inset-0 rounded-full bg-violet-200 dark:bg-violet-800"
+        animate={{ scale: [1, 1.5, 1], opacity: [0.25, 0, 0.25] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute inset-0 rounded-full bg-violet-300 dark:bg-violet-700"
+        animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0, 0.35] }}
+        transition={{ duration: 2.8, repeat: Infinity, delay: 0.4, ease: "easeInOut" }}
+      />
+      <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center shadow-lg shadow-violet-200/60 dark:shadow-violet-900/50">
+        <Zap className="w-6 h-6 text-white" />
       </div>
     </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {platforms.map((platform) => (
-        <PlatformCard
-          key={platform.id}
-          platform={platform}
-          isConnected={connectedPlatforms[platform.id]?.connected}
-          productsCount={connectedPlatforms[platform.id]?.count}
-          onClick={() => onPlatformClick(platform.id)}
-        />
-      ))}
-    </div>
+    <p className="text-[10px] font-medium text-muted-foreground/60 tracking-wide mt-1">AI</p>
+  </div>
+);
+
+// ─── Section label ──────────────────────────────────────────────────────────
+
+const SectionLabel = ({ title, subtitle, className = "" }: { title: string; subtitle: string; className?: string }) => (
+  <div className={`mb-3 ${className}`}>
+    <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-widest">{title}</p>
+    <p className="text-xs text-muted-foreground/50 mt-0.5">{subtitle}</p>
   </div>
 );
 
@@ -271,62 +265,94 @@ const ConnectionsPage = () => {
   const [openSheet, setOpenSheet] = useState<string | null>(null);
   const { connection } = useShopifyConnection();
 
-  const connectedPlatforms: Record<string, { connected: boolean; count?: number }> = {
-    shopify: {
-      connected: !!connection,
-      count: connection?.products_count,
-    },
+  const connectedMap: Record<string, { connected: boolean; count?: number }> = {
+    shopify: { connected: !!connection, count: connection?.products_count },
   };
 
-  const totalConnected = Object.values(connectedPlatforms).filter((p) => p.connected).length;
+  const totalConnected = Object.values(connectedMap).filter((p) => p.connected).length;
+
+  const allPlatforms = [...INPUT_PLATFORMS, ...OUTPUT_PLATFORMS];
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                <Plug2 className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight">Napojení</h1>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <div className="flex items-center gap-2 mb-1.5">
+            <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+              <Plug2 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
             </div>
-            <p className="text-sm text-muted-foreground max-w-lg">
-              Propoj svůj business s AI agenty. Vstupuj s daty nebo publikuj výstupy přímo na platformy.
-            </p>
+            <h1 className="text-xl font-bold tracking-tight">Napojení</h1>
           </div>
-          {totalConnected > 0 && (
-            <Badge variant="outline" className="gap-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-400 self-start sm:self-auto">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {totalConnected} {totalConnected === 1 ? "napojení" : "napojení"} aktivní
-            </Badge>
-          )}
+          <p className="text-sm text-muted-foreground">
+            Propoj svůj business s AI agenty — vstup s daty nebo publikuj výstupy.
+          </p>
         </div>
-
-        {/* Input section */}
-        <Section
-          title="Vstup dat"
-          subtitle="Platformy, ze kterých AI agenti čerpají data a kontext"
-          icon={<BarChart2 className="w-4 h-4 text-muted-foreground" />}
-          platforms={INPUT_PLATFORMS}
-          onPlatformClick={(id) => setOpenSheet(id)}
-          connectedPlatforms={connectedPlatforms}
-        />
-
-        {/* Output section */}
-        <Section
-          title="Výstup obsahu"
-          subtitle="Platformy, kam agenti publikují hotový obsah"
-          icon={<Megaphone className="w-4 h-4 text-muted-foreground" />}
-          platforms={OUTPUT_PLATFORMS}
-          onPlatformClick={(id) => setOpenSheet(id)}
-          connectedPlatforms={connectedPlatforms}
-        />
+        {totalConnected > 0 && (
+          <Badge variant="outline" className="gap-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-400 self-start sm:self-auto">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            {totalConnected} aktivní
+          </Badge>
+        )}
       </div>
 
-      {/* Shopify Sheet */}
+      {/* ── Hub layout ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_64px_1fr] gap-x-4 gap-y-8 items-start">
+
+        {/* Input column */}
+        <div>
+          <SectionLabel title="Vstup dat" subtitle="Platformy, ze kterých agenti čerpají data" />
+          <div className="space-y-2">
+            {INPUT_PLATFORMS.map((p, i) => (
+              <PlatformCard
+                key={p.id}
+                platform={p}
+                isConnected={connectedMap[p.id]?.connected}
+                productsCount={connectedMap[p.id]?.count}
+                index={i}
+                fromLeft={true}
+                onClick={() => setOpenSheet(p.id)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Center hub — desktop only */}
+        <div className="hidden lg:flex flex-col items-center sticky top-8 pt-8">
+          <VerticalFlowDots direction="down" />
+          <HubCircle />
+          <VerticalFlowDots direction="up" />
+        </div>
+
+        {/* Mobile divider */}
+        <div className="lg:hidden flex flex-col items-center py-2">
+          <div className="w-px h-8 bg-border/50" />
+          <HubCircle />
+          <div className="w-px h-8 bg-border/50" />
+        </div>
+
+        {/* Output column */}
+        <div>
+          <SectionLabel title="Výstup obsahu" subtitle="Platformy, kam agenti publikují obsah" />
+          <div className="space-y-2">
+            {OUTPUT_PLATFORMS.map((p, i) => (
+              <PlatformCard
+                key={p.id}
+                platform={p}
+                isConnected={connectedMap[p.id]?.connected}
+                productsCount={connectedMap[p.id]?.count}
+                index={i}
+                fromLeft={false}
+                onClick={() => setOpenSheet(p.id)}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Sheets ── */}
+
+      {/* Shopify */}
       <Sheet open={openSheet === "shopify"} onOpenChange={(open) => !open && setOpenSheet(null)}>
         <SheetContent className="w-full sm:max-w-[480px] overflow-y-auto">
           <SheetHeader className="mb-6">
@@ -339,8 +365,8 @@ const ConnectionsPage = () => {
         </SheetContent>
       </Sheet>
 
-      {/* Coming soon sheets */}
-      {[...INPUT_PLATFORMS, ...OUTPUT_PLATFORMS]
+      {/* Coming soon */}
+      {allPlatforms
         .filter((p) => p.status === "coming_soon")
         .map((platform) => (
           <Sheet
@@ -354,15 +380,13 @@ const ConnectionsPage = () => {
                 <SheetDescription>{platform.description}</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col items-center text-center py-8 gap-4">
-                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center overflow-hidden
-                  ${platform.logoBg || "bg-muted"}`}
-                >
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center overflow-hidden ${platform.logoBg || "bg-muted"}`}>
                   {React.cloneElement(platform.logo as React.ReactElement, { size: 36 })}
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Brzy dostupné</p>
                   <p className="text-sm text-muted-foreground">
-                    Integrace s {platform.name} je v přípravě. Dáme ti vědět, jakmile bude připravena.
+                    Integrace s {platform.name} je v přípravě.
                   </p>
                 </div>
                 <Badge variant="outline" className="text-muted-foreground">Coming soon</Badge>
