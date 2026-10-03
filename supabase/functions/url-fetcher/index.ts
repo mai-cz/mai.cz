@@ -1,4 +1,19 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+async function __requireUser(req) {
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return { error: new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) };
+  }
+  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
+  const token = authHeader.replace('Bearer ', '');
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) {
+    return { error: new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) };
+  }
+  return { user, supabase };
+}
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -14,6 +29,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await __requireUser(req);
+    if (auth.error) return auth.error;
+
     const { 
       url,
       method = 'GET',
@@ -70,18 +88,27 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Blokování lokálních IP adres
+    // Blokování lokálních / metadata adres
+    const hostname = targetUrl.hostname.toLowerCase();
     const blockedHosts = [
       'localhost',
       '127.0.0.1',
       '0.0.0.0',
-      '::1'
+      '::1',
+      '169.254.169.254',
+      'metadata.google.internal',
     ];
-    
-    if (blockedHosts.includes(targetUrl.hostname) || 
-        targetUrl.hostname.startsWith('192.168.') ||
-        targetUrl.hostname.startsWith('10.') ||
-        targetUrl.hostname.startsWith('172.')) {
+
+    const isPrivateIp =
+      blockedHosts.includes(hostname) ||
+      hostname.startsWith('192.168.') ||
+      hostname.startsWith('10.') ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostname) ||
+      hostname.startsWith('169.254.') ||
+      hostname.endsWith('.local') ||
+      hostname.endsWith('.internal');
+
+    if (isPrivateIp) {
       return new Response(
         JSON.stringify({ error: 'Přístup k lokálním adresám není povolen' }),
         { 

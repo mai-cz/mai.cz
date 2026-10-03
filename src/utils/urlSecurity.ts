@@ -203,16 +203,26 @@ export async function fetchUrlSafely(url: string, config: UrlSecurityConfig = DE
   try {
     // Use the sanitized URL
     const urlToFetch = validation.sanitizedUrl!;
-    
-    // Use edge function to bypass CORS
-    const supabaseUrl = "https://rfqtmyzhzfibmtxuzgpl.supabase.co";
-    const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmcXRteXpoemZpYm10eHV6Z3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY4NDc5ODIsImV4cCI6MjA2MjQyMzk4Mn0.4Tb0vI1TxEI6QakmaXVozgEpni8f9cMGOn5J9FNOQP8";
-    
+
+    const { supabase } = await import('@/integrations/supabase/client');
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+
+    if (!accessToken) {
+      return {
+        success: false,
+        error: 'Pro načtení URL musíte být přihlášeni'
+      };
+    }
+
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://rfqtmyzhzfibmtxuzgpl.supabase.co";
+
     const response = await fetch(`${supabaseUrl}/functions/v1/url-fetcher`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${supabaseAnonKey}`
+        'Authorization': `Bearer ${accessToken}`,
+        'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '',
       },
       body: JSON.stringify({ url: urlToFetch })
     });

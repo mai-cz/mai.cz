@@ -159,18 +159,29 @@ serve(async (req: Request) => {
         throw new Error("Nepodařilo se uložit obrázky do storage");
       }
 
-      const { error: deductError } = await supabase.functions.invoke("manage-credits", {
-        body: {
-          action: "deduct",
-          amount: totalCredits,
-          functionId: "studio-image",
-          description: `AI Studio · Obrázek (${modelLabels[model]} × ${finalUrls.length})`,
-        },
-        headers: { Authorization: authHeader },
-      });
+      const { data: newBalance, error: deductError } = await supabaseService.rpc(
+        "deduct_credits_atomic",
+        {
+          p_user_id: user.id,
+          p_amount: totalCredits,
+          p_description: `AI Studio · Obrázek (${modelLabels[model]} × ${finalUrls.length})`,
+        }
+      );
 
       if (deductError) {
-        console.warn("Credit deduction failed (continuing)", deductError);
+        console.error("Credit deduction failed", deductError);
+        await supabase
+          .from("studio_outputs")
+          .update({
+            status: "failed",
+            error_message: "Nepodařilo se odečíst kredity",
+          })
+          .eq("id", outputId);
+
+        return new Response(
+          JSON.stringify({ error: "Nepodařilo se odečíst kredity" }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
       }
 
       await supabase

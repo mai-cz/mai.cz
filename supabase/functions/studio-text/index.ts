@@ -43,9 +43,10 @@ serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const openrouterKey = Deno.env.get("OPENROUTER_API_KEY");
 
-    if (!supabaseUrl || !anonKey || !openrouterKey) {
+    if (!supabaseUrl || !anonKey || !serviceKey || !openrouterKey) {
       return errorResponse("Server není správně nakonfigurován", 500);
     }
 
@@ -57,6 +58,7 @@ serve(async (req: Request) => {
     const supabase = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
+    const supabaseService = createClient(supabaseUrl, serviceKey);
 
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
@@ -110,18 +112,23 @@ serve(async (req: Request) => {
         throw new Error("OpenRouter vrátil prázdnou odpověď");
       }
 
-      const { error: deductError } = await supabase.functions.invoke("manage-credits", {
-        body: {
-          action: "deduct",
-          amount: CREDIT_COST,
-          functionId: "studio-text",
-          description: "AI Studio · Text",
-        },
-        headers: { Authorization: authHeader },
+      const { error: deductError } = await supabaseService.rpc("deduct_credits_atomic", {
+        p_user_id: user.id,
+        p_amount: CREDIT_COST,
+        p_description: "AI Studio · Text",
       });
 
       if (deductError) {
-        console.warn("Credit deduction failed (continuing)", deductError);
+        console.error("Credit deduction failed", deductError);
+        await supabase
+          .from("studio_outputs")
+          .update({
+            status: "failed",
+            error_message: "Nepodařilo se odečíst kredity",
+          })
+          .eq("id", outputId);
+
+        return errorResponse("Nepodařilo se odečíst kredity", 402);
       }
 
       await supabase

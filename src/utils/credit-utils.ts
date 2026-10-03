@@ -1,21 +1,12 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export async function createInitialCreditsForUser(userId: string): Promise<{ success: boolean; error?: string }> {
+/**
+ * Ensures the authenticated user has a credits row.
+ * Writes go through SECURITY DEFINER RPC — clients cannot self-insert balances.
+ */
+export async function createInitialCreditsForUser(_userId?: string): Promise<{ success: boolean; error?: string }> {
   try {
-    // Use upsert with ON CONFLICT DO NOTHING for better performance
-    // This avoids the need for a separate SELECT query
-    const { error } = await supabase
-      .from('user_credits')
-      .upsert({
-        user_id: userId,
-        balance: 50,
-        monthly_limit: 50,
-        monthly_used: 0,
-        last_reset_date: new Date().toISOString().split('T')[0]
-      }, {
-        onConflict: 'user_id',
-        ignoreDuplicates: true // This makes it a no-op if record exists
-      });
+    const { error } = await (supabase as any).rpc('ensure_user_credits_row');
 
     if (error) {
       console.error('Error creating initial credits:', error);
@@ -31,8 +22,8 @@ export async function createInitialCreditsForUser(userId: string): Promise<{ suc
 
 /**
  * Ensures that any authenticated user has credits.
- * This is useful for existing users who registered before the credit system was implemented.
+ * Useful for existing users who registered before the credit system.
  */
-export async function ensureUserHasCredits(userId: string): Promise<{ success: boolean; error?: string }> {
+export async function ensureUserHasCredits(userId?: string): Promise<{ success: boolean; error?: string }> {
   return createInitialCreditsForUser(userId);
-} 
+}

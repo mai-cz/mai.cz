@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP on 2026-10-03
+-- Atomic credit deduction + ledger write (type=usage)
+-- Migration names: add_deduct_credits_atomic, fix_deduct_credits_atomic_type

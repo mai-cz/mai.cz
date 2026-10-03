@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP on 2026-10-03
+-- Locks admin RPCs, credit write paths, and enables RLS on open tables.
+-- See migration name: lock_critical_security_credits_rls

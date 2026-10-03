@@ -260,15 +260,24 @@ async function handleStatus(params: {
       );
       const finalUrl = storedUrl || videoUrl;
 
-      await supabase.functions.invoke("manage-credits", {
-        body: {
-          action: "deduct",
-          amount: CREDIT_COST,
-          functionId: "studio-video",
-          description: `AI Studio · Video (${row.model})`,
-        },
-        headers: { Authorization: authHeader },
+      const { error: deductError } = await supabaseService.rpc("deduct_credits_atomic", {
+        p_user_id: userId,
+        p_amount: CREDIT_COST,
+        p_description: `AI Studio · Video (${row.model})`,
       });
+
+      if (deductError) {
+        console.error("Credit deduction failed", deductError);
+        await supabase
+          .from("studio_outputs")
+          .update({
+            status: "failed",
+            error_message: "Nepodařilo se odečíst kredity",
+          })
+          .eq("id", outputId);
+
+        return errorResponse("Nepodařilo se odečíst kredity", 402);
+      }
 
       const { data: updatedRow } = await supabase
         .from("studio_outputs")

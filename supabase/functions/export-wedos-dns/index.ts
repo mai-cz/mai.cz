@@ -1,4 +1,29 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+async function __requireUser(req) {
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return { error: new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) };
+  }
+  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
+  const token = authHeader.replace('Bearer ', '');
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) {
+    return { error: new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) };
+  }
+  return { user, supabase };
+}
+
+async function __requireAdmin(req) {
+  const result = await __requireUser(req);
+  if (result.error) return result;
+  const { data: userRole } = await result.supabase.from('user_roles').select('role').eq('user_id', result.user.id).single();
+  if (userRole?.role !== 'admin') {
+    return { error: new Response(JSON.stringify({ success: false, error: 'Forbidden: Admin access required' }), { status: 403, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) };
+  }
+  return result;
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -16,6 +41,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await __requireAdmin(req);
+    if (auth.error) return auth.error;
+
     if (!WEDOS_WAPI_USER || !WEDOS_WAPI_PASSWORD) {
       return new Response(JSON.stringify({ 
         success: false, 

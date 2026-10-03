@@ -116,16 +116,35 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const body = await req.json();
+    // Never trust client-supplied user_id
+    body.user_id = user.id;
     
     // Check if this is a send action
     if (body.action === 'send') {
-      return await handleSendEmail(body);
+      return await handleSendEmail(body, user.id);
     }
 
     // Check if this is a send SMS action
     if (body.action === 'send_sms') {
-      return await handleSendSMS(body);
+      return await handleSendSMS(body, user.id);
     }
 
     // Check if this is a follow-up generation
@@ -481,7 +500,7 @@ Tým Mai.cz
   return { subject, message };
 }
 
-async function handleSendEmail(body: any): Promise<Response> {
+async function handleSendEmail(body: any, authUserId: string): Promise<Response> {
   try {
     const emailId = body.email_id;
 
@@ -519,6 +538,16 @@ async function handleSendEmail(body: any): Promise<Response> {
         error: 'Email nenalezen v databázi' 
       }), {
         status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (emailData.user_id !== authUserId) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Forbidden' 
+      }), {
+        status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
@@ -730,7 +759,7 @@ Tým Mai.cz
   return { subject, message };
 }
 
-async function handleSendSMS(body: any): Promise<Response> {
+async function handleSendSMS(body: any, authUserId: string): Promise<Response> {
   try {
     const emailId = body.email_id;
     const phoneNumber = body.phone_number;
@@ -769,6 +798,16 @@ async function handleSendSMS(body: any): Promise<Response> {
         error: 'Email nenalezen v databázi' 
       }), {
         status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (emailData.user_id !== authUserId) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Forbidden' 
+      }), {
+        status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
