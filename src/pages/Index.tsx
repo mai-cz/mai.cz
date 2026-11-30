@@ -36,11 +36,11 @@ const usePageAnalytics = () => {
 const seoConfig = {
   title: "MAI.cz - AI Agenti pro váš byznys | Automatizujte své procesy",
   description: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru. Začněte zdarma!",
-  keywords: "AI agent, umělá inteligence, automatizace, chatbot, customer support, prodej, marketing",
+  keywords: "AI agent, umělá inteligence, automatizace, chatbot, customer support, prodej, marketing, digitální zaměstnanci",
   canonical: "https://mai.cz",
   ogTitle: "MAI.cz - AI Agenti pro váš byznys",
   ogDescription: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru.",
-  ogImage: "https://mai.cz/og-image.jpg",
+  ogImage: "https://mai.cz/ai-platform-meta.png",
   ogUrl: "https://mai.cz/"
 };
 
@@ -69,6 +69,28 @@ const Index = () => {
         <meta property="twitter:title" content={seoConfig.ogTitle} />
         <meta property="twitter:description" content={seoConfig.ogDescription} />
         <meta property="twitter:image" content={seoConfig.ogImage} />
+
+        {/* Structured Data for AI & Search Engines */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "MAI.cz",
+            "url": "https://mai.cz",
+            "description": seoConfig.description,
+            "publisher": {
+              "@type": "Organization",
+              "name": "Mai Digital s.r.o.",
+              "url": "https://mai.cz",
+              "logo": "https://mai.cz/favicon.png"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://mai.cz/hledat?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          })}
+        </script>
       </Helmet>
       
       <LayoutWrapper>

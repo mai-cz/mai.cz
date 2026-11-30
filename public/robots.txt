@@ -1,31 +1,38 @@
 # Robots.txt pro Mai.cz - AI Platforma
-# Aktualizováno: 2024-12-18
+# Aktualizováno: 2026-11-30
 
-# Obecné roboty - povolit vše
+# Obecné roboty - povolit veřejný obsah
 User-agent: *
 Allow: /
-Crawl-delay: 1
+Disallow: /dashboard/
+Disallow: /administrace/
+Disallow: /admin/
+Disallow: /dokumentace
+Disallow: /ucet/callback
+Disallow: /mujprofil
+Disallow: /api/
+Disallow: /*.json$
+Disallow: /riziko/vysledek/
+Disallow: /nahradi-te/vysledek/
 
-# Google Search Bot
+# Vyhledávače
 User-agent: Googlebot
 Allow: /
-Crawl-delay: 1
 
-# Bing Search Bot  
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 1
 
-# Seznam.cz
 User-agent: SeznamBot
 Allow: /
-Crawl-delay: 1
 
-# AI/LLM roboty - povolit pro lepší pochopení obsahu
+# AI a LLM vyhledávače a agenti (GEO / LLM Optimization)
+User-agent: GPTBot
+Allow: /
+
 User-agent: ChatGPT-User
 Allow: /
 
-User-agent: GPTBot
+User-agent: ClaudeBot
 Allow: /
 
 User-agent: Claude-Web
@@ -43,7 +50,19 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+User-agent: Applebot
+Allow: /
+
 User-agent: Applebot-Extended
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
 Allow: /
 
 # Sociální sítě
@@ -55,14 +74,6 @@ Allow: /
 
 User-agent: LinkedInBot
 Allow: /
-
-# Zakázané cesty
-Disallow: /administrace/
-Disallow: /ucet/callback
-Disallow: /mujprofil
-Disallow: /api/
-Disallow: /*.json$
-Disallow: /nahradi-te/vysledek/
 
 # Sitemap
 Sitemap: https://mai.cz/sitemap.xml

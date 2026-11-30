@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { Helmet } from "react-helmet";
 
 const WebRedesignPage = () => {
   const [websiteUrl, setWebsiteUrl] = useState("");
@@ -23,6 +24,21 @@ const WebRedesignPage = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-gray-100">
+      <Helmet>
+        <title>AI Webař – Redesign a tvorba webu novou generací | MAI.cz</title>
+        <meta name="description" content="Automatizovaný redesign a modernizace webů pomocí AI. Proměňte starý web v moderní, konverzní a rychlý zážitek během minut." />
+        <link rel="canonical" href="https://mai.cz/web" />
+        <meta property="og:title" content="AI Webař – Redesign a tvorba webu | MAI.cz" />
+        <meta property="og:description" content="Automatizovaný redesign a modernizace webů pomocí AI. Proměňte starý web v moderní a rychlý zážitek." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/web" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="AI Webař – Redesign a tvorba webu | MAI.cz" />
+        <meta name="twitter:description" content="Automatizovaný redesign a modernizace webů pomocí AI." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+      </Helmet>
+
       {/* Minimal Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-900">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">

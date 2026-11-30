@@ -7,13 +7,33 @@ const AboutPage = () => {
   return (
     <>
       <Helmet>
-        <title>O nás - MAI.cz</title>
-        <meta name="description" content="Agent, co myslí jako ty. Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš." />
-        <meta property="og:title" content="O nás - MAI.cz" />
+        <title>O nás – Digitální zaměstnanci pro váš byznys | MAI.cz</title>
+        <meta name="description" content="Agent, co myslí jako ty. Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš. Poznejte tým a vizi platformy MAI.cz." />
+        <link rel="canonical" href="https://mai.cz/o-nas" />
+        <meta property="og:title" content="O nás – Digitální zaměstnanci pro váš byznys | MAI.cz" />
         <meta property="og:description" content="Agent, co myslí jako ty. Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš." />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="/ai-platform-meta.png" />
+        <meta property="og:url" content="https://mai.cz/o-nas" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="O nás – MAI.cz" />
+        <meta name="twitter:description" content="Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            "name": "O nás – MAI.cz",
+            "url": "https://mai.cz/o-nas",
+            "mainEntity": {
+              "@type": "Organization",
+              "name": "Mai Digital s.r.o.",
+              "url": "https://mai.cz",
+              "description": "Digitální zaměstnanci a specializovaní AI agenti pro automatizaci byznys procesů."
+            }
+          })}
+        </script>
       </Helmet>
       
       <LayoutWrapper>

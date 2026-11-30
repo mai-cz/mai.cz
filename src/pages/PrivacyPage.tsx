@@ -14,8 +14,19 @@ const PrivacyPage = () => {
   return (
     <>
       <Helmet>
-        <title>Ochrana soukromí | MAI.cz</title>
-        <meta name="description" content="Zásady ochrany osobních údajů v souladu s GDPR, AI Act a dalšími předpisy EU. Transparentní informace o zpracování vašich dat." />
+        <title>Ochrana soukromí & GDPR | MAI.cz</title>
+        <meta name="description" content="Zásady ochrany osobních údajů v souladu s GDPR, AI Act a předpisy EU. Transparentní informace o zpracování dat společností Mai Digital s.r.o." />
+        <link rel="canonical" href="https://mai.cz/soukromi" />
+        <meta property="og:title" content="Ochrana soukromí & GDPR | MAI.cz" />
+        <meta property="og:description" content="Zásady ochrany osobních údajů v souladu s GDPR a AI Act. Transparentní zpracování dat." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/soukromi" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Ochrana soukromí & GDPR | MAI.cz" />
+        <meta name="twitter:description" content="Zásady ochrany osobních údajů v souladu s GDPR a AI Act." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="robots" content="index, follow" />
       </Helmet>
       
       <LayoutWrapper>

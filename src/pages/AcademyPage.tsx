@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CourseForm } from "@/components/academy/CourseForm";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet";
 
 const AcademyPage = () => {
   const navigate = useNavigate();
@@ -89,7 +90,7 @@ const AcademyPage = () => {
           .order('created_at', { ascending: false });
         
         if (resourcesError) throw resourcesError;
-        setResources(resourcesData);
+        setResources(resourcesData as unknown as Resource[]);
         
         setLoadingProgress(100);
         
@@ -207,6 +208,20 @@ const AcademyPage = () => {
   // Original render content
   return (
     <div className="min-h-screen flex flex-col">
+      <Helmet>
+        <title>AI Akademie – Kurzy a návody pro umělou inteligenci | MAI.cz</title>
+        <meta name="description" content="Vzdělávejte se v oblasti umělé inteligence a automatizace prostřednictvím praktických kurzů, návodů a průvodců na MAI.cz." />
+        <link rel="canonical" href="https://mai.cz/akademie" />
+        <meta property="og:title" content="AI Akademie | MAI.cz" />
+        <meta property="og:description" content="Vzdělávejte se v oblasti umělé inteligence prostřednictvím praktických kurzů a návodů." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/akademie" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="AI Akademie | MAI.cz" />
+        <meta name="twitter:description" content="Vzdělávejte se v oblasti umělé inteligence a automatizace." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+      </Helmet>
       <Navbar />
       <main className="flex-grow py-16 bg-white">
         <div className="container max-w-7xl">

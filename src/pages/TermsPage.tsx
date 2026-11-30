@@ -14,10 +14,16 @@ const TermsPage = () => {
       <Helmet>
         <title>Podmínky použití – Transparentní pravidla pro bezpečné využití AI | MAI.cz</title>
         <meta name="description" content="Jasné a srozumitelné podmínky používání platformy MAI.cz. Ochrana vašich práv, transparentní zpracování dat a bezpečné využití AI služeb v souladu s EU legislativou." />
+        <link rel="canonical" href="https://mai.cz/podminky" />
         <meta property="og:title" content="Podmínky použití – Transparentní pravidla pro bezpečné využití AI | MAI.cz" />
         <meta property="og:description" content="Jasné a srozumitelné podmínky používání platformy MAI.cz. Ochrana vašich práv, transparentní zpracování dat a bezpečné využití AI služeb v souladu s EU legislativou." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/podminky-pouziti" />
+        <meta property="og:url" content="https://mai.cz/podminky" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Podmínky použití | MAI.cz" />
+        <meta name="twitter:description" content="Pravidla používání AI platformy MAI.cz." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       

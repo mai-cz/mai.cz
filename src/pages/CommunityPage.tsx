@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import InteractiveGrid from "@/components/InteractiveGrid";
+import { Helmet } from "react-helmet";
 
 const CommunityPage = () => {
   const navigate = useNavigate();
@@ -51,6 +52,20 @@ const CommunityPage = () => {
 
   return (
     <LayoutWrapper>
+      <Helmet>
+        <title>AI Komunita v ČR – Diskutujte a sdílejte zkušenosti | MAI.cz</title>
+        <meta name="description" content="Připojte se k české komunitě podnikatelů a nadšenců do umělé inteligence. Diskutujte, sdílejte use-cases a inspirujte se nejnovějšími AI postupy." />
+        <link rel="canonical" href="https://mai.cz/komunita" />
+        <meta property="og:title" content="AI Komunita v ČR | MAI.cz" />
+        <meta property="og:description" content="Diskutujte s experty, sdílejte zkušenosti a objevte možnosti AI pro váš byznys." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/komunita" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="AI Komunita v ČR | MAI.cz" />
+        <meta name="twitter:description" content="Diskutujte s experty a sdílejte zkušenosti s umělou inteligencí." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+      </Helmet>
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
       <main className="flex-grow">
         {/* Hero sekce */}

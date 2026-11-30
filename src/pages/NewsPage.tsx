@@ -13,6 +13,7 @@ import { useNewsData, NewsArticle } from "@/hooks/useNewsData";
 import { NewsForm } from "@/components/admin/NewsForm";
 import { UrlScrapingDialog } from "@/components/admin/UrlScrapingDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Helmet } from "react-helmet";
 
 const NewsPage = () => {
   const { articles, isLoading, createArticle, updateArticle, deleteArticle } = useNewsData();
@@ -155,6 +156,35 @@ const NewsPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 via-blue-50/10 to-purple-50/20 relative overflow-hidden">
+      <Helmet>
+        <title>Nejnovější zprávy ze světa AI & automatizace | MAI.cz</title>
+        <meta name="description" content="Sledujte aktuální novinky, trendy a analýzy ze světa umělé inteligence, AI agentů a automatizace procesů. Čerstvé zprávy tvořené AI." />
+        <link rel="canonical" href="https://mai.cz/novinky" />
+        <meta property="og:title" content="Nejnovější zprávy ze světa AI | MAI.cz" />
+        <meta property="og:description" content="Sledujte aktuální novinky, trendy a analýzy ze světa umělé inteligence, AI agentů a automatizace procesů." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/novinky" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Nejnovější zprávy ze světa AI | MAI.cz" />
+        <meta name="twitter:description" content="Sledujte aktuální novinky ze světa AI a automatizace." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "AI Novinky a zprávy",
+            "url": "https://mai.cz/novinky",
+            "description": "Aktuální zprávy a články o umělé inteligenci a automatizaci byznysu.",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Mai Digital s.r.o.",
+              "url": "https://mai.cz"
+            }
+          })}
+        </script>
+      </Helmet>
+
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-gradient-to-br from-agent-purple/10 to-agent-blue/5 rounded-full blur-3xl"></div>

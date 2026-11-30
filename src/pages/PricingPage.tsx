@@ -145,10 +145,72 @@ const PricingPage = () => {
   return (
     <>
       <Helmet>
-        <title>Ceník - MAI.cz | AI Agenti pro váš byznys</title>
-        <meta name="description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb - od Free plánu po Enterprise řešení. Nevyužité kredity se přenášejí." />
+        <title>Ceník předplatného – MAI.cz | AI Agenti pro váš byznys</title>
+        <meta name="description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení. Nevyužité kredity se přenášejí." />
         <meta name="keywords" content="ceník, ceny, předplatné, AI agent, kredity, free plán, starter, pro, business" />
         <link rel="canonical" href="https://mai.cz/cenik" />
+        <meta property="og:title" content="Ceník předplatného – MAI.cz | AI Agenti pro váš byznys" />
+        <meta property="og:description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení. Nevyužité kredity se přenášejí." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mai.cz/cenik" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Ceník předplatného – MAI.cz" />
+        <meta name="twitter:description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": "MAI.cz AI Předplatné",
+            "description": "Plány předplatného pro specializované AI agenty na platformě MAI.cz",
+            "brand": {
+              "@type": "Brand",
+              "name": "MAI.cz"
+            },
+            "offers": {
+              "@type": "AggregateOffer",
+              "priceCurrency": "CZK",
+              "lowPrice": "0",
+              "highPrice": "3990",
+              "offerCount": "4",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "Zdarma",
+                  "price": "0",
+                  "priceCurrency": "CZK",
+                  "description": "50 kreditů měsíčně, rychlé funkce, AI komunita",
+                  "availability": "https://schema.org/InStock"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Starter",
+                  "price": "490",
+                  "priceCurrency": "CZK",
+                  "description": "500 kreditů měsíčně, 1 AI agent, neomezeně rychlých funkcí",
+                  "availability": "https://schema.org/InStock"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Pro",
+                  "price": "1490",
+                  "priceCurrency": "CZK",
+                  "description": "2 000 kreditů měsíčně, 3 AI agenti, prioritní podpora",
+                  "availability": "https://schema.org/InStock"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Business",
+                  "price": "3990",
+                  "priceCurrency": "CZK",
+                  "description": "6 000 kreditů měsíčně, neomezeně agentů, dedikovaná podpora",
+                  "availability": "https://schema.org/InStock"
+                }
+              ]
+            }
+          })}
+        </script>
       </Helmet>
       
       <LayoutWrapper>

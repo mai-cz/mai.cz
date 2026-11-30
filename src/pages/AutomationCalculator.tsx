@@ -185,28 +185,27 @@ const AutomationCalculator = () => {
   if (isLoading) {
     return (
       <>
-              <Helmet>
-        <title>AI Hrozí? | Kalkulačka automatizace práce - MAI.cz</title>
-        <meta name="description" content="🚨 Zjisti okamžitě, jestli AI nahradí tvou práci! Pokročilá analýza risku automatizace + konkrétní doporučení. ⚡ Výsledek za 30 sekund!" />
-        
-        {/* Open Graph */}
-        <meta property="og:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
-        <meta property="og:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
-        <meta property="og:image" content={`/meta-img-ai-hrozi.png`} />
-        <meta property="og:url" content={window.location.href} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="MAI.cz" />
-        
-        {/* Twitter Card */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
-        <meta name="twitter:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
-        <meta name="twitter:image" content={`/meta-img-ai-hrozi.png`} />
+        <Helmet>
+          <title>AI Hrozí? | Kalkulačka automatizace práce – MAI.cz</title>
+          <meta name="description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi. Analýza rizika automatizace práce a praktická doporučení na MAI.cz." />
+          <link rel="canonical" href="https://mai.cz/riziko" />
           
-          {/* Additional meta tags */}
+          {/* Open Graph */}
+          <meta property="og:title" content="AI Hrozí? | Kalkulačka automatizace práce – MAI.cz" />
+          <meta property="og:description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi. Analýza rizika automatizace práce a praktická doporučení." />
+          <meta property="og:image" content="https://mai.cz/meta-img-nahradite.png" />
+          <meta property="og:url" content="https://mai.cz/riziko" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="MAI.cz" />
+          
+          {/* Twitter Card */}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="AI Hrozí? | Kalkulačka automatizace práce" />
+          <meta name="twitter:description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi." />
+          <meta name="twitter:image" content="https://mai.cz/meta-img-nahradite.png" />
+          
           <meta name="author" content="MAI.cz" />
           <meta name="robots" content="index, follow" />
-          <link rel="canonical" href={window.location.href} />
         </Helmet>
         
         <Navbar />
@@ -281,27 +280,27 @@ const AutomationCalculator = () => {
   return (
     <>
       <Helmet>
-        <title>AI Hrozí? | Kalkulačka automatizace práce - MAI.cz</title>
-        <meta name="description" content="🚨 Zjisti okamžitě, jestli AI nahradí tvou práci! Pokročilá analýza risku automatizace + konkrétní doporučení. ⚡ Výsledek za 30 sekund!" />
+        <title>AI Hrozí? | Kalkulačka automatizace práce – MAI.cz</title>
+        <meta name="description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi. Analýza rizika automatizace práce a praktická doporučení na MAI.cz." />
+        <link rel="canonical" href="https://mai.cz/riziko" />
         
         {/* Open Graph */}
-        <meta property="og:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
-        <meta property="og:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
-        <meta property="og:image" content={`/meta-img-ai-hrozi.png`} />
-        <meta property="og:url" content={window.location.href} />
+        <meta property="og:title" content="AI Hrozí? | Kalkulačka automatizace práce – MAI.cz" />
+        <meta property="og:description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi. Analýza rizika automatizace práce a praktická doporučení." />
+        <meta property="og:image" content="https://mai.cz/meta-img-nahradite.png" />
+        <meta property="og:url" content="https://mai.cz/riziko" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="MAI.cz" />
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="🚨 AI Hrozí? | Zjisti, jestli nahradí tvou práci!" />
-        <meta name="twitter:description" content="Pokročilá kalkulačka automatizace ti řekne, jak moc je tvoje práce ohrožená AI. Získej analýzu risku + konkrétní kroky co dělat." />
-        <meta name="twitter:image" content={`/meta-img-ai-hrozi.png`} />
+        <meta name="twitter:title" content="AI Hrozí? | Kalkulačka automatizace práce" />
+        <meta name="twitter:description" content="Zjistěte okamžitě, jak moc AI ovlivní vaši profesi." />
+        <meta name="twitter:image" content="https://mai.cz/meta-img-nahradite.png" />
         
         {/* Additional meta tags */}
         <meta name="author" content="MAI.cz" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={window.location.href} />
       </Helmet>
       
       <Navbar />

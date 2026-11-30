@@ -45,12 +45,31 @@ const AgentsPage = () => {
       <Helmet>
         <title>AI Agenti – Najdi klid v každodenní rutině | MAI.cz</title>
         <meta name="description" content="Najdi agenta, který ti vrátí klid. Každý agent je navržený, aby ti ulevil od rutiny. Vyber si podle toho, co dnes nechceš řešit." />
+        <link rel="canonical" href="https://mai.cz/agenti" />
         <meta property="og:title" content="AI Agenti – Najdi klid v každodenní rutině | MAI.cz" />
         <meta property="og:description" content="Najdi agenta, který ti vrátí klid. Každý agent je navržený, aby ti ulevil od rutiny. Vyber si podle toho, co dnes nechceš řešit." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/agenti" />
-        <meta property="og:image" content="/meta-img-agents.png" />
+        <meta property="og:image" content="https://mai.cz/meta-img-agents.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="AI Agenti – Najdi klid v každodenní rutině | MAI.cz" />
+        <meta name="twitter:description" content="Najdi agenta, který ti vrátí klid. Každý agent je navržený, aby ti ulevil od rutiny." />
+        <meta name="twitter:image" content="https://mai.cz/meta-img-agents.png" />
         <meta name="robots" content="index, follow" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "AI Agenti pro byznys a automatizaci",
+            "url": "https://mai.cz/agenti",
+            "description": "Katalog specializovaných AI agentů pro e-commerce, marketing a správu podnikání.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "MAI.cz",
+              "url": "https://mai.cz"
+            }
+          })}
+        </script>
       </Helmet>
       
       <LayoutWrapper>

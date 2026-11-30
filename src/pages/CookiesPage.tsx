@@ -14,10 +14,16 @@ const CookiesPage = () => {
       <Helmet>
         <title>Zásady cookies – Transparentní správa dat a soukromí | MAI.cz</title>
         <meta name="description" content="Zjistěte, jak MAI.cz používá cookies pro zlepšení vašeho zážitku. Plná kontrola nad vašimi daty, transparentní pravidla a soulad s EU legislativou." />
+        <link rel="canonical" href="https://mai.cz/cookies" />
         <meta property="og:title" content="Zásady cookies – Transparentní správa dat a soukromí | MAI.cz" />
         <meta property="og:description" content="Zjistěte, jak MAI.cz používá cookies pro zlepšení vašeho zážitku. Plná kontrola nad vašimi daty, transparentní pravidla a soulad s EU legislativou." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mai.cz/cookies" />
+        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Zásady cookies | MAI.cz" />
+        <meta name="twitter:description" content="Informace o souborech cookies na platformě MAI.cz." />
+        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       

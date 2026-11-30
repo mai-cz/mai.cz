@@ -65,7 +65,7 @@ const seoConfig = {
   title: "MAI.cz - AI nástroje pro vaši práci",
   description: "Praktické AI nástroje pro každodenní práci. Ušetřete čas na rutinních úkolech. Vyzkoušejte zdarma, bez závazků.",
   ogUrl: "https://mai.cz/platforma",
-  ogImage: "/ai-platform-meta.png"
+  ogImage: "https://mai.cz/ai-platform-meta.png"
 };
 
 // Real use cases based on actual agents from database
@@ -562,12 +562,31 @@ const PlatformPage = () => {
       <Helmet>
         <title>{seoConfig.title}</title>
         <meta name="description" content={seoConfig.description} />
+        <link rel="canonical" href={seoConfig.ogUrl} />
         <meta property="og:title" content={seoConfig.title} />
         <meta property="og:description" content={seoConfig.description} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={seoConfig.ogUrl} />
         <meta property="og:image" content={seoConfig.ogImage} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seoConfig.title} />
+        <meta name="twitter:description" content={seoConfig.description} />
+        <meta name="twitter:image" content={seoConfig.ogImage} />
         <meta name="robots" content="index, follow" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": seoConfig.title,
+            "url": seoConfig.ogUrl,
+            "description": seoConfig.description,
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "MAI.cz",
+              "url": "https://mai.cz"
+            }
+          })}
+        </script>
       </Helmet>
 
       <LayoutWrapper>
