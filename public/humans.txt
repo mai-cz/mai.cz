@@ -1,8 +1,11 @@
 /* TEAM */
     
+    Company: Mai Digital s.r.o.
+    IČO: 23980851
+    DIČ: CZ23980851
     Founder & AI Strategist: Agent Mai
-    Contact: hello [at] mai.cz
-    Location: Praha, Česká republika
+    Contact: agent@mai.cz
+    Location: Školská 660/3, 110 00 Praha 1, Česká republika
 
 /* THANKS */
 

@@ -70,7 +70,10 @@ const PrivacyPage = () => {
                   <div className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200/80 dark:border-gray-800/80">
                     <p className="mb-2"><strong className="text-gray-950 dark:text-white">Správce:</strong> Mai Digital s.r.o.</p>
                     <p className="mb-2"><strong className="text-gray-950 dark:text-white">IČO:</strong> 23980851</p>
+                    <p className="mb-2"><strong className="text-gray-950 dark:text-white">DIČ:</strong> CZ23980851 (plátce DPH)</p>
+                    <p className="mb-2"><strong className="text-gray-950 dark:text-white">Datová schránka:</strong> z9qz4rx</p>
                     <p className="mb-2"><strong className="text-gray-950 dark:text-white">Sídlo:</strong> Školská 660/3, Nové Město (Praha 1), 110 00 Praha</p>
+                    <p className="mb-2"><strong className="text-gray-950 dark:text-white">Zápis v OR:</strong> Městský soud v Praze, oddíl C, vložka 436190</p>
                     <p className="mb-2"><strong className="text-gray-950 dark:text-white">E-mail:</strong> agent@mai.cz</p>
                     <p><strong className="text-gray-950 dark:text-white">Telefon:</strong> +420 777 89 69 55</p>
                   </div>

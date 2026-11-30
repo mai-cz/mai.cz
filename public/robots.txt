@@ -37,6 +37,15 @@ Allow: /
 User-agent: Claude-1
 Allow: /
 
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 # Sociální sítě
 User-agent: Twitterbot
 Allow: /
@@ -59,4 +68,4 @@ Disallow: /nahradi-te/vysledek/
 Sitemap: https://mai.cz/sitemap.xml
 
 # Kontakt
-# Webmaster: hello@mai.cz
+# Webmaster: agent@mai.cz

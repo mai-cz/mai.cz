@@ -76,10 +76,12 @@ const TermsPage = () => {
                     <div>
                       <h3 className="font-medium text-gray-950 dark:text-white mb-2">1.1 Poskytovatel služby</h3>
                       <p>
-                        <strong className="text-gray-950 dark:text-white">Mai Digital s.r.o.</strong>, IČO: 23980851
+                        <strong className="text-gray-950 dark:text-white">Mai Digital s.r.o.</strong>, IČO: 23980851, DIČ: CZ23980851
                       </p>
                       <ul className="mt-2 space-y-1 text-[13px]">
                         <li>• Sídlo: Školská 660/3, Nové Město (Praha 1), 110 00 Praha</li>
+                        <li>• Datová schránka: z9qz4rx</li>
+                        <li>• Zapsána v OR vedeném Městským soudem v Praze, oddíl C, vložka 436190</li>
                         <li>• E-mail: agent@mai.cz</li>
                         <li>• Telefon: +420 777 89 69 55</li>
                         <li>• Web: https://mai.cz</li>
@@ -765,7 +767,8 @@ const TermsPage = () => {
                           🌐 Web: <strong className="text-gray-950 dark:text-white">https://mai.cz</strong><br />
                           📍 Sídlo: <strong className="text-gray-950 dark:text-white">Školská 660/3, Nové Město, 110 00 Praha</strong><br />
                           🏢 IČO: <strong className="text-gray-950 dark:text-white">23980851</strong> | DIČ: CZ23980851<br />
-                          🏦 Společnost zapsaná v OR vedená MS v Praze, odd. C, vl. 425189
+                          📬 Datová schránka: <strong className="text-gray-950 dark:text-white">z9qz4rx</strong><br />
+                          🏦 Společnost zapsaná v OR vedeném MS v Praze, odd. C, vl. 436190
                         </p>
                       </div>
                     </div>

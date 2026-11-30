@@ -72,17 +72,39 @@ const Footer = () => {
           {/* Contact */}
           <div className="col-span-1">
             <h3 className="font-semibold mb-3 text-gray-900 dark:text-foreground text-sm">Kontakt</h3>
-            <ul className="space-y-1.5">
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">Kontaktujte nás</Link></li>
-              <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">O nás</Link></li>
-              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">Podpora</Link></li>
-              <li><a href="mailto:agent@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">agent@mai.cz</a></li>
+            <ul className="space-y-1.5 text-sm">
+              <li><Link to="/kontakt" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">Kontaktujte nás</Link></li>
+              <li><Link to="/o-nas" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">O nás</Link></li>
+              <li><a href="mailto:agent@mai.cz" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">agent@mai.cz</a></li>
+              <li className="pt-1 text-xs text-gray-500 dark:text-gray-400">
+                <span className="font-medium text-gray-700 dark:text-gray-300">Mai Digital s.r.o.</span>
+                <span className="block text-[11px] text-gray-400 dark:text-gray-500">Školská 660/3, 110 00 Praha 1</span>
+              </li>
             </ul>
           </div>
         </div>
         
-        <div className="mt-10 pt-6 border-t border-gray-200/30 dark:border-gray-800/50 text-center">
-          <p className="text-gray-500 dark:text-gray-500 text-xs">
+        {/* Company legal & billing details */}
+        <div 
+          itemScope 
+          itemType="https://schema.org/Organization"
+          className="mt-8 pt-6 border-t border-gray-200/50 dark:border-gray-800/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400"
+        >
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-center md:text-left">
+            <span itemProp="legalName" className="font-medium text-gray-800 dark:text-gray-200">Mai Digital s.r.o.</span>
+            <span className="hidden sm:inline text-gray-300 dark:text-gray-700">·</span>
+            <span>IČO: <span itemProp="taxID" className="font-mono">23980851</span></span>
+            <span className="hidden sm:inline text-gray-300 dark:text-gray-700">·</span>
+            <span>DIČ: <span itemProp="vatID" className="font-mono">CZ23980851</span></span>
+            <span className="hidden sm:inline text-gray-300 dark:text-gray-700">·</span>
+            <span itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
+              <span itemProp="streetAddress">Školská 660/3</span>, <span itemProp="postalCode">110 00</span> <span itemProp="addressLocality">Praha 1</span>
+            </span>
+            <span className="hidden lg:inline text-gray-300 dark:text-gray-700">·</span>
+            <span className="hidden lg:inline text-gray-400 dark:text-gray-500">MS v Praze, C 436190</span>
+          </div>
+
+          <p className="text-gray-400 dark:text-gray-500 text-xs shrink-0">
             &copy; {new Date().getFullYear()} Mai.cz. Všechna práva vyhrazena.
           </p>
         </div>

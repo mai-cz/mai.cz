@@ -4,8 +4,9 @@
     {
       "@type": "Organization",
       "@id": "https://mai.cz/#organization",
-      "name": "Mai.cz",
-      "alternateName": "Agent Mai",
+      "name": "Mai Digital s.r.o.",
+      "legalName": "Mai Digital s.r.o.",
+      "alternateName": ["MAI", "Mai.cz", "Agent Mai"],
       "url": "https://mai.cz",
       "logo": {
         "@type": "ImageObject",
@@ -13,24 +14,32 @@
         "width": 1200,
         "height": 630
       },
+      "taxID": "23980851",
+      "vatID": "CZ23980851",
+      "email": "agent@mai.cz",
       "contactPoint": {
         "@type": "ContactPoint",
-        "telephone": "+420-000-000-000",
+        "telephone": "+420 777 89 69 55",
+        "email": "agent@mai.cz",
         "contactType": "Customer Service",
         "availableLanguage": ["Czech", "English"],
         "areaServed": "CZ"
       },
       "address": {
         "@type": "PostalAddress",
-        "addressCountry": "CZ",
-        "addressLocality": "Praha"
+        "streetAddress": "Školská 660/3",
+        "addressLocality": "Nové Město (Praha 1)",
+        "postalCode": "110 00",
+        "addressRegion": "Hlavní město Praha",
+        "addressCountry": "CZ"
       },
-      "foundingDate": "2024",
+      "foundingDate": "2025-11-22",
       "description": "Objevte specializované AI agenty pro e-commerce, marketing a správu podnikání. Šetřete čas a vydělávejte více.",
       "slogan": "#1 AI Platforma v ČR",
       "keywords": "AI platforma, umělá inteligence, automatizace, e-commerce, marketing, podnikání",
       "sameAs": [
-        "https://mai.cz"
+        "https://www.linkedin.com/in/agentmai/",
+        "https://www.youtube.com/@agentmai"
       ]
     },
     {
