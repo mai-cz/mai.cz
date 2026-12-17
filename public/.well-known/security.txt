@@ -1,10 +1,10 @@
 Contact: mailto:security@mai.cz
-Contact: https://mai.cz/kontakt
+Contact: https://www.mai.cz/kontakt
 Expires: 2025-12-31T23:59:59.000Z
-Acknowledgments: https://mai.cz/o-nas#security-acknowledgments
-Policy: https://mai.cz/soukromi#security-policy
+Acknowledgments: https://www.mai.cz/o-nas#security-acknowledgments
+Policy: https://www.mai.cz/soukromi#security-policy
 Preferred-Languages: cs, en
-Canonical: https://mai.cz/.well-known/security.txt
+Canonical: https://www.mai.cz/.well-known/security.txt
 
 -----BEGIN PGP SIGNATURE-----
 # Pro Mai.cz - AI Platforma

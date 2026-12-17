@@ -37,11 +37,11 @@ const seoConfig = {
   title: "MAI.cz - AI Agenti pro váš byznys | Automatizujte své procesy",
   description: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru. Začněte zdarma!",
   keywords: "AI agent, umělá inteligence, automatizace, chatbot, customer support, prodej, marketing, digitální zaměstnanci",
-  canonical: "https://mai.cz",
+  canonical: "https://www.mai.cz/",
   ogTitle: "MAI.cz - AI Agenti pro váš byznys",
   ogDescription: "Objevte sílu AI agentů pro váš business. Automatizujte prodej, marketing a podporu s inteligentními řešeními na míru.",
-  ogImage: "https://mai.cz/ai-platform-meta.png",
-  ogUrl: "https://mai.cz/"
+  ogImage: "https://www.mai.cz/ai-platform-meta.png",
+  ogUrl: "https://www.mai.cz/"
 };
 
 const Index = () => {
@@ -76,17 +76,17 @@ const Index = () => {
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": "MAI.cz",
-            "url": "https://mai.cz",
+            "url": "https://www.mai.cz",
             "description": seoConfig.description,
             "publisher": {
               "@type": "Organization",
               "name": "Mai Digital s.r.o.",
-              "url": "https://mai.cz",
-              "logo": "https://mai.cz/favicon.png"
+              "url": "https://www.mai.cz",
+              "logo": "https://www.mai.cz/favicon.png"
             },
             "potentialAction": {
               "@type": "SearchAction",
-              "target": "https://mai.cz/hledat?q={search_term_string}",
+              "target": "https://www.mai.cz/hledat?q={search_term_string}",
               "query-input": "required name=search_term_string"
             }
           })}

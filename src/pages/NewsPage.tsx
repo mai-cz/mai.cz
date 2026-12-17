@@ -159,27 +159,27 @@ const NewsPage = () => {
       <Helmet>
         <title>Nejnovější zprávy ze světa AI & automatizace | MAI.cz</title>
         <meta name="description" content="Sledujte aktuální novinky, trendy a analýzy ze světa umělé inteligence, AI agentů a automatizace procesů. Čerstvé zprávy tvořené AI." />
-        <link rel="canonical" href="https://mai.cz/novinky" />
+        <link rel="canonical" href="https://www.mai.cz/novinky" />
         <meta property="og:title" content="Nejnovější zprávy ze světa AI | MAI.cz" />
         <meta property="og:description" content="Sledujte aktuální novinky, trendy a analýzy ze světa umělé inteligence, AI agentů a automatizace procesů." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/novinky" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/novinky" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Nejnovější zprávy ze světa AI | MAI.cz" />
         <meta name="twitter:description" content="Sledujte aktuální novinky ze světa AI a automatizace." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             "name": "AI Novinky a zprávy",
-            "url": "https://mai.cz/novinky",
+            "url": "https://www.mai.cz/novinky",
             "description": "Aktuální zprávy a články o umělé inteligenci a automatizaci byznysu.",
             "publisher": {
               "@type": "Organization",
               "name": "Mai Digital s.r.o.",
-              "url": "https://mai.cz"
+              "url": "https://www.mai.cz"
             }
           })}
         </script>

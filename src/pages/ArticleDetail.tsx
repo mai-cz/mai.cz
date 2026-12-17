@@ -397,25 +397,25 @@ const ArticleDetail = () => {
       <Helmet>
         <title>{article.title} | MAI.cz</title>
         <meta name="description" content={article.excerpt || article.title} />
-        <link rel="canonical" href={`https://mai.cz/novinky/${slug}`} />
+        <link rel="canonical" href={`https://www.mai.cz/novinky/${slug}`} />
         <meta property="og:title" content={`${article.title} | MAI.cz`} />
         <meta property="og:description" content={article.excerpt || article.title} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://mai.cz/novinky/${slug}`} />
-        <meta property="og:image" content={article.image_url || "https://mai.cz/ai-platform-meta.png"} />
+        <meta property="og:url" content={`https://www.mai.cz/novinky/${slug}`} />
+        <meta property="og:image" content={article.image_url || "https://www.mai.cz/ai-platform-meta.png"} />
         <meta property="article:published_time" content={article.published_at || article.created_at} />
         {article.category && <meta property="article:section" content={article.category} />}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={article.title} />
         <meta name="twitter:description" content={article.excerpt || article.title} />
-        <meta name="twitter:image" content={article.image_url || "https://mai.cz/ai-platform-meta.png"} />
+        <meta name="twitter:image" content={article.image_url || "https://www.mai.cz/ai-platform-meta.png"} />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "NewsArticle",
             "headline": article.title,
             "description": article.excerpt || article.title,
-            "image": [article.image_url || "https://mai.cz/ai-platform-meta.png"],
+            "image": [article.image_url || "https://www.mai.cz/ai-platform-meta.png"],
             "datePublished": article.published_at || article.created_at,
             "dateModified": article.created_at,
             "author": {
@@ -425,15 +425,15 @@ const ArticleDetail = () => {
             "publisher": {
               "@type": "Organization",
               "name": "Mai Digital s.r.o.",
-              "url": "https://mai.cz",
+              "url": "https://www.mai.cz",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://mai.cz/favicon.png"
+                "url": "https://www.mai.cz/favicon.png"
               }
             },
             "mainEntityOfPage": {
               "@type": "WebPage",
-              "@id": `https://mai.cz/novinky/${slug}`
+              "@id": `https://www.mai.cz/novinky/${slug}`
             }
           })}
         </script>

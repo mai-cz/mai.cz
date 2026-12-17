@@ -27,16 +27,16 @@ const WebRedesignPage = () => {
       <Helmet>
         <title>AI Webař – Redesign a tvorba webu novou generací | MAI.cz</title>
         <meta name="description" content="Automatizovaný redesign a modernizace webů pomocí AI. Proměňte starý web v moderní, konverzní a rychlý zážitek během minut." />
-        <link rel="canonical" href="https://mai.cz/web" />
+        <link rel="canonical" href="https://www.mai.cz/web" />
         <meta property="og:title" content="AI Webař – Redesign a tvorba webu | MAI.cz" />
         <meta property="og:description" content="Automatizovaný redesign a modernizace webů pomocí AI. Proměňte starý web v moderní a rychlý zážitek." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/web" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/web" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AI Webař – Redesign a tvorba webu | MAI.cz" />
         <meta name="twitter:description" content="Automatizovaný redesign a modernizace webů pomocí AI." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
       </Helmet>
 
       {/* Minimal Header */}
@@ -52,7 +52,7 @@ const WebRedesignPage = () => {
             variant="ghost" 
             size="sm"
             className="text-sm font-medium rounded-full"
-            onClick={() => window.location.href = 'https://mai.cz'}
+            onClick={() => window.location.href = 'https://www.mai.cz'}
           >
             Zpět na MAI.cz
           </Button>

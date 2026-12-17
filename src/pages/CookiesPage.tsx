@@ -14,16 +14,16 @@ const CookiesPage = () => {
       <Helmet>
         <title>Zásady cookies – Transparentní správa dat a soukromí | MAI.cz</title>
         <meta name="description" content="Zjistěte, jak MAI.cz používá cookies pro zlepšení vašeho zážitku. Plná kontrola nad vašimi daty, transparentní pravidla a soulad s EU legislativou." />
-        <link rel="canonical" href="https://mai.cz/cookies" />
+        <link rel="canonical" href="https://www.mai.cz/cookies" />
         <meta property="og:title" content="Zásady cookies – Transparentní správa dat a soukromí | MAI.cz" />
         <meta property="og:description" content="Zjistěte, jak MAI.cz používá cookies pro zlepšení vašeho zážitku. Plná kontrola nad vašimi daty, transparentní pravidla a soulad s EU legislativou." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/cookies" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/cookies" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Zásady cookies | MAI.cz" />
         <meta name="twitter:description" content="Informace o souborech cookies na platformě MAI.cz." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       
@@ -475,7 +475,7 @@ const CookiesPage = () => {
                         <p className="text-[13px] space-y-1">
                           📧 E-mail: <strong className="text-gray-950 dark:text-white">agent@mai.cz</strong><br />
                           📞 Telefon: <strong className="text-gray-950 dark:text-white">+420 777 89 69 55</strong><br />
-                          🌐 Web: <strong className="text-gray-950 dark:text-white">https://mai.cz</strong>
+                          🌐 Web: <strong className="text-gray-950 dark:text-white">https://www.mai.cz</strong>
                         </p>
                       </div>
                     </div>

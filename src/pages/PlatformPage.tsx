@@ -64,8 +64,8 @@ import type { SimpleIcon } from "simple-icons";
 const seoConfig = {
   title: "MAI.cz - AI nástroje pro vaši práci",
   description: "Praktické AI nástroje pro každodenní práci. Ušetřete čas na rutinních úkolech. Vyzkoušejte zdarma, bez závazků.",
-  ogUrl: "https://mai.cz/platforma",
-  ogImage: "https://mai.cz/ai-platform-meta.png"
+  ogUrl: "https://www.mai.cz/platforma",
+  ogImage: "https://www.mai.cz/ai-platform-meta.png"
 };
 
 // Real use cases based on actual agents from database
@@ -583,7 +583,7 @@ const PlatformPage = () => {
             "isPartOf": {
               "@type": "WebSite",
               "name": "MAI.cz",
-              "url": "https://mai.cz"
+              "url": "https://www.mai.cz"
             }
           })}
         </script>

@@ -9,28 +9,28 @@ const AboutPage = () => {
       <Helmet>
         <title>O nás – Digitální zaměstnanci pro váš byznys | MAI.cz</title>
         <meta name="description" content="Agent, co myslí jako ty. Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš. Poznejte tým a vizi platformy MAI.cz." />
-        <link rel="canonical" href="https://mai.cz/o-nas" />
+        <link rel="canonical" href="https://www.mai.cz/o-nas" />
         <meta property="og:title" content="O nás – Digitální zaměstnanci pro váš byznys | MAI.cz" />
         <meta property="og:description" content="Agent, co myslí jako ty. Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/o-nas" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/o-nas" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="O nás – MAI.cz" />
         <meta name="twitter:description" content="Digitální zaměstnanci pro váš byznys. Neřešíš. Nepíšeš. Netlačíš. Tvoříš." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "AboutPage",
             "name": "O nás – MAI.cz",
-            "url": "https://mai.cz/o-nas",
+            "url": "https://www.mai.cz/o-nas",
             "mainEntity": {
               "@type": "Organization",
               "@id": "https://mai.cz/#organization",
               "name": "Mai Digital s.r.o.",
-              "url": "https://mai.cz",
+              "url": "https://www.mai.cz",
               "description": "Digitální zaměstnanci a specializovaní AI agenti pro automatizaci byznys procesů.",
               "sameAs": [
                 "https://www.linkedin.com/in/agentmai/",
@@ -59,7 +59,7 @@ const AboutPage = () => {
                 "honorificPrefix": "Ing.",
                 "alternateName": ["Mai Duc Anh", "Agent Mai"],
                 "jobTitle": "Zakladatel",
-                "url": "https://mai.cz/kontakt",
+                "url": "https://www.mai.cz/kontakt",
                 "sameAs": [
                   "https://www.linkedin.com/in/agentmai/",
                   "https://www.youtube.com/@agentmai"

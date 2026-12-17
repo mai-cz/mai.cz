@@ -148,16 +148,16 @@ const PricingPage = () => {
         <title>Ceník předplatného – MAI.cz | AI Agenti pro váš byznys</title>
         <meta name="description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení. Nevyužité kredity se přenášejí." />
         <meta name="keywords" content="ceník, ceny, předplatné, AI agent, kredity, free plán, starter, pro, business" />
-        <link rel="canonical" href="https://mai.cz/cenik" />
+        <link rel="canonical" href="https://www.mai.cz/cenik" />
         <meta property="og:title" content="Ceník předplatného – MAI.cz | AI Agenti pro váš byznys" />
         <meta property="og:description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení. Nevyužité kredity se přenášejí." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/cenik" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/cenik" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Ceník předplatného – MAI.cz" />
         <meta name="twitter:description" content="Transparentní ceník AI agentů. Vyberte si plán podle vašich potřeb – od Free plánu po Business řešení." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",

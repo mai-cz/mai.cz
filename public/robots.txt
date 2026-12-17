@@ -76,7 +76,7 @@ User-agent: LinkedInBot
 Allow: /
 
 # Sitemap
-Sitemap: https://mai.cz/sitemap.xml
+Sitemap: https://www.mai.cz/sitemap.xml
 
 # Kontakt
 # Webmaster: agent@mai.cz

@@ -14,16 +14,16 @@ const TermsPage = () => {
       <Helmet>
         <title>Podmínky použití – Transparentní pravidla pro bezpečné využití AI | MAI.cz</title>
         <meta name="description" content="Jasné a srozumitelné podmínky používání platformy MAI.cz. Ochrana vašich práv, transparentní zpracování dat a bezpečné využití AI služeb v souladu s EU legislativou." />
-        <link rel="canonical" href="https://mai.cz/podminky" />
+        <link rel="canonical" href="https://www.mai.cz/podminky" />
         <meta property="og:title" content="Podmínky použití – Transparentní pravidla pro bezpečné využití AI | MAI.cz" />
         <meta property="og:description" content="Jasné a srozumitelné podmínky používání platformy MAI.cz. Ochrana vašich práv, transparentní zpracování dat a bezpečné využití AI služeb v souladu s EU legislativou." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/podminky" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/podminky" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Podmínky použití | MAI.cz" />
         <meta name="twitter:description" content="Pravidla používání AI platformy MAI.cz." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       
@@ -90,7 +90,7 @@ const TermsPage = () => {
                         <li>• Zapsána v OR vedeném Městským soudem v Praze, oddíl C, vložka 436190</li>
                         <li>• E-mail: agent@mai.cz</li>
                         <li>• Telefon: +420 777 89 69 55</li>
-                        <li>• Web: https://mai.cz</li>
+                        <li>• Web: https://www.mai.cz</li>
                       </ul>
                     </div>
                     
@@ -770,7 +770,7 @@ const TermsPage = () => {
                           <strong className="text-gray-950 dark:text-white block mb-2">Pro otázky, podporu nebo právní záležitosti nás kontaktujte:</strong>
                           📧 E-mail: <strong className="text-gray-950 dark:text-white">agent@mai.cz</strong><br />
                           📞 Telefon: <strong className="text-gray-950 dark:text-white">+420 777 89 69 55</strong> (Po-Pá 9-17h)<br />
-                          🌐 Web: <strong className="text-gray-950 dark:text-white">https://mai.cz</strong><br />
+                          🌐 Web: <strong className="text-gray-950 dark:text-white">https://www.mai.cz</strong><br />
                           📍 Sídlo: <strong className="text-gray-950 dark:text-white">Školská 660/3, Nové Město, 110 00 Praha</strong><br />
                           🏢 IČO: <strong className="text-gray-950 dark:text-white">23980851</strong> | DIČ: CZ23980851<br />
                           📬 Datová schránka: <strong className="text-gray-950 dark:text-white">z9qz4rx</strong><br />

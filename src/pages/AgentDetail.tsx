@@ -195,16 +195,16 @@ const AgentDetail = () => {
       <Helmet>
         <title>{agent.name} - AI Agent | Mai.cz</title>
         <meta name="description" content={agent.description} />
-        <link rel="canonical" href={`https://mai.cz/agenti/${agent.slug || slug}`} />
+        <link rel="canonical" href={`https://www.mai.cz/agenti/${agent.slug || slug}`} />
         <meta property="og:title" content={`${agent.name} - AI Agent | Mai.cz`} />
         <meta property="og:description" content={agent.description} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://mai.cz/agenti/${agent.slug || slug}`} />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content={`https://www.mai.cz/agenti/${agent.slug || slug}`} />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${agent.name} - AI Agent | Mai.cz`} />
         <meta name="twitter:description" content={agent.description} />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         {agent.time_savings_per_month && (
           <meta name="keywords" content={`AI agent, automatizace, úspora času ${agent.time_savings_per_month}h, ${agent.category}`} />
         )}
@@ -216,11 +216,11 @@ const AgentDetail = () => {
             "description": agent.description,
             "applicationCategory": agent.category || "BusinessApplication",
             "operatingSystem": "Web, Cloud",
-            "url": `https://mai.cz/agenti/${agent.slug || slug}`,
+            "url": `https://www.mai.cz/agenti/${agent.slug || slug}`,
             "provider": {
               "@type": "Organization",
               "name": "Mai Digital s.r.o.",
-              "url": "https://mai.cz"
+              "url": "https://www.mai.cz"
             }
           })}
         </script>

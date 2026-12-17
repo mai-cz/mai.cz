@@ -111,11 +111,11 @@ const ContactPage = () => {
           name="description" 
           content="Oficiální kontakt a fakturační údaje provozovatele AI platformy MAI.cz. Mai Digital s.r.o., IČO: 23980851, DIČ: CZ23980851, sídlo Školská 660/3, Nové Město, 110 00 Praha 1." 
         />
-        <link rel="canonical" href="https://mai.cz/kontakt" />
+        <link rel="canonical" href="https://www.mai.cz/kontakt" />
         <meta property="og:title" content="Kontakt & Fakturační údaje | Mai Digital s.r.o. – MAI.cz" />
         <meta property="og:description" content="Oficiální kontakt a fakturační údaje provozovatele AI platformy MAI.cz. Mai Digital s.r.o., IČO: 23980851, DIČ: CZ23980851, sídlo Školská 660/3, Praha 1." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/kontakt" />
+        <meta property="og:url" content="https://www.mai.cz/kontakt" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -124,7 +124,7 @@ const ContactPage = () => {
                 "@type": "ContactPage",
                 "@id": "https://mai.cz/kontakt#webpage",
                 "name": "Kontakt – Mai Digital s.r.o.",
-                "url": "https://mai.cz/kontakt",
+                "url": "https://www.mai.cz/kontakt",
                 "mainEntity": {
                   "@id": "https://mai.cz/#organization"
                 }
@@ -137,7 +137,7 @@ const ContactPage = () => {
                 "alternateName": ["MAI", "Mai.cz", "Agent Mai"],
                 "taxID": "23980851",
                 "vatID": "CZ23980851",
-                "url": "https://mai.cz",
+                "url": "https://www.mai.cz",
                 "email": "agent@mai.cz",
                 "foundingDate": "2025-11-22",
                 "founder": {
@@ -168,7 +168,7 @@ const ContactPage = () => {
                   {
                     "@type": "Brand",
                     "name": "MAI.cz",
-                    "url": "https://mai.cz"
+                    "url": "https://www.mai.cz"
                   },
                   {
                     "@type": "Brand",
@@ -203,7 +203,7 @@ const ContactPage = () => {
                 "honorificPrefix": "Ing.",
                 "alternateName": ["Mai Duc Anh", "Agent Mai"],
                 "jobTitle": "Zakladatel",
-                "url": "https://mai.cz/kontakt",
+                "url": "https://www.mai.cz/kontakt",
                 "worksFor": {
                   "@id": "https://mai.cz/#organization"
                 },
@@ -594,7 +594,7 @@ const ContactPage = () => {
                       </p>
                       <meta itemProp="alternateName" content="Agent Mai" />
                       <meta itemProp="jobTitle" content="Zakladatel" />
-                      <link itemProp="url" href="https://mai.cz/kontakt" />
+                      <link itemProp="url" href="https://www.mai.cz/kontakt" />
                     </div>
                     
                     <div className="flex flex-wrap gap-2.5">

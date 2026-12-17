@@ -216,16 +216,16 @@ const ContentPage = () => {
       <Helmet>
         <title>Sledujte AI agenty v akci – Ukázky a demo | MAI.cz</title>
         <meta name="description" content="Reálné ukázky práce AI agentů, případové studie a novinky ze světa umělé inteligence na platformě MAI.cz." />
-        <link rel="canonical" href="https://mai.cz/obsah" />
+        <link rel="canonical" href="https://www.mai.cz/obsah" />
         <meta property="og:title" content="Sledujte AI agenty v akci | MAI.cz" />
         <meta property="og:description" content="Reálné ukázky práce AI agentů, případové studie a novinky ze světa AI." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mai.cz/obsah" />
-        <meta property="og:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta property="og:url" content="https://www.mai.cz/obsah" />
+        <meta property="og:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Sledujte AI agenty v akci | MAI.cz" />
         <meta name="twitter:description" content="Reálné ukázky práce AI agentů a demo platformy MAI.cz." />
-        <meta name="twitter:image" content="https://mai.cz/ai-platform-meta.png" />
+        <meta name="twitter:image" content="https://www.mai.cz/ai-platform-meta.png" />
         <meta name="robots" content="index, follow" />
       </Helmet>
       
