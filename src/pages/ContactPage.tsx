@@ -119,39 +119,100 @@ const ContactPage = () => {
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "ContactPage",
-            "name": "Kontakt – Mai Digital s.r.o.",
-            "url": "https://mai.cz/kontakt",
-            "mainEntity": {
-              "@type": "Organization",
-              "name": "Mai Digital s.r.o.",
-              "legalName": "Mai Digital s.r.o.",
-              "alternateName": ["MAI", "Mai.cz", "Agent Mai"],
-              "taxID": "23980851",
-              "vatID": "CZ23980851",
-              "url": "https://mai.cz",
-              "email": "agent@mai.cz",
-              "foundingDate": "2025-11-22",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "Školská 660/3",
-                "addressLocality": "Nové Město (Praha 1)",
-                "postalCode": "110 00",
-                "addressCountry": "CZ"
-              },
-              "contactPoint": [
-                {
-                  "@type": "ContactPoint",
-                  "contactType": "customer service",
-                  "email": "agent@mai.cz",
-                  "availableLanguage": ["Czech", "English"]
+            "@graph": [
+              {
+                "@type": "ContactPage",
+                "@id": "https://mai.cz/kontakt#webpage",
+                "name": "Kontakt – Mai Digital s.r.o.",
+                "url": "https://mai.cz/kontakt",
+                "mainEntity": {
+                  "@id": "https://mai.cz/#organization"
                 }
-              ],
-              "sameAs": [
-                "https://www.linkedin.com/in/agentmai/",
-                "https://www.youtube.com/@agentmai"
-              ]
-            }
+              },
+              {
+                "@type": "Organization",
+                "@id": "https://mai.cz/#organization",
+                "name": "Mai Digital s.r.o.",
+                "legalName": "Mai Digital s.r.o.",
+                "alternateName": ["MAI", "Mai.cz", "Agent Mai"],
+                "taxID": "23980851",
+                "vatID": "CZ23980851",
+                "url": "https://mai.cz",
+                "email": "agent@mai.cz",
+                "foundingDate": "2025-11-22",
+                "founder": {
+                  "@id": "https://mai.cz/#founder"
+                },
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": "Školská 660/3",
+                  "addressLocality": "Nové Město (Praha 1)",
+                  "postalCode": "110 00",
+                  "addressCountry": "CZ"
+                },
+                "contactPoint": [
+                  {
+                    "@type": "ContactPoint",
+                    "contactType": "customer service",
+                    "email": "agent@mai.cz",
+                    "availableLanguage": ["Czech", "English"]
+                  }
+                ],
+                "sameAs": [
+                  "https://www.linkedin.com/in/agentmai/",
+                  "https://www.youtube.com/@agentmai",
+                  "https://www.prodejomat.cz",
+                  "https://licencex.cz"
+                ],
+                "brand": [
+                  {
+                    "@type": "Brand",
+                    "name": "MAI.cz",
+                    "url": "https://mai.cz"
+                  },
+                  {
+                    "@type": "Brand",
+                    "name": "Prodejomat.cz",
+                    "url": "https://www.prodejomat.cz"
+                  },
+                  {
+                    "@type": "Brand",
+                    "name": "LicenceX.cz",
+                    "url": "https://licencex.cz"
+                  }
+                ],
+                "owns": [
+                  {
+                    "@type": "Product",
+                    "name": "Prodejomat.cz",
+                    "url": "https://www.prodejomat.cz"
+                  },
+                  {
+                    "@type": "Product",
+                    "name": "LicenceX.cz",
+                    "url": "https://licencex.cz"
+                  }
+                ]
+              },
+              {
+                "@type": "Person",
+                "@id": "https://mai.cz/#founder",
+                "name": "Ing. Mai Duc Anh",
+                "givenName": "Duc Anh",
+                "familyName": "Mai",
+                "honorificPrefix": "Ing.",
+                "alternateName": ["Mai Duc Anh", "Agent Mai"],
+                "jobTitle": "Zakladatel",
+                "url": "https://mai.cz/kontakt",
+                "worksFor": {
+                  "@id": "https://mai.cz/#organization"
+                },
+                "sameAs": [
+                  "https://www.linkedin.com/in/agentmai/",
+                  "https://www.youtube.com/@agentmai"
+                ]
+              }
+            ]
           })}
         </script>
       </Helmet>
@@ -449,7 +510,33 @@ const ContactPage = () => {
                         </span>
                       </div>
 
+                      <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                        <span className="text-gray-500 dark:text-gray-400">Projekty</span>
+                        <div className="flex items-center gap-1.5 text-right font-medium text-gray-950 dark:text-white">
+                          <a
+                            href="https://www.prodejomat.cz"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            itemProp="sameAs"
+                            className="hover:underline"
+                          >
+                            Prodejomat.cz
+                          </a>
+                          <span className="text-gray-300 dark:text-gray-700">·</span>
+                          <a
+                            href="https://licencex.cz"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            itemProp="sameAs"
+                            className="hover:underline"
+                          >
+                            LicenceX.cz
+                          </a>
+                        </div>
+                      </div>
+
                       <div className="pt-2 text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed space-y-1">
+                        <meta itemProp="founder" content="Ing. Mai Duc Anh" />
                         <p>
                           Společnost s ručením omezeným zapsaná v OR vedeném Městským soudem v Praze, oddíl C, vložka 436190.
                         </p>
@@ -491,15 +578,32 @@ const ContactPage = () => {
                     </div>
                   </div>
 
-                  {/* Social Links */}
-                  <div className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-xl shadow-sm border border-gray-200/80 dark:border-gray-800/80 p-5">
-                    <h3 className="text-[15px] font-medium text-gray-950 dark:text-white mb-4 tracking-[-0.01em]">Sledujte nás</h3>
+                  {/* Social Links & Founder */}
+                  <div
+                    itemScope
+                    itemType="https://schema.org/Person"
+                    className="bg-gradient-to-b from-white to-gray-50/30 dark:from-gray-900 dark:to-gray-900/30 rounded-xl shadow-sm border border-gray-200/80 dark:border-gray-800/80 p-5"
+                  >
+                    <div className="mb-3.5">
+                      <h3 className="text-[15px] font-medium text-gray-950 dark:text-white tracking-[-0.01em]">Sledujte nás</h3>
+                      <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">
+                        Zakladatel:{' '}
+                        <span itemProp="name" className="text-gray-700 dark:text-gray-300 font-medium">
+                          Ing. Mai Duc Anh
+                        </span>
+                      </p>
+                      <meta itemProp="alternateName" content="Agent Mai" />
+                      <meta itemProp="jobTitle" content="Zakladatel" />
+                      <link itemProp="url" href="https://mai.cz/kontakt" />
+                    </div>
                     
                     <div className="flex flex-wrap gap-2.5">
                       <a 
                         href="https://www.linkedin.com/in/agentmai/" 
                         target="_blank" 
-                        rel="noopener noreferrer" 
+                        rel="noopener noreferrer me"
+                        itemProp="sameAs"
+                        aria-label="LinkedIn – Ing. Mai Duc Anh"
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-[13px] font-medium text-gray-700 dark:text-gray-300"
                       >
                         <Linkedin className="h-4 w-4" />
@@ -508,7 +612,9 @@ const ContactPage = () => {
                       <a 
                         href="https://www.youtube.com/@agentmai" 
                         target="_blank" 
-                        rel="noopener noreferrer" 
+                        rel="noopener noreferrer me"
+                        itemProp="sameAs"
+                        aria-label="YouTube – Ing. Mai Duc Anh (@agentmai)"
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-[13px] font-medium text-gray-700 dark:text-gray-300"
                       >
                         <Youtube className="h-4 w-4" />

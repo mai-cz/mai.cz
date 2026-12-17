@@ -34,9 +34,65 @@
         "addressCountry": "CZ"
       },
       "foundingDate": "2025-11-22",
+      "founder": {
+        "@id": "https://mai.cz/#founder"
+      },
       "description": "Objevte specializované AI agenty pro e-commerce, marketing a správu podnikání. Šetřete čas a vydělávejte více.",
       "slogan": "#1 AI Platforma v ČR",
       "keywords": "AI platforma, umělá inteligence, automatizace, e-commerce, marketing, podnikání",
+      "sameAs": [
+        "https://www.linkedin.com/in/agentmai/",
+        "https://www.youtube.com/@agentmai",
+        "https://www.prodejomat.cz",
+        "https://licencex.cz"
+      ],
+      "brand": [
+        {
+          "@type": "Brand",
+          "name": "MAI.cz",
+          "url": "https://mai.cz"
+        },
+        {
+          "@type": "Brand",
+          "name": "Prodejomat.cz",
+          "url": "https://www.prodejomat.cz",
+          "description": "Automatizace prodeje, centrální sklad a autopilot obnovy inzerátů pro Bazoš, Sbazar a e-shop."
+        },
+        {
+          "@type": "Brand",
+          "name": "LicenceX.cz",
+          "url": "https://licencex.cz",
+          "description": "Digitální tržiště softwaru, digitálních licencí, AI nástrojů a online kurzů."
+        }
+      ],
+      "owns": [
+        {
+          "@type": "Product",
+          "name": "Prodejomat.cz",
+          "url": "https://www.prodejomat.cz",
+          "description": "Platforma pro automatizaci inzerce na Bazoši, Sbazaru a vlastním e-shopu z jednoho skladu."
+        },
+        {
+          "@type": "Product",
+          "name": "LicenceX.cz",
+          "url": "https://licencex.cz",
+          "description": "Digitální tržiště softwaru, digitálních licencí a online kurzů."
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mai.cz/#founder",
+      "name": "Ing. Mai Duc Anh",
+      "givenName": "Duc Anh",
+      "familyName": "Mai",
+      "honorificPrefix": "Ing.",
+      "alternateName": ["Mai Duc Anh", "Agent Mai"],
+      "jobTitle": "Zakladatel",
+      "url": "https://mai.cz/kontakt",
+      "worksFor": {
+        "@id": "https://mai.cz/#organization"
+      },
       "sameAs": [
         "https://www.linkedin.com/in/agentmai/",
         "https://www.youtube.com/@agentmai"

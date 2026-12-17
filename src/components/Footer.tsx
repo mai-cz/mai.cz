@@ -38,10 +38,10 @@ const Footer = () => {
               <a href="#" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="https://www.youtube.com/@agentmai" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
+              <a href="https://www.youtube.com/@agentmai" target="_blank" rel="noopener noreferrer me" aria-label="YouTube – Ing. Mai Duc Anh (@agentmai)" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Youtube className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/in/agentmai/" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
+              <a href="https://www.linkedin.com/in/agentmai/" target="_blank" rel="noopener noreferrer me" aria-label="LinkedIn – Ing. Mai Duc Anh" className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors">
                 <Linkedin className="h-5 w-5" />
               </a>
             </div>
@@ -59,13 +59,37 @@ const Footer = () => {
             </ul>
           </div>
           
-          {/* Legal links */}
+          {/* Legal links & Projects */}
           <div className="col-span-1">
             <h3 className="font-semibold mb-3 text-gray-900 dark:text-foreground text-sm">Právní informace</h3>
             <ul className="space-y-1.5">
               <li><Link to="/podminky" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">Podmínky použití</Link></li>
               <li><Link to="/soukromi" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">Ochrana soukromí</Link></li>
               <li><Link to="/cookies" className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm">Cookies</Link></li>
+            </ul>
+
+            <h3 className="font-semibold mt-5 mb-2.5 text-gray-900 dark:text-foreground text-sm">Další projekty</h3>
+            <ul className="space-y-1.5">
+              <li>
+                <a
+                  href="https://www.prodejomat.cz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm"
+                >
+                  Prodejomat.cz
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://licencex.cz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-600 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-blue-400 transition-colors text-sm"
+                >
+                  LicenceX.cz
+                </a>
+              </li>
             </ul>
           </div>
           

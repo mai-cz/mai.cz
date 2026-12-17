@@ -28,9 +28,43 @@ const AboutPage = () => {
             "url": "https://mai.cz/o-nas",
             "mainEntity": {
               "@type": "Organization",
+              "@id": "https://mai.cz/#organization",
               "name": "Mai Digital s.r.o.",
               "url": "https://mai.cz",
-              "description": "Digitální zaměstnanci a specializovaní AI agenti pro automatizaci byznys procesů."
+              "description": "Digitální zaměstnanci a specializovaní AI agenti pro automatizaci byznys procesů.",
+              "sameAs": [
+                "https://www.linkedin.com/in/agentmai/",
+                "https://www.youtube.com/@agentmai",
+                "https://www.prodejomat.cz",
+                "https://licencex.cz"
+              ],
+              "owns": [
+                {
+                  "@type": "Product",
+                  "name": "Prodejomat.cz",
+                  "url": "https://www.prodejomat.cz"
+                },
+                {
+                  "@type": "Product",
+                  "name": "LicenceX.cz",
+                  "url": "https://licencex.cz"
+                }
+              ],
+              "founder": {
+                "@type": "Person",
+                "@id": "https://mai.cz/#founder",
+                "name": "Ing. Mai Duc Anh",
+                "givenName": "Duc Anh",
+                "familyName": "Mai",
+                "honorificPrefix": "Ing.",
+                "alternateName": ["Mai Duc Anh", "Agent Mai"],
+                "jobTitle": "Zakladatel",
+                "url": "https://mai.cz/kontakt",
+                "sameAs": [
+                  "https://www.linkedin.com/in/agentmai/",
+                  "https://www.youtube.com/@agentmai"
+                ]
+              }
             }
           })}
         </script>
